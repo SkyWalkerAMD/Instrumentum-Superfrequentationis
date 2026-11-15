@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "apply_fixture_sha256": "c19d09291320ff3c4affb89a6d3a3692e0c6fc3909e3a6ecc02e0bf23ed2c1ba",
+  "functions": [
+    {
+      "symbol": "nvl-constructor-final-core-tables",
+      "address": 2870204,
+      "size": 1008,
+      "code_hex": "be01000000bf5003000041c784240c0b000001000000e82910e9ff498b5424704d8b54247849898424980100004929d20f844c040000498bb424500100004d8b84240801000031c0bbffffffff41bb01000000803c0201458b4c850089c5488d3c85000000000f85820000004585c90f84c70000004183bc24080b0000010f8eb80000004183f901750941838424ec0a000001418b3c3839df744289e94889c34d89de48c1fb0649d3e64c89f148230cde89fb7528803c02010f84f30100004585c90f84820000004183bc24080b0000017e774183f9010f845a030000488d48014939ca74784889c8e965ffffff89c14989c64d89df49d3e749c1fe064c89f94a230cf6758d4585c90f84950100004183bc24080b0000010f8e860100004183f9010f856bffffff41838424f40a000001e95dffffff660f1f44000041838424e80a000001e949ffffff41838424000b000001488d480189fb4939ca7588c7442438000000004531db4531f631edc7442430000000004531c9418b8c24f80a0000bb0100000041038c24fc0a0000c744242800000000c744242000000000c744241800000000c744241000000000c7442408ffffffffc70424ffffffff41898c24e0010000418b8c24000b000041038c24040b000041898c24e401000031c94889cf4989df4189ca48c1ff0649d3e74c233cfe0f85280100004d63f94183c10143898cfce8010000418b3c884389bcfcec010000803c0a000f85180100003b3c240f84fa0000004c637c2410834424100143898cfce805000047899cfcec050000458b7c8d004585ff0f849b0000004183bc24080b0000010f8e8c0000004183ff010f85b20000004d63d643898cd46808000047899cd46c0800004c635424384d89d74789b4d46c0a00004183c6014183c70143898cd4680a000044897c2438eb78669041838424f00a000001e9e1fdffff4585c974234183bc24080b0000017e184183f9010f8511feffff41838424fc0a000001e903feffff41838424f80a00000189fbe9f3fdffff4c63fd478994fce807000047899cfcec0700004c637c24308344243001478994fce80900004389acfcec09000083c501893c244183c301488d79014839c80f84c20000004889f9e9a9feffff3b7c240874e54c637c2418834424180143898cfce803000047899cfcec030000458b7c8d004585ff744b4183bc24080b0000017e404183ff01756a4d63d643898cd46808000047899cd46c0800004c635424284d89d74789b4d46c0900004183c6014183c70143898cd46809000044897c2428eb304c63fd478994fce807000047899cfcec0700004c637c24208344242001478994fce80800004389acfcec08000083c501897c24084183c301488d79014839c80f853effffff",
+      "code_sha256": "a1c006aba7ef2297d00a11e0230a7fe11100fd14936f4d4c33603af19c00925d",
+      "calls": [
+        {
+          "instruction": 2870226,
+          "kind": "call",
+          "target": 1367040,
+          "symbols": [
+            "calloc@plt"
+          ]
+        },
+        {
+          "instruction": 2870437,
+          "kind": "jmp",
+          "target": 2870287,
+          "symbols": []
+        },
+        {
+          "instruction": 2870509,
+          "kind": "jmp",
+          "target": 2870351,
+          "symbols": []
+        },
+        {
+          "instruction": 2870529,
+          "kind": "jmp",
+          "target": 2870351,
+          "symbols": []
+        },
+        {
+          "instruction": 2870876,
+          "kind": "jmp",
+          "target": 2870998,
+          "symbols": []
+        },
+        {
+          "instruction": 2870889,
+          "kind": "jmp",
+          "target": 2870351,
+          "symbols": []
+        },
+        {
+          "instruction": 2870929,
+          "kind": "jmp",
+          "target": 2870425,
+          "symbols": []
+        },
+        {
+          "instruction": 2870945,
+          "kind": "jmp",
+          "target": 2870425,
+          "symbols": []
+        },
+        {
+          "instruction": 2871021,
+          "kind": "jmp",
+          "target": 2870683,
+          "symbols": []
+        },
+        {
+          "instruction": 2871141,
+          "kind": "jmp",
+          "target": 2871191,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "nvl-constructor-final-count-branch",
+      "address": 2871283,
+      "size": 14,
+      "code_hex": "41838424040b000001e998fcffff",
+      "code_sha256": "1870c45e747a35d7f9d8aa0ae0403075211c0772010502549df5e1f057a1f357",
+      "calls": [
+        {
+          "instruction": 2871292,
+          "kind": "jmp",
+          "target": 2870425,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "nvl-constructor-final-empty-branch",
+      "address": 2871358,
+      "size": 53,
+      "code_hex": "418b8424f80a000041038424fc0a000041898424e0010000418b8424000b000041038424040b000041898424e4010000e939ffffff",
+      "code_sha256": "424567204b2c452f6af0089ccda2391e60dfea03a81e82aa899ef54fb08215a8",
+      "calls": [
+        {
+          "instruction": 2871406,
+          "kind": "jmp",
+          "target": 2871212,
+          "symbols": []
+        }
+      ]
+    }
+  ],
+  "literals": [],
+  "objects": {},
+  "data": [],
+  "relocations": [],
+  "scope": "Original final NVL constructor slice 0x2bcbbc..0x2bcfac and two branches. Stops before the full-constructor stack epilogue. Prepared fields or original CPU construction plus preceding NVL routing slice; calloc/libc/OS/hardware leaves synthetic. Records every table store and adjacent-region overlap; not the entire NVL constructor.",
+  "cpu_fixture_sha256": "a6e5146ff69ea30fe6151ef8c7de37d1ea4812ffe862a89080515fd2c3147b51"
+}

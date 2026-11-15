@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-09",
+  "scope": "First source refactoring increment: PStates core, reader interface and Qt adapter; not complete OCTool refactoring or a new OS port.",
+  "host": "Windows; Python 3.14.8",
+  "port_tests": {
+    "total": 41,
+    "passed": 36,
+    "skipped": [
+      {
+        "test": "test_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace.test_empty_capture_cannot_reuse_previous_valid_file)",
+        "reason": "requires Linux-built octool_parity"
+      },
+      {
+        "test": "test_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace.test_empty_or_truncated_trace_fails_before_device_open)",
+        "reason": "requires Linux-built octool_parity"
+      },
+      {
+        "test": "test_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace.test_finalized_counts_and_failed_duplicates)",
+        "reason": "requires Linux-built octool_parity"
+      },
+      {
+        "test": "test_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace.test_same_character_device_and_symlink_are_rejected)",
+        "reason": "requires Linux-built octool_parity"
+      },
+      {
+        "test": "test_standalone_core_with_synthetic_reader (test_pstate_core.PstateCore.test_standalone_core_with_synthetic_reader)",
+        "reason": "C++ compiler unavailable on this Windows host"
+      }
+    ],
+    "failures": 0,
+    "errors": 0
+  },
+  "core_cpp_regression": {
+    "status": "skipped",
+    "reason": "No c++, g++, clang++ compiler on host",
+    "scenario_groups_defined": 7,
+    "scenario_groups_executed": 0
+  },
+  "qt_build_and_regression": {
+    "status": "not_run",
+    "reason": "No local Qt/C++ toolchain"
+  },
+  "gui_input_preflight": "pass; not a build",
+  "new_linux_ci": "not_run",
+  "new_hardware_validation": "not_run",
+  "analysis_regressions": "not rerun; original-instruction evidence unchanged",
+  "hal_kernel_and_wire_abi": "unchanged in this increment",
+  "source_sha256": {
+    "gui/core/amd_pstates.h": "167e3eac45f5605632622492053e31b4d0ae47cf8962659c7a74d1a2f32b8add",
+    "gui/core/amd_pstates.cpp": "116469cb0c2240f5f7cd67be1f6e5ef83a08f3f1ce89cecef5d6c8cf89d8daf4",
+    "gui/pstates.h": "f4b033814556f403c91cb40250d0c5d7ed0457ca31acf65b1b92e85bf4df3e99",
+    "gui/pstates.cpp": "18e51f247142acdec31a9d12fe201ff01b55c300e2e3cce3e1cf9019ccaa1020",
+    "gui/common.pri": "b30d5cf6aa3cdafcd567bd91a906e2df38176a0f4065601edf6f3b3a8029a266",
+    "gui/tests/pstates_core_test.cpp": "2cbb01e10dfe89e8cb043f4a3c0503e8711b892d7bc26d7b4ea3f2b1ce93b86e",
+    "port/tests/test_pstate_core.py": "905d706987764f05abc84b4a9ad792ce0b6e5e31a73a6a13df2b6acf40d39dd9"
+  },
+  "repository_static_checks": {
+    "python_files": 18,
+    "abi_unchanged_hal_fix_pinned": true,
+    "docs_links": "pass",
+    "source_archive": "deterministic",
+    "source_roundtrip": "all_file_bytes_match"
+  },
+  "limitations": [
+    "C++ core and Qt adapter have not been compiled on this host.",
+    "Python tests and source checks do not validate the new C++ behavior.",
+    "Historical Qt/Linux runs apply to earlier source versions."
+  ]
+}

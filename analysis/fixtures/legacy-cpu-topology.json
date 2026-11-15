@@ -1,0 +1,1561 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "ratio_fixture_sha256": "3866b2f640411b665750df660b7a14fc39f4b5705f63895dc0978bdd593030c1",
+  "ngu_fixture_sha256": "25c9a574a7bd50bcb07a4fa1ff18fd0313690be3dc4f1231717582411fdb8e68",
+  "functions": [
+    {
+      "symbol": "_ZN18My_Processor_CoresC2Ev",
+      "address": 5036752,
+      "size": 4475,
+      "code_hex": "f30f1efa554889e54157415641554154534889fb4881ecc800000064488b042528000000488945c848b8000000000100000048c747100000000048c747180000000048c747200000000048c747280000000048c747300000000048c747380000000048894704488d471048898548ffffff488d474048898558ffffff488d475848898568ffffff488d87a000000048898540ffffff488d87b800000048c747400000000048c747480000000048c747500000000048c7475800000000c747600000000048c7476800000000c747700000000048c747780000000048c787800000000000000048c787880000000000000048c7879000000000000000c787980000000000000048c787a00000000000000048898538ffffff488d87d800000048898520ffffff488d87f000000048898530ffffff488d870801000048c787a80000000000000048c787b00000000000000048c787b80000000000000048c787c00000000000000048c787c800000000000000c787d00000000000000048c787d80000000000000048c787e00000000000000048c787e80000000000000048c787f00000000000000048c787f80000000000000048c787000100000000000048c787080100000000000048c787100100000000000048c787180100000000000048c7872001000000000000c787280100000000000048c7873001000000000000c787380100000000000048c787400100000000000048c787480100000000000048c787500100000000000048c787580100000000000048c787600100000000000048898528ffffff488d872001000048898560ffffff488d875001000048898518ffffffe83900d6ff8903488d7da0e85edcc7ff4c8dab8000000085c07514488b7da0e85a03c8ff4189c485c00f845d0b000031ffe858aceaff4189c64585e40f8eac0d0000c74588000000004c8d7dc0eb210f1f80000000008345880131d28b45884883c602668956fe488973184139c4742e31c9488b731866894dc0483b732075d6488bbd48ffffff4c89fae8cfeed5ff834588018b45884139c475d50f1f008b034439e00f84820b0000c783980000000000000085c00f8e270d0000c745880000000041bf01000000eb590f1f4000c645c0004839d60f84f3030000c606004883434801488b73688b5370483b73780f84aa03000083fa3f0f84b90300008d42018943704c89f889d148d3e048f7d0482106834588018b03838398000000013b45887e608b7d88e863abeaff488b7348488b53504439f07596c645c0014839d60f84d10a0000c606014883434801488b73688b5370483b73780f84180a000083fa3f0f84970a00008d42018943704c89f889d148d3e0480906834588028b033b45887fa0c74308010000004439e00f84c00000004585e40f8eb700000048c74588000000004531f641bf01000000eb300f1f80000000004c39c60f840f0a00004489364883c6044889b3880000004883458801488b45884183c6024139c47e74488b5358488b43688b4b704829d04c8d04c14c3b45880f865c0c0000488b4588488bb3880000004c8b83900000004889c783e03f4889c148c1ff064c89f848d3e0482304fa448975c0758c4c39c60f84b30900004489364883c6044889b3880000004883458801488b45884183c6014139c47f8c488b53484531ff483b53400f85a3010000e9920300000f1f4400008945c0488bb3f8000000483bb3000100000f846103000089064883c6044889b3f80000008bb578ffffff4889dfc7459800000000e87735feff89c04c8d75984c8d6d94b91f00000050488d459c4c8d65904d89f1504d89e84c89e2488945804883ec20e828ddedff8b459c488bb3a80000004883c430c1e80483e00f8945c0483bb3b00000000f84d402000089064883c6044889b3a80000008b459cc7459800000000488bb3c0000000c1e80383e0018945c0483bb3c80000000f848802000089064883c6044889b3c00000008bb578ffffff4889dfe8d534feff89c04d89f14d89e84c89e250b91a000000ff75804883ec20e898dcedff0fb64593488bb3100100004883c4308845c0483bb3180100000f841902000088064883831001000001488bb3300100008b9338010000483bb3400100000f843d01000083fa3f0f844c0100008d420189833801000048c7c0feffffff89d148d3c0482106488b8308010000488b93100100004829c24c39fa0f86620a000042803c38200f842f010000488b53484983c7014889d0482b43404c39f80f86f70100004489bd78ffffffe84b31feff4189c031c04584c00f844dfeffff488d459cc74588000000004c8d7598488945804c8d6d944c8d6590c78570ffffff00000000eb19660f1f44000083f802750a0fb74594898570ffffff8345880141578b45884d89f14d89e8ff75804c89e2b91f0000008945984883ec20e87bdbedff0fb645994883c4308d50ff83fa0976bb8b8570ffffffe9d0fdffff488bbd68ffffff31c9e8222dfeffe960fcffff0f1f440000488d4608c743700000000048894368e939fcffff0f1f4000488bbd58ffffff488d55c0e810bed5ffe900fcffff0f1f00488bbd60ffffff31c9e8da2cfeffe9d1feffff0f1f440000c7833801000000000000488d460848898330010000e9a3feffff660f1f4400008bb578ffffff4889dfe8f232feff488d4dc0488d55b84189c0488d75b0488d7da8e8ba30feff48837dc0000f85a0feffff488b8320010000488b93300100004c89fe8b8b380100004829c2488d14d14c39fa0f86f60800000fb68d78ffffff48c1fe06ba0100000048d3e2480914f083834801000001e956feffff0f1f440000488bbd28ffffff488d55c0e840bdd5ffe9dcfdffff0f1f00488bbd38ffffff488d55c0e8b8bbd5ffe970fdffff0f1f00488bbd40ffffff488d55c0e8a0bbd5ffe924fdffff0f1f00488bbd30ffffff488d55c0e888bbd5ffe997fcffff31c0904c8d3df9e27a012b83980000008983d000000041803f000f8463030000c783d000000000000000c7839800000000000000c745c000000000c7459800000000483b53400f8457040000488d459c41bdfbffffff48c745880000000041bcffffffffc78554fffffffbffffffc78550fffffffbffffffc74580fbffffff48898578ffffffe94b0100000f1f840000000000488b83f0000000488b93f80000004829c248c1fa02483b55880f863c080000488b4d888b1488488d3c8d000000004889bd70ffffff4439ea0f84aa0100008b45c04189d483c0018945c0488b8bb8000000488b93c00000004829ca48c1fa02483b55880f863d070000488b7d88488bb3e00000008904b94c8d2cbd00000000483bb3e80000000f844c02000089064883c6044889b3e0000000488b8b08010000488b93100100004829ca483b55880f86e0060000488b4340488b5348488b7d884829c2803c39400f849300000083839800000001483955880f83a4060000488b7d88c6043800488b83f0000000488b93f80000004829c248c1fa024183fcff0f84b30100004183ec01750a8345c00141bcffffffff483b55880f865106000041803f00468b2c2875574883458801488b7d88488b4348482b43404839f80f86cd020000448b75884183fcff0f85affeffff8b45c0e9f1feffff0f1f80000000008383d0000000014839d70f83da060000488b7d88c6043801e969ffffff0f1f004489f64889dfe80530feff488b9578ffffff89c1488d7590bf54000000e81e13eaff8b4590bf080000004189c689458041c1ee03e8474dfeff4121c6bf050000004489b550ffffff448b759041c1ee0be82b4dfeff4121c64489b554ffffffe945ffffff0f1f400041803f000f845fffffff4489f64889dfe8932ffeff488b9578ffffff89c1488d7590bf54000000e8ac12eaff837d80fb448b6d900f842fffffff8b458083c0014439e80f8420ffffffbf0800000041c1ed03e8c14cfeff4121c5bf050000004489ad14ffffff448b6d9041c1ed0be8a54cfeff4989c08b45c04521c5443bad54ffffff75128bbd50ffffff39bd14ffffff0f84cbfdffff488b8bf0000000488b93f800000083c0018945c04829ca48c1fa02483b55880f864d050000488bbd70ffffff448b2439e996fdffff0f1f4000483b55880f86ab050000468b24284183ec010f854ffeffffe936feffff0f1f00488bbd20ffffff488d55c0e818b0d5ffe9acfdffff0f1f008b834801000085c00f8f8ffcffffc745c000000000488b83b80000004531f648c7458800000000483b83c00000000f84ec000000488b8ba80000004c8d7dc048398ba00000000f84d9040000448b20488bb3e0000000483bb3e80000000f84ea030000c706000000004883c60431c04889b3e000000089834c010000488b8bc0000000488b83b80000004883458801488b7d884829c148c1f9024839f90f867d0000004c8d2cbd00000000443924b80f845b0300008345c0014531f6488bb3e0000000483bb3e80000000f84690300008b45c04883c6048946fc4889b3e0000000488b83b8000000488b93c00000004829c248c1fa024889d1483b55880f861004000048834588018b55c0488b7d88468b242889934c0100004839f977856690c745c000000000488bbbd8000000488bb358010000483bbbe0000000745541b8ffffffff31c94c8d65c031d20f1f40008b048f4189c74439c07419483bb360010000746c89164883c6044189c04889b3580100008b45c08d5001488b83e00000004863ca8955c04829f848c1f8024839c172bd482bb35001000048c1fe0289b34c010000488b45c864482b0425280000000f8545030000488d65d85b415c415d415e415f5dc3662e0f1f840000000000488bbd18ffffff4c89e2e831aed5ff488bb358010000488bbbd80000004589f8eb82660f1f440000488bbd68ffffffb901000000e84726feffe9ecf5ffff488b45a0be020000004889c74989c7e8febcc7ff89c64c89ff83f8ff0f84ac01000083f8fe0f84fe020000e8a2d8c7ff4c89ff4189c4e827dac7ffe963f4ffff6690488d55c04c89efe884e0d5ffe9eef5ffff0f1f8000000000488d55c04c89efe86ce0d5ffe94af6ffff0f1f8000000000488d4608c743700000000048894368e95bf5ffff0f1f4000488bbd58ffffff488d55c0e8c8b6d5ffe922f5ffffc74588000000004c8d7dc0e97f0000000f1f00c645c000488b7348483b73500f84f6000000c60600488343480183839800000001488b73688b5370483b7378747f83fa3f0f84890000008d420189437048c7c0feffffff89d148d3c04821068b4588488bb3880000008945c0483bb390000000747689068b034883c604834588018b4d884889b38800000039c87e748b7d88e8cc9feaff4139c60f8573ffffff488bbd58ffffff4c89fec645c001e860b8ffff488b73688b5370483b73787581488bbd68ffffff31c9e8d524feffeb8f0f1f00488d4608c743700000000048894368e969ffffff0f1f40004c89fa4c89efe83ddfd5ff834588018b038b4d8839c87f8cc74308010000004439e00f855ef4ffffe910f5ffff0f1f00488bbd58ffffff4c89fae899b5d5ffe9fefeffffe88fd8c7ff31ffe8289feaff4189c68b0385c07412c783980000000000000085c00f8f3af3ffffc7430801000000e9c6f4ffff904183c6014183fe030f8e9efcffff8345c002488bb3e00000004531f6483bb3e80000000f8597fcffff488bbd20ffffff4c89fae8c8abd5ffe994fcffff488bbd20ffffff4c89fae8b4abd5ff8b45c0e912fcffffc7430801000000e9a5f3ffff8b034139c40f85b0f2ffffe983ffffff488b7588488d3dd5ed0f0131c0e81eb8c7ff488b7588488d3dc3ed0f0131c0e80cb8c7ff488b7588488d3db1ed0f0131c0e8fab7c7ff488b7588488d3d9fed0f0131c0e8e8b7c7ff4c89fe488d3d8eed0f0131c0e8d7b7c7ff488b75884c89c2488d3d595e100131c0e8c2b7c7ff488d3d4b5e100131c0e8b4b7c7ffe85fbdc7ff488b7588488d3d54ed0f0131c0e89db7c7ff488b7588488d3d42ed0f0131c0e88bb7c7ff31d231f6488d3d30ed0f0131c0e879b7c7ffe834d7c7ff31ffe8cd9deaff4189c68b034183ccff83f8ff0f859cfeffffe9a9feffff4889fe31c0488d3dfaec0f01e845b7c7ff488b7588488d3deaec0f0131c0e833b7c7ff488b7588488d3dd8ec0f0131c0e821b7c7fff30f1efa4989c7e9975ecaff",
+      "code_sha256": "08aae2dbb98312256da962b0b3931a865a790957d896761bd4027d209ae8b74b",
+      "calls": [
+        {
+          "instruction": 5037362,
+          "kind": "call",
+          "target": 2284912,
+          "symbols": [
+            "_Z13getlogicalcpuv"
+          ]
+        },
+        {
+          "instruction": 5037373,
+          "kind": "call",
+          "target": 1358240,
+          "symbols": [
+            "hwloc_topology_init@plt"
+          ]
+        },
+        {
+          "instruction": 5037393,
+          "kind": "call",
+          "target": 1368240,
+          "symbols": [
+            "hwloc_topology_load@plt"
+          ]
+        },
+        {
+          "instruction": 5037411,
+          "kind": "call",
+          "target": 3639744,
+          "symbols": [
+            "_Z18get_intel_coretypei"
+          ]
+        },
+        {
+          "instruction": 5037439,
+          "kind": "jmp",
+          "target": 5037474,
+          "symbols": []
+        },
+        {
+          "instruction": 5037500,
+          "kind": "call",
+          "target": 2280592,
+          "symbols": [
+            "_ZNSt6vectorItSaItEE17_M_realloc_insertIJtEEEvN9__gnu_cxx17__normal_iteratorIPtS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5037562,
+          "kind": "jmp",
+          "target": 5037653,
+          "symbols": []
+        },
+        {
+          "instruction": 5037656,
+          "kind": "call",
+          "target": 3639744,
+          "symbols": [
+            "_Z18get_intel_coretypei"
+          ]
+        },
+        {
+          "instruction": 5037791,
+          "kind": "jmp",
+          "target": 5037841,
+          "symbols": []
+        },
+        {
+          "instruction": 5037974,
+          "kind": "jmp",
+          "target": 5038893,
+          "symbols": []
+        },
+        {
+          "instruction": 5038036,
+          "kind": "call",
+          "target": 4920656,
+          "symbols": [
+            "_ZN18My_Processor_Cores18get_Processor_MaskEi"
+          ]
+        },
+        {
+          "instruction": 5038083,
+          "kind": "call",
+          "target": 3849520,
+          "symbols": [
+            "_Z7CpuidTxjPjS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 5038198,
+          "kind": "call",
+          "target": 4920656,
+          "symbols": [
+            "_ZN18My_Processor_Cores18get_Processor_MaskEi"
+          ]
+        },
+        {
+          "instruction": 5038227,
+          "kind": "call",
+          "target": 3849520,
+          "symbols": [
+            "_Z7CpuidTxjPjS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 5038400,
+          "kind": "call",
+          "target": 4919952,
+          "symbols": [
+            "_Z7isIntelv"
+          ]
+        },
+        {
+          "instruction": 5038456,
+          "kind": "jmp",
+          "target": 5038483,
+          "symbols": []
+        },
+        {
+          "instruction": 5038512,
+          "kind": "call",
+          "target": 3849520,
+          "symbols": [
+            "_Z7CpuidTxjPjS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 5038539,
+          "kind": "jmp",
+          "target": 5037984,
+          "symbols": []
+        },
+        {
+          "instruction": 5038553,
+          "kind": "call",
+          "target": 4919040,
+          "symbols": [
+            "_ZNSt6vectorIbSaIbEE13_M_insert_auxESt13_Bit_iteratorb.isra.0"
+          ]
+        },
+        {
+          "instruction": 5038558,
+          "kind": "jmp",
+          "target": 5037635,
+          "symbols": []
+        },
+        {
+          "instruction": 5038583,
+          "kind": "jmp",
+          "target": 5037621,
+          "symbols": []
+        },
+        {
+          "instruction": 5038603,
+          "kind": "call",
+          "target": 2269216,
+          "symbols": [
+            "_ZNSt6vectorIhSaIhEE17_M_realloc_insertIJhEEEvN9__gnu_cxx17__normal_iteratorIPhS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5038608,
+          "kind": "jmp",
+          "target": 5037589,
+          "symbols": []
+        },
+        {
+          "instruction": 5038625,
+          "kind": "call",
+          "target": 4919040,
+          "symbols": [
+            "_ZNSt6vectorIbSaIbEE13_M_insert_auxESt13_Bit_iteratorb.isra.0"
+          ]
+        },
+        {
+          "instruction": 5038630,
+          "kind": "jmp",
+          "target": 5038332,
+          "symbols": []
+        },
+        {
+          "instruction": 5038661,
+          "kind": "jmp",
+          "target": 5038317,
+          "symbols": []
+        },
+        {
+          "instruction": 5038681,
+          "kind": "call",
+          "target": 4920656,
+          "symbols": [
+            "_ZN18My_Processor_Cores18get_Processor_MaskEi"
+          ]
+        },
+        {
+          "instruction": 5038705,
+          "kind": "call",
+          "target": 4920112,
+          "symbols": [
+            "_Z14get_cache_sizePmS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 5038790,
+          "kind": "jmp",
+          "target": 5038369,
+          "symbols": []
+        },
+        {
+          "instruction": 5038811,
+          "kind": "call",
+          "target": 2269216,
+          "symbols": [
+            "_ZNSt6vectorIhSaIhEE17_M_realloc_insertIJhEEEvN9__gnu_cxx17__normal_iteratorIPhS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5038816,
+          "kind": "jmp",
+          "target": 5038273,
+          "symbols": []
+        },
+        {
+          "instruction": 5038835,
+          "kind": "call",
+          "target": 2268848,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5038840,
+          "kind": "jmp",
+          "target": 5038189,
+          "symbols": []
+        },
+        {
+          "instruction": 5038859,
+          "kind": "call",
+          "target": 2268848,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5038864,
+          "kind": "jmp",
+          "target": 5038137,
+          "symbols": []
+        },
+        {
+          "instruction": 5038883,
+          "kind": "call",
+          "target": 2268848,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5038888,
+          "kind": "jmp",
+          "target": 5038020,
+          "symbols": []
+        },
+        {
+          "instruction": 5039027,
+          "kind": "jmp",
+          "target": 5039363,
+          "symbols": []
+        },
+        {
+          "instruction": 5039380,
+          "kind": "jmp",
+          "target": 5039114,
+          "symbols": []
+        },
+        {
+          "instruction": 5039416,
+          "kind": "jmp",
+          "target": 5039270,
+          "symbols": []
+        },
+        {
+          "instruction": 5039430,
+          "kind": "call",
+          "target": 4920656,
+          "symbols": [
+            "_ZN18My_Processor_Cores18get_Processor_MaskEi"
+          ]
+        },
+        {
+          "instruction": 5039453,
+          "kind": "call",
+          "target": 3602560,
+          "symbols": [
+            "_Z7RdmsrTxjPjS_m"
+          ]
+        },
+        {
+          "instruction": 5039476,
+          "kind": "call",
+          "target": 4928192,
+          "symbols": [
+            "_Z17max_valuefrombitsm"
+          ]
+        },
+        {
+          "instruction": 5039504,
+          "kind": "call",
+          "target": 4928192,
+          "symbols": [
+            "_Z17max_valuefrombitsm"
+          ]
+        },
+        {
+          "instruction": 5039519,
+          "kind": "jmp",
+          "target": 5039337,
+          "symbols": []
+        },
+        {
+          "instruction": 5039544,
+          "kind": "call",
+          "target": 4920656,
+          "symbols": [
+            "_ZN18My_Processor_Cores18get_Processor_MaskEi"
+          ]
+        },
+        {
+          "instruction": 5039567,
+          "kind": "call",
+          "target": 3602560,
+          "symbols": [
+            "_Z7RdmsrTxjPjS_m"
+          ]
+        },
+        {
+          "instruction": 5039610,
+          "kind": "call",
+          "target": 4928192,
+          "symbols": [
+            "_Z17max_valuefrombitsm"
+          ]
+        },
+        {
+          "instruction": 5039638,
+          "kind": "call",
+          "target": 4928192,
+          "symbols": [
+            "_Z17max_valuefrombitsm"
+          ]
+        },
+        {
+          "instruction": 5039727,
+          "kind": "jmp",
+          "target": 5039114,
+          "symbols": []
+        },
+        {
+          "instruction": 5039760,
+          "kind": "jmp",
+          "target": 5039307,
+          "symbols": []
+        },
+        {
+          "instruction": 5039779,
+          "kind": "call",
+          "target": 2266816,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJRKiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5039784,
+          "kind": "jmp",
+          "target": 5039193,
+          "symbols": []
+        },
+        {
+          "instruction": 5040266,
+          "kind": "call",
+          "target": 2266816,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJRKiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040288,
+          "kind": "jmp",
+          "target": 5040164,
+          "symbols": []
+        },
+        {
+          "instruction": 5040308,
+          "kind": "call",
+          "target": 4919040,
+          "symbols": [
+            "_ZNSt6vectorIbSaIbEE13_M_insert_auxESt13_Bit_iteratorb.isra.0"
+          ]
+        },
+        {
+          "instruction": 5040313,
+          "kind": "jmp",
+          "target": 5037738,
+          "symbols": []
+        },
+        {
+          "instruction": 5040333,
+          "kind": "call",
+          "target": 1353168,
+          "symbols": [
+            "hwloc_get_type_depth@plt"
+          ]
+        },
+        {
+          "instruction": 5040361,
+          "kind": "call",
+          "target": 1360272,
+          "symbols": [
+            "hwloc_get_nbobjs_by_depth@plt"
+          ]
+        },
+        {
+          "instruction": 5040372,
+          "kind": "call",
+          "target": 1360672,
+          "symbols": [
+            "hwloc_topology_destroy@plt"
+          ]
+        },
+        {
+          "instruction": 5040377,
+          "kind": "jmp",
+          "target": 5037409,
+          "symbols": []
+        },
+        {
+          "instruction": 5040391,
+          "kind": "call",
+          "target": 2279824,
+          "symbols": [
+            "_ZNSt6vectorIjSaIjEE17_M_realloc_insertIJjEEEvN9__gnu_cxx17__normal_iteratorIPjS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040396,
+          "kind": "jmp",
+          "target": 5037823,
+          "symbols": []
+        },
+        {
+          "instruction": 5040415,
+          "kind": "call",
+          "target": 2279824,
+          "symbols": [
+            "_ZNSt6vectorIjSaIjEE17_M_realloc_insertIJjEEEvN9__gnu_cxx17__normal_iteratorIPjS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040420,
+          "kind": "jmp",
+          "target": 5037939,
+          "symbols": []
+        },
+        {
+          "instruction": 5040447,
+          "kind": "jmp",
+          "target": 5037727,
+          "symbols": []
+        },
+        {
+          "instruction": 5040467,
+          "kind": "call",
+          "target": 2269216,
+          "symbols": [
+            "_ZNSt6vectorIhSaIhEE17_M_realloc_insertIJhEEEvN9__gnu_cxx17__normal_iteratorIPhS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040472,
+          "kind": "jmp",
+          "target": 5037695,
+          "symbols": []
+        },
+        {
+          "instruction": 5040488,
+          "kind": "jmp",
+          "target": 5040620,
+          "symbols": []
+        },
+        {
+          "instruction": 5040623,
+          "kind": "call",
+          "target": 3639744,
+          "symbols": [
+            "_Z18get_intel_coretypei"
+          ]
+        },
+        {
+          "instruction": 5040651,
+          "kind": "call",
+          "target": 5022320,
+          "symbols": [
+            "_ZNSt6vectorIhSaIhEE12emplace_backIJhEEERhDpOT_.isra.0"
+          ]
+        },
+        {
+          "instruction": 5040678,
+          "kind": "call",
+          "target": 4919040,
+          "symbols": [
+            "_ZNSt6vectorIbSaIbEE13_M_insert_auxESt13_Bit_iteratorb.isra.0"
+          ]
+        },
+        {
+          "instruction": 5040683,
+          "kind": "jmp",
+          "target": 5040572,
+          "symbols": []
+        },
+        {
+          "instruction": 5040703,
+          "kind": "jmp",
+          "target": 5040557,
+          "symbols": []
+        },
+        {
+          "instruction": 5040718,
+          "kind": "call",
+          "target": 2279824,
+          "symbols": [
+            "_ZNSt6vectorIjSaIjEE17_M_realloc_insertIJjEEEvN9__gnu_cxx17__normal_iteratorIPjS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040752,
+          "kind": "jmp",
+          "target": 5037957,
+          "symbols": []
+        },
+        {
+          "instruction": 5040770,
+          "kind": "call",
+          "target": 2269216,
+          "symbols": [
+            "_ZNSt6vectorIhSaIhEE17_M_realloc_insertIJhEEEvN9__gnu_cxx17__normal_iteratorIPhS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040775,
+          "kind": "jmp",
+          "target": 5040522,
+          "symbols": []
+        },
+        {
+          "instruction": 5040780,
+          "kind": "call",
+          "target": 1360672,
+          "symbols": [
+            "hwloc_topology_destroy@plt"
+          ]
+        },
+        {
+          "instruction": 5040787,
+          "kind": "call",
+          "target": 3639744,
+          "symbols": [
+            "_Z18get_intel_coretypei"
+          ]
+        },
+        {
+          "instruction": 5040826,
+          "kind": "jmp",
+          "target": 5037957,
+          "symbols": []
+        },
+        {
+          "instruction": 5040883,
+          "kind": "call",
+          "target": 2266816,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJRKiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040888,
+          "kind": "jmp",
+          "target": 5040017,
+          "symbols": []
+        },
+        {
+          "instruction": 5040903,
+          "kind": "call",
+          "target": 2266816,
+          "symbols": [
+            "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJRKiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_"
+          ]
+        },
+        {
+          "instruction": 5040911,
+          "kind": "jmp",
+          "target": 5039910,
+          "symbols": []
+        },
+        {
+          "instruction": 5040923,
+          "kind": "jmp",
+          "target": 5037765,
+          "symbols": []
+        },
+        {
+          "instruction": 5040939,
+          "kind": "jmp",
+          "target": 5040819,
+          "symbols": []
+        },
+        {
+          "instruction": 5040957,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5040975,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5040993,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041011,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041028,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041049,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041063,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041068,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        },
+        {
+          "instruction": 5041086,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041104,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041122,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041127,
+          "kind": "call",
+          "target": 1360672,
+          "symbols": [
+            "hwloc_topology_destroy@plt"
+          ]
+        },
+        {
+          "instruction": 5041134,
+          "kind": "call",
+          "target": 3639744,
+          "symbols": [
+            "_Z18get_intel_coretypei"
+          ]
+        },
+        {
+          "instruction": 5041157,
+          "kind": "jmp",
+          "target": 5040819,
+          "symbols": []
+        },
+        {
+          "instruction": 5041174,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041192,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041210,
+          "kind": "call",
+          "target": 1352544,
+          "symbols": [
+            "_ZSt24__throw_out_of_range_fmtPKcz@plt"
+          ]
+        },
+        {
+          "instruction": 5041222,
+          "kind": "jmp",
+          "target": 1526498,
+          "symbols": [
+            "_ZN18My_Processor_CoresC2Ev.cold"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN18My_Processor_CoresD2Ev",
+      "address": 2221488,
+      "size": 314,
+      "code_hex": "f30f1efa534889fb488bbf500100004885ff740f488bb3600100004829fee8cdbcf2ff488bbb200100004885ff740f488bb3400100004829fee8b2bcf2ff488bbb080100004885ff740f488bb3180100004829fee897bcf2ff488bbbf00000004885ff740f488bb3000100004829fee87cbcf2ff488bbbd80000004885ff740f488bb3e80000004829fee861bcf2ff488bbbb80000004885ff740f488bb3c80000004829fee846bcf2ff488bbba00000004885ff740f488bb3b00000004829fee82bbcf2ff488bbb800000004885ff740f488bb3900000004829fee810bcf2ff488b7b584885ff740c488b73784829fee8fbbbf2ff488b7b404885ff740c488b73504829fee8e6bbf2ff488b7b284885ff740c488b73384829fee8d1bbf2ff488b7b104885ff7410488b73205b4829fee9bbbbf2ff0f1f005bc3",
+      "code_sha256": "49b87998ffe225ed0fee17268eadd85c5ec9566f46ed18b683a83c595be5cb17",
+      "calls": [
+        {
+          "instruction": 2221518,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221545,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221572,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221599,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221626,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221653,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221680,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221707,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221728,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221749,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221770,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2221792,
+          "kind": "jmp",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z18get_intel_coretypei",
+      "address": 3639744,
+      "size": 108,
+      "code_hex": "f30f1efa4883ec2864488b042528000000488944241831c0e8f38affff488d542408b91a000000c74424100000000050488d44241c504883ec204c8d4c24404c8d44243ce8273303000fb644243b4883c430488b54241864482b14252800000075054883c428c3e8e41eddff",
+      "code_sha256": "03926104a1fb2ab663b94acfea9b1c22e6dc5488004e7114dbc6456132e04fce",
+      "calls": [
+        {
+          "instruction": 3639768,
+          "kind": "call",
+          "target": 3609808,
+          "symbols": [
+            "_Z13thread_reveali"
+          ]
+        },
+        {
+          "instruction": 3639812,
+          "kind": "call",
+          "target": 3849520,
+          "symbols": [
+            "_Z7CpuidTxjPjS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 3639847,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z14get_cache_sizePmS_S_S_m",
+      "address": 4920112,
+      "size": 351,
+      "code_hex": "f30f1efa41574156415541545531ed534889fb4883ec4848897424084c8d7c24304c8d74242c48895424104c8d6c24284c8d64243448894c24184c89042464488b042528000000488944243831c048c7070000000048c7060000000048c7020000000048c70100000000eb0a0f1f400048010383c501896c24304c89ea4d89f94d89f0c744242804000000b904000000c744242c00000000c744243400000000ff342441544883ec20e852a9efff8b5424584883c430f6c20f0f847c0000008b4c242cc1ea0589c889cfc1e90cc1e81681e7ff0f000081e1ff0300004883c70183c0014883c101480fafc78b7c243083c701480fafc7480fafc183e2070f846dffffff83fa017510488b742408480106e95effffff0f1f0083fa02750d488b742410480106e949ffffff83fa030f8540ffffff488b5c2418480103488b44243864482b042528000000750f4883c4485b5d415c415d415e415fc3e88194c9ff",
+      "code_sha256": "dea3219d63afdadc3909b5d2c8302add9abc8c9808db1134b616e9da1708f88a",
+      "calls": [
+        {
+          "instruction": 4920218,
+          "kind": "jmp",
+          "target": 4920230,
+          "symbols": []
+        },
+        {
+          "instruction": 4920281,
+          "kind": "call",
+          "target": 3849520,
+          "symbols": [
+            "_Z7CpuidTxjPjS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 4920384,
+          "kind": "jmp",
+          "target": 4920227,
+          "symbols": []
+        },
+        {
+          "instruction": 4920405,
+          "kind": "jmp",
+          "target": 4920227,
+          "symbols": []
+        },
+        {
+          "instruction": 4920458,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z7isIntelv",
+      "address": 4919952,
+      "size": 149,
+      "code_hex": "f30f1efa4883ec3831c964488b042528000000488944242831c04889e2c7442408000000006a01488d442414504883ec204c8d4c24384c8d442434e860aaefff8b442434660fefc0488d35fac511010f29442440894424408b44243c894424448b442438894424484883c430488d7c2410e8fac7c9ff85c00f94c0488b54242864482b14252800000075054883c438c3e8eb95c9ff",
+      "code_sha256": "a59e0e112c2cfe250ac60f38ec342a0e0f5486eb6c54a6f4de75bf1ce0ff1de4",
+      "calls": [
+        {
+          "instruction": 4920011,
+          "kind": "call",
+          "target": 3849520,
+          "symbols": [
+            "_Z7CpuidTxjPjS_S_S_m"
+          ]
+        },
+        {
+          "instruction": 4920065,
+          "kind": "call",
+          "target": 1366784,
+          "symbols": [
+            "strcmp@plt"
+          ]
+        },
+        {
+          "instruction": 4920096,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z7CpuidTxjPjS_S_S_m",
+      "address": 3849520,
+      "size": 240,
+      "code_hex": "f30f1efa41554989d541544189cc554c89cd5756534c89c34881ecd80000008bbc24380100000f297424300f297c2440440f29442450440f294c2460440f29542470440f299c2480000000440f29a42490000000440f29ac24a0000000440f29b424b0000000440f29bc24c0000000e86c3efcff4989e94989d84c89ea488b8424300100004489e14889442420e81efeffff0f287424300f287c2440b801000000440f28442450440f284c2460440f289c2480000000440f28542470440f28a42490000000440f28ac24a0000000440f28b424b0000000440f28bc24c00000004881c4d80000005b5e5f5d415c415dc3",
+      "code_sha256": "e4887b2957c3adfbf8dead69b22034fddd47ff6f513f7a238321124679684cbb",
+      "calls": [
+        {
+          "instruction": 3849631,
+          "kind": "call",
+          "target": 3603472,
+          "symbols": [
+            "_Z20set_process_affinityi"
+          ]
+        },
+        {
+          "instruction": 3849661,
+          "kind": "call",
+          "target": 3849184,
+          "symbols": [
+            "_Z5CpuidjPjS_S_S_"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z20set_process_affinityi",
+      "address": 3603472,
+      "size": 119,
+      "code_hex": "f30f1efa4881ec9800000089feb91000000064488b042528000000488984248800000031c04889e24889d7f348ab4863c6483dff030000771248c1e806bf0100000089f148d3e748093cc231ffbe80000000e809b8ddff488b84248800000064482b04252800000075084881c498000000c3e889acddff",
+      "code_sha256": "0fc57f953ce9c55c97d29d1031ff1f298583d1872846b282dfed40bc9a6295b4",
+      "calls": [
+        {
+          "instruction": 3603554,
+          "kind": "call",
+          "target": 1356912,
+          "symbols": [
+            "sched_setaffinity@plt"
+          ]
+        },
+        {
+          "instruction": 3603586,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z13getlogicalcpuv",
+      "address": 2284912,
+      "size": 23,
+      "code_hex": "f30f1efa4883ec08bf54000000e85ef5f1ff4883c408c3",
+      "code_sha256": "d3dde349f26a859905efb1c650d49a1387295e5ebd82076233c8100a6800a559",
+      "calls": [
+        {
+          "instruction": 2284925,
+          "kind": "call",
+          "target": 1364704,
+          "symbols": [
+            "sysconf@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_Z13thread_reveali",
+      "address": 3609808,
+      "size": 8,
+      "code_hex": "f30f1efa4863c7c3",
+      "code_sha256": "c3e61adfb64096b689ad3d84b5057df271c6fa6d2ba261f6cf3d36729ee4f469",
+      "calls": []
+    },
+    {
+      "symbol": "_ZNSt6vectorItSaItEE17_M_realloc_insertIJtEEEvN9__gnu_cxx17__normal_iteratorIPtS1_EEDpOT_@0x22cc90",
+      "address": 2280592,
+      "size": 355,
+      "code_hex": "f30f1efa41574889d148baffffffffffffff3f41564155415455534883ec184c8b67084c8b3f4c89e04c29f848d1f84839d00f841f0100004885c0ba010000004989f64889fd480f45d031f64801d04c89f2400f92c64c29fa4885f60f85a60000004885c00f85d500000031db4531ed4d89e00fb7014d8d4c15024d29f06641894415004f8d24014885d27f2b4d85c07f5e4d85ff75434c896d004c89650848895d104883c4185b5d415c415d415e415fc3660f1f4400004c89fe4c89ef4c894424084c890c24e804d7f1ff4c8b4424084c8b0c244d85c07f16488b75104c89ff4c29fee827d5f1ffebac0f1f4400004c89c24c89f64c89cfe882f8f1ff4d85ff7494ebd50f1f0048bbfeffffffffffff7f4889df48894c240848891424e8fdf8f1ff488b1424488b4c24084989c54801c3e939ffffff660f1f84000000000048beffffffffffffff3f4839f0480f47c6488d1c00ebbb488d3dbb013a01e89de4f1ff",
+      "code_sha256": "e1ad1a0d3f0f9d73740b02bd701eabad34c2ed7932f2b6ec4d63837dea9269c9",
+      "calls": [
+        {
+          "instruction": 2280791,
+          "kind": "call",
+          "target": 1352800,
+          "symbols": [
+            "memmove@plt"
+          ]
+        },
+        {
+          "instruction": 2280820,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2280825,
+          "kind": "jmp",
+          "target": 2280743,
+          "symbols": []
+        },
+        {
+          "instruction": 2280841,
+          "kind": "call",
+          "target": 1361424,
+          "symbols": [
+            "memcpy@plt"
+          ]
+        },
+        {
+          "instruction": 2280851,
+          "kind": "jmp",
+          "target": 2280810,
+          "symbols": []
+        },
+        {
+          "instruction": 2280878,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2280898,
+          "kind": "jmp",
+          "target": 2280704,
+          "symbols": []
+        },
+        {
+          "instruction": 2280933,
+          "kind": "jmp",
+          "target": 2280866,
+          "symbols": []
+        },
+        {
+          "instruction": 2280942,
+          "kind": "call",
+          "target": 1356432,
+          "symbols": [
+            "_ZSt20__throw_length_errorPKc@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6vectorIbSaIbEE13_M_insert_auxESt13_Bit_iteratorb.isra.0@0x4b0f00",
+      "address": 4919040,
+      "size": 910,
+      "code_hex": "41574156415541544989fc554889f55389d34883ec284c8b77108b4718894c24044c3b77200f850d02000048bac0ffffffffffff7f4c2b374a8d04f04839d00f84290300004885c0ba01000000480f45d04801d00f822003000048bac0ffffffffffff7f4839d0480f47c24883c03f48c1e80648c1e0034889442408488b7c24084531ffe827b7c9ff4d8b34244989c54889e84c29f04939ee74114889c24c89f64c89ef4989c7e8b494c9ff4f8d443d004189df498b004d85ff0f849b0200004989e94c89ff31f641ba01000000eb114d89d38d560289ce49d3e34883ef01744e89f14d8b194c89d248d3e24889c14809d14921d348f7d24821c24889c88d4e014d85db480f44c249890083fe3f75c0498b40084983c1084983c00831f641bb01000000ba010000004883ef0175b24c89c783fe3f0f84150200004889c14c09d949f7d34921c3807c2404004889c8418b4c2418490f44c3498900498b4424104829e8488d34c14c29fe4885f67e6b41b801000000eb1a660f1f84000000000083c30183fa3f744683c2014883ee01744989d14c89c04d89c74c8b0f48d3e089d949d3e7488b4d004909c148f7d04823074c21f94885c9490f45c148890783fb3f75bd4883c50831db83fa3f75ba4883c70831d24883ee0175b748897c2410895424184d85f67410498b7424204c89f74c29f6e8a891c9ff488b4424084d892c2441c7442408000000004c01e84989442420488b44241049894424108b44241841894424184883c4285b5d415c415d415e415fc30f1f4000488d78014989c74d89f241bb0100000049bd00000000000000804889fa4589f883e73f48c1fa064d8d0cd64c89f24829f2488d34d089d84829c64885f67f44eb670f1f80000000004183e8014c89da4489c148d3e285ff744083ef014c89d889f948d3e0498b094923124809c148f7d04923014885d2480f45c14989014883ee0174254585c075c04983ea084c89ea41b83f00000085ff75c04983e9084c89e8bf3f000000ebbd90488b5500b80100000089d948d3e04809c248f7d048234500807c240400480f45c2488945004183ff3f741d4183c70145897c24184883c4285b5d415c415d415e415fc30f1f44000041c7442418000000004983c6084d897424104883c4285b5d415c415d415e415fc30f1f8000000000498d780831d2e9e0fdffff4c89c741bb01000000ba01000000e9cdfdffff488d3de5c61101e816a0c9ff48b8f8ffffffffffff0f4889442408e9eefcffff",
+      "code_sha256": "4b71a163313131483b558a744ab3911e2ee577db4836282927e95a95e860f3b0",
+      "calls": [
+        {
+          "instruction": 4919172,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 4919207,
+          "kind": "call",
+          "target": 1352800,
+          "symbols": [
+            "memmove@plt"
+          ]
+        },
+        {
+          "instruction": 4919246,
+          "kind": "jmp",
+          "target": 4919265,
+          "symbols": []
+        },
+        {
+          "instruction": 4919413,
+          "kind": "jmp",
+          "target": 4919441,
+          "symbols": []
+        },
+        {
+          "instruction": 4919539,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 4919671,
+          "kind": "jmp",
+          "target": 4919776,
+          "symbols": []
+        },
+        {
+          "instruction": 4919773,
+          "kind": "jmp",
+          "target": 4919708,
+          "symbols": []
+        },
+        {
+          "instruction": 4919894,
+          "kind": "jmp",
+          "target": 4919355,
+          "symbols": []
+        },
+        {
+          "instruction": 4919913,
+          "kind": "jmp",
+          "target": 4919355,
+          "symbols": []
+        },
+        {
+          "instruction": 4919925,
+          "kind": "call",
+          "target": 1356432,
+          "symbols": [
+            "_ZSt20__throw_length_errorPKc@plt"
+          ]
+        },
+        {
+          "instruction": 4919945,
+          "kind": "jmp",
+          "target": 4919164,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6vectorIhSaIhEE17_M_realloc_insertIJhEEEvN9__gnu_cxx17__normal_iteratorIPhS1_EEDpOT_@0x22a020",
+      "address": 2269216,
+      "size": 325,
+      "code_hex": "f30f1efa41574156415541545548bdffffffffffffff7f534883ec184c8b6f084c8b3f4c89e84c29f84839e80f84070100004885c04889d1ba010000004989f6480f45d031f64889fb4801d04c89f2400f92c64c29fa4885f6756631ed4531e44885c0754b4d89e80fb6014d8d4c14014d29f0418804144f8d2c014885d27f684d85c00f8f970000004d85ff757c4c89234c896b0848896b104883c4185b5d415c415d415e415fc30f1f84000000000048bdffffffffffffff7f4839e8480f46e84889ef48894c240848891424e8be25f2ff488b1424488b4c24084989c44801c5eb820f1f4400004c89fe4c89e74c894424084c890c24e84403f2ff4c8b4424084c8b0c244d85c07f16488b73104c89ff4c29fee86701f2ffe970ffffff66904c89c24c89f64c89cfe8c224f2ff4d85ff0f8457ffffffebd1488d3d492e3a01e82b11f2ff",
+      "code_sha256": "cfaf5b6cf8c1447ea37b66280245a8df51fbd7d6d138cd258ca233aedf2c5231",
+      "calls": [
+        {
+          "instruction": 2269421,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2269441,
+          "kind": "jmp",
+          "target": 2269317,
+          "symbols": []
+        },
+        {
+          "instruction": 2269463,
+          "kind": "call",
+          "target": 1352800,
+          "symbols": [
+            "memmove@plt"
+          ]
+        },
+        {
+          "instruction": 2269492,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2269497,
+          "kind": "jmp",
+          "target": 2269358,
+          "symbols": []
+        },
+        {
+          "instruction": 2269513,
+          "kind": "call",
+          "target": 1361424,
+          "symbols": [
+            "memcpy@plt"
+          ]
+        },
+        {
+          "instruction": 2269527,
+          "kind": "jmp",
+          "target": 2269482,
+          "symbols": []
+        },
+        {
+          "instruction": 2269536,
+          "kind": "call",
+          "target": 1356432,
+          "symbols": [
+            "_ZSt20__throw_length_errorPKc@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_@0x229eb0",
+      "address": 2268848,
+      "size": 359,
+      "code_hex": "f30f1efa41574889d148baffffffffffffff1f41564155415455534883ec184c8b67084c8b3f4c89e04c29f848c1f8024839d00f84220100004885c0ba010000004989f64889fd480f45d031f64801d04c89f2400f92c64c29fa4885f60f85a50000004885c00f85d400000031db4531ed4d89e08b014d8d4c15044d29f041894415004f8d24014885d27f2c4d85c07f5f4d85ff75444c896d004c89650848895d104883c4185b5d415c415d415e415fc30f1f80000000004c89fe4c89ef4c894424084c890c24e8e404f2ff4c8b4424084c8b0c244d85c07f16488b75104c89ff4c29fee80703f2ffebab0f1f4400004c89c24c89f64c89cfe86226f2ff4d85ff7493ebd50f1f0048bbfcffffffffffff7f4889df48894c240848891424e8dd26f2ff488b1424488b4c24084989c54801c3e93affffff660f1f84000000000048beffffffffffffff1f4839f0480f47c6488d1c8500000000ebb7488d3d972f3a01e87912f2ff",
+      "code_sha256": "fd2b1c2714deddb90ddf96ae44724e800b4204f3c40bf56cd67ef3ce5acda2a6",
+      "calls": [
+        {
+          "instruction": 2269047,
+          "kind": "call",
+          "target": 1352800,
+          "symbols": [
+            "memmove@plt"
+          ]
+        },
+        {
+          "instruction": 2269076,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2269081,
+          "kind": "jmp",
+          "target": 2268998,
+          "symbols": []
+        },
+        {
+          "instruction": 2269097,
+          "kind": "call",
+          "target": 1361424,
+          "symbols": [
+            "memcpy@plt"
+          ]
+        },
+        {
+          "instruction": 2269107,
+          "kind": "jmp",
+          "target": 2269066,
+          "symbols": []
+        },
+        {
+          "instruction": 2269134,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2269154,
+          "kind": "jmp",
+          "target": 2268961,
+          "symbols": []
+        },
+        {
+          "instruction": 2269193,
+          "kind": "jmp",
+          "target": 2269122,
+          "symbols": []
+        },
+        {
+          "instruction": 2269202,
+          "kind": "call",
+          "target": 1356432,
+          "symbols": [
+            "_ZSt20__throw_length_errorPKc@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6vectorIiSaIiEE17_M_realloc_insertIJRKiEEEvN9__gnu_cxx17__normal_iteratorIPiS1_EEDpOT_@0x2296c0",
+      "address": 2266816,
+      "size": 359,
+      "code_hex": "f30f1efa41574889d148baffffffffffffff1f41564155415455534883ec184c8b67084c8b3f4c89e04c29f848c1f8024839d00f84220100004885c0ba010000004989f64889fd480f45d031f64801d04c89f2400f92c64c29fa4885f60f85a50000004885c00f85d400000031db4531ed4d89e08b014d8d4c15044d29f041894415004f8d24014885d27f2c4d85c07f5f4d85ff75444c896d004c89650848895d104883c4185b5d415c415d415e415fc30f1f80000000004c89fe4c89ef4c894424084c890c24e8d40cf2ff4c8b4424084c8b0c244d85c07f16488b75104c89ff4c29fee8f70af2ffebab0f1f4400004c89c24c89f64c89cfe8522ef2ff4d85ff7493ebd50f1f0048bbfcffffffffffff7f4889df48894c240848891424e8cd2ef2ff488b1424488b4c24084989c54801c3e93affffff660f1f84000000000048beffffffffffffff1f4839f0480f47c6488d1c8500000000ebb7488d3d87373a01e8691af2ff",
+      "code_sha256": "f44ce24ed6c0c72096bcdeb0688d2ada021e48a267c9c21732e2fa88800194eb",
+      "calls": [
+        {
+          "instruction": 2267015,
+          "kind": "call",
+          "target": 1352800,
+          "symbols": [
+            "memmove@plt"
+          ]
+        },
+        {
+          "instruction": 2267044,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2267049,
+          "kind": "jmp",
+          "target": 2266966,
+          "symbols": []
+        },
+        {
+          "instruction": 2267065,
+          "kind": "call",
+          "target": 1361424,
+          "symbols": [
+            "memcpy@plt"
+          ]
+        },
+        {
+          "instruction": 2267075,
+          "kind": "jmp",
+          "target": 2267034,
+          "symbols": []
+        },
+        {
+          "instruction": 2267102,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2267122,
+          "kind": "jmp",
+          "target": 2266929,
+          "symbols": []
+        },
+        {
+          "instruction": 2267161,
+          "kind": "jmp",
+          "target": 2267090,
+          "symbols": []
+        },
+        {
+          "instruction": 2267170,
+          "kind": "call",
+          "target": 1356432,
+          "symbols": [
+            "_ZSt20__throw_length_errorPKc@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6vectorIjSaIjEE17_M_realloc_insertIJjEEEvN9__gnu_cxx17__normal_iteratorIPjS1_EEDpOT_@0x22c990",
+      "address": 2279824,
+      "size": 359,
+      "code_hex": "f30f1efa41574889d148baffffffffffffff1f41564155415455534883ec184c8b67084c8b3f4c89e04c29f848c1f8024839d00f84220100004885c0ba010000004989f64889fd480f45d031f64801d04c89f2400f92c64c29fa4885f60f85a50000004885c00f85d400000031db4531ed4d89e08b014d8d4c15044d29f041894415004f8d24014885d27f2c4d85c07f5f4d85ff75444c896d004c89650848895d104883c4185b5d415c415d415e415fc30f1f80000000004c89fe4c89ef4c894424084c890c24e804daf1ff4c8b4424084c8b0c244d85c07f16488b75104c89ff4c29fee827d8f1ffebab0f1f4400004c89c24c89f64c89cfe882fbf1ff4d85ff7493ebd50f1f0048bbfcffffffffffff7f4889df48894c240848891424e8fdfbf1ff488b1424488b4c24084989c54801c3e93affffff660f1f84000000000048beffffffffffffff1f4839f0480f47c6488d1c8500000000ebb7488d3db7043a01e899e7f1ff",
+      "code_sha256": "7b862343b8bbbc486cba0be36df3c25c439d2b9907c2288ab3a05af4aef8c277",
+      "calls": [
+        {
+          "instruction": 2280023,
+          "kind": "call",
+          "target": 1352800,
+          "symbols": [
+            "memmove@plt"
+          ]
+        },
+        {
+          "instruction": 2280052,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2280057,
+          "kind": "jmp",
+          "target": 2279974,
+          "symbols": []
+        },
+        {
+          "instruction": 2280073,
+          "kind": "call",
+          "target": 1361424,
+          "symbols": [
+            "memcpy@plt"
+          ]
+        },
+        {
+          "instruction": 2280083,
+          "kind": "jmp",
+          "target": 2280042,
+          "symbols": []
+        },
+        {
+          "instruction": 2280110,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2280130,
+          "kind": "jmp",
+          "target": 2279937,
+          "symbols": []
+        },
+        {
+          "instruction": 2280169,
+          "kind": "jmp",
+          "target": 2280098,
+          "symbols": []
+        },
+        {
+          "instruction": 2280178,
+          "kind": "call",
+          "target": 1356432,
+          "symbols": [
+            "_ZSt20__throw_length_errorPKc@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6vectorIhSaIhEE12emplace_backIJhEEERhDpOT_.isra.0@0x4ca270",
+      "address": 5022320,
+      "size": 43,
+      "code_hex": "4c8b47084c3b471074160fb6064188004883470801c3662e0f1f8400000000004889f24c89c6e985fdd5ff",
+      "code_sha256": "0d9adc46dbf0e949703172b210ef34b431ae8254394840c720b53eadfa92de7d",
+      "calls": [
+        {
+          "instruction": 5022358,
+          "kind": "jmp",
+          "target": 2269216,
+          "symbols": [
+            "_ZNSt6vectorIhSaIhEE17_M_realloc_insertIJhEEEvN9__gnu_cxx17__normal_iteratorIPhS1_EEDpOT_"
+          ]
+        }
+      ]
+    }
+  ],
+  "objects": {
+    "GLOBAL_IS_NVL": {
+      "address": 29869616,
+      "size": 1,
+      "source_initial_hex": "00"
+    }
+  },
+  "literals": [
+    {
+      "instruction": 5041201,
+      "address": 22862096,
+      "text": "vector::_M_range_check: __n (which is %zu) >= this->size() (which is %zu)"
+    },
+    {
+      "instruction": 5041054,
+      "address": 22890992,
+      "text": "vector<bool>::_M_range_check: __n (which is %zu) >= this->size() (which is %zu)"
+    },
+    {
+      "instruction": 4920024,
+      "address": 22862041,
+      "text": "GenuineIntel"
+    },
+    {
+      "instruction": 2280171,
+      "address": 22859689,
+      "text": "vector::_M_realloc_insert"
+    },
+    {
+      "instruction": 4919918,
+      "address": 22862170,
+      "text": "vector<bool>::_M_insert_aux"
+    }
+  ],
+  "data": [],
+  "relocations": [],
+  "scope": "Complete original My_Processor_Cores constructor/destructor, logical-count and core-type helpers, vendor/cache decoding, CpuidTx and affinity-mask wrapper, with exact-address vector helper closure. sysconf/hwloc/sched_setaffinity, CPUID leaf and libc/MSR leaves are synthetic; no host affinity or hardware execution. Original NVL instance fallback and routing slice reuse the constructed object.",
+  "topology_fixture_sha256": "488ab3874cf9a711723af22264575cd928849f829d3e520c46ca9ace4680dd2a"
+}

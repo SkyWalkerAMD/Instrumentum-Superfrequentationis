@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "date": "2026-10-18",
+  "official_pdf": {
+    "url": "https://cdrdv2-public.intel.com/743846/743846-001.pdf",
+    "bytes": 5087799,
+    "sha256": "714e415546d36e2d1bc8832bf94db817b48085224d54bebe252b16e1e48081f7",
+    "retrieved": "2026-10-11",
+    "title": "13th Generation Intel Core Processor Datasheet Volume 2; formerly Raptor Lake-S",
+    "document": "743846-001",
+    "revision": "001",
+    "published": "2022-10",
+    "pages": 836,
+    "sections": [
+      "3.1.4",
+      "3.2",
+      "3.2.46",
+      "3.2.70",
+      "3.2.71",
+      "3.2.72",
+      "3.2.73",
+      "3.2.74",
+      "3.2.75",
+      "3.2.80",
+      "3.2.82",
+      "3.2.90",
+      "3.2.94",
+      "3.2.49",
+      "3.2.50",
+      "3.2.76",
+      "3.2.79",
+      "3.2.89",
+      "3.2.91",
+      "3.2.93",
+      "3.2.103",
+      "3.2.83",
+      "3.2.81",
+      "3.2.100",
+      "3.2.88"
+    ],
+    "visually_inspected_printed_pages": [
+      129,
+      143,
+      144,
+      145,
+      147,
+      148,
+      149,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      170,
+      173
+    ],
+    "numeric_facts": {
+      "mchbar_pci_offset": "0x48",
+      "base_bits": [
+        17,
+        41
+      ],
+      "enable_bit": 0,
+      "controller_stride": "0x10000",
+      "channel_stride": "0x800",
+      "ddr4_channels_per_controller": 1,
+      "ddr5_channels_per_controller": 2,
+      "ddr_type_offset": "0xd800",
+      "rank_occupancy_offset": "0xe454",
+      "scheduler_offset": "0xe088",
+      "dimm_size_offset": "0xd80c",
+      "dimm_size_channel_stride": 4,
+      "dimm_size_nonzero_mask": "0x007f007f",
+      "roundtrip_latency_offset": "0xe020",
+      "power_down_offset": "0xe050",
+      "rtl_unit": "QCLK",
+      "chip_select_unit": "MC_DCLK",
+      "cpded_zero_allowed": true,
+      "refresh_policy_offset": "0xe438",
+      "self_refresh_offset": "0xe440",
+      "zq_calibration_offset": "0xe448",
+      "self_refresh_exit_offset": "0xe4c0",
+      "trefix9_unit": "1024_DCLK",
+      "raise_blk_wait_unit": "MC_DCLK",
+      "tzqcal_unit": "2*tCK",
+      "tzqcs_alias": {
+        "DDR4": "tZQCS",
+        "DDR5": "tZQLAT"
+      },
+      "tsr_alias": {
+        "DDR4": "tCKESR",
+        "DDR5": "Self_refresh_tCSL"
+      },
+      "txsdll_and_tsr_unit": "not specified; encoded only",
+      "refresh_codes_preserve_zero": true,
+      "ddrio_low_power_offset": "0xe0b8",
+      "ddrio_width_bits": 32,
+      "ddrio_fields": [
+        {
+          "name": "self_refresh_enable",
+          "low": 31,
+          "high": 31,
+          "unit": "flag"
+        },
+        {
+          "name": "power_down_enable",
+          "low": 30,
+          "high": 30,
+          "unit": "flag"
+        },
+        {
+          "name": "idle_enable",
+          "low": 29,
+          "high": 29,
+          "unit": "flag"
+        },
+        {
+          "name": "CKE_valid_enable",
+          "low": 28,
+          "high": 28,
+          "unit": "flag"
+        },
+        {
+          "name": "CKE_valid_length",
+          "low": 24,
+          "high": 27,
+          "unit": "DCLK"
+        },
+        {
+          "name": "self_refresh_length",
+          "low": 20,
+          "high": 23,
+          "unit": "MC_DCLK"
+        },
+        {
+          "name": "self_refresh_latency",
+          "low": 14,
+          "high": 19,
+          "unit": "8*tCK"
+        },
+        {
+          "name": "power_down_length",
+          "low": 10,
+          "high": 13,
+          "unit": "MC_DCLK"
+        },
+        {
+          "name": "power_down_latency",
+          "low": 5,
+          "high": 9,
+          "unit": "tCK"
+        },
+        {
+          "name": "idle_length",
+          "low": 1,
+          "high": 4,
+          "unit": "encoded"
+        },
+        {
+          "name": "raise_CKE_after_exit",
+          "low": 0,
+          "high": 0,
+          "unit": "flag"
+        }
+      ],
+      "odt_matrix_offset": "0xe080",
+      "odt_matrix_width_bits": 32,
+      "odt_matrix_enable_bit": "Mentioned in section 3.2.81 but not defined in the section 3.2.82 bit table; no position inferred",
+      "odt_matrix_unit": "odt_pin_mask",
+      "odt_matrix_pin_mapping": "Mask bits 3:0 select ODT pins 3:0 for access to the named target rank",
+      "odt_matrix_ddr5": "non-target ODT only",
+      "odt_matrix_active_state_verified": false,
+      "odt_matrix_fields": [
+        {
+          "name": "ODT_read_rank0_mask",
+          "low": 0,
+          "high": 3,
+          "rank_bit": 1
+        },
+        {
+          "name": "ODT_read_rank1_mask",
+          "low": 4,
+          "high": 7,
+          "rank_bit": 2
+        },
+        {
+          "name": "ODT_read_rank2_mask",
+          "low": 8,
+          "high": 11,
+          "rank_bit": 4
+        },
+        {
+          "name": "ODT_read_rank3_mask",
+          "low": 12,
+          "high": 15,
+          "rank_bit": 8
+        },
+        {
+          "name": "ODT_write_rank0_mask",
+          "low": 16,
+          "high": 19,
+          "rank_bit": 1
+        },
+        {
+          "name": "ODT_write_rank1_mask",
+          "low": 20,
+          "high": 23,
+          "rank_bit": 2
+        },
+        {
+          "name": "ODT_write_rank2_mask",
+          "low": 24,
+          "high": 27,
+          "rank_bit": 4
+        },
+        {
+          "name": "ODT_write_rank3_mask",
+          "low": 28,
+          "high": 31,
+          "rank_bit": 8
+        }
+      ],
+      "write_delay_offset": "0xe478",
+      "write_delay_width_bits": 32,
+      "write_delay_fields": [
+        {
+          "name": "Write_delay_add_tCWL",
+          "low": 6,
+          "high": 11,
+          "unit": "DCLK"
+        },
+        {
+          "name": "Write_delay_subtract_tCWL",
+          "low": 0,
+          "high": 5,
+          "unit": "DCLK"
+        },
+        {
+          "name": "Write_delay_add_1QCLK",
+          "low": 12,
+          "high": 12,
+          "unit": "flag",
+          "meaning": "Gear2 option; no effective delay inferred"
+        }
+      ],
+      "ddr4_temperature": {
+        "offset": "0xe428",
+        "width_bits": 32,
+        "reset": "0x01010101",
+        "fields": [
+          {
+            "name": "DDR4_temperature_rank0",
+            "low": 0,
+            "high": 1,
+            "rank_bit": 1
+          },
+          {
+            "name": "DDR4_temperature_rank1",
+            "low": 8,
+            "high": 9,
+            "rank_bit": 2
+          },
+          {
+            "name": "DDR4_temperature_rank2",
+            "low": 16,
+            "high": 17,
+            "rank_bit": 4
+          },
+          {
+            "name": "DDR4_temperature_rank3",
+            "low": 24,
+            "high": 25,
+            "rank_bit": 8
+          }
+        ],
+        "categories": [
+          {
+            "encoded": 0,
+            "name": "cold",
+            "range_celsius": "below 45",
+            "required_refresh_multiplier": 1
+          },
+          {
+            "encoded": 1,
+            "name": "normal",
+            "range_celsius": "45 to 85",
+            "required_refresh_multiplier": 1
+          },
+          {
+            "encoded": 2,
+            "name": "hot",
+            "range_celsius": "above 85",
+            "required_refresh_multiplier": 2
+          },
+          {
+            "encoded": 3,
+            "name": "reserved",
+            "error": "ENODATA"
+          }
+        ],
+        "freshness_verified": false,
+        "active_refresh_rate_inferred": false
+      }
+    }
+  },
+  "linux_pci_reference": {
+    "repository": "torvalds/linux",
+    "ref": "v6.12",
+    "path": "arch/x86/events/intel/uncore_snb.c",
+    "blob": "3934e1e4e3b166415e88892ed6819816570c9771",
+    "symbol": "PCI_DEVICE_ID_INTEL_RPL_1_IMC",
+    "value": "0xa700"
+  },
+  "implementation_scope": {
+    "cpuid_family": 6,
+    "cpuid_model": 183,
+    "pci_vendor": "0x8086",
+    "pci_device": "0xa700",
+    "physical_hardware_validated": false,
+    "register_count": 22,
+    "field_count": 83,
+    "write_operations": 0,
+    "capture_version": 6,
+    "legacy_versions": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hardware_reads": 59,
+    "cpuid_reads": 3
+  },
+  "exclusions": [
+    "mobile datasheet 764981 not used to authorize desktop accesses",
+    "no tWR from tWRPRE substitution",
+    "no assumed Gear override scaling",
+    "no motherboard DIMM-label inference",
+    "no timing writes or training commands",
+    "no LPDDR rank 4-7 interpretation",
+    "no empty-rank RTL measurements",
+    "no QCLK/MC_DCLK to tCK or nanoseconds conversion",
+    "no TXSR LPDDR interpretation for DDR4/DDR5",
+    "no implied units for TXSDLL or TSR",
+    "no recommended-configuration or training validation",
+    "no 9*tREFI inference from TREFIX9 name",
+    "no inferred ODT activation or electrical resistance",
+    "no absent-target-rank ODT mask values",
+    "no effective tCWL or IOL derived from write-delay configuration",
+    "no precise Celsius sample inferred from DDR4 categories",
+    "no category freshness or active refresh rate inference",
+    "no E424 MR4 temperature decode or DDR5 split-rank mapping"
+  ]
+}

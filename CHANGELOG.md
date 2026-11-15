@@ -1,5 +1,203 @@
 # CHANGELOG
 
+<!-- el7-recovery-bc30c4f -->
+2026-10-13：本批已验证提交 `bc30c4f`，新增 **EL7（Oracle Linux 7.9 x86_64）**，并同步恢复 GUI / CLI 的 AVX2 偏移、TCC 温控、限频原因与历史清除、最大非睿频倍率和封装热事件。
+
+- [EL7 安装与范围](docs/el7-port.md)、[整批验证交付](docs/el7-recovery-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38335611258) 4/4：各 22 CTest、291 场景组。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38335611273) 13/13：11 目标各 24 CTest、794 份 JSON、32 场景组。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38335611277) 26/26：11 目标及两个 Qt 基线各 135 项 GUI 测试，12 套匹配内核 VM。
+- `dist/gui-cli-el7-recovery-bc30c4f/`：33 个安装包、固定提交源码和 SHA256。
+
+ICCmax/VR 供电域、增强 TVB/Vmax、部分 AMD 与主板调参仍在恢复；[ICCmax 新证据](docs/intel-iccmax-research.md)没有计作已开放功能。真机调参和 Secure Boot 尚未验收。以下为历史记录。
+<!-- /el7-recovery-bc30c4f -->
+
+<!-- amd-curve-recovery-06b477c -->
+## 未发布 — 2026-10-10（AMD Shimada 原始曲线查询）
+
+- 新增显式固件 CCD/core 单次查询；每次核对 AMD family 1Ah / PCI 1022:153a / BDF0。
+- 独立 B8/BC 查询通道先等待空闲，随后严格检查 response 1 和返回读取；超时、取消、身份/访问错误不发布数值。
+- 界面显示原始十六进制与有符号十进制；目标改变或查询失败清空结果；曲线设置与自动核心映射尚未恢复。
+- 原构造 98 路径、查询 71 场景确认原版错误后继续读、输入截断及忽略对象 BDF；新增 7 核心场景组和 3 Qt 回归。
+- `06b477c`：核心 4/4、Linux 23/23；7 CTest / 56 场景组、32 Qt / 32 Python、65 分析测试、11 内核 VM、20 包、200 图。
+- 后续目标列表和 setter 的静态研究独立记录，不计入上述运行时功能或测试数字。
+
+以下保留此前验证记录。
+
+<!-- intel-ratio-recovery-fa39af6 -->
+## 未发布 — 2026-10-10（client 最大 OC 倍频与 AMD 输入绑定）
+
+- 新增 core/cache 最大 OC ratio 的独立输入与提交，限制 1–85，完整保留电压字段；复用有界事务、锁/旧值检查及完整回读。
+- 原 client 257→1 截断、忽略错误及无界等待由 108 个原指令场景复现，新实现拒绝越界/不确认失败结果。
+- AMD 六个字段与原 Qt 布局/标签对应，补齐第二平台标志的来源；仍未据标签猜测 MP1/BIOS 参数语义。
+- `fa39af6`：核心 4/4，Linux 23/23；49 核心场景组、29 Qt / 31 Python、11 内核 VM、20 包和 200 图。
+- 后续 AMD 曲线查询另有静态记录，不计入本次生产功能/测试；四模块完整还原及真机验收仍待完成。
+
+以下保留此前验证记录。
+
+<!-- intel-oc-recovery-90e16fb -->
+## 未发布 — 2026-10-10（Intel client offset 与后续 AMD 限制研究）
+
+- 新增 Intel Controls 的 core/cache voltage 子页与独立 C++ 核心；仅开放 Family 6 Model B7，保持 server/VF 独立边界。
+- 修改 offset 保留 target/mode/ratio，重读比较、锁检查、有界 busy、错误状态及完整回读；不重试未确认写入。
+- 90e16fb 核心 4/4、Linux 23/23：45 核心场景组、27 Qt / 31 Python、11 内核 VM、20 包和 200 图归档。
+- UMC 原指令实验新增 16 刷新槽各连续执行两次，已进入该生产提交的云端研究门禁。
+- 本地新增 AMD 六字段槽 882 项原指令实验和 3 项回归，发现乘法回绕、MP1 命令重用、参数丢弃和无条件成功提示。
+- 四模块全功能还原及真机验收仍未完成，具体阻碍集中记录在 docs/recovery-status.md。
+
+
+以下为此前记录；最新生产代码及验收结果以上述版本为准。
+
+<!-- umc-recovery-728671d -->
+## 未发布 — 2026-10-10（UMC 与 CPU 拓扑恢复）
+
+- AMD UMC 独立核心、212 描述符 / 12 分组、16 刷新槽、明确地址选择、失败清空及 JSON 保存/导入。
+- 原指令 5 组字段向量及 19 组完整构造实验进入云端门禁；修正重复字段遮蔽，拒绝无有效频率的地址。
+- AMD CPUID 80000026h 逐级读取，保留稀疏 APIC ID，不假定其等于固件调参编号。
+- 728671d：核心 4/4、Linux 23/23；24 Qt / 30 Python、35 核心场景组、11 内核 VM、20 个包与 180 张截图已归档。
+- 新增原 PStates Apply 静态证据；旧版 VID / 核心掩码问题不作为新写入实现，剩余边界见功能文档。
+
+以下保留此前记录；本次新增功能与验证以以上链接为准。
+
+
+## 未发布 — 2026-10-10（平台控制与内存主板恢复增量）
+
+- 硬件服务增加整段事务、截止时间/取消、保留位更新、锁位/旧快照预检及部分失败报告。
+- PStates 保留只读边界，显示完整 9 位 VID 和 Idd 编码；Intel 新增 RAPL PL1/PL2 与 HWP 设置及 DTS 温度。
+- AMD 恢复三套明确区分的 BIOS SMUIO；Shimada 控制命令与 per-core 频率编码，拒绝不匹配身份和未知命令。
+- 新增主板/BIOS、内核传感器和已有 SPD 接口；DDR4/DDR5 基础 CRC、组织/限定容量/料号及 SPD 基础时序。
+- 交叉核对厂商资料修正 DDR5 x8 解码；增加固定 CRC、损坏/截断数据和 DDR4 有符号细调回归。
+- `0b514bb`：核心 4/4 环境通过，Linux 23/23；十目标各 21 Qt / 29 Python，11 内核 VM，20 个 DEB/RPM 已归档。
+- 四台真机未验证；其余原版调参、运行时序与板级写入没有标为完成。范围见 docs/platform-controls.md。
+
+## 未发布 — 2026-10-09（Linux 授权、运行依赖与实际内核加载）
+
+- 新增无 Qt 的硬件辅助程序、固定格式私有 socket、明确授权/取消；GUI 保持普通用户权限。
+- Linux 系统信息与动态 CPU 亲和性独立适配，默认选择可用 CPU，提供无需显示和硬件访问的 --diagnose。
+- GUI/DKMS 分离依赖；安装包声明 pkexec/polkit，辅助程序无 SUID，设备保持 root:root 0600。
+- 拒绝畸形请求、截断数据和错误输出；通信失败关闭连接，不重发写操作，并明确提示写入结果不能确认。
+- 十目标在干净运行环境验证真实授权客户端、拒绝、退出清理、诊断和窗口，再安装工具链验证 DKMS。
+- 增加 QEMU 目标内核加载/通信/卸载；EL 从同时提供头文件和镜像的最新配对构建，修复软件源不同步。
+- `88999aa` / 37923477646 完整 23/23；11 套内核启动、每目标 17 Qt/28 Python、四环境核心 18 场景组通过。
+- 20 个 DEB/RPM 与源包、100 张截图、完整报告已归档到 dist/linux-integration-88999aa 和 docs/validation/linux-integration-ci-88999aa.json。
+- HAL、内核实现和 96 字节 ABI 未改。剩余原版平台面板、物理硬件、交互认证、Secure Boot 和跨版本升级不在本轮通过范围。
+
+## 未发布 — 2026-10-09（功能核心与系统后端分离）
+
+- 将 AMD PStates 和寄存器请求/校验/串行服务提取为独立 C++11 核心，增加可替换 HardwareBackend。
+- Linux HAL 与 CPUID 亲和性处理移至适配器，Qt 界面复用核心规则；未知地址空间在访问前拒绝，失败输出统一清空。
+- 增加独立 CMake、13 个核心场景组及跨编译器 Actions；Qt 回归补充不可用后端和 CPUID 错误路径。
+- `beb10b7` 已云端验证：独立核心 4/4、Linux 完整矩阵 23/23；基线和十目标各 13 项 Qt 测试，每目标 26 项 Python 无跳过。
+- 已归档 20 个桌面阶段 DEB/RPM 包、模块/源码包与日志，见 docs/validation/refactor-hardware-ci-beb10b7.json；20 个重构文件与云端源码包匹配。
+- Linux HAL、内核和 96 字节 ABI 保持原实现。Windows/macOS 仅验证核心；其硬件后端、完整平台面板与目标真机验收仍在后续阶段。
+
+## 未发布 — 2026-10-09（先重构后移植：PStates业务核心分层）
+
+- 按作者最终澄清统一主线：先重构OCTool程序、驱动与配套组件，再移植重构产物；原版私有运行库/加载器研究作为对照资料。
+- 从Qt页抽离标准C++的PStates识别、采样、快照和频率解码，通过只读PstateReader接入现有HardwareAccess；错误、完整原始值和界面行为沿用原规格，未新增硬件字段或写入。
+- 两个qmake工程通过common.pri接入核心，新增7组独立核心回归及port unittest编译入口；既有Qt/HAL集成回归保留。
+- 本机port测试36通过/5跳过，其中新核心编译测试因无C++工具链跳过；本批C++/Qt编译、Linux CI与真机尚未执行。功能重构仍未完成。
+
+## 未发布 — 2026-10-09（原发行包组件与Windows参考核对）
+
+- 按作者截图固定移植范围：原octool、mylib、三份peter_kernel模块、启动/依赖脚本、polkit及readme；文档新增逐组件入口、依赖和完成判据。
+- 新增静态清单工具与Linux 60文件/Windows 150文件证据，重复生成及210文件哈希复核一致；原ELF依赖/版本和三模块vermagic由既有解析器交叉核对。
+- 更正mylib实际为52项；确认两个IntxLNK记录、10项未附带直接依赖、run_lib系统库替换和apt命令粘连；明确当前普通用户诊断启动器尚未覆盖原pkexec交付。
+- Windows两份主EXE哈希延续旧参考，较历史清单缺WinRing0x64.sys；导出接口只用作目标后端对照。原ELF、原模块、Windows输入及生产实现未改，未新增Linux运行/驱动加载/真机成绩。
+
+## 未发布 — 2026-10-09（Ubuntu22.04跨发行版移植准备）
+
+- 按作者澄清调整任务主线：目标是octool从Ubuntu22.04到其他系统迁移，功能逆向资料保留但不作为迁移前置条件；docs/README.md及multi-distro.md已明确。
+- 原版legacy-runtime诊断从固定EL三目标改为复用既有十目标矩阵，支持all/子集及Ubuntu22源系统对照；新增APT/DNF显示镜像准备和运行时发行版/架构校验。
+- 包查询按deb/rpm选择，显示后端按矩阵选择，修复Ubuntu/Debian依赖rpm及Ubuntu26错误走Xvfb的问题；前置测试补齐Unicorn依赖。
+- 修复原版窗口门禁累计错误对话框停留时间的问题，Work Tool需独立连续显示5秒；不改变unsupported失败结论。
+- 新增10项回归，本地全套174通过/7项Linux条件跳过；Python兼容语法、Bash语法、源码包/静态门禁通过。当前没有本批新Linux容器/CI/真机结果，生产GUI/HAL/内核/原ELF/96字节ABI未改。
+
+## 未发布 — 2026-10-09（NVL子对象与移植准备）
+
+- 新增25函数25511字节及639项原指令实验，执行两个完整子对象构造器、时序析构/getter/查询和11个CPU方法；623返回、7范围异常、9预期预算停止。
+- 提取125条主描述、44条辅助描述及原标签/换算为analysis/contracts/nvl-components.json，保留源地址/哈希及未确认单位和绑定；19项回归从原构造重新生成并比较契约。
+- 复现构造无界等待、101次busy后仍返回、第二控制器fallback偏移、临时共享基址、降序插值回绕和标志不断追加；这些是移植需处理的反例，原ELF未修补。
+- 修正分析提取器的同名编译器函数选择，支持按原CALL地址校验指定。新fixture及默认Apply提取都与固定ELF复提取结果一致。
+- 平台恢复文档新增HAL复用、整段命令事务、显式探测/快照、UI分离和实施验收顺序；refresh归档602个直接CALL位置/27个目标，仍属静态证据。
+- 本地全套164通过/7项Linux条件跳过，无失败或错误；源码包、ABI/HAL、语法/文档链接和GUI预检通过。CI新增实验及契约比较，当前无新云端或真机结果，生产代码/96字节ABI未改。
+
+## 未发布 — 2026-10-09（完整CPU拓扑与NVL核心表）
+
+- 新增16函数8497字节及134项实验，执行完整My_Processor_Cores构造/析构、CPUID/缓存/亲和性包装和NVL空表重建；同一原拓扑对象继续进入ratio/UFS设置。
+- 确认hwloc初始化失败沿用R12、亲和性失败仍读取并返回成功、计数和类型使用不同CPU索引，以及分组受失败MSR读取影响。新增13项回归，该阶段139通过/7跳过。
+- 再新增3段1075字节及45项末段表实验，9项接原CPU构造；17组/65项等场景写入相邻表或计数字段，原函数继续完成。新增6项回归。
+- 全部本地145通过/7项Linux条件跳过、0失败/错误；两份新fixture共9572字节与固定原ELF一致，22个表store绑定核对，源码包往返/确定性、ABI/HAL哈希、语法/文档链接及GUI预检通过。
+- 两组研究和产物接入CI配置；当前无新云端或真机结果。证据见docs/legacy-nvl-profile.md及docs/validation/legacy-{cpu-topology,nvl-coremaps}-{windows,local}.json。
+- 未修改原ELF及生产GUI/HAL/内核/96字节ABI。原缺陷尚未修补，NVL完整前置初始化、子构造器、栈收尾/异常展开及其他面板仍待恢复。
+
+## 未发布 — 2026-10-09（NVL拓扑来源与构造路由）
+
+- 新增14段3553原代码字节，执行NVL构造拓扑片段、MSR54解码、instance计算及原vector增长；完整大构造仍未恢复。
+- 130项实验确认CHA/CCD查询为空、临时CHA槽沿用旧字节、UFS索引0哨兵覆盖、标识位重合/截断及失败读取重复前一CPU标识。
+- 把片段生成的同一对象交给原ratio/UFS setter，核对+e18=8的命令路由及真实CPU路径。新增8项回归，全部本地126通过/7跳过，无失败或错误。
+- 新步骤/产物加入CI；当前仍无新云端或真机结果。证据见docs/validation/legacy-nvl-topology-{windows,local}.json，原ELF和生产代码/ABI未改。
+
+## 未发布 — 2026-10-09（NVL完整存取调用者与9595时钟线程）
+
+- 新增23941字节的22段原函数fixture，执行完整Save/Load调用者和真实逐核/VF查询、UFS、ARL时钟、OCTVB构造/查询/析构及Wr199。
+- 96项实验确认未赋值导出、取消前设备请求、流写入/关闭失败后Saved、真实16点VF查询覆盖、OCTVB文件数据未提交及UFS旧栈数据沿用。
+- 新增9595的14个原函数fixture及125项实验，接回NVL Load；执行数值换算、SMB/EC路由、原线程thunk/工作函数，确认负数截断及完成前可能Applied。
+- 新增19项回归；该阶段本地118通过/7项Linux条件跳过，无失败或错误。源码包往返、确定性、ABI/HAL哈希、语法、文档链接和GUI preflight通过。
+- CI新增两个实验/产物，但当前修改没有新云端结果。Qt/流/配置、设备后端、调度和refresh等边界见docs/legacy-nvl-profile.md；旧ELF和生产硬件代码/ABI未修改。
+
+## 未发布 — 2026-10-09（NVL ratio列表与Save入口副作用）
+
+- 新增6633原代码字节，执行完整ratio Set/Get、vector扩容及Save入口/清理片段；
+  Load推进到0x618ee6，Save到0x6168b4，均停在时钟字段前。Qt转换、对象配置和I/O仍合成。
+- 核对64字节/4组字段形成32笔MSR150请求，命令路由依赖当前配置三字段，数值仅保留低8位；
+  短向量在部分写入后才报范围错误。Get清空旧列表后分步追加，末次read失败仍消费旧缓冲。
+- 确认Save入口读取控件前即调用percoreoverride_en并尝试两笔命令；64个toUInt不请求成功标志，
+  原字段生成→Load消费往返复现高字节丢失。未声称执行完整Save/真实Qt或确定硬件参数合法域。
+- 240项实验符合预期（含17项预期预算停止），新增9项回归；全部本地99通过/7项Linux条件跳过，无失败。
+  实验接入CI配置，当前修改未运行新Linux CI或真机。证据在docs/legacy-nvl-profile.md及
+  docs/validation/legacy-nvl-ratios-{windows,local}.json；旧程序缺陷尚未修复，生产硬件代码/ABI未改。
+
+## 未发布 — 2026-10-09（NVL逐核字段、CPU路由与VF往返）
+
+- 新增4个原helper及保存逐核片段，共1857原指令字节；Load从原入口执行到0x618aa5。
+  保存片段合成Rd_PC_Ratio/VF查询结果，明确不代表完整Save或实际硬件查询已经恢复。
+- 核对7组文件字段、两份CPU编号/命令内核心标识映射；Tx按编号构造设备路径，VF走CPU0并编码核心ID。
+  当前对象核数驱动循环，未使用文件核数字段；合成129行场景暴露相邻数组跨界读取。
+- 原VF第16点读取下一核心行，命令点号按低4位回绕。原保存片段两核各16项时发生同址覆盖，
+  原加载往返确认第一核末值由8变成第二核首值-7。范围检查、写失败及无界轮询仍不是事务校验。
+- 逐指令复现有符号16位输入到32位乘法/截断/掩码编码，±2098附近乘法溢出导致符号编码反转；
+  不猜物理单位或合法域，不将此算法直接作为新GUI安全换算。
+- 146项有界实验符合预期，新增8项回归；本地analysis64通过/3跳过，port26通过/4跳过。
+  新实验已接入CI配置但未运行新的Linux CI/真机。研究与验证在docs/legacy-nvl-profile.md及
+  docs/validation/legacy-nvl-cores-{windows,local}.json；旧ELF/生产GUI/HAL/模块/96字节ABI未改。
+
+## 未发布 — 2026-10-09（源码快照修复与NVL固定MSR前置序列）
+
+- 修复本机Windows/Python3.14源码快照解包的realpath权限错误。对普通文件/目录先做完整命名空间验证，
+  再独占创建和复制内容；拒绝穿越、Windows别名、重复冲突、链接和特殊文件，剥离危险元数据。
+  新增5项归档回归，原失败用例通过；静态检查增加实际源包逐文件解包比较。
+- 用合成文件复现源包生成器误收.env/.env.*及p12/pfx，补充各层目录的排除及扩展名大小写处理，
+  同步忽略pfx。新增确定性/公开内容/执行位回归，未检查真实凭据或声称已发生历史泄漏。
+- 从固定原ELF提取3个helper共258字节，完成NVL导入的percoreoverride_en、Wr1AD、Wr650固定前置序列。
+  59项原指令实验和5项回归确认短读仍尝试4笔MSR写入、I/O错误未传播、两段busy循环缺少超时。
+  新实验及报告已接入CI；旧ELF和生产GUI/HAL/内核/96字节ABI未改，Profile恢复尚未完成。
+- 本地port26通过/4跳过，analysis56通过/3跳过，无失败/错误；源包确定性与解包字节一致、ABI/HAL哈希、
+  15个port脚本语法、文档链接及GUI preflight通过。当前修改的Linux CI/POSIX权限/真机结果仍待执行，
+  不复用f1e89d6的成功状态。证据见docs/validation/issue-fixes-2026-10-09.json及NVL接续报告。
+
+## 未发布 — 2026-10-09（工程调研与当前提交验证复核）
+
+- 基于 f1e89d6 核对 GUI/HAL/96 字节 ABI/模块、逆向实验及十目标构建；调研结果写入
+  docs/project-research-2026-10-09.md，区分新基础版、旧二进制缺陷、实机缺口和接续优先级。
+- 通过 GitHub 插件核实远端研究分支与本地一致，比远端 main 多 29 个提交；无已发布 Release。
+  portability37868105843 的 23/23 作业和 probe37868105611 均成功，Linux24/54项测试无跳过，
+  14组共4367项原指令实验符合预期。归档全部job状态、23份artifact元数据及抽查日志；
+  未下载重算包哈希、未宣称本轮重新完成Linux/Windows全量报告比较。
+- 本地 Windows 分析测试51通过/3跳过；移植测试19通过/4跳过/1个tarfile realpath权限错误，
+  原样记录失败，不绕过安全过滤。GUI preflight、ABI/HAL哈希、文档链接和确定性源包检查通过。
+  证据为docs/validation/project-research-2026-10-09.json。仅更新文档与证据，未修改生产代码或执行硬件操作。
+
 ## 未发布 — 2026-10-09（NVL配置导入门禁到首个原MSR请求）
 
 - 第三个NGU调用者确认为已连接的Load Profile槽，导出/加载完整静态报告；新fixture6381原字节

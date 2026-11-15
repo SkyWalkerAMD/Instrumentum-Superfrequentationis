@@ -9,7 +9,7 @@ from pathlib import Path
 from build_packages import ROOT, version
 
 SKIP_DIRS = {".git", "build", "dist", "__pycache__", ".tmp_versions"}
-SKIP_SUFFIXES = {".pyc", ".o", ".a", ".so", ".ko", ".mod", ".zip", ".key", ".der", ".pem"}
+SKIP_SUFFIXES = {".pyc", ".o", ".a", ".so", ".ko", ".mod", ".zip", ".key", ".der", ".pem", ".p12", ".pfx"}
 SKIP_NAMES = {"loopback", "transport", "bus-acpi", "bus-noacpi", "port-thread",
               "capture-harness", "octool_parity", "hwio_smoke", "gui-regression", "Module.symvers", "modules.order"}
 
@@ -25,11 +25,16 @@ def create(output):
         # source copy under build/, so rglob would scan those copies repeatedly.
         subdirs[:] = [name for name in subdirs if name not in SKIP_DIRS]
         for name in names:
+            if name in SKIP_DIRS:
+                continue  # A linked worktree has a .git file, not a directory.
             p = Path(directory) / name
             rel = p.relative_to(ROOT)
             if not p.is_file():
                 continue
-            if p.suffix in SKIP_SUFFIXES or p.name in SKIP_NAMES or p.name.endswith((".tar.gz", ".tar.xz", ".mod.c", ".cmd")):
+            lower_name = p.name.casefold()
+            if (p.suffix.casefold() in SKIP_SUFFIXES or p.name in SKIP_NAMES or
+                    lower_name == ".env" or lower_name.startswith(".env.") or
+                    lower_name.endswith((".tar.gz", ".tar.xz", ".mod.c", ".cmd"))):
                 continue
             if rel.parts[:2] == ("port", "tests") and p.suffix == ".bin":
                 continue

@@ -1,5 +1,11 @@
 # octool Linux 多发行版适配分析：el8–el10、Ubuntu 20.04 / 22.04 / 24.04 / 26.04
 
+2026-10-09接续说明：本文保留早期研究记录。作者最终明确先重构整套组件，再移植重构版本，当前入口见
+[组件迁移表](../../docs/multi-distro.md)与[输入复核](../../docs/validation/component-porting-inputs-20261009.json)。
+原包mylib实际为52个文件（50个ELF、2个IntxLNK），下文旧“55项”计数已由此次直接ZIP核对更正。
+用户态还有模块握手、权限、显示及错误路径需要验证；OpenCV未列入DT_NEEDED不足以排除所有动态使用。
+涉及私有库、模块能力与完整运行的早期结论须结合最新报告的限定范围阅读。
+
 - 日期：2026-09-29（第二轮修订同日，见文末「修订记录」）
 - 分析对象：`OCTool0528.zip`（Windows，`Tool.exe` PE 时间戳 2026-09-06）、`octool-linux.zip`（Linux，`octool` 文件时间 2026-06-14）
 - 方法：静态分析（ELF / PE / DWARF / 内核模块 `__versions`）加实测

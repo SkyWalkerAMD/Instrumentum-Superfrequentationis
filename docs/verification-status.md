@@ -1,8 +1,335 @@
 # 验证状态与输入证据
 
-更新：2026-10-08。源码、构建配置、容器测试和真实硬件验收分别记录，不能互相替代。
+<!-- intel-energy-61a0494 -->
+2026-10-13：最新验证生产提交 `61a0494`，GUI / CLI 同步恢复 **Intel 节能睿频与 Race to Halt**。
+B7 裸机；两项独立启用/禁用，完整旧值检查、保留其它位、完整读回。
+
+- [实现范围](intel-energy.md)、[验证交付](intel-energy-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38323413941) 4/4，各 19 CTest、268 场景组。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38323414012) 12/12，十目标各 21 CTest、657 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38323413900) 23/23，十目标各 115 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-energy-61a0494/`：30 个安装包、源码及 SHA256。
+
+增强 TVB、Vmax、逐物理核心表及其它原版缺口和真机验收仍未全部完成。以下保留历史记录。
+<!-- /intel-energy-61a0494 -->
+
+<!-- intel-ring-c6e9599 -->
+2026-10-12：最新验证生产提交 `c6e9599`，GUI / CLI 同步恢复 **Intel Ring DownBin**。
+B7 裸机；独立启用/禁用，含锁、旧值和完整回读检查，保留 TVB / Vmax 等其它位。
+
+- [实现范围](intel-ring-downbin.md)、[验证交付](intel-ring-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38258982087) 4/4，各 18 CTest、256 场景组。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38258988264) 12/12，十目标各 20 CTest、585 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38258946852) 23/23，十目标各 109 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-ring-c6e9599/`：30 个安装包、源码及 SHA256。
+
+Vmax、逐物理核心表、其它原版缺口及真机验收仍未全部完成。以下保留历史记录。
+<!-- /intel-ring-c6e9599 -->
+
+<!-- intel-tvb-edit-494b8f0 -->
+2026-10-12：最新验证生产提交 `494b8f0`，GUI / CLI 同步恢复 **Intel TVB 分档单字段编辑**。
+B7 裸机；温度 A/B、降倍率 A/B，保守范围内单项设置，含旧值核对和完整读回。
+
+- [实现范围](intel-tvb-table-edit.md)、[验证交付](intel-tvb-edit-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38238262625) 4/4，各 18 CTest、255 场景组。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38238267459) 12/12，十目标各 20 CTest、564 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38238260581) 23/23，十目标各 108 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-tvb-edit-494b8f0/`：30 个安装包、源码及 SHA256。
+
+逐物理核心表、其它原版缺口及真机验收仍未全部完成。以下保留历史记录。
+
+<!-- intel-tvb-table-aca1652 -->
+2026-10-12：最新验证生产提交 `aca1652`，GUI / CLI 同步恢复 **TVB 温度与降倍率分档查询**。
+限定 Intel 06_B7 裸机；支持单项或八项候选扫描，显示两组温度、降倍率及逐项错误。
+
+- [实现范围](intel-tvb-table.md)、[验证交付](intel-tvb-table-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38225310065) 4/4，各 244 场景组；含 8 组新表查询。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38225315230) 12/12，十目标各 19 CTest、520 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38225308264) 23/23，十目标各 102 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-tvb-table-aca1652/`：30 个安装包、源码及 SHA256。
+
+分档写入、逐物理核心表、其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- intel-tvb-743c40f -->
+2026-10-12：最新验证生产提交 `743c40f`，GUI / CLI 同步恢复 **TVB 高温倍频裁剪与电压优化开关**。
+限定 Intel 06_B7 裸机；检查锁、旧配置、错误码和完整回读，保留其它位。
+
+- [实现范围](intel-tvb.md)、[验证交付](intel-tvb-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38219382818) 4/4，各 236 场景组；含 10 组 TVB。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38219387307) 12/12，十目标各 18 CTest、493 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38219380980) 23/23，十目标各 98 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-tvb-743c40f/`：30 个安装包、源码及 SHA256。
+
+TVB 分档表、其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- intel-refresh-97c1b22 -->
+2026-10-12：最新验证生产提交 `97c1b22`，GUI / CLI 同步增加 **Intel 刷新、自刷新与 ZQ 参数**。
+限定 B7/A700，18 寄存器 / 57 字段；按类型显示别名及单位，兼容旧 v1/v2 快照。
+
+- [实现范围](intel-memory-refresh.md)、[验证交付](intel-refresh-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38208752141) 4/4，各 226 场景组；23 组 Intel 内存及内存安全检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38208752189) 12/12，十目标各 17 CTest、462 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38208752202) 23/23，十目标各 93 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-refresh-97c1b22/`：30 个安装包、源码及 SHA256。
+
+其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- intel-clock-b3a40d7 -->
+2026-10-12：最新验证生产提交 `b3a40d7`，GUI / CLI 同步新增 **Intel BCLK 与最后一次 MRC 请求**。
+限定 B7/A700，三个共享 PCU 寄存器和独立快照；历史训练请求不代表实时内存频率。
+
+- [实现范围](intel-clock.md)、[验证交付](intel-clock-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38200818742) 4/4，各 221 场景组；12 组 Intel 时钟及内存安全检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38200822292) 12/12，十目标各 17 CTest、450 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38200800678) 23/23，十目标各 91 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-clock-b3a40d7/`：30 个安装包、源码及 SHA256。
+
+其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- intel-extended-ec6077e -->
+2026-10-12：最新验证生产提交 `ec6077e`，GUI / CLI 同步补充 **Intel 各 Rank RTL 与掉电时序**。
+限定 B7/A700，扩展为 14 寄存器 / 43 字段，按字段保留时钟单位，兼容 v1 快照。
+
+- [实现范围](intel-memory-extended.md)、[验证交付](intel-extended-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38185638950) 4/4，各 209 场景组；18 组 Intel 内存及内存安全检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38185638958) 12/12，十目标各 16 CTest、430 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38185638884) 23/23，十目标各 86 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-extended-ec6077e/`：30 个安装包、源码及 SHA256。
+
+其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- intel-memory-001c804 -->
+2026-10-12：最新验证生产提交 `001c804`，GUI / CLI 同步新增 **Intel Raptor Lake-S 内存时序读取与快照**。
+限定 B7/A700，读取 30 字段；核对空通道、两次采样和 Gear 状态，支持两端离线快照互通。
+
+- [实现范围](intel-memory.md)、[验证交付](intel-memory-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38148549524) 4/4，各 205 场景组；SPD / PM / UMC / Intel 内存检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38148554697) 12/12，十目标各 16 CTest、422 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38148404619) 23/23，十目标各 84 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-intel-memory-001c804/`：30 个安装包、源码及 SHA256。
+
+其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- ddr4-asymmetric-57924bb -->
+2026-10-11：最新验证生产提交 `57924bb`，GUI / CLI 同步完成已确认的 **DDR4 非对称容量**：
+SDP/DDP rank 分配、离散密度等级与两组 3DS 层数分别计算，显示容量分项和合计。
+
+- [解码范围](ddr4-asymmetric.md)、[验证交付](ddr4-asymmetric-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38143970745) 4/4，各 191 场景组；SPD / PM / UMC 内存检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38143970568) 12/12，十目标各 15 CTest、402 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38143970549) 23/23，十目标各 79 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-ddr4-asymmetric-57924bb/`：30 个安装包、源码及 SHA256。
+
+其它原版功能及目标真机验收仍未全部完成。以下保留历史记录。
+
+<!-- mixed-turbo-6433918 -->
+2026-10-11：最新验证生产提交 `6433918`，GUI / CLI 同步完成 **Intel 中间组活动核心阈值编辑**
+和 **DDR5 混合 rank 容量分项**。保留末组阈值和全部倍率；两组内存分别使用自身位宽和堆叠层数。
+
+- [阈值规则](turbo-thresholds.md)、[混合内存](spd-asymmetric.md)、[验证交付](mixed-turbo-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38140350467) 4/4，各 185 场景组；SPD / PM / UMC 内存检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38140353378) 12/12，十目标各 15 CTest、392 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38140349232) 23/23，十目标各 77 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-mixed-turbo-6433918/`：30 个安装包、源码及 SHA256 校验文件。
+
+原版全部功能及目标真机验收尚未完成。以下保留历史记录。
+
+<!-- amd-pm-62e7bd8 -->
+2026-10-11：最新验证生产提交 `62e7bd8`，GUI / CLI 同步新增 **AMD PM 遥测与快照互通**。
+八个精确版本、24 项公共字段；支持原始表和 JSON 离线导入，并可读取已有兼容驱动。
+
+- [实现说明](amd-pm-recovery.md)、[功能对照](frontend-progress.md)、[验证交付](amd-pm-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38135506440) 4/4，各 173 场景组；PM / SPD / UMC 内存检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38135503372) 12/12，十目标各 15 CTest、362 份 JSON。
+- [GUI / 驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38135499975) 23/23，十目标各 73 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-amd-pm-62e7bd8/`：30 个安装包、源码及 SHA256 校验文件。
+
+完整 PM 表、原生传输、其余调参功能及真机验收尚未完成。以下保留历史记录。
+
+<!-- spd-user-enhanced-75c5c8b -->
+2026-10-11：最新验证生产提交 `75c5c8b`，GUI / CLI 同步增加 **XMP 3.0 用户槽读取与 EXPO 1.0 增强时序存储值**。
+独立检查捕获状态和 CRC，支持有效数据的零 CRC；用户槽与增强功能的启用状态仍为未知。
+
+- [实现说明](spd-user-enhanced.md)、[功能对照](frontend-progress.md)、[验证交付](spd-user-enhanced-validation.md)。
+- [共同核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38130003195) 4/4，各 154 场景组；SPD/UMC 内存检查通过。
+- [CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38130005949) 12/12，十目标各 14 CTest、342 份 JSON。
+- [GUI/驱动](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38130002165) 23/23，十目标各 68 Qt 测试、11 套内核 VM。
+- `dist/gui-cli-spd-user-enhanced-75c5c8b/`：30 个安装包、源码及 SHA256 校验文件。
+- [AMD PM 表后续研究](amd-pm-table-followup.md)固定八个版本和部分字段，尚未接入实时读取。
+
+原版全部功能与真机调参验收尚未完成。以下保留历史记录。
+
+<!-- amd-curve-recovery-06b477c -->
+最新生产代码 `06b477c` 已验证：[核心 4/4](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38013841095)、[Linux 23/23](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38013841147)。
+新增 [Shimada 曲线原值查询](amd-curve-query-recovery.md)，输入为显式固件编号，失败结果不会显示为有效值。
+十个 x86_64 Linux 目标各 32 Qt / 32 Python；四个核心环境各 7 CTest / 56 场景组；65 分析测试、11 套目标内核 VM。
+安装包位于 `dist/amd-curve-recovery-06b477c/`：每目标 GUI + DKMS，共 20 个 DEB/RPM，另有源码包、侧车 SHA 和 `SHA256SUMS`。
+[完整证据](validation/amd-curve-recovery-ci-06b477c.json)包含产物哈希、源码比对、原指令实验及 200 张截图。
+曲线设置、物理核心映射和四台目标机器的固件行为仍未验收；[剩余功能](recovery-status.md)另列。
+
+以下保留此前验证记录。
+
+<!-- intel-ratio-recovery-fa39af6 -->
+最新生产代码 `fa39af6` 已验证：[核心 4/4](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38011778227)、[Linux 23/23](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38011778246)。
+新增 [core/cache 最大 OC 倍频](intel-ratio-recovery.md)，两种设置均保留其它字段并完整回读。
+十个 x86_64 Linux 目标每个 29 Qt / 31 Python，各核心环境 6 CTest / 49 场景组，11 套真实目标内核 VM 启动。
+安装包保存于 `dist/intel-ratio-recovery-fa39af6/`：每目标 GUI + DKMS，共 20 个 DEB/RPM；另有源码包、侧车 SHA 和 `SHA256SUMS`。
+[完整证据](validation/intel-ratio-recovery-ci-fa39af6.json)包含产物哈希、源码比对、原指令观测和 200 张界面截图。
+目标物理机器的固件行为、Secure Boot 和实际电压/频率效果未验收；[剩余功能](recovery-status.md)仍独立列出。
+
+以下保留此前验证记录。
+
+<!-- intel-oc-recovery-90e16fb -->
+2026-10-10：最新验证生产代码为 `90e16fb`，分支 `refactor/platform-recovery`。
+在 UMC 212 字段、快照文件和 AMD 拓扑基础上，新增 Raptor Lake-S core/cache 电压 offset：
+分别选域、保持其它字段、检查锁和旧值、有限等待与写后回读。
+功能边界与剩余工作统一见[还原状态](recovery-status.md)，实现见[Intel offset](intel-oc-recovery.md)。
+
+- [Linux](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38009434518) 23/23，通过十目标；每目标 27 Qt / 31 Python，11 套目标内核 VM 启动。
+- [独立核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38009434514) 4/4，各 6 CTest / 45 场景组。
+- 20 份 DEB/RPM、源码包和校验表已归档至 `dist/intel-oc-recovery-90e16fb/`；[完整结果](validation/intel-oc-recovery-ci-90e16fb.json)含 200 张截图及源码/产物哈希。
+- [AMD 六字段研究](amd-limits-recovery.md)另有 882 项本地原指令实验和 3 项回归；它们没有被算入上述生产代码的云端测试数。
+
+原版全部功能仍未完成：PStates 设置、Intel server 电压域 / VF / fabric、AMD 完整 PBO/MP1 高层调参，
+以及 Intel 训练时序与板级 PMIC/VRM/EC/时钟写入仍有缺口。四台目标机器尚无真机验收。
+
+以下为此前记录；最新生产代码及验收结果以上述版本为准。
+
+<!-- umc-recovery-728671d -->
+2026-10-10：新增 AMD UMC 212 字段 / 12 分组、显式地址组和刷新槽、离线 JSON 快照，
+以及 AMD 扩展 CPUID 拓扑读取；验证源码为 `728671d`。
+原构造的通道搜索和同名字段问题已从原指令复现，重构版不会沿用错误地址或以名称覆盖字段。
+功能说明见 [UMC](amd-umc-implementation.md)、[CPU 拓扑 / PStates 剩余问题](amd-topology-recovery.md)。
+
+- [Linux 验证](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38007763354) 23/23；十目标各 24 Qt / 30 Python，11 套目标内核 VM 启动。
+- [核心验证](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38007763396) 四环境通过，各 5 CTest / 35 场景组。
+- 20 份 DEB/RPM、源码包及 SHA256SUMS 已保存于 `dist/umc-recovery-728671d/`；[逐项报告](validation/umc-recovery-ci-728671d.json)包含 180 张截图及产物哈希。
+
+PStates 写入、Intel 电压 / VF、AMD 完整调参和主板专用写入仍未完成；
+UMC 当前显示原始编码，没有把型号未确认的字段换算为周期。四台目标机器尚无真机验收。
+
+以下保留此前记录；本次新增功能与验证以以上链接为准。
+
+
+2026-10-10 平台恢复增量已接入，验证代码为 `0b514bb`（分支 `refactor/platform-recovery`）。
+AMD PStates 增加完整 VID/Idd 原始字段；Intel Controls 增加 RAPL/HWP 读写和温度；
+AMD 增加受限 BIOS SMUIO 与 CCD/core/MHz 命令准备；内存与主板页增加 DMI、hwmon、
+驱动已暴露的 SPD、DDR4/DDR5 基础 CRC 和 SPD 时序解码。
+**仍未完成原版全部功能**：PStates 设置/物理电压电流、Intel VF/逐核 turbo/fabric、
+AMD 完整调参/拓扑与曲线、运行时内存时序及 PMIC/VRM/EC/板载时钟仍有缺口。
+详细范围见[本轮功能表](platform-controls.md)，不能把测试通过当作四台目标机器的硬件验收。
+
+- [Linux 完整验证](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38005068664) 23/23，通过十个发行版目标；每目标 21 Qt / 29 Python，11 套内核 VM 启动。
+- [独立核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38005068831) 四环境全部通过，每环境 4 CTest / 26 场景组。
+- [本轮证据与哈希](validation/platform-recovery-ci-0b514bb.json)；20 份 DEB/RPM 与源码包位于
+  `dist/platform-recovery-0b514bb/`，参见[产物说明](artifacts.md)。
+
+以下保留此前记录；最新功能和验证以本段及其链接为准。
+
+2026-10-09 现有重构组件的十目标 Linux 兼容适配及自动化验收已完成，验证提交 `88999aa`，分支 `refactor/linux-integration`。
+范围为现有重构版的基础信息、原始 MSR/MMIO/PCI、AMD PStates 只读页，以及其运行依赖、
+启动器、独立授权辅助程序、polkit 与 DKMS 交付。原版其余调参面板仍未全部恢复。
+
+- [完整云端验证](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/37923477646)：23/23 成功；Ubuntu20.04/22.04/24.04/26.04、Debian11/12/13、Rocky8/9/10。
+- 11 套真实发行版内核在 QEMU 中启动，模块加载、双 CPU 的 HAL/CPUID、设备权限、无效请求及卸载通过。
+- EL8 基线与十目标各 17 项 Qt 回归、每目标 28 项 Python 回归通过，无跳过。
+- 十目标在无编译器/头文件/DKMS 的环境安装 GUI，实际 pkexec 成功/拒绝/退出清理、无显示诊断、
+  受限 CPU、X11/Xwayland 窗口通过；随后安装驱动并验证重装/卸载。核心四环境各 18 个场景组通过。
+- [逐目标结果、源码与产物哈希](validation/linux-integration-ci-88999aa.json)；20 份 DEB/RPM、源包与 SHA256SUMS 已保存在
+  `dist/linux-integration-88999aa/`，下载/安装方式见 [产物说明](artifacts.md)。
+
+普通用户运行 `octool`，在基础页明确申请硬件授权；`octool --diagnose` 无需显示服务器。
+真实主板寄存器操作、交互认证窗口、Secure Boot/MOK、跨版本升级仍按[真机清单](hardware-acceptance.md)验收。
+Rocky 的结果不自动等同于 Alma/RHEL；Windows/macOS 目前仅验证核心。
+EL8 容器以本地账户测试，移除只在系统启动后可用的 NSS systemd 提供者；变更仅在可丢弃
+容器内，前后内容已归档，安装包不修改用户的 NSS。目录账户认证仍需目标环境验收。
+
+以下保留此前研究与验证记录。
+
+更新：2026-10-09。源码、构建配置、容器测试和真实硬件验收分别记录，不能互相替代。
 
 ## 当前结果
+
+作者最终澄清工作顺序为**先重构，再移植重构版本**。当前主线已更正，原版兼容实验作为对照保留。
+此前 `beb10b7` 将 PStates、寄存器请求/校验/串行服务与 Linux HAL 适配拆分，Qt 接入复用核心。
+本机缺 C++/Qt 工具链，已按作者要求用云端完成验证，见[源码、报告与产物哈希](validation/refactor-hardware-ci-beb10b7.json)：
+
+- [独立核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/37895860447)：Ubuntu22/24、Windows MSVC、macOS Clang 四环境通过，各执行 13 个场景组。
+- [Linux 完整矩阵](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/37895860363)：23/23；EL8 基线与十目标各 13 项 Qt 回归通过，每目标 26 项 Python 回归无跳过。
+- 已保存四组核心报告、完整日志、20 个桌面阶段 DEB/RPM 包、各目标模块产物及源码包。源码包与本地 20 个重构代码/测试/工作流文件的 LF 规范化字节匹配。
+
+其余未提交研究改动未纳入这次云端提交；先前本地[41 项测试记录](validation/refactor-core-local.json)作为历史保留。
+Windows/macOS 只验证独立核心；其硬件后端/完整 GUI、其他平台面板及目标真机验收仍未完成。
+
+以下为之前的组件输入及原版运行研究：
+
+作者进一步明确了截图中的整套原包组件。最新完成[组件输入复核](validation/component-porting-inputs-20261009.json)：
+Linux ZIP 60个文件、Windows目录150个文件；全部210个文件SHA复查，清单重复生成一致，
+原ELF依赖/符号版本由独立解析器交叉核对，三份ko的vermagic/CRC表与已有原样本一致。
+组件对应的移植办法、运行库与pkexec衔接缺口、Windows接口参考见[迁移表](multi-distro.md)。
+本次是静态研究，不新增原程序运行、模块加载、目标系统或真机成绩；没有为文档/清单变更重跑完整功能测试。
+
+此前已按Ubuntu22.04到其他系统的目标新增原版跨发行版诊断准备：
+使用既有十目标矩阵、支持Ubuntu/Debian/EL显示环境与包查询，包含源系统对照；
+修正原窗口门禁借用对话框停留时间的问题，新增10项回归。
+本地全套174通过/7项Linux条件跳过，详情见[系统迁移准备验证](validation/distro-porting-local.json)。
+新增目标容器、依赖安装、实际X显示、原主窗口及硬件尚未实跑，不能继承重构基础版十目标绿色。
+当前范围和后续顺序见[多发行版移植](multi-distro.md)。
+
+以下为此前功能逆向阶段的结果，保留为背景证据：
+
+最新研究执行到完整原NVL Save/Load调用者返回，新增[96项存取实验](validation/legacy-nvl-apply-windows.json)
+及[125项9595时钟实验](validation/legacy-clock-9595-windows.json)。确认未赋值缓冲区导出、流失败仍Saved、
+真实16点VF查询覆盖相邻字段、OCTVB临时值未提交、UFS读失败沿用旧数据，以及分离时钟线程完成前可能Applied。
+继续新增[130项拓扑实验](validation/legacy-nvl-topology-windows.json)，执行MSR54解码和配置构造路由片段，
+确认两个空查询、UFS索引0被后续项覆盖、读失败重复标识，并将原构造对象交给ratio/UFS原setter。
+随后新增[134项CPU拓扑实验](validation/legacy-cpu-topology-windows.json)，执行完整拓扑构造/析构、CPUID及亲和性包装，
+接通NVL空表instance重建；确认hwloc失败使用传入寄存器、亲和性失败仍返回成功、两套CPU索引不一致。
+再新增[45项末段核心表实验](validation/legacy-nvl-coremaps-windows.json)，9项使用原CPU构造对象；
+17分组/65项等场景复现写入相邻表和计数字段，未将这些预期反例计为硬件成功。
+最新为移植准备新增[639项子对象实验](validation/legacy-nvl-components-windows.json)：
+两个完整子构造器、时序析构/getter/查询和11个CPU方法；623返回、7原范围异常边界、9预期预算停止。
+导出[125主描述/44辅助描述及字段契约](../analysis/contracts/nvl-components.json)，确认等待/超时、基址、插值回绕和容器状态反例。
+新增19项回归，本地analysis为138通过/3跳过，port为26通过/4跳过，合计164通过/7跳过、0失败/错误。
+完整检查见[子对象阶段本地验证](validation/legacy-nvl-components-local.json)。
+源包生成/解包逐文件一致、确定性、文档链接、ABI/HAL哈希、Python3.8语法及GUI preflight也在该记录中。
+规格和原地址详见[NVL及拓扑研究](legacy-nvl-profile.md)，功能恢复接口资料见[平台恢复](platform-recovery.md)。
+Qt、流、拓扑/配置、设备及SMB/EC后端仍合成；refresh与Qt信号未执行；工作线程按受控顺序运行，未验证真实竞争。
+CPU拓扑构造及空向量重建已执行原函数；NVL大配置构造仍为准备栈帧的片段，
+前置初始化、最终栈收尾和异常展开仍有显式边界；两个子构造器本轮已独立执行，尚未接回大构造。
+refresh已归档[602个直接CALL位置/27个目标](validation/legacy-nvl-refresh-static.json)，仍未执行其完整业务/Qt路径。
+本批未运行新Linux CI或真机，生产代码未改，不能标记全项目逆向完毕或旧程序缺陷已修复。
+
+完整调用者/时钟阶段当时为118通过/7跳过，记录保留在[该阶段验证](validation/legacy-nvl-apply-local.json)。
+配置拓扑片段阶段为126通过/7跳过，见[该阶段验证](validation/legacy-nvl-topology-local.json)；
+完整CPU拓扑阶段为139通过/7跳过，见[该阶段验证](validation/legacy-cpu-topology-local.json)。
+末段核心表阶段为145通过/7跳过，见[该阶段验证](validation/legacy-nvl-coremaps-local.json)。
+
+前一ratio阶段新增6633原代码字节与240项实验，Save到0x6168b4、Load到0x618ee6，
+当时99通过/7跳过，见[该阶段证据](validation/legacy-nvl-ratios-local.json)。
+
+前一阶段新增1857原代码字节与146项逐核实验，确认双拓扑映射、VF第16点越行/编号回绕、
+保存加载往返覆盖和32位换算溢出。当时本地90通过/7跳过，见[逐核报告](validation/legacy-nvl-cores-windows.json)
+及[逐核阶段验证](validation/legacy-nvl-cores-local.json)。该阶段保存端只执行准备栈帧的片段，比例/VF查询为合成返回。
+
+接续“继续研究并解决已知issue”已修复Windows源码快照解包失败及源包误收.env/p12/pfx，
+新增归档负例与合成凭据回归。该阶段本地port为26通过/4跳过，analysis为56通过/3跳过，0失败/错误。
+实际源包生成/安全解包逐文件一致，确定性、ABI/HAL哈希、15个port脚本语法及GUI preflight通过。
+新增NVL固定MSR前置序列59项符合预期，包含16项已知忙循环预算停止，不表示旧导入缺陷修复。
+详见[接续修复](project-research-2026-10-09.md#7-接续修复与研究2026-10-09)、
+[结构化证据](validation/issue-fixes-2026-10-09.json)及[NVL原指令研究](legacy-nvl-profile.md)。
+本批修改尚未运行新云端CI或真机；GUI/HAL/内核/96字节ABI和原ELF未改。
+
+此前项目调研直接核实 f1e89d6 / portability37868105843 的 23/23 作业成功，
+Linux 前置 port 24 项、analysis 54 项均无跳过；14 组原指令实验共 4367 项符合各自预期，
+包含已知忙循环的预算停止，不是硬件成功计数。抽查 EL10 的 QtTest 12 项及两次可见窗口通过。
+同提交 probe37868105611 的能力查询、重复加载 EEXIST 和卸载成功，未签名且未访问硬件。
+已保存全部作业状态、23 份 artifact 元数据、抽查日志及本地复测到
+[2026-10-09 调研证据](validation/project-research-2026-10-09.json)；
+本轮未下载重算新安装包哈希，也未重新比较全量 Linux/Windows 模拟 JSON。
+修复前本地 Windows analysis 为 51 通过/3 跳过，port 为 19 通过/4 跳过/1 个 tarfile 路径权限错误，
+静态完整性和源包检查通过。详细架构、边界和后续顺序见
+[项目调研](project-research-2026-10-09.md)。该阶段只更新文档；解包错误已由本页顶部的接续修改解决，旧GUI和真机缺口仍保留。
 
 离线平台/UI/AMD初始化研究在`fa4c541 / portability37766384139`完整23/23成功，
 十目标模块、重构GUI、包安装/窗口及总门禁通过，独立模块探针37766384207成功。

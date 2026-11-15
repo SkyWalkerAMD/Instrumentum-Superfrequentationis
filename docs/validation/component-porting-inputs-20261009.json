@@ -1,0 +1,4045 @@
+{
+  "schema": 1,
+  "method": "Static archive, ELF, PE and text inspection",
+  "inputs_executed": false,
+  "drivers_loaded": false,
+  "inputs_modified": false,
+  "producer": {
+    "file": "audit-porting-inputs.py",
+    "sha256": "6f795ba2385c77922524309618b880f9a154f5dd533d01d75774571ad36e1894",
+    "previous_evidence_sha256": "c2242428b7ca8793327c19757ef41b85923ee9d7f7ffa2dcb407d5c6f1b5b2ba"
+  },
+  "linux": {
+    "input_name": "octool-linux.zip",
+    "sha256": "02fd2ae0534c86aed23cb5470fb2520b0772f4421c6ed1c966665d171313b53b",
+    "file_count": 60,
+    "mylib_file_count": 52,
+    "files": [
+      {
+        "file": "aptinstalls.sh",
+        "bytes": 1755,
+        "sha256": "8d423e76233effb789c09fa359a95aaba942ba3a87eac8b5d16f41b7084226b1",
+        "kind": "other"
+      },
+      {
+        "file": "com.octool.qt.policy",
+        "bytes": 936,
+        "sha256": "f810f20346a9746a8eebc3928d0c9066c70350d0a9fdf041bd6565733164f1c1",
+        "kind": "other"
+      },
+      {
+        "file": "mylib/libEGL.so.1",
+        "bytes": 72352,
+        "sha256": "69816a7062d7d624144472f5ef71f5b23732b9003df7472662920602e62805db",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libGLdispatch.so.0",
+            "libc.so.6"
+          ],
+          "soname": "libEGL.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libGL.so.1",
+        "bytes": 543056,
+        "sha256": "92e6ea9f8caa3c265f3ef141a122a18f7d2e27d6e5fd2b490cfea83262df745e",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libGLdispatch.so.0",
+            "libGLX.so.0",
+            "libc.so.6"
+          ],
+          "soname": "libGL.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libGLX.so.0",
+        "bytes": 141896,
+        "sha256": "19ad2625b20a3afe6f5e55f9acd1e18e0dfc81b0965d7d3f2181a05b6d48edbf",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libGLdispatch.so.0",
+            "libX11.so.6",
+            "libc.so.6"
+          ],
+          "soname": "libGLX.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libGLdispatch.so.0",
+        "bytes": 715200,
+        "sha256": "a4f2642498fba54d2f39e90ca3daa94340cdd52198473185a5285608ae318cb6",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libGLdispatch.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.34",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libICE.so.6",
+        "bytes": 102080,
+        "sha256": "cf287309df00d690965e1b89c7e33abce8f7bfcf868c4e7c8ecaec3da6349cfd",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libbsd.so.0",
+            "libc.so.6"
+          ],
+          "soname": "libICE.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.11",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.4",
+            "GLIBC_2.8",
+            "LIBBSD_0.2"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libSM.so.6",
+        "bytes": 39296,
+        "sha256": "3d97e357aaa276fbb86b0a0109b327da829d909b6963f13aec8822f2f7683bf9",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libICE.so.6",
+            "libuuid.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libSM.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4",
+            "UUID_1.0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libX11-xcb.so.1",
+        "bytes": 14048,
+        "sha256": "d5130f07ab0ce96347954aaf2ff2cb808cd6dee8dd0ecf51fe3a26fd21bcb633",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [],
+          "soname": "libX11-xcb.so.1",
+          "rpaths": [],
+          "required_versions": [],
+          "version_maxima": {},
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libX11.so.6",
+        "bytes": 1306280,
+        "sha256": "accc7d288d57529f11372de222fb2f24794bfc51b1af44e0aaf3f0d4a4e2ee52",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libX11.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.15",
+            "GLIBC_2.2.5",
+            "GLIBC_2.26",
+            "GLIBC_2.3",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libXau.so.6",
+        "bytes": 18720,
+        "sha256": "98343a8324ea62ed75a13c923ed5dea96b7a8ad41aeba9f18126c4cbf7178064",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libXau.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libXdmcp.so.6",
+        "bytes": 26800,
+        "sha256": "1dc3ff1269a5ede69ef9a8ec2436d73fccbcd10531055b359292e0bde4e29b46",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libbsd.so.0",
+            "libc.so.6"
+          ],
+          "soname": "libXdmcp.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4",
+            "LIBBSD_0.2"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libbrotlicommon.so.1",
+        "bytes": 137560,
+        "sha256": "abf86ae9362dbb413c740a55b194c74adb09a7bd92d8fbd96a293c797a4a6d08",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libbrotlicommon.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.2.5"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libbrotlidec.so.1",
+        "bytes": 51512,
+        "sha256": "db9dbda709a46c3ae124433f47c4db71167db8aaba4eafdfd99c8a3a14584463",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libbrotlicommon.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libbrotlidec.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libbsd.so.0",
+        "bytes": 89096,
+        "sha256": "e4ad21c203d8e8b9b7f49071311339af6b438026e1ad236403e3b379b022f23d",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libmd.so.0",
+            "libc.so.6"
+          ],
+          "soname": "libbsd.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.16",
+            "GLIBC_2.17",
+            "GLIBC_2.2.5",
+            "GLIBC_2.25",
+            "GLIBC_2.3",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.4",
+            "GLIBC_2.8",
+            "LIBMD_0.0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libc.so.6",
+        "bytes": 2216304,
+        "sha256": "568740b06a8afa26db4874f8cf61985ecbc6dd127f4229416fe95da8f9ec13fb",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "ld-linux-x86-64.so.2"
+          ],
+          "soname": "libc.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.3",
+            "GLIBC_PRIVATE"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.3"
+          },
+          "interpreter": "/lib64/ld-linux-x86-64.so.2",
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libexpat.so.1",
+        "bytes": 194872,
+        "sha256": "284bc003a1ba1eeda55601c5e0ff31ab8180f70644ec179640bbec04fef3dca2",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libexpat.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.25",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.25"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libfontconfig.so.1",
+        "bytes": 298120,
+        "sha256": "7d688909aab1c566b60832045fef012ea118ff7ee189df87608fbff999d3bd0d",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libfreetype.so.6",
+            "libexpat.so.1",
+            "libuuid.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libfontconfig.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.4",
+            "GLIBC_2.7",
+            "UUID_1.0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libfreetype.so.6",
+        "bytes": 813128,
+        "sha256": "ccc6ae91ed239fe8cb79315eb62e1162401b0b66bcc87fb0537e6fb4499b4caf",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libpng16.so.16",
+            "libz.so.1",
+            "libbrotlidec.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libfreetype.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.11",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.4",
+            "PNG16_0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libgcc_s.so.1",
+        "bytes": 125488,
+        "sha256": "d7e80cc8ff050f6942d3f42c3429b6fffb3115c5487af47849cf1c6b2d1deb64",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libgcc_s.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.34",
+            "GLIBC_2.35"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.35"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libhwloc.so",
+        "bytes": 44,
+        "sha256": "07f90a549bf5da3f428277363910b1cab7aadf533078ce5e47c45667aa4f5845",
+        "kind": "intx_link_file",
+        "target": "libhwloc.so.15.6.2"
+      },
+      {
+        "file": "mylib/libhwloc.so.15",
+        "bytes": 44,
+        "sha256": "07f90a549bf5da3f428277363910b1cab7aadf533078ce5e47c45667aa4f5845",
+        "kind": "intx_link_file",
+        "target": "libhwloc.so.15.6.2"
+      },
+      {
+        "file": "mylib/libhwloc.so.15.6.2",
+        "bytes": 1677320,
+        "sha256": "5b1487a57b59832835a7c17d2747ac8e516b96344fe332d22693e0d8fe6f684c",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libm.so.6",
+            "libc.so.6"
+          ],
+          "soname": "libhwloc.so.15",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3",
+            "GLIBC_2.3.4",
+            "GLIBC_2.32",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.6",
+            "GLIBC_2.7",
+            "GLIBC_2.8"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libicudata.so.70",
+        "bytes": 29476472,
+        "sha256": "c1404396288e178c8db2f30203cb8150e4d2c14cacee9a2883e0092f45399cc8",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [],
+          "soname": "libicudata.so.70",
+          "rpaths": [],
+          "required_versions": [],
+          "version_maxima": {},
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libicui18n.so.70",
+        "bytes": 3328472,
+        "sha256": "24fa78caa9b66c10c90711c51089f45273b643f132031172d54a3e98d711d48e",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libicuuc.so.70",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libicui18n.so.70",
+          "rpaths": [],
+          "required_versions": [
+            "CXXABI_1.3",
+            "CXXABI_1.3.8",
+            "GCC_3.0",
+            "GCC_3.3.1",
+            "GLIBCXX_3.4",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.29",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.29",
+            "GLIBCXX": "GLIBCXX_3.4",
+            "CXXABI": "CXXABI_1.3.8"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libicuuc.so.70",
+        "bytes": 2062664,
+        "sha256": "4683f3623dc47a92e862dc3c8770caff81c9f4c7e116bb672fc439737b06d88a",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libicudata.so.70",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "soname": "libicuuc.so.70",
+          "rpaths": [],
+          "required_versions": [
+            "CXXABI_1.3",
+            "CXXABI_1.3.8",
+            "GCC_3.0",
+            "GCC_3.3.1",
+            "GLIBCXX_3.4",
+            "GLIBCXX_3.4.11",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.27",
+            "GLIBC_2.29",
+            "GLIBC_2.3",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34",
+            "GLIBCXX": "GLIBCXX_3.4.11",
+            "CXXABI": "CXXABI_1.3.8"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libjpeg.so.8",
+        "bytes": 522960,
+        "sha256": "2cfbcf67051b3efd1bf634af7d0b65a47dda98ff61ba793a87415ed554731344",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libjpeg.so.8",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libm.so.6",
+        "bytes": 940560,
+        "sha256": "d7b0aaa48ff82292924bdd3f69dede1323126485444b7ab3b644ef43f11c6faf",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "soname": "libm.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4",
+            "GLIBC_PRIVATE"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libmd.so.0",
+        "bytes": 47472,
+        "sha256": "bb376813876bb214535bbbdac70f2c0c4b00baecb81557dab78a79518248df06",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libmd.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.33",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libopencv_core.so.414",
+        "bytes": 16603792,
+        "sha256": "cc7170239bd42c831940ee79556524546015871e84fba19b5b028b3fe8d44621",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libopencv_core.so.414",
+          "rpaths": [
+            "/home/peter/Transcend_P1/opencv2/lib"
+          ],
+          "required_versions": [
+            "CXXABI_1.3",
+            "CXXABI_1.3.13",
+            "CXXABI_1.3.3",
+            "CXXABI_1.3.5",
+            "CXXABI_1.3.8",
+            "GCC_3.0",
+            "GLIBCXX_3.4",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "GLIBCXX_3.4.15",
+            "GLIBCXX_3.4.17",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.20",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4.26",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.30",
+            "GLIBCXX_3.4.9",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.27",
+            "GLIBC_2.29",
+            "GLIBC_2.3",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.32",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.6",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34",
+            "GLIBCXX": "GLIBCXX_3.4.30",
+            "CXXABI": "CXXABI_1.3.13"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libopencv_imgcodecs.so.414",
+        "bytes": 3786592,
+        "sha256": "442edd05694d205f699919cbff94cd21e8886c8a5f84f39d27513200e68aa2de",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libopencv_imgproc.so.414",
+            "libjpeg.so.8",
+            "libpng16.so.16",
+            "libz.so.1",
+            "libopencv_core.so.414",
+            "libm.so.6",
+            "libstdc++.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libopencv_imgcodecs.so.414",
+          "rpaths": [
+            "/home/peter/Transcend_P1/opencv2/lib"
+          ],
+          "required_versions": [
+            "CXXABI_1.3",
+            "CXXABI_1.3.8",
+            "GCC_3.0",
+            "GCC_3.4",
+            "GLIBCXX_3.4",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "GLIBCXX_3.4.20",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4.22",
+            "GLIBCXX_3.4.26",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.9",
+            "GLIBC_2.11",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.27",
+            "GLIBC_2.29",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.32",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.7",
+            "LIBJPEG_8.0",
+            "PNG16_0",
+            "ZLIB_1.2.0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34",
+            "GLIBCXX": "GLIBCXX_3.4.29",
+            "CXXABI": "CXXABI_1.3.8"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libopencv_imgproc.so.414",
+        "bytes": 31059864,
+        "sha256": "207a76ad86f7c1b0c197880937c622ec230559f6017eb59fe8a1188cd272a76d",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libopencv_core.so.414",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libopencv_imgproc.so.414",
+          "rpaths": [
+            "/home/peter/Transcend_P1/opencv2/lib"
+          ],
+          "required_versions": [
+            "CXXABI_1.3",
+            "CXXABI_1.3.8",
+            "GCC_3.0",
+            "GLIBCXX_3.4",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "GLIBCXX_3.4.20",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.9",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.27",
+            "GLIBC_2.29",
+            "GLIBC_2.3.4",
+            "GLIBC_2.32",
+            "GLIBC_2.35",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.35",
+            "GLIBCXX": "GLIBCXX_3.4.29",
+            "CXXABI": "CXXABI_1.3.8"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libpng16.so.16",
+        "bytes": 235592,
+        "sha256": "210ba03c7855715a223465d36767a6a5588fe58f7192997e5f14777e4e045cde",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libz.so.1",
+            "libm.so.6",
+            "libc.so.6"
+          ],
+          "soname": "libpng16.so.16",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.11",
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.29",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4",
+            "ZLIB_1.2.3.4",
+            "ZLIB_1.2.9"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.29"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libstdc++.so.6",
+        "bytes": 2252096,
+        "sha256": "969051031bddeb9b281d04191e3590138825b6446bf5d558e5cdaed211a20dac",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libm.so.6",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2",
+            "libgcc_s.so.1"
+          ],
+          "soname": "libstdc++.so.6",
+          "rpaths": [],
+          "required_versions": [
+            "GCC_3.0",
+            "GCC_3.3",
+            "GCC_3.4",
+            "GCC_4.2.0",
+            "GLIBC_2.14",
+            "GLIBC_2.16",
+            "GLIBC_2.17",
+            "GLIBC_2.18",
+            "GLIBC_2.2.5",
+            "GLIBC_2.25",
+            "GLIBC_2.3",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.32",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.4",
+            "GLIBC_2.6",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.34"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libuuid.so.1",
+        "bytes": 30920,
+        "sha256": "af7e79f9aca96cf75a9350129758ef2de10a13b06558a0a735b950d00c0a50f5",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "soname": "libuuid.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.25",
+            "GLIBC_2.3",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4",
+            "GLIBC_2.7"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.25"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-glx.so.0",
+        "bytes": 112856,
+        "sha256": "3ae585380e28079862b4a9928b2ca8798efe806e566ba5ba8d1bdc1c951e1d1f",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-glx.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-icccm.so.4",
+        "bytes": 22616,
+        "sha256": "bba23d0d7e19f602113032e351035aa7968514fc85a9f30b152c363f153ccb6a",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-icccm.so.4",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.2.5"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-image.so.0",
+        "bytes": 18688,
+        "sha256": "2ae417d723f9ad4e68951fa7890c8b50b2a386bee16c4ad5491da24addd67f13",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb-shm.so.0",
+            "libxcb-util.so.1",
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-image.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-keysyms.so.1",
+        "bytes": 14488,
+        "sha256": "46afa09b0cce49e33792b8527bc714cf23832c67eb2e436c372fcf5ff708be1d",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-keysyms.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.2.5"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-randr.so.0",
+        "bytes": 71912,
+        "sha256": "942a242b33c80ab4a5ce6d3db62d12f8856589860fa1986248b046850e58a80e",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-randr.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-render-util.so.0",
+        "bytes": 22864,
+        "sha256": "2a6dd5e6d3062be2874691c93392765f1d9ef224e2097fc22bc73906070de7bb",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libxcb-render.so.0",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-render-util.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-render.so.0",
+        "bytes": 55544,
+        "sha256": "116b70d1eef6cbad17bec65091b19fce427dc009a6213cee796935fa6a9ce520",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-render.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-shape.so.0",
+        "bytes": 14552,
+        "sha256": "db29fddf057f86d4561cd54c843efd34ec17af3471ca2ab32e8f3031aa3aad33",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-shape.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-shm.so.0",
+        "bytes": 14568,
+        "sha256": "722e13a0a26551dd9f11b930c4632c9e51d2e9f743315d45c1b665356950d42d",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-shm.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-sync.so.1",
+        "bytes": 35064,
+        "sha256": "bfc92d901bfa11f61e3b921631676e0cd4a553dc825943d378e9997218345440",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-sync.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-util.so.1",
+        "bytes": 31096,
+        "sha256": "d05e3f95b9fdc2264c28f3df6aa735c2942e39d6a7184e42bc092fd637ea6c80",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-util.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4",
+            "GLIBC_2.8"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.8"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-xfixes.so.0",
+        "bytes": 35032,
+        "sha256": "e3d14d45bd5208e7b146627f8a6d8918c52846face02cfc4418690c32534bc42",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-xfixes.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-xinerama.so.0",
+        "bytes": 14552,
+        "sha256": "7b2ce534d1c2b211691bc4b9318f307cb127662ab24d584afa8a0442f08af3a1",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-xinerama.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-xinput.so.0",
+        "bytes": 141576,
+        "sha256": "e23a54e0e08de8f9231577ecaa27fab6db227ed5936596e0fbc7836dcfa34ffd",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-xinput.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb-xkb.so.1",
+        "bytes": 116984,
+        "sha256": "05db2c686a9d76722d4e2a433286b266ee39286e0eef87782431a10d2e16c5a1",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxcb-xkb.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxcb.so.1",
+        "bytes": 166504,
+        "sha256": "aabc489094abd96c876d1c989a2da8a8aa6d28f5a676c4a84dd6d0a0c34aec5d",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libXau.so.6",
+            "libXdmcp.so.6",
+            "libc.so.6"
+          ],
+          "soname": "libxcb.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxkbcommon-x11.so.0",
+        "bytes": 39864,
+        "sha256": "18144e8476746721512f4a23a2670fa4b3c0683715db0ed16f12e6bad39cc298",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libxkbcommon.so.0",
+            "libxcb.so.1",
+            "libxcb-xkb.so.1",
+            "libc.so.6"
+          ],
+          "soname": "libxkbcommon-x11.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.2.5",
+            "GLIBC_2.4",
+            "V_0.5.0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.4"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libxkbcommon.so.0",
+        "bytes": 285232,
+        "sha256": "26773f54626af26f5f26f0279a9748ea2445c1adcfef50a7d572c9b54575bd86",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libxkbcommon.so.0",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.17",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.33",
+            "GLIBC_2.4",
+            "GLIBC_2.8"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.33"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "mylib/libz.so.1",
+        "bytes": 108936,
+        "sha256": "64c206f0146cc58bbddc4f22054436f4ff278f5a554aa3ce6921ddf7e9133370",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libc.so.6"
+          ],
+          "soname": "libz.so.1",
+          "rpaths": [],
+          "required_versions": [
+            "GLIBC_2.14",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.14"
+          },
+          "interpreter": null,
+          "gnu_stack_flags": [
+            6
+          ]
+        }
+      },
+      {
+        "file": "octool",
+        "bytes": 34184360,
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_DYN",
+          "bits": 64,
+          "needed": [
+            "libhwloc.so.15",
+            "libudev.so.1",
+            "libxcb-glx.so.0",
+            "libX11-xcb.so.1",
+            "libxcb-icccm.so.4",
+            "libxcb-image.so.0",
+            "libxcb-shm.so.0",
+            "libxcb-keysyms.so.1",
+            "libxcb-randr.so.0",
+            "libxcb-render-util.so.0",
+            "libxcb-render.so.0",
+            "libxcb-shape.so.0",
+            "libxcb-sync.so.1",
+            "libxcb-xfixes.so.0",
+            "libxcb-xinerama.so.0",
+            "libxcb-xkb.so.1",
+            "libxcb-xinput.so.0",
+            "libxcb.so.1",
+            "libSM.so.6",
+            "libICE.so.6",
+            "libxkbcommon-x11.so.0",
+            "libjpeg.so.8",
+            "libdrm.so.2",
+            "libEGL.so.1",
+            "libwayland-egl.so.1",
+            "libXcomposite.so.1",
+            "libX11.so.6",
+            "libfontconfig.so.1",
+            "libfreetype.so.6",
+            "libdbus-1.so.3",
+            "libwayland-cursor.so.0",
+            "libwayland-client.so.0",
+            "libxkbcommon.so.0",
+            "libpng16.so.16",
+            "libz.so.1",
+            "libicui18n.so.70",
+            "libicuuc.so.70",
+            "libpcre2-16.so.0",
+            "libglib-2.0.so.0",
+            "libGL.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "soname": null,
+          "rpaths": [],
+          "required_versions": [
+            "CXXABI_1.3",
+            "CXXABI_1.3.2",
+            "CXXABI_1.3.7",
+            "CXXABI_1.3.8",
+            "CXXABI_1.3.9",
+            "GCC_3.0",
+            "GCC_3.4",
+            "GLIBCXX_3.4",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "GLIBCXX_3.4.15",
+            "GLIBCXX_3.4.17",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.20",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4.22",
+            "GLIBCXX_3.4.26",
+            "GLIBCXX_3.4.28",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.9",
+            "GLIBC_2.11",
+            "GLIBC_2.14",
+            "GLIBC_2.15",
+            "GLIBC_2.16",
+            "GLIBC_2.17",
+            "GLIBC_2.2.5",
+            "GLIBC_2.23",
+            "GLIBC_2.25",
+            "GLIBC_2.27",
+            "GLIBC_2.28",
+            "GLIBC_2.29",
+            "GLIBC_2.3",
+            "GLIBC_2.3.2",
+            "GLIBC_2.3.4",
+            "GLIBC_2.32",
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.35",
+            "GLIBC_2.4",
+            "GLIBC_2.6",
+            "GLIBC_2.7",
+            "GLIBC_2.9",
+            "LIBDBUS_1_3",
+            "LIBJPEG_8.0",
+            "LIBUDEV_183",
+            "LIBUDEV_196",
+            "PNG16_0",
+            "V_0.5.0"
+          ],
+          "version_maxima": {
+            "GLIBC": "GLIBC_2.35",
+            "GLIBCXX": "GLIBCXX_3.4.29",
+            "CXXABI": "CXXABI_1.3.9"
+          },
+          "interpreter": "/lib64/ld-linux-x86-64.so.2",
+          "gnu_stack_flags": [
+            7
+          ]
+        }
+      },
+      {
+        "file": "peter_kernel.ko",
+        "bytes": 495968,
+        "sha256": "4538764d874c39641106f8e3b3d97f0e6a6b02f1d27ba538e79dea1472b4a026",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_REL",
+          "bits": 64,
+          "needed": [],
+          "soname": null,
+          "rpaths": [],
+          "required_versions": [],
+          "version_maxima": {},
+          "interpreter": null,
+          "gnu_stack_flags": [],
+          "modinfo": [
+            "version=1.0.0",
+            "description=Peter Kernel Driver",
+            "author=Peter",
+            "license=GPL",
+            "srcversion=598106F2BE0260C240677A8",
+            "depends=",
+            "retpoline=Y",
+            "name=peter_kernel",
+            "vermagic=6.8.0-94-generic SMP preempt mod_unload modversions "
+          ]
+        }
+      },
+      {
+        "file": "peter_kernel_new.ko",
+        "bytes": 531808,
+        "sha256": "405b5a59b1a80a21e246f9cae90c112a232574978097a0aeaaafb8f71581322f",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_REL",
+          "bits": 64,
+          "needed": [],
+          "soname": null,
+          "rpaths": [],
+          "required_versions": [],
+          "version_maxima": {},
+          "interpreter": null,
+          "gnu_stack_flags": [],
+          "modinfo": [
+            "version=1.0.0",
+            "description=Peter Kernel Driver",
+            "author=Peter",
+            "license=GPL",
+            "srcversion=598106F2BE0260C240677A8",
+            "depends=",
+            "name=peter_kernel",
+            "retpoline=Y",
+            "vermagic=6.17.0-14-generic SMP preempt mod_unload modversions "
+          ]
+        }
+      },
+      {
+        "file": "peter_kernel_old.ko",
+        "bytes": 442312,
+        "sha256": "955be8f274f831d77ae259cad45a19ad663f3c62de93c0b565c3d35cc2c8d975",
+        "kind": "elf",
+        "elf": {
+          "machine": "EM_X86_64",
+          "type": "ET_REL",
+          "bits": 64,
+          "needed": [],
+          "soname": null,
+          "rpaths": [],
+          "required_versions": [],
+          "version_maxima": {},
+          "interpreter": null,
+          "gnu_stack_flags": [],
+          "modinfo": [
+            "version=1.0.0",
+            "description=Peter Kernel Driver",
+            "author=Peter",
+            "license=GPL",
+            "srcversion=20CB101F4098232D252C707",
+            "depends=",
+            "retpoline=Y",
+            "name=peter_kernel",
+            "vermagic=6.2.0-20-generic SMP preempt mod_unload modversions "
+          ]
+        }
+      },
+      {
+        "file": "readme.txt",
+        "bytes": 1625,
+        "sha256": "0602914ead4c7acfa7e13fbdd4d5cbe19690d5254f765398d91b7cd1f297f670",
+        "kind": "other"
+      },
+      {
+        "file": "run_lib.sh",
+        "bytes": 5916,
+        "sha256": "64657c5163ba1a38605dd0780841e7093e556523963298c241469247aa282171",
+        "kind": "other"
+      }
+    ],
+    "direct_needed_filename_coverage": {
+      "elf_at_needed_filename": [
+        "libEGL.so.1",
+        "libGL.so.1",
+        "libICE.so.6",
+        "libSM.so.6",
+        "libX11-xcb.so.1",
+        "libX11.so.6",
+        "libc.so.6",
+        "libfontconfig.so.1",
+        "libfreetype.so.6",
+        "libgcc_s.so.1",
+        "libicui18n.so.70",
+        "libicuuc.so.70",
+        "libjpeg.so.8",
+        "libm.so.6",
+        "libpng16.so.16",
+        "libstdc++.so.6",
+        "libxcb-glx.so.0",
+        "libxcb-icccm.so.4",
+        "libxcb-image.so.0",
+        "libxcb-keysyms.so.1",
+        "libxcb-randr.so.0",
+        "libxcb-render-util.so.0",
+        "libxcb-render.so.0",
+        "libxcb-shape.so.0",
+        "libxcb-shm.so.0",
+        "libxcb-sync.so.1",
+        "libxcb-xfixes.so.0",
+        "libxcb-xinerama.so.0",
+        "libxcb-xinput.so.0",
+        "libxcb-xkb.so.1",
+        "libxcb.so.1",
+        "libxkbcommon-x11.so.0",
+        "libxkbcommon.so.0",
+        "libz.so.1"
+      ],
+      "non_elf_at_needed_filename": [
+        "libhwloc.so.15"
+      ],
+      "absent_needed_filename": [
+        "ld-linux-x86-64.so.2",
+        "libXcomposite.so.1",
+        "libdbus-1.so.3",
+        "libdrm.so.2",
+        "libglib-2.0.so.0",
+        "libpcre2-16.so.0",
+        "libudev.so.1",
+        "libwayland-client.so.0",
+        "libwayland-cursor.so.0",
+        "libwayland-egl.so.1"
+      ],
+      "scope": "Direct DT_NEEDED filename coverage only; no closure or ABI verdict."
+    },
+    "policy_actions": [
+      {
+        "id": "com.tesbuild9.qt.myaction-name",
+        "annotations": {
+          "org.freedesktop.policykit.exec.path": "/usr/bin/octool",
+          "org.freedesktop.policykit.exec.allow_gui": "true"
+        }
+      }
+    ],
+    "script_lines": {
+      "run_lib.sh": [
+        {
+          "line": 1,
+          "text": "sudo unlink /usr/local/lib/libhwloc.so.15"
+        },
+        {
+          "line": 2,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-glx.so.0"
+        },
+        {
+          "line": 3,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libX11-xcb.so.1"
+        },
+        {
+          "line": 4,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-icccm.so.4"
+        },
+        {
+          "line": 5,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-image.so.0"
+        },
+        {
+          "line": 6,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-shm.so.0"
+        },
+        {
+          "line": 7,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-keysyms.so.1"
+        },
+        {
+          "line": 8,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-randr.so.0"
+        },
+        {
+          "line": 9,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-render-util.so.0"
+        },
+        {
+          "line": 10,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-render.so.0"
+        },
+        {
+          "line": 11,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-shape.so.0"
+        },
+        {
+          "line": 12,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-sync.so.1"
+        },
+        {
+          "line": 13,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-xfixes.so.0"
+        },
+        {
+          "line": 14,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-xinerama.so.0"
+        },
+        {
+          "line": 15,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-xkb.so.1"
+        },
+        {
+          "line": 16,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-xinput.so.0"
+        },
+        {
+          "line": 17,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb.so.1"
+        },
+        {
+          "line": 18,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libX11.so.6"
+        },
+        {
+          "line": 19,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libSM.so.6"
+        },
+        {
+          "line": 20,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libICE.so.6"
+        },
+        {
+          "line": 21,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxkbcommon-x11.so.0"
+        },
+        {
+          "line": 22,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxkbcommon.so.0"
+        },
+        {
+          "line": 23,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libjpeg.so.8"
+        },
+        {
+          "line": 24,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libfontconfig.so.1"
+        },
+        {
+          "line": 25,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libfreetype.so.6"
+        },
+        {
+          "line": 26,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libEGL.so.1"
+        },
+        {
+          "line": 27,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libpng16.so.16"
+        },
+        {
+          "line": 28,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libz.so.1"
+        },
+        {
+          "line": 29,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libicui18n.so.70"
+        },
+        {
+          "line": 30,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libicuuc.so.70"
+        },
+        {
+          "line": 31,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libGL.so.1"
+        },
+        {
+          "line": 32,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libstdc++.so.6"
+        },
+        {
+          "line": 33,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libm.so.6"
+        },
+        {
+          "line": 34,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libgcc_s.so.1"
+        },
+        {
+          "line": 35,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libc.so.6"
+        },
+        {
+          "line": 36,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libxcb-util.so.1"
+        },
+        {
+          "line": 37,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libXau.so.6"
+        },
+        {
+          "line": 38,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libXdmcp.so.6"
+        },
+        {
+          "line": 39,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libuuid.so.1"
+        },
+        {
+          "line": 40,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libbsd.so.0"
+        },
+        {
+          "line": 41,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libexpat.so.1"
+        },
+        {
+          "line": 42,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libbrotlidec.so.1"
+        },
+        {
+          "line": 43,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libGLdispatch.so.0"
+        },
+        {
+          "line": 44,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libicudata.so.70"
+        },
+        {
+          "line": 45,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libGLX.so.0"
+        },
+        {
+          "line": 46,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libmd.so.0"
+        },
+        {
+          "line": 47,
+          "text": "sudo unlink /lib/x86_64-linux-gnu/libbrotlicommon.so.1"
+        },
+        {
+          "line": 48,
+          "text": "sudo ln -s /mylib/libhwloc.so.15 /usr/local/lib/libhwloc.so.15"
+        },
+        {
+          "line": 49,
+          "text": "sudo ln -s /mylib/libxcb-glx.so.0 /lib/x86_64-linux-gnu/libxcb-glx.so.0"
+        },
+        {
+          "line": 50,
+          "text": "sudo ln -s /mylib/libX11-xcb.so.1 /lib/x86_64-linux-gnu/libX11-xcb.so.1"
+        },
+        {
+          "line": 51,
+          "text": "sudo ln -s /mylib/libxcb-icccm.so.4 /lib/x86_64-linux-gnu/libxcb-icccm.so.4"
+        },
+        {
+          "line": 52,
+          "text": "sudo ln -s /mylib/libxcb-image.so.0 /lib/x86_64-linux-gnu/libxcb-image.so.0"
+        },
+        {
+          "line": 53,
+          "text": "sudo ln -s /mylib/libxcb-shm.so.0 /lib/x86_64-linux-gnu/libxcb-shm.so.0"
+        },
+        {
+          "line": 54,
+          "text": "sudo ln -s /mylib/libxcb-keysyms.so.1 /lib/x86_64-linux-gnu/libxcb-keysyms.so.1"
+        },
+        {
+          "line": 55,
+          "text": "sudo ln -s /mylib/libxcb-randr.so.0 /lib/x86_64-linux-gnu/libxcb-randr.so.0"
+        },
+        {
+          "line": 56,
+          "text": "sudo ln -s /mylib/libxcb-render-util.so.0 /lib/x86_64-linux-gnu/libxcb-render-util.so.0"
+        },
+        {
+          "line": 57,
+          "text": "sudo ln -s /mylib/libxcb-render.so.0 /lib/x86_64-linux-gnu/libxcb-render.so.0"
+        },
+        {
+          "line": 58,
+          "text": "sudo ln -s /mylib/libxcb-shape.so.0 /lib/x86_64-linux-gnu/libxcb-shape.so.0"
+        },
+        {
+          "line": 59,
+          "text": "sudo ln -s /mylib/libxcb-sync.so.1 /lib/x86_64-linux-gnu/libxcb-sync.so.1"
+        },
+        {
+          "line": 60,
+          "text": "sudo ln -s /mylib/libxcb-xfixes.so.0 /lib/x86_64-linux-gnu/libxcb-xfixes.so.0"
+        },
+        {
+          "line": 61,
+          "text": "sudo ln -s /mylib/libxcb-xinerama.so.0 /lib/x86_64-linux-gnu/libxcb-xinerama.so.0"
+        },
+        {
+          "line": 62,
+          "text": "sudo ln -s /mylib/libxcb-xkb.so.1 /lib/x86_64-linux-gnu/libxcb-xkb.so.1"
+        },
+        {
+          "line": 63,
+          "text": "sudo ln -s /mylib/libxcb-xinput.so.0 /lib/x86_64-linux-gnu/libxcb-xinput.so.0"
+        },
+        {
+          "line": 64,
+          "text": "sudo ln -s /mylib/libxcb.so.1 /lib/x86_64-linux-gnu/libxcb.so.1"
+        },
+        {
+          "line": 65,
+          "text": "sudo ln -s /mylib/libX11.so.6 /lib/x86_64-linux-gnu/libX11.so.6"
+        },
+        {
+          "line": 66,
+          "text": "sudo ln -s /mylib/libSM.so.6 /lib/x86_64-linux-gnu/libSM.so.6"
+        },
+        {
+          "line": 67,
+          "text": "sudo ln -s /mylib/libICE.so.6 /lib/x86_64-linux-gnu/libICE.so.6"
+        },
+        {
+          "line": 68,
+          "text": "sudo ln -s /mylib/libxkbcommon-x11.so.0 /lib/x86_64-linux-gnu/libxkbcommon-x11.so.0"
+        },
+        {
+          "line": 69,
+          "text": "sudo ln -s /mylib/libxkbcommon.so.0 /lib/x86_64-linux-gnu/libxkbcommon.so.0"
+        },
+        {
+          "line": 70,
+          "text": "sudo ln -s /mylib/libjpeg.so.8 /lib/x86_64-linux-gnu/libjpeg.so.8"
+        },
+        {
+          "line": 71,
+          "text": "sudo ln -s /mylib/libfontconfig.so.1 /lib/x86_64-linux-gnu/libfontconfig.so.1"
+        },
+        {
+          "line": 72,
+          "text": "sudo ln -s /mylib/libfreetype.so.6 /lib/x86_64-linux-gnu/libfreetype.so.6"
+        },
+        {
+          "line": 73,
+          "text": "sudo ln -s /mylib/libEGL.so.1 /lib/x86_64-linux-gnu/libEGL.so.1"
+        },
+        {
+          "line": 74,
+          "text": "sudo ln -s /mylib/libpng16.so.16 /lib/x86_64-linux-gnu/libpng16.so.16"
+        },
+        {
+          "line": 75,
+          "text": "sudo ln -s /mylib/libz.so.1 /lib/x86_64-linux-gnu/libz.so.1"
+        },
+        {
+          "line": 76,
+          "text": "sudo ln -s /mylib/libicui18n.so.70 /lib/x86_64-linux-gnu/libicui18n.so.70"
+        },
+        {
+          "line": 77,
+          "text": "sudo ln -s /mylib/libicuuc.so.70 /lib/x86_64-linux-gnu/libicuuc.so.70"
+        },
+        {
+          "line": 78,
+          "text": "sudo ln -s /mylib/libGL.so.1 /lib/x86_64-linux-gnu/libGL.so.1"
+        },
+        {
+          "line": 79,
+          "text": "sudo ln -s /mylib/libstdc++.so.6 /lib/x86_64-linux-gnu/libstdc++.so.6"
+        },
+        {
+          "line": 80,
+          "text": "sudo ln -s /mylib/libm.so.6 /lib/x86_64-linux-gnu/libm.so.6"
+        },
+        {
+          "line": 81,
+          "text": "sudo ln -s /mylib/libgcc_s.so.1 /lib/x86_64-linux-gnu/libgcc_s.so.1"
+        },
+        {
+          "line": 82,
+          "text": "sudo ln -s /mylib/libc.so.6 /lib/x86_64-linux-gnu/libc.so.6"
+        },
+        {
+          "line": 83,
+          "text": "sudo ln -s /mylib/libxcb-util.so.1 /lib/x86_64-linux-gnu/libxcb-util.so.1"
+        },
+        {
+          "line": 84,
+          "text": "sudo ln -s /mylib/libXau.so.6 /lib/x86_64-linux-gnu/libXau.so.6"
+        },
+        {
+          "line": 85,
+          "text": "sudo ln -s /mylib/libXdmcp.so.6 /lib/x86_64-linux-gnu/libXdmcp.so.6"
+        },
+        {
+          "line": 86,
+          "text": "sudo ln -s /mylib/libuuid.so.1 /lib/x86_64-linux-gnu/libuuid.so.1"
+        },
+        {
+          "line": 87,
+          "text": "sudo ln -s /mylib/libbsd.so.0 /lib/x86_64-linux-gnu/libbsd.so.0"
+        },
+        {
+          "line": 88,
+          "text": "sudo ln -s /mylib/libexpat.so.1 /lib/x86_64-linux-gnu/libexpat.so.1"
+        },
+        {
+          "line": 89,
+          "text": "sudo ln -s /mylib/libbrotlidec.so.1 /lib/x86_64-linux-gnu/libbrotlidec.so.1"
+        },
+        {
+          "line": 90,
+          "text": "sudo ln -s /mylib/libGLdispatch.so.0 /lib/x86_64-linux-gnu/libGLdispatch.so.0"
+        },
+        {
+          "line": 91,
+          "text": "sudo ln -s /mylib/libicudata.so.70 /lib/x86_64-linux-gnu/libicudata.so.70"
+        },
+        {
+          "line": 92,
+          "text": "sudo ln -s /mylib/libGLX.so.0 /lib/x86_64-linux-gnu/libGLX.so.0"
+        },
+        {
+          "line": 93,
+          "text": "sudo ln -s /mylib/libmd.so.0 /lib/x86_64-linux-gnu/libmd.so.0"
+        },
+        {
+          "line": 94,
+          "text": "sudo ln -s /mylib/libbrotlicommon.so.1 /lib/x86_64-linux-gnu/libbrotlicommon.so.1"
+        },
+        {
+          "line": 95,
+          "text": "sudo ln -s /mylib/libopencv_core.so.414 /usr/local/lib/libopencv_core.so.414"
+        },
+        {
+          "line": 96,
+          "text": "sudo ln -s /mylib/libopencv_imgproc.so.414 /usr/local/lib/libopencv_imgproc.so.414"
+        },
+        {
+          "line": 97,
+          "text": "sudo ln -s /mylib/libopencv_imgcodecs.so.414 /usr/local/lib/libopencv_imgcodecs.so.414"
+        }
+      ],
+      "aptinstalls.sh": [
+        {
+          "line": 1,
+          "text": "sudo apt update && sudo apt install build-essential"
+        },
+        {
+          "line": 2,
+          "text": "sudo apt install build-essential"
+        },
+        {
+          "line": 3,
+          "text": "sudo apt install libxkbcommon-dev"
+        },
+        {
+          "line": 4,
+          "text": "sudo apt install '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxrender-dev libxi-dev"
+        },
+        {
+          "line": 5,
+          "text": "sudo apt install libfontconfig1-dev     "
+        },
+        {
+          "line": 6,
+          "text": "sudo apt install libfreetype6-dev       "
+        },
+        {
+          "line": 7,
+          "text": "sudo apt install libx11-dev            "
+        },
+        {
+          "line": 8,
+          "text": "sudo apt install libxext-dev            "
+        },
+        {
+          "line": 9,
+          "text": "sudo apt install libxfixes-dev        "
+        },
+        {
+          "line": 10,
+          "text": "sudo apt install libxi-dev            "
+        },
+        {
+          "line": 11,
+          "text": "sudo apt install libxrender-dev        "
+        },
+        {
+          "line": 12,
+          "text": "sudo apt install libxcb1-dev          "
+        },
+        {
+          "line": 13,
+          "text": "sudo apt install libx11-xcb-dev        "
+        },
+        {
+          "line": 14,
+          "text": "sudo apt install libxcb-glx0-devsudo apt install libxcb-xinerama0-dev"
+        },
+        {
+          "line": 15,
+          "text": "sudo apt install libxcb-devel"
+        },
+        {
+          "line": 16,
+          "text": "sudo apt install libxkbcommon-devel"
+        },
+        {
+          "line": 17,
+          "text": "sudo apt install xcb-util-devel"
+        },
+        {
+          "line": 18,
+          "text": "sudo apt install xcb-util-image-devel"
+        },
+        {
+          "line": 19,
+          "text": "sudo apt install xcb-util-keysyms-devel"
+        },
+        {
+          "line": 20,
+          "text": "sudo apt install xcb-util-renderutil-devel"
+        },
+        {
+          "line": 21,
+          "text": "sudo apt install xcb-util-wm-devel"
+        },
+        {
+          "line": 22,
+          "text": "sudo apt install mesa-libGL-devel"
+        },
+        {
+          "line": 23,
+          "text": "sudo apt install libegl1-mesa "
+        },
+        {
+          "line": 24,
+          "text": "sudo apt install libfontconfig1-dev "
+        },
+        {
+          "line": 25,
+          "text": "sudo apt install libfreetype6-dev "
+        },
+        {
+          "line": 26,
+          "text": "sudo apt install libfuse2 "
+        },
+        {
+          "line": 27,
+          "text": "sudo apt install libgl1-mesa-dev "
+        },
+        {
+          "line": 28,
+          "text": "sudo apt install libglu1-mesa-dev "
+        },
+        {
+          "line": 29,
+          "text": "sudo apt install libhdf5-dev "
+        },
+        {
+          "line": 30,
+          "text": "sudo apt install     libx11-dev "
+        },
+        {
+          "line": 31,
+          "text": "sudo apt install libx11-xcb-dev "
+        },
+        {
+          "line": 32,
+          "text": "sudo apt install  libxcb-glx0-dev "
+        },
+        {
+          "line": 33,
+          "text": "sudo apt install libxcb1-dev "
+        },
+        {
+          "line": 34,
+          "text": "sudo apt install  libxext-dev "
+        },
+        {
+          "line": 35,
+          "text": "sudo apt install  libxfixes-dev "
+        },
+        {
+          "line": 36,
+          "text": "sudo apt install   libxi-dev "
+        },
+        {
+          "line": 37,
+          "text": "sudo apt install  libxkbcommon-x11-dev "
+        },
+        {
+          "line": 38,
+          "text": "sudo apt install  libxrender-dev "
+        },
+        {
+          "line": 39,
+          "text": "sudo apt install libxt-dev "
+        },
+        {
+          "line": 40,
+          "text": "sudo apt install libxi-dev libxcomposite-dev libxcursor-dev libxtst-dev "
+        },
+        {
+          "line": 41,
+          "text": "sudo apt install libwayland-dev"
+        },
+        {
+          "line": 42,
+          "text": "sudo apt-get install -y at-spi2-core"
+        },
+        {
+          "line": 43,
+          "text": "sudo apt install libclang-dev"
+        },
+        {
+          "line": 44,
+          "text": "sudo apt install libdbus-1-dev "
+        },
+        {
+          "line": 45,
+          "text": "sudo apt-get install aptitude"
+        },
+        {
+          "line": 46,
+          "text": "sudo aptitude install libatspi2.0-dev"
+        }
+      ]
+    },
+    "archive_sha_matches_previous": true
+  },
+  "windows": {
+    "input_name": "octool-windows",
+    "file_count": 150,
+    "total_bytes": 296336002,
+    "files": [
+      {
+        "file": "all_round_bench.exe",
+        "bytes": 359424,
+        "sha256": "2991eaeee686fda9d23ff89a9f5fba890fed66111df5e3195c47b143f77872e8"
+      },
+      {
+        "file": "amigendrv.dll",
+        "bytes": 48640,
+        "sha256": "89d3f5c68508876f6719ebf7d49258e5e1f75b46a2f1a0d08d43ab79d3370f77"
+      },
+      {
+        "file": "auto_tuner/arrowlake_timing_template.bin",
+        "bytes": 3200,
+        "sha256": "cdc6dc66bc992221d74366b6910cbd162e56d3f8bcf9ac2b4918d4922ba5381b"
+      },
+      {
+        "file": "auto_tuner/curve_optimizer_template.bin",
+        "bytes": 1191,
+        "sha256": "b1d48c22c59bf04310d05b64e583f656a738ae117d1ec6ce146c18c8bb601061"
+      },
+      {
+        "file": "auto_tuner/cyberpunk_timing_template.bin",
+        "bytes": 2167,
+        "sha256": "9c83d11b93f41bde5386054177312b77620cb71f80ca30314d806e4f193d4ae9"
+      },
+      {
+        "file": "auto_tuner/dawntrail_timing_template.bin",
+        "bytes": 2273,
+        "sha256": "f411e680a96e3a6b827f500700605fb4126d3e1a1f1d5bac5e26d87e19674f3d"
+      },
+      {
+        "file": "auto_tuner/octvb_trl_template.bin",
+        "bytes": 1091,
+        "sha256": "bd0819360ea24313345d428b39b618e425fd4c594d733d9e2589f38d7f878962"
+      },
+      {
+        "file": "auto_tuner/ratio_amd_template.bin",
+        "bytes": 514,
+        "sha256": "40b93deb71dd6a6285f51f4a84a6446f18458921be74a16c10dc856c0e9138d2"
+      },
+      {
+        "file": "auto_tuner/ratio_pcore_template.bin",
+        "bytes": 581,
+        "sha256": "61ffdd9ce5c2d11b85adcb68378ee3c55b70580697758380dd84a9fa4ea9cd11"
+      },
+      {
+        "file": "auto_tuner/turbo_ratio_pcore_template.bin",
+        "bytes": 1505,
+        "sha256": "5ccd72d7344d9b0a30dd8a7fea0df4c50c885ea1dd5f45cf44ff66ddc5fa0cff"
+      },
+      {
+        "file": "auto_tuner/vf_pt_offset_template.bin",
+        "bytes": 1289,
+        "sha256": "eeb510beb3cbe4ed5e2272f13ff5d6900ba709902c37226049737c0c3deba2d9"
+      },
+      {
+        "file": "auto_tuner/vid_amd_template.bin",
+        "bytes": 315,
+        "sha256": "2694e6be71a346b4526eeafdb22802492e7f3aaaea57c28c82f3121e7880d9d2"
+      },
+      {
+        "file": "auto_tuner/vid_pcore_template.bin",
+        "bytes": 374,
+        "sha256": "ba44cf8f78fa2b0fb687d81458d23a480c6d8cbae97c8161f475d9ed4f3d8cbc"
+      },
+      {
+        "file": "auto_tuner/vid_percore_template.bin",
+        "bytes": 360,
+        "sha256": "721b2b47678afcd6a9eb5c29d229068a0e79579b003d0d026371fd72a5724f81"
+      },
+      {
+        "file": "auto_tuner/vrmloadline_template.bin",
+        "bytes": 250,
+        "sha256": "ae21ec2a18346bb31e54abf558ab79f35eaf5bc5f786e3cbd30038b90533e362"
+      },
+      {
+        "file": "auto_tuner/vrmvoltage_template.bin",
+        "bytes": 491,
+        "sha256": "80391b7b006f05652d059e29cc057d744ad6caeca620a9fb0ee750259818eed0"
+      },
+      {
+        "file": "auto_tuner/wukong_timing_template.bin",
+        "bytes": 2110,
+        "sha256": "9e3b6cbd78bf60e07c9dcc0a2c5559f6d2fa019f046ec5aadaa58f1ce45df43e"
+      },
+      {
+        "file": "BIOS.CAP",
+        "bytes": 33558528,
+        "sha256": "25fac22c0e13da6f03c0ddbea2f03222c24b4abe8c96f0a30a20e2774d20492c"
+      },
+      {
+        "file": "CB_Aggressive.exe",
+        "bytes": 289792,
+        "sha256": "68715b00f856e694134a54752cc0a188c6c041a1bc5d967361f848a5f6586102"
+      },
+      {
+        "file": "CB_Gentle.exe",
+        "bytes": 289792,
+        "sha256": "c09ca67745dab6fb89fd769377378a27b6687f21493b2942e3ce9844a6caa482"
+      },
+      {
+        "file": "Clk_Stretch_detect.exe",
+        "bytes": 350720,
+        "sha256": "c45be5967fdec9c91dfd4eff65740f9a3b697f34b2351b17dff8deaa96c12425"
+      },
+      {
+        "file": "ControlLib.dll",
+        "bytes": 215552,
+        "sha256": "e4b3dc160f21bfbd9c4c23980e972029cad4fa18ba23d32e57ce9c9b3f727048"
+      },
+      {
+        "file": "ControlLib32.dll",
+        "bytes": 169472,
+        "sha256": "97c319d4a399de0f5d0b1ced20b964411e906a461177e4760ae295721b0466c1"
+      },
+      {
+        "file": "D3Dcompiler_47.dll",
+        "bytes": 4173928,
+        "sha256": "e994847e01a6f1e4cbdc5a864616ac262f67ee4f14db194984661a8d927ab7f4"
+      },
+      {
+        "file": "Default.exe",
+        "bytes": 289792,
+        "sha256": "6df3178ec81670d27f418ba594b4da9ec9e93fa8ee27cdee3c24264929d48a5f"
+      },
+      {
+        "file": "Device.dll",
+        "bytes": 562688,
+        "sha256": "229ae2a15c40d5e1d4e9ed264104a9c85be9d75677f8c34c1c36672b4402bfc5"
+      },
+      {
+        "file": "disocmode.exe",
+        "bytes": 270336,
+        "sha256": "d533e4d1a95ca94a58689719941602d636aa8cafe53086e3fd4740cddf1fb471"
+      },
+      {
+        "file": "GB_BIAS.exe",
+        "bytes": 289792,
+        "sha256": "fc51473c89bc02a81661b13c914e714a3fb733a6053ef77560fb464f44b0061c"
+      },
+      {
+        "file": "gif.dll",
+        "bytes": 36352,
+        "sha256": "cc7d96c5f951a5b1481a468c173356a004025f4e62f394947bcf564f166ebd25"
+      },
+      {
+        "file": "Heat_FIVR.exe",
+        "bytes": 2501744,
+        "sha256": "26d150d7516058a4ef8ae892366a6017fef90f98a32da6523e22794047b77c72"
+      },
+      {
+        "file": "Heat_FIVR_Custom.exe",
+        "bytes": 2502768,
+        "sha256": "ea12958b5f558ecde23487789e254826b6ab2c5eff0b2701eb2f418b245aa295"
+      },
+      {
+        "file": "heat_gnr.exe",
+        "bytes": 1378304,
+        "sha256": "acf5f05ed5ad3f27683d2901df007658db16deb0a997b5e831fb6b6b19c02546"
+      },
+      {
+        "file": "heatarl.exe",
+        "bytes": 781824,
+        "sha256": "c7c769dcc9362147f40aa85500d5998b607e8fa9a39a70a820b2d65574a8a388"
+      },
+      {
+        "file": "heatarl_if_svid_dis.exe",
+        "bytes": 753152,
+        "sha256": "76b97e59189496c53623b2cc10f98bdff70949c63eddb95bc33e224dcc718eb0"
+      },
+      {
+        "file": "heats.exe",
+        "bytes": 1342464,
+        "sha256": "06038e8ac584751c4f10983ceb2c6df016c3185408d62ea87d5019e647df3088"
+      },
+      {
+        "file": "iconengines/qsvgicon.dll",
+        "bytes": 45744,
+        "sha256": "d651ad610745fcc04f53d148bf1f592894688d9a8db2a4c6c0f7886a77a31df5"
+      },
+      {
+        "file": "image_txt.dll",
+        "bytes": 2278400,
+        "sha256": "2d09bb89c15f7b97d2bef7a432e12a428f74e657dd2100731ca00fff7a331d30"
+      },
+      {
+        "file": "imageformats/qgif.dll",
+        "bytes": 41648,
+        "sha256": "eb52fb17a02f760565236987909c23c905baf2d0cdb876a13791edada6c563e1"
+      },
+      {
+        "file": "imageformats/qicns.dll",
+        "bytes": 50864,
+        "sha256": "40c3798b27811fc27a1cbfba4c60bf32491c98c9ae2bca973ce3fcd2e11124bc"
+      },
+      {
+        "file": "imageformats/qico.dll",
+        "bytes": 42160,
+        "sha256": "5f77bdc72e5024cd8cca51ca1905a8d77cce99399ae7a0686d98abd3df5eb455"
+      },
+      {
+        "file": "imageformats/qjpeg.dll",
+        "bytes": 458416,
+        "sha256": "b6f871cb7e0c859af7004ded62764362e91acc536c8b37cce16ebe3502761e81"
+      },
+      {
+        "file": "imageformats/qsvg.dll",
+        "bytes": 34992,
+        "sha256": "6c1c18d3ee7234eb0c773130bf5ae2c4bb7e3a4534a84208faaed94f51cd16b3"
+      },
+      {
+        "file": "imageformats/qtga.dll",
+        "bytes": 34480,
+        "sha256": "d01376aa70bff757dd60aa25b5ac38e246baa77a6b80d1a91c0fa12e930f9507"
+      },
+      {
+        "file": "imageformats/qtiff.dll",
+        "bytes": 398512,
+        "sha256": "4bc4e6773327264bd760da6030014da750ab27e2e1df69cec9e6804c593bc37e"
+      },
+      {
+        "file": "imageformats/qwbmp.dll",
+        "bytes": 33456,
+        "sha256": "9bb6e2ecf0ec33efdc827a148dee3f46a11e735638b679067cc67a230d8ae3a6"
+      },
+      {
+        "file": "imageformats/qwebp.dll",
+        "bytes": 530608,
+        "sha256": "f345f43ce85f612269c026d9da52a788e118ef8a73d8e328e07941cbff6bdc25"
+      },
+      {
+        "file": "inpout32.dll",
+        "bytes": 98304,
+        "sha256": "01bcec6ddb4964e1f5b69ba1bd3876221d8de7ae17cacfac66f095013434a78f"
+      },
+      {
+        "file": "inpoutx64.dll",
+        "bytes": 98304,
+        "sha256": "5f27ed4d5cd58a1ee23deeb802e09e73f3a1d884ce2135f6e827f67b171269e7"
+      },
+      {
+        "file": "IntelControlLib.dll",
+        "bytes": 732800,
+        "sha256": "45feb0e6dccee4146e8cb10483c05503c223a094b89c69aea23d3815d252ae6f"
+      },
+      {
+        "file": "IntelControlLib32.dll",
+        "bytes": 363008,
+        "sha256": "299644cb3f63a51f74eb9b163877f053d40b4144f0a049fe72589f4ee7701f66"
+      },
+      {
+        "file": "ipf_lf.sys",
+        "bytes": 504912,
+        "sha256": "58af4b79d1c32735c05d359c4de7868320149d1e7744826271447cde33329e93"
+      },
+      {
+        "file": "jpeg62.dll",
+        "bytes": 675840,
+        "sha256": "9545c2ca7accffaaa2a0333ab01c11dc3542076fee17be0e728f8c114c4bda4c"
+      },
+      {
+        "file": "leptonica-1.84.1.dll",
+        "bytes": 2708480,
+        "sha256": "2965a5d92ab5ab62c227439206824a49292a3fac749b1b2ff6e12e8e89c744cc"
+      },
+      {
+        "file": "lexbor.dll",
+        "bytes": 3081216,
+        "sha256": "a74edc7219576e4e66085871c0b6f54e4d159ed1d036ad0f25207b1e35759954"
+      },
+      {
+        "file": "libcurl.dll",
+        "bytes": 692736,
+        "sha256": "ec9901046abae2ba5d5798206a245d0e1a99b94c1a0cc71376b8d7c6f6a08249"
+      },
+      {
+        "file": "libEGL.dll",
+        "bytes": 27824,
+        "sha256": "d2a16238e769a4554fc2bcbb50521bdcc92e128b2f2c0b9ad2ed55104d79a3ef"
+      },
+      {
+        "file": "libgcc_s_seh-1.dll",
+        "bytes": 76288,
+        "sha256": "438ae82ffd621a2413199155574cc85681f8986f05420b1485aa4be936c3bc0b"
+      },
+      {
+        "file": "libGLESV2.dll",
+        "bytes": 3578032,
+        "sha256": "ab9da3ae64bc7fd2278324c2fe8802b4cd59fb9930fcc1da541c33fe6da07f02"
+      },
+      {
+        "file": "libgmp-10.dll",
+        "bytes": 1085185,
+        "sha256": "d6543e17d587763153e3d8e2ea5c9f8625acd1268d240b056793b0989ed95c89"
+      },
+      {
+        "file": "libhwloc-5.dll",
+        "bytes": 1515031,
+        "sha256": "eaa02f739d1f48117dc5b178fd24adaf4a9ac4c70936b733ab551031f7567fd0"
+      },
+      {
+        "file": "liblzma.dll",
+        "bytes": 187904,
+        "sha256": "f63a2a49ed9ff024d5d6f75672df77ea17ed92239b1f36c37b7f9e7f229b1483"
+      },
+      {
+        "file": "libpng16.dll",
+        "bytes": 198656,
+        "sha256": "0b65a68cefa9284826e7b0245a09591cd8f81218334d432af379b9609e816468"
+      },
+      {
+        "file": "libsharpyuv.dll",
+        "bytes": 26112,
+        "sha256": "5acc5597f247fe6150e08ddc921041693d215abc0945a8d3a20f62ab46ebcd15"
+      },
+      {
+        "file": "libstdc++-6.dll",
+        "bytes": 1417216,
+        "sha256": "72ce15df7c50e8d0ca57701b0b37394942e5348654505fcb993873b515dfd1d0"
+      },
+      {
+        "file": "libwebp.dll",
+        "bytes": 368640,
+        "sha256": "5dab3e4e8c15aa4bae3e91dc7c3fe77b2095a0c6d6bfa220370d8e6d907c8bb4"
+      },
+      {
+        "file": "libwebpmux.dll",
+        "bytes": 40448,
+        "sha256": "b4650268d896c1c8bae997f1d270412690290a8c8a543bc399dff14bd6fef5d7"
+      },
+      {
+        "file": "libwinpthread-1.dll",
+        "bytes": 52224,
+        "sha256": "5bbef249a0d00e2d32c699d0bbe89f714ebeb872b3990a5cbeccb1d89f63e5e8"
+      },
+      {
+        "file": "license.txt",
+        "bytes": 2159,
+        "sha256": "fe76fbcd619750bd0e8dcd93dd609945d8e57116b3e73efa87975210656daec9"
+      },
+      {
+        "file": "local.txt",
+        "bytes": 352,
+        "sha256": "8fa3cc717624c7c8afabdf834ac3f8cca252cda834beea8c278bf680a65907b5"
+      },
+      {
+        "file": "msvcp140.dll",
+        "bytes": 625808,
+        "sha256": "29206a9a3abb8962593312edc6fb5aaa76a86fae8f24c1e1718707001b8df3dd"
+      },
+      {
+        "file": "msvcp140_1d.dll",
+        "bytes": 38176,
+        "sha256": "37220de492308b52c59f21af051d0b3adbded9a25d12415380c20f85a465b205"
+      },
+      {
+        "file": "msvcp140_2d.dll",
+        "bytes": 384800,
+        "sha256": "3bbb1689ee5a1ab41d59cc000b74ee45c251e93ba9fe659cb23a6088d8373cac"
+      },
+      {
+        "file": "msvcp140d.dll",
+        "bytes": 938776,
+        "sha256": "e1d8e59d09a79ae34808ab265627547c93bb8699d56e0b0fb6876430ba8dba13"
+      },
+      {
+        "file": "numcores_gnr_sp.exe",
+        "bytes": 1386496,
+        "sha256": "341298fbc3b4642790f6bb94d353301951eb038e22f5f85a68022bb4c52aef46"
+      },
+      {
+        "file": "ocp_dll.dll",
+        "bytes": 1267712,
+        "sha256": "2c649259466896e538412dcf81bbe06fb69ea32653fb776b0ce2d398984e4ec3"
+      },
+      {
+        "file": "opengl32sw.dll",
+        "bytes": 20923392,
+        "sha256": "963641a718f9cae2705d5299eae9b7444e84e72ab3bef96a691510dd05fa1da4"
+      },
+      {
+        "file": "openjp2.dll",
+        "bytes": 354304,
+        "sha256": "0f58aa86644ea73d0404c5da4261ddc747c77634df4958c47234c5f88031a8ce"
+      },
+      {
+        "file": "Platform.dll",
+        "bytes": 58880,
+        "sha256": "19f55a661d4474e8bf57b86f39053d3e868263221829a7f9c1c455c493a97e11"
+      },
+      {
+        "file": "platforms/cap_header.bin",
+        "bytes": 4096,
+        "sha256": "f690231c467d986e297f24ac54b8843742e84f7f276c396b9516cf175b71e324"
+      },
+      {
+        "file": "platforms/qwindows.dll",
+        "bytes": 1473200,
+        "sha256": "1fa4d2f13d22d9a859503d7b7c87ba39d379d9a14afcea7299d572eabb2bdf57"
+      },
+      {
+        "file": "prime.txt",
+        "bytes": 1178,
+        "sha256": "e1a5dcdd21bb1fd3b7dc630bbe48d47dacc456ad978920341913892e9c9b3435"
+      },
+      {
+        "file": "prime95.exe",
+        "bytes": 26114560,
+        "sha256": "62f289d15eecb98ee13ab5629390e88abb5ad85128f82159b13dfd352a5b3dbc"
+      },
+      {
+        "file": "prime95avx.exe",
+        "bytes": 34314240,
+        "sha256": "6251a155a1c5239e6052a8f0e72e6b79c9e520f1c7bcf2b4932464211b1937da"
+      },
+      {
+        "file": "python27.dll",
+        "bytes": 3429376,
+        "sha256": "fe55c3ad1e217ada3a1938f3f1fc7ad2d60e2e9fdf02ef751d6d0d2471350301"
+      },
+      {
+        "file": "Qt5Bluetooth.dll",
+        "bytes": 437424,
+        "sha256": "84ef60fd2b85993de779b85cfcabaded7e01ae271886d4c361b95bb6f0dd93d4"
+      },
+      {
+        "file": "Qt5Charts.dll",
+        "bytes": 1412784,
+        "sha256": "b943cbfd633c25ba287dd628d04670c78a1a61891b0cdce56e8a97f0e67872f8"
+      },
+      {
+        "file": "Qt5Core.dll",
+        "bytes": 5979824,
+        "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+      },
+      {
+        "file": "Qt5Gui.dll",
+        "bytes": 6504624,
+        "sha256": "90b1a7c47965eafcc896b99e9520198c097f60975b74884f1c2bc91a5ce88160"
+      },
+      {
+        "file": "Qt5OpenGL.dll",
+        "bytes": 328312,
+        "sha256": "4fdb488a79f21a754d1647dc87835e243122cd387ce8afb2d672bfae303b7a00"
+      },
+      {
+        "file": "Qt5Svg.dll",
+        "bytes": 344752,
+        "sha256": "c795950ce4a2c34a0973738376118fb2172af588430d5eb8527dd6f0d4ca3d1f"
+      },
+      {
+        "file": "Qt5Widgets.dll",
+        "bytes": 5575856,
+        "sha256": "9e38324e796eb66200498dbfdcda8ac92f92155a9accdc6c97f92f475ea4c8c2"
+      },
+      {
+        "file": "qwt.dll",
+        "bytes": 968192,
+        "sha256": "d58209ecb4c8f5b228b5cbad547cfb2e7bb44e5400956ae60d408563e962891d"
+      },
+      {
+        "file": "resources/AS64.dll",
+        "bytes": 2521272,
+        "sha256": "9d1139ec0e63afbef70b159c5c94b46adfbb083513b950447d49bcdbd55d148d"
+      },
+      {
+        "file": "resources/AS64.sys",
+        "bytes": 28480,
+        "sha256": "019ae6603b213b5293268a777618ff270b5953fa1b1bc091e392cc899e9c5259"
+      },
+      {
+        "file": "resources/cpuidsdk.dll",
+        "bytes": 1914584,
+        "sha256": "457d4dd8c8b531a70e7745f20606f71189af37ac52dc2dd0985b0b924c036d0f"
+      },
+      {
+        "file": "resources/cpuidsdk64.dll",
+        "bytes": 2363096,
+        "sha256": "94903b7f98a1753cc3183e9dcfb0795c799f174406fdecd82e8f51f10397aafb"
+      },
+      {
+        "file": "resources/Driver_Engine_x64.dll",
+        "bytes": 2521272,
+        "sha256": "8560c637ad82cce1a8f2d5336d0615aa7e51e82edd1d9f8bb8844c1f1a8ef63b"
+      },
+      {
+        "file": "resources/loadall.exe",
+        "bytes": 269312,
+        "sha256": "6fc7795c4fe890c0c286ada9ad236fe66109dcfbd9ad1a7f7b08fe131191f1e8"
+      },
+      {
+        "file": "resources/loadall2.exe",
+        "bytes": 269312,
+        "sha256": "20eaf32dad19761f24bb70738a5055d25ed8b8f1d5f1c944213e9026841c7dcd"
+      },
+      {
+        "file": "resources/NTIOLib_X64.sys",
+        "bytes": 28480,
+        "sha256": "019ae6603b213b5293268a777618ff270b5953fa1b1bc091e392cc899e9c5259"
+      },
+      {
+        "file": "stress.exe",
+        "bytes": 323072,
+        "sha256": "ac27539fd765d17757a1e237dbeed71bf1e298d3575fa4c73c582a447485bad3"
+      },
+      {
+        "file": "Stress_by_Group.exe",
+        "bytes": 386560,
+        "sha256": "c0f6f76a33843008255637ee53122d8929fc9d612c3890cc2c0b618299092182"
+      },
+      {
+        "file": "Stress_Group1.exe",
+        "bytes": 309760,
+        "sha256": "333db85a238d310c8ac4cef067b2df4b7bad65fefe046a8abf838acd6657a5ee"
+      },
+      {
+        "file": "styles/qwindowsvistastyle.dll",
+        "bytes": 145584,
+        "sha256": "59f3183245e4ea6a93f04eb3dc7460b3911397cb5a9f7aa429921b7957b62684"
+      },
+      {
+        "file": "sync.exe",
+        "bytes": 143512,
+        "sha256": "3409698a93900304064d27c61ea0065071ca7038e67ddaa4fa378312584f18c0"
+      },
+      {
+        "file": "tdata.dll",
+        "bytes": 4113088,
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+      },
+      {
+        "file": "tiff.dll",
+        "bytes": 467456,
+        "sha256": "62af839ff9fc10bd4b6c1bb79fae4e202a424507662b34cc3a7c73b14bbefb82"
+      },
+      {
+        "file": "Tool.exe",
+        "bytes": 72948688,
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+      },
+      {
+        "file": "Tool_Win7.exe",
+        "bytes": 15836112,
+        "sha256": "faa61aa4e3be33b368750b03d06cf83ff09cb93fd47f23a30beeaf4a7ac941b4"
+      },
+      {
+        "file": "translations/qt_ar.qm",
+        "bytes": 160010,
+        "sha256": "820eb8876a61022b371d557eebd83a99a3872c6e93acbf3e98026dfcb3ce8efb"
+      },
+      {
+        "file": "translations/qt_bg.qm",
+        "bytes": 165327,
+        "sha256": "47f5749032c655f8399563728b8e5591b796aababb631d0bca9f18d74f4ed6f0"
+      },
+      {
+        "file": "translations/qt_ca.qm",
+        "bytes": 184024,
+        "sha256": "44c6b11b0f7bf6b6423d03089bcb603da37cb9b46ba7b10b7dc07f75fdf9708f"
+      },
+      {
+        "file": "translations/qt_cs.qm",
+        "bytes": 174691,
+        "sha256": "86e174eff79f096d81146860dd5ca9e946c643a3464c7da8919c972747b8df09"
+      },
+      {
+        "file": "translations/qt_da.qm",
+        "bytes": 174098,
+        "sha256": "423e88732439997deb776f45f1b808f446f8023ab25fa925e949ec27724ab7e0"
+      },
+      {
+        "file": "translations/qt_de.qm",
+        "bytes": 200848,
+        "sha256": "d4231cf8839e7bf238369a11f44b76fb6a95718d06db12abe51f219961da3dc3"
+      },
+      {
+        "file": "translations/qt_en.qm",
+        "bytes": 23,
+        "sha256": "307cef95dd5b36ff215055d427e1885b7fc3650c9224cf76d63056545996ff60"
+      },
+      {
+        "file": "translations/qt_es.qm",
+        "bytes": 165160,
+        "sha256": "f6a0734903bbfcd9fd447fbcfd7ad6b9bbea50d038dc9388038c9ecfc13752a4"
+      },
+      {
+        "file": "translations/qt_fa.qm",
+        "bytes": 148146,
+        "sha256": "d083f193af7d6f98406f4583bc3d4e5399c9d496d0134e155b6c442fbf4405b9"
+      },
+      {
+        "file": "translations/qt_fi.qm",
+        "bytes": 179934,
+        "sha256": "d04666a656680be2756b58ce45db175b846c5928eb6af62dba841444dd10e03a"
+      },
+      {
+        "file": "translations/qt_fr.qm",
+        "bytes": 166157,
+        "sha256": "7d40eaa90d9094ce548a41482b496ec494396a82361d4f3d031756118ed042d2"
+      },
+      {
+        "file": "translations/qt_gd.qm",
+        "bytes": 189570,
+        "sha256": "d1c0717546502ab3d243487aefb22a073a4bff8413ad51f7a6235fc722e76c82"
+      },
+      {
+        "file": "translations/qt_he.qm",
+        "bytes": 138680,
+        "sha256": "19a8f435880328f9ccda4fecdfc20bac7afae589c07d0e2b5563366e908ac8e3"
+      },
+      {
+        "file": "translations/qt_hu.qm",
+        "bytes": 160484,
+        "sha256": "d8dfc2277fcf7086bdb1f22fa22ef33371f71cc2ca9c378542ff9c318197fcbe"
+      },
+      {
+        "file": "translations/qt_it.qm",
+        "bytes": 161123,
+        "sha256": "5b12940d7285e1879f48f7dd28f89daed58fd5e7e5344253eca946fd25ad74aa"
+      },
+      {
+        "file": "translations/qt_ja.qm",
+        "bytes": 129904,
+        "sha256": "f0ee03c9936b459cc9bdf184df9b7efad98d40ab7b99e89166a42e019a0ec0ea"
+      },
+      {
+        "file": "translations/qt_ko.qm",
+        "bytes": 131255,
+        "sha256": "487755eb0841d47748ccbc2ab8d255ca12277dd0fb687d6ddc730982f8da77ba"
+      },
+      {
+        "file": "translations/qt_lv.qm",
+        "bytes": 153598,
+        "sha256": "257d1201da42c19c34ea0a5f0dfbba3d438fc273a7d5b5b97cd13196e963ed28"
+      },
+      {
+        "file": "translations/qt_nl.qm",
+        "bytes": 179946,
+        "sha256": "ff419c4fcc4a799a94359541643e92e4b3a3c58e72d9d31bf65b4e6699d03e5e"
+      },
+      {
+        "file": "translations/qt_pl.qm",
+        "bytes": 162972,
+        "sha256": "99a5a122dbf2e522f99f2bf83201a144e9e340d7b3dd8e16dd785a8cc79fbd69"
+      },
+      {
+        "file": "translations/qt_pt_BR.qm",
+        "bytes": 210280,
+        "sha256": "fb90714cf96948f4b9a9a874c5c1c8851bd6896eb6ea85eb902b3e55c607b0da"
+      },
+      {
+        "file": "translations/qt_ru.qm",
+        "bytes": 186226,
+        "sha256": "91cdc85593b0722860e03caa60e89279dd17e30fea73723ca1bd338281922d5c"
+      },
+      {
+        "file": "translations/qt_sk.qm",
+        "bytes": 125753,
+        "sha256": "0144819728779d0861859f5451cd5588b2f2def611edeb77b38655d62bdbdf86"
+      },
+      {
+        "file": "translations/qt_uk.qm",
+        "bytes": 158231,
+        "sha256": "fd4a436733637cb4759cdb024f0c7d891e8075be46f79796077180a9ff488d27"
+      },
+      {
+        "file": "translations/qt_zh_CN.qm",
+        "bytes": 133909,
+        "sha256": "c12464e7335ced2e7ba473d66f991b3d17353645fbc516610ea8a8b89e00e93c"
+      },
+      {
+        "file": "translations/qt_zh_TW.qm",
+        "bytes": 117813,
+        "sha256": "e5232aafe3206bba7fe4af41b98d5aab86c10416d44e373922be0c871c0ef9fa"
+      },
+      {
+        "file": "v.txt",
+        "bytes": 64,
+        "sha256": "6b1e6af4c8f9ec2abb84512cac93e47c4b8604f80d1c8608e5a125fd5670ab61"
+      },
+      {
+        "file": "vcruntime140.dll",
+        "bytes": 87200,
+        "sha256": "02fcb91909ed2ecc68b62bceaca7b8d8319e7d625e599756c170db631237da69"
+      },
+      {
+        "file": "vcruntime140_1.dll",
+        "bytes": 44320,
+        "sha256": "da5d3440dd53261bffec0f9163a46eb12e46b2a4e1bd72dd1b62c6bca9cca280"
+      },
+      {
+        "file": "vcruntime140_1d.dll",
+        "bytes": 60192,
+        "sha256": "394870a6aa7f71e3d75cd016b9a5911c48ebbd4ada710d9754b7d541bb2253bb"
+      },
+      {
+        "file": "vcruntime140d.dll",
+        "bytes": 166688,
+        "sha256": "c083b858789bcc86f201ce0c2633ee23a2ca0bbadac5ba7d5d57659d7a57a8ca"
+      },
+      {
+        "file": "while.exe",
+        "bytes": 507392,
+        "sha256": "ea99f47b8466e1f1d3a8644c7c836084204f0aae2bae6bf94d9ec5717bc25e84"
+      },
+      {
+        "file": "whileall.exe",
+        "bytes": 406016,
+        "sha256": "36cfcd3eb1359b69b57f85989d2169cc873a03a41a2875410b8ef5d6aef672a2"
+      },
+      {
+        "file": "whilecore.exe",
+        "bytes": 436224,
+        "sha256": "3f0ec9d62665561e9453ef15430b78779f9460717707380edd9e52c16943b1d4"
+      },
+      {
+        "file": "WinRing0.dll",
+        "bytes": 65536,
+        "sha256": "8edb4338883cb12d730ea1827c8e232b4a1562e207c5af26b0d8d86e4b3f2269"
+      },
+      {
+        "file": "WinRing0.sys",
+        "bytes": 14416,
+        "sha256": "206ee7a7c3f4d9496f742ccb84718f556ecb4ba2a95fe7e0cdf3a003ffbe4597"
+      },
+      {
+        "file": "WinRing0x64.dll",
+        "bytes": 62976,
+        "sha256": "a746fd5728e7485f741cc330a279674bc8590b1b8007d8614046c49f58698485"
+      },
+      {
+        "file": "winspy.exe",
+        "bytes": 231936,
+        "sha256": "fe0be4daaa738c62cbaffc07d896b0d34d168990778301e7b5fe6b29a68087be"
+      },
+      {
+        "file": "wsri.dll",
+        "bytes": 894016,
+        "sha256": "a6fa768c4964c328c748558627c20c2ba455e589a1b87cfa3911d197da1688d2"
+      },
+      {
+        "file": "z.dll",
+        "bytes": 91136,
+        "sha256": "ee0d3a1e1f4441b20e0804455ae102e800dec8181a34d549df0c945c581683b4"
+      },
+      {
+        "file": "zlib1.dll",
+        "bytes": 89600,
+        "sha256": "37aa1a86e0d990d081802b26e09ab4e6b268fda09d51a5f67c597cab682ed8cd"
+      }
+    ],
+    "selected_pe": {
+      "amigendrv.dll": {
+        "machine": "0x8664",
+        "versions": [],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll",
+          "MSVCP140.dll",
+          "USER32.dll",
+          "VCRUNTIME140.dll",
+          "VCRUNTIME140_1.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "GENERICDRV",
+          "append_data",
+          "save_file",
+          "write_file",
+          "write_num"
+        ]
+      },
+      "ControlLib.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "Intel Graphics Control Lib Loader for Intel Graphics",
+            "FileVersion": "1.0.100",
+            "ProductVersion": "1.0",
+            "ProductName": "Intel Graphics Control Lib Loader for Windows(R)"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll",
+          "SETUPAPI.dll",
+          "ntdll.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "ctlAUXAccess",
+          "ctlCheckDriverVersion",
+          "ctlClose",
+          "ctlEdidManagement",
+          "ctlEngineGetActivity",
+          "ctlEngineGetProperties",
+          "ctlEnumEngineGroups",
+          "ctlEnumFans",
+          "ctlEnumFrequencyDomains",
+          "ctlEnumMemoryModules",
+          "ctlEnumPowerDomains",
+          "ctlEnumTemperatureSensors",
+          "ctlEnumerateDevices",
+          "ctlEnumerateDisplayOutputs",
+          "ctlEnumerateMuxDevices",
+          "ctlFanGetConfig",
+          "ctlFanGetProperties",
+          "ctlFanGetState",
+          "ctlFanSetDefaultMode",
+          "ctlFanSetFixedSpeedMode",
+          "ctlFanSetSpeedTableMode",
+          "ctlFrequencyGetAvailableClocks",
+          "ctlFrequencyGetProperties",
+          "ctlFrequencyGetRange",
+          "ctlFrequencyGetState",
+          "ctlFrequencyGetThrottleTime",
+          "ctlFrequencySetRange",
+          "ctlGetAdaperDisplayEncoderProperties",
+          "ctlGetBrightnessSetting",
+          "ctlGetCurrentScaling",
+          "ctlGetCurrentSharpness",
+          "ctlGetDeviceProperties",
+          "ctlGetDisplayProperties",
+          "ctlGetIntelArcSyncInfoForMonitor",
+          "ctlGetIntelArcSyncProfile",
+          "ctlGetLACEConfig",
+          "ctlGetMuxProperties",
+          "ctlGetPowerOptimizationCaps",
+          "ctlGetPowerOptimizationSetting",
+          "ctlGetSet3DFeature",
+          "ctlGetSetCustomMode",
+          "ctlGetSetRetroScaling",
+          "ctlGetSetVideoProcessingFeature",
+          "ctlGetSharpnessCaps",
+          "ctlGetSupported3DCapabilities",
+          "ctlGetSupportedRetroScalingCapability",
+          "ctlGetSupportedScalingCapability",
+          "ctlGetSupportedVideoProcessingCapabilities",
+          "ctlGetZeDevice",
+          "ctlI2CAccess",
+          "ctlInit",
+          "ctlMemoryGetBandwidth",
+          "ctlMemoryGetProperties",
+          "ctlMemoryGetState",
+          "ctlOverclockGetProperties",
+          "ctlOverclockGpuFrequencyOffsetGet",
+          "ctlOverclockGpuFrequencyOffsetSet",
+          "ctlOverclockGpuLockGet",
+          "ctlOverclockGpuLockSet",
+          "ctlOverclockGpuVoltageOffsetGet",
+          "ctlOverclockGpuVoltageOffsetSet",
+          "ctlOverclockPowerLimitGet",
+          "ctlOverclockPowerLimitSet",
+          "ctlOverclockTemperatureLimitGet",
+          "ctlOverclockTemperatureLimitSet",
+          "ctlOverclockVramFrequencyOffsetGet",
+          "ctlOverclockVramFrequencyOffsetSet",
+          "ctlOverclockVramVoltageOffsetGet",
+          "ctlOverclockVramVoltageOffsetSet",
+          "ctlOverclockWaiverSet",
+          "ctlPanelDescriptorAccess",
+          "ctlPciGetProperties",
+          "ctlPciGetState",
+          "ctlPixelTransformationGetConfig",
+          "ctlPixelTransformationSetConfig",
+          "ctlPowerGetEnergyCounter",
+          "ctlPowerGetLimits",
+          "ctlPowerGetProperties",
+          "ctlPowerSetLimits",
+          "ctlPowerTelemetryGet",
+          "ctlReservedCall",
+          "ctlSetBrightnessSetting",
+          "ctlSetCurrentScaling",
+          "ctlSetCurrentSharpness",
+          "ctlSetIntelArcSyncProfile",
+          "ctlSetLACEConfig",
+          "ctlSetPowerOptimizationSetting",
+          "ctlSetRuntimePath",
+          "ctlSoftwarePSR",
+          "ctlSwitchMux",
+          "ctlTemperatureGetProperties",
+          "ctlTemperatureGetState",
+          "ctlWaitForPropertyChange"
+        ]
+      },
+      "Device.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "Device Dynamic Link Library",
+            "FileVersion": "2.8.0.1937",
+            "OriginalFilename": "Device.dll",
+            "ProductVersion": "2.8.0.1937"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll",
+          "MSVCP140.dll",
+          "OLEAUT32.dll",
+          "USER32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "ole32.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "?GetDeviceManager@@YAAEAVIDeviceManager@@XZ",
+          "?GetErrorReportFunc@@YAP6AXHQEBDPEAD@ZXZ",
+          "?ReportErrorMessage@@YAXHQEBDZZ",
+          "?SetErrorReportFunc@@YAXP6AXHQEBDPEAD@Z@Z"
+        ]
+      },
+      "inpout32.dll": {
+        "machine": "0x14c",
+        "versions": [
+          {
+            "FileDescription": "inpout32/64",
+            "FileVersion": "1, 5, 0, 0",
+            "OriginalFilename": "inpout32.dll",
+            "ProductName": "inpout32",
+            "ProductVersion": "1, 5, 0, 0"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "DlPortReadPortUchar",
+          "DlPortReadPortUlong",
+          "DlPortReadPortUshort",
+          "DlPortWritePortUchar",
+          "DlPortWritePortUlong",
+          "DlPortWritePortUshort",
+          "GetPhysLong",
+          "Inp32",
+          "IsInpOutDriverOpen",
+          "IsXP64Bit",
+          "MapPhysToLin",
+          "Out32",
+          "SetPhysLong",
+          "UnmapPhysicalMemory"
+        ]
+      },
+      "inpoutx64.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "inpout32/64",
+            "FileVersion": "1, 5, 0, 0",
+            "OriginalFilename": "inpout32.dll",
+            "ProductName": "inpout32",
+            "ProductVersion": "1, 5, 0, 0"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "DlPortReadPortUchar",
+          "DlPortReadPortUlong",
+          "DlPortReadPortUshort",
+          "DlPortWritePortUchar",
+          "DlPortWritePortUlong",
+          "DlPortWritePortUshort",
+          "GetPhysLong",
+          "Inp32",
+          "IsInpOutDriverOpen",
+          "IsXP64Bit",
+          "MapPhysToLin",
+          "Out32",
+          "SetPhysLong",
+          "UnmapPhysicalMemory"
+        ]
+      },
+      "IntelControlLib.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "Intel Graphics Control Lib Runtime",
+            "FileVersion": "1.1.240",
+            "ProductVersion": "1.1",
+            "ProductName": "Intel Graphics Control Lib Runtime for Windows(R)"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "CFGMGR32.dll",
+          "KERNEL32.dll",
+          "SHELL32.dll",
+          "USER32.dll",
+          "dxgi.dll",
+          "ntdll.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "ctlAUXAccess",
+          "ctlAllowPCIeLinkSpeedUpdate",
+          "ctlCheckDriverVersion",
+          "ctlClose",
+          "ctlEdidManagement",
+          "ctlEngineGetActivity",
+          "ctlEngineGetProperties",
+          "ctlEnumEngineGroups",
+          "ctlEnumFans",
+          "ctlEnumFrequencyDomains",
+          "ctlEnumLeds",
+          "ctlEnumMemoryModules",
+          "ctlEnumPowerDomains",
+          "ctlEnumTemperatureSensors",
+          "ctlEnumerateDevices",
+          "ctlEnumerateDisplayOutputs",
+          "ctlEnumerateFirmwareComponents",
+          "ctlEnumerateI2CPinPairs",
+          "ctlFanGetConfig",
+          "ctlFanGetProperties",
+          "ctlFanGetState",
+          "ctlFanSetDefaultMode",
+          "ctlFanSetFixedSpeedMode",
+          "ctlFanSetSpeedTableMode",
+          "ctlFrequencyGetAvailableClocks",
+          "ctlFrequencyGetProperties",
+          "ctlFrequencyGetRange",
+          "ctlFrequencyGetState",
+          "ctlFrequencyGetThrottleTime",
+          "ctlFrequencySetRange",
+          "ctlGetAdaperDisplayEncoderProperties",
+          "ctlGetBrightnessSetting",
+          "ctlGetCurrentScaling",
+          "ctlGetCurrentSharpness",
+          "ctlGetDeviceProperties",
+          "ctlGetDisplayProperties",
+          "ctlGetFirmwareComponentProperties",
+          "ctlGetFirmwareProperties",
+          "ctlGetIntelArcSyncInfoForMonitor",
+          "ctlGetIntelArcSyncProfile",
+          "ctlGetLACEConfig",
+          "ctlGetLinkedDisplayAdapters",
+          "ctlGetMuxProperties",
+          "ctlGetPowerOptimizationCaps",
+          "ctlGetPowerOptimizationSetting",
+          "ctlGetSet3DFeature",
+          "ctlGetSetCombinedDisplay",
+          "ctlGetSetCustomMode",
+          "ctlGetSetDisplaySettings",
+          "ctlGetSetDynamicContrastEnhancement",
+          "ctlGetSetRetroScaling",
+          "ctlGetSetVideoProcessingFeature",
+          "ctlGetSetWireFormat",
+          "ctlGetSharpnessCaps",
+          "ctlGetSupported3DCapabilities",
+          "ctlGetSupportedRetroScalingCapability",
+          "ctlGetSupportedScalingCapability",
+          "ctlGetSupportedVideoProcessingCapabilities",
+          "ctlGetVblankTimestamp",
+          "ctlGetZeDevice",
+          "ctlI2CAccess",
+          "ctlI2CAccessOnPinPair",
+          "ctlInit",
+          "ctlLedGetProperties",
+          "ctlLedGetState",
+          "ctlLedSetState",
+          "ctlLinkDisplayAdapters",
+          "ctlMemoryGetBandwidth",
+          "ctlMemoryGetProperties",
+          "ctlMemoryGetState",
+          "ctlOverclockGetProperties",
+          "ctlOverclockGpuFrequencyOffsetGet",
+          "ctlOverclockGpuFrequencyOffsetGetV2",
+          "ctlOverclockGpuFrequencyOffsetSet",
+          "ctlOverclockGpuFrequencyOffsetSetV2",
+          "ctlOverclockGpuLockGet",
+          "ctlOverclockGpuLockSet",
+          "ctlOverclockGpuMaxVoltageOffsetGetV2",
+          "ctlOverclockGpuMaxVoltageOffsetSetV2",
+          "ctlOverclockGpuVoltageOffsetGet",
+          "ctlOverclockGpuVoltageOffsetSet",
+          "ctlOverclockPowerLimitGet",
+          "ctlOverclockPowerLimitGetV2",
+          "ctlOverclockPowerLimitSet",
+          "ctlOverclockPowerLimitSetV2",
+          "ctlOverclockReadVFCurve",
+          "ctlOverclockResetToDefault",
+          "ctlOverclockTemperatureLimitGet",
+          "ctlOverclockTemperatureLimitGetV2",
+          "ctlOverclockTemperatureLimitSet",
+          "ctlOverclockTemperatureLimitSetV2",
+          "ctlOverclockVramFrequencyOffsetGet",
+          "ctlOverclockVramFrequencyOffsetSet",
+          "ctlOverclockVramMemSpeedLimitGetV2",
+          "ctlOverclockVramMemSpeedLimitSetV2",
+          "ctlOverclockVramVoltageOffsetGet",
+          "ctlOverclockVramVoltageOffsetSet",
+          "ctlOverclockWaiverSet",
+          "ctlOverclockWriteCustomVFCurve",
+          "ctlPanelDescriptorAccess",
+          "ctlPciGetProperties",
+          "ctlPciGetState",
+          "ctlPixelTransformationGetConfig",
+          "ctlPixelTransformationSetConfig",
+          "ctlPowerGetEnergyCounter",
+          "ctlPowerGetLimits",
+          "ctlPowerGetProperties",
+          "ctlPowerSetLimits",
+          "ctlPowerTelemetryGet",
+          "ctlReservedCall",
+          "ctlSetBrightnessSetting",
+          "ctlSetCurrentScaling",
+          "ctlSetCurrentSharpness",
+          "ctlSetIntelArcSyncProfile",
+          "ctlSetLACEConfig",
+          "ctlSetPowerOptimizationSetting",
+          "ctlSetRuntimePath",
+          "ctlSoftwarePSR",
+          "ctlTemperatureGetProperties",
+          "ctlTemperatureGetState",
+          "ctlUnlinkDisplayAdapters",
+          "ctlWaitForPropertyChange",
+          "ctlpvtDisplaySwitch",
+          "ctlpvtEnumerateMuxDevicesOnAdapter",
+          "ctlpvtGetSetDisplayGenlock2",
+          "ctlpvtTestFunction"
+        ]
+      },
+      "Platform.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "Platform Dynamic Link Library",
+            "FileVersion": "2.8.0.1937",
+            "OriginalFilename": "Platform.dll",
+            "ProductVersion": "2.8.0.1937"
+          }
+        ],
+        "hard_imports": [
+          "Device.dll",
+          "KERNEL32.dll",
+          "MSVCP140.dll",
+          "NETAPI32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "?GetPlatform@@YAAEAVIPlatform@@XZ",
+          "DisableOverclocking",
+          "EnableDisablePBOScalar",
+          "GetCapabilities",
+          "GetCurrentFMaxCPU",
+          "GetCurrentFMaxGPU",
+          "GetRmCpuParameters",
+          "IsAPU",
+          "IsSupportedProcessor",
+          "IsVBSCheckRequired",
+          "SetAutoOverClockCPU",
+          "SetAutoOverClockGPU",
+          "SetCurrentVoltage",
+          "SetEDCSOCLimit",
+          "SetEDCVDDLimit",
+          "SetOverclockFreqAllCores",
+          "SetPPTLimit",
+          "SetTDCSOCLimit",
+          "SetTDCVDDLimit"
+        ]
+      },
+      "Qt5Core.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "C++ Application Development Framework",
+            "FileVersion": "5.12.12.0",
+            "OriginalFilename": "Qt5Core.dll",
+            "ProductName": "Qt5",
+            "ProductVersion": "5.12.12.0"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll",
+          "MPR.dll",
+          "MSVCP140.dll",
+          "NETAPI32.dll",
+          "SHELL32.dll",
+          "USER32.dll",
+          "USERENV.dll",
+          "VCRUNTIME140.dll",
+          "VERSION.dll",
+          "WINMM.dll",
+          "WS2_32.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "ole32.dll"
+        ],
+        "delay_imports": []
+      },
+      "Tool.exe": {
+        "machine": "0x8664",
+        "versions": [],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "CFGMGR32.dll",
+          "GDI32.dll",
+          "KERNEL32.dll",
+          "MSVCP140.dll",
+          "OLEAUT32.dll",
+          "Qt5Bluetooth.dll",
+          "Qt5Charts.dll",
+          "Qt5Core.dll",
+          "Qt5Gui.dll",
+          "Qt5Widgets.dll",
+          "SETUPAPI.dll",
+          "SHELL32.dll",
+          "USER32.dll",
+          "VCRUNTIME140.dll",
+          "VCRUNTIME140_1.dll",
+          "WINTRUST.dll",
+          "WS2_32.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-shcore-scaling-l1-1-1.dll",
+          "lexbor.dll",
+          "libcurl.dll",
+          "ntdll.dll",
+          "ole32.dll",
+          "opencv_world4140.dll",
+          "qwt.dll",
+          "wevtapi.dll"
+        ],
+        "delay_imports": []
+      },
+      "Tool_Win7.exe": {
+        "machine": "0x8664",
+        "versions": [],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "CFGMGR32.dll",
+          "KERNEL32.dll",
+          "MSVCP140.dll",
+          "Qt5Charts.dll",
+          "Qt5Core.dll",
+          "Qt5Gui.dll",
+          "Qt5Widgets.dll",
+          "SETUPAPI.dll",
+          "SHELL32.dll",
+          "USER32.dll",
+          "VCRUNTIME140.dll",
+          "VCRUNTIME140_1.dll",
+          "WINTRUST.dll",
+          "WS2_32.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-shcore-scaling-l1-1-1.dll",
+          "ole32.dll",
+          "qwt.dll",
+          "wevtapi.dll"
+        ],
+        "delay_imports": []
+      },
+      "WinRing0.dll": {
+        "machine": "0x14c",
+        "versions": [
+          {
+            "FileDescription": "WinRing0",
+            "FileVersion": "1.3.0.18",
+            "OriginalFilename": "WinRing0.dll",
+            "ProductName": "WinRing0",
+            "ProductVersion": "1.3.0.18"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll",
+          "USER32.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "Cpuid",
+          "CpuidPx",
+          "CpuidTx",
+          "DeinitializeOls",
+          "FindPciDeviceByClass",
+          "FindPciDeviceById",
+          "GetDllStatus",
+          "GetDllVersion",
+          "GetDriverType",
+          "GetDriverVersion",
+          "Hlt",
+          "HltPx",
+          "HltTx",
+          "InitializeOls",
+          "IsCpuid",
+          "IsMsr",
+          "IsTsc",
+          "Rdmsr",
+          "RdmsrPx",
+          "RdmsrTx",
+          "Rdpmc",
+          "RdpmcPx",
+          "RdpmcTx",
+          "Rdtsc",
+          "RdtscPx",
+          "RdtscTx",
+          "ReadIoPortByte",
+          "ReadIoPortByteEx",
+          "ReadIoPortDword",
+          "ReadIoPortDwordEx",
+          "ReadIoPortWord",
+          "ReadIoPortWordEx",
+          "ReadPciConfigByte",
+          "ReadPciConfigByteEx",
+          "ReadPciConfigDword",
+          "ReadPciConfigDwordEx",
+          "ReadPciConfigWord",
+          "ReadPciConfigWordEx",
+          "SetPciMaxBusIndex",
+          "WriteIoPortByte",
+          "WriteIoPortByteEx",
+          "WriteIoPortDword",
+          "WriteIoPortDwordEx",
+          "WriteIoPortWord",
+          "WriteIoPortWordEx",
+          "WritePciConfigByte",
+          "WritePciConfigByteEx",
+          "WritePciConfigDword",
+          "WritePciConfigDwordEx",
+          "WritePciConfigWord",
+          "WritePciConfigWordEx",
+          "Wrmsr",
+          "WrmsrPx",
+          "WrmsrTx"
+        ]
+      },
+      "WinRing0.sys": {
+        "machine": "0x14c",
+        "versions": [
+          {
+            "FileDescription": "WinRing0",
+            "FileVersion": "1.2.0.5",
+            "OriginalFilename": "WinRing0.sys",
+            "ProductName": "WinRing0",
+            "ProductVersion": "1.2.0.5"
+          }
+        ],
+        "hard_imports": [
+          "HAL.dll",
+          "ntoskrnl.exe"
+        ],
+        "delay_imports": [],
+        "named_exports": []
+      },
+      "WinRing0x64.dll": {
+        "machine": "0x8664",
+        "versions": [
+          {
+            "FileDescription": "WinRing0",
+            "FileVersion": "1.3.0.18",
+            "OriginalFilename": "WinRing0.dll",
+            "ProductName": "WinRing0",
+            "ProductVersion": "1.3.0.18"
+          }
+        ],
+        "hard_imports": [
+          "ADVAPI32.dll",
+          "KERNEL32.dll",
+          "USER32.dll"
+        ],
+        "delay_imports": [],
+        "named_exports": [
+          "Cpuid",
+          "CpuidPx",
+          "CpuidTx",
+          "DeinitializeOls",
+          "FindPciDeviceByClass",
+          "FindPciDeviceById",
+          "GetDllStatus",
+          "GetDllVersion",
+          "GetDriverType",
+          "GetDriverVersion",
+          "Hlt",
+          "HltPx",
+          "HltTx",
+          "InitializeOls",
+          "IsCpuid",
+          "IsMsr",
+          "IsTsc",
+          "Rdmsr",
+          "RdmsrPx",
+          "RdmsrTx",
+          "Rdpmc",
+          "RdpmcPx",
+          "RdpmcTx",
+          "Rdtsc",
+          "RdtscPx",
+          "RdtscTx",
+          "ReadIoPortByte",
+          "ReadIoPortByteEx",
+          "ReadIoPortDword",
+          "ReadIoPortDwordEx",
+          "ReadIoPortWord",
+          "ReadIoPortWordEx",
+          "ReadPciConfigByte",
+          "ReadPciConfigByteEx",
+          "ReadPciConfigDword",
+          "ReadPciConfigDwordEx",
+          "ReadPciConfigWord",
+          "ReadPciConfigWordEx",
+          "SetPciMaxBusIndex",
+          "WriteIoPortByte",
+          "WriteIoPortByteEx",
+          "WriteIoPortDword",
+          "WriteIoPortDwordEx",
+          "WriteIoPortWord",
+          "WriteIoPortWordEx",
+          "WritePciConfigByte",
+          "WritePciConfigByteEx",
+          "WritePciConfigDword",
+          "WritePciConfigDwordEx",
+          "WritePciConfigWord",
+          "WritePciConfigWordEx",
+          "Wrmsr",
+          "WrmsrPx",
+          "WrmsrTx"
+        ]
+      }
+    },
+    "selected_files_absent": [
+      "WinRing0x64.sys"
+    ],
+    "source_candidates": [],
+    "historical_comparison": {
+      "scope": "Historical manifest compares names and sizes; SHA comparison only for two EXEs.",
+      "missing_files": [
+        "WinRing0x64.sys"
+      ],
+      "added_files": [],
+      "changed_sizes": [],
+      "main_exe_sha_matches": {
+        "Tool.exe": true,
+        "Tool_Win7.exe": true
+      }
+    },
+    "opencv_world4140": {
+      "hard_imported_by_tool": true,
+      "present_in_root": false,
+      "scope": "Host DLL search paths were not inspected; program was not executed."
+    }
+  },
+  "limitations": [
+    "Dependency filenames and exports do not prove ABI or semantic equivalence.",
+    "No target OS, module load, elevated GUI, hardware or full feature validation.",
+    "PE imports do not describe all LoadLibrary/GetProcAddress paths.",
+    "Absent DT_NEEDED is not proof a library is unused by every execution path."
+  ]
+}

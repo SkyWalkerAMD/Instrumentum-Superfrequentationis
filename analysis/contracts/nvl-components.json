@@ -1,0 +1,2455 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "fixture_sha256": "061086b4f49168c560538572d541f006ad38c3ceb9ef7b140518f9c3078102b5",
+  "status": "Recovered legacy arithmetic and tables; no hardware units or production support inferred.",
+  "evidence": [
+    {
+      "symbol": "_ZN22NVL_MEMTWEAKIT_TimingsC2EP7RW_MMIO",
+      "address": 2709744,
+      "size": 14983,
+      "sha256": "33df17847c8c8ddb7d8a2d2ba9e23b95a25535cf1a40162d0c7e6c58219f7ac6"
+    },
+    {
+      "symbol": "_ZN22NVL_MEMTWEAKIT_TimingsD2Ev",
+      "address": 2384160,
+      "size": 1557,
+      "sha256": "bcfef99e52db250a8283d78f27c425ae636157097d9ae91709394a33d1b9cff3"
+    },
+    {
+      "symbol": "_ZN22NVL_MEMTWEAKIT_Timings7get_regEi",
+      "address": 2387200,
+      "size": 242,
+      "sha256": "e034412420258d097f3482670cfd5756d6b833e62f1b11e02a7d940659343914"
+    },
+    {
+      "symbol": "_ZN22NVL_MEMTWEAKIT_Timings15getval_frommem2Ehhim",
+      "address": 2387456,
+      "size": 206,
+      "sha256": "83e56adef4c9a2d2321e48320421379aee3ee8ddf2313040fa4a1928e34da88f"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpuC2EP7RW_MMIO",
+      "address": 2387808,
+      "size": 1404,
+      "sha256": "b67eb62bbac3b60692a73dddf86369d99a41cdcf2307a088c742ce49a9a271c3"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu18get_sa_perf_statusEv",
+      "address": 2387664,
+      "size": 15,
+      "sha256": "0abc5ca73af74cc412dfdf35cb3f422724974f3a826dbf183c37e27d743991f7"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu13get_ipu_ratioEv",
+      "address": 2387680,
+      "size": 25,
+      "sha256": "5352f2c5a473172915ce7a79f8efe2fa1054cbadede970cfa63fa4ba42f6cb1e"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu11get_sav_vidEv",
+      "address": 2387712,
+      "size": 66,
+      "sha256": "fb665b37eef098c2f3502814f187e4d7b0f243ab28de2fb12d3f073340e618d1"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu17get_sa_pll_statusEv",
+      "address": 2387792,
+      "size": 16,
+      "sha256": "6db87471a4affedce4632101944713d2124e64ad25452f08da7dab3455ebf274"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu14bandgap_bypassEv",
+      "address": 2389216,
+      "size": 59,
+      "sha256": "1147b92c676e02665a17e1aca9542de7351cebcb24a8716f6340c48362f29820"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu20get_memss_qclk_ratioEv",
+      "address": 2389280,
+      "size": 30,
+      "sha256": "0f397959c496b4ded47f0922df65015e48a77b23ec55723b4c05a2e9a80c2ae4"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu12get_geardownEv",
+      "address": 2389312,
+      "size": 30,
+      "sha256": "42cf2a7c4fbd3b2cd520623e592435de4eaab490684b3423e04d706b87c2c6d4"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu13get_dll_bw_cbERiS0_S0_",
+      "address": 2389344,
+      "size": 67,
+      "sha256": "949fb38b6353c35deea7d325f80fd82ea1e7645c787208868a77e28f231e4de5"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu12GetLvrTargetEijj",
+      "address": 2389424,
+      "size": 139,
+      "sha256": "8ad4ef256e04d185e83992b30290d8d67a36fc8f2a0e826c486d4469b419cf30"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu24get_fused_uncore_voltageERSt6vectorIiSaIiEEj",
+      "address": 2898768,
+      "size": 1083,
+      "sha256": "ac9e62162315ae4f7205d8803be2a96de93021eaca647f43151a3a9a2b1f97f0"
+    },
+    {
+      "symbol": "_ZN13nova_lake_cpu13get_lvr_railsERSt6vectorIbSaIbEE",
+      "address": 2902256,
+      "size": 2603,
+      "sha256": "88f762dfe42ef1d9571c214a76d03273f9cc927b32016c4b51ff4b3e3282eab0"
+    },
+    {
+      "symbol": "_ZN7RW_MMIO9Rd_MMIO64Em",
+      "address": 2297600,
+      "size": 25,
+      "sha256": "8eb4d4f34be0d36a86927a68e2df04c544b9895db8531a1a5cb1385ebf47b916"
+    },
+    {
+      "symbol": "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC2IS3_EEPKcRKS3_.constprop.0",
+      "address": 2289328,
+      "size": 211,
+      "sha256": "38d419f9c896b2e7f42971c62e1221d2a53700a542cce2c20a0173bec484e3ed"
+    },
+    {
+      "symbol": "_ZNSt12_Vector_baseIjSaIjEED2Ev",
+      "address": 2443072,
+      "size": 33,
+      "sha256": "9c2cd523c2072ebcf4d1b5982c9813209fb3928f078dd325bf5314a96a060a03"
+    }
+  ],
+  "timing": {
+    "descriptor_fields": [
+      "relative_register",
+      "shift",
+      "stored_width",
+      "mask"
+    ],
+    "descriptors": [
+      [
+        57456,
+        16,
+        7,
+        8323072
+      ],
+      [
+        57656,
+        22,
+        8,
+        1069547520
+      ],
+      [
+        57660,
+        0,
+        8,
+        255
+      ],
+      [
+        57344,
+        0,
+        8,
+        255
+      ],
+      [
+        57348,
+        13,
+        9,
+        4186112
+      ],
+      [
+        57480,
+        1,
+        1,
+        2
+      ],
+      [
+        57656,
+        9,
+        6,
+        32256
+      ],
+      [
+        57656,
+        15,
+        7,
+        4161536
+      ],
+      [
+        58672,
+        18,
+        13,
+        2147221504
+      ],
+      [
+        58672,
+        0,
+        18,
+        262143
+      ],
+      [
+        57344,
+        20,
+        7,
+        133169152
+      ],
+      [
+        57656,
+        0,
+        9,
+        511
+      ],
+      [
+        57424,
+        0,
+        7,
+        127
+      ],
+      [
+        57456,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        57356,
+        0,
+        7,
+        127
+      ],
+      [
+        57356,
+        8,
+        7,
+        32512
+      ],
+      [
+        57360,
+        0,
+        8,
+        255
+      ],
+      [
+        57360,
+        8,
+        8,
+        65280
+      ],
+      [
+        57368,
+        0,
+        7,
+        127
+      ],
+      [
+        57368,
+        8,
+        7,
+        32512
+      ],
+      [
+        57364,
+        0,
+        9,
+        511
+      ],
+      [
+        57364,
+        9,
+        9,
+        261632
+      ],
+      [
+        57356,
+        16,
+        8,
+        16711680
+      ],
+      [
+        57356,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        57360,
+        16,
+        8,
+        16711680
+      ],
+      [
+        57360,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        57368,
+        16,
+        7,
+        8323072
+      ],
+      [
+        57368,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        57364,
+        18,
+        7,
+        33292288
+      ],
+      [
+        57364,
+        25,
+        7,
+        4261412864
+      ],
+      [
+        57348,
+        1,
+        10,
+        2046
+      ],
+      [
+        57428,
+        27,
+        5,
+        4160749568
+      ],
+      [
+        57424,
+        19,
+        8,
+        133693440
+      ],
+      [
+        57424,
+        27,
+        10,
+        137304735744
+      ],
+      [
+        57424,
+        14,
+        5,
+        507904
+      ],
+      [
+        57424,
+        7,
+        7,
+        16256
+      ],
+      [
+        58660,
+        0,
+        11,
+        2047
+      ],
+      [
+        58660,
+        16,
+        13,
+        536805376
+      ],
+      [
+        58444,
+        0,
+        10,
+        1023
+      ],
+      [
+        58484,
+        8,
+        1,
+        256
+      ],
+      [
+        58432,
+        0,
+        8,
+        255
+      ],
+      [
+        58424,
+        0,
+        4,
+        15
+      ],
+      [
+        58424,
+        4,
+        4,
+        240
+      ],
+      [
+        58680,
+        0,
+        13,
+        8191
+      ],
+      [
+        58680,
+        16,
+        14,
+        1073676288
+      ],
+      [
+        58684,
+        8,
+        7,
+        32512
+      ],
+      [
+        58684,
+        19,
+        13,
+        4294443008
+      ],
+      [
+        58688,
+        0,
+        8,
+        255
+      ],
+      [
+        58688,
+        16,
+        7,
+        8323072
+      ],
+      [
+        58688,
+        8,
+        8,
+        65280
+      ],
+      [
+        58676,
+        0,
+        8,
+        255
+      ],
+      [
+        58676,
+        8,
+        11,
+        524032
+      ],
+      [
+        58676,
+        19,
+        8,
+        133693440
+      ],
+      [
+        58436,
+        0,
+        13,
+        8191
+      ],
+      [
+        58436,
+        13,
+        1,
+        8192
+      ],
+      [
+        58436,
+        14,
+        1,
+        16384
+      ],
+      [
+        58436,
+        15,
+        1,
+        32768
+      ],
+      [
+        58436,
+        16,
+        1,
+        65536
+      ],
+      [
+        58436,
+        17,
+        1,
+        131072
+      ],
+      [
+        58436,
+        18,
+        1,
+        262144
+      ],
+      [
+        57344,
+        0,
+        8,
+        255
+      ],
+      [
+        57344,
+        10,
+        8,
+        261120
+      ],
+      [
+        57344,
+        28,
+        4,
+        4026531840
+      ],
+      [
+        57348,
+        27,
+        4,
+        2013265920
+      ],
+      [
+        57428,
+        5,
+        5,
+        992
+      ],
+      [
+        57428,
+        10,
+        6,
+        64512
+      ],
+      [
+        57428,
+        16,
+        6,
+        4128768
+      ],
+      [
+        57428,
+        22,
+        5,
+        130023424
+      ],
+      [
+        58484,
+        12,
+        1,
+        4096
+      ],
+      [
+        57684,
+        0,
+        8,
+        255
+      ],
+      [
+        57684,
+        8,
+        8,
+        65280
+      ],
+      [
+        57684,
+        16,
+        8,
+        16711680
+      ],
+      [
+        57684,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        59732,
+        0,
+        8,
+        255
+      ],
+      [
+        59732,
+        8,
+        8,
+        65280
+      ],
+      [
+        59732,
+        16,
+        8,
+        16711680
+      ],
+      [
+        59732,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        123220,
+        0,
+        8,
+        255
+      ],
+      [
+        123220,
+        8,
+        8,
+        65280
+      ],
+      [
+        123220,
+        16,
+        8,
+        16711680
+      ],
+      [
+        123220,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        125268,
+        0,
+        8,
+        255
+      ],
+      [
+        125268,
+        8,
+        8,
+        65280
+      ],
+      [
+        125268,
+        16,
+        8,
+        16711680
+      ],
+      [
+        125268,
+        24,
+        8,
+        4278190080
+      ],
+      [
+        58664,
+        0,
+        6,
+        63
+      ],
+      [
+        58664,
+        6,
+        6,
+        4032
+      ],
+      [
+        60712,
+        0,
+        6,
+        63
+      ],
+      [
+        60712,
+        6,
+        6,
+        4032
+      ],
+      [
+        124200,
+        0,
+        6,
+        63
+      ],
+      [
+        124200,
+        6,
+        6,
+        4032
+      ],
+      [
+        126248,
+        0,
+        6,
+        63
+      ],
+      [
+        126248,
+        6,
+        6,
+        4032
+      ],
+      [
+        57472,
+        0,
+        4,
+        15
+      ],
+      [
+        57472,
+        4,
+        4,
+        240
+      ],
+      [
+        57472,
+        8,
+        4,
+        3840
+      ],
+      [
+        57472,
+        12,
+        4,
+        61440
+      ],
+      [
+        57472,
+        16,
+        4,
+        983040
+      ],
+      [
+        57472,
+        20,
+        4,
+        15728640
+      ],
+      [
+        57472,
+        24,
+        4,
+        251658240
+      ],
+      [
+        57472,
+        28,
+        4,
+        4026531840
+      ],
+      [
+        59520,
+        0,
+        4,
+        15
+      ],
+      [
+        59520,
+        4,
+        4,
+        240
+      ],
+      [
+        59520,
+        8,
+        4,
+        3840
+      ],
+      [
+        59520,
+        12,
+        4,
+        61440
+      ],
+      [
+        59520,
+        16,
+        4,
+        983040
+      ],
+      [
+        59520,
+        20,
+        4,
+        15728640
+      ],
+      [
+        59520,
+        24,
+        4,
+        251658240
+      ],
+      [
+        59520,
+        28,
+        4,
+        4026531840
+      ],
+      [
+        123008,
+        0,
+        4,
+        15
+      ],
+      [
+        123008,
+        4,
+        4,
+        240
+      ],
+      [
+        123008,
+        8,
+        4,
+        3840
+      ],
+      [
+        123008,
+        12,
+        4,
+        61440
+      ],
+      [
+        123008,
+        16,
+        4,
+        983040
+      ],
+      [
+        123008,
+        20,
+        4,
+        15728640
+      ],
+      [
+        123008,
+        24,
+        4,
+        251658240
+      ],
+      [
+        123008,
+        28,
+        4,
+        4026531840
+      ],
+      [
+        125056,
+        0,
+        4,
+        15
+      ],
+      [
+        125056,
+        4,
+        4,
+        240
+      ],
+      [
+        125056,
+        8,
+        4,
+        3840
+      ],
+      [
+        125056,
+        12,
+        4,
+        61440
+      ],
+      [
+        125056,
+        16,
+        4,
+        983040
+      ],
+      [
+        125056,
+        20,
+        4,
+        15728640
+      ],
+      [
+        125056,
+        24,
+        4,
+        251658240
+      ],
+      [
+        125056,
+        28,
+        4,
+        4026531840
+      ]
+    ],
+    "constant_vectors": {
+      "0x8": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "tRCD",
+          "tRCD WR",
+          "tRP",
+          "tRAS",
+          "tRRD_sg",
+          "tRRD_dg",
+          "tRFC",
+          "tREFI",
+          "tRTP",
+          "tFAW",
+          "tCKE",
+          "tRDRD_sg",
+          "tRDRD_dg",
+          "tRDWR_sg",
+          "tRDWR_dg",
+          "tWRWR_sg",
+          "tWRWR_dg",
+          "tWRRD_sg",
+          "tWRRD_dg",
+          "tRDRD_dr",
+          "tRDRD_dd",
+          "tRDWR_dr",
+          "tRDWR_dd",
+          "tWRWR_dr",
+          "tWRWR_dd",
+          "tWRRD_dr",
+          "tWRRD_dd",
+          "tWRPRE",
+          "tPRPDEN",
+          "tRDPDEN",
+          "tWRPDEN",
+          "tCPDED",
+          "tXP",
+          "tZQCAL",
+          "tXSR",
+          "tSR",
+          "tMRR",
+          "tMRD",
+          "PREMRR",
+          "tRFCpb",
+          "tREFSBRD",
+          "tPPD",
+          "tCKCKEH",
+          "tCSH",
+          "tCSL"
+        ]
+      },
+      "0x48": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "tCL",
+          "tRCD",
+          "tRCD WR",
+          "tRP",
+          "tRAS",
+          "CR"
+        ]
+      },
+      "0x60": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "tRRD_sg",
+          "tRRD_dg",
+          "tRFC",
+          "tREFI",
+          "tWR",
+          "tRTP",
+          "tFAW",
+          "tCKE",
+          "tWCL"
+        ]
+      },
+      "0x78": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "tRDRD_sg",
+          "tRDRD_dg",
+          "tRDWR_sg",
+          "tRDWR_dg",
+          "tWRWR_sg",
+          "tWRWR_dg",
+          "tWRRD_sg",
+          "tWRRD_dg",
+          "tRDRD_dr",
+          "tRDRD_dd",
+          "tRDWR_dr",
+          "tRDWR_dd",
+          "tWRWR_dr",
+          "tWRWR_dd",
+          "tWRRD_dr",
+          "tWRRD_dd",
+          "tWRPRE",
+          "tPRPDEN",
+          "tRDPDEN",
+          "tWRPDEN",
+          "tCPDED"
+        ]
+      },
+      "0x90": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "tXP",
+          "tZQLATCH",
+          "tZQCAL",
+          "ZQCAL_Period",
+          "SRX_ZQCAL",
+          "OREF_RI",
+          "Refresh_HP_WM",
+          "Refresh_panic_wm",
+          "tXSR",
+          "tSTAB",
+          "tSR",
+          "tXSDLL",
+          "tMRR",
+          "tMRD",
+          "PREMRR",
+          "tREFIx9",
+          "tRFCpb",
+          "tREFSBRD"
+        ]
+      },
+      "0xa8": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "Ref_Interval",
+          "Disable_Stolen_Refresh",
+          "En_Ref_Type_Display",
+          "Ref_Stagger_En",
+          "Ref_Stagger_Mode",
+          "Trefipulse_Stagger_Disable",
+          "WakeUpOnHPM"
+        ]
+      },
+      "0xc0": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "tRPPB",
+          "tRPAB",
+          "tPPD",
+          "Derating_ext",
+          "tCKCKEH",
+          "tCSH",
+          "tCSL",
+          "tCACSH",
+          "PWRDN_IN_SR"
+        ]
+      },
+      "0xd8": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "RTL MC0 CH0 R0",
+          "RTL MC0 CH0 R1",
+          "RTL MC0 CH0 R2",
+          "RTL MC0 CH0 R3"
+        ]
+      },
+      "0xf0": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "RTL MC0 CH1 R0",
+          "RTL MC0 CH1 R1",
+          "RTL MC0 CH1 R2",
+          "RTL MC0 CH1 R3"
+        ]
+      },
+      "0x108": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "RTL MC1 CH0 R0",
+          "RTL MC1 CH0 R1",
+          "RTL MC1 CH0 R2",
+          "RTL MC1 CH0 R3"
+        ]
+      },
+      "0x120": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "RTL MC1 CH1 R0",
+          "RTL MC1 CH1 R1",
+          "RTL MC1 CH1 R2",
+          "RTL MC1 CH1 R3"
+        ]
+      },
+      "0x138": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "MC0_CH0 WR_DELAY_Dec_tCWL",
+          "MC0_CH0 WR_DELAY_Add_tCWL",
+          "MC0_CH1 WR_DELAY_Dec_tCWL",
+          "MC0_CH1 WR_DELAY_Add_tCWL",
+          "MC1_CH0 WR_DELAY_Dec_tCWL",
+          "MC1_CH0 WR_DELAY_Add_tCWL",
+          "MC1_CH1 WR_DELAY_Dec_tCWL",
+          "MC1_CH1 WR_DELAY_Add_tCWL"
+        ]
+      },
+      "0x150": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "MC0 CH0 ODT MATRIX Rd R0",
+          "MC0 CH0 ODT MATRIX Rd R1",
+          "MC0 CH0 ODT MATRIX Rd R2",
+          "MC0 CH0 ODT MATRIX Rd R3",
+          "MC0 CH0 ODT MATRIX Wr R0",
+          "MC0 CH0 ODT MATRIX Wr R1",
+          "MC0 CH0 ODT MATRIX Wr R2",
+          "MC0 CH0 ODT MATRIX Wr R3",
+          "MC0 CH1 ODT MATRIX Rd R0",
+          "MC0 CH1 ODT MATRIX Rd R1",
+          "MC0 CH1 ODT MATRIX Rd R2",
+          "MC0 CH1 ODT MATRIX Rd R3",
+          "MC0 CH1 ODT MATRIX Wr R0",
+          "MC0 CH1 ODT MATRIX Wr R1",
+          "MC0 CH1 ODT MATRIX Wr R2",
+          "MC0 CH1 ODT MATRIX Wr R3",
+          "MC1 CH0 ODT MATRIX Rd R0",
+          "MC1 CH0 ODT MATRIX Rd R1",
+          "MC1 CH0 ODT MATRIX Rd R2",
+          "MC1 CH0 ODT MATRIX Rd R3",
+          "MC1 CH0 ODT MATRIX Wr R0",
+          "MC1 CH0 ODT MATRIX Wr R1",
+          "MC1 CH0 ODT MATRIX Wr R2",
+          "MC1 CH0 ODT MATRIX Wr R3",
+          "MC1 CH1 ODT MATRIX Rd R0",
+          "MC1 CH1 ODT MATRIX Rd R1",
+          "MC1 CH1 ODT MATRIX Rd R2",
+          "MC1 CH1 ODT MATRIX Rd R3",
+          "MC1 CH1 ODT MATRIX Wr R0",
+          "MC1 CH1 ODT MATRIX Wr R1",
+          "MC1 CH1 ODT MATRIX Wr R2",
+          "MC1 CH1 ODT MATRIX Wr R3"
+        ]
+      },
+      "0x168": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "Primary Timings",
+          "Secondary Timings",
+          "Tertiary Timings",
+          "Bank Rank Structure",
+          "Refresh Stagger Structure",
+          "PRE Command Timings",
+          "Latency MC0",
+          "Latency MC1",
+          "Delays",
+          "ODT"
+        ]
+      },
+      "0x198": {
+        "type": "_ZNSt6vectorIS_ImSaImEESaIS1_EEC2ESt16initializer_listIS1_ERKS2_.constprop.0@0x26ac30",
+        "values": [
+          [
+            57456,
+            16,
+            7,
+            8323072
+          ],
+          [
+            57656,
+            22,
+            8,
+            1069547520
+          ],
+          [
+            57660,
+            0,
+            8,
+            255
+          ],
+          [
+            57344,
+            0,
+            8,
+            255
+          ],
+          [
+            57348,
+            13,
+            9,
+            4186112
+          ],
+          [
+            57480,
+            1,
+            1,
+            2
+          ],
+          [
+            57656,
+            9,
+            6,
+            32256
+          ],
+          [
+            57656,
+            15,
+            7,
+            4161536
+          ],
+          [
+            58672,
+            18,
+            13,
+            2147221504
+          ],
+          [
+            58672,
+            0,
+            18,
+            262143
+          ],
+          [
+            57344,
+            20,
+            7,
+            133169152
+          ],
+          [
+            57656,
+            0,
+            9,
+            511
+          ],
+          [
+            57424,
+            0,
+            7,
+            127
+          ],
+          [
+            57456,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57356,
+            0,
+            7,
+            127
+          ],
+          [
+            57356,
+            8,
+            7,
+            32512
+          ],
+          [
+            57360,
+            0,
+            8,
+            255
+          ],
+          [
+            57360,
+            8,
+            8,
+            65280
+          ],
+          [
+            57368,
+            0,
+            7,
+            127
+          ],
+          [
+            57368,
+            8,
+            7,
+            32512
+          ],
+          [
+            57364,
+            0,
+            9,
+            511
+          ],
+          [
+            57364,
+            9,
+            9,
+            261632
+          ],
+          [
+            57356,
+            16,
+            8,
+            16711680
+          ],
+          [
+            57356,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57360,
+            16,
+            8,
+            16711680
+          ],
+          [
+            57360,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57368,
+            16,
+            7,
+            8323072
+          ],
+          [
+            57368,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57364,
+            18,
+            7,
+            33292288
+          ],
+          [
+            57364,
+            25,
+            7,
+            4261412864
+          ],
+          [
+            57348,
+            1,
+            10,
+            2046
+          ],
+          [
+            57428,
+            27,
+            5,
+            4160749568
+          ],
+          [
+            57424,
+            19,
+            8,
+            133693440
+          ],
+          [
+            57424,
+            27,
+            10,
+            137304735744
+          ],
+          [
+            57424,
+            14,
+            5,
+            507904
+          ],
+          [
+            57424,
+            7,
+            7,
+            16256
+          ],
+          [
+            58660,
+            0,
+            11,
+            2047
+          ],
+          [
+            58660,
+            16,
+            13,
+            536805376
+          ],
+          [
+            58444,
+            0,
+            10,
+            1023
+          ],
+          [
+            58484,
+            8,
+            1,
+            256
+          ],
+          [
+            58432,
+            0,
+            8,
+            255
+          ],
+          [
+            58424,
+            0,
+            4,
+            15
+          ],
+          [
+            58424,
+            4,
+            4,
+            240
+          ],
+          [
+            58680,
+            0,
+            13,
+            8191
+          ],
+          [
+            58680,
+            16,
+            14,
+            1073676288
+          ],
+          [
+            58684,
+            8,
+            7,
+            32512
+          ],
+          [
+            58684,
+            19,
+            13,
+            4294443008
+          ],
+          [
+            58688,
+            0,
+            8,
+            255
+          ],
+          [
+            58688,
+            16,
+            7,
+            8323072
+          ],
+          [
+            58688,
+            8,
+            8,
+            65280
+          ],
+          [
+            58676,
+            0,
+            8,
+            255
+          ],
+          [
+            58676,
+            8,
+            11,
+            524032
+          ],
+          [
+            58676,
+            19,
+            8,
+            133693440
+          ],
+          [
+            58436,
+            0,
+            13,
+            8191
+          ],
+          [
+            58436,
+            13,
+            1,
+            8192
+          ],
+          [
+            58436,
+            14,
+            1,
+            16384
+          ],
+          [
+            58436,
+            15,
+            1,
+            32768
+          ],
+          [
+            58436,
+            16,
+            1,
+            65536
+          ],
+          [
+            58436,
+            17,
+            1,
+            131072
+          ],
+          [
+            58436,
+            18,
+            1,
+            262144
+          ],
+          [
+            57344,
+            0,
+            8,
+            255
+          ],
+          [
+            57344,
+            10,
+            8,
+            261120
+          ],
+          [
+            57344,
+            28,
+            4,
+            4026531840
+          ],
+          [
+            57348,
+            27,
+            4,
+            2013265920
+          ],
+          [
+            57428,
+            5,
+            5,
+            992
+          ],
+          [
+            57428,
+            10,
+            6,
+            64512
+          ],
+          [
+            57428,
+            16,
+            6,
+            4128768
+          ],
+          [
+            57428,
+            22,
+            5,
+            130023424
+          ],
+          [
+            58484,
+            12,
+            1,
+            4096
+          ],
+          [
+            57684,
+            0,
+            8,
+            255
+          ],
+          [
+            57684,
+            8,
+            8,
+            65280
+          ],
+          [
+            57684,
+            16,
+            8,
+            16711680
+          ],
+          [
+            57684,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            59732,
+            0,
+            8,
+            255
+          ],
+          [
+            59732,
+            8,
+            8,
+            65280
+          ],
+          [
+            59732,
+            16,
+            8,
+            16711680
+          ],
+          [
+            59732,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            123220,
+            0,
+            8,
+            255
+          ],
+          [
+            123220,
+            8,
+            8,
+            65280
+          ],
+          [
+            123220,
+            16,
+            8,
+            16711680
+          ],
+          [
+            123220,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            125268,
+            0,
+            8,
+            255
+          ],
+          [
+            125268,
+            8,
+            8,
+            65280
+          ],
+          [
+            125268,
+            16,
+            8,
+            16711680
+          ],
+          [
+            125268,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            58664,
+            0,
+            6,
+            63
+          ],
+          [
+            58664,
+            6,
+            6,
+            4032
+          ],
+          [
+            60712,
+            0,
+            6,
+            63
+          ],
+          [
+            60712,
+            6,
+            6,
+            4032
+          ],
+          [
+            124200,
+            0,
+            6,
+            63
+          ],
+          [
+            124200,
+            6,
+            6,
+            4032
+          ],
+          [
+            126248,
+            0,
+            6,
+            63
+          ],
+          [
+            126248,
+            6,
+            6,
+            4032
+          ],
+          [
+            57472,
+            0,
+            4,
+            15
+          ],
+          [
+            57472,
+            4,
+            4,
+            240
+          ],
+          [
+            57472,
+            8,
+            4,
+            3840
+          ],
+          [
+            57472,
+            12,
+            4,
+            61440
+          ],
+          [
+            57472,
+            16,
+            4,
+            983040
+          ],
+          [
+            57472,
+            20,
+            4,
+            15728640
+          ],
+          [
+            57472,
+            24,
+            4,
+            251658240
+          ],
+          [
+            57472,
+            28,
+            4,
+            4026531840
+          ],
+          [
+            59520,
+            0,
+            4,
+            15
+          ],
+          [
+            59520,
+            4,
+            4,
+            240
+          ],
+          [
+            59520,
+            8,
+            4,
+            3840
+          ],
+          [
+            59520,
+            12,
+            4,
+            61440
+          ],
+          [
+            59520,
+            16,
+            4,
+            983040
+          ],
+          [
+            59520,
+            20,
+            4,
+            15728640
+          ],
+          [
+            59520,
+            24,
+            4,
+            251658240
+          ],
+          [
+            59520,
+            28,
+            4,
+            4026531840
+          ],
+          [
+            123008,
+            0,
+            4,
+            15
+          ],
+          [
+            123008,
+            4,
+            4,
+            240
+          ],
+          [
+            123008,
+            8,
+            4,
+            3840
+          ],
+          [
+            123008,
+            12,
+            4,
+            61440
+          ],
+          [
+            123008,
+            16,
+            4,
+            983040
+          ],
+          [
+            123008,
+            20,
+            4,
+            15728640
+          ],
+          [
+            123008,
+            24,
+            4,
+            251658240
+          ],
+          [
+            123008,
+            28,
+            4,
+            4026531840
+          ],
+          [
+            125056,
+            0,
+            4,
+            15
+          ],
+          [
+            125056,
+            4,
+            4,
+            240
+          ],
+          [
+            125056,
+            8,
+            4,
+            3840
+          ],
+          [
+            125056,
+            12,
+            4,
+            61440
+          ],
+          [
+            125056,
+            16,
+            4,
+            983040
+          ],
+          [
+            125056,
+            20,
+            4,
+            15728640
+          ],
+          [
+            125056,
+            24,
+            4,
+            251658240
+          ],
+          [
+            125056,
+            28,
+            4,
+            4026531840
+          ]
+        ]
+      },
+      "0x200": {
+        "type": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEC2ESt16initializer_listIS5_ERKS6_.constprop.0@0x250e80",
+        "values": [
+          "CAS# Latency(CL)",
+          "RAS# to CAS# Delay (tRCD)",
+          "RAS# Precharge (tRP)",
+          "Cycle Time (tRAS)",
+          "Command Rate (CR)",
+          "tRRD_sg",
+          "tRRD_dg",
+          "tRFC",
+          "tREFI",
+          "tRTP",
+          "tFAW",
+          "tCKE",
+          "tWCL",
+          "tRDRD_sg",
+          "tRDRD_dg",
+          "tRDWR_sg",
+          "tRDWR_dg",
+          "tWRWR_sg",
+          "tWRWR_dg",
+          "tWRRD_sg",
+          "tWRRD_dg",
+          "tRDRD_dr",
+          "tRDRD_dd",
+          "tRDWR_dr",
+          "tRDWR_dd",
+          "tWRWR_dr",
+          "tWRWR_dd",
+          "tWRRD_dr",
+          "tWRRD_dd",
+          "tPRPDEN",
+          "tRDPDEN",
+          "tWRPDEN",
+          "tCPDED",
+          "tRPPB",
+          "tPPD",
+          "tREFSBRD",
+          "RTL MC0 CH0 R0",
+          "RTL MC0 CH0 R1",
+          "RTL MC0 CH0 R2",
+          "RTL MC0 CH0 R3",
+          "RTL MC0 CH1 R0",
+          "RTL MC0 CH1 R1",
+          "RTL MC0 CH1 R2",
+          "RTL MC0 CH1 R3"
+        ]
+      },
+      "0x218": {
+        "type": "_ZNSt6vectorIS_IjSaIjEESaIS1_EEC1ESt16initializer_listIS1_ERKS2_@0x25ce20",
+        "values": [
+          [
+            57456,
+            16,
+            7,
+            8323072
+          ],
+          [
+            57656,
+            22,
+            8,
+            1069547520
+          ],
+          [
+            57344,
+            10,
+            8,
+            261120
+          ],
+          [
+            57348,
+            13,
+            9,
+            4186112
+          ],
+          [
+            57480,
+            3,
+            1,
+            8
+          ],
+          [
+            57656,
+            9,
+            6,
+            32256
+          ],
+          [
+            57656,
+            15,
+            7,
+            4161536
+          ],
+          [
+            58528,
+            18,
+            13,
+            2147221504
+          ],
+          [
+            58528,
+            0,
+            18,
+            262143
+          ],
+          [
+            57344,
+            20,
+            7,
+            133169152
+          ],
+          [
+            57656,
+            0,
+            9,
+            511
+          ],
+          [
+            57424,
+            0,
+            7,
+            127
+          ],
+          [
+            57456,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57356,
+            0,
+            7,
+            127
+          ],
+          [
+            57356,
+            8,
+            7,
+            32512
+          ],
+          [
+            57360,
+            0,
+            8,
+            255
+          ],
+          [
+            57360,
+            8,
+            8,
+            65280
+          ],
+          [
+            57368,
+            0,
+            7,
+            127
+          ],
+          [
+            57368,
+            8,
+            7,
+            32512
+          ],
+          [
+            57364,
+            0,
+            9,
+            511
+          ],
+          [
+            57364,
+            9,
+            9,
+            261632
+          ],
+          [
+            57356,
+            16,
+            8,
+            16711680
+          ],
+          [
+            57356,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57360,
+            16,
+            8,
+            16711680
+          ],
+          [
+            57360,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57368,
+            16,
+            7,
+            8323072
+          ],
+          [
+            57368,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            57364,
+            18,
+            7,
+            33292288
+          ],
+          [
+            57364,
+            25,
+            7,
+            4261412864
+          ],
+          [
+            57428,
+            27,
+            5,
+            4160749568
+          ],
+          [
+            57424,
+            19,
+            8,
+            133693440
+          ],
+          [
+            57424,
+            27,
+            10,
+            536346624
+          ],
+          [
+            57424,
+            14,
+            5,
+            507904
+          ],
+          [
+            57344,
+            0,
+            8,
+            255
+          ],
+          [
+            57344,
+            28,
+            4,
+            4026531840
+          ],
+          [
+            58532,
+            19,
+            8,
+            133693440
+          ],
+          [
+            57376,
+            0,
+            8,
+            255
+          ],
+          [
+            57376,
+            8,
+            8,
+            65280
+          ],
+          [
+            57376,
+            16,
+            8,
+            16711680
+          ],
+          [
+            57376,
+            24,
+            8,
+            4278190080
+          ],
+          [
+            59424,
+            0,
+            8,
+            255
+          ],
+          [
+            59424,
+            8,
+            8,
+            65280
+          ],
+          [
+            59424,
+            16,
+            8,
+            16711680
+          ],
+          [
+            59424,
+            24,
+            8,
+            4278190080
+          ]
+        ]
+      }
+    },
+    "default_observation": {
+      "inputs": {
+        "MMIO replies": 0
+      },
+      "mode": 0,
+      "flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "base_offsets": [
+        65536,
+        2048
+      ]
+    },
+    "register_read": {
+      "width_bytes": 4,
+      "address": "rw_base + object_u32[0x1dc] + object_u32[0x1e0] + descriptor[0]",
+      "value": "(u32(reply) & u32(descriptor[3])) >> (descriptor[1] & 31)",
+      "stored_width_used": false
+    },
+    "label_bindings": "Unresolved: label collections and descriptors are separate; do not zip by position."
+  },
+  "nova": {
+    "default_observation": {
+      "status_register": 22808,
+      "pll_register": 22600,
+      "pci_bdf": 4294967295,
+      "sampled_config": 0,
+      "flags": [
+        0,
+        1,
+        1
+      ],
+      "bandgap_base": 4261412864,
+      "scales": [
+        520,
+        320,
+        800,
+        400
+      ]
+    },
+    "constructor_queries": [
+      {
+        "msr": 336,
+        "low": 0,
+        "high": 2147484165
+      },
+      {
+        "msr": 336,
+        "low": 0,
+        "high": 2147483653
+      }
+    ],
+    "query_deadline": "Absent in legacy constructor; new implementation needs a bounded transaction.",
+    "methods": {
+      "sa_perf_status": {
+        "relative_register": 22808,
+        "width_bytes": 8
+      },
+      "ipu_ratio": "(read64(0x5918) >> 27) & 255",
+      "sav_vid": "0 if low byte is 0; otherwise ((r & 255) + ((r >> 9) & 255)) * (10 if bit8 else 5)",
+      "sa_pll_status": {
+        "relative_register": 22600,
+        "width_bytes": 8
+      },
+      "bandgap_bypass": {
+        "absolute_register": 4261420900,
+        "value": "(read32 >> 1) & 1",
+        "legacy_effect": "Temporarily replaces shared RW_MMIO base; restores only after read returns."
+      },
+      "memss_qclk_ratio": "read32(0x12908) & 255",
+      "geardown": "read32(0xe088) & 1",
+      "dll_bw_cb": {
+        "relative_register": 10244,
+        "shifts": [
+          23,
+          27,
+          21
+        ],
+        "masks": [
+          15,
+          3,
+          3
+        ]
+      }
+    },
+    "lvr": {
+      "raw_bits": 32,
+      "default_scale": 800,
+      "rail_pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "formula": "base = (u64(scale) * u32(raw) + 256) >> 9; result = (base * denominator + numerator // 2) // numerator",
+      "direct_rail_bounds_checked": false,
+      "units": "unconfirmed"
+    },
+    "fused": {
+      "relative_registers": [
+        16560,
+        16564
+      ],
+      "width_bytes": 4,
+      "raw_shifts": [
+        0,
+        9,
+        18
+      ],
+      "raw_mask": 511,
+      "selector_knots": [
+        3200,
+        6400,
+        9600
+      ],
+      "conversion": "u32((raw + 256) * scale) >> 9",
+      "interpolation": "lo + u32((hi - lo) * (selector - knot)) // 3200, then conversion",
+      "effect": "Clears the supplied selected vector, returns all six converted endpoints.",
+      "units": "unconfirmed"
+    },
+    "rails": [
+      {
+        "relative_register": 16712,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 16728,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 16656,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 17936,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 41008,
+        "raw_mask": 511,
+        "rail_shift": 9,
+        "rail_mask": 3,
+        "flag_bit": 21
+      },
+      {
+        "relative_register": 18736,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 16640,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 18732,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 18728,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      },
+      {
+        "relative_register": 18576,
+        "raw_mask": 511,
+        "rail_shift": 10,
+        "rail_mask": 3,
+        "flag_bit": 12
+      }
+    ],
+    "rails_flag_effect": "Appends ten flags; supplied vector is not cleared."
+  },
+  "mem2": {
+    "msr": 336,
+    "low": 0,
+    "command": "0x8000001e | (u8(byte1) << 8) | (u8(byte2) << 16)",
+    "maximum_reads": 101,
+    "value": "(reply_low & u32(mask)) >> (shift & 31)",
+    "exhausted": "Returns buffer-derived value without a separate timeout status."
+  },
+  "porting_requirements": [
+    "Separate pure object construction from hardware probing.",
+    "Serialize each complete command/poll/read sequence, not only individual HAL calls.",
+    "Use structured error/unavailable results and deadlines; do not treat a returned legacy value as success.",
+    "Use explicit immutable MMIO bases and typed descriptor bounds.",
+    "Preserve raw widths and evidence; confirm units and label consumers before GUI binding.",
+    "Use checked interpolation for a new backend and retain legacy wraparound only as a counterexample."
+  ],
+  "unresolved": [
+    "Timing stream_regs3/sagv_timings, unit transformations and UI label binding.",
+    "Complete NVL configuration constructor, refresh/Qt effects and remaining core-table consumers.",
+    "Real MMIO/MSR/PCI behavior, platform legality, concurrency and exception unwinding."
+  ]
+}

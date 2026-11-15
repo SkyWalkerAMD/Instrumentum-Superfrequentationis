@@ -1,0 +1,1034 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "ratio_fixture_sha256": "3866b2f640411b665750df660b7a14fc39f4b5705f63895dc0978bdd593030c1",
+  "ngu_fixture_sha256": "25c9a574a7bd50bcb07a4fa1ff18fd0313690be3dc4f1231717582411fdb8e68",
+  "functions": [
+    {
+      "symbol": "_ZN11clkgen_95956wrbyteEth",
+      "address": 2389568,
+      "size": 174,
+      "code_hex": "f30f1efa415466c1c608440fb6e2530fb7ce4889fb4883ec080fb64701440fb60784c074633c01742f488b7f18bad00000004489c6e856b4feff0fb633488b7b184883c4084489e15bbad2000000415ce9dbb5feff0f1f00488b7f10bad00000004489c6e8271827000fb633488b7b104883c4084489e15bbad2000000415ce9ac1e27000f1f400089cabed00000004489c7e829d215000fb63b4883c4084489e25bbed2000000415ce982d01500",
+      "code_sha256": "8a65ddac4605e527c0f5f13fda9d2c46d4581d2ec2c4a7314dadc72a1c5823b7",
+      "calls": [
+        {
+          "instruction": 2389621,
+          "kind": "call",
+          "target": 2304720,
+          "symbols": [
+            "_ZN11RW_MMIO_AMD11SMB_WR_WORDEhit"
+          ]
+        },
+        {
+          "instruction": 2389648,
+          "kind": "jmp",
+          "target": 2305136,
+          "symbols": [
+            "_ZN11RW_MMIO_AMD11SMB_WR_ByteEhih"
+          ]
+        },
+        {
+          "instruction": 2389668,
+          "kind": "call",
+          "target": 4951760,
+          "symbols": [
+            "_ZN6MB_SMB11SMB_WR_WORDEhit"
+          ]
+        },
+        {
+          "instruction": 2389695,
+          "kind": "jmp",
+          "target": 4953456,
+          "symbols": [
+            "_ZN6MB_SMB11SMB_WR_ByteEhih"
+          ]
+        },
+        {
+          "instruction": 2389714,
+          "kind": "call",
+          "target": 3819776,
+          "symbols": [
+            "_Z13Wr_ECSMB_Wordhht"
+          ]
+        },
+        {
+          "instruction": 2389737,
+          "kind": "jmp",
+          "target": 3819376,
+          "symbols": [
+            "_Z13Wr_ECSMB_Bytehhh"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_95956rdbyteEt",
+      "address": 2390416,
+      "size": 222,
+      "code_hex": "f30f1efa5366c1c6084889fb0fb7ce4883ec10440fb60764488b042528000000488944240831c00fb6470184c074793c017445488b7f18bad00000004489c6e8fcb0feff0fb633488b7b18488d4c2407bad2000000e8a6abfeff0fb6442407488b54240864482b142528000000756a4883c4105bc30f1f00488b7f104489c6bad0000000e8b71427000fb633488b7b10488d4c2407bad2000000e8f1fb2600ebb90f1f800000000089cabed00000004489c7e8b9ce1500488b44240864482b04252800000075120fb63b4883c410bed20000005be917c71500e8a22ef0ff",
+      "code_sha256": "6f9808d621fd841120449ac111759185ee69896103fa034754655135738ca6e6",
+      "calls": [
+        {
+          "instruction": 2390479,
+          "kind": "call",
+          "target": 2304720,
+          "symbols": [
+            "_ZN11RW_MMIO_AMD11SMB_WR_WORDEhit"
+          ]
+        },
+        {
+          "instruction": 2390501,
+          "kind": "call",
+          "target": 2303376,
+          "symbols": [
+            "_ZN11RW_MMIO_AMD11SMB_RD_ByteEhiRh"
+          ]
+        },
+        {
+          "instruction": 2390548,
+          "kind": "call",
+          "target": 4951760,
+          "symbols": [
+            "_ZN6MB_SMB11SMB_WR_WORDEhit"
+          ]
+        },
+        {
+          "instruction": 2390570,
+          "kind": "call",
+          "target": 4945440,
+          "symbols": [
+            "_ZN6MB_SMB11SMB_RD_ByteEhiRh"
+          ]
+        },
+        {
+          "instruction": 2390575,
+          "kind": "jmp",
+          "target": 2390506,
+          "symbols": []
+        },
+        {
+          "instruction": 2390594,
+          "kind": "call",
+          "target": 3819776,
+          "symbols": [
+            "_Z13Wr_ECSMB_Wordhht"
+          ]
+        },
+        {
+          "instruction": 2390628,
+          "kind": "jmp",
+          "target": 3817856,
+          "symbols": [
+            "_Z13Rd_ECSMB_Bytehh"
+          ]
+        },
+        {
+          "instruction": 2390633,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_959512update_fodivEf",
+      "address": 2389744,
+      "size": 561,
+      "code_hex": "f30f1efa41560f28c841554154554889fd4883ec080f2e0554983d017a6275604531ed4531f64531e4ba880000004889efbe1e000000e815ffffff4489e24889efbe1d000000e805ffffff4489f24889efbe1c000000e8f5feffff4883c4084489ea4889efbe1b0000005d415c415d415ee9dafeffff662e0f1f840000000000f20f100540923d01660fefd2f30f5ad1f20f5ec2f20f101544913d01660f2fc20f83aa000000f2480f2cd0f30f10059dac3d01f30f5ec14885d20f8850010000660fefc9f3480f2acaf30f5cc1f30f100d7fac3d01f30f59c10f2f0578ac3d010f83ea000000f3480f2cc04885c00f88fa000000660fefd2f3480f2ad0f30f5cc2f30f59c10f2f054cac3d017372f3480f2cc80fb6d2440fb6e0440fb6f14885c90f8882000000660fefd2f3480f2ad1f30f5cc2f30f59c10f2f0519ac3d017327f34c0f2ce8450fb6ede9dffeffff90f20f5cc2f2480f2cd0480fbafa3fe948ffffff0f1f440000f30f5c05e8ab3d01f34c0f2ce8490fbafd3febca0f1f40000f28d0f30f5c15cdab3d010fb6d2440fb6e0f3480f2cca480fbaf93f440fb6f14885c90f897effffff4889c883e101660fefd248d1e84809c8f3480f2ad0f30f58d2e969ffffff660f1f8400000000000f28d0f30f5c157dab3d01f3480f2cc2480fbaf83f4885c00f8906ffffff4889c14889c6660fefd248d1e983e6014809f1f3480f2ad1f30f58d2e9eefeffff904889d04889d1660fefc948d1e883e1014809c8f3480f2ac8f30f58c9e998feffff",
+      "code_sha256": "c342f77fce262376abefbd6f0188b3511b4557b5614462ac8b4d91c8e8471151",
+      "calls": [
+        {
+          "instruction": 2389798,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2389814,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2389830,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2389857,
+          "kind": "jmp",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2390074,
+          "kind": "jmp",
+          "target": 2389790,
+          "symbols": []
+        },
+        {
+          "instruction": 2390094,
+          "kind": "jmp",
+          "target": 2389915,
+          "symbols": []
+        },
+        {
+          "instruction": 2390122,
+          "kind": "jmp",
+          "target": 2390070,
+          "symbols": []
+        },
+        {
+          "instruction": 2390194,
+          "kind": "jmp",
+          "target": 2390048,
+          "symbols": []
+        },
+        {
+          "instruction": 2390266,
+          "kind": "jmp",
+          "target": 2389997,
+          "symbols": []
+        },
+        {
+          "instruction": 2390300,
+          "kind": "jmp",
+          "target": 2389945,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_959516switch_to_buttonEmh15clkgen_9595_R20",
+      "address": 2390320,
+      "size": 90,
+      "code_hex": "f30f1efa41544189d45589cd534889fb89f7e85947f0ff4180fc7d7411410fb6d4be200000004889dfe8e2fcffff4889dfba7d000000be20000000e8d0fcffff400fb6d54889dfbe20000000e8bffcffffc64320015b5d415cc3",
+      "code_sha256": "6aeb08717b85d9c0cc12fa70281c601272376ea661901b75e55be2a262463d95",
+      "calls": [
+        {
+          "instruction": 2390338,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2390361,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2390379,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2390396,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_95957get_cpuEv",
+      "address": 2391488,
+      "size": 236,
+      "code_hex": "f30f1efa4155415455534889fb4883ec08e89afcffffbe380400004889dfe8adfbffffbe370400004889df440fb6e8e89cfbffffbe360400004889df440fb6e0e88bfbffffbe350400004889df0fb6e8e87bfbffff660fefc9660fefc0f30f101527a63d01f3410f2acc0fb6c0f3410f2ac5f30f59caf30f58c8660fefc0f30f2ac5f30f59c2f30f59c2f30f58c1660fefc9f30f2ac8f30f59caf30f59caf30f59caf30f58c80f2e0df3903d017a21f30f1005c9a53d017517f30f1143044883c4085b5d415c415dc30f1f8000000000f30f1005a8a53d01f30f5ec1f30f1143044883c4085b5d415c415dc3",
+      "code_sha256": "75b01098e77f28d2fba894527d520fcd8b331cbba7389afbd1ca4abeb1d5fc03",
+      "calls": [
+        {
+          "instruction": 2391505,
+          "kind": "call",
+          "target": 2390640,
+          "symbols": [
+            "_ZN11clkgen_95958prologueEv"
+          ]
+        },
+        {
+          "instruction": 2391518,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391535,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391552,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391568,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_95958get_pcieEv",
+      "address": 2391728,
+      "size": 236,
+      "code_hex": "f30f1efa4155415455534889fb4883ec08e8aafbffffbe330400004889dfe8bdfaffffbe320400004889df440fb6e8e8acfaffffbe310400004889df440fb6e0e89bfaffffbe300400004889df0fb6e8e88bfaffff660fefc9660fefc0f30f101537a53d01f3410f2acc0fb6c0f3410f2ac5f30f59caf30f58c8660fefc0f30f2ac5f30f59c2f30f59c2f30f58c1660fefc9f30f2ac8f30f59caf30f59caf30f59caf30f58c80f2e0d03903d017a21f30f1005d9a43d017517f30f1143084883c4085b5d415c415dc30f1f8000000000f30f1005b8a43d01f30f5ec1f30f1143084883c4085b5d415c415dc3",
+      "code_sha256": "4f46a8676e7bd9714218a9d4729fabf8846cb737e06b867703ffc12675973042",
+      "calls": [
+        {
+          "instruction": 2391745,
+          "kind": "call",
+          "target": 2390640,
+          "symbols": [
+            "_ZN11clkgen_95958prologueEv"
+          ]
+        },
+        {
+          "instruction": 2391758,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391775,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391792,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391808,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_959515get_button_stepEv",
+      "address": 2390720,
+      "size": 259,
+      "code_hex": "f30f1efa554889fd534883ec18e89effffffbe200000004889efe8b1fefffff30f100d69a93d0183e00774228d48ffb802000000660fefc9d3e0f30f2ac8f30f5ac9f20f590db68e3d01f20f5ac9be150000004889eff30f114c240ce86ffeffffbe140000004889ef0fb6d8e85ffeffffc1e308660fefc0f30f104c240c0fb6c0f20f101df7553801f20f10152f943d0109d8f20f10256d8e3d01f30f2ac0f30f59c1f30f5e05c5a83d01f30f5ac0f20f59c3660f28c8660f54ca660f2ee17633f2480f2cc0660fefc9660f28e0f20f102d928d3d01660f55d0f2480f2ac8f20fc2e106660f54e5f20f58cc660f56ca660f28c1f20f5ec34883c4185b5df20f5ac0c3",
+      "code_sha256": "b006fc54961f5e25480266a80c82fbd9fcc3e460d697d03bf7a3ae3585287fd2",
+      "calls": [
+        {
+          "instruction": 2390733,
+          "kind": "call",
+          "target": 2390640,
+          "symbols": [
+            "_ZN11clkgen_95958prologueEv"
+          ]
+        },
+        {
+          "instruction": 2390746,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2390812,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2390828,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_959515set_button_stepEf",
+      "address": 2390992,
+      "size": 482,
+      "code_hex": "f30f1efa554889fd534883ec18f30f1144240ce888feffffbe200000004889efe89bfdfffff30f1044240cf20f101d3d553801f20f101575933d01f20f1025b58d3d01f30f5ac0f20f59c3660f28c8660f54ca660f2ee17633f2480f2cc0660fefc9f20f102dee8c3d01660f55d0f2480f2ac8660f28e1f20fc2e006660f54e5f20f5ccc660f56ca660f28c1f20f5ec3f20f5ac00f2f0501a83d0177230f2f05fca73d010f8696000000f30f100dd6a73d01ba06000000eb140f1f8000000000f30f100dbca73d01ba07000000f30f59058ba73d01b8ffff00004889efbe20000000f30f5ec1f30f2cd839c30f4fd883cac80fb6d2e876f9ffff0fb6d34889efbe14000000e866f9ffff0fb6d74889efbe15000000e856f9ffff4889efbe1a000000e899fcffff4883c4184889efbe1a00000083c8205b5d0fb6d0e930f9ffff0f2f055da73d01773f660fefc9f30f5ac8660f2f0da78c3d017745660f2f0da58c3d017753660f2f0da38c3d017761f30f100d09a73d01ba01000000e94cffffff0f1f8000000000f30f100dfca63d01ba05000000e933ffffff660f1f440000f30f100de8a63d01ba04000000e91bffffff660f1f440000f30f100dd4a63d01ba03000000e903ffffff660f1f440000f30f100dc0a63d01ba02000000e9ebfeffff",
+      "code_sha256": "f9c1b2213faf52d6fd15023293888417133e2b32f4848aa5b3120a57d955afbf",
+      "calls": [
+        {
+          "instruction": 2391011,
+          "kind": "call",
+          "target": 2390640,
+          "symbols": [
+            "_ZN11clkgen_95958prologueEv"
+          ]
+        },
+        {
+          "instruction": 2391024,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391175,
+          "kind": "jmp",
+          "target": 2391197,
+          "symbols": []
+        },
+        {
+          "instruction": 2391237,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2391253,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2391269,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2391282,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2391307,
+          "kind": "jmp",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2391372,
+          "kind": "jmp",
+          "target": 2391197,
+          "symbols": []
+        },
+        {
+          "instruction": 2391397,
+          "kind": "jmp",
+          "target": 2391197,
+          "symbols": []
+        },
+        {
+          "instruction": 2391421,
+          "kind": "jmp",
+          "target": 2391197,
+          "symbols": []
+        },
+        {
+          "instruction": 2391445,
+          "kind": "jmp",
+          "target": 2391197,
+          "symbols": []
+        },
+        {
+          "instruction": 2391469,
+          "kind": "jmp",
+          "target": 2391197,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_95958prologueEv",
+      "address": 2390640,
+      "size": 78,
+      "code_hex": "f30f1efa55ba100000004889fdbe0b040000e8b9fbffff4889efba10000000be1b040000e8a7fbffff4889efbafe000000be00070000e895fbffff4889efba6e0000005dbe06070000e982fbffff",
+      "code_sha256": "51eaca08826da81735ede047b8b328f03a48e75066611925ebe6445faa4a97e0",
+      "calls": [
+        {
+          "instruction": 2390658,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2390676,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2390694,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2390713,
+          "kind": "jmp",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_95959apply_cpuEf",
+      "address": 2738960,
+      "size": 436,
+      "code_hex": "f30f1efa415455534889fb4883ec30f30f1144240864488b042528000000488944242831c0e836affaffbe200000004889dfe849aefaffbe200000004889df89c589c283e57f83e27fe8e2aafaff83cd40be200000004889df400fb6d5e8ceaafafff30f104424084889dfe870abfaffbafd000000be200000004889dfe8aeaafaffba10000000be230000004889dfe89caafafff30f1043040f2e05b04338017a060f84d8000000f30f5c442408660fefc9f30f5ac0f20f59058a3e3801660f2fc87608660f570584433801c6432000bf3000000083e5074c8d642420f20f1144240883cdc848c744241800000000e8acfaeaff488d15cd169701f20f104424084c89e640886808488d6c24184883c210488958184889ef488910488d15feacfaffc7400c7d0000004889502031d248c7402800000000f20f1140104889442420e83af1eaff488b7c24204885ff7406488b07ff50084889efe832f1eaff48837c2418007531488b44242864482b042528000000751c4883c4305b5d415cc3904889dfe828b1fafff30f104304e916ffffffe869dceaffe89418ebfff30f1efa4889c7e90ea3ebfff30f1efa4889c5e913a3ebff",
+      "code_sha256": "de164e1e4075ec6365f93dd79d6270532925785bdefe86808fac831e6e51c2f4",
+      "calls": [
+        {
+          "instruction": 2738997,
+          "kind": "call",
+          "target": 2390640,
+          "symbols": [
+            "_ZN11clkgen_95958prologueEv"
+          ]
+        },
+        {
+          "instruction": 2739010,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2739033,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2739053,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2739067,
+          "kind": "call",
+          "target": 2389744,
+          "symbols": [
+            "_ZN11clkgen_959512update_fodivEf"
+          ]
+        },
+        {
+          "instruction": 2739085,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2739103,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2739199,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2739281,
+          "kind": "call",
+          "target": 1359248,
+          "symbols": [
+            "_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@plt"
+          ]
+        },
+        {
+          "instruction": 2739305,
+          "kind": "call",
+          "target": 1359264,
+          "symbols": [
+            "_ZNSt6thread6detachEv@plt"
+          ]
+        },
+        {
+          "instruction": 2739347,
+          "kind": "call",
+          "target": 2391488,
+          "symbols": [
+            "_ZN11clkgen_95957get_cpuEv"
+          ]
+        },
+        {
+          "instruction": 2739357,
+          "kind": "jmp",
+          "target": 2739128,
+          "symbols": []
+        },
+        {
+          "instruction": 2739362,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        },
+        {
+          "instruction": 2739367,
+          "kind": "call",
+          "target": 1369408,
+          "symbols": [
+            "_ZSt9terminatev@plt"
+          ]
+        },
+        {
+          "instruction": 2739379,
+          "kind": "jmp",
+          "target": 1404870,
+          "symbols": [
+            "_ZN11clkgen_95959apply_cpuEf.cold"
+          ]
+        },
+        {
+          "instruction": 2739391,
+          "kind": "jmp",
+          "target": 1404887,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_959510apply_pcieEf",
+      "address": 2738512,
+      "size": 444,
+      "code_hex": "f30f1efa415455534889fb4883ec30f30f1144240864488b042528000000488944242831c0e8f6b0faffbe200000004889dfe809b0faffbe200000004889df89c589ea4189ec83e27f4183e43fe89eacfaff89eabe200000004889df83e23fe88cacfafff30f104424084889dfe82eadfaffbabd000000be200000004889dfe86cacfaffba10000000be230000004889dfe85aacfafff30f1043080f2e056e4538017a060f84de000000f30f5c442408660fefc9f30f5ac0f20f590548403801660f2fc87608660f570542453801c6432000bf300000004183e407488d6c2418f20f114424084183ccc848c744241800000000e868fceaff488d1589189701f20f104424084889ef448860084c8d6424204883c210488958184c89e6488910488d15baaefaffc7400c3d0000004889502031d248c7402800000000f20f1140104889442420e8f6f2eaff488b7c24204885ff7406488b07ff50084889efe8eef2eaff48837c2418007535488b44242864482b04252800000075204883c4305b5d415cc30f1f4400004889dfe8d0b3fafff30f104308e910ffffffe821deeaffe84c1aebfff30f1efa4889c7e9a4a4ebfff30f1efa4889c5e9a9a4ebff",
+      "code_sha256": "cef8077b737c9059b87411bb428ac6dcd8280af8ed70c0fe54ac9d8a81205649",
+      "calls": [
+        {
+          "instruction": 2738549,
+          "kind": "call",
+          "target": 2390640,
+          "symbols": [
+            "_ZN11clkgen_95958prologueEv"
+          ]
+        },
+        {
+          "instruction": 2738562,
+          "kind": "call",
+          "target": 2390416,
+          "symbols": [
+            "_ZN11clkgen_95956rdbyteEt"
+          ]
+        },
+        {
+          "instruction": 2738589,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2738607,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2738621,
+          "kind": "call",
+          "target": 2389744,
+          "symbols": [
+            "_ZN11clkgen_959512update_fodivEf"
+          ]
+        },
+        {
+          "instruction": 2738639,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2738657,
+          "kind": "call",
+          "target": 2389568,
+          "symbols": [
+            "_ZN11clkgen_95956wrbyteEth"
+          ]
+        },
+        {
+          "instruction": 2738755,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2738837,
+          "kind": "call",
+          "target": 1359248,
+          "symbols": [
+            "_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@plt"
+          ]
+        },
+        {
+          "instruction": 2738861,
+          "kind": "call",
+          "target": 1359264,
+          "symbols": [
+            "_ZNSt6thread6detachEv@plt"
+          ]
+        },
+        {
+          "instruction": 2738907,
+          "kind": "call",
+          "target": 2391728,
+          "symbols": [
+            "_ZN11clkgen_95958get_pcieEv"
+          ]
+        },
+        {
+          "instruction": 2738917,
+          "kind": "jmp",
+          "target": 2738682,
+          "symbols": []
+        },
+        {
+          "instruction": 2738922,
+          "kind": "call",
+          "target": 1354000,
+          "symbols": [
+            "__stack_chk_fail@plt"
+          ]
+        },
+        {
+          "instruction": 2738927,
+          "kind": "call",
+          "target": 1369408,
+          "symbols": [
+            "_ZSt9terminatev@plt"
+          ]
+        },
+        {
+          "instruction": 2738939,
+          "kind": "jmp",
+          "target": 1404836,
+          "symbols": [
+            "_ZN11clkgen_959510apply_pcieEf.cold"
+          ]
+        },
+        {
+          "instruction": 2738951,
+          "kind": "jmp",
+          "target": 1404853,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_9595C2Eh",
+      "address": 2482752,
+      "size": 150,
+      "code_hex": "f30f1efa415455534889fbc607d24088770148c747040000000048c747100000000048c7471800000000c64720004080fe01740c4080fe0274265b5d415cc390bf30000000e826e4eeff4889c74889c5e83b91250048896b105b5d415cc36690bf98000000e806e4eeff4889c74889c5e8bbedffff48896b185b5d415cc3f30f1efa4989c4e9be24effff30f1efa4989c4e9c724efff",
+      "code_sha256": "f8822e99a98e5f471fd945bcb6b8f5491c66875872f9237aa19ea3906e8c1acd",
+      "calls": [
+        {
+          "instruction": 2482821,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2482832,
+          "kind": "call",
+          "target": 4944848,
+          "symbols": [
+            "_ZN6MB_SMBC1Ev",
+            "_ZN6MB_SMBC2Ev"
+          ]
+        },
+        {
+          "instruction": 2482853,
+          "kind": "call",
+          "target": 1361584,
+          "symbols": [
+            "_Znwm@plt"
+          ]
+        },
+        {
+          "instruction": 2482864,
+          "kind": "call",
+          "target": 2478192,
+          "symbols": [
+            "_ZN11RW_MMIO_AMDC2Ev",
+            "_ZN11RW_MMIO_AMDC1Ev"
+          ]
+        },
+        {
+          "instruction": 2482885,
+          "kind": "jmp",
+          "target": 1378184,
+          "symbols": [
+            "_ZN11clkgen_9595C2Eh.cold"
+          ]
+        },
+        {
+          "instruction": 2482897,
+          "kind": "jmp",
+          "target": 1378205,
+          "symbols": []
+        }
+      ]
+    },
+    {
+      "symbol": "_ZN11clkgen_9595D2Ev",
+      "address": 2391968,
+      "size": 87,
+      "code_hex": "f30f1efa55534889fb4883ec08488b6f184885ed74154889efe872a1feffbe980000004889efe8d522f0ff488b6b104885ed741c4889efe814f626004883c4084889efbe300000005b5de9b122f0ff904883c4085b5dc3",
+      "code_sha256": "c02decbd056fa03484863ca89517e5e92d2f19e897c2ea5578ea82e1d40de656",
+      "calls": [
+        {
+          "instruction": 2391993,
+          "kind": "call",
+          "target": 2302256,
+          "symbols": [
+            "_ZN11RW_MMIO_AMDD1Ev",
+            "_ZN11RW_MMIO_AMDD2Ev"
+          ]
+        },
+        {
+          "instruction": 2392006,
+          "kind": "call",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        },
+        {
+          "instruction": 2392023,
+          "kind": "call",
+          "target": 4945392,
+          "symbols": [
+            "_ZN6MB_SMBD2Ev",
+            "_ZN6MB_SMBD1Ev"
+          ]
+        },
+        {
+          "instruction": 2392042,
+          "kind": "jmp",
+          "target": 1352352,
+          "symbols": [
+            "_ZdlPvm@plt"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "_ZNSt6thread11_State_implINS_8_InvokerISt5tupleIJM11clkgen_9595Fvmh15clkgen_9595_R20EPS3_diS4_EEEEE6_M_runEv",
+      "address": 2288640,
+      "size": 101,
+      "code_hex": "f30f1efa4c8b47204889f8f20f1047108b570c488b7f284803781841f6c0017408488b0f4e8b4401fff20f100d9f1c3f010fb6d2660f2fc17316f2480f2cf00fb6480841ffe0662e0f1f840000000000f20f5cc10fb64808f2480f2cf0480fbafe3f41ffe0",
+      "code_sha256": "5bf47092dcfc36801955a480d8a09bccf2dffd6ea827f4469134f8fe0140e291",
+      "calls": []
+    }
+  ],
+  "objects": {
+    "_ZTVNSt6thread11_State_implINS_8_InvokerISt5tupleIJM11clkgen_9595Fvmh15clkgen_9595_R20EPS3_diS4_EEEEEE": {
+      "address": 29418200,
+      "size": 40,
+      "source_initial_hex": "000000000000000090e2c0010000000010eb22000000000030eb22000000000000ec220000000000"
+    }
+  },
+  "literals": [],
+  "data": [
+    {
+      "address": 23203680,
+      "bytes_hex": "00000000000000800000000000000000"
+    },
+    {
+      "address": 23202232,
+      "bytes_hex": "000000000088b340df4f8d976e12f33f"
+    },
+    {
+      "address": 23202000,
+      "bytes_hex": "000000000000e0430000000000001040"
+    },
+    {
+      "address": 23209024,
+      "bytes_hex": "00409c45000080430000005f0000803b"
+    },
+    {
+      "address": 23209028,
+      "bytes_hex": "000080430000005f0000803b75931840"
+    },
+    {
+      "address": 23209032,
+      "bytes_hex": "0000005f0000803b7593184075931843"
+    },
+    {
+      "address": 23209036,
+      "bytes_hex": "0000803b759318407593184375939842"
+    },
+    {
+      "address": 23209040,
+      "bytes_hex": "75931840759318437593984275931842"
+    },
+    {
+      "address": 23202240,
+      "bytes_hex": "df4f8d976e12f33f0000000000003043"
+    },
+    {
+      "address": 22860096,
+      "bytes_hex": "00000000000059400000000000000000"
+    },
+    {
+      "address": 23203712,
+      "bytes_hex": "ffffffffffffff7f0000000000000000"
+    },
+    {
+      "address": 23202248,
+      "bytes_hex": "00000000000030433333333333878340"
+    },
+    {
+      "address": 23209008,
+      "bytes_hex": "00007a440000805f286b6e4e00247449"
+    },
+    {
+      "address": 23202088,
+      "bytes_hex": "000000000000f03f0000000000408f40"
+    },
+    {
+      "address": 23209068,
+      "bytes_hex": "00389c4500301c4500209c4400401c46"
+    },
+    {
+      "address": 23209072,
+      "bytes_hex": "00301c4500209c4400401c460000c842"
+    },
+    {
+      "address": 23209048,
+      "bytes_hex": "75939842759318427593984175931841"
+    },
+    {
+      "address": 23209044,
+      "bytes_hex": "75931843759398427593184275939841"
+    },
+    {
+      "address": 23209076,
+      "bytes_hex": "00209c4400401c460000c84200002041"
+    },
+    {
+      "address": 23202256,
+      "bytes_hex": "33333333338783406666666666867340"
+    },
+    {
+      "address": 23202264,
+      "bytes_hex": "66666666668673406666666666866340"
+    },
+    {
+      "address": 23202272,
+      "bytes_hex": "66666666668663400000000000f88f40"
+    },
+    {
+      "address": 23209052,
+      "bytes_hex": "75931842759398417593184175939840"
+    },
+    {
+      "address": 23209056,
+      "bytes_hex": "75939841759318417593984000389c45"
+    },
+    {
+      "address": 23209060,
+      "bytes_hex": "759318417593984000389c4500301c45"
+    },
+    {
+      "address": 23209064,
+      "bytes_hex": "7593984000389c4500301c4500209c44"
+    },
+    {
+      "address": 23202392,
+      "bytes_hex": "3333333333333a407b14ae47e1fa3340"
+    },
+    {
+      "address": 2390320,
+      "bytes_hex": "f30f1efa41544189d45589cd534889fb"
+    }
+  ],
+  "relocations": [],
+  "scope": "Original 9595 constructor/destructor, register transport routing, numeric conversion, CPU/PCIe apply, detached thread thunk and worker; standalone and inside original NVL Load caller. SMB/EC backends and their constructors, scheduler, usleep, Qt/streams and final refresh are synthetic boundaries. Worker executes after caller under a deterministic schedule, not a real race/lifetime proof.",
+  "apply_fixture_sha256": "c19d09291320ff3c4affb89a6d3a3692e0c6fc3909e3a6ecc02e0bf23ed2c1ba"
+}

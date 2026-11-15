@@ -1,0 +1,41 @@
+{
+  "date": "2026-10-09",
+  "host": "Windows; Python 3.14.8",
+  "scope": "Static input inventory and documentation; no full regression rerun or target execution.",
+  "inventory": {
+    "file": "docs/validation/component-porting-inputs-20261009.json",
+    "sha256": "03ad5a0f15aca5b7bf46db60d4ce5375a008bf71072af686ea7d002bc6b6cb2d",
+    "repeat": "byte-identical",
+    "linux_files": 60,
+    "windows_files": 150,
+    "all_input_sha256_rechecked": 210
+  },
+  "cross_checks": {
+    "elf": "Existing check_elf.py independently matched DT_NEEDED, required versions and GNU_STACK.",
+    "modules": "Existing crccheck.py read vermagic and 37/39/36 CRCs; module hashes matched archived original samples.",
+    "syntax": "Python 3.8 grammar accepted on Python 3.14; not an actual Python 3.8 runtime test.",
+    "cli_output_inside_windows_reference": "rejected with exit 2; no file created",
+    "cli_missing_windows_reference": "rejected with exit 2; no file created"
+  },
+  "inputs_executed": false,
+  "drivers_loaded": false,
+  "new_linux_or_hardware_validation": false,
+  "sources": {
+    "analysis/tools/audit-porting-inputs.py": "6f795ba2385c77922524309618b880f9a154f5dd533d01d75774571ad36e1894",
+    "docs/multi-distro.md": "57a4887852d32145ae3d83194a029a1332f35aec30da7b2052bd6e5c7446c277",
+    "docs/gui-recovery.md": "e006d1654bc47d8f480097b94167c1d78713aae7c91fb7e10f5e14783d1610e9",
+    "docs/README.md": "ea3f1a78ae4b9f93d876150fd7231953902d54b05aa2196668d0ee1bf2f7b531",
+    "docs/verification-status.md": "07586bf48c0cddde1a4d4fc005dc66de42e60e00aa19cc6b75deebb5cf589d61",
+    "docs/project-research-2026-10-09.md": "ef9b2927fa1872246f4f74a4f8958b1bbc665527586ef74dc4ac5c0dc00151a8",
+    "analysis/docs/linux-porting.md": "bfe0ca9db4d08e3fba5f4d448fb351a8618d54770ee42dcf2d2aea31e5fe407d",
+    "CHANGELOG.md": "770ebdabfc9adb38cc070fb6ec4407a641f1a78be5f5d9b32ea4aa9780c0c07f"
+  },
+  "repository_static_validation": {
+    "python_files": 17,
+    "abi_unchanged_hal_fix_pinned": true,
+    "docs_links": "pass",
+    "source_archive": "deterministic",
+    "source_roundtrip": "all_file_bytes_match"
+  },
+  "validation_environment": "Used workspace-local tempfile directory after sandbox temporary directory denied writes."
+}

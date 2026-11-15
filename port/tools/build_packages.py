@@ -37,7 +37,7 @@ def copy(source, target, mode=0o644):
 def module_stage(stage, ver):
     src = stage / ("usr/src/octool-hwio-" + ver)
     for name in ("octool_hwio.c", "octool_hwio_abi.h", "octool_bus_access.h",
-                 "class_create_probe.c", "Kbuild", "Makefile"):
+                 "class_create_probe.c", "tsc_probe.c", "Kbuild", "Makefile"):
         copy(ROOT / "port/kmod" / name, src / "kmod" / name)
     copy(ROOT / "port/abi/octool_hwio_abi.h", src / "abi/octool_hwio_abi.h")
     copy(ROOT / "port/abi/octool_hwio_caps.h", src / "abi/octool_hwio_caps.h")
@@ -50,11 +50,12 @@ def module_stage(stage, ver):
     copy(PACK / "octool-msr.conf", stage / "usr/lib/modules-load.d/octool-msr.conf")
 
 
-def gui_stage(stage, gui):
-    binary = gui / "opt/octool/bin/octool-real"
-    errors = violations(elf_info(binary))
-    if errors:
-        raise ValueError("EL8 release ABI gate failed: " + "; ".join(errors))
+def gui_stage(stage, gui, floor="el8"):
+    for name in ("octool-real", "octool-hwio-helper"):
+        binary = gui / "opt/octool/bin" / name
+        errors = violations(elf_info(binary), floor)
+        if errors:
+            raise ValueError(name + " " + floor.upper() + " release ABI gate failed: " + "; ".join(errors))
     for path in (gui / "opt/octool").rglob("*"):
         if re.match(r"^(ld-linux|lib(c|m|pthread|dl|rt|resolv)\.so\.)", path.name):
             raise ValueError("system glibc/loader must not be bundled: " + str(path))
@@ -66,6 +67,7 @@ def gui_stage(stage, gui):
     shutil.copytree(gui / "opt", stage / "opt")
     copy(ROOT / "port/runtime/octool", stage / "usr/bin/octool", 0o755)
     copy(ROOT / "port/runtime/octool.desktop", stage / "usr/share/applications/octool.desktop")
+    copy(PACK / "com.octool.hwio.policy", stage / "usr/share/polkit-1/actions/com.octool.hwio.policy")
     shutil.copytree(ROOT / "docs", stage / "usr/share/doc/octool")
 
 
@@ -74,7 +76,8 @@ def deb(stage, ver, output, gui=False):
         # dpkg-shlibdeps uses this minimal source control file for context.
         write(stage / "debian/control", "Source: octool\n\nPackage: octool\nArchitecture: amd64\n")
         result = subprocess.check_output(
-            ["dpkg-shlibdeps", "-O", "-e" + str(stage / "opt/octool/bin/octool-real")],
+            ["dpkg-shlibdeps", "-O", "-e" + str(stage / "opt/octool/bin/octool-real"),
+             "-e" + str(stage / "opt/octool/bin/octool-hwio-helper")],
             cwd=stage, text=True)
         deps = next(line.split("=", 1)[1] for line in result.splitlines()
                     if line.startswith("shlibs:Depends="))
@@ -117,6 +120,7 @@ def main():
     parser.add_argument("--module-only", action="store_true")
     parser.add_argument("--gui-stage", type=Path, default=ROOT / "build/gui-stage")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    parser.add_argument("--floor", choices=("el7", "el8"), default="el8")
     args = parser.parse_args()
     ver = version()
     args.output = args.output.resolve()
@@ -127,7 +131,7 @@ def main():
             stage = workspace / ("gui" if gui else "module")
             stage.mkdir()
             if gui:
-                gui_stage(stage, args.gui_stage.resolve())
+                gui_stage(stage, args.gui_stage.resolve(), args.floor)
             else:
                 module_stage(stage, ver)
             if args.format == "deb":

@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "date": "2026-10-09",
+  "base_commit": "f1e89d6aa88adb51658106d1268cf24be5f45bca",
+  "worktree": "uncommitted local research; no new Linux CI run",
+  "environment": {
+    "system": "Windows",
+    "python": "3.14.8",
+    "packages": {
+      "capstone": "5.0.9",
+      "unicorn": "2.1.4",
+      "pyelftools": "0.33"
+    }
+  },
+  "source_hashes": {
+    "analysis/tools/legacy-nvl-apply.py": "522551a9778bacc0db28c925ae15709092788683bd8e15f7afd3c925e9eed849",
+    "analysis/tools/legacy-clock-9595.py": "5be9d908cf13c7c19d51b039cc3bcce61b8ba8ff5355d27453eedb9d5d08f4eb",
+    "analysis/tests/test_nvl_apply.py": "48f9607725e06575cc3c9ab482dc85d28ca4c6f03826e5b3e0ec7d0a7d6720eb",
+    "analysis/tests/test_clock_9595.py": "42440a2a731767a53366becda21b69cc2334694672d9a37dae342a5dd62914c3",
+    "analysis/fixtures/legacy-nvl-apply.json": "c19d09291320ff3c4affb89a6d3a3692e0c6fc3909e3a6ecc02e0bf23ed2c1ba",
+    "analysis/fixtures/legacy-clock-9595.json": "f234f4cad41b7b0b453e62cd4ef850c4358a682b595ff71e87458fca1f354f65",
+    "analysis/fixtures/legacy-nvl-ratios.json": "3866b2f640411b665750df660b7a14fc39f4b5705f63895dc0978bdd593030c1",
+    "analysis/fixtures/legacy-nvl-cores.json": "be1bb6aeba8051be1a746c3fadbefa89f3f0a83f8be78b9d731d778b4d08726e",
+    "analysis/fixtures/legacy-nvl-prefix.json": "4f3583a200896ad98c7d19d683ee5626d9c1195bfe2a974f5b0f4f3a654fd76c",
+    "analysis/fixtures/legacy-nvl-profile.json": "70f812290be3721799ac44f142ee74ac91941096ea5be27d5d3422ba20ce8a9d",
+    ".github/workflows/portability.yml": "df95fe35f7ce0a21d063128ae558c1bfe2abb986f46dbd12226b908dffabc6d5"
+  },
+  "characterizations": [
+    {
+      "report": "docs/validation/legacy-nvl-apply-windows.json",
+      "sha256": "c7a39fe85c99a757c4de6559d0421aa6ac50e1d92eb32bf88d5021b394267076",
+      "cases": 96,
+      "outcomes": {
+        "returned": 90,
+        "profile-access-boundary": 1,
+        "instruction-limit": 5
+      },
+      "fixture_code_bytes": 23941
+    },
+    {
+      "report": "docs/validation/legacy-clock-9595-windows.json",
+      "sha256": "c8a27d66559e57b1736575e57a8aea3f53f8a6a42acac8d86330b6dd46a16882",
+      "cases": 125,
+      "outcomes": {
+        "returned": 125
+      },
+      "fixture_code_bytes": 3556
+    }
+  ],
+  "unit_tests": [
+    {
+      "suite": "analysis",
+      "tests": 95,
+      "passed": 92,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test_equal_offsets_in_distinct_sections_and_dwarf_layout (test_module_audit.ModuleAuditTest.test_equal_offsets_in_distinct_sections_and_dwarf_layout)",
+          "reason": "needs a Linux C compiler"
+        },
+        {
+          "test": "test_plt_cet_and_got_versions (test_runtime_audit.AuditTest.test_plt_cet_and_got_versions)",
+          "reason": "requires Linux x86-64 gcc/binutils"
+        },
+        {
+          "test": "test_zero_size_assembly_and_object_evidence (test_runtime_audit.AuditTest.test_zero_size_assembly_and_object_evidence)",
+          "reason": "requires Linux x86-64 gcc/binutils"
+        }
+      ],
+      "log_sha256": "6d72054a9a5a394f3fa83fc979f38d99e5a5952fa9c17ed1384f5f441e8d0826",
+      "output": "test_family_cannot_return_later_compared_values (test_amd_initialization.AmdInitializationTest.test_family_cannot_return_later_compared_values) ... ok\ntest_negative_pheonix_probe_does_not_clear_cached_flag (test_amd_initialization.AmdInitializationTest.test_negative_pheonix_probe_does_not_clear_cached_flag) ... ok\ntest_shimada_then_gpt_preserves_omitted_assignments (test_amd_initialization.AmdInitializationTest.test_shimada_then_gpt_preserves_omitted_assignments) ... ok\ntest_copied_channel_flag_uses_gpt_not_shimada (test_amd_mp1.Mp1Test.test_copied_channel_flag_uses_gpt_not_shimada) ... ok\ntest_failed_command_still_displays_applied_in_both_routes (test_amd_mp1.Mp1Test.test_failed_command_still_displays_applied_in_both_routes) ... ok\ntest_find_ignores_index_and_never_scans_pci (test_amd_mp1.Mp1Test.test_find_ignores_index_and_never_scans_pci) ... ok\ntest_negative_slot_input_reaches_both_argument_dwords (test_amd_mp1.Mp1Test.test_negative_slot_input_reaches_both_argument_dwords) ... ok\ntest_unmatched_device_still_writes_and_timeout_returns_output (test_amd_mp1.Mp1Test.test_unmatched_device_still_writes_and_timeout_returns_output) ... ok\ntest_backend_read_failure_flows_through_original_pci_sentinel (test_amd_transport.AmdTransportTest.test_backend_read_failure_flows_through_original_pci_sentinel) ... ok\ntest_failed_writes_and_zero_status_do_not_stop_or_retry (test_amd_transport.AmdTransportTest.test_failed_writes_and_zero_status_do_not_stop_or_retry) ... ok\ntest_permanent_busy_still_enters_command_and_releases (test_amd_transport.AmdTransportTest.test_permanent_busy_still_enters_command_and_releases) ... ok\ntest_divider_fractional_bytes_and_zero_special_case (test_clock_9595.Clock9595Test.test_divider_fractional_bytes_and_zero_special_case) ... ok\ntest_full_load_can_report_success_while_both_workers_are_queued (test_clock_9595.Clock9595Test.test_full_load_can_report_success_while_both_workers_are_queued) ... ok\ntest_negative_button_step_wraps_to_positive_readback (test_clock_9595.Clock9595Test.test_negative_button_step_wraps_to_positive_readback) ... ok\ntest_original_thunk_and_workers_have_distinct_final_sequences (test_clock_9595.Clock9595Test.test_original_thunk_and_workers_have_distinct_final_sequences) ... ok\ntest_query_writes_prologue_and_reconstructs_fractional_divisor (test_clock_9595.Clock9595Test.test_query_writes_prologue_and_reconstructs_fractional_divisor) ... ok\ntest_sleep_and_smb_failures_do_not_prevent_ready_flag (test_clock_9595.Clock9595Test.test_sleep_and_smb_failures_do_not_prevent_ready_flag) ... ok\ntest_three_transport_routes_swap_register_bytes (test_clock_9595.Clock9595Test.test_three_transport_routes_swap_register_bytes) ... ok\ntest_worker_delay_is_narrowed_to_32_bits (test_clock_9595.Clock9595Test.test_worker_delay_is_narrowed_to_32_bits) ... ok\ntest_controls_stops_before_constructor (test_dispatch_emulation.DispatchTest.test_controls_stops_before_constructor) ... ok\ntest_pci_entry_count_is_not_cpu_model (test_dispatch_emulation.DispatchTest.test_pci_entry_count_is_not_cpu_model) ... ok\ntest_tampered_fixture_rejected_before_emulation (test_dispatch_emulation.DispatchTest.test_tampered_fixture_rejected_before_emulation) ... ok\ntest_unknown_call_and_execution_escape_rejected (test_dispatch_emulation.DispatchTest.test_unknown_call_and_execution_escape_rejected) ... ok\ntest_busy_exhaustion_still_writes_then_ui_reports_applied (test_intel_ngu.NguTest.test_busy_exhaustion_still_writes_then_ui_reports_applied) ... ok\ntest_original_request_read_adds_base_but_write_does_not (test_intel_ngu.NguTest.test_original_request_read_adds_base_but_write_does_not) ... ok\ntest_second_msr_poll_read_failure_cannot_reach_mmio_or_applied (test_intel_ngu.NguTest.test_second_msr_poll_read_failure_cannot_reach_mmio_or_applied) ... ok\ntest_uint_high_bit_reaches_signed_clamp_and_full_width_payload (test_intel_ngu.NguTest.test_uint_high_bit_reaches_signed_clamp_and_full_width_payload) ... ok\ntest_adl_timings_action_constructs_two_panels (test_menu_routing.MenuRoutingTest.test_adl_timings_action_constructs_two_panels) ... ok\ntest_trx50_name_has_priority_over_tr5_pci_and_shimada (test_menu_routing.MenuRoutingTest.test_trx50_name_has_priority_over_tr5_pci_and_shimada) ... ok\ntest_w790_action_checks_amd_then_cached_flag_not_board_name (test_menu_routing.MenuRoutingTest.test_w790_action_checks_amd_then_cached_flag_not_board_name) ... ok\ntest_64bit_devmem_truncates_data_but_module_request_preserves_it (test_mmio_clients.MmioClientsTest.test_64bit_devmem_truncates_data_but_module_request_preserves_it) ... ok\ntest_nvl_read_still_writes_command_and_returns_busy_data (test_mmio_clients.MmioClientsTest.test_nvl_read_still_writes_command_and_returns_busy_data) ... ok\ntest_parse_failure_flag_is_ignored_and_timer_restarts (test_mmio_clients.MmioClientsTest.test_parse_failure_flag_is_ignored_and_timer_restarts) ... ok\ntest_raw_slot_stores_user_address_but_requests_zero_in_both_widths (test_mmio_clients.MmioClientsTest.test_raw_slot_stores_user_address_but_requests_zero_in_both_widths) ... ok\ntest_disable_timeout_returns_one_without_starting_transfer (test_mmio_i2c.MmioI2cTest.test_disable_timeout_returns_one_without_starting_transfer) ... ok\ntest_outer_blocked_loop_does_not_consume_a_timeout_counter (test_mmio_i2c.MmioI2cTest.test_outer_blocked_loop_does_not_consume_a_timeout_counter) ... ok\ntest_overflowed_count_sum_skips_transfer_but_returns_one (test_mmio_i2c.MmioI2cTest.test_overflowed_count_sum_skips_transfer_but_returns_one) ... ok\ntest_receive_budget_is_shared_and_partial_output_remains_on_failure (test_mmio_i2c.MmioI2cTest.test_receive_budget_is_shared_and_partial_output_remains_on_failure) ... ok\ntest_six_entry_index_is_stopped_by_harness_before_original_oob_read (test_mmio_i2c.MmioI2cTest.test_six_entry_index_is_stopped_by_harness_before_original_oob_read) ... ok\ntest_comparison_rejects_only_when_both_low_words_change (test_mmio_services.MmioServicesTest.test_comparison_rejects_only_when_both_low_words_change) ... ok\ntest_fivr_uses_low_base_and_spread_input_can_set_upper_bits (test_mmio_services.MmioServicesTest.test_fivr_uses_low_base_and_spread_input_can_set_upper_bits) ... ok\ntest_fsw_quantization_boundary_and_uint16_wrap (test_mmio_services.MmioServicesTest.test_fsw_quantization_boundary_and_uint16_wrap) ... ok\ntest_full_width_fch_range_leaves_field_unchanged_but_sends_update (test_mmio_services.MmioServicesTest.test_full_width_fch_range_leaves_field_unchanged_but_sends_update) ... ok\ntest_msr_high_words_do_not_enter_busy_or_consistency_decisions (test_mmio_services.MmioServicesTest.test_msr_high_words_do_not_enter_busy_or_consistency_decisions) ... ok\ntest_poll_exhaustion_and_unsupported_kind_return_zero (test_mmio_services.MmioServicesTest.test_poll_exhaustion_and_unsupported_kind_return_zero) ... ok\ntest_equal_offsets_in_distinct_sections_and_dwarf_layout (test_module_audit.ModuleAuditTest.test_equal_offsets_in_distinct_sections_and_dwarf_layout) ... skipped 'needs a Linux C compiler'\ntest_failed_read_reuses_previous_write_command (test_msr_emulation.MsrTest.test_failed_read_reuses_previous_write_command) ... ok\ntest_npu_and_gt_query_differ_but_commit_command_matches (test_msr_emulation.MsrTest.test_npu_and_gt_query_differ_but_commit_command_matches) ... ok\ntest_write_failure_still_reaches_applied_label (test_msr_emulation.MsrTest.test_write_failure_still_reaches_applied_label) ... ok\ntest_both_original_callers_finish_with_explicit_boundaries (test_nvl_apply.NvlApplyTest.test_both_original_callers_finish_with_explicit_boundaries) ... ok\ntest_cancel_happens_after_device_queries (test_nvl_apply.NvlApplyTest.test_cancel_happens_after_device_queries) ... ok\ntest_changing_octvb_file_data_changes_only_discarded_vectors (test_nvl_apply.NvlApplyTest.test_changing_octvb_file_data_changes_only_discarded_vectors) ... ok\ntest_clock_save_overflow_and_load_external_routing (test_nvl_apply.NvlApplyTest.test_clock_save_overflow_and_load_external_routing) ... ok\ntest_export_retains_unwritten_stack_bytes (test_nvl_apply.NvlApplyTest.test_export_retains_unwritten_stack_bytes) ... ok\ntest_failed_final_writes_and_empty_read_still_say_applied (test_nvl_apply.NvlApplyTest.test_failed_final_writes_and_empty_read_still_say_applied) ... ok\ntest_original_sixteen_point_query_roundtrip_overlaps_adjacent_fields (test_nvl_apply.NvlApplyTest.test_original_sixteen_point_query_roundtrip_overlaps_adjacent_fields) ... ok\ntest_stream_write_and_close_failures_still_say_saved (test_nvl_apply.NvlApplyTest.test_stream_write_and_close_failures_still_say_saved) ... ok\ntest_topology_overrun_is_harness_boundary_not_original_validation (test_nvl_apply.NvlApplyTest.test_topology_overrun_is_harness_boundary_not_original_validation) ... ok\ntest_ufs_failed_read_preserves_controlled_stale_bytes (test_nvl_apply.NvlApplyTest.test_ufs_failed_read_preserves_controlled_stale_bytes) ... ok\ntest_ufs_routes_selector_and_truncates_without_order_validation (test_nvl_apply.NvlApplyTest.test_ufs_routes_selector_and_truncates_without_order_validation) ... ok\ntest_core_command_identity_and_cpu_path_are_distinct_maps (test_nvl_cores.NvlCoresTest.test_core_command_identity_and_cpu_path_are_distinct_maps) ... ok\ntest_current_core_count_overrides_saved_count_and_range_failure_is_late (test_nvl_cores.NvlCoresTest.test_current_core_count_overrides_saved_count_and_range_failure_is_late) ... ok\ntest_each_core_poll_can_stall_before_the_next_command (test_nvl_cores.NvlCoresTest.test_each_core_poll_can_stall_before_the_next_command) ... ok\ntest_export_import_exposes_overlapping_vf_rows (test_nvl_cores.NvlCoresTest.test_export_import_exposes_overlapping_vf_rows) ... ok\ntest_original_offset_encoding_wraps_before_sign_selection (test_nvl_cores.NvlCoresTest.test_original_offset_encoding_wraps_before_sign_selection) ... ok\ntest_save_query_fields_and_truncated_vf_value_reach_load_requests (test_nvl_cores.NvlCoresTest.test_save_query_fields_and_truncated_vf_value_reach_load_requests) ... ok\ntest_short_read_and_write_errors_do_not_prevent_per_core_side_effects (test_nvl_cores.NvlCoresTest.test_short_read_and_write_errors_do_not_prevent_per_core_side_effects) ... ok\ntest_sixteenth_vf_point_reads_next_row_and_wraps_command_index (test_nvl_cores.NvlCoresTest.test_sixteenth_vf_point_reads_next_row_and_wraps_command_index) ... ok\ntest_busy_or_failed_reads_prevent_progress_to_presets (test_nvl_prefix.NvlPrefixTest.test_busy_or_failed_reads_prevent_progress_to_presets) ... ok\ntest_rejected_and_oversized_inputs_never_reach_msr (test_nvl_prefix.NvlPrefixTest.test_rejected_and_oversized_inputs_never_reach_msr) ... ok\ntest_short_reads_do_not_block_fixed_msr_prelude (test_nvl_prefix.NvlPrefixTest.test_short_reads_do_not_block_fixed_msr_prelude) ... ok\ntest_unchecked_extra_read_failure_reuses_previous_reply (test_nvl_prefix.NvlPrefixTest.test_unchecked_extra_read_failure_reuses_previous_reply) ... ok\ntest_write_seek_and_close_failures_do_not_stop_prelude (test_nvl_prefix.NvlPrefixTest.test_write_seek_and_close_failures_do_not_stop_prelude) ... ok\ntest_exporter_writes_6386_but_importer_has_no_upper_bound (test_nvl_profile.NvlProfileTest.test_exporter_writes_6386_but_importer_has_no_upper_bound) ... ok\ntest_failed_tell_can_become_unsigned_large_read_request (test_nvl_profile.NvlProfileTest.test_failed_tell_can_become_unsigned_large_read_request) ... ok\ntest_short_file_and_failed_reopen_return_without_msr (test_nvl_profile.NvlProfileTest.test_short_file_and_failed_reopen_return_without_msr) ... ok\ntest_short_read_does_not_prevent_first_original_msr_command (test_nvl_profile.NvlProfileTest.test_short_read_does_not_prevent_first_original_msr_command) ... ok\ntest_current_config_changes_routing_and_shift_32_aliases_zero (test_nvl_ratios.NvlRatiosTest.test_current_config_changes_routing_and_shift_32_aliases_zero) ... ok\ntest_failed_extra_read_returns_poll_data_and_stall_leaves_partial_vectors (test_nvl_ratios.NvlRatiosTest.test_failed_extra_read_returns_poll_data_and_stall_leaves_partial_vectors) ... ok\ntest_four_file_groups_reach_32_cpu_zero_commands (test_nvl_ratios.NvlRatiosTest.test_four_file_groups_reach_32_cpu_zero_commands) ... ok\ntest_get_clears_existing_vectors_and_executes_original_growth (test_nvl_ratios.NvlRatiosTest.test_get_clears_existing_vectors_and_executes_original_growth) ... ok\ntest_late_ratio_poll_stalls_after_all_32_write_attempts (test_nvl_ratios.NvlRatiosTest.test_late_ratio_poll_stalls_after_all_32_write_attempts) ... ok\ntest_missing_file_bytes_and_write_errors_still_reach_last_ratio_slot (test_nvl_ratios.NvlRatiosTest.test_missing_file_bytes_and_write_errors_still_reach_last_ratio_slot) ... ok\ntest_save_prefix_writes_before_parsing_and_roundtrip_loses_high_bytes (test_nvl_ratios.NvlRatiosTest.test_save_prefix_writes_before_parsing_and_roundtrip_loses_high_bytes) ... ok\ntest_set_truncates_both_columns_and_ignores_ninth_entry (test_nvl_ratios.NvlRatiosTest.test_set_truncates_both_columns_and_ignores_ninth_entry) ... ok\ntest_short_vector_throws_after_prior_writes (test_nvl_ratios.NvlRatiosTest.test_short_vector_throws_after_prior_writes) ... ok\ntest_absent_callback_boundary_is_not_executed (test_qt_callbacks.CallbackTest.test_absent_callback_boundary_is_not_executed) ... ok\ntest_changed_fixture_or_router_data_rejected (test_qt_callbacks.CallbackTest.test_changed_fixture_or_router_data_rejected) ... ok\ntest_invalid_indices_return_without_callback (test_qt_callbacks.CallbackTest.test_invalid_indices_return_without_callback) ... ok\ntest_jump_table_and_virtual_event_match_metadata (test_qt_callbacks.CallbackTest.test_jump_table_and_virtual_event_match_metadata) ... ok\ntest_plt_cet_and_got_versions (test_runtime_audit.AuditTest.test_plt_cet_and_got_versions) ... skipped 'requires Linux x86-64 gcc/binutils'\ntest_zero_size_assembly_and_object_evidence (test_runtime_audit.AuditTest.test_zero_size_assembly_and_object_evidence) ... skipped 'requires Linux x86-64 gcc/binutils'\ntest_missing_optional_widget_skips_only_cu1_connection (test_ui_connections.UiConnectionTest.test_missing_optional_widget_skips_only_cu1_connection) ... ok\ntest_one_sender_is_registered_to_both_xoc_slots (test_ui_connections.UiConnectionTest.test_one_sender_is_registered_to_both_xoc_slots) ... ok\ntest_unknown_translation_boundary_cannot_execute (test_ui_connections.UiConnectionTest.test_unknown_translation_boundary_cannot_execute) ... ok\n\n----------------------------------------------------------------------\nRan 95 tests in 27.040s\n\nOK (skipped=3)\n"
+    },
+    {
+      "suite": "port",
+      "tests": 30,
+      "passed": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace.test_empty_capture_cannot_reuse_previous_valid_file)",
+          "reason": "requires Linux-built octool_parity"
+        },
+        {
+          "test": "test_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace.test_empty_or_truncated_trace_fails_before_device_open)",
+          "reason": "requires Linux-built octool_parity"
+        },
+        {
+          "test": "test_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace.test_finalized_counts_and_failed_duplicates)",
+          "reason": "requires Linux-built octool_parity"
+        },
+        {
+          "test": "test_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace.test_same_character_device_and_symlink_are_rejected)",
+          "reason": "requires Linux-built octool_parity"
+        }
+      ],
+      "log_sha256": "e49ec5c4eb5e9cd18f7442f5deed3dc62130105975fa94c1e3ce312efcf172c6",
+      "output": "test_all_31_required_jobs_and_gate (test_cloud_runner.CloudMatrix.test_all_31_required_jobs_and_gate) ... ok\ntest_missing_gui_never_blocks_independent_kernel_jobs (test_cloud_runner.CloudMatrix.test_missing_gui_never_blocks_independent_kernel_jobs) ... ok\ntest_one_target_failure_does_not_skip_others (test_cloud_runner.CloudMatrix.test_one_target_failure_does_not_skip_others) ... ok\ntest_partial_success_cannot_claim_complete_matrix (test_cloud_runner.CloudMatrix.test_partial_success_cannot_claim_complete_matrix) ... ok\ntest_regular_snapshot_is_readable (test_cloud_runner.CloudMatrix.test_regular_snapshot_is_readable) ... ok\ntest_runtime_failure_is_a_release_failure (test_cloud_runner.CloudMatrix.test_runtime_failure_is_a_release_failure) ... ok\ntest_snapshot_extraction_rejects_escape_and_links (test_cloud_runner.CloudMatrix.test_snapshot_extraction_rejects_escape_and_links) ... ok\ntest_contents_and_executable_bit_survive_without_unsafe_metadata (test_cloud_runner.SnapshotExtraction.test_contents_and_executable_bit_survive_without_unsafe_metadata) ... ok\ntest_links_and_special_files_are_never_materialized (test_cloud_runner.SnapshotExtraction.test_links_and_special_files_are_never_materialized) ... ok\ntest_namespace_conflicts_and_multiple_roots_are_rejected (test_cloud_runner.SnapshotExtraction.test_namespace_conflicts_and_multiple_roots_are_rejected) ... ok\ntest_nonportable_names_are_rejected_before_any_file_is_written (test_cloud_runner.SnapshotExtraction.test_nonportable_names_are_rejected_before_any_file_is_written) ... ok\ntest_preexisting_destination_is_not_overwritten (test_cloud_runner.SnapshotExtraction.test_preexisting_destination_is_not_overwritten) ... ok\ntest_real_gui_abort_is_not_retried (test_gui_smoke.GuiSmokePrerequisites.test_real_gui_abort_is_not_retried) ... ok\ntest_unavailable_display_never_starts_gui (test_gui_smoke.GuiSmokePrerequisites.test_unavailable_display_never_starts_gui) ... ok\ntest_wait_requires_successful_display_connection (test_gui_smoke.GuiSmokePrerequisites.test_wait_requires_successful_display_connection) ... ok\ntest_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace.test_empty_capture_cannot_reuse_previous_valid_file) ... skipped 'requires Linux-built octool_parity'\ntest_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace.test_empty_or_truncated_trace_fails_before_device_open) ... skipped 'requires Linux-built octool_parity'\ntest_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace.test_finalized_counts_and_failed_duplicates) ... skipped 'requires Linux-built octool_parity'\ntest_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace.test_same_character_device_and_symlink_are_rejected) ... skipped 'requires Linux-built octool_parity'\ntest_cpp_floor_and_private_versions (test_portability.ReleaseGates.test_cpp_floor_and_private_versions) ... ok\ntest_dkms_payload_retains_canonical_abi (test_portability.ReleaseGates.test_dkms_payload_retains_canonical_abi) ... ok\ntest_each_soname_hazard_is_rejected (test_portability.ReleaseGates.test_each_soname_hazard_is_rejected) ... ok\ntest_executable_or_undeclared_stack_is_rejected (test_portability.ReleaseGates.test_executable_or_undeclared_stack_is_rejected) ... ok\ntest_gui_manifest_cannot_read_outside_source (test_portability.ReleaseGates.test_gui_manifest_cannot_read_outside_source) ... ok\ntest_matrix_covers_all_required_targets (test_portability.ReleaseGates.test_matrix_covers_all_required_targets) ... ok\ntest_newer_glibc_binary_is_rejected (test_portability.ReleaseGates.test_newer_glibc_binary_is_rejected) ... ok\ntest_non_elf_is_not_accepted (test_portability.ReleaseGates.test_non_elf_is_not_accepted) ... ok\ntest_numeric_version_comparison_and_build_rpath (test_portability.ReleaseGates.test_numeric_version_comparison_and_build_rpath) ... ok\ntest_real_elf_requirement_passes_at_el8_floor (test_portability.ReleaseGates.test_real_elf_requirement_passes_at_el8_floor) ... ok\ntest_local_environment_and_key_containers_are_excluded (test_source_archive.SourceArchive.test_local_environment_and_key_containers_are_excluded) ... ok\n\n----------------------------------------------------------------------\nRan 30 tests in 0.522s\n\nOK (skipped=4)\n"
+    }
+  ],
+  "limitations": [
+    "Qt/streams/config/topology, hardware and SMB/EC transport backends are synthetic",
+    "Full original Save/Load callers return; final refresh and Qt signals remain boundaries",
+    "9595 experiment executes original clock helpers/thunk/workers under controlled scheduling, not real threads",
+    "Thread creation exceptions, interleavings and lifetime failures are not modeled",
+    "96 caller/helper and 125 clock experiments include known-defect counterexamples, not hardware successes",
+    "Local Windows validation; seven Linux-only checks skipped; no new cloud/native/Qt/hardware run",
+    "Old ELF, production GUI/HAL/kernel and 96-byte mailbox ABI are unchanged",
+    "No old-program data-validation or recovery defect is claimed fixed"
+  ],
+  "aggregate": {
+    "total": 125,
+    "passed": 118,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "analysis_python38_syntax": {
+    "result": "pass",
+    "scripts": 51
+  },
+  "static_validation": {
+    "result": {
+      "python_files": 15,
+      "abi_unchanged_hal_fix_pinned": true,
+      "docs_links": "pass",
+      "source_archive": "deterministic",
+      "source_roundtrip": "all_file_bytes_match"
+    },
+    "log_sha256": "5f8b37e4bca630300c27cab76bbb7acef4e3ae62e9eea8f18ab50558de7352dc"
+  },
+  "gui_preflight": {
+    "exit_code": 0,
+    "stdout": "GUI input found: F:\\OpenAI\\Codex\\project\\octool\\octool-linux\\gui\\octool.pro\n",
+    "stderr": "Failed to find real location of C:\\Users\\scka7\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe\n"
+  }
+}

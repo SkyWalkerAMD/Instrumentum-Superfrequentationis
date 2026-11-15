@@ -5,6 +5,7 @@
 *.pem
 *.der
 *.p12
+*.pfx
 .env
 .env.*
 __pycache__/

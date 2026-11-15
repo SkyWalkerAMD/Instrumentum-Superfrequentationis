@@ -1,0 +1,2838 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "executed": false,
+  "scope": "Static disassembly of AMD_PBO construction, curve optimizer and FMax; no physical accesses.",
+  "selected_functions": [
+    {
+      "symbols": [
+        "_ZN7AMD_PBOC1Ev",
+        "_ZN7AMD_PBOC2Ev"
+      ],
+      "address": 2330960,
+      "size": 686,
+      "code_sha256": "62786ccbbc08774129896cbb3ff8f1330c0f668a6896350afea3642e769aff48",
+      "calls": [
+        {
+          "instruction": 2331062,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331203,
+          "kind": "call",
+          "target": 2221328,
+          "symbols": [
+            "_Z10FamilyTypev"
+          ]
+        },
+        {
+          "instruction": 2331272,
+          "kind": "jmp",
+          "target": 2331178,
+          "symbols": []
+        },
+        {
+          "instruction": 2331292,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331318,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331344,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331370,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331384,
+          "kind": "jmp",
+          "target": 2331076,
+          "symbols": []
+        },
+        {
+          "instruction": 2331404,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331430,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331483,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331517,
+          "kind": "jmp",
+          "target": 2331103,
+          "symbols": []
+        },
+        {
+          "instruction": 2331550,
+          "kind": "jmp",
+          "target": 2331107,
+          "symbols": []
+        },
+        {
+          "instruction": 2331571,
+          "kind": "jmp",
+          "target": 2331103,
+          "symbols": []
+        },
+        {
+          "instruction": 2331596,
+          "kind": "call",
+          "target": 2218928,
+          "symbols": [
+            "_Z18FindPciDeviceById2jjj"
+          ]
+        },
+        {
+          "instruction": 2331624,
+          "kind": "call",
+          "target": 2218896,
+          "symbols": [
+            "_Z13find_pci_dev2jjj"
+          ]
+        },
+        {
+          "instruction": 2331629,
+          "kind": "jmp",
+          "target": 2331103,
+          "symbols": []
+        },
+        {
+          "instruction": 2331644,
+          "kind": "jmp",
+          "target": 2331618,
+          "symbols": []
+        }
+      ],
+      "literals": [],
+      "instructions": [
+        {
+          "address": 2330960,
+          "size": 4,
+          "mnemonic": "endbr64",
+          "operands": ""
+        },
+        {
+          "address": 2330964,
+          "size": 1,
+          "mnemonic": "push",
+          "operands": "rbp"
+        },
+        {
+          "address": 2330965,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2330967,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x1630"
+        },
+        {
+          "address": 2330972,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0x3b1052403b10570"
+        },
+        {
+          "address": 2330982,
+          "size": 1,
+          "mnemonic": "push",
+          "operands": "rbx"
+        },
+        {
+          "address": 2330983,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "rbx, rdi"
+        },
+        {
+          "address": 2330986,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 8"
+        },
+        {
+          "address": 2330990,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rdi + 4], rax"
+        },
+        {
+          "address": 2330994,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "eax, eax"
+        },
+        {
+          "address": 2330996,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "word ptr [rdi + 0x10], ax"
+        },
+        {
+          "address": 2331000,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0x7c00000002"
+        },
+        {
+          "address": 2331010,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rdi + 0x1c], rax"
+        },
+        {
+          "address": 2331014,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0xa0000000b"
+        },
+        {
+          "address": 2331024,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rdi], 0x11"
+        },
+        {
+          "address": 2331027,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rdi + 0xc], 0x3b10a40"
+        },
+        {
+          "address": 2331034,
+          "size": 8,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rdi + 0x14], 0"
+        },
+        {
+          "address": 2331042,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rdi + 0x24], rax"
+        },
+        {
+          "address": 2331046,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rdi + 0x2c], 0xe"
+        },
+        {
+          "address": 2331053,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rdi + 0x30], 0"
+        },
+        {
+          "address": 2331057,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331062,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331067,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331070,
+          "size": 6,
+          "mnemonic": "je",
+          "operands": "0x239290"
+        },
+        {
+          "address": 2331076,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x10], 1"
+        },
+        {
+          "address": 2331080,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x1a43332]"
+        },
+        {
+          "address": 2331087,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rdx], 0"
+        },
+        {
+          "address": 2331090,
+          "size": 6,
+          "mnemonic": "jne",
+          "operands": "0x2393a8"
+        },
+        {
+          "address": 2331096,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rbp, [rip + 0x1a43323]"
+        },
+        {
+          "address": 2331103,
+          "size": 4,
+          "mnemonic": "movzx",
+          "operands": "edx, byte ptr [rbp]"
+        },
+        {
+          "address": 2331107,
+          "size": 4,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rbx + 0x10], 0"
+        },
+        {
+          "address": 2331111,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0x18], eax"
+        },
+        {
+          "address": 2331114,
+          "size": 2,
+          "mnemonic": "jne",
+          "operands": "0x2391f2"
+        },
+        {
+          "address": 2331116,
+          "size": 4,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rbx + 0x30], 0"
+        },
+        {
+          "address": 2331120,
+          "size": 2,
+          "mnemonic": "je",
+          "operands": "0x239258"
+        },
+        {
+          "address": 2331122,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0x3b10a2003b10a80"
+        },
+        {
+          "address": 2331132,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0x14], 0x7d0"
+        },
+        {
+          "address": 2331139,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rbx + 4], rax"
+        },
+        {
+          "address": 2331143,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0xc300000062"
+        },
+        {
+          "address": 2331153,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rbx + 0x1c], rax"
+        },
+        {
+          "address": 2331157,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0xe0000000f"
+        },
+        {
+          "address": 2331167,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0xc], 0x3b10a88"
+        },
+        {
+          "address": 2331174,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rbx + 0x24], rax"
+        },
+        {
+          "address": 2331178,
+          "size": 2,
+          "mnemonic": "test",
+          "operands": "dl, dl"
+        },
+        {
+          "address": 2331180,
+          "size": 2,
+          "mnemonic": "je",
+          "operands": "0x239243"
+        },
+        {
+          "address": 2331182,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0x3b1092403b10970"
+        },
+        {
+          "address": 2331192,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0x20], 0xa3"
+        },
+        {
+          "address": 2331199,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rbx + 4], rax"
+        },
+        {
+          "address": 2331203,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21e510"
+        },
+        {
+          "address": 2331208,
+          "size": 2,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx], al"
+        },
+        {
+          "address": 2331210,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 8"
+        },
+        {
+          "address": 2331214,
+          "size": 1,
+          "mnemonic": "pop",
+          "operands": "rbx"
+        },
+        {
+          "address": 2331215,
+          "size": 1,
+          "mnemonic": "pop",
+          "operands": "rbp"
+        },
+        {
+          "address": 2331216,
+          "size": 1,
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "address": 2331217,
+          "size": 7,
+          "mnemonic": "nop",
+          "operands": "dword ptr [rax]"
+        },
+        {
+          "address": 2331224,
+          "size": 4,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rbx + 0x11], 0"
+        },
+        {
+          "address": 2331228,
+          "size": 2,
+          "mnemonic": "je",
+          "operands": "0x23922a"
+        },
+        {
+          "address": 2331230,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0xd500000000"
+        },
+        {
+          "address": 2331240,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0x14], 0x7d0"
+        },
+        {
+          "address": 2331247,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rbx + 0x1c], rax"
+        },
+        {
+          "address": 2331251,
+          "size": 10,
+          "mnemonic": "movabs",
+          "operands": "rax, 0x600000007"
+        },
+        {
+          "address": 2331261,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "qword ptr [rbx + 0x24], rax"
+        },
+        {
+          "address": 2331265,
+          "size": 7,
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0x2c], 9"
+        },
+        {
+          "address": 2331272,
+          "size": 2,
+          "mnemonic": "jmp",
+          "operands": "0x23922a"
+        },
+        {
+          "address": 2331274,
+          "size": 6,
+          "mnemonic": "nop",
+          "operands": "word ptr [rax + rax]"
+        },
+        {
+          "address": 2331280,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331282,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x1630"
+        },
+        {
+          "address": 2331287,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1002"
+        },
+        {
+          "address": 2331292,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331297,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331300,
+          "size": 6,
+          "mnemonic": "jne",
+          "operands": "0x2391c4"
+        },
+        {
+          "address": 2331306,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331308,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x1636"
+        },
+        {
+          "address": 2331313,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1002"
+        },
+        {
+          "address": 2331318,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331323,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331326,
+          "size": 6,
+          "mnemonic": "jne",
+          "operands": "0x2391c4"
+        },
+        {
+          "address": 2331332,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331334,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x14b5"
+        },
+        {
+          "address": 2331339,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331344,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331349,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331352,
+          "size": 6,
+          "mnemonic": "jne",
+          "operands": "0x2391c4"
+        },
+        {
+          "address": 2331358,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331360,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x14e8"
+        },
+        {
+          "address": 2331365,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331370,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331375,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331378,
+          "size": 2,
+          "mnemonic": "je",
+          "operands": "0x239300"
+        },
+        {
+          "address": 2331380,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x30], 1"
+        },
+        {
+          "address": 2331384,
+          "size": 5,
+          "mnemonic": "jmp",
+          "operands": "0x2391c4"
+        },
+        {
+          "address": 2331389,
+          "size": 3,
+          "mnemonic": "nop",
+          "operands": "dword ptr [rax]"
+        },
+        {
+          "address": 2331392,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331394,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x1480"
+        },
+        {
+          "address": 2331399,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331404,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331409,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331412,
+          "size": 6,
+          "mnemonic": "jne",
+          "operands": "0x2391c8"
+        },
+        {
+          "address": 2331418,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331420,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x1450"
+        },
+        {
+          "address": 2331425,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331430,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331435,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331438,
+          "size": 6,
+          "mnemonic": "jne",
+          "operands": "0x2391c8"
+        },
+        {
+          "address": 2331444,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x1a431c8]"
+        },
+        {
+          "address": 2331451,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rbp, [rip + 0x1a431c0]"
+        },
+        {
+          "address": 2331458,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rax], 0"
+        },
+        {
+          "address": 2331461,
+          "size": 4,
+          "mnemonic": "movzx",
+          "operands": "edx, byte ptr [rbp]"
+        },
+        {
+          "address": 2331465,
+          "size": 2,
+          "mnemonic": "jne",
+          "operands": "0x239388"
+        },
+        {
+          "address": 2331467,
+          "size": 2,
+          "mnemonic": "test",
+          "operands": "dl, dl"
+        },
+        {
+          "address": 2331469,
+          "size": 2,
+          "mnemonic": "jne",
+          "operands": "0x239388"
+        },
+        {
+          "address": 2331471,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331473,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x14d8"
+        },
+        {
+          "address": 2331478,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331483,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331488,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331491,
+          "size": 2,
+          "mnemonic": "je",
+          "operands": "0x2393c0"
+        },
+        {
+          "address": 2331493,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rdx, [rip + 0x1a43195]"
+        },
+        {
+          "address": 2331500,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x11], 1"
+        },
+        {
+          "address": 2331504,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rdx], 0"
+        },
+        {
+          "address": 2331507,
+          "size": 6,
+          "mnemonic": "je",
+          "operands": "0x2391df"
+        },
+        {
+          "address": 2331513,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x30], 1"
+        },
+        {
+          "address": 2331517,
+          "size": 5,
+          "mnemonic": "jmp",
+          "operands": "0x2391df"
+        },
+        {
+          "address": 2331522,
+          "size": 6,
+          "mnemonic": "nop",
+          "operands": "word ptr [rax + rax]"
+        },
+        {
+          "address": 2331528,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x1a43172]"
+        },
+        {
+          "address": 2331535,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x11], 1"
+        },
+        {
+          "address": 2331539,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rax], 0"
+        },
+        {
+          "address": 2331542,
+          "size": 2,
+          "mnemonic": "je",
+          "operands": "0x23939c"
+        },
+        {
+          "address": 2331544,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x30], 1"
+        },
+        {
+          "address": 2331548,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "eax, eax"
+        },
+        {
+          "address": 2331550,
+          "size": 5,
+          "mnemonic": "jmp",
+          "operands": "0x2391e3"
+        },
+        {
+          "address": 2331555,
+          "size": 5,
+          "mnemonic": "nop",
+          "operands": "dword ptr [rax + rax]"
+        },
+        {
+          "address": 2331560,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x30], 1"
+        },
+        {
+          "address": 2331564,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rbp, [rip + 0x1a4314f]"
+        },
+        {
+          "address": 2331571,
+          "size": 5,
+          "mnemonic": "jmp",
+          "operands": "0x2391df"
+        },
+        {
+          "address": 2331576,
+          "size": 8,
+          "mnemonic": "nop",
+          "operands": "dword ptr [rax + rax]"
+        },
+        {
+          "address": 2331584,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331586,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "esi, 0x14a4"
+        },
+        {
+          "address": 2331591,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x1022"
+        },
+        {
+          "address": 2331596,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21dbb0"
+        },
+        {
+          "address": 2331601,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "eax, -1"
+        },
+        {
+          "address": 2331604,
+          "size": 2,
+          "mnemonic": "jne",
+          "operands": "0x239365"
+        },
+        {
+          "address": 2331606,
+          "size": 7,
+          "mnemonic": "lea",
+          "operands": "rax, [rip + 0x1a43124]"
+        },
+        {
+          "address": 2331613,
+          "size": 3,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rax], 0"
+        },
+        {
+          "address": 2331616,
+          "size": 2,
+          "mnemonic": "jne",
+          "operands": "0x2393f8"
+        },
+        {
+          "address": 2331618,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": 2331620,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "esi, esi"
+        },
+        {
+          "address": 2331622,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "edi, edi"
+        },
+        {
+          "address": 2331624,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x21db90"
+        },
+        {
+          "address": 2331629,
+          "size": 5,
+          "mnemonic": "jmp",
+          "operands": "0x2391df"
+        },
+        {
+          "address": 2331634,
+          "size": 6,
+          "mnemonic": "nop",
+          "operands": "word ptr [rax + rax]"
+        },
+        {
+          "address": 2331640,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbx + 0x30], 1"
+        },
+        {
+          "address": 2331644,
+          "size": 2,
+          "mnemonic": "jmp",
+          "operands": "0x2393e2"
+        }
+      ]
+    },
+    {
+      "symbols": [
+        "_ZN7AMD_PBO13set_curve_optEi"
+      ],
+      "address": 2331648,
+      "size": 431,
+      "code_sha256": "44e4be32bd1e8091db9f86a3af9079ed4b7f01313ad0b09f6f791446d8a1e0b2",
+      "calls": [
+        {
+          "instruction": 2331663,
+          "kind": "call",
+          "target": 3609184,
+          "symbols": [
+            "_Z14lock_amd_mutexv"
+          ]
+        },
+        {
+          "instruction": 2331684,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331698,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331718,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331732,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331753,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331767,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331788,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331802,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331823,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331837,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331857,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331871,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331892,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331906,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331927,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331941,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331962,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2331976,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2331996,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332010,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332031,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332045,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332050,
+          "kind": "call",
+          "target": 3609296,
+          "symbols": [
+            "_Z17release_amd_mutexv"
+          ]
+        },
+        {
+          "instruction": 2332067,
+          "kind": "call",
+          "target": 3852144,
+          "symbols": [
+            "_Z18ReadPciConfigDwordjj"
+          ]
+        }
+      ],
+      "literals": [],
+      "instructions": [
+        {
+          "address": 2331648,
+          "size": 4,
+          "mnemonic": "endbr64",
+          "operands": ""
+        },
+        {
+          "address": 2331652,
+          "size": 1,
+          "mnemonic": "push",
+          "operands": "rbp"
+        },
+        {
+          "address": 2331653,
+          "size": 2,
+          "mnemonic": "mov",
+          "operands": "ebp, esi"
+        },
+        {
+          "address": 2331655,
+          "size": 1,
+          "mnemonic": "push",
+          "operands": "rbx"
+        },
+        {
+          "address": 2331656,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "rbx, rdi"
+        },
+        {
+          "address": 2331659,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 8"
+        },
+        {
+          "address": 2331663,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x371260"
+        },
+        {
+          "address": 2331668,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331671,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xc]"
+        },
+        {
+          "address": 2331675,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331679,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xf8"
+        },
+        {
+          "address": 2331684,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331689,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331693,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331698,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331703,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331706,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r8d, ebp"
+        },
+        {
+          "address": 2331709,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331713,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xfc"
+        },
+        {
+          "address": 2331718,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331723,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331727,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331732,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331737,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331740,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 8]"
+        },
+        {
+          "address": 2331744,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331748,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xf8"
+        },
+        {
+          "address": 2331753,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331758,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331762,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331767,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331772,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331775,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0x20]"
+        },
+        {
+          "address": 2331779,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331783,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xfc"
+        },
+        {
+          "address": 2331788,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331793,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331797,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331802,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331807,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331810,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xc]"
+        },
+        {
+          "address": 2331814,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331818,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xf8"
+        },
+        {
+          "address": 2331823,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331828,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331832,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331837,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331842,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331845,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r8d, ebp"
+        },
+        {
+          "address": 2331848,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331852,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xfc"
+        },
+        {
+          "address": 2331857,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331862,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331866,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331871,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331876,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331879,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 8]"
+        },
+        {
+          "address": 2331883,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331887,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xf8"
+        },
+        {
+          "address": 2331892,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331897,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331901,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331906,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331911,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331914,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0x24]"
+        },
+        {
+          "address": 2331918,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331922,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xfc"
+        },
+        {
+          "address": 2331927,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331932,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331936,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331941,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331946,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331949,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xc]"
+        },
+        {
+          "address": 2331953,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331957,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xf8"
+        },
+        {
+          "address": 2331962,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2331967,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2331972,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331976,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2331981,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2331984,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r8d, ebp"
+        },
+        {
+          "address": 2331987,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xfc"
+        },
+        {
+          "address": 2331992,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2331996,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332001,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332006,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332010,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332015,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2332018,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 4]"
+        },
+        {
+          "address": 2332022,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332026,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xf8"
+        },
+        {
+          "address": 2332031,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332036,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332040,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332045,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332050,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3712d0"
+        },
+        {
+          "address": 2332055,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [rbx + 0x18]"
+        },
+        {
+          "address": 2332058,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332062,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xfc"
+        },
+        {
+          "address": 2332067,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac770"
+        },
+        {
+          "address": 2332072,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x28"
+        },
+        {
+          "address": 2332076,
+          "size": 1,
+          "mnemonic": "pop",
+          "operands": "rbx"
+        },
+        {
+          "address": 2332077,
+          "size": 1,
+          "mnemonic": "pop",
+          "operands": "rbp"
+        },
+        {
+          "address": 2332078,
+          "size": 1,
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "symbols": [
+        "_ZN7AMD_PBO8set_fmaxEj"
+      ],
+      "address": 2332592,
+      "size": 471,
+      "code_sha256": "75a020923ee34a020681a2a859dd14ac025bfea2b7790b72ab451f762289d9dd",
+      "calls": [
+        {
+          "instruction": 2332615,
+          "kind": "call",
+          "target": 3609184,
+          "symbols": [
+            "_Z14lock_amd_mutexv"
+          ]
+        },
+        {
+          "instruction": 2332640,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332654,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332676,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332690,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332710,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332724,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332743,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332757,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332777,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332791,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332810,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332824,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332844,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332858,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332877,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332891,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332911,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332925,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332944,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332958,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2332978,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2332992,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2333011,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2333025,
+          "kind": "call",
+          "target": 1360032,
+          "symbols": [
+            "usleep@plt"
+          ]
+        },
+        {
+          "instruction": 2333045,
+          "kind": "call",
+          "target": 3851952,
+          "symbols": [
+            "_Z19WritePciConfigDwordjjj"
+          ]
+        },
+        {
+          "instruction": 2333058,
+          "kind": "jmp",
+          "target": 3609296,
+          "symbols": [
+            "_Z17release_amd_mutexv"
+          ]
+        }
+      ],
+      "literals": [],
+      "instructions": [
+        {
+          "address": 2332592,
+          "size": 4,
+          "mnemonic": "endbr64",
+          "operands": ""
+        },
+        {
+          "address": 2332596,
+          "size": 2,
+          "mnemonic": "push",
+          "operands": "r12"
+        },
+        {
+          "address": 2332598,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r12d, esi"
+        },
+        {
+          "address": 2332601,
+          "size": 1,
+          "mnemonic": "push",
+          "operands": "rbp"
+        },
+        {
+          "address": 2332602,
+          "size": 1,
+          "mnemonic": "push",
+          "operands": "rbx"
+        },
+        {
+          "address": 2332603,
+          "size": 4,
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rdi + 0x11], 1"
+        },
+        {
+          "address": 2332607,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "rbx, rdi"
+        },
+        {
+          "address": 2332610,
+          "size": 2,
+          "mnemonic": "sbb",
+          "operands": "ebp, ebp"
+        },
+        {
+          "address": 2332612,
+          "size": 3,
+          "mnemonic": "and",
+          "operands": "ebp, 0xfffffffd"
+        },
+        {
+          "address": 2332615,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x371260"
+        },
+        {
+          "address": 2332620,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332622,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332626,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2332631,
+          "size": 6,
+          "mnemonic": "mov",
+          "operands": "r8d, 0x50200"
+        },
+        {
+          "address": 2332637,
+          "size": 3,
+          "mnemonic": "add",
+          "operands": "ebp, 0x70"
+        },
+        {
+          "address": 2332640,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332645,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332649,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332654,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332659,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332661,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332665,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xbc"
+        },
+        {
+          "address": 2332670,
+          "size": 6,
+          "mnemonic": "mov",
+          "operands": "r8d, 1"
+        },
+        {
+          "address": 2332676,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332681,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332685,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332690,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332695,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 4]"
+        },
+        {
+          "address": 2332699,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332701,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332705,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2332710,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332715,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332719,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332724,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332729,
+          "size": 3,
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": 2332732,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332734,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332738,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xbc"
+        },
+        {
+          "address": 2332743,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332748,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332752,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332757,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332762,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xc]"
+        },
+        {
+          "address": 2332766,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332768,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332772,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2332777,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332782,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332786,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332791,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332796,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r8d, r12d"
+        },
+        {
+          "address": 2332799,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xbc"
+        },
+        {
+          "address": 2332804,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332806,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332810,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332815,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332819,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332824,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332829,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 4]"
+        },
+        {
+          "address": 2332833,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332835,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332839,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2332844,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332849,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332853,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332858,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332863,
+          "size": 3,
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": 2332866,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332868,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332872,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xbc"
+        },
+        {
+          "address": 2332877,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332882,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332886,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332891,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332896,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xc]"
+        },
+        {
+          "address": 2332900,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332902,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332906,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2332911,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332916,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332920,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332925,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332930,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r8d, r12d"
+        },
+        {
+          "address": 2332933,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332935,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332939,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xbc"
+        },
+        {
+          "address": 2332944,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332949,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332953,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332958,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332963,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 8]"
+        },
+        {
+          "address": 2332967,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2332969,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332973,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2332978,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2332983,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2332987,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2332992,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2332997,
+          "size": 3,
+          "mnemonic": "mov",
+          "operands": "r8d, ebp"
+        },
+        {
+          "address": 2333000,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2333002,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xbc"
+        },
+        {
+          "address": 2333007,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2333011,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2333016,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2333020,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edi, 0x7d0"
+        },
+        {
+          "address": 2333025,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x14c0a0"
+        },
+        {
+          "address": 2333030,
+          "size": 4,
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xc]"
+        },
+        {
+          "address": 2333034,
+          "size": 4,
+          "mnemonic": "sub",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2333038,
+          "size": 2,
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": 2333040,
+          "size": 5,
+          "mnemonic": "mov",
+          "operands": "edx, 0xb8"
+        },
+        {
+          "address": 2333045,
+          "size": 5,
+          "mnemonic": "call",
+          "operands": "0x3ac6b0"
+        },
+        {
+          "address": 2333050,
+          "size": 4,
+          "mnemonic": "add",
+          "operands": "rsp, 0x20"
+        },
+        {
+          "address": 2333054,
+          "size": 1,
+          "mnemonic": "pop",
+          "operands": "rbx"
+        },
+        {
+          "address": 2333055,
+          "size": 1,
+          "mnemonic": "pop",
+          "operands": "rbp"
+        },
+        {
+          "address": 2333056,
+          "size": 2,
+          "mnemonic": "pop",
+          "operands": "r12"
+        },
+        {
+          "address": 2333058,
+          "size": 5,
+          "mnemonic": "jmp",
+          "operands": "0x3712d0"
+        }
+      ]
+    }
+  ]
+}

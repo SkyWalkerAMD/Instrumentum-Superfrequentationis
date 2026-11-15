@@ -1,0 +1,618 @@
+{
+  "schema": 1,
+  "review_date": "2026-10-09",
+  "review_timezone": "Asia/Tokyo",
+  "observed_at_utc": "2026-10-09T02:14:19Z",
+  "repository": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis",
+  "local_baseline": {
+    "branch": "research/kmod-eexist-probe",
+    "head": "f1e89d6aa88adb51658106d1268cf24be5f45bca",
+    "working_tree_clean_before_research": true,
+    "version": "2.0.1",
+    "local_main": "0f01f2e4e113822458c0b37a34cdee2343b9b7af",
+    "local_main_ahead_of_remote_main": 3
+  },
+  "remote_snapshot": {
+    "default_branch": "main",
+    "default_branch_head": "f4897d42d2f59e362858f943c2347909316aa8a4",
+    "research_branch_head": "f1e89d6aa88adb51658106d1268cf24be5f45bca",
+    "research_ahead_of_remote_main": 29,
+    "research_behind_remote_main": 0,
+    "releases_returned": 0,
+    "issues_and_pull_requests_returned": 0
+  },
+  "portability": {
+    "id": 37868105843,
+    "url": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/37868105843",
+    "name": "portability",
+    "head_sha": "f1e89d6aa88adb51658106d1268cf24be5f45bca",
+    "head_branch": "research/kmod-eexist-probe",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-10-09T01:06:08Z",
+    "updated_at": "2026-10-09T01:14:05Z",
+    "jobs_total": 23,
+    "jobs": [
+      {
+        "id": 113619588287,
+        "name": "matrix",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113619588606,
+        "name": "baseline",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365519,
+        "name": "kernel (el9)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365549,
+        "name": "desktop (el9)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365550,
+        "name": "kernel (ubuntu26.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365572,
+        "name": "kernel (debian12)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365583,
+        "name": "desktop (el8)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365584,
+        "name": "desktop (el10)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365588,
+        "name": "kernel (el8)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365601,
+        "name": "desktop (debian11)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365602,
+        "name": "kernel (ubuntu22.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365603,
+        "name": "kernel (debian13)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365604,
+        "name": "kernel (ubuntu20.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365611,
+        "name": "desktop (debian13)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365616,
+        "name": "kernel (debian11)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365624,
+        "name": "desktop (ubuntu24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365662,
+        "name": "kernel (el10)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365686,
+        "name": "desktop (ubuntu26.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365711,
+        "name": "desktop (ubuntu20.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365716,
+        "name": "desktop (debian12)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365739,
+        "name": "desktop (ubuntu22.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113620365753,
+        "name": "kernel (ubuntu24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 113621667666,
+        "name": "gate",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "artifact_metadata_only": true,
+    "artifacts": [
+      {
+        "id": 11589840024,
+        "name": "kernel-ubuntu20.04",
+        "digest": "sha256:7871878d17710a31cc8de1cc8c7b59f16e77a3b75383235e8a7aab539c38303e",
+        "size_in_bytes": 61319,
+        "expired": false,
+        "expires_at": "2026-10-16T01:10:53Z"
+      },
+      {
+        "id": 11589835071,
+        "name": "desktop-debian11",
+        "digest": "sha256:c485e88ac13e92c7754e46d78393883db2b98729515dd11afa8cf6dfb269c8cb",
+        "size_in_bytes": 25963135,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:16Z"
+      },
+      {
+        "id": 11589621276,
+        "name": "kernel-el9",
+        "digest": "sha256:8418b28d12e1e72697fe64f951aa6cadc3a7e6f3cf240e963d73386d2bccb0a5",
+        "size_in_bytes": 335799,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:37Z"
+      },
+      {
+        "id": 11589606091,
+        "name": "kernel-debian11",
+        "digest": "sha256:621696a100dc6a94d765fc5b360dd791058c828edcb3ef1244302ad8b2638d42",
+        "size_in_bytes": 272515,
+        "expired": false,
+        "expires_at": "2026-10-16T01:10:35Z"
+      },
+      {
+        "id": 11589571048,
+        "name": "mailbox-contract-evidence",
+        "digest": "sha256:10ffcf6a41a84cdbd450333349233cacf8be1bc49dc72c0d6cbf62893c038760",
+        "size_in_bytes": 424440,
+        "expired": false,
+        "expires_at": "2026-10-23T01:08:55Z"
+      },
+      {
+        "id": 11589546500,
+        "name": "desktop-ubuntu20.04",
+        "digest": "sha256:e9b8bfb7ae58d2a58206b63d63e8fe31434faceca408fd3767f2dd16cfde1ba7",
+        "size_in_bytes": 25968616,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:31Z"
+      },
+      {
+        "id": 11589521598,
+        "name": "desktop-debian12",
+        "digest": "sha256:594333f22c5fb9718215425de24818e7c3837adfb920fe65bac97d335640d518",
+        "size_in_bytes": 25967938,
+        "expired": false,
+        "expires_at": "2026-10-16T01:10:54Z"
+      },
+      {
+        "id": 11589511043,
+        "name": "kernel-debian13",
+        "digest": "sha256:1412e091b46fc9e336b91c240890c26b11335cc63c92d2cecaec9b4893aa386e",
+        "size_in_bytes": 318904,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:28Z"
+      },
+      {
+        "id": 11589481613,
+        "name": "kernel-ubuntu24.04",
+        "digest": "sha256:bf4d875be77d048a45aead4239356b123442cfe367daa67b227ba61322f4e1a2",
+        "size_in_bytes": 311105,
+        "expired": false,
+        "expires_at": "2026-10-16T01:10:43Z"
+      },
+      {
+        "id": 11589402482,
+        "name": "octool-source",
+        "digest": "sha256:207f8bfb70e0d91ec5b5598b3d26339bf8ef49956a559a338b17c6e7e2768df6",
+        "size_in_bytes": 3062467,
+        "expired": false,
+        "expires_at": "2026-10-16T01:14:00Z"
+      },
+      {
+        "id": 11589367437,
+        "name": "desktop-el10",
+        "digest": "sha256:0f8a73106819370544f35f4f3aef5660025bc8dad79ff402b223ed3bc9defb21",
+        "size_in_bytes": 22152864,
+        "expired": false,
+        "expires_at": "2026-10-16T01:13:44Z"
+      },
+      {
+        "id": 11589277232,
+        "name": "kernel-el8",
+        "digest": "sha256:17f8d7dc1611c6a3dba3da7b1e7b47402305b73a53e126aeca2d6a6df75d07f5",
+        "size_in_bytes": 373660,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:10Z"
+      },
+      {
+        "id": 11589262737,
+        "name": "desktop-el8",
+        "digest": "sha256:8a2bf99fc1fc977e821b0fae78ff066dec945e8925fcf2b8ce423c2a59c15f4c",
+        "size_in_bytes": 22439040,
+        "expired": false,
+        "expires_at": "2026-10-16T01:13:48Z"
+      },
+      {
+        "id": 11589217742,
+        "name": "desktop-el9",
+        "digest": "sha256:4a46180c20645f763ec3f84d38e5d359481c637a1ba79b1f2be2e0b282565440",
+        "size_in_bytes": 22177001,
+        "expired": false,
+        "expires_at": "2026-10-16T01:13:41Z"
+      },
+      {
+        "id": 11589207628,
+        "name": "desktop-ubuntu26.04",
+        "digest": "sha256:092ff1112bace4fa0196c2836d877557f96851e65f595ac416f884eb116d2c19",
+        "size_in_bytes": 26013607,
+        "expired": false,
+        "expires_at": "2026-10-16T01:12:31Z"
+      },
+      {
+        "id": 11589097025,
+        "name": "kernel-el10",
+        "digest": "sha256:aed3f8e5301330a2f3d55ffcf5b066abb7d59be2d98e70d108e82626b26d0b59",
+        "size_in_bytes": 327672,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:02Z"
+      },
+      {
+        "id": 11588967754,
+        "name": "kernel-ubuntu26.04",
+        "digest": "sha256:90b56b9939db19af568a4a8dc9c6ed7bfcce091876b344ce1c87688d55b5f253",
+        "size_in_bytes": 341235,
+        "expired": false,
+        "expires_at": "2026-10-16T01:10:50Z"
+      },
+      {
+        "id": 11588957438,
+        "name": "el8-baseline",
+        "digest": "sha256:031cd551c19dae8b8531faefa2d3820476502b1ae0cfffc50134c0951efef629",
+        "size_in_bytes": 67058068,
+        "expired": false,
+        "expires_at": "2026-10-16T01:08:10Z"
+      },
+      {
+        "id": 11588913209,
+        "name": "desktop-ubuntu22.04",
+        "digest": "sha256:4288a46f9efed53eda1b57ef8d51d45ec0383f7f4cf45c3d9d459fa74a1d4b12",
+        "size_in_bytes": 25966111,
+        "expired": false,
+        "expires_at": "2026-10-16T01:12:08Z"
+      },
+      {
+        "id": 11588848564,
+        "name": "desktop-debian13",
+        "digest": "sha256:c604059378c1f50c6b26ce4994324c15f1681bcff68e3972cebf5d1b58b8bf63",
+        "size_in_bytes": 25965763,
+        "expired": false,
+        "expires_at": "2026-10-16T01:12:16Z"
+      },
+      {
+        "id": 11588728655,
+        "name": "kernel-ubuntu22.04",
+        "digest": "sha256:e17b9fae24bac58b86cdcdfcb8551ca2b3562349cfe7e109ef82103d508ead75",
+        "size_in_bytes": 543203,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:12Z"
+      },
+      {
+        "id": 11588608821,
+        "name": "kernel-debian12",
+        "digest": "sha256:48925901c317b2b7b740e6047316206fd810fc66e6278a411e1e42f28c6ebc01",
+        "size_in_bytes": 284566,
+        "expired": false,
+        "expires_at": "2026-10-16T01:10:36Z"
+      },
+      {
+        "id": 11588469195,
+        "name": "desktop-ubuntu24.04",
+        "digest": "sha256:2c46a8d752ceda6da9add23c0e6be1dd40dd60a836da59b394118aee246ecc7e",
+        "size_in_bytes": 26015193,
+        "expired": false,
+        "expires_at": "2026-10-16T01:11:24Z"
+      }
+    ],
+    "matrix_job": {
+      "id": 113619588287,
+      "port_tests": {
+        "run": 24,
+        "passed": 24,
+        "skipped": 0,
+        "errors": 0
+      },
+      "analysis_tests": {
+        "run": 54,
+        "passed": 54,
+        "skipped": 0,
+        "errors": 0
+      },
+      "capture_cases": 46,
+      "bounded_experiments": [
+        {
+          "scope": "mailbox",
+          "count": 56
+        },
+        {
+          "scope": "platform_dispatch",
+          "count": 550
+        },
+        {
+          "scope": "qt_callbacks",
+          "count": 607
+        },
+        {
+          "scope": "msr",
+          "count": 148
+        },
+        {
+          "scope": "ui_connections",
+          "count": 163
+        },
+        {
+          "scope": "menu_routing",
+          "count": 592
+        },
+        {
+          "scope": "amd_initialization",
+          "count": 385
+        },
+        {
+          "scope": "amd_transport",
+          "count": 448
+        },
+        {
+          "scope": "amd_mp1",
+          "count": 563
+        },
+        {
+          "scope": "intel_ngu",
+          "count": 266
+        },
+        {
+          "scope": "mmio_clients",
+          "count": 168
+        },
+        {
+          "scope": "mmio_services",
+          "count": 260
+        },
+        {
+          "scope": "mmio_i2c",
+          "count": 119
+        },
+        {
+          "scope": "nvl_profile",
+          "count": 42
+        }
+      ],
+      "bounded_experiments_total": 4367,
+      "note": "Counts include expected instruction-budget stops characterizing original defects; they are not hardware success counts or a reverse-engineering completion percentage.",
+      "log_excerpts": [
+        "2026-10-09T01:06:17.8924682Z capture lifecycle: 46 cases passed (15 finalized, 31 rejected), no hardware",
+        "2026-10-09T01:06:18.0643730Z Ran 24 tests in 0.037s",
+        "2026-10-09T01:06:18.0643955Z OK",
+        "2026-10-09T01:06:30.7766299Z Ran 54 tests in 10.323s",
+        "2026-10-09T01:06:30.7767017Z OK",
+        "2026-10-09T01:06:31.1782886Z 56 caller-contract cases passed; synthetic replies, no hardware",
+        "2026-10-09T01:06:49.5223114Z 550 bounded decision cases passed; no hardware or GUI executed",
+        "2026-10-09T01:06:51.7189485Z 39 classes; 607 bounded cases; 0 metadata/target mismatches",
+        "2026-10-09T01:06:56.1463044Z 148 cases characterized; 24 expected bounded busy loops; no hardware executed",
+        "2026-10-09T01:07:04.1094384Z 163 bounded UI experiments; 157 names, 67 translations, 28/27 conditional connections; no hardware",
+        "2026-10-09T01:07:28.5156572Z 592 bounded menu scenarios passed; no original panel body or hardware executed",
+        "2026-10-09T01:07:38.9292259Z 385 AMD initialization cases; no hardware, actual CPUID or GUI executed",
+        "2026-10-09T01:07:52.0479617Z 448 original AMD transport cases; synthetic I/O only",
+        "2026-10-09T01:08:17.2197489Z 563 MP1/AMD slot cases; synthetic I/O only",
+        "2026-10-09T01:08:29.9447202Z 266 NGU/MMIO cases; 30 expected bounded loops; no hardware",
+        "2026-10-09T01:08:37.3303923Z 168 original MMIO client cases; no hardware",
+        "2026-10-09T01:08:47.7457863Z 260 original MMIO service cases; no hardware",
+        "2026-10-09T01:08:53.9303875Z 119 original I2C/caller cases; 10 callers/28 direct write sites; no hardware",
+        "2026-10-09T01:08:55.4775927Z 42 original NVL profile gates; no hardware or oversized copy",
+        "2026-10-09T01:08:59.0262309Z   \"python_files\": 14,",
+        "2026-10-09T01:08:59.0262681Z   \"abi_unchanged_hal_fix_pinned\": true,",
+        "2026-10-09T01:08:59.0263100Z   \"docs_links\": \"pass\",",
+        "2026-10-09T01:08:59.0263454Z   \"source_archive\": \"deterministic\""
+      ]
+    },
+    "sampled_jobs": {
+      "kernel_el8": {
+        "id": 113620365588,
+        "log_excerpts": [
+          "2026-10-09T01:10:02.9276629Z capture lifecycle: 46 cases passed (15 finalized, 31 rejected), no hardware",
+          "2026-10-09T01:10:03.1360562Z test_all_31_required_jobs_and_gate (test_cloud_runner.CloudMatrix) ... ok",
+          "2026-10-09T01:10:03.1362569Z test_missing_gui_never_blocks_independent_kernel_jobs (test_cloud_runner.CloudMatrix) ... ok",
+          "2026-10-09T01:10:03.1365331Z test_one_target_failure_does_not_skip_others (test_cloud_runner.CloudMatrix) ... ok",
+          "2026-10-09T01:10:03.1368216Z test_partial_success_cannot_claim_complete_matrix (test_cloud_runner.CloudMatrix) ... ok",
+          "2026-10-09T01:10:03.1388541Z ok",
+          "2026-10-09T01:10:03.1391095Z test_runtime_failure_is_a_release_failure (test_cloud_runner.CloudMatrix) ... ok",
+          "2026-10-09T01:10:03.1415514Z test_snapshot_extraction_rejects_escape_and_links (test_cloud_runner.CloudMatrix) ... ok",
+          "2026-10-09T01:10:03.1431174Z test_real_gui_abort_is_not_retried (test_gui_smoke.GuiSmokePrerequisites) ... ok",
+          "2026-10-09T01:10:03.1445966Z test_unavailable_display_never_starts_gui (test_gui_smoke.GuiSmokePrerequisites) ... ok",
+          "2026-10-09T01:10:03.1450220Z test_wait_requires_successful_display_connection (test_gui_smoke.GuiSmokePrerequisites) ... ok",
+          "2026-10-09T01:10:03.1585579Z test_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace) ... ok",
+          "2026-10-09T01:10:03.1619655Z test_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace) ... ok",
+          "2026-10-09T01:10:03.1714001Z test_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace) ... ok",
+          "2026-10-09T01:10:03.1745853Z test_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace) ... ok",
+          "2026-10-09T01:10:03.1748932Z test_cpp_floor_and_private_versions (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.1782223Z test_dkms_payload_retains_canonical_abi (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3000070Z test_each_soname_hazard_is_rejected (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3150847Z test_executable_or_undeclared_stack_is_rejected (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3151364Z test_gui_manifest_cannot_read_outside_source (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3151845Z test_matrix_covers_all_required_targets (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3155768Z test_newer_glibc_binary_is_rejected (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3158354Z test_non_elf_is_not_accepted (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3159164Z test_numeric_version_comparison_and_build_rpath (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3161806Z test_real_elf_requirement_passes_at_el8_floor (test_portability.ReleaseGates) ... ok",
+          "2026-10-09T01:10:03.3162551Z Ran 24 tests in 0.181s",
+          "2026-10-09T01:10:03.3162833Z OK"
+        ]
+      },
+      "desktop_el10": {
+        "id": 113620365584,
+        "log_excerpts": [
+          "2026-10-09T01:11:03.0377366Z Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 151ms",
+          "2026-10-09T01:13:28.4761982Z GUI SMOKE PASS: visible window, pid=19395, title='OCTool — Hardware information and registers'",
+          "2026-10-09T01:13:34.0343817Z GUI SMOKE PASS: visible window, pid=19463, title='OCTool — Hardware information and registers'"
+        ]
+      }
+    }
+  },
+  "module_probe": {
+    "id": 37868105611,
+    "url": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/37868105611",
+    "name": "controlled kmod duplicate-load probe",
+    "head_sha": "f1e89d6aa88adb51658106d1268cf24be5f45bca",
+    "head_branch": "research/kmod-eexist-probe",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-10-09T01:06:08Z",
+    "updated_at": "2026-10-09T01:06:31Z",
+    "job_id": 113619587197,
+    "observed": {
+      "kernel_release": "6.17.0-1022-azure",
+      "module_name": "octool_hwio",
+      "module_sha256": "c798b85824914e9c67ae75f006ced4e460139224bf6b2e49972ccf45c9dc011f",
+      "module_vermagic": "6.17.0-1022-azure SMP mod_unload modversions ",
+      "module_signer": "",
+      "module_signature_hash": "",
+      "initial_load": "insmod",
+      "initial_load_syscall_traced": false,
+      "probe_exit_code": 0,
+      "module_class_device_present_after_probe": true,
+      "dev_mydev_present_after_probe": true,
+      "module_unload_succeeded": true,
+      "hardware_io_attempted": false,
+      "metadata_query": {
+        "caps_valid": true,
+        "magic": "0x4f435432",
+        "version": 1,
+        "size": 32,
+        "features": "0x000000000000003f",
+        "unknown_command_enotty": true,
+        "bad_pointer_efault": true,
+        "close_succeeded": true
+      },
+      "probe": {
+        "second_syscall": "init_module",
+        "second_rc": -1,
+        "second_errno": 17
+      }
+    }
+  },
+  "local_checks": {
+    "platform": "Windows",
+    "python": "3.14.8",
+    "unicorn": "2.1.4",
+    "pyelftools": "0.33",
+    "capstone_distribution": "5.0.9",
+    "capstone_module_version": "5.0.7",
+    "note": "Capstone distribution metadata and module __version__ differ; recorded without changing dependencies. WindowsApps python alias was unavailable; existing installed interpreter used directly. Temporary files used build/project-research-20261009/tmp.",
+    "analysis_tests": {
+      "run": 54,
+      "passed": 51,
+      "skipped": 3,
+      "errors": 0,
+      "reason_for_skips": "Linux compiler/ELF fixtures"
+    },
+    "port_tests": {
+      "run": 24,
+      "passed": 19,
+      "skipped": 4,
+      "errors": 1,
+      "reason_for_skips": "Linux-built octool_parity unavailable",
+      "error_test": "test_regular_snapshot_is_readable",
+      "error": "PermissionError [WinError 5] in Python 3.14 tarfile data_filter -> os.path.realpath(strict=ALLOW_MISSING). No extraction safety bypass applied; root cause not fully isolated."
+    },
+    "validate_local": {
+      "status": "passed",
+      "python_files": 14,
+      "abi_unchanged_hal_fix_pinned": true,
+      "docs_links": "pass",
+      "source_archive": "deterministic"
+    },
+    "gui_preflight": {
+      "status": "passed",
+      "project": "gui/octool.pro"
+    },
+    "execution": "Analysis and port suites used unittest discovery via Python -c, with tempfile.tempdir set to the workspace tmp directory. validate-local.py ran via runpy. No tests were altered.",
+    "logs": [
+      {
+        "name": "analysis-tests.log",
+        "original_sha256": "d0fd0545bb7666989da6624e1e83a871f119bb80dd56722ab8267b0eeea1d200",
+        "local_path": "build/project-research-20261009/analysis-tests.log",
+        "path_normalized_output": "Failed to find real location of <python>\\python.exe\r\ntest_family_cannot_return_later_compared_values (test_amd_initialization.AmdInitializationTest.test_family_cannot_return_later_compared_values) ... ok\r\ntest_negative_pheonix_probe_does_not_clear_cached_flag (test_amd_initialization.AmdInitializationTest.test_negative_pheonix_probe_does_not_clear_cached_flag) ... ok\r\ntest_shimada_then_gpt_preserves_omitted_assignments (test_amd_initialization.AmdInitializationTest.test_shimada_then_gpt_preserves_omitted_assignments) ... ok\r\ntest_copied_channel_flag_uses_gpt_not_shimada (test_amd_mp1.Mp1Test.test_copied_channel_flag_uses_gpt_not_shimada) ... ok\r\ntest_failed_command_still_displays_applied_in_both_routes (test_amd_mp1.Mp1Test.test_failed_command_still_displays_applied_in_both_routes) ... ok\r\ntest_find_ignores_index_and_never_scans_pci (test_amd_mp1.Mp1Test.test_find_ignores_index_and_never_scans_pci) ... ok\r\ntest_negative_slot_input_reaches_both_argument_dwords (test_amd_mp1.Mp1Test.test_negative_slot_input_reaches_both_argument_dwords) ... ok\r\ntest_unmatched_device_still_writes_and_timeout_returns_output (test_amd_mp1.Mp1Test.test_unmatched_device_still_writes_and_timeout_returns_output) ... ok\r\ntest_backend_read_failure_flows_through_original_pci_sentinel (test_amd_transport.AmdTransportTest.test_backend_read_failure_flows_through_original_pci_sentinel) ... ok\r\ntest_failed_writes_and_zero_status_do_not_stop_or_retry (test_amd_transport.AmdTransportTest.test_failed_writes_and_zero_status_do_not_stop_or_retry) ... ok\r\ntest_permanent_busy_still_enters_command_and_releases (test_amd_transport.AmdTransportTest.test_permanent_busy_still_enters_command_and_releases) ... ok\r\ntest_controls_stops_before_constructor (test_dispatch_emulation.DispatchTest.test_controls_stops_before_constructor) ... ok\r\ntest_pci_entry_count_is_not_cpu_model (test_dispatch_emulation.DispatchTest.test_pci_entry_count_is_not_cpu_model) ... ok\r\ntest_tampered_fixture_rejected_before_emulation (test_dispatch_emulation.DispatchTest.test_tampered_fixture_rejected_before_emulation) ... ok\r\ntest_unknown_call_and_execution_escape_rejected (test_dispatch_emulation.DispatchTest.test_unknown_call_and_execution_escape_rejected) ... ok\r\ntest_busy_exhaustion_still_writes_then_ui_reports_applied (test_intel_ngu.NguTest.test_busy_exhaustion_still_writes_then_ui_reports_applied) ... ok\r\ntest_original_request_read_adds_base_but_write_does_not (test_intel_ngu.NguTest.test_original_request_read_adds_base_but_write_does_not) ... ok\r\ntest_second_msr_poll_read_failure_cannot_reach_mmio_or_applied (test_intel_ngu.NguTest.test_second_msr_poll_read_failure_cannot_reach_mmio_or_applied) ... ok\r\ntest_uint_high_bit_reaches_signed_clamp_and_full_width_payload (test_intel_ngu.NguTest.test_uint_high_bit_reaches_signed_clamp_and_full_width_payload) ... ok\r\ntest_adl_timings_action_constructs_two_panels (test_menu_routing.MenuRoutingTest.test_adl_timings_action_constructs_two_panels) ... ok\r\ntest_trx50_name_has_priority_over_tr5_pci_and_shimada (test_menu_routing.MenuRoutingTest.test_trx50_name_has_priority_over_tr5_pci_and_shimada) ... ok\r\ntest_w790_action_checks_amd_then_cached_flag_not_board_name (test_menu_routing.MenuRoutingTest.test_w790_action_checks_amd_then_cached_flag_not_board_name) ... ok\r\ntest_64bit_devmem_truncates_data_but_module_request_preserves_it (test_mmio_clients.MmioClientsTest.test_64bit_devmem_truncates_data_but_module_request_preserves_it) ... ok\r\ntest_nvl_read_still_writes_command_and_returns_busy_data (test_mmio_clients.MmioClientsTest.test_nvl_read_still_writes_command_and_returns_busy_data) ... ok\r\ntest_parse_failure_flag_is_ignored_and_timer_restarts (test_mmio_clients.MmioClientsTest.test_parse_failure_flag_is_ignored_and_timer_restarts) ... ok\r\ntest_raw_slot_stores_user_address_but_requests_zero_in_both_widths (test_mmio_clients.MmioClientsTest.test_raw_slot_stores_user_address_but_requests_zero_in_both_widths) ... ok\r\ntest_disable_timeout_returns_one_without_starting_transfer (test_mmio_i2c.MmioI2cTest.test_disable_timeout_returns_one_without_starting_transfer) ... ok\r\ntest_outer_blocked_loop_does_not_consume_a_timeout_counter (test_mmio_i2c.MmioI2cTest.test_outer_blocked_loop_does_not_consume_a_timeout_counter) ... ok\r\ntest_overflowed_count_sum_skips_transfer_but_returns_one (test_mmio_i2c.MmioI2cTest.test_overflowed_count_sum_skips_transfer_but_returns_one) ... ok\r\ntest_receive_budget_is_shared_and_partial_output_remains_on_failure (test_mmio_i2c.MmioI2cTest.test_receive_budget_is_shared_and_partial_output_remains_on_failure) ... ok\r\ntest_six_entry_index_is_stopped_by_harness_before_original_oob_read (test_mmio_i2c.MmioI2cTest.test_six_entry_index_is_stopped_by_harness_before_original_oob_read) ... ok\r\ntest_comparison_rejects_only_when_both_low_words_change (test_mmio_services.MmioServicesTest.test_comparison_rejects_only_when_both_low_words_change) ... ok\r\ntest_fivr_uses_low_base_and_spread_input_can_set_upper_bits (test_mmio_services.MmioServicesTest.test_fivr_uses_low_base_and_spread_input_can_set_upper_bits) ... ok\r\ntest_fsw_quantization_boundary_and_uint16_wrap (test_mmio_services.MmioServicesTest.test_fsw_quantization_boundary_and_uint16_wrap) ... ok\r\ntest_full_width_fch_range_leaves_field_unchanged_but_sends_update (test_mmio_services.MmioServicesTest.test_full_width_fch_range_leaves_field_unchanged_but_sends_update) ... ok\r\ntest_msr_high_words_do_not_enter_busy_or_consistency_decisions (test_mmio_services.MmioServicesTest.test_msr_high_words_do_not_enter_busy_or_consistency_decisions) ... ok\r\ntest_poll_exhaustion_and_unsupported_kind_return_zero (test_mmio_services.MmioServicesTest.test_poll_exhaustion_and_unsupported_kind_return_zero) ... ok\r\ntest_equal_offsets_in_distinct_sections_and_dwarf_layout (test_module_audit.ModuleAuditTest.test_equal_offsets_in_distinct_sections_and_dwarf_layout) ... skipped 'needs a Linux C compiler'\r\ntest_failed_read_reuses_previous_write_command (test_msr_emulation.MsrTest.test_failed_read_reuses_previous_write_command) ... ok\r\ntest_npu_and_gt_query_differ_but_commit_command_matches (test_msr_emulation.MsrTest.test_npu_and_gt_query_differ_but_commit_command_matches) ... ok\r\ntest_write_failure_still_reaches_applied_label (test_msr_emulation.MsrTest.test_write_failure_still_reaches_applied_label) ... ok\r\ntest_exporter_writes_6386_but_importer_has_no_upper_bound (test_nvl_profile.NvlProfileTest.test_exporter_writes_6386_but_importer_has_no_upper_bound) ... ok\r\ntest_failed_tell_can_become_unsigned_large_read_request (test_nvl_profile.NvlProfileTest.test_failed_tell_can_become_unsigned_large_read_request) ... ok\r\ntest_short_file_and_failed_reopen_return_without_msr (test_nvl_profile.NvlProfileTest.test_short_file_and_failed_reopen_return_without_msr) ... ok\r\ntest_short_read_does_not_prevent_first_original_msr_command (test_nvl_profile.NvlProfileTest.test_short_read_does_not_prevent_first_original_msr_command) ... ok\r\ntest_absent_callback_boundary_is_not_executed (test_qt_callbacks.CallbackTest.test_absent_callback_boundary_is_not_executed) ... ok\r\ntest_changed_fixture_or_router_data_rejected (test_qt_callbacks.CallbackTest.test_changed_fixture_or_router_data_rejected) ... ok\r\ntest_invalid_indices_return_without_callback (test_qt_callbacks.CallbackTest.test_invalid_indices_return_without_callback) ... ok\r\ntest_jump_table_and_virtual_event_match_metadata (test_qt_callbacks.CallbackTest.test_jump_table_and_virtual_event_match_metadata) ... ok\r\ntest_plt_cet_and_got_versions (test_runtime_audit.AuditTest.test_plt_cet_and_got_versions) ... skipped 'requires Linux x86-64 gcc/binutils'\r\ntest_zero_size_assembly_and_object_evidence (test_runtime_audit.AuditTest.test_zero_size_assembly_and_object_evidence) ... skipped 'requires Linux x86-64 gcc/binutils'\r\ntest_missing_optional_widget_skips_only_cu1_connection (test_ui_connections.UiConnectionTest.test_missing_optional_widget_skips_only_cu1_connection) ... ok\r\ntest_one_sender_is_registered_to_both_xoc_slots (test_ui_connections.UiConnectionTest.test_one_sender_is_registered_to_both_xoc_slots) ... ok\r\ntest_unknown_translation_boundary_cannot_execute (test_ui_connections.UiConnectionTest.test_unknown_translation_boundary_cannot_execute) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 54 tests in 9.172s\r\n\r\nOK (skipped=3)\r\n"
+      },
+      {
+        "name": "port-tests.log",
+        "original_sha256": "149f58143371bc6fd997fb78bd0ff6e501166f5711b3293886ccc798de37bd64",
+        "local_path": "build/project-research-20261009/port-tests.log",
+        "path_normalized_output": "Failed to find real location of <python>\\python.exe\r\ntest_all_31_required_jobs_and_gate (test_cloud_runner.CloudMatrix.test_all_31_required_jobs_and_gate) ... ok\r\ntest_missing_gui_never_blocks_independent_kernel_jobs (test_cloud_runner.CloudMatrix.test_missing_gui_never_blocks_independent_kernel_jobs) ... ok\r\ntest_one_target_failure_does_not_skip_others (test_cloud_runner.CloudMatrix.test_one_target_failure_does_not_skip_others) ... ok\r\ntest_partial_success_cannot_claim_complete_matrix (test_cloud_runner.CloudMatrix.test_partial_success_cannot_claim_complete_matrix) ... ok\r\ntest_regular_snapshot_is_readable (test_cloud_runner.CloudMatrix.test_regular_snapshot_is_readable) ... ERROR\r\ntest_runtime_failure_is_a_release_failure (test_cloud_runner.CloudMatrix.test_runtime_failure_is_a_release_failure) ... ok\r\ntest_snapshot_extraction_rejects_escape_and_links (test_cloud_runner.CloudMatrix.test_snapshot_extraction_rejects_escape_and_links) ... ok\r\ntest_real_gui_abort_is_not_retried (test_gui_smoke.GuiSmokePrerequisites.test_real_gui_abort_is_not_retried) ... ok\r\ntest_unavailable_display_never_starts_gui (test_gui_smoke.GuiSmokePrerequisites.test_unavailable_display_never_starts_gui) ... ok\r\ntest_wait_requires_successful_display_connection (test_gui_smoke.GuiSmokePrerequisites.test_wait_requires_successful_display_connection) ... ok\r\ntest_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace.test_empty_capture_cannot_reuse_previous_valid_file) ... skipped 'requires Linux-built octool_parity'\r\ntest_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace.test_empty_or_truncated_trace_fails_before_device_open) ... skipped 'requires Linux-built octool_parity'\r\ntest_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace.test_finalized_counts_and_failed_duplicates) ... skipped 'requires Linux-built octool_parity'\r\ntest_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace.test_same_character_device_and_symlink_are_rejected) ... skipped 'requires Linux-built octool_parity'\r\ntest_cpp_floor_and_private_versions (test_portability.ReleaseGates.test_cpp_floor_and_private_versions) ... ok\r\ntest_dkms_payload_retains_canonical_abi (test_portability.ReleaseGates.test_dkms_payload_retains_canonical_abi) ... ok\r\ntest_each_soname_hazard_is_rejected (test_portability.ReleaseGates.test_each_soname_hazard_is_rejected) ... ok\r\ntest_executable_or_undeclared_stack_is_rejected (test_portability.ReleaseGates.test_executable_or_undeclared_stack_is_rejected) ... ok\r\ntest_gui_manifest_cannot_read_outside_source (test_portability.ReleaseGates.test_gui_manifest_cannot_read_outside_source) ... ok\r\ntest_matrix_covers_all_required_targets (test_portability.ReleaseGates.test_matrix_covers_all_required_targets) ... ok\r\ntest_newer_glibc_binary_is_rejected (test_portability.ReleaseGates.test_newer_glibc_binary_is_rejected) ... ok\r\ntest_non_elf_is_not_accepted (test_portability.ReleaseGates.test_non_elf_is_not_accepted) ... ok\r\ntest_numeric_version_comparison_and_build_rpath (test_portability.ReleaseGates.test_numeric_version_comparison_and_build_rpath) ... ok\r\ntest_real_elf_requirement_passes_at_el8_floor (test_portability.ReleaseGates.test_real_elf_requirement_passes_at_el8_floor) ... ok\r\n\r\n======================================================================\r\nERROR: test_regular_snapshot_is_readable (test_cloud_runner.CloudMatrix.test_regular_snapshot_is_readable)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"<workspace>\\port\\tests\\test_cloud_runner.py\", line 93, in test_regular_snapshot_is_readable\r\n    root = runner.extract_snapshot(archive, Path(tmp) / \"snapshot\")\r\n  File \"<workspace>\\port\\ci\\run-matrix.py\", line 88, in extract_snapshot\r\n    source.extractall(destination)\r\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\r\n  File \"<python>\\Lib\\tarfile.py\", line 2483, in extractall\r\n    tarinfo, unfiltered = self._get_extract_tarinfo(\r\n                          ~~~~~~~~~~~~~~~~~~~~~~~~~^\r\n        member, filter_function, path)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"<python>\\Lib\\tarfile.py\", line 2573, in _get_extract_tarinfo\r\n    self._handle_fatal_error(e)\r\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^\r\n  File \"<python>\\Lib\\tarfile.py\", line 2571, in _get_extract_tarinfo\r\n    filtered = filter_function(unfiltered, path)\r\n  File \"<python>\\Lib\\tarfile.py\", line 900, in data_filter\r\n    new_attrs = _get_filtered_attrs(member, dest_path, True)\r\n  File \"<python>\\Lib\\tarfile.py\", line 812, in _get_filtered_attrs\r\n    dest_path = os.path.realpath(dest_path, strict=os.path.ALLOW_MISSING)\r\n  File \"<frozen ntpath>\", line 709, in realpath\r\nPermissionError: [WinError 5] Access is denied: 'F:\\\\OpenAI\\\\Codex\\\\project\\\\octool\\\\octool-linux\\\\build\\\\project-research-20261009\\\\tmp\\\\tmpk8mz42xk\\\\snapshot'\r\n\r\n----------------------------------------------------------------------\r\nRan 24 tests in 0.123s\r\n\r\nFAILED (errors=1, skipped=4)\r\n"
+      },
+      {
+        "name": "validate-local.log",
+        "original_sha256": "be2371b50e9ec9562556136f80ae8d7cd80cbb8c046f03b8b8c89306e3ebb246",
+        "local_path": "build/project-research-20261009/validate-local.log",
+        "path_normalized_output": "Failed to find real location of <python>\\python.exe\r\n<workspace>\\build\\project-research-20261009\\tmp\\octool-source-test-q4s284qe\\octool-2.0.1-src.tar.gz\r\n<workspace>\\build\\project-research-20261009\\tmp\\octool-source-test-q4s284qe\\octool-2.0.1-src.tar.gz\r\n{\r\n  \"python_files\": 14,\r\n  \"abi_unchanged_hal_fix_pinned\": true,\r\n  \"docs_links\": \"pass\",\r\n  \"source_archive\": \"deterministic\"\r\n}\r\n"
+      }
+    ]
+  },
+  "boundaries": {
+    "production_source_modified": false,
+    "hardware_io_run_locally": false,
+    "linux_build_run_locally": false,
+    "new_github_workflow_dispatched": false,
+    "artifacts_downloaded_or_rehashed": false,
+    "hardware_acceptance": "not_run",
+    "old_gui_full_recovery": "incomplete",
+    "linux_windows_emulation_reports_compared_in_this_review": false
+  }
+}
+

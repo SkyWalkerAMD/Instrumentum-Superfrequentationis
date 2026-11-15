@@ -2,6 +2,7 @@
 """Static checks available on Windows too; not a substitute for Linux CI."""
 import ast
 import hashlib
+import importlib.util
 import json
 import re
 import tarfile
@@ -46,12 +47,26 @@ def main():
             assert any(x.endswith("/.github/workflows/portability.yml") for x in names)
             assert any(x.endswith("/docs/hardware-acceptance.md") for x in names)
             assert not any("/build/" in x or "/dist/" in x or "__pycache__" in x for x in names)
-            assert not any(x.endswith((".key", ".ko", ".zip")) for x in names)
+            assert not any(".git" in Path(x).parts for x in names)
+            assert not any(x.lower().endswith((".key", ".ko", ".zip", ".p12", ".pfx")) for x in names)
+            assert not any(Path(x).name.lower() == ".env" or
+                           Path(x).name.lower().startswith(".env.") for x in names)
             for entry in tar:
                 if entry.name.endswith(".sh"):
                     assert entry.mode == 0o755, entry.name
+        spec = importlib.util.spec_from_file_location("cloud_runner_validation", ROOT / "port/ci/run-matrix.py")
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        extracted = runner.extract_snapshot(archive, Path(tmp) / "snapshot")
+        with tarfile.open(archive) as tar:
+            for entry in tar:
+                assert entry.isfile(), entry.name
+                relative = entry.name.split("/", 1)[1]
+                with tar.extractfile(entry) as payload:
+                    assert (extracted / relative).read_bytes() == payload.read(), entry.name
     print(json.dumps({"python_files": len(scripts), "abi_unchanged_hal_fix_pinned": True,
-                      "docs_links": "pass", "source_archive": "deterministic"}, indent=2))
+                      "docs_links": "pass", "source_archive": "deterministic",
+                      "source_roundtrip": "all_file_bytes_match"}, indent=2))
 
 
 if __name__ == "__main__":

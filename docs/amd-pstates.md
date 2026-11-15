@@ -1,8 +1,45 @@
 # AMD PStates：只读恢复及证据边界
 
+2026-10-18 后续扩展：[17h/19h/1Ah 定义读取](amd-pstates-legacy.md)已接入 GUI / CLI；下面保留早期仅支持 1Ah 的记录。
+
+<!-- intel-oc-recovery-90e16fb -->
+2026-10-10：最新验证生产代码为 `90e16fb`，分支 `refactor/platform-recovery`。
+在 UMC 212 字段、快照文件和 AMD 拓扑基础上，新增 Raptor Lake-S core/cache 电压 offset：
+分别选域、保持其它字段、检查锁和旧值、有限等待与写后回读。
+功能边界与剩余工作统一见[还原状态](recovery-status.md)，实现见[Intel offset](intel-oc-recovery.md)。
+
+- [Linux](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38009434518) 23/23，通过十目标；每目标 27 Qt / 31 Python，11 套目标内核 VM 启动。
+- [独立核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38009434514) 4/4，各 6 CTest / 45 场景组。
+- 20 份 DEB/RPM、源码包和校验表已归档至 `dist/intel-oc-recovery-90e16fb/`；[完整结果](validation/intel-oc-recovery-ci-90e16fb.json)含 200 张截图及源码/产物哈希。
+- [AMD 六字段研究](amd-limits-recovery.md)另有 882 项本地原指令实验和 3 项回归；它们没有被算入上述生产代码的云端测试数。
+
+原版全部功能仍未完成：PStates 设置、Intel server 电压域 / VF / fabric、AMD 完整 PBO/MP1 高层调参，
+以及 Intel 训练时序与板级 PMIC/VRM/EC/时钟写入仍有缺口。四台目标机器尚无真机验收。
+
+以下为此前记录；最新生产代码及验收结果以上述版本为准。
+
+
+2026-10-10 平台恢复增量已接入，验证代码为 `0b514bb`（分支 `refactor/platform-recovery`）。
+AMD PStates 增加完整 VID/Idd 原始字段；Intel Controls 增加 RAPL/HWP 读写和温度；
+AMD 增加受限 BIOS SMUIO 与 CCD/core/MHz 命令准备；内存与主板页增加 DMI、hwmon、
+驱动已暴露的 SPD、DDR4/DDR5 基础 CRC 和 SPD 时序解码。
+**仍未完成原版全部功能**：PStates 设置/物理电压电流、Intel VF/逐核 turbo/fabric、
+AMD 完整调参/拓扑与曲线、运行时内存时序及 PMIC/VRM/EC/板载时钟仍有缺口。
+详细范围见[本轮功能表](platform-controls.md)，不能把测试通过当作四台目标机器的硬件验收。
+
+- [Linux 完整验证](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38005068664) 23/23，通过十个发行版目标；每目标 21 Qt / 29 Python，11 套内核 VM 启动。
+- [独立核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/38005068831) 四环境全部通过，每环境 4 CTest / 26 场景组。
+- [本轮证据与哈希](validation/platform-recovery-ci-0b514bb.json)；20 份 DEB/RPM 与源码包位于
+  `dist/platform-recovery-0b514bb/`，参见[产物说明](artifacts.md)。
+
+以下保留此前记录；最新功能和验证以本段及其链接为准。
+
 更新：2026-09-30。作者确认 TRX50 SAGE 使用 Threadripper PRO 9995WX，BIOS 未知；
 针对截图中的 306 mV、31 A，作者明确选择“暂无定义，先恢复可核实的只读频率和原始值”。
-当前实现位于 [pstates.cpp](../gui/pstates.cpp)，复用原 HAL，没有新增或修改线级命令。
+2026-10-09结构调整：识别、采样和解码已抽到[业务核心](../gui/core/amd_pstates.cpp)，
+[Qt页](../gui/pstates.cpp)负责适配现有HardwareAccess、状态文字、时间与控件；复用原HAL，无线级命令变更。
+本批已在 `beb10b7` 云端实编：四环境核心通过，EL8 基线与十发行版各 13 项 Qt 回归通过；
+见[本次验证记录](validation/refactor-hardware-ci-beb10b7.json)。下方旧 CI 记录保留为历史证据。
 
 ## 当前行为
 
@@ -77,3 +114,25 @@ EL10 的实际 Xwayland 窗口（未发起读取，不是模拟传感器数值�
 真机步骤接入 [验收清单](hardware-acceptance.md)。需记录实际 CPUID 和 BIOS，
 将快照中的 MSR 与同 CPU 的 raw MSR 页对照；禁用定义不显示配置频率，错误/不支持不伪造成功。
 后续恢复电压、电流或写入前，仍需对应型号资料或作者确认的原始值/算法。
+
+## 2026-10-09：作为功能重构的第一个分层增量
+
+`gui/core/amd_pstates.h`定义标准C++快照、逐行状态、错误和PstateReader。
+`gui/core/amd_pstates.cpp`处理身份/能力检查、上限读取和采样、频率解码；无Qt、Linux头文件、
+系统时间或设备句柄。接口仅有CPUID与MSR读取，失败时忽略后端返回缓冲区，保持原始值与状态分开。
+实例只保存一次调用的数据，后一轮失败不会继承上轮的寄存器值。
+
+`gui/pstates.cpp`中的适配器仍调用现有HardwareAccess；原有Linux亲和性与HAL路径保持。
+时间、错误文字、表格和剪贴板留在Qt层。两个qmake工程都通过common.pri编入实际核心源文件。
+这是已有功能的结构重构，未增加平台范围、自动读取、电压/电流解释或寄存器写入。
+
+独立[核心回归](../gui/tests/pstates_core_test.cpp)定义7组场景：频率向量、5种能力拒绝、4个CPUID失败点、
+CPU与地址序列、P0-P7边界、逐行失败与重新采样、上限失败；后端失败还故意写入污染值，检查结果不泄漏。
+[Python入口](../port/tests/test_pstate_core.py)仅用C++11编译核心和合成读取器，不链接Qt/HAL；
+已有port unittest发现会自动包含它，Linux缺编译器时失败，当前Windows缺编译器明确跳过。
+既有Qt回归继续覆盖真实控件路径和HAL传输，未替换为仅检查核心的测试。
+
+本地结果见[重构增量验证](validation/refactor-core-local.json)：41项port测试36通过、5跳过（其中新核心编译测试1项），
+无失败/错误；这是当时 Windows 缺编译器的记录。
+接续 `beb10b7` 已由云端补齐 C++/Qt 验证：四环境各运行核心 7+6 个场景组，
+Linux 完整矩阵 23/23、基线与十目标各 13 项 Qt 测试通过，完整业务重构与真机验收仍在进行。

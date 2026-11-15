@@ -1,0 +1,423 @@
+{
+  "schema": 1,
+  "date": "2026-10-09",
+  "base_commit": "f1e89d6aa88adb51658106d1268cf24be5f45bca",
+  "task": "Port the unchanged Ubuntu 22.04 OCTool executable to other operating systems/distributions; existing x86_64 Linux matrix first.",
+  "worktree": "uncommitted local diagnostic changes; no new Linux CI run",
+  "environment": {
+    "system": "Windows",
+    "python": "3.14.8",
+    "packages": {
+      "capstone": "5.0.9",
+      "unicorn": "2.1.4",
+      "pyelftools": "0.33"
+    }
+  },
+  "source_hashes": {
+    "port/legacy/legacy_targets.py": "f528c79ea912e5ca57a91ebc223402addb8b8da13a5e2c2e0a9842f078d08114",
+    "port/legacy/prepare-display.sh": "d3a6755b09703c73f70e299c4c024ab3646213b098857efba50c99848df06d43",
+    "port/legacy/Containerfile.el": "baf497dc8c1a420a252d572f62e608ef660167a7feaf79728ba181dce3484569",
+    "port/legacy/smoke.py": "da929b9fb6f59de19a6228a92cb53c188981d920d0a8818ecbb498344e6be146",
+    "port/legacy/build-runtime.sh": "86d7f6d9381ef21d6a5edc1078a3f955f9ef9d585bf88309b2c3391b2d583c3a",
+    "port/legacy/run.sh": "106ebf3433f0888474843200f99bf2deb427000759b0842a9a061b698f94e7cf",
+    "port/tests/test_legacy_runtime.py": "ec3fa830fa19401a370606eccb0710cafe6cd34567b999221b56dd0e3546f4ee",
+    "port/ci/targets.json": "b8d88d0a0879e0b8188aa5a110a9a11c3ede33736a3faf4bc4f5359ca02cc1d9",
+    ".github/workflows/legacy-runtime.yml": "d2132db5f510742bd0b40628f9de2fc7d9ab73b42fc35493811f899b7db8afd6"
+  },
+  "unit_tests": [
+    {
+      "suite": "analysis",
+      "tests": 141,
+      "passed": 138,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test_equal_offsets_in_distinct_sections_and_dwarf_layout (test_module_audit.ModuleAuditTest.test_equal_offsets_in_distinct_sections_and_dwarf_layout)",
+          "reason": "needs a Linux C compiler"
+        },
+        {
+          "test": "test_plt_cet_and_got_versions (test_runtime_audit.AuditTest.test_plt_cet_and_got_versions)",
+          "reason": "requires Linux x86-64 gcc/binutils"
+        },
+        {
+          "test": "test_zero_size_assembly_and_object_evidence (test_runtime_audit.AuditTest.test_zero_size_assembly_and_object_evidence)",
+          "reason": "requires Linux x86-64 gcc/binutils"
+        }
+      ],
+      "log_sha256": "a200e88346b12dfc2a45f99bc081fee6ca343c8a48ef6394499275f277970b56",
+      "output": "test_family_cannot_return_later_compared_values (test_amd_initialization.AmdInitializationTest.test_family_cannot_return_later_compared_values) ... ok\ntest_negative_pheonix_probe_does_not_clear_cached_flag (test_amd_initialization.AmdInitializationTest.test_negative_pheonix_probe_does_not_clear_cached_flag) ... ok\ntest_shimada_then_gpt_preserves_omitted_assignments (test_amd_initialization.AmdInitializationTest.test_shimada_then_gpt_preserves_omitted_assignments) ... ok\ntest_copied_channel_flag_uses_gpt_not_shimada (test_amd_mp1.Mp1Test.test_copied_channel_flag_uses_gpt_not_shimada) ... ok\ntest_failed_command_still_displays_applied_in_both_routes (test_amd_mp1.Mp1Test.test_failed_command_still_displays_applied_in_both_routes) ... ok\ntest_find_ignores_index_and_never_scans_pci (test_amd_mp1.Mp1Test.test_find_ignores_index_and_never_scans_pci) ... ok\ntest_negative_slot_input_reaches_both_argument_dwords (test_amd_mp1.Mp1Test.test_negative_slot_input_reaches_both_argument_dwords) ... ok\ntest_unmatched_device_still_writes_and_timeout_returns_output (test_amd_mp1.Mp1Test.test_unmatched_device_still_writes_and_timeout_returns_output) ... ok\ntest_backend_read_failure_flows_through_original_pci_sentinel (test_amd_transport.AmdTransportTest.test_backend_read_failure_flows_through_original_pci_sentinel) ... ok\ntest_failed_writes_and_zero_status_do_not_stop_or_retry (test_amd_transport.AmdTransportTest.test_failed_writes_and_zero_status_do_not_stop_or_retry) ... ok\ntest_permanent_busy_still_enters_command_and_releases (test_amd_transport.AmdTransportTest.test_permanent_busy_still_enters_command_and_releases) ... ok\ntest_divider_fractional_bytes_and_zero_special_case (test_clock_9595.Clock9595Test.test_divider_fractional_bytes_and_zero_special_case) ... ok\ntest_full_load_can_report_success_while_both_workers_are_queued (test_clock_9595.Clock9595Test.test_full_load_can_report_success_while_both_workers_are_queued) ... ok\ntest_negative_button_step_wraps_to_positive_readback (test_clock_9595.Clock9595Test.test_negative_button_step_wraps_to_positive_readback) ... ok\ntest_original_thunk_and_workers_have_distinct_final_sequences (test_clock_9595.Clock9595Test.test_original_thunk_and_workers_have_distinct_final_sequences) ... ok\ntest_query_writes_prologue_and_reconstructs_fractional_divisor (test_clock_9595.Clock9595Test.test_query_writes_prologue_and_reconstructs_fractional_divisor) ... ok\ntest_sleep_and_smb_failures_do_not_prevent_ready_flag (test_clock_9595.Clock9595Test.test_sleep_and_smb_failures_do_not_prevent_ready_flag) ... ok\ntest_three_transport_routes_swap_register_bytes (test_clock_9595.Clock9595Test.test_three_transport_routes_swap_register_bytes) ... ok\ntest_worker_delay_is_narrowed_to_32_bits (test_clock_9595.Clock9595Test.test_worker_delay_is_narrowed_to_32_bits) ... ok\ntest_affinity_failure_still_returns_cpuid_success_on_current_cpu (test_cpu_topology.CpuTopologyTest.test_affinity_failure_still_returns_cpuid_success_on_current_cpu) ... ok\ntest_affinity_fixed_mask_rejects_negative_and_cpu1024 (test_cpu_topology.CpuTopologyTest.test_affinity_fixed_mask_rejects_negative_and_cpu1024) ... ok\ntest_cache_geometry_accumulates_then_stops_at_first_l3 (test_cpu_topology.CpuTopologyTest.test_cache_geometry_accumulates_then_stops_at_first_l3) ... ok\ntest_cpuid_and_cache_enumerations_need_harness_budget (test_cpu_topology.CpuTopologyTest.test_cpuid_and_cache_enumerations_need_harness_budget) ... ok\ntest_cpuid_level_count_is_not_queried_on_mapped_cpu (test_cpu_topology.CpuTopologyTest.test_cpuid_level_count_is_not_queried_on_mapped_cpu) ... ok\ntest_e_core_without_l3_sets_low_power_mask_and_special_groups (test_cpu_topology.CpuTopologyTest.test_e_core_without_l3_sets_low_power_mask_and_special_groups) ... ok\ntest_empty_nvl_instance_rebuild_reaches_return_and_destructor (test_cpu_topology.CpuTopologyTest.test_empty_nvl_instance_rebuild_reaches_return_and_destructor) ... ok\ntest_failed_msr_read_changes_cluster_boundaries_without_error (test_cpu_topology.CpuTopologyTest.test_failed_msr_read_changes_cluster_boundaries_without_error) ... ok\ntest_full_constructor_grows_bitvectors_past_one_word_and_destructs (test_cpu_topology.CpuTopologyTest.test_full_constructor_grows_bitvectors_past_one_word_and_destructs) ... ok\ntest_hwloc_init_failure_depends_on_incoming_register (test_cpu_topology.CpuTopologyTest.test_hwloc_init_failure_depends_on_incoming_register) ... ok\ntest_load_failure_does_not_destroy_hwloc_object (test_cpu_topology.CpuTopologyTest.test_load_failure_does_not_destroy_hwloc_object) ... ok\ntest_same_cpu_object_routes_nvl_profile_setters (test_cpu_topology.CpuTopologyTest.test_same_cpu_object_routes_nvl_profile_setters) ... ok\ntest_smt_mapping_uses_first_core_type_and_assumes_number_order (test_cpu_topology.CpuTopologyTest.test_smt_mapping_uses_first_core_type_and_assumes_number_order) ... ok\ntest_controls_stops_before_constructor (test_dispatch_emulation.DispatchTest.test_controls_stops_before_constructor) ... ok\ntest_pci_entry_count_is_not_cpu_model (test_dispatch_emulation.DispatchTest.test_pci_entry_count_is_not_cpu_model) ... ok\ntest_tampered_fixture_rejected_before_emulation (test_dispatch_emulation.DispatchTest.test_tampered_fixture_rejected_before_emulation) ... ok\ntest_unknown_call_and_execution_escape_rejected (test_dispatch_emulation.DispatchTest.test_unknown_call_and_execution_escape_rejected) ... ok\ntest_busy_exhaustion_still_writes_then_ui_reports_applied (test_intel_ngu.NguTest.test_busy_exhaustion_still_writes_then_ui_reports_applied) ... ok\ntest_original_request_read_adds_base_but_write_does_not (test_intel_ngu.NguTest.test_original_request_read_adds_base_but_write_does_not) ... ok\ntest_second_msr_poll_read_failure_cannot_reach_mmio_or_applied (test_intel_ngu.NguTest.test_second_msr_poll_read_failure_cannot_reach_mmio_or_applied) ... ok\ntest_uint_high_bit_reaches_signed_clamp_and_full_width_payload (test_intel_ngu.NguTest.test_uint_high_bit_reaches_signed_clamp_and_full_width_payload) ... ok\ntest_adl_timings_action_constructs_two_panels (test_menu_routing.MenuRoutingTest.test_adl_timings_action_constructs_two_panels) ... ok\ntest_trx50_name_has_priority_over_tr5_pci_and_shimada (test_menu_routing.MenuRoutingTest.test_trx50_name_has_priority_over_tr5_pci_and_shimada) ... ok\ntest_w790_action_checks_amd_then_cached_flag_not_board_name (test_menu_routing.MenuRoutingTest.test_w790_action_checks_amd_then_cached_flag_not_board_name) ... ok\ntest_64bit_devmem_truncates_data_but_module_request_preserves_it (test_mmio_clients.MmioClientsTest.test_64bit_devmem_truncates_data_but_module_request_preserves_it) ... ok\ntest_nvl_read_still_writes_command_and_returns_busy_data (test_mmio_clients.MmioClientsTest.test_nvl_read_still_writes_command_and_returns_busy_data) ... ok\ntest_parse_failure_flag_is_ignored_and_timer_restarts (test_mmio_clients.MmioClientsTest.test_parse_failure_flag_is_ignored_and_timer_restarts) ... ok\ntest_raw_slot_stores_user_address_but_requests_zero_in_both_widths (test_mmio_clients.MmioClientsTest.test_raw_slot_stores_user_address_but_requests_zero_in_both_widths) ... ok\ntest_disable_timeout_returns_one_without_starting_transfer (test_mmio_i2c.MmioI2cTest.test_disable_timeout_returns_one_without_starting_transfer) ... ok\ntest_outer_blocked_loop_does_not_consume_a_timeout_counter (test_mmio_i2c.MmioI2cTest.test_outer_blocked_loop_does_not_consume_a_timeout_counter) ... ok\ntest_overflowed_count_sum_skips_transfer_but_returns_one (test_mmio_i2c.MmioI2cTest.test_overflowed_count_sum_skips_transfer_but_returns_one) ... ok\ntest_receive_budget_is_shared_and_partial_output_remains_on_failure (test_mmio_i2c.MmioI2cTest.test_receive_budget_is_shared_and_partial_output_remains_on_failure) ... ok\ntest_six_entry_index_is_stopped_by_harness_before_original_oob_read (test_mmio_i2c.MmioI2cTest.test_six_entry_index_is_stopped_by_harness_before_original_oob_read) ... ok\ntest_comparison_rejects_only_when_both_low_words_change (test_mmio_services.MmioServicesTest.test_comparison_rejects_only_when_both_low_words_change) ... ok\ntest_fivr_uses_low_base_and_spread_input_can_set_upper_bits (test_mmio_services.MmioServicesTest.test_fivr_uses_low_base_and_spread_input_can_set_upper_bits) ... ok\ntest_fsw_quantization_boundary_and_uint16_wrap (test_mmio_services.MmioServicesTest.test_fsw_quantization_boundary_and_uint16_wrap) ... ok\ntest_full_width_fch_range_leaves_field_unchanged_but_sends_update (test_mmio_services.MmioServicesTest.test_full_width_fch_range_leaves_field_unchanged_but_sends_update) ... ok\ntest_msr_high_words_do_not_enter_busy_or_consistency_decisions (test_mmio_services.MmioServicesTest.test_msr_high_words_do_not_enter_busy_or_consistency_decisions) ... ok\ntest_poll_exhaustion_and_unsupported_kind_return_zero (test_mmio_services.MmioServicesTest.test_poll_exhaustion_and_unsupported_kind_return_zero) ... ok\ntest_equal_offsets_in_distinct_sections_and_dwarf_layout (test_module_audit.ModuleAuditTest.test_equal_offsets_in_distinct_sections_and_dwarf_layout) ... skipped 'needs a Linux C compiler'\ntest_failed_read_reuses_previous_write_command (test_msr_emulation.MsrTest.test_failed_read_reuses_previous_write_command) ... ok\ntest_npu_and_gt_query_differ_but_commit_command_matches (test_msr_emulation.MsrTest.test_npu_and_gt_query_differ_but_commit_command_matches) ... ok\ntest_write_failure_still_reaches_applied_label (test_msr_emulation.MsrTest.test_write_failure_still_reaches_applied_label) ... ok\ntest_both_original_callers_finish_with_explicit_boundaries (test_nvl_apply.NvlApplyTest.test_both_original_callers_finish_with_explicit_boundaries) ... ok\ntest_cancel_happens_after_device_queries (test_nvl_apply.NvlApplyTest.test_cancel_happens_after_device_queries) ... ok\ntest_changing_octvb_file_data_changes_only_discarded_vectors (test_nvl_apply.NvlApplyTest.test_changing_octvb_file_data_changes_only_discarded_vectors) ... ok\ntest_clock_save_overflow_and_load_external_routing (test_nvl_apply.NvlApplyTest.test_clock_save_overflow_and_load_external_routing) ... ok\ntest_export_retains_unwritten_stack_bytes (test_nvl_apply.NvlApplyTest.test_export_retains_unwritten_stack_bytes) ... ok\ntest_failed_final_writes_and_empty_read_still_say_applied (test_nvl_apply.NvlApplyTest.test_failed_final_writes_and_empty_read_still_say_applied) ... ok\ntest_original_sixteen_point_query_roundtrip_overlaps_adjacent_fields (test_nvl_apply.NvlApplyTest.test_original_sixteen_point_query_roundtrip_overlaps_adjacent_fields) ... ok\ntest_stream_write_and_close_failures_still_say_saved (test_nvl_apply.NvlApplyTest.test_stream_write_and_close_failures_still_say_saved) ... ok\ntest_topology_overrun_is_harness_boundary_not_original_validation (test_nvl_apply.NvlApplyTest.test_topology_overrun_is_harness_boundary_not_original_validation) ... ok\ntest_ufs_failed_read_preserves_controlled_stale_bytes (test_nvl_apply.NvlApplyTest.test_ufs_failed_read_preserves_controlled_stale_bytes) ... ok\ntest_ufs_routes_selector_and_truncates_without_order_validation (test_nvl_apply.NvlApplyTest.test_ufs_routes_selector_and_truncates_without_order_validation) ... ok\ntest_all_descriptors_are_separate_from_unverified_label_binding (test_nvl_components.NvlComponentsTest.test_all_descriptors_are_separate_from_unverified_label_binding) ... ok\ntest_bandgap_restores_base_only_after_read_returns (test_nvl_components.NvlComponentsTest.test_bandgap_restores_base_only_after_read_returns) ... ok\ntest_compiler_clone_is_selected_by_call_address (test_nvl_components.NvlComponentsTest.test_compiler_clone_is_selected_by_call_address) ... ok\ntest_descending_fused_values_wrap_to_large_selected_value (test_nvl_components.NvlComponentsTest.test_descending_fused_values_wrap_to_large_selected_value) ... ok\ntest_dll_outputs_and_lvr_rounding (test_nvl_components.NvlComponentsTest.test_dll_outputs_and_lvr_rounding) ... ok\ntest_encoded_mailbox_error_never_reaches_completion (test_nvl_components.NvlComponentsTest.test_encoded_mailbox_error_never_reaches_completion) ... ok\ntest_exported_porting_contract_matches_original_construction (test_nvl_components.NvlComponentsTest.test_exported_porting_contract_matches_original_construction) ... ok\ntest_fused_replaces_selected_vector (test_nvl_components.NvlComponentsTest.test_fused_replaces_selected_vector) ... ok\ntest_getter_reads_with_default_offsets_even_when_all_flags_are_zero (test_nvl_components.NvlComponentsTest.test_getter_reads_with_default_offsets_even_when_all_flags_are_zero) ... ok\ntest_invalid_descriptor_index_precedes_io (test_nvl_components.NvlComponentsTest.test_invalid_descriptor_index_precedes_io) ... ok\ntest_mem2_busy_exhaustion_returns_data_without_timeout (test_nvl_components.NvlComponentsTest.test_mem2_busy_exhaustion_returns_data_without_timeout) ... ok\ntest_nova_constructor_queries_but_overwrites_first_result (test_nvl_components.NvlComponentsTest.test_nova_constructor_queries_but_overwrites_first_result) ... ok\ntest_nova_read_error_keeps_polling_first_command (test_nvl_components.NvlComponentsTest.test_nova_read_error_keeps_polling_first_command) ... ok\ntest_rail_flags_append_across_bool_word_boundary_and_use_special_bit (test_nvl_components.NvlComponentsTest.test_rail_flags_append_across_bool_word_boundary_and_use_special_bit) ... ok\ntest_second_controller_empty_rank_fallback_keeps_channel_offset (test_nvl_components.NvlComponentsTest.test_second_controller_empty_rank_fallback_keeps_channel_offset) ... ok\ntest_short_descriptor_performs_read_before_range_error (test_nvl_components.NvlComponentsTest.test_short_descriptor_performs_read_before_range_error) ... ok\ntest_status_and_ipu_keep_high_half_of_64_bit_reply (test_nvl_components.NvlComponentsTest.test_status_and_ipu_keep_high_half_of_64_bit_reply) ... ok\ntest_timing_destructor_uses_valid_allocated_buffers (test_nvl_components.NvlComponentsTest.test_timing_destructor_uses_valid_allocated_buffers) ... ok\ntest_unknown_fault_modes_are_rejected (test_nvl_components.NvlComponentsTest.test_unknown_fault_modes_are_rejected) ... ok\ntest_exclusion_mask_at_bit64_avoids_adjacent_store (test_nvl_coremaps.NvlCoreMapsTest.test_exclusion_mask_at_bit64_avoids_adjacent_store) ... ok\ntest_full_original_cpu_object_reproduces_neighboring_writes (test_nvl_coremaps.NvlCoreMapsTest.test_full_original_cpu_object_reproduces_neighboring_writes) ... ok\ntest_null_allocation_is_stored_and_slice_finishes (test_nvl_coremaps.NvlCoreMapsTest.test_null_allocation_is_stored_and_slice_finishes) ... ok\ntest_seventeenth_group_writes_into_neighboring_tables (test_nvl_coremaps.NvlCoreMapsTest.test_seventeenth_group_writes_into_neighboring_tables) ... ok\ntest_sixty_fifth_entry_overlaps_main_table_and_counters (test_nvl_coremaps.NvlCoreMapsTest.test_sixty_fifth_entry_overlaps_main_table_and_counters) ... ok\ntest_type1_seventeenth_group_overwrites_counter_fields (test_nvl_coremaps.NvlCoreMapsTest.test_type1_seventeenth_group_overwrites_counter_fields) ... ok\ntest_core_command_identity_and_cpu_path_are_distinct_maps (test_nvl_cores.NvlCoresTest.test_core_command_identity_and_cpu_path_are_distinct_maps) ... ok\ntest_current_core_count_overrides_saved_count_and_range_failure_is_late (test_nvl_cores.NvlCoresTest.test_current_core_count_overrides_saved_count_and_range_failure_is_late) ... ok\ntest_each_core_poll_can_stall_before_the_next_command (test_nvl_cores.NvlCoresTest.test_each_core_poll_can_stall_before_the_next_command) ... ok\ntest_export_import_exposes_overlapping_vf_rows (test_nvl_cores.NvlCoresTest.test_export_import_exposes_overlapping_vf_rows) ... ok\ntest_original_offset_encoding_wraps_before_sign_selection (test_nvl_cores.NvlCoresTest.test_original_offset_encoding_wraps_before_sign_selection) ... ok\ntest_save_query_fields_and_truncated_vf_value_reach_load_requests (test_nvl_cores.NvlCoresTest.test_save_query_fields_and_truncated_vf_value_reach_load_requests) ... ok\ntest_short_read_and_write_errors_do_not_prevent_per_core_side_effects (test_nvl_cores.NvlCoresTest.test_short_read_and_write_errors_do_not_prevent_per_core_side_effects) ... ok\ntest_sixteenth_vf_point_reads_next_row_and_wraps_command_index (test_nvl_cores.NvlCoresTest.test_sixteenth_vf_point_reads_next_row_and_wraps_command_index) ... ok\ntest_busy_or_failed_reads_prevent_progress_to_presets (test_nvl_prefix.NvlPrefixTest.test_busy_or_failed_reads_prevent_progress_to_presets) ... ok\ntest_rejected_and_oversized_inputs_never_reach_msr (test_nvl_prefix.NvlPrefixTest.test_rejected_and_oversized_inputs_never_reach_msr) ... ok\ntest_short_reads_do_not_block_fixed_msr_prelude (test_nvl_prefix.NvlPrefixTest.test_short_reads_do_not_block_fixed_msr_prelude) ... ok\ntest_unchecked_extra_read_failure_reuses_previous_reply (test_nvl_prefix.NvlPrefixTest.test_unchecked_extra_read_failure_reuses_previous_reply) ... ok\ntest_write_seek_and_close_failures_do_not_stop_prelude (test_nvl_prefix.NvlPrefixTest.test_write_seek_and_close_failures_do_not_stop_prelude) ... ok\ntest_exporter_writes_6386_but_importer_has_no_upper_bound (test_nvl_profile.NvlProfileTest.test_exporter_writes_6386_but_importer_has_no_upper_bound) ... ok\ntest_failed_tell_can_become_unsigned_large_read_request (test_nvl_profile.NvlProfileTest.test_failed_tell_can_become_unsigned_large_read_request) ... ok\ntest_short_file_and_failed_reopen_return_without_msr (test_nvl_profile.NvlProfileTest.test_short_file_and_failed_reopen_return_without_msr) ... ok\ntest_short_read_does_not_prevent_first_original_msr_command (test_nvl_profile.NvlProfileTest.test_short_read_does_not_prevent_first_original_msr_command) ... ok\ntest_current_config_changes_routing_and_shift_32_aliases_zero (test_nvl_ratios.NvlRatiosTest.test_current_config_changes_routing_and_shift_32_aliases_zero) ... ok\ntest_failed_extra_read_returns_poll_data_and_stall_leaves_partial_vectors (test_nvl_ratios.NvlRatiosTest.test_failed_extra_read_returns_poll_data_and_stall_leaves_partial_vectors) ... ok\ntest_four_file_groups_reach_32_cpu_zero_commands (test_nvl_ratios.NvlRatiosTest.test_four_file_groups_reach_32_cpu_zero_commands) ... ok\ntest_get_clears_existing_vectors_and_executes_original_growth (test_nvl_ratios.NvlRatiosTest.test_get_clears_existing_vectors_and_executes_original_growth) ... ok\ntest_late_ratio_poll_stalls_after_all_32_write_attempts (test_nvl_ratios.NvlRatiosTest.test_late_ratio_poll_stalls_after_all_32_write_attempts) ... ok\ntest_missing_file_bytes_and_write_errors_still_reach_last_ratio_slot (test_nvl_ratios.NvlRatiosTest.test_missing_file_bytes_and_write_errors_still_reach_last_ratio_slot) ... ok\ntest_save_prefix_writes_before_parsing_and_roundtrip_loses_high_bytes (test_nvl_ratios.NvlRatiosTest.test_save_prefix_writes_before_parsing_and_roundtrip_loses_high_bytes) ... ok\ntest_set_truncates_both_columns_and_ignores_ninth_entry (test_nvl_ratios.NvlRatiosTest.test_set_truncates_both_columns_and_ignores_ninth_entry) ... ok\ntest_short_vector_throws_after_prior_writes (test_nvl_ratios.NvlRatiosTest.test_short_vector_throws_after_prior_writes) ... ok\ntest_constructor_stores_stack_seed_in_three_cha_vectors (test_nvl_topology.NvlTopologyTest.test_constructor_stores_stack_seed_in_three_cha_vectors) ... ok\ntest_counter_tracks_type_transitions_and_empty_topology_is_allowed (test_nvl_topology.NvlTopologyTest.test_counter_tracks_type_transitions_and_empty_topology_is_allowed) ... ok\ntest_empty_cha_function_leaves_outputs_untouched (test_nvl_topology.NvlTopologyTest.test_empty_cha_function_leaves_outputs_untouched) ... ok\ntest_failed_later_read_duplicates_previous_cpu_identity (test_nvl_topology.NvlTopologyTest.test_failed_later_read_duplicates_previous_cpu_identity) ... ok\ntest_instance_id_collisions_follow_original_or_and_two_bit_mask (test_nvl_topology.NvlTopologyTest.test_instance_id_collisions_follow_original_or_and_two_bit_mask) ... ok\ntest_pm_decodes_msr54_and_discards_processor_group_return (test_nvl_topology.NvlTopologyTest.test_pm_decodes_msr54_and_discards_processor_group_return) ... ok\ntest_short_vectors_throw_and_empty_instance_requires_new_topology (test_nvl_topology.NvlTopologyTest.test_short_vectors_throw_and_empty_instance_requires_new_topology) ... ok\ntest_zero_index_sentinel_changes_ufs_destination (test_nvl_topology.NvlTopologyTest.test_zero_index_sentinel_changes_ufs_destination) ... ok\ntest_absent_callback_boundary_is_not_executed (test_qt_callbacks.CallbackTest.test_absent_callback_boundary_is_not_executed) ... ok\ntest_changed_fixture_or_router_data_rejected (test_qt_callbacks.CallbackTest.test_changed_fixture_or_router_data_rejected) ... ok\ntest_invalid_indices_return_without_callback (test_qt_callbacks.CallbackTest.test_invalid_indices_return_without_callback) ... ok\ntest_jump_table_and_virtual_event_match_metadata (test_qt_callbacks.CallbackTest.test_jump_table_and_virtual_event_match_metadata) ... ok\ntest_plt_cet_and_got_versions (test_runtime_audit.AuditTest.test_plt_cet_and_got_versions) ... skipped 'requires Linux x86-64 gcc/binutils'\ntest_zero_size_assembly_and_object_evidence (test_runtime_audit.AuditTest.test_zero_size_assembly_and_object_evidence) ... skipped 'requires Linux x86-64 gcc/binutils'\ntest_missing_optional_widget_skips_only_cu1_connection (test_ui_connections.UiConnectionTest.test_missing_optional_widget_skips_only_cu1_connection) ... ok\ntest_one_sender_is_registered_to_both_xoc_slots (test_ui_connections.UiConnectionTest.test_one_sender_is_registered_to_both_xoc_slots) ... ok\ntest_unknown_translation_boundary_cannot_execute (test_ui_connections.UiConnectionTest.test_unknown_translation_boundary_cannot_execute) ... ok\n\n----------------------------------------------------------------------\nRan 141 tests in 32.784s\n\nOK (skipped=3)\n"
+    },
+    {
+      "suite": "port",
+      "tests": 40,
+      "passed": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace.test_empty_capture_cannot_reuse_previous_valid_file)",
+          "reason": "requires Linux-built octool_parity"
+        },
+        {
+          "test": "test_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace.test_empty_or_truncated_trace_fails_before_device_open)",
+          "reason": "requires Linux-built octool_parity"
+        },
+        {
+          "test": "test_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace.test_finalized_counts_and_failed_duplicates)",
+          "reason": "requires Linux-built octool_parity"
+        },
+        {
+          "test": "test_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace.test_same_character_device_and_symlink_are_rejected)",
+          "reason": "requires Linux-built octool_parity"
+        }
+      ],
+      "log_sha256": "e370482f87085d3a1ae1f4ce9a6b5c0c117128a318b6ea5f145953e616b218ab",
+      "output": "test_all_31_required_jobs_and_gate (test_cloud_runner.CloudMatrix.test_all_31_required_jobs_and_gate) ... ok\ntest_missing_gui_never_blocks_independent_kernel_jobs (test_cloud_runner.CloudMatrix.test_missing_gui_never_blocks_independent_kernel_jobs) ... ok\ntest_one_target_failure_does_not_skip_others (test_cloud_runner.CloudMatrix.test_one_target_failure_does_not_skip_others) ... ok\ntest_partial_success_cannot_claim_complete_matrix (test_cloud_runner.CloudMatrix.test_partial_success_cannot_claim_complete_matrix) ... ok\ntest_regular_snapshot_is_readable (test_cloud_runner.CloudMatrix.test_regular_snapshot_is_readable) ... ok\ntest_runtime_failure_is_a_release_failure (test_cloud_runner.CloudMatrix.test_runtime_failure_is_a_release_failure) ... ok\ntest_snapshot_extraction_rejects_escape_and_links (test_cloud_runner.CloudMatrix.test_snapshot_extraction_rejects_escape_and_links) ... ok\ntest_contents_and_executable_bit_survive_without_unsafe_metadata (test_cloud_runner.SnapshotExtraction.test_contents_and_executable_bit_survive_without_unsafe_metadata) ... ok\ntest_links_and_special_files_are_never_materialized (test_cloud_runner.SnapshotExtraction.test_links_and_special_files_are_never_materialized) ... ok\ntest_namespace_conflicts_and_multiple_roots_are_rejected (test_cloud_runner.SnapshotExtraction.test_namespace_conflicts_and_multiple_roots_are_rejected) ... ok\ntest_nonportable_names_are_rejected_before_any_file_is_written (test_cloud_runner.SnapshotExtraction.test_nonportable_names_are_rejected_before_any_file_is_written) ... ok\ntest_preexisting_destination_is_not_overwritten (test_cloud_runner.SnapshotExtraction.test_preexisting_destination_is_not_overwritten) ... ok\ntest_real_gui_abort_is_not_retried (test_gui_smoke.GuiSmokePrerequisites.test_real_gui_abort_is_not_retried) ... ok\ntest_unavailable_display_never_starts_gui (test_gui_smoke.GuiSmokePrerequisites.test_unavailable_display_never_starts_gui) ... ok\ntest_wait_requires_successful_display_connection (test_gui_smoke.GuiSmokePrerequisites.test_wait_requires_successful_display_connection) ... ok\ntest_all_targets_include_source_ubuntu22_control (test_legacy_runtime.LegacyDistroDiagnostic.test_all_targets_include_source_ubuntu22_control) ... ok\ntest_cli_emits_only_requested_matrix_and_rejects_unknown_id (test_legacy_runtime.LegacyDistroDiagnostic.test_cli_emits_only_requested_matrix_and_rejects_unknown_id) ... ok\ntest_dialog_dwell_does_not_pass_new_main_window (test_legacy_runtime.LegacyDistroDiagnostic.test_dialog_dwell_does_not_pass_new_main_window) ... ok\ntest_minor_versions_do_not_change_el_or_debian_target (test_legacy_runtime.LegacyDistroDiagnostic.test_minor_versions_do_not_change_el_or_debian_target) ... ok\ntest_selected_targets_cannot_silently_fall_back (test_legacy_runtime.LegacyDistroDiagnostic.test_selected_targets_cannot_silently_fall_back) ... ok\ntest_ubuntu26_uses_matrix_xwayland_backend (test_legacy_runtime.LegacyDistroDiagnostic.test_ubuntu26_uses_matrix_xwayland_backend) ... ok\ntest_ubuntu_and_debian_do_not_require_rpm (test_legacy_runtime.LegacyDistroDiagnostic.test_ubuntu_and_debian_do_not_require_rpm) ... ok\ntest_unsupported_dialog_remains_a_failed_gui_status (test_legacy_runtime.LegacyDistroDiagnostic.test_unsupported_dialog_remains_a_failed_gui_status) ... ok\ntest_window_disappearance_resets_main_window_dwell (test_legacy_runtime.LegacyDistroDiagnostic.test_window_disappearance_resets_main_window_dwell) ... ok\ntest_wrong_distribution_or_architecture_is_rejected (test_legacy_runtime.LegacyDistroDiagnostic.test_wrong_distribution_or_architecture_is_rejected) ... ok\ntest_empty_capture_cannot_reuse_previous_valid_file (test_parity_inputs.BadTrace.test_empty_capture_cannot_reuse_previous_valid_file) ... skipped 'requires Linux-built octool_parity'\ntest_empty_or_truncated_trace_fails_before_device_open (test_parity_inputs.BadTrace.test_empty_or_truncated_trace_fails_before_device_open) ... skipped 'requires Linux-built octool_parity'\ntest_finalized_counts_and_failed_duplicates (test_parity_inputs.BadTrace.test_finalized_counts_and_failed_duplicates) ... skipped 'requires Linux-built octool_parity'\ntest_same_character_device_and_symlink_are_rejected (test_parity_inputs.BadTrace.test_same_character_device_and_symlink_are_rejected) ... skipped 'requires Linux-built octool_parity'\ntest_cpp_floor_and_private_versions (test_portability.ReleaseGates.test_cpp_floor_and_private_versions) ... ok\ntest_dkms_payload_retains_canonical_abi (test_portability.ReleaseGates.test_dkms_payload_retains_canonical_abi) ... ok\ntest_each_soname_hazard_is_rejected (test_portability.ReleaseGates.test_each_soname_hazard_is_rejected) ... ok\ntest_executable_or_undeclared_stack_is_rejected (test_portability.ReleaseGates.test_executable_or_undeclared_stack_is_rejected) ... ok\ntest_gui_manifest_cannot_read_outside_source (test_portability.ReleaseGates.test_gui_manifest_cannot_read_outside_source) ... ok\ntest_matrix_covers_all_required_targets (test_portability.ReleaseGates.test_matrix_covers_all_required_targets) ... ok\ntest_newer_glibc_binary_is_rejected (test_portability.ReleaseGates.test_newer_glibc_binary_is_rejected) ... ok\ntest_non_elf_is_not_accepted (test_portability.ReleaseGates.test_non_elf_is_not_accepted) ... ok\ntest_numeric_version_comparison_and_build_rpath (test_portability.ReleaseGates.test_numeric_version_comparison_and_build_rpath) ... ok\ntest_real_elf_requirement_passes_at_el8_floor (test_portability.ReleaseGates.test_real_elf_requirement_passes_at_el8_floor) ... ok\ntest_local_environment_and_key_containers_are_excluded (test_source_archive.SourceArchive.test_local_environment_and_key_containers_are_excluded) ... ok\n\n----------------------------------------------------------------------\nRan 40 tests in 0.419s\n\nOK (skipped=4)\n"
+    }
+  ],
+  "limitations": [
+    "Windows logical/unit/static tests; target containers and package installation have not been executed for these changes.",
+    "No usable local Linux Docker/WSL; no new native X display, original main window or hardware validation.",
+    "Historical ten-target build/package/window success is for the reconstructed basic GUI, not complete original OCTool.",
+    "Historical unchanged-ELF EL8/9/10 results reach a Not supported dialog; the original main-window gate did not pass.",
+    "The existing private Ubuntu 22.04 runtime recipe is reused; it does not repair hardware permissions or kernel handoff.",
+    "Original ELF, production GUI/HAL/kernel and 96-byte ABI are unchanged.",
+    "Workflow YAML was reviewed but not validated with a local YAML parser; neither PyYAML nor Node yaml is available."
+  ],
+  "original_elf": {
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "needed": [
+      "ld-linux-x86-64.so.2",
+      "libEGL.so.1",
+      "libGL.so.1",
+      "libICE.so.6",
+      "libSM.so.6",
+      "libX11-xcb.so.1",
+      "libX11.so.6",
+      "libXcomposite.so.1",
+      "libc.so.6",
+      "libdbus-1.so.3",
+      "libdrm.so.2",
+      "libfontconfig.so.1",
+      "libfreetype.so.6",
+      "libgcc_s.so.1",
+      "libglib-2.0.so.0",
+      "libhwloc.so.15",
+      "libicui18n.so.70",
+      "libicuuc.so.70",
+      "libjpeg.so.8",
+      "libm.so.6",
+      "libpcre2-16.so.0",
+      "libpng16.so.16",
+      "libstdc++.so.6",
+      "libudev.so.1",
+      "libwayland-client.so.0",
+      "libwayland-cursor.so.0",
+      "libwayland-egl.so.1",
+      "libxcb-glx.so.0",
+      "libxcb-icccm.so.4",
+      "libxcb-image.so.0",
+      "libxcb-keysyms.so.1",
+      "libxcb-randr.so.0",
+      "libxcb-render-util.so.0",
+      "libxcb-render.so.0",
+      "libxcb-shape.so.0",
+      "libxcb-shm.so.0",
+      "libxcb-sync.so.1",
+      "libxcb-xfixes.so.0",
+      "libxcb-xinerama.so.0",
+      "libxcb-xinput.so.0",
+      "libxcb-xkb.so.1",
+      "libxcb.so.1",
+      "libxkbcommon-x11.so.0",
+      "libxkbcommon.so.0",
+      "libz.so.1"
+    ],
+    "versions": [
+      "CXXABI_1.3",
+      "CXXABI_1.3.2",
+      "CXXABI_1.3.7",
+      "CXXABI_1.3.8",
+      "CXXABI_1.3.9",
+      "GCC_3.0",
+      "GCC_3.4",
+      "GLIBCXX_3.4",
+      "GLIBCXX_3.4.11",
+      "GLIBCXX_3.4.14",
+      "GLIBCXX_3.4.15",
+      "GLIBCXX_3.4.17",
+      "GLIBCXX_3.4.18",
+      "GLIBCXX_3.4.19",
+      "GLIBCXX_3.4.20",
+      "GLIBCXX_3.4.21",
+      "GLIBCXX_3.4.22",
+      "GLIBCXX_3.4.26",
+      "GLIBCXX_3.4.28",
+      "GLIBCXX_3.4.29",
+      "GLIBCXX_3.4.9",
+      "GLIBC_2.11",
+      "GLIBC_2.14",
+      "GLIBC_2.15",
+      "GLIBC_2.16",
+      "GLIBC_2.17",
+      "GLIBC_2.2.5",
+      "GLIBC_2.23",
+      "GLIBC_2.25",
+      "GLIBC_2.27",
+      "GLIBC_2.28",
+      "GLIBC_2.29",
+      "GLIBC_2.3",
+      "GLIBC_2.3.2",
+      "GLIBC_2.3.4",
+      "GLIBC_2.32",
+      "GLIBC_2.33",
+      "GLIBC_2.34",
+      "GLIBC_2.35",
+      "GLIBC_2.4",
+      "GLIBC_2.6",
+      "GLIBC_2.7",
+      "GLIBC_2.9",
+      "LIBDBUS_1_3",
+      "LIBJPEG_8.0",
+      "LIBUDEV_183",
+      "LIBUDEV_196",
+      "PNG16_0",
+      "V_0.5.0"
+    ],
+    "gnu_stack_flags": [
+      7
+    ]
+  },
+  "diagnostic_targets": [
+    {
+      "id": "el8",
+      "image": "rockylinux:8",
+      "family": "rpm",
+      "display": "xvfb",
+      "package_command": [
+        "rpm",
+        "-q",
+        "glibc",
+        "libstdc++"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "el9",
+      "image": "rockylinux:9",
+      "family": "rpm",
+      "display": "xvfb",
+      "package_command": [
+        "rpm",
+        "-q",
+        "glibc",
+        "libstdc++"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "el10",
+      "image": "quay.io/rockylinux/rockylinux:10",
+      "family": "rpm",
+      "display": "xwayland",
+      "package_command": [
+        "rpm",
+        "-q",
+        "glibc",
+        "libstdc++"
+      ],
+      "display_command": [
+        "xwfb-run",
+        "-c",
+        "mutter",
+        "-s",
+        "\\-geometry",
+        "-s",
+        "1600x1000",
+        "--"
+      ]
+    },
+    {
+      "id": "ubuntu20.04",
+      "image": "ubuntu:20.04",
+      "family": "deb",
+      "display": "xvfb",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "ubuntu22.04",
+      "image": "ubuntu:22.04",
+      "family": "deb",
+      "display": "xvfb",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "ubuntu24.04",
+      "image": "ubuntu:24.04",
+      "family": "deb",
+      "display": "xvfb",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "ubuntu26.04",
+      "image": "ubuntu:26.04",
+      "family": "deb",
+      "display": "xwayland",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xwfb-run",
+        "-c",
+        "mutter",
+        "-s",
+        "\\-geometry",
+        "-s",
+        "1600x1000",
+        "--"
+      ]
+    },
+    {
+      "id": "debian11",
+      "image": "debian:11",
+      "family": "deb",
+      "display": "xvfb",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "debian12",
+      "image": "debian:12",
+      "family": "deb",
+      "display": "xvfb",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    },
+    {
+      "id": "debian13",
+      "image": "debian:13",
+      "family": "deb",
+      "display": "xvfb",
+      "package_command": [
+        "dpkg-query",
+        "-W",
+        "-f=${binary:Package}\t${Version}\n",
+        "libc6",
+        "libstdc++6"
+      ],
+      "display_command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 1600x1000x24 -noreset"
+      ]
+    }
+  ],
+  "source_system_control": "ubuntu22.04",
+  "bash_syntax": {
+    "result": "pass",
+    "method": "Git Bash -n only; executed through exec_command with approved sandbox escalation",
+    "scripts": [
+      "port/legacy/prepare-display.sh",
+      "port/legacy/run.sh",
+      "port/legacy/build-runtime.sh"
+    ],
+    "note": "Initial sandbox invocation could not create the MSYS named object; read-only syntax check outside the sandbox passed."
+  },
+  "legacy_python36_syntax": "pass; no claim of an actual Python 3.6 execution",
+  "aggregate": {
+    "total": 181,
+    "passed": 174,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "static_validation": {
+    "result": {
+      "python_files": 17,
+      "abi_unchanged_hal_fix_pinned": true,
+      "docs_links": "pass",
+      "source_archive": "deterministic",
+      "source_roundtrip": "all_file_bytes_match"
+    },
+    "log_sha256": "7785524140b739f0e009addc0e1ca9aa6f7211aa155bea1f2ae3e810c527acdb"
+  },
+  "gui_preflight": {
+    "exit_code": 0,
+    "stdout": "GUI input found: F:\\OpenAI\\Codex\\project\\octool\\octool-linux\\gui\\octool.pro\n",
+    "stderr": "Failed to find real location of C:\\Users\\scka7\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe\n"
+  }
+}

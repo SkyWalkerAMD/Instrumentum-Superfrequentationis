@@ -11,6 +11,16 @@ import sys
 import time
 import zlib
 from pathlib import Path
+import legacy_targets
+
+
+def observe_windows(windows, previous, seen, now):
+    """A previous dialog must not contribute dwell time to the main window."""
+    status = ('main-window' if any(w['title'] == 'Work Tool' for w in windows)
+              else 'dialog-only' if windows else None)
+    if status != previous or status is None:
+        seen = now if status is not None else None
+    return status, seen, seen is not None and now - seen >= 5
 
 
 def capture(window, output):
@@ -36,16 +46,19 @@ def main():
     expected = '44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10'
     assert hashlib.sha256((runtime/'octool').read_bytes()).hexdigest() == expected
     target = sys.argv[1]
+    selected = legacy_targets.target(target)
+    os_release = Path('/etc/os-release').read_text()
+    legacy_targets.validate_system(selected, os_release)
     if '--session' not in sys.argv:
         Path(os.environ['XDG_RUNTIME_DIR']).mkdir(mode=0o700, exist_ok=True)
-        display = (['xwfb-run', '-c', 'mutter', '-s', r'\-geometry', '-s', '1600x1000', '--']
-                   if target == 'el10' else ['xvfb-run', '-a', '-s', '-screen 0 1600x1000x24'])
+        display = legacy_targets.display_command(selected)
         return subprocess.call(['dbus-run-session', '--'] + display +
                                [sys.executable, __file__, target, '--session'])
     result = {'target': target, 'execution_mode': 'native', 'original_sha256': expected,
-              'os_release': Path('/etc/os-release').read_text(),
+              'os_release': os_release,
               'host_kernel': os.uname().release, 'uid': os.geteuid(),
-              'display': 'Mutter/Xwayland' if target == 'el10' else 'Xvfb',
+              'display': 'Mutter/Xwayland' if selected['display'] == 'xwayland' else 'Xvfb',
+              'package_family': selected['family'],
               'hardware_devices_passed_to_container': False,
               'hardware_register_tests_run': False, 'status': 'pending'}
     result['cpuid'] = json.loads(subprocess.check_output(['/usr/local/bin/cpu-id'], universal_newlines=True))
@@ -65,7 +78,7 @@ def main():
     result['native_loader_returncode'] = native.returncode
     # glibc's ldd may return zero while printing unresolved versions/SONAMEs.
     result['native_loader_problems'] = [line.strip() for line in native.stdout.splitlines() if 'not found' in line]
-    result['native_packages'] = subprocess.check_output(['rpm', '-q', 'glibc', 'libstdc++'], universal_newlines=True).splitlines()
+    result['native_packages'] = subprocess.check_output(legacy_targets.package_command(selected), universal_newlines=True).splitlines()
     loader = [str(runtime/'ld-linux-x86-64.so.2'), '--inhibit-cache',
               '--library-path', str(runtime/'lib'), '--list', str(runtime/'octool')]
     trace = subprocess.run(loader, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
@@ -88,7 +101,7 @@ def main():
     with (out/'gui.log').open('w') as log:
         proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                 start_new_session=True)
-        seen, windows, stable = None, [], False
+        seen, windows, stable, observed = None, [], False, None
         try:
             started = time.monotonic()
             while time.monotonic() - started < 40:
@@ -100,16 +113,10 @@ def main():
                 windows = [{'id': line.split('\t', 1)[0],
                             'title': bytes.fromhex(line.split('\t', 1)[1]).decode('utf-8')}
                            for line in lines]
-                if windows:
-                    if seen is None:
-                        seen = time.monotonic()
-                    if time.monotonic() - seen >= 5:
-                        stable = True
-                        result['status'] = ('main-window' if any(w['title'] == 'Work Tool' for w in windows)
-                                            else 'dialog-only')
-                        break
-                else:
-                    seen = None
+                observed, seen, stable = observe_windows(windows, observed, seen, time.monotonic())
+                if stable:
+                    result['status'] = observed
+                    break
                 time.sleep(0.2)
             else:
                 result['status'] = 'no-window'

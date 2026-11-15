@@ -11,7 +11,7 @@ import sys
 import tarfile
 import time
 import uuid
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "port/tools"))
@@ -26,10 +26,12 @@ def plan(targets, scope):
     jobs = [{"name": "kernel-" + t["id"], "action": "kernel", "target": t["id"], "needs": []}
             for t in targets]
     if scope == "all":
-        jobs.append({"name": "baseline-el8", "action": "baseline", "target": "el8", "needs": []})
+        floors = sorted({"el7" if t["id"] == "el7" else "el8" for t in targets})
+        for floor in floors:
+            jobs.append({"name": "baseline-" + floor, "action": "baseline", "target": floor, "needs": []})
         for t in targets:
             desktop = "desktop-" + t["id"]
-            jobs.append({"name": desktop, "action": "desktop", "target": t["id"], "needs": ["baseline-el8"]})
+            jobs.append({"name": desktop, "action": "desktop", "target": t["id"], "needs": ["baseline-" + ("el7" if t["id"] == "el7" else "el8")]})
             jobs.append({"name": "runtime-" + t["id"], "action": "runtime", "target": t["id"], "needs": [desktop]})
     return jobs
 
@@ -64,28 +66,80 @@ def verdict(results, selected, scope):
 
 
 def extract_snapshot(archive, destination):
-    """Only extract regular files/directories from our source snapshot."""
-    destination.mkdir(parents=True)
-    base = destination.resolve()
+    """Materialize our portable source format into a new, private directory.
+
+    Do not use general-purpose tar extraction: Python releases differ in
+    filtering, ownership and permission handling, and Windows 3.14 realpath
+    can fail in restricted workspaces. Validate the whole namespace first,
+    then copy regular file payloads exclusively. No archive-created links,
+    metadata-driven filesystem operations or overwrites are permitted.
+    The caller must keep the new destination private for the whole operation.
+    """
+    destination = Path(destination)
     with tarfile.open(archive) as source:
         members = source.getmembers()
-        prefixes = set()
+        prefixes, entries, paths, namespace = set(), [], set(), {}
         for member in members:
-            name = PurePosixPath(member.name)
-            if name.is_absolute() or ".." in name.parts or not name.parts:
+            raw = member.name[:-1] if member.isdir() and member.name.endswith("/") else member.name
+            parts = raw.split("/")
+            name = PurePosixPath(raw)
+            # Reject Windows aliases on every host, so a snapshot cannot
+            # mean a different tree when moved between Windows and Linux.
+            if (not raw or name.is_absolute() or PureWindowsPath(raw).drive or
+                    any(p in ("", ".", "..") or p.endswith((" ", ".")) or
+                        any(ord(c) < 32 or c in '\\:*?"<>|' for c in p) or
+                        PureWindowsPath(p).is_reserved() for p in parts)):
                 raise ValueError("unsafe archive member: " + member.name)
-            prefixes.add(name.parts[0])
-            # make_source materializes file links. Refuse links/devices here,
-            # including link chains whose lexical paths appear to stay inside.
-            if not (member.isfile() or member.isdir()):
+            if member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE, tarfile.DIRTYPE) or member.sparse is not None:
                 raise ValueError("unsupported archive member: " + member.name)
-            if base not in (base / member.name).resolve().parents:
-                raise ValueError("archive member escapes snapshot: " + member.name)
+            if member.size < 0 or (member.isdir() and member.size):
+                raise ValueError("invalid archive member size: " + member.name)
+            if len(parts) == 1 and not member.isdir():
+                raise ValueError("source archive root must be a directory")
+            key = tuple(p.casefold() for p in parts)
+            if key in paths:
+                raise ValueError("duplicate archive member: " + member.name)
+            paths.add(key)
+            # Include implicit directories in the namespace: reject both
+            # file/child conflicts and case aliases in any parent component.
+            for index in range(1, len(parts) + 1):
+                prefix = tuple(parts[:index])
+                folded = key[:index]
+                directory = index < len(parts) or member.isdir()
+                previous = namespace.get(folded)
+                if previous is not None and previous != (prefix, directory):
+                    raise ValueError("conflicting archive member: " + member.name)
+                namespace[folded] = (prefix, directory)
+            prefixes.add(parts[0])
+            entries.append((member, parts))
         if len(prefixes) != 1:
             raise ValueError("source archive needs a single root directory")
-        # Python 3.8 has no tarfile extraction filter; the validation above is
-        # required on the oldest host interpreter as well as newer ones.
-        source.extractall(destination)
+        # mkdir(exist_ok=False) rejects preexisting symlinks/junctions too.
+        # On Linux mode 0700 also excludes other users during extraction.
+        destination.mkdir(parents=True, mode=0o700)
+        for member, parts in entries:
+            target = destination.joinpath(*parts)
+            if member.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with source.extractfile(member) as payload, target.open("xb") as output:
+                remaining = member.size
+                while remaining:
+                    block = payload.read(min(remaining, 1024 * 1024))
+                    if not block:
+                        raise tarfile.ReadError("truncated archive member: " + member.name)
+                    output.write(block)
+                    remaining -= len(block)
+            # Retain only the source executable distinction, never set-id,
+            # ownership, world-writable modes or archive timestamps.
+            target.chmod(0o755 if member.mode & 0o111 else 0o644)
+        # The container's unprivileged build/smoke users need to traverse the
+        # finished tree. Keep it private until every payload has succeeded.
+        for parts, directory in namespace.values():
+            if directory:
+                destination.joinpath(*parts).chmod(0o755)
+        destination.chmod(0o755)
     return destination / prefixes.pop()
 
 
@@ -153,7 +207,7 @@ class DockerRunner:
                    "-e", "OCTOOL_DISPOSABLE_CONTAINER=1", "-v", str(source) + ":/src" + (":ro" if action == "runtime" else ""),
                    "-v", str(artifacts) + ":/out", "-w", "/src"]
         if action == "desktop":
-            inputs = self.output / "jobs/baseline-el8/artifacts"
+            inputs = self.output / "jobs" / job["needs"][0] / "artifacts"
             command += ["-v", str(inputs) + ":/inputs:ro"]
         command += [image_id, "bash", "port/ci/in-container.sh", action, target]
         code = None
@@ -164,6 +218,12 @@ class DockerRunner:
                 # Killing the Docker client does not stop its daemon's container.
                 # Only remove the unique container created by this invocation.
                 self.command(["docker", "rm", "-f", name], log, timeout=30)
+        if code == 0 and action == "kernel":
+            code = self.command([sys.executable, str(source / "port/ci/boot-kernels.py"),
+                                 "--inputs", str(source / "build/vm-inputs"),
+                                 "--modules", str(artifacts / "kernels"),
+                                 "--output", str(artifacts / "guest-boot"),
+                                 "--work-dir", str(work / "guest-work")], log, timeout=600)
         return dict(row, status="passed" if code == 0 else "failed", exit_code=code, image_id=image_id)
 
 
@@ -176,7 +236,7 @@ def save_report(output, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=("all", "kernel"), default="all")
-    parser.add_argument("--targets", nargs="+", help="default: all 10; a subset is never full acceptance")
+    parser.add_argument("--targets", nargs="+", help="default: all configured targets; a subset is never full acceptance")
     parser.add_argument("--plan", action="store_true", help="show the graph without starting Docker jobs")
     parser.add_argument("--output", type=Path, help="new, non-existing run directory")
     parser.add_argument("--timeout-minutes", type=int, default=180, help="timeout per command/container")
@@ -195,8 +255,9 @@ def main():
         return 0
     if platform.system() != "Linux" or platform.machine() not in ("x86_64", "amd64"):
         parser.error("execute this runner on the supplied Linux x86_64 build host; --plan also works on Windows")
-    if not shutil.which("docker"):
-        parser.error("Docker is not installed on this Linux host")
+    for executable in ("docker", "qemu-system-x86_64", "busybox", "gcc"):
+        if not shutil.which(executable):
+            parser.error(executable + " is not installed on this Linux host (BusyBox and libc must support static linking)")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output = (args.output or ROOT / "build/cloud-runs" / (stamp + "-" + uuid.uuid4().hex[:6])).resolve()
     if any(c in str(output) for c in (":", "\n", "\r")):

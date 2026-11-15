@@ -13,6 +13,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 #include <cstring>
 #include <limits>
+#include <cerrno>
 
 QLineEdit *RegisterPanel::field(const QString &name, const QString &initial)
 {
@@ -23,7 +24,7 @@ QLineEdit *RegisterPanel::field(const QString &name, const QString &initial)
     return edit;
 }
 
-RegisterPanel::RegisterPanel(Space space, std::shared_ptr<HardwareAccess> access, QWidget *parent)
+RegisterPanel::RegisterPanel(Space space, std::shared_ptr<HardwareAccess> access, QWidget *parent, unsigned initialCpu)
     : QWidget(parent), space_(space), access_(std::move(access))
 {
     setObjectName(space == Space::Msr ? "rw_msr" : space == Space::Memory ? "rw_memory" : "rw_pci");
@@ -35,7 +36,7 @@ RegisterPanel::RegisterPanel(Space space, std::shared_ptr<HardwareAccess> access
     description->setWordWrap(true);
     layout->addWidget(description);
     auto *form = new QFormLayout;
-    if (space == Space::Msr) form->addRow("Logical CPU (decimal)", field("cpu", "0"));
+    if (space == Space::Msr) form->addRow("Logical CPU (decimal)", field("cpu", QString::number(initialCpu)));
     if (space == Space::Pci) {
         form->addRow("Bus (hex)", field("bus"));
         form->addRow("Device (hex)", field("device"));
@@ -88,7 +89,8 @@ void RegisterPanel::submit(bool write)
         return false;
     };
     quint64 n = 0;
-    if (!number("address", 16, std::numeric_limits<quint64>::max(), request.address)) return;
+    if (!number("address", 16, std::numeric_limits<quint64>::max(), n)) return;
+    request.address = n;
     if (space_ == Space::Msr) {
         if (!number("cpu", 10, UINT32_MAX, n)) return;
         request.cpu = unsigned(n);
@@ -101,7 +103,10 @@ void RegisterPanel::submit(bool write)
         if (!number("function", 16, 7, n)) return;
         request.function = unsigned(n);
     }
-    if (write && !number("value", 16, std::numeric_limits<quint64>::max(), request.value)) return;
+    if (write) {
+        if (!number("value", 16, std::numeric_limits<quint64>::max(), n)) return;
+        request.value = n;
+    }
     QString invalid = validate(request);
     if (!invalid.isEmpty()) { status_->setText(invalid); return; }
     if (write && QMessageBox::question(this, "Confirm register write",
@@ -119,6 +124,9 @@ void RegisterPanel::submit(bool write)
         if (reply.error) {
             message += QString("FAILED (%1): %2").arg(reply.error)
                 .arg(QString::fromLocal8Bit(std::strerror(-reply.error)));
+            if (request.write && (reply.error == -ETIMEDOUT || reply.error == -EPIPE ||
+                reply.error == -EPROTO || reply.error == -ENOTCONN))
+                message += ". Write completion is unknown; inspect the hardware state before retrying.";
         } else if (request.write) {
             message += "write submitted " + hexValue(request.value, request.width) + " (not read back)";
         } else {
