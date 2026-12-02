@@ -1,5 +1,11 @@
 # Granite early core-status HOB and independent enablement masks
 
+The [APOB descriptor follow-up](amd-granite-restoration-2026-12-02.md#apob-描述符和核心映射)
+executes the separate selector fallback and publication path in the same
+producer. It establishes the descriptor's directory source under synthetic
+directory inputs. Binding core-status bits to APOB core identities remains
+open.
+
 The reference firmware reads the disabled-fuse byte and the enabled-core
 register independently, then records a three-state result for each local core.
 This supplies a concrete producer and consumer for a **core-status GUID HOB**.

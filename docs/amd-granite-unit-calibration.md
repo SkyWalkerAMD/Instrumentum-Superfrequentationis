@@ -1,5 +1,9 @@
 # Granite model aggregates and the SVI calibration boundary
 
+The [selected addend follow-up](amd-granite-restoration-2026-12-02.md#功耗模型字段)
+replays the source selector and two table copies before this reduction.
+The physical scales of those sources and the eight rows remain open.
+
 Reference: ASUS ProArt X870E-CREATOR WIFI BIOS 2503, SMU/MP5 98.84.0.
 The user's 9950X3D remains unavailable and its installed BIOS is unknown.
 This is a byte-checked synthetic instruction replay, not a hardware capture.

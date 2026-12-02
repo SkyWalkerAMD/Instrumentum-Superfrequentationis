@@ -1,5 +1,9 @@
 # Granite SVI startup status, scale modes and command-mirror provenance
 
+The [register response follow-up](amd-granite-restoration-2026-12-02.md#供电轨寄存器回传)
+composes the original read and write wrappers with packet helpers. It
+distinguishes a controller response byte from a write completion code.
+
 Reference: ASUS ProArt X870E-CREATOR WIFI BIOS 2503, SMU 98.84.0, SHA-256
 `5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596`.
 The user's 9950X3D is unavailable and its installed BIOS is unknown.
