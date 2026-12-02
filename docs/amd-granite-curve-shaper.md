@@ -175,6 +175,34 @@ Readback reports only saved offsets; hidden baselines, interpolation and
 downstream application remain unknown. External writers can race these checks.
 The product never exposes raw MP5 `0x47` writes or silently retries a failure.
 
+## Offline configuration preview
+
+The initial MP1 mailbox 0 table maps selector `0x10` to `0x1f9a4`. The
+buffer-ready path passes `0x134c4` and length `0x594` to `0x3b418`. This
+function places the mapped source pointer and the local configuration address
+in a transfer descriptor. Relative to `0x134c4`, the 15 baseline bytes begin
+at `0x4c0` and the 15 saved bytes begin at `0x4cf`. The bytes in the pinned
+image are all zero. Actual runtime contents depend on the transferred payload.
+
+The configuration replay executes the handler prefix and original descriptor
+builder before running the original clamp and packing loop. It checks 150
+full payloads, covering all 15 positions with signed boundary values, and
+one unavailable-buffer case. Buffer mapping, DMA, completion and downstream
+packet delivery are fixtures. The replay stops before post-transfer
+initialization. The host-side producer and current runtime baseline remain
+unverified.
+
+Open the 1428-byte configuration payload with **Open Shaper configuration**
+in the GUI or run `octool-cli amd-curve-shaper-preview --file config.bin`.
+For example, a supplied baseline of 127 and saved count of 31 produce a
+normalized count of 30 and a forwarded signed count of -99. The preview
+marks the wrap. The input has no signature and the preview uses its values
+only for offline inspection. To extract a sample from the pinned reference
+image, pass `--example-config build/reference-shaper.bin` to
+[`firmware-granite-shaper-config.py`](../analysis/tools/firmware-granite-shaper-config.py)
+along with `--smu`, `--study` and `--output`. That sample contains reference
+image defaults.
+
 ## Reproduction and coverage
 
 ```sh

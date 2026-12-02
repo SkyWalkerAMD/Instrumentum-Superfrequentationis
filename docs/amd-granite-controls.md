@@ -14,6 +14,7 @@ synthetic tests and cross-platform builds do not establish machine acceptance.
 | Manual OC mode | `amd-oc-mode-set` | Requested mode flag readback; no automatic frequency, voltage or Scalar setting |
 | All-core Curve Optimizer | `amd-curve-all-set` | Acknowledgement only; per-target application and current margins remain unknown |
 | Curve Shaper table | `amd-curve-shaper-read`, `amd-curve-shaper-set` | Five by three saved signed-byte offsets, in counts; one-tier writes verify all five saved words, not effective downstream values |
+| Curve Shaper configuration preview | `amd-curve-shaper-preview --file PATH` | Baseline, saved offset, normalized offset, and forwarded signed count for each point in a supplied reference payload |
 | Fmax ceiling | `amd-pbo-fmax-read`, `amd-pbo-fmax-set` | Stored ceiling readback, as in the preceding release |
 | PM / command index diagnostic | `amd-granite-map` | Reference mapping from explicit caller inputs; no live capture or OS binding |
 | Firmware core status record | `amd-core-status-decode` | Offline decoding of one reference GUID HOB; separate fuse-disabled and runtime-enabled masks, without PM or OS binding |
@@ -77,6 +78,15 @@ forwards all five tiers. Matching saved words does not establish successful
 MP5 application, known baselines or electrical effects. The 5×3 table feeds
 interpolation; it is not fifteen independent switches. External software may
 race the prechecks. See [write protocol and boundaries](amd-granite-shaper-write.md).
+
+For an offline configuration payload, choose **Open Shaper configuration**
+or run `octool-cli amd-curve-shaper-preview --file config.bin`. Supply the
+1428-byte block used by the SMU 98.84.0 reference. It contains five tiers of
+three baseline counts at offset `0x4c0` and saved counts at `0x4cf`. The preview
+clamps each saved count to `-50..30` before adding the baseline. It displays
+the signed low byte of that sum and marks signed byte wrap. The format has no
+origin marker. The file supplies every value used in the preview. A live
+firmware read is required to prepare an edit.
 
 ## Mapping diagnostic
 

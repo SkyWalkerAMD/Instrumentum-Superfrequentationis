@@ -34,6 +34,7 @@ public:
     ~AmdTuningPanel() override;
     bool loadTopologyRecord(const QString &path);
     bool loadCoreStatusRecord(const QString &path);
+    bool loadShaperConfiguration(const QString &path);
 private:
     void submit(bool probeOnly);
     void readTopology();

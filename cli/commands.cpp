@@ -140,6 +140,7 @@ Command parse(const std::vector<std::string> &args) {
     const bool clockOffline = c.name == "intel-clock-decode";
     const bool topologyOffline = c.name == "amd-topology-decode";
     const bool coreStatusOffline = c.name == "amd-core-status-decode";
+    const bool shaperOffline = c.name == "amd-curve-shaper-preview";
     const bool umcOffline = c.name == "amd-umc-decode" || c.name == "amd-umc-diff";
     const bool pm = c.name == "amd-pm-read" || c.name == "amd-pm-decode";
     const bool pboCapabilityCommand = c.name == "amd-pbo-capabilities" || c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" || c.name == "amd-pbo-limit-set" ||
@@ -149,7 +150,7 @@ Command parse(const std::vector<std::string> &args) {
     const bool rails = c.name == "amd-pbo-rails-encode";
     const bool layoutAudit = c.name == "amd-pm-layout-audit";
     const bool graniteMap = c.name == "amd-granite-map";
-    require(hardware.count(c.name) || pboCapabilityCommand || rails || layoutAudit || graniteMap || c.name == "diagnose" || c.name == "inventory" || c.name == "spd-decode" || umcOffline || memoryOffline || clockOffline || topologyOffline || coreStatusOffline || pm, "Unknown command: " + c.name);
+    require(hardware.count(c.name) || pboCapabilityCommand || rails || layoutAudit || graniteMap || c.name == "diagnose" || c.name == "inventory" || c.name == "spd-decode" || umcOffline || memoryOffline || clockOffline || topologyOffline || coreStatusOffline || shaperOffline || pm, "Unknown command: " + c.name);
     std::set<std::string> keys = {"--json"};
     if (hardware.count(c.name) || pboCapabilityCommand) { keys.insert("--cpu"); keys.insert("--timeout-ms"); }
     const bool rawRegister = c.name == "register-read" || c.name == "register-write";
@@ -200,7 +201,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-pbo-scalar-set") { keys.insert("--scalar"); keys.insert("--expect-raw"); keys.insert("--expect-caps"); }
     if (c.name == "amd-umc-read") { keys.insert("--bank"); keys.insert("--refresh-slot"); }
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
-    if (c.name == "spd-decode" || topologyOffline || coreStatusOffline) keys.insert("--file");
+    if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
     if (c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" ||
@@ -496,6 +497,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "spd-decode") { c.path = get(options, "--file"); require(!c.path.empty(), "Empty SPD path"); }
     if (topologyOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path"); }
     if (coreStatusOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path"); }
+    if (shaperOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty Shaper configuration path"); }
     c.pmMapCcds = options.count("--map-ccd") != 0;
     if ((pm || c.name == "amd-pm-native-read") && options.count("--bclk-mhz")) {
         c.pmOptions.hasBclk = true; c.pmOptions.bclkMHz = decimal(get(options, "--bclk-mhz"), "--bclk-mhz");
@@ -1668,6 +1670,31 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"rail1_mv", number(r.rail1Millivolts)}, {"argument", r.empty ? "null" : hex(r.argument)},
             {"mirrored", boolean(r.mirrored)}, {"empty", boolean(r.empty)},
             {"detail", quote("Original SVI3 encoding preview only. Dual-rail firmware semantics and operating limits are unverified.")}};
+    } else if (c.name == "amd-curve-shaper-preview") {
+        std::vector<std::uint8_t> bytes;
+        out.error = platform::readBoundedFile(c.path, bytes, GraniteShaperConfigurationBytes);
+        AmdCurveShaperPreview preview;
+        if (!out.error) {
+            preview = previewAmdCurveShaper(bytes);
+            out.error = preview.error;
+        }
+        std::vector<std::string> points;
+        if (!out.error) {
+            for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
+                for (unsigned point = 0; point < preview.tiers[tier].size(); ++point) {
+                    const auto &row = preview.tiers[tier][point];
+                    points.push_back(object({{"tier", number(tier)}, {"point", number(point)},
+                        {"baseline_count", number(row.baseline)}, {"saved_count", number(row.saved)},
+                        {"normalized_count", number(row.normalized)}, {"forwarded_count", number(row.forwarded)},
+                        {"wrapped", boolean(row.wrapped)}}));
+                }
+            }
+        }
+        out.data = {{"path", quote(c.path)}, {"captured_bytes", number(bytes.size())},
+            {"expected_bytes", number(GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
+            {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
+            {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
+            {"detail", quote("Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.")}};
     } else if(c.name == "amd-core-status-decode") {
         std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,528);
         AmdGraniteCoreStatus r;
@@ -1790,6 +1817,8 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
     Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
+  amd-curve-shaper-preview --file PATH
+    Preview counts from a 1428-byte Granite SMU 98.84.0 configuration payload offline.
   amd-curve-shaper-set --cpu N --platform granite-ridge --tier 0..4 --counts LOW,MID,HIGH --expect-words W0,W1,W2,W3,W4 --expect-caps RAW --apply
     Each count and all 15 previous offsets must be -50..30. Compare all five words
     from a fresh read and the complete capability word. PBO available / manual OC off.

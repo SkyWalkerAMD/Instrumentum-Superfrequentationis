@@ -1163,6 +1163,34 @@ void offlineTopologyDoesNotCreateBackend() {
     }
     assert(!opens);
 }
+void offlineShaperPreviewDoesNotCreateBackend() {
+    char path[] = "/tmp/octool-shaper-preview-XXXXXX";
+    const int fd = mkstemp(path);
+    assert(fd >= 0);
+    close(fd);
+    struct Remove { const char *path; ~Remove() { unlink(path); } } cleanup{path};
+    unsigned opens = 0;
+    const auto factory = [&] { ++opens; return std::unique_ptr<HardwareBackend>(); };
+    std::vector<std::uint8_t> bytes(1428);
+    bytes[0x4c0] = 127;
+    bytes[0x4c1] = 128;
+    bytes[0x4cf] = 31;
+    bytes[0x4d0] = 205;
+    bytes[0x4dc] = 252;
+    for (unsigned mode = 0; mode < 3; ++mode) {
+        bytes.resize(1428 + mode);
+        if (mode == 1) bytes.resize(1427);
+        std::ofstream file(path, std::ios::binary);
+        file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+        file.close();
+        std::ostringstream out;
+        assert(run({"amd-curve-shaper-preview", "--file", path}, out, factory) == (mode ? 3 : 0));
+        if (emit) std::cout << out.str();
+    }
+    std::ostringstream out;
+    assert(run({"amd-curve-shaper-preview", "--file", path, "--apply"}, out, factory) == 2);
+    assert(!opens);
+}
 void offlineCoreStatusDoesNotCreateBackend() {
     char path[]="/tmp/octool-core-status-XXXXXX"; const int fd=mkstemp(path); assert(fd>=0); close(fd);
     struct Remove { const char *path; ~Remove() { unlink(path); } } cleanup{path};
@@ -3026,6 +3054,6 @@ int main(int argc, char **argv) {
     l3TopologyCommands(); topologyCatalogCommands(); offlineTopologyDoesNotCreateBackend();
     published9950x3dTopologyCommands();
     apobComparisonCommands(); apobComparisonInvalidBeforeOpen();
-    offlineCoreStatusDoesNotCreateBackend(); coreStatusInvalidBeforeOpen();
-    if (!emit) std::cout << "97 CLI scenario groups passed (invalid inputs and real core with simulated devices)\n";
+    offlineCoreStatusDoesNotCreateBackend(); coreStatusInvalidBeforeOpen(); offlineShaperPreviewDoesNotCreateBackend();
+    if (!emit) std::cout << "98 CLI scenario groups passed (invalid inputs and real core with simulated devices)\n";
 }

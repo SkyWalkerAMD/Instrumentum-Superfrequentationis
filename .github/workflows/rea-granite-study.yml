@@ -26,6 +26,7 @@ on:
       - 'analysis/tools/firmware-granite-curve-all.py'
       - 'analysis/tools/firmware-granite-curve-shaper.py'
       - 'analysis/tools/firmware-granite-shaper-write.py'
+      - 'analysis/tools/firmware-granite-shaper-config.py'
       - 'analysis/tools/firmware-granite-rail-policy.py'
       - 'analysis/tools/firmware-granite-map-binding.py'
       - 'analysis/tools/firmware-granite-map-inputs.py'
@@ -351,6 +352,10 @@ jobs:
             --smu build/firmware-input/smu-62-54-body.bin \
             --study build/firmware-evidence/smu/smu-study.json \
             --output build/firmware-evidence/granite-shaper-write.json
+          python3 analysis/tools/firmware-granite-shaper-config.py \
+            --smu build/firmware-input/smu-62-54-body.bin \
+            --study build/firmware-evidence/smu/smu-study.json \
+            --output build/firmware-evidence/granite-shaper-config.json
           python3 analysis/tools/firmware-granite-rail-policy.py \
             --smu build/firmware-input/smu-62-54-body.bin \
             --study build/firmware-evidence/smu/smu-study.json \

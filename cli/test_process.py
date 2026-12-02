@@ -58,7 +58,20 @@ for r in query_results:
         assert d['ln2_enabled'] is None and d['command'] == '0x0000005c'
         assert d['firmware_index'] in (0,1,7,127)
 assert sum(r['error'] == -22 for r in queries) == 20
-assert len(reports) == 1742, len(reports)
+assert len(reports) == 1745, len(reports)
+previews = [r for r in reports if r['command'] == 'amd-curve-shaper-preview']
+assert [r['ok'] for r in previews] == [True, False, False]
+for r in previews:
+    d = r['data']
+    assert d['offline'] and d['expected_bytes'] == 1428 and d['unit'] == 'count'
+    assert not any(d[key] for key in ('origin_verified', 'hardware_accessed', 'device_application_verified'))
+    if not r['ok']:
+        assert d['points'] == []
+points = previews[0]['data']['points']
+assert [(p['tier'], p['point']) for p in points] == [(t, p) for t in range(5) for p in range(3)]
+fields = ('baseline_count', 'saved_count', 'normalized_count', 'forwarded_count', 'wrapped')
+assert [tuple(points[i][f] for f in fields) for i in (0, 1, 13, 14)] == [
+    (127, 31, 30, -99, True), (-128, -51, -50, 78, True), (0, -4, -4, -4, False), (0, 0, 0, 0, False)]
 core_status = [r for r in reports if r['command'] == 'amd-core-status-decode']
 assert len(core_status) == 19 and [r['ok'] for r in core_status] == [True]*4+[False]*15
 for i,r in enumerate(core_status):

@@ -268,6 +268,14 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     }
     auto *applyShaper=new QPushButton("Apply saved offsets…",this);applyShaper->setObjectName("pboShaperApply");shaperEdit->addWidget(applyShaper);
     form->addRow("Read full Shaper table first · one tier",shaperEdit);
+    auto *previewShaper = new QPushButton("Open Shaper configuration…", this);
+    previewShaper->setObjectName("pboShaperPreview");
+    form->addRow("Granite 98.84.0 · offline preview", previewShaper);
+    connect(previewShaper, &QPushButton::clicked, this, [this] {
+        const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
+            QString(), "Configuration payload (*.bin);;All files (*)");
+        if (!path.isEmpty()) loadShaperConfiguration(path);
+    });
     connect(applyShaper,&QPushButton::clicked,this,[this]{applyCurveShaper();});
     auto *fmax = new QHBoxLayout;
     pboFmax_ = edit("pboFmax", "", this); pboFmax_->setPlaceholderText("Requested ceiling in MHz"); fmax->addWidget(pboFmax_);
@@ -401,6 +409,38 @@ AmdTuningPanel::~AmdTuningPanel() { cancelled_->store(true); }
 void AmdTuningPanel::invalidateCurve() {
     ++curveRevision_; curveSnapshot_ = {}; pboSnapshot_ = {}; pboCaps_ = {}; powerSnapshot_ = {}; fmaxSnapshot_ = {}; shaperSnapshot_ = {};
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
+}
+bool AmdTuningPanel::loadShaperConfiguration(const QString &path) {
+    using namespace octool::core;
+    if (!isEnabled()) return false;
+    invalidateCurve();
+    topologyRecord_.clear();
+    findChild<QPushButton *>("smuTopologyCompare")->setEnabled(false);
+    std::vector<std::uint8_t> bytes;
+    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperConfigurationBytes);
+    if (error) {
+        status_->setText("Cannot read Shaper configuration: " + failure(error));
+        return false;
+    }
+    const auto preview = previewAmdCurveShaper(bytes);
+    if (preview.error) {
+        status_->setText("Shaper preview requires exactly 1428 bytes of Granite 98.84.0 configuration data.");
+        return false;
+    }
+    table_->setColumnCount(7);
+    table_->setHorizontalHeaderLabels({"Tier", "Point", "Baseline", "Saved offset", "After clamp",
+        "Forwarded count", "Signed byte wrapped"});
+    for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
+        for (unsigned point = 0; point < preview.tiers[tier].size(); ++point) {
+            const auto &row = preview.tiers[tier][point];
+            append(table_, {QString::number(tier), QString::number(point), QString::number(row.baseline),
+                QString::number(row.saved), QString::number(row.normalized), QString::number(row.forwarded),
+                row.wrapped ? "Yes" : "No"});
+        }
+    }
+    status_->setText("Offline preview in counts. The file supplies the baseline and saved offsets. "
+        "File origin, active settings and device application are unverified.");
+    return true;
 }
 void AmdTuningPanel::readCurveShaper() {
     using namespace octool::core;

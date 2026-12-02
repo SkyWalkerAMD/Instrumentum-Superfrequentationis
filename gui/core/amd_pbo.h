@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "amd_smu.h"
+#include <cstddef>
+#include <vector>
 
 namespace octool { namespace core {
 // Preserve the complete firmware word, including unknown capability bits.
@@ -232,6 +234,21 @@ struct AmdCurveShaper {
 // A bad tier clears the entire output matrix.
 bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
                          std::array<std::array<int, 3>, 5> &counts);
+// Raw SMU 98.84.0 configuration payload at 0x134c4, supplied by the caller.
+// The payload has no format or origin marker for this diagnostic.
+constexpr std::size_t GraniteShaperConfigurationBytes = 0x594;
+struct AmdCurveShaperPreviewPoint {
+    int baseline = 0;
+    int saved = 0;
+    int normalized = 0;
+    int forwarded = 0;
+    bool wrapped = false;
+};
+struct AmdCurveShaperPreview {
+    int error = 0;
+    std::array<std::array<AmdCurveShaperPreviewPoint, 3>, 5> tiers{};
+};
+AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload);
 // Exact Granite CPU/PCI/non-VM and firmware guard. Bracket query 84 with full
 // capability and version checks. Any failure leaves raw/counts unpublished;
 // wordsRead, response and identity/capability reports remain diagnostic only.

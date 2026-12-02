@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pbo.h"
 #include "amd_rsmu.h"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -620,6 +621,29 @@ bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
         }
     }
     return true;
+}
+AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload) {
+    AmdCurveShaperPreview out;
+    if (payload.size() != GraniteShaperConfigurationBytes) {
+        out.error = -EINVAL;
+        return out;
+    }
+    constexpr std::size_t baselineOffset = 0x4c0;
+    constexpr std::size_t savedOffset = 0x4cf;
+    const auto signedByte = [](unsigned byte) { return byte < 128 ? int(byte) : int(byte) - 256; };
+    std::size_t cell = 0;
+    for (auto &tier : out.tiers) {
+        for (auto &point : tier) {
+            point.baseline = signedByte(payload[baselineOffset + cell]);
+            point.saved = signedByte(payload[savedOffset + cell]);
+            point.normalized = std::max(-50, std::min(30, point.saved));
+            const int sum = point.baseline + point.normalized;
+            point.forwarded = signedByte(unsigned(sum) & 0xffu);
+            point.wrapped = sum != point.forwarded;
+            ++cell;
+        }
+    }
+    return out;
 }
 AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {
     AmdCurveShaper out;

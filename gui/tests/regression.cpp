@@ -4543,6 +4543,30 @@ private slots:
             const auto calls=d->calls;apply->click();QCOMPARE(d->calls,calls);
         }
     }
+    void graniteShaperConfigurationPreviewsAndClearsOnInvalidSize() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = directory.filePath("shaper-configuration.bin");
+        std::vector<std::uint8_t> bytes(1428);
+        bytes[0x4c0] = 127;
+        bytes[0x4cf] = 31;
+        auto *device = new AmdPboFixture;
+        AmdTuningPanel panel(std::make_shared<HardwareAccess>(
+            std::unique_ptr<octool::core::HardwareBackend>(device)), nullptr, 130);
+        QVERIFY(savePmFile(path, bytes));
+        QVERIFY(panel.loadShaperConfiguration(path));
+        auto *table = panel.findChild<QTableWidget *>("smuTable");
+        QCOMPARE(table->rowCount(), 15);
+        QCOMPARE(table->item(0, 4)->text(), QString("30"));
+        QCOMPARE(table->item(0, 5)->text(), QString("-99"));
+        QCOMPARE(table->item(0, 6)->text(), QString("Yes"));
+        panel.findChild<QPushButton *>("pboShaperApply")->click();
+        bytes.pop_back();
+        QVERIFY(savePmFile(path, bytes));
+        QVERIFY(!panel.loadShaperConfiguration(path));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(device->calls, 0u);
+    }
     void graniteCoreStatusImportsOriginalByteVectorsWithoutHardware() {
         QTemporaryDir directory;QVERIFY(directory.isValid());const auto path=directory.filePath("core-status.hob");
         auto *d=new AmdPboFixture;
