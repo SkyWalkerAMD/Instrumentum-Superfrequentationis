@@ -1,5 +1,7 @@
 # Instrumentum Superfrequentationis
 
+2026-12-03：[9950X3D 本轮还原](docs/amd-granite-restoration-2026-12-02.md)同步加入 Curve Shaper 配置离线预览，GUI 与 CLI 均显示基线、保存值、限幅结果及发送计数。新增四项固件回放，追到 APOB 描述符、供电轨寄存器响应和模型加项的来源。云端 44 项全部通过，含 EL7。
+
 <!-- amd-granite-5055a86 -->
 2026-11-08：[9950X3D 本轮验证](docs/amd-granite-validation.md)通过 44/44 云端任务；46 组固件证明与本地结果一致，REA 实际分析十个 UEFI 模块。GUI/CLI 同步加入 Curve Shaper 单档位保存偏移写入、全表旧值检查与五字回读，以及按原始分配器确认的 528 字节核心状态 HOB 只读导入。保存表匹配不代表下游应用；HOB 不建立 PM、物理 CCD 或 OS 绑定。新增 rails 自动策略和模型校准边界证据，仍未确认八行物理单位、五个配置值单位及第二 rails 独立写入／回读。[用法与证据](docs/amd-granite-controls.md)；源码与 33 个安装包位于 `dist/gui-cli-amd-granite-5055a86/`。以下保留历史阶段记录，以本段和当前验证报告为准。
 <!-- /amd-granite-5055a86 -->

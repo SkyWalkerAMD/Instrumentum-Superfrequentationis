@@ -21,3 +21,16 @@ GUI 的 **Open Shaper configuration** 和 CLI 的 `amd-curve-shaper-preview --fi
 ## 功耗模型字段
 
 2,304 组回放从本地端口位 5:2 开始。代码 0 或 1 更新选择字节，其余代码沿用旧值。索引后的两项原样复制到 `0xa6fc` 和 `0xa704`，再进入汇总。两项都进入 `0xa388`、`0xa38c`，仅第二项还进入 `0xa390`。表、寄存器输入和所选倒数为合成值。核心 0/4/12、CCD 0/1/2/6/8 和公共配置 259/260/261/262/269 的物理单位仍未确认。复现脚本见[加项来源回放](../analysis/tools/firmware-granite-addend-routing.py)。
+
+## 云端验证
+
+应用验证提交 `34022ac`，研究验证提交 `2f0a327`。应用与研究提交之间的变更仅涉及研究脚本、REA 工作流和文档。最终发布提交收录验证结果。
+
+| 验证 | 通过 |
+| --- | --- |
+| [跨平台核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46904125412) | 4/4 |
+| [无 GUI 的 CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46904136823) | 13/13 |
+| [Linux GUI、安装和内核](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46904149641) | 26/26 |
+| [REA 固件研究](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46906231055) | 1/1 |
+
+共 44 项。11 个 Linux 目标包含 EL7，CLI 各通过 45 个 CTest 与 1,745 条 JSON 测试。REA 重新执行十个 UEFI 模块的分析及 50 项回放。四项新增结果和本机相符，46 项既有结果与本轮重建的参考运行相符。详见[验证清单](validation/amd-granite-dec2-ci-34022ac.json)。

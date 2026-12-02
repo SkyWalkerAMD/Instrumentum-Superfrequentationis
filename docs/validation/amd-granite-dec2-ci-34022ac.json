@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "application_commit": "34022ac91a764cd3a6ae5849efc38f509c0ecb59",
+  "research_commit": "2f0a3271ce285cb6c41425970832899a0ef60780",
+  "research_only_difference": [
+    ".github/workflows/rea-granite-study.yml",
+    "analysis/tools/firmware-granite-addend-routing.py",
+    "analysis/tools/firmware-granite-apob-descriptor.py",
+    "analysis/tools/firmware-granite-rail-response.py",
+    "docs/amd-granite-map-binding.md",
+    "docs/amd-granite-rail-routing.md",
+    "docs/amd-granite-restoration-2026-12-02.md",
+    "docs/amd-granite-unit-calibration.md"
+  ],
+  "runs": {
+    "core": {
+      "headSha": "34022ac91a764cd3a6ae5849efc38f509c0ecb59",
+      "url": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46904125412",
+      "conclusion": "success",
+      "jobs": 4,
+      "passed_job_names": [
+        "core (macos-15)",
+        "core (ubuntu-22.04)",
+        "core (ubuntu-24.04)",
+        "core (windows-2022)"
+      ]
+    },
+    "cli": {
+      "headSha": "34022ac91a764cd3a6ae5849efc38f509c0ecb59",
+      "url": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46904136823",
+      "conclusion": "success",
+      "jobs": 13,
+      "passed_job_names": [
+        "cli (debian11)",
+        "cli (debian12)",
+        "cli (debian13)",
+        "cli (el10)",
+        "cli (el7)",
+        "cli (el8)",
+        "cli (el9)",
+        "cli (ubuntu20.04)",
+        "cli (ubuntu22.04)",
+        "cli (ubuntu24.04)",
+        "cli (ubuntu26.04)",
+        "gate",
+        "matrix"
+      ]
+    },
+    "linux": {
+      "headSha": "34022ac91a764cd3a6ae5849efc38f509c0ecb59",
+      "url": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46904149641",
+      "conclusion": "success",
+      "jobs": 26,
+      "passed_job_names": [
+        "baseline",
+        "baseline_el7",
+        "desktop (debian11)",
+        "desktop (debian12)",
+        "desktop (debian13)",
+        "desktop (el10)",
+        "desktop (el7)",
+        "desktop (el8)",
+        "desktop (el9)",
+        "desktop (ubuntu20.04)",
+        "desktop (ubuntu22.04)",
+        "desktop (ubuntu24.04)",
+        "desktop (ubuntu26.04)",
+        "gate",
+        "kernel (debian11)",
+        "kernel (debian12)",
+        "kernel (debian13)",
+        "kernel (el10)",
+        "kernel (el7)",
+        "kernel (el8)",
+        "kernel (el9)",
+        "kernel (ubuntu20.04)",
+        "kernel (ubuntu22.04)",
+        "kernel (ubuntu24.04)",
+        "kernel (ubuntu26.04)",
+        "matrix"
+      ]
+    },
+    "rea": {
+      "headSha": "2f0a3271ce285cb6c41425970832899a0ef60780",
+      "url": "https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/46906231055",
+      "conclusion": "success",
+      "jobs": 1,
+      "passed_job_names": [
+        "firmware"
+      ]
+    }
+  },
+  "total_passed_jobs": 44,
+  "verified_cli_artifacts": [
+    {
+      "target": "el7",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "fd0422fabfd0eaef18d41e3ca4879f2d8f05fe683d67b3e8734c422d89745d30"
+    },
+    {
+      "target": "el8",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "489d9221b11d793451306739a5ca45373e34cc40df8f200805103e9806449ceb"
+    },
+    {
+      "target": "el9",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "9a0065c97fe82990e74cd0e44fbb6dbcafbd23204a126d1f745daedf76f538ce"
+    },
+    {
+      "target": "el10",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "fa3756230b3a941514562de60f89cde7c91767ecd570e1947560e746edbc5d34"
+    },
+    {
+      "target": "ubuntu20.04",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "55e0d94890ad21c60cd91957ea9fd7eee9bcacc06f18d64148f0861ca7574ad3"
+    },
+    {
+      "target": "ubuntu22.04",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "c28f0f62171743085119c0de1c02f2a1d05e033125b25d84e97f9891164f762b"
+    },
+    {
+      "target": "ubuntu24.04",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "0edb6d389eefc8fe604bf8bccb99702dddef5c490554e469d585a5e118cdc893"
+    },
+    {
+      "target": "ubuntu26.04",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "bdaa6d3e0284c3ccd223089979f1441babc1e7be847f73e921b5534efda0a1ae"
+    },
+    {
+      "target": "debian11",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "c479dfd2bdd5b44a1120377130bcf7b73b779a61b023b84ba95c353d615759c7"
+    },
+    {
+      "target": "debian12",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "f27c1acfa07cd51e000e1603ce3c31476e4a4b584a31f3fe18c93800d7029ce5"
+    },
+    {
+      "target": "debian13",
+      "ctests": 45,
+      "cli_groups": 98,
+      "process_reports": 1745,
+      "artifact_sha256": "f14b2b9b513499c45fffd0cc1abae58960c4076cbc8db2a8d80dfb9a7753613f"
+    }
+  ],
+  "core_platforms": 4,
+  "core_ctests_per_platform": 43,
+  "linux_targets": [
+    "el7",
+    "el8",
+    "el9",
+    "el10",
+    "ubuntu20.04",
+    "ubuntu22.04",
+    "ubuntu24.04",
+    "ubuntu26.04",
+    "debian11",
+    "debian12",
+    "debian13"
+  ],
+  "desktop_regression_tests": 272,
+  "sampled_linux_gui_artifacts": [
+    "el7",
+    "ubuntu24.04"
+  ],
+  "rea_modules": 10,
+  "carried_proofs_unchanged_between_cloud_runs": [
+    "granite-apic-enumeration.json",
+    "granite-apic.json",
+    "granite-apob-comparison.json",
+    "granite-apob-handoff.json",
+    "granite-channels.json",
+    "granite-clock-models.json",
+    "granite-codes.json",
+    "granite-common-config.json",
+    "granite-config-port.json",
+    "granite-config-route.json",
+    "granite-consumers.json",
+    "granite-counters.json",
+    "granite-curve-all.json",
+    "granite-curve-shaper.json",
+    "granite-dpm.json",
+    "granite-fmax.json",
+    "granite-host-routing.json",
+    "granite-local-config.json",
+    "granite-map-acquisition.json",
+    "granite-map-binding.json",
+    "granite-map-inputs.json",
+    "granite-model-inputs.json",
+    "granite-oc-mode.json",
+    "granite-pbo-limits.json",
+    "granite-pbo-scalar.json",
+    "granite-performance.json",
+    "granite-producers.json",
+    "granite-proof.json",
+    "granite-provider-gates.json",
+    "granite-published-topology.json",
+    "granite-rail-policy.json",
+    "granite-rail-routing.json",
+    "granite-rails-proof.json",
+    "granite-register-targets.json",
+    "granite-registers.json",
+    "granite-scheduling.json",
+    "granite-semantics.json",
+    "granite-shaper-write.json",
+    "granite-shared-request.json",
+    "granite-slot-binding.json",
+    "granite-telemetry.json",
+    "granite-topology-protocol.json",
+    "granite-topology.json",
+    "granite-transfers.json",
+    "granite-unit-anchors.json",
+    "granite-unit-calibration.json"
+  ],
+  "new_local_cloud_proofs": {
+    "shaper-config": {
+      "schema": 1,
+      "source_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "hardware_execution": false,
+      "reference_configuration_sha256": "508ead55e0354ff74866dbc197c1a8860400bd24949953c8dc3663107e393ace",
+      "configuration_bytes": 1428,
+      "baseline_offset": "0x4c0",
+      "saved_offset": "0x4cf",
+      "static_image_shaper_bytes_are_zero": true,
+      "runtime_baseline_verified": false,
+      "device_application_verified": false,
+      "payload_replay": {
+        "cases": 150,
+        "all_cells_exercised": true,
+        "payload_other_bytes_preserved": true,
+        "configuration_handler": "0x1f9a4",
+        "descriptor_builder": "0x3b418",
+        "descriptor_submission_boundary": "0x3b248",
+        "unavailable_buffer_cases": 1,
+        "buffer_mapping_dma_readiness_and_completion_are_fixtures": true,
+        "post_transfer_initialization_executed": false,
+        "rebuild_entry": "0x2ab74",
+        "packet_service_is_fixture": true,
+        "trace_sha256": "b4120ef0f95b579a82d1c44b67d92dd80f602a14dee81f24c2e79c34d026612f"
+      }
+    },
+    "rail-response": {
+      "schema": 1,
+      "source_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "hardware_execution": false,
+      "paired_cases": 1152,
+      "cases_with_different_reply_byte": 960,
+      "read_copies_response_bits_15_8_to_argument0": true,
+      "write_updates_argument0": false,
+      "status_1_for_both_composed_paths": true,
+      "lock_and_mmio_replies_are_fixtures": true,
+      "completion_suffix_after_status_store_executed": false,
+      "physical_rail_identity_verified": false,
+      "device_register_contract_verified": false,
+      "independent_setting_readback_verified": false,
+      "trace_sha256": "ee38e0d0ca2b82f3121d51649414430dfb225e77674b03a06acf95f845e52720"
+    },
+    "apob-descriptor": {
+      "schema": 1,
+      "hardware_execution": false,
+      "producer_sha256": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+      "allocator_sha256": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+      "cases": 96,
+      "descriptors_published": 18,
+      "original_producer_instructions": 234,
+      "descriptor_guid": "30b174f3-7712-4cca-bd13-d0b8a8801997",
+      "selector": "0x61 searches first matching directory entry with wildcard subtype 0xff",
+      "directory_acquisition_is_fixture": true,
+      "alternate_providers_out_of_scope": true,
+      "fixture_entries": [
+        "0x3d46",
+        "0x3f9b",
+        "0x4141",
+        "0x4a02",
+        "0x8d0",
+        "0xa4e",
+        "0xfd4"
+      ],
+      "post_publish_memory_reservation_out_of_scope": true,
+      "pm_core_mapping_verified": false,
+      "trace_sha256": "0feac7fc56b472f08cea26f3d73bfc322409c73576c80aa29ba4d8dc2161a10b"
+    },
+    "addend-routing": {
+      "schema": 1,
+      "source_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "hardware_execution": false,
+      "cases": 2304,
+      "reached_instructions": 166,
+      "selector_address": "0xf885a08c",
+      "selector_bits": "5:2",
+      "snapshot_sources": [
+        "0xac2c + 4*selector",
+        "0xac64 + 4*selector"
+      ],
+      "composite_effects": {
+        "0xa388": [
+          1,
+          1
+        ],
+        "0xa38c": [
+          1,
+          1
+        ],
+        "0xa390": [
+          0,
+          1
+        ]
+      },
+      "finite_dyadic_inputs": true,
+      "read_words_and_tables_are_fixtures": true,
+      "cache_maintenance_and_reciprocal_are_fixtures": true,
+      "new_physical_units": {},
+      "trace_sha256": "0a317c4ff1718c1f230b4677037e87a399ffa178550470974c86a5d9fc4919aa"
+    }
+  },
+  "hardware_execution": false,
+  "physical_units_added": 0,
+  "physical_hardware_acceptance": "not_run",
+  "source_sha256": "e09bebe2c785c2649cf60e43cd4e2a0c63f547dbc2ca87f63ba815437d8b2fd1"
+}
