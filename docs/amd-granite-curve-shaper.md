@@ -203,6 +203,20 @@ image, pass `--example-config build/reference-shaper.bin` to
 along with `--smu`, `--study` and `--output`. That sample contains reference
 image defaults.
 
+For a paired offline comparison, select **Compare configuration and MP5 table…**
+or add `--mp5-file receiver.bin` to the command above. The second file is the
+60-byte table at MP5-local `0x19bd4` in the pinned reference. It holds 15
+little-endian binary32 counts, with the five tiers contiguous within each of
+the three points. Each count must encode an integer in the signed-byte range.
+Both interfaces show the count and match status per point. File provenance,
+whether the MP5 rebuild ran, and hardware application remain unverified.
+
+The [slot and receiver replay](../analysis/tools/firmware-granite-shaper-receiver.py)
+tracks the 1428-byte configuration through SMU slot 5 and executes the MP5
+receiver with successive prefixes of the five data messages. All 15 stored
+counts already match after the fifth data message, before the commit message.
+Transfer completion and downstream rebuild effects are modeled by fixtures.
+
 ## Reproduction and coverage
 
 ```sh
