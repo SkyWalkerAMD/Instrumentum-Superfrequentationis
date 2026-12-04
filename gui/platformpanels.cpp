@@ -268,13 +268,26 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     }
     auto *applyShaper=new QPushButton("Apply saved offsets…",this);applyShaper->setObjectName("pboShaperApply");shaperEdit->addWidget(applyShaper);
     form->addRow("Read full Shaper table first · one tier",shaperEdit);
+    auto *offlineShaper = new QHBoxLayout;
     auto *previewShaper = new QPushButton("Open Shaper configuration…", this);
     previewShaper->setObjectName("pboShaperPreview");
-    form->addRow("Granite 98.84.0 · offline preview", previewShaper);
+    offlineShaper->addWidget(previewShaper);
+    auto *compareShaper = new QPushButton("Compare configuration and MP5 table…", this);
+    compareShaper->setObjectName("pboShaperMp5Compare");
+    offlineShaper->addWidget(compareShaper);
+    form->addRow("Granite 98.84.0 · offline preview", offlineShaper);
     connect(previewShaper, &QPushButton::clicked, this, [this] {
         const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
             QString(), "Configuration payload (*.bin);;All files (*)");
         if (!path.isEmpty()) loadShaperConfiguration(path);
+    });
+    connect(compareShaper, &QPushButton::clicked, this, [this] {
+        const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
+            QString(), "Configuration payload (*.bin);;All files (*)");
+        if (path.isEmpty()) return;
+        const auto mp5Path = QFileDialog::getOpenFileName(this, "Open 60-byte Granite MP5 receiver table",
+            QString(), "MP5 receiver table (*.bin);;All files (*)");
+        if (!mp5Path.isEmpty()) loadShaperConfiguration(path, mp5Path);
     });
     connect(applyShaper,&QPushButton::clicked,this,[this]{applyCurveShaper();});
     auto *fmax = new QHBoxLayout;
@@ -410,7 +423,7 @@ void AmdTuningPanel::invalidateCurve() {
     ++curveRevision_; curveSnapshot_ = {}; pboSnapshot_ = {}; pboCaps_ = {}; powerSnapshot_ = {}; fmaxSnapshot_ = {}; shaperSnapshot_ = {};
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
 }
-bool AmdTuningPanel::loadShaperConfiguration(const QString &path) {
+bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path) {
     using namespace octool::core;
     if (!isEnabled()) return false;
     invalidateCurve();
@@ -427,19 +440,46 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path) {
         status_->setText("Shaper preview requires exactly 1428 bytes of Granite 98.84.0 configuration data.");
         return false;
     }
-    table_->setColumnCount(7);
-    table_->setHorizontalHeaderLabels({"Tier", "Point", "Baseline", "Saved offset", "After clamp",
-        "Forwarded count", "Signed byte wrapped"});
+    AmdCurveShaperComparison comparison;
+    const bool compare = !mp5Path.isEmpty();
+    if (compare) {
+        std::vector<std::uint8_t> mp5;
+        const int mp5Error = octool::platform::readBoundedFile(mp5Path.toStdString(), mp5, GraniteShaperMp5TableBytes);
+        if (mp5Error) {
+            status_->setText("Cannot read MP5 receiver table: " + failure(mp5Error));
+            return false;
+        }
+        comparison = compareAmdCurveShaper(preview, mp5);
+        if (comparison.error) {
+            status_->setText("Expected a 60-byte MP5 receiver table with 15 signed byte counts encoded as floats.");
+            return false;
+        }
+    }
+    QStringList headers{"Tier", "Point", "Baseline", "Saved offset", "After clamp",
+        "Forwarded count", "Signed byte wrapped"};
+    if (compare) headers << "MP5 stored count" << "Comparison";
+    table_->setColumnCount(int(headers.size()));
+    table_->setHorizontalHeaderLabels(headers);
     for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
         for (unsigned point = 0; point < preview.tiers[tier].size(); ++point) {
             const auto &row = preview.tiers[tier][point];
-            append(table_, {QString::number(tier), QString::number(point), QString::number(row.baseline),
+            QStringList cells{QString::number(tier), QString::number(point), QString::number(row.baseline),
                 QString::number(row.saved), QString::number(row.normalized), QString::number(row.forwarded),
-                row.wrapped ? "Yes" : "No"});
+                row.wrapped ? "Yes" : "No"};
+            if (compare) {
+                const int count = comparison.mp5Counts[tier][point];
+                cells << QString::number(count) << (count == row.forwarded ? "Matched" : "Different");
+            }
+            append(table_, cells);
         }
     }
-    status_->setText("Offline preview in counts. The file supplies the baseline and saved offsets. "
-        "File origin, active settings and device application are unverified.");
+    if (compare) {
+        status_->setText(QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
+            "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints));
+    } else {
+        status_->setText("Offline preview in counts. The file supplies the baseline and saved offsets. "
+            "File origin, active settings and device application are unverified.");
+    }
     return true;
 }
 void AmdTuningPanel::readCurveShaper() {

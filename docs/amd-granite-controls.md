@@ -14,7 +14,7 @@ synthetic tests and cross-platform builds do not establish machine acceptance.
 | Manual OC mode | `amd-oc-mode-set` | Requested mode flag readback; no automatic frequency, voltage or Scalar setting |
 | All-core Curve Optimizer | `amd-curve-all-set` | Acknowledgement only; per-target application and current margins remain unknown |
 | Curve Shaper table | `amd-curve-shaper-read`, `amd-curve-shaper-set` | Five by three saved signed-byte offsets, in counts; one-tier writes verify all five saved words, not effective downstream values |
-| Curve Shaper configuration preview | `amd-curve-shaper-preview --file PATH` | Baseline, saved offset, normalized offset, and forwarded signed count for each point in a supplied reference payload |
+| Curve Shaper configuration preview | `amd-curve-shaper-preview --file PATH [--mp5-file PATH]` | Baseline, saved offset, normalized offset, and forwarded signed count for each point. An optional MP5 table shows per-point matches |
 | Fmax ceiling | `amd-pbo-fmax-read`, `amd-pbo-fmax-set` | Stored ceiling readback, as in the preceding release |
 | PM / command index diagnostic | `amd-granite-map` | Reference mapping from explicit caller inputs; no live capture or OS binding |
 | Firmware core status record | `amd-core-status-decode` | Offline decoding of one reference GUID HOB; separate fuse-disabled and runtime-enabled masks, without PM or OS binding |
@@ -87,6 +87,14 @@ clamps each saved count to `-50..30` before adding the baseline. It displays
 the signed low byte of that sum and marks signed byte wrap. The format has no
 origin marker. The file supplies every value used in the preview. A live
 firmware read is required to prepare an edit.
+
+Choose **Compare configuration and MP5 table** or add `--mp5-file mp5.bin`
+to check a second capture. Supply exactly 60 bytes from the MP5 receiver
+matrix at `0x19bd4`, in column order `4 * (5 * point + tier)`. Each word is a
+little-endian binary32 encoding of a signed byte count. The comparison shows
+which of the 15 stored counts match the predicted transmission. The files
+carry no shared capture ID or commit marker. Full agreement establishes only
+the equality of these supplied values.
 
 ## Mapping diagnostic
 

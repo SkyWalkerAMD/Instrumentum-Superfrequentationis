@@ -4560,7 +4560,28 @@ private slots:
         QCOMPARE(table->item(0, 4)->text(), QString("30"));
         QCOMPARE(table->item(0, 5)->text(), QString("-99"));
         QCOMPARE(table->item(0, 6)->text(), QString("Yes"));
+        const auto mp5Path = directory.filePath("mp5-receiver.bin");
+        std::vector<std::uint8_t> mp5(60);
+        mp5[2] = 0xc6;
+        mp5[3] = 0xc2; // -99 in the first temperature column.
+        mp5[47] = 0x3f;
+        mp5[46] = 0x80; // 1 at tier 1, point 2 in the third column.
+        QVERIFY(savePmFile(mp5Path, mp5));
+        QVERIFY(panel.loadShaperConfiguration(path, mp5Path));
+        QCOMPARE(table->columnCount(), 9);
+        QCOMPARE(table->item(0, 7)->text(), QString("-99"));
+        QCOMPARE(table->item(5, 7)->text(), QString("1"));
+        QCOMPARE(table->item(0, 8)->text(), QString("Matched"));
+        QCOMPARE(table->item(5, 8)->text(), QString("Different"));
+        auto *status = panel.findChild<QLabel *>("smuStatus");
+        QVERIFY(status->text().contains("14 of 15"));
+        QVERIFY(status->text().contains("commit state"));
         panel.findChild<QPushButton *>("pboShaperApply")->click();
+        mp5.pop_back();
+        QVERIFY(savePmFile(mp5Path, mp5));
+        QVERIFY(!panel.loadShaperConfiguration(path, mp5Path));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(table->columnCount(), 2);
         bytes.pop_back();
         QVERIFY(savePmFile(path, bytes));
         QVERIFY(!panel.loadShaperConfiguration(path));

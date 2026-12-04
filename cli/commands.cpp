@@ -202,6 +202,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-umc-read") { keys.insert("--bank"); keys.insert("--refresh-slot"); }
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
+    if (shaperOffline) keys.insert("--mp5-file");
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
     if (c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" ||
@@ -497,7 +498,14 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "spd-decode") { c.path = get(options, "--file"); require(!c.path.empty(), "Empty SPD path"); }
     if (topologyOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path"); }
     if (coreStatusOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path"); }
-    if (shaperOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty Shaper configuration path"); }
+    if (shaperOffline) {
+        c.path = get(options, "--file");
+        require(!c.path.empty(), "Empty Shaper configuration path");
+        if (options.count("--mp5-file")) {
+            c.otherPath = get(options, "--mp5-file");
+            require(!c.otherPath.empty(), "Empty MP5 receiver table path");
+        }
+    }
     c.pmMapCcds = options.count("--map-ccd") != 0;
     if ((pm || c.name == "amd-pm-native-read") && options.count("--bclk-mhz")) {
         c.pmOptions.hasBclk = true; c.pmOptions.bclkMHz = decimal(get(options, "--bclk-mhz"), "--bclk-mhz");
@@ -1678,15 +1686,31 @@ Result execute(const Command &c, const BackendFactory &factory) {
             preview = previewAmdCurveShaper(bytes);
             out.error = preview.error;
         }
+        const bool compare = !c.otherPath.empty();
+        AmdCurveShaperComparison comparison;
+        if (compare && !out.error) {
+            std::vector<std::uint8_t> table;
+            out.error = platform::readBoundedFile(c.otherPath, table, GraniteShaperMp5TableBytes);
+            if (!out.error) {
+                comparison = compareAmdCurveShaper(preview, table);
+                out.error = comparison.error;
+            }
+        }
         std::vector<std::string> points;
         if (!out.error) {
             for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
                 for (unsigned point = 0; point < preview.tiers[tier].size(); ++point) {
                     const auto &row = preview.tiers[tier][point];
-                    points.push_back(object({{"tier", number(tier)}, {"point", number(point)},
+                    Fields fields{{"tier", number(tier)}, {"point", number(point)},
                         {"baseline_count", number(row.baseline)}, {"saved_count", number(row.saved)},
                         {"normalized_count", number(row.normalized)}, {"forwarded_count", number(row.forwarded)},
-                        {"wrapped", boolean(row.wrapped)}}));
+                        {"wrapped", boolean(row.wrapped)}};
+                    if (compare) {
+                        const int count = comparison.mp5Counts[tier][point];
+                        fields.emplace_back("mp5_count", number(count));
+                        fields.emplace_back("mp5_matches", boolean(count == row.forwarded));
+                    }
+                    points.push_back(object(fields));
                 }
             }
         }
@@ -1695,6 +1719,12 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
             {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
             {"detail", quote("Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.")}};
+        if (compare) {
+            out.data.emplace_back("mp5_file", quote(c.otherPath));
+            out.data.emplace_back("mp5_matched_points", out.error ? "null" : number(comparison.matchingPoints));
+            out.data.emplace_back("mp5_capture_identity_verified", "false");
+            out.data.emplace_back("mp5_commit_verified", "false");
+        }
     } else if(c.name == "amd-core-status-decode") {
         std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,528);
         AmdGraniteCoreStatus r;
@@ -1817,8 +1847,9 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
     Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
-  amd-curve-shaper-preview --file PATH
+  amd-curve-shaper-preview --file PATH [--mp5-file PATH]
     Preview counts from a 1428-byte Granite SMU 98.84.0 configuration payload offline.
+    Optionally compare against a 60-byte MP5 receiver table.
   amd-curve-shaper-set --cpu N --platform granite-ridge --tier 0..4 --counts LOW,MID,HIGH --expect-words W0,W1,W2,W3,W4 --expect-caps RAW --apply
     Each count and all 15 previous offsets must be -50..30. Compare all five words
     from a fresh read and the complete capability word. PBO available / manual OC off.

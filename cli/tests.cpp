@@ -894,7 +894,7 @@ void uncoreCommands() {
         const auto unchanged = command(d, args, 0);
         assert(unchanged.find("\"unchanged\":true") != std::string::npos && d.writes == 1 && !d.wrongCpu);
     }
-    for (unsigned mode = 0; mode < 9; ++mode) {
+    for (unsigned mode = 0; mode < 10; ++mode) {
         IntelUncoreFixture d;
         if (mode == 0) d.hypervisor = true;
         if (mode == 1) d.model = 0xad;
@@ -1189,6 +1189,40 @@ void offlineShaperPreviewDoesNotCreateBackend() {
     }
     std::ostringstream out;
     assert(run({"amd-curve-shaper-preview", "--file", path, "--apply"}, out, factory) == 2);
+    assert(run({"amd-curve-shaper-preview", "--file", path, "--mp5-file", ""}, out, factory) == 2);
+    const std::string mp5Path = std::string(path) + ".mp5";
+    Remove removeMp5{mp5Path.c_str()};
+    bytes.resize(1428);
+    {
+        std::ofstream file(path, std::ios::binary);
+        file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+    }
+    for (unsigned mode = 0; mode < 9; ++mode) {
+        std::vector<std::uint8_t> table(60);
+        const auto setWord = [&](unsigned index, std::uint32_t word) {
+            for (unsigned i = 0; i < 4; ++i) table[4 * index + i] = std::uint8_t(word >> (8 * i));
+        };
+        setWord(0, 0xc2c60000u); // Tier 0, point 0: -99.
+        setWord(5, 0x429c0000u); // Tier 0, point 1: 78.
+        setWord(9, 0xc0800000u); // Tier 4, point 1: -4.
+        if (mode == 1) setWord(11, 0xc3000000u); // Tier 1, point 2: -128 differs.
+        if (mode == 2) table.pop_back();
+        if (mode == 3) table.push_back(0);
+        if (mode == 4) setWord(14, 0x3f000000u); // Fractional.
+        if (mode == 5) setWord(14, 0x7f800001u); // Signaling NaN.
+        if (mode == 6) setWord(14, 0x43000000u); // 128 is outside signed8.
+        if (mode == 7) setWord(14, 0x80000000u); // Noncanonical negative zero.
+        if (mode == 8) setWord(14, 0x00000001u); // Subnormal payload.
+        if (mode != 9) {
+            std::ofstream file(mp5Path, std::ios::binary);
+            file.write(reinterpret_cast<const char *>(table.data()), table.size());
+        }
+        std::ostringstream reply;
+        const auto input = mode == 9 ? mp5Path + ".missing" : mp5Path;
+        assert(run({"amd-curve-shaper-preview", "--file", path, "--mp5-file", input}, reply, factory) ==
+               (mode < 2 ? 0 : 3));
+        if (emit) std::cout << reply.str();
+    }
     assert(!opens);
 }
 void offlineCoreStatusDoesNotCreateBackend() {

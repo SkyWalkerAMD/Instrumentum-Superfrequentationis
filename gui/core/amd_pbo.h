@@ -249,6 +249,15 @@ struct AmdCurveShaperPreview {
     std::array<std::array<AmdCurveShaperPreviewPoint, 3>, 5> tiers{};
 };
 AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload);
+// MP5 98.84.0 receiver table. Five binary32 counts per temperature column.
+constexpr std::size_t GraniteShaperMp5TableBytes = 60;
+struct AmdCurveShaperComparison {
+    int error = 0;
+    unsigned matchingPoints = 0;
+    std::array<std::array<int, 3>, 5> mp5Counts{};
+};
+AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &preview,
+                                               const std::vector<std::uint8_t> &table);
 // Exact Granite CPU/PCI/non-VM and firmware guard. Bracket query 84 with full
 // capability and version checks. Any failure leaves raw/counts unpublished;
 // wordsRead, response and identity/capability reports remain diagnostic only.

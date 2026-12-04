@@ -645,6 +645,33 @@ AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &pay
     }
     return out;
 }
+AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &preview,
+                                               const std::vector<std::uint8_t> &table) {
+    AmdCurveShaperComparison invalid;
+    invalid.error = preview.error ? preview.error : -EINVAL;
+    if (preview.error || table.size() != GraniteShaperMp5TableBytes) return invalid;
+    AmdCurveShaperComparison result;
+    for (std::size_t tier = 0; tier < result.mp5Counts.size(); ++tier) {
+        for (std::size_t point = 0; point < result.mp5Counts[tier].size(); ++point) {
+            const std::size_t at = 4 * (5 * point + tier);
+            const std::uint32_t bits = std::uint32_t(table[at]) | (std::uint32_t(table[at + 1]) << 8) |
+                (std::uint32_t(table[at + 2]) << 16) | (std::uint32_t(table[at + 3]) << 24);
+            // The receiver converts signed bytes into canonical binary32 values.
+            if ((bits & 0x7f800000u) == 0x7f800000u) return invalid;
+            float value = 0;
+            std::memcpy(&value, &bits, sizeof(bits));
+            if (value < -128 || value > 127) return invalid;
+            const int count = int(value);
+            const float encoded = float(count);
+            std::uint32_t encodedBits = 0;
+            std::memcpy(&encodedBits, &encoded, sizeof(encodedBits));
+            if (encodedBits != bits) return invalid;
+            result.mp5Counts[tier][point] = count;
+            if (count == preview.tiers[tier][point].forwarded) ++result.matchingPoints;
+        }
+    }
+    return result;
+}
 AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {
     AmdCurveShaper out;
     if (target.profile != SmuProfile::GraniteRidge) { out.error = -ENOTSUP; return out; }
