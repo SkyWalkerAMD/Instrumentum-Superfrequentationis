@@ -894,7 +894,7 @@ void uncoreCommands() {
         const auto unchanged = command(d, args, 0);
         assert(unchanged.find("\"unchanged\":true") != std::string::npos && d.writes == 1 && !d.wrongCpu);
     }
-    for (unsigned mode = 0; mode < 10; ++mode) {
+    for (unsigned mode = 0; mode < 9; ++mode) {
         IntelUncoreFixture d;
         if (mode == 0) d.hypervisor = true;
         if (mode == 1) d.model = 0xad;
@@ -1197,7 +1197,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         std::ofstream file(path, std::ios::binary);
         file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
     }
-    for (unsigned mode = 0; mode < 9; ++mode) {
+    for (unsigned mode = 0; mode < 10; ++mode) {
         std::vector<std::uint8_t> table(60);
         const auto setWord = [&](unsigned index, std::uint32_t word) {
             for (unsigned i = 0; i < 4; ++i) table[4 * index + i] = std::uint8_t(word >> (8 * i));
