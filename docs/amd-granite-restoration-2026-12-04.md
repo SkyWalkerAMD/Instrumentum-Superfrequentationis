@@ -25,3 +25,16 @@ MP5 `0x2d59c` 用每次采样的计时差和已追到 GHz 标度的频率模型�
 ## 第二路电压轨
 
 按 Richtek RT3674FE 参考手册，在两个 RSMU 邮箱和三个合成通道回放 `90h` 的字节响应，覆盖全部 512 个参考 VID 编码。测试复现高位、低位、高位依次读取时的反例。两次高位一致，甚至两组返回完全相同，分别读取拼出的 VID 仍可能在任何一个读时刻都不存在。该主板实际控制器和供电轨绑定仍需核实，第二路独立写入及回读也仍待验证。见 [VID 回放及边界](amd-granite-svi3-vid.md)和 [Richtek 官方数据手册](https://www.richtek.com/assets/product_file/RT3674FE/RT3674FE_DS-00.pdf)。
+
+## 云端验证
+
+应用提交 `aeb9145`。CLI 矩阵运行在 `cac0f43`，这个提交修正了缺失 MP5 文件用例的测试循环，应用代码相同。研究矩阵使用 `6937ca7`。
+
+| 验证 | 通过 |
+| --- | --- |
+| [跨平台核心](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/47275992297) | 4/4 |
+| [无 GUI 的 CLI](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/47276539592) | 13/13 |
+| [Linux GUI、安装和内核](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/47276005655) | 26/26 |
+| [REA 固件研究](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/47351660000) | 1/1 |
+
+11 个 Linux 目标包含 EL7，CLI 各通过 45 个 CTest 和 1,755 条 JSON 测试。抽查的 EL7 与 Ubuntu 24.04 GUI 均通过 272 项。REA 重新分析十个 UEFI 模块并执行 54 项固件回放，四项新增报告与本地一致，50 项既有报告与上一轮一致。详见[验证清单](validation/amd-granite-dec4-ci-aeb9145.json)。
