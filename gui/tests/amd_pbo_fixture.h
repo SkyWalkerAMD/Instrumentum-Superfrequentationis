@@ -1,7 +1,24 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "amd_curve_fixture.h"
+#include <algorithm>
 #include <cstring>
+
+namespace granite_shaper_fixture {
+constexpr std::size_t slotEntry = 0x80234, cursor = 0x81560, payload = 0x82345;
+
+inline void putWord(std::vector<std::uint8_t> &area, std::size_t offset, std::uint32_t value) {
+    for (unsigned i = 0; i < 4; ++i) area[offset + i] = std::uint8_t(value >> (8 * i));
+}
+
+inline std::vector<std::uint8_t> saveArea(const std::vector<std::uint8_t> &configuration) {
+    std::vector<std::uint8_t> area(payload + configuration.size());
+    putWord(area, slotEntry, payload);
+    putWord(area, cursor, std::uint32_t(area.size()));
+    std::copy(configuration.begin(), configuration.end(), area.begin() + payload);
+    return area;
+}
+}
 
 // BIOS, MP1 and unrecognized commands fail. Manual OC mode/frequency are
 // separately opted in; existing PBO tests still reject implicit OC changes.

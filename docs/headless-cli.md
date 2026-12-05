@@ -12,8 +12,10 @@ GUI 和 CLI 现同步提供[保存偏移写入](amd-granite-shaper-write.md)：
 应用或电气效果。失败不自动重试或回滚。协议见 [Curve Shaper](amd-granite-curve-shaper.md)。
 
 `amd-curve-shaper-preview --file config.bin` 离线读取 SMU 98.84.0 的 1428 字节参考
-配置块。与 GUI 的 **Open Shaper configuration** 一样，它逐点显示基线、保存值、限幅
+配置块。与 GUI 的 **Open Shaper file** 一样，它逐点显示基线、保存值、限幅
 后的值和最终发送计数，并标出有符号字节回绕。输入文件的来源与真机当前设置需另行确认。
+若提供从 SMU 保存区基址开始的完整已写入前缀，改用 `--save-area save-area.bin`，
+程序会从目录定位槽 5、校验范围并返回文件偏移。最大输入为 1 MiB。
 可追加 `--mp5-file mp5.bin`，用独立提供的 60 字节接收表逐点对照发送计数。MP5
 文件按温区分列，以小端 binary32 存放 15 个有符号字节计数。即使 15 项全匹配，文件
 也缺少共同采集标记与固件提交标记。

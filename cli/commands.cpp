@@ -115,6 +115,7 @@ struct Command {
     std::uint32_t pboExpected = 0, pboExpectedCaps = 0;
     std::uint32_t powerExpectedRaw = 0;
     unsigned shaperTier = 0;
+    bool shaperSaveArea = false;
     std::array<std::uint32_t, 5> shaperExpected{};
     std::array<int, 3> shaperCounts{};
     unsigned firmwareIndex = 0;
@@ -202,7 +203,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-umc-read") { keys.insert("--bank"); keys.insert("--refresh-slot"); }
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
-    if (shaperOffline) keys.insert("--mp5-file");
+    if (shaperOffline) { keys.insert("--save-area"); keys.insert("--mp5-file"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
     if (c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" ||
@@ -499,8 +500,10 @@ Command parse(const std::vector<std::string> &args) {
     if (topologyOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path"); }
     if (coreStatusOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path"); }
     if (shaperOffline) {
-        c.path = get(options, "--file");
-        require(!c.path.empty(), "Empty Shaper configuration path");
+        c.shaperSaveArea = options.count("--save-area") != 0;
+        require(c.shaperSaveArea != (options.count("--file") != 0), "Use exactly one of --file or --save-area");
+        c.path = get(options, c.shaperSaveArea ? "--save-area" : "--file");
+        require(!c.path.empty(), "Empty Shaper input path");
         if (options.count("--mp5-file")) {
             c.otherPath = get(options, "--mp5-file");
             require(!c.otherPath.empty(), "Empty MP5 receiver table path");
@@ -1680,10 +1683,11 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"detail", quote("Original SVI3 encoding preview only. Dual-rail firmware semantics and operating limits are unverified.")}};
     } else if (c.name == "amd-curve-shaper-preview") {
         std::vector<std::uint8_t> bytes;
-        out.error = platform::readBoundedFile(c.path, bytes, GraniteShaperConfigurationBytes);
+        out.error = platform::readBoundedFile(c.path, bytes,
+            c.shaperSaveArea ? GraniteShaperSaveAreaMaxBytes : GraniteShaperConfigurationBytes);
         AmdCurveShaperPreview preview;
         if (!out.error) {
-            preview = previewAmdCurveShaper(bytes);
+            preview = c.shaperSaveArea ? previewAmdCurveShaperSaveArea(bytes) : previewAmdCurveShaper(bytes);
             out.error = preview.error;
         }
         const bool compare = !c.otherPath.empty();
@@ -1718,7 +1722,13 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"expected_bytes", number(GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
             {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
             {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
-            {"detail", quote("Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.")}};
+            {"detail", quote(c.shaperSaveArea ?
+                "Slot 5 supplies the Granite configuration. The complete used prefix of the save area is required. File origin and current device settings are unknown." :
+                "Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.")}};
+        if (c.shaperSaveArea) {
+            out.data.emplace_back("save_area_slot", number(GraniteShaperSaveAreaSlot));
+            out.data.emplace_back("save_area_offset", preview.saveAreaOffset ? number(preview.saveAreaOffset) : "null");
+        }
         if (compare) {
             out.data.emplace_back("mp5_file", quote(c.otherPath));
             out.data.emplace_back("mp5_matched_points", out.error ? "null" : number(comparison.matchingPoints));
@@ -1847,8 +1857,8 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
     Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
-  amd-curve-shaper-preview --file PATH [--mp5-file PATH]
-    Preview counts from a 1428-byte Granite SMU 98.84.0 configuration payload offline.
+  amd-curve-shaper-preview (--file PATH | --save-area PATH) [--mp5-file PATH]
+    Preview counts from a 1428-byte Granite SMU 98.84.0 configuration or slot 5 of its offline save area.
     Optionally compare against a 60-byte MP5 receiver table.
   amd-curve-shaper-set --cpu N --platform granite-ridge --tier 0..4 --counts LOW,MID,HIGH --expect-words W0,W1,W2,W3,W4 --expect-caps RAW --apply
     Each count and all 15 previous offsets must be -50..30. Compare all five words

@@ -14,7 +14,7 @@ synthetic tests and cross-platform builds do not establish machine acceptance.
 | Manual OC mode | `amd-oc-mode-set` | Requested mode flag readback; no automatic frequency, voltage or Scalar setting |
 | All-core Curve Optimizer | `amd-curve-all-set` | Acknowledgement only; per-target application and current margins remain unknown |
 | Curve Shaper table | `amd-curve-shaper-read`, `amd-curve-shaper-set` | Five by three saved signed-byte offsets, in counts; one-tier writes verify all five saved words, not effective downstream values |
-| Curve Shaper configuration preview | `amd-curve-shaper-preview --file PATH [--mp5-file PATH]` | Baseline, saved offset, normalized offset, and forwarded signed count for each point. An optional MP5 table shows per-point matches |
+| Curve Shaper configuration preview | `amd-curve-shaper-preview (--file PATH \| --save-area PATH) [--mp5-file PATH]` | Baseline, saved offset, normalized offset, and forwarded signed count for each point. An optional MP5 table shows per-point matches |
 | Fmax ceiling | `amd-pbo-fmax-read`, `amd-pbo-fmax-set` | Stored ceiling readback, as in the preceding release |
 | PM / command index diagnostic | `amd-granite-map` | Reference mapping from explicit caller inputs; no live capture or OS binding |
 | Firmware core status record | `amd-core-status-decode` | Offline decoding of one reference GUID HOB; separate fuse-disabled and runtime-enabled masks, without PM or OS binding |
@@ -79,7 +79,7 @@ MP5 application, known baselines or electrical effects. The 5×3 table feeds
 interpolation; it is not fifteen independent switches. External software may
 race the prechecks. See [write protocol and boundaries](amd-granite-shaper-write.md).
 
-For an offline configuration payload, choose **Open Shaper configuration**
+For an offline configuration payload, choose **Open Shaper file**
 or run `octool-cli amd-curve-shaper-preview --file config.bin`. Supply the
 1428-byte block used by the SMU 98.84.0 reference. It contains five tiers of
 three baseline counts at offset `0x4c0` and saved counts at `0x4cf`. The preview
@@ -88,7 +88,11 @@ the signed low byte of that sum and marks signed byte wrap. The format has no
 origin marker. The file supplies every value used in the preview. A live
 firmware read is required to prepare an edit.
 
-Choose **Compare configuration and MP5 table** or add `--mp5-file mp5.bin`
+For a save-area dump, use `--save-area save-area.bin` or open it directly
+with **Open Shaper file**. The tool locates slot 5 through the directory and
+validates its range against the recorded allocation cursor.
+
+Choose **Compare with MP5 table** or add `--mp5-file mp5.bin`
 to check a second capture. Supply exactly 60 bytes from the MP5 receiver
 matrix at `0x19bd4`, in column order `4 * (5 * point + tier)`. Each word is a
 little-endian binary32 encoding of a signed byte count. The comparison shows

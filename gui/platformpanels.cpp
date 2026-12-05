@@ -269,21 +269,21 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *applyShaper=new QPushButton("Apply saved offsets…",this);applyShaper->setObjectName("pboShaperApply");shaperEdit->addWidget(applyShaper);
     form->addRow("Read full Shaper table first · one tier",shaperEdit);
     auto *offlineShaper = new QHBoxLayout;
-    auto *previewShaper = new QPushButton("Open Shaper configuration…", this);
+    auto *previewShaper = new QPushButton("Open Shaper file…", this);
     previewShaper->setObjectName("pboShaperPreview");
     offlineShaper->addWidget(previewShaper);
-    auto *compareShaper = new QPushButton("Compare configuration and MP5 table…", this);
+    auto *compareShaper = new QPushButton("Compare with MP5 table…", this);
     compareShaper->setObjectName("pboShaperMp5Compare");
     offlineShaper->addWidget(compareShaper);
     form->addRow("Granite 98.84.0 · offline preview", offlineShaper);
     connect(previewShaper, &QPushButton::clicked, this, [this] {
-        const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
-            QString(), "Configuration payload (*.bin);;All files (*)");
+        const auto path = QFileDialog::getOpenFileName(this, "Open Granite Shaper configuration or SMU save area",
+            QString(), "Shaper files (*.bin);;All files (*)");
         if (!path.isEmpty()) loadShaperConfiguration(path);
     });
     connect(compareShaper, &QPushButton::clicked, this, [this] {
-        const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
-            QString(), "Configuration payload (*.bin);;All files (*)");
+        const auto path = QFileDialog::getOpenFileName(this, "Open Granite Shaper configuration or SMU save area",
+            QString(), "Shaper files (*.bin);;All files (*)");
         if (path.isEmpty()) return;
         const auto mp5Path = QFileDialog::getOpenFileName(this, "Open 60-byte Granite MP5 receiver table",
             QString(), "MP5 receiver table (*.bin);;All files (*)");
@@ -430,14 +430,16 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
     topologyRecord_.clear();
     findChild<QPushButton *>("smuTopologyCompare")->setEnabled(false);
     std::vector<std::uint8_t> bytes;
-    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperConfigurationBytes);
+    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperSaveAreaMaxBytes);
     if (error) {
-        status_->setText("Cannot read Shaper configuration: " + failure(error));
+        status_->setText("Cannot read Shaper file: " + failure(error));
         return false;
     }
-    const auto preview = previewAmdCurveShaper(bytes);
+    const bool saveArea = bytes.size() != GraniteShaperConfigurationBytes;
+    const auto preview = saveArea ? previewAmdCurveShaperSaveArea(bytes) : previewAmdCurveShaper(bytes);
     if (preview.error) {
-        status_->setText("Shaper preview requires exactly 1428 bytes of Granite 98.84.0 configuration data.");
+        status_->setText(saveArea ? "The SMU save area needs a complete slot 5 within its written prefix." :
+            "Open a 1428-byte Granite 98.84.0 configuration or a complete SMU save-area prefix.");
         return false;
     }
     AmdCurveShaperComparison comparison;
@@ -473,13 +475,13 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
             append(table_, cells);
         }
     }
-    if (compare) {
-        status_->setText(QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
-            "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints));
-    } else {
-        status_->setText("Offline preview in counts. The file supplies the baseline and saved offsets. "
+    const QString source = saveArea ? QString("SMU save area, slot %1 at 0x%2. ")
+        .arg(GraniteShaperSaveAreaSlot).arg(preview.saveAreaOffset, 0, 16) : QString();
+    const QString detail = compare ? QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
+        "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints) :
+        QString("Offline preview in counts. The file supplies the baseline and saved offsets. "
             "File origin, active settings and device application are unverified.");
-    }
+    status_->setText(source + detail);
     return true;
 }
 void AmdTuningPanel::readCurveShaper() {

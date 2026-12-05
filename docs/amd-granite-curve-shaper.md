@@ -192,7 +192,7 @@ packet delivery are fixtures. The replay stops before post-transfer
 initialization. The host-side producer and current runtime baseline remain
 unverified.
 
-Open the 1428-byte configuration payload with **Open Shaper configuration**
+Open the 1428-byte configuration payload with **Open Shaper file**
 in the GUI or run `octool-cli amd-curve-shaper-preview --file config.bin`.
 For example, a supplied baseline of 127 and saved count of 31 produce a
 normalized count of 30 and a forwarded signed count of -99. The preview
@@ -203,7 +203,7 @@ image, pass `--example-config build/reference-shaper.bin` to
 along with `--smu`, `--study` and `--output`. That sample contains reference
 image defaults.
 
-For a paired offline comparison, select **Compare configuration and MP5 table…**
+For a paired offline comparison, select **Compare with MP5 table…**
 or add `--mp5-file receiver.bin` to the command above. The second file is the
 60-byte table at MP5-local `0x19bd4` in the pinned reference. It holds 15
 little-endian binary32 counts, with the five tiers contiguous within each of
@@ -216,6 +216,40 @@ tracks the 1428-byte configuration through SMU slot 5 and executes the MP5
 receiver with successive prefixes of the five data messages. All 15 stored
 counts already match after the fifth data message, before the commit message.
 Transfer completion and downstream rebuild effects are modeled by fixtures.
+
+### Offline SMU save-area import
+
+**Open Shaper file** also accepts a dump whose file byte zero is the SMU
+save-area base for the reference firmware. In the CLI, identify this input
+using `--save-area` in place of `--file`.
+
+```sh
+octool-cli amd-curve-shaper-preview --save-area save-area.bin --mp5-file receiver.bin
+```
+
+The reference directory starts at `0x80220`. Its 32-bit little-endian slot 5
+entry at `0x80234` gives the configuration's file offset. The allocation
+cursor at `0x81560` must be within the file. The selected 1428-byte range must
+begin at or after `0x81564` and end at or before the cursor. The 1 MiB file
+limit allows the written prefix to be supplied without the unused tail of a
+larger dump. Both tools report the selected slot offset. The optional MP5 file
+uses the same format and validation as for a standalone configuration.
+
+The [save-area replay](../analysis/tools/firmware-granite-shaper-save-area.py)
+checks 8 initializations and 112 indexed dispatches with synthetic memory.
+With an empty pointer cache, the save callback returns the first saved block's
+address. The Shaper block is located through the directory.
+The file has no verified capture origin. Neither interface acquires a save
+area from hardware nor triggers firmware save or restore.
+
+```sh
+python3 analysis/tools/firmware-granite-shaper-save-area.py \
+  --smu build/firmware-input/smu-62-54-body.bin \
+  --study build/firmware-evidence/smu/smu-study.json \
+  --output build/firmware-evidence/granite-shaper-save-area.json \
+  --example-area build/firmware-evidence/granite-shaper-save-area-example.bin
+octool-cli amd-curve-shaper-preview --save-area build/firmware-evidence/granite-shaper-save-area-example.bin
+```
 
 ## Reproduction and coverage
 

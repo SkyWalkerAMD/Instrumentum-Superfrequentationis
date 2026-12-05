@@ -4576,6 +4576,18 @@ private slots:
         auto *status = panel.findChild<QLabel *>("smuStatus");
         QVERIFY(status->text().contains("14 of 15"));
         QVERIFY(status->text().contains("commit state"));
+        const auto areaPath = directory.filePath("shaper-save-area.bin");
+        auto area = granite_shaper_fixture::saveArea(bytes);
+        QVERIFY(savePmFile(areaPath, area));
+        QVERIFY(panel.loadShaperConfiguration(areaPath, mp5Path));
+        QVERIFY(status->text().contains("slot 5 at 0x82345"));
+        QVERIFY(status->text().contains("14 of 15"));
+        QCOMPARE(table->item(0, 5)->text(), QString("-99"));
+        area.pop_back();
+        QVERIFY(savePmFile(areaPath, area));
+        QVERIFY(!panel.loadShaperConfiguration(areaPath));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(table->columnCount(), 2);
         panel.findChild<QPushButton *>("pboShaperApply")->click();
         mp5.pop_back();
         QVERIFY(savePmFile(mp5Path, mp5));

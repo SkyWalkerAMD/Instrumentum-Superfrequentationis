@@ -28,6 +28,7 @@ on:
       - 'analysis/tools/firmware-granite-shaper-write.py'
       - 'analysis/tools/firmware-granite-shaper-config.py'
       - 'analysis/tools/firmware-granite-shaper-receiver.py'
+      - 'analysis/tools/firmware-granite-shaper-save-area.py'
       - 'analysis/tools/firmware-granite-initializer-tail.py'
       - 'analysis/tools/firmware-granite-counter-reference.py'
       - 'analysis/tools/firmware-granite-svi3-vid.py'
@@ -398,6 +399,38 @@ jobs:
             --mp5 build/firmware-input/mp5-62-54-body.bin \
             --study build/firmware-evidence/mp5/smu-study.json \
             --output build/firmware-evidence/granite-counter-reference.json
+      - name: Import a save area produced by the Granite instruction replay
+        run: |
+          python3 analysis/tools/firmware-granite-shaper-save-area.py \
+            --smu build/firmware-input/smu-62-54-body.bin \
+            --study build/firmware-evidence/smu/smu-study.json \
+            --output build/firmware-evidence/granite-shaper-save-area.json \
+            --example-area build/firmware-evidence/granite-shaper-save-area-example.bin
+          cmake -S cli -B build/rea-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build/rea-cli --target octool-cli -j 2
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+
+          area = Path('build/firmware-evidence/granite-shaper-save-area-example.bin')
+          config = Path('build/firmware-input/synthetic-shaper-config.bin')
+          payload = bytes((5 + 17 * i) & 255 for i in range(1428))
+          config.write_bytes(payload)
+          expected_offset = area.read_bytes().index(payload, 0x81564)
+
+          def preview(option, path):
+              command = ['build/rea-cli/octool-cli', 'amd-curve-shaper-preview', option, str(path)]
+              result = json.loads(subprocess.check_output(command, text=True))
+              assert result['ok'] and result['data']['offline']
+              assert not result['data']['hardware_accessed']
+              return result['data']
+
+          saved = preview('--save-area', area)
+          raw = preview('--file', config)
+          assert (saved['save_area_slot'], saved['save_area_offset']) == (5, expected_offset)
+          assert len(saved['points']) == 15 and saved['points'] == raw['points']
+          print(f'Replayed slot 5 at {expected_offset:#x}: all 15 CLI points match the raw payload')
+          PY
       - name: Check the SVI3 reference VID interpretation with synthetic responses
         run: |
           curl --fail --location --retry 3 --max-time 60 \

@@ -237,6 +237,9 @@ bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
 // Raw SMU 98.84.0 configuration payload at 0x134c4, supplied by the caller.
 // The payload has no format or origin marker for this diagnostic.
 constexpr std::size_t GraniteShaperConfigurationBytes = 0x594;
+constexpr unsigned GraniteShaperSaveAreaSlot = 5;
+constexpr std::size_t GraniteShaperSaveAreaFirstBlock = 0x81564;
+constexpr std::size_t GraniteShaperSaveAreaMaxBytes = 1024 * 1024;
 struct AmdCurveShaperPreviewPoint {
     int baseline = 0;
     int saved = 0;
@@ -247,8 +250,12 @@ struct AmdCurveShaperPreviewPoint {
 struct AmdCurveShaperPreview {
     int error = 0;
     std::array<std::array<AmdCurveShaperPreviewPoint, 3>, 5> tiers{};
+    std::uint32_t saveAreaOffset = 0;
 };
 AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload);
+// Offline capture beginning at the SMU save-area base. Slot 5 must fall
+// entirely inside the written prefix identified by the allocation cursor.
+AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area);
 // MP5 98.84.0 receiver table. Five binary32 counts per temperature column.
 constexpr std::size_t GraniteShaperMp5TableBytes = 60;
 struct AmdCurveShaperComparison {

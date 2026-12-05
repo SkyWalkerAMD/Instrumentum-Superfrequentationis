@@ -8,6 +8,10 @@
 
 namespace octool { namespace core {
 namespace {
+std::uint32_t littleWord(const std::vector<std::uint8_t> &bytes, std::size_t at) {
+    return std::uint32_t(bytes[at]) | (std::uint32_t(bytes[at + 1]) << 8) |
+        (std::uint32_t(bytes[at + 2]) << 16) | (std::uint32_t(bytes[at + 3]) << 24);
+}
 int checkTarget(HardwareSession &s, const SmuTarget &target) {
     if (target.profile != SmuProfile::Shimada || target.bus || target.device || target.function) return -ENOTSUP;
     const int error = s.checkpoint(); if (error) return error;
@@ -645,6 +649,22 @@ AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &pay
     }
     return out;
 }
+AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area) {
+    constexpr std::size_t directory = 0x80220;
+    constexpr std::size_t slotEntry = directory + 4 * GraniteShaperSaveAreaSlot;
+    constexpr std::size_t cursorEntry = GraniteShaperSaveAreaFirstBlock - 4;
+    AmdCurveShaperPreview invalid;
+    invalid.error = -EINVAL;
+    if (area.size() < GraniteShaperSaveAreaFirstBlock || area.size() > GraniteShaperSaveAreaMaxBytes) return invalid;
+    const std::uint32_t offset = littleWord(area, slotEntry);
+    const std::uint32_t cursor = littleWord(area, cursorEntry);
+    if (offset < GraniteShaperSaveAreaFirstBlock || offset > cursor || cursor > area.size() ||
+        cursor - offset < GraniteShaperConfigurationBytes) return invalid;
+    const auto begin = area.begin() + offset;
+    auto out = previewAmdCurveShaper(std::vector<std::uint8_t>(begin, begin + GraniteShaperConfigurationBytes));
+    out.saveAreaOffset = offset;
+    return out;
+}
 AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &preview,
                                                const std::vector<std::uint8_t> &table) {
     AmdCurveShaperComparison invalid;
@@ -654,8 +674,7 @@ AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &prev
     for (std::size_t tier = 0; tier < result.mp5Counts.size(); ++tier) {
         for (std::size_t point = 0; point < result.mp5Counts[tier].size(); ++point) {
             const std::size_t at = 4 * (5 * point + tier);
-            const std::uint32_t bits = std::uint32_t(table[at]) | (std::uint32_t(table[at + 1]) << 8) |
-                (std::uint32_t(table[at + 2]) << 16) | (std::uint32_t(table[at + 3]) << 24);
+            const std::uint32_t bits = littleWord(table, at);
             // The receiver converts signed bytes into canonical binary32 values.
             if ((bits & 0x7f800000u) == 0x7f800000u) return invalid;
             float value = 0;

@@ -1197,14 +1197,15 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         std::ofstream file(path, std::ios::binary);
         file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
     }
+    std::vector<std::uint8_t> validTable(60);
+    granite_shaper_fixture::putWord(validTable, 0, 0xc2c60000u); // Tier 0, point 0: -99.
+    granite_shaper_fixture::putWord(validTable, 20, 0x429c0000u); // Tier 0, point 1: 78.
+    granite_shaper_fixture::putWord(validTable, 36, 0xc0800000u); // Tier 4, point 1: -4.
     for (unsigned mode = 0; mode < 10; ++mode) {
-        std::vector<std::uint8_t> table(60);
+        auto table = validTable;
         const auto setWord = [&](unsigned index, std::uint32_t word) {
-            for (unsigned i = 0; i < 4; ++i) table[4 * index + i] = std::uint8_t(word >> (8 * i));
+            granite_shaper_fixture::putWord(table, 4 * index, word);
         };
-        setWord(0, 0xc2c60000u); // Tier 0, point 0: -99.
-        setWord(5, 0x429c0000u); // Tier 0, point 1: 78.
-        setWord(9, 0xc0800000u); // Tier 4, point 1: -4.
         if (mode == 1) setWord(11, 0xc3000000u); // Tier 1, point 2: -128 differs.
         if (mode == 2) table.pop_back();
         if (mode == 3) table.push_back(0);
@@ -1221,6 +1222,31 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         const auto input = mode == 9 ? mp5Path + ".missing" : mp5Path;
         assert(run({"amd-curve-shaper-preview", "--file", path, "--mp5-file", input}, reply, factory) ==
                (mode < 2 ? 0 : 3));
+        if (emit) std::cout << reply.str();
+    }
+    assert(run({"amd-curve-shaper-preview", "--file", path, "--save-area", path}, out, factory) == 2);
+    assert(run({"amd-curve-shaper-preview", "--save-area", ""}, out, factory) == 2);
+    {
+        std::ofstream file(mp5Path, std::ios::binary);
+        file.write(reinterpret_cast<const char *>(validTable.data()), validTable.size());
+    }
+    const auto captured = granite_shaper_fixture::saveArea(bytes);
+    for (unsigned mode = 0; mode < 7; ++mode) {
+        auto area = captured;
+        using namespace granite_shaper_fixture;
+        if (mode == 2) putWord(area, cursor, UINT32_MAX);
+        if (mode == 3) putWord(area, slotEntry, 0);
+        if (mode == 4) putWord(area, slotEntry, UINT32_MAX);
+        if (mode == 5) area.pop_back();
+        if (mode == 6) area.resize(cursor + 3);
+        {
+            std::ofstream file(path, std::ios::binary);
+            file.write(reinterpret_cast<const char *>(area.data()), area.size());
+        }
+        std::vector<std::string> args{"amd-curve-shaper-preview", "--save-area", path};
+        if (mode == 1) args.insert(args.end(), {"--mp5-file", mp5Path});
+        std::ostringstream reply;
+        assert(run(args, reply, factory) == (mode < 2 ? 0 : 3));
         if (emit) std::cout << reply.str();
     }
     assert(!opens);

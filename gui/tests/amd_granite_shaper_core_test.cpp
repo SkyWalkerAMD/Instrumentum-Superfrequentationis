@@ -475,6 +475,37 @@ void closedWriteTransport() {
         return 0;
     })==0 && !t.fake->calls && !t.fake->settings);
 }
+void offlineSaveAreaBounds() {
+    using namespace granite_shaper_fixture;
+    std::vector<std::uint8_t> configuration(1428);
+    configuration[0x4c0] = 127;
+    configuration[0x4cf] = 31;
+    configuration[0x4dd] = 206;
+    const auto captured = saveArea(configuration);
+    const auto preview = previewAmdCurveShaperSaveArea(captured);
+    assert(!preview.error && preview.saveAreaOffset == payload);
+    assert(preview.tiers[0][0].baseline == 127 && preview.tiers[0][0].forwarded == -99);
+    assert(preview.tiers[4][2].saved == -50 && preview.tiers[4][2].forwarded == -50);
+    auto withTail = captured;
+    withTail.resize(GraniteShaperSaveAreaMaxBytes);
+    assert(!previewAmdCurveShaperSaveArea(withTail).error);
+    for (unsigned test = 0; test < 9; ++test) {
+        auto area = captured;
+        switch (test) {
+        case 0: area.resize(cursor + 3); break;
+        case 1: putWord(area, slotEntry, 0); break;
+        case 2: putWord(area, slotEntry, GraniteShaperSaveAreaFirstBlock - 1); break;
+        case 3: putWord(area, slotEntry, UINT32_MAX); break;
+        case 4: putWord(area, cursor, UINT32_MAX); break;
+        case 5: putWord(area, cursor, payload - 1); break;
+        case 6: putWord(area, cursor, std::uint32_t(area.size() - 1)); break;
+        case 7: area.pop_back(); break;
+        case 8: area.resize(GraniteShaperSaveAreaMaxBytes + 1); break;
+        }
+        const auto bad = previewAmdCurveShaperSaveArea(area);
+        assert(bad.error == -EINVAL && !bad.saveAreaOffset && !bad.tiers[0][0].baseline);
+    }
+}
 }
 int main() {
     fixedAndAllSignedBytes();badTierNeverPublishes();identities();exactFirmware();savedCountsWithoutPboGate();
@@ -482,5 +513,6 @@ int main() {
     writeEncodingAndInputGuards();writeIdentityAndVersionGuards();writeProtocolAndNoop();writeStaleTablesAndCaps();
     writeStateDrift();writeReadbackDifferences();writeRejectionAndLostAck();writeHalFaultBoundaries();
     writeCancellation();closedWriteTransport();
-    std::cout << "20 Granite Curve Shaper scenario groups passed\n";
+    offlineSaveAreaBounds();
+    std::cout << "21 Granite Curve Shaper scenario groups passed\n";
 }

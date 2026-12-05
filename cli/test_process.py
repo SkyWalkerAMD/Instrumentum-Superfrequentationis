@@ -58,9 +58,9 @@ for r in query_results:
         assert d['ln2_enabled'] is None and d['command'] == '0x0000005c'
         assert d['firmware_index'] in (0,1,7,127)
 assert sum(r['error'] == -22 for r in queries) == 20
-assert len(reports) == 1755, len(reports)
+assert len(reports) == 1762, len(reports)
 previews = [r for r in reports if r['command'] == 'amd-curve-shaper-preview']
-assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False] * 8
+assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False] * 8 + [True, True] + [False] * 5
 for r in previews:
     d = r['data']
     assert d['offline'] and d['expected_bytes'] == 1428 and d['unit'] == 'count'
@@ -73,7 +73,7 @@ fields = ('baseline_count', 'saved_count', 'normalized_count', 'forwarded_count'
 assert [tuple(points[i][f] for f in fields) for i in (0, 1, 13, 14)] == [
     (127, 31, 30, -99, True), (-128, -51, -50, 78, True), (0, -4, -4, -4, False), (0, 0, 0, 0, False)]
 assert 'mp5_file' not in previews[0]['data']
-for index, report in enumerate(previews[3:]):
+for index, report in enumerate(previews[3:13]):
     data = report['data']
     assert data['mp5_file'] and not data['mp5_capture_identity_verified'] and not data['mp5_commit_verified']
     assert data['mp5_matched_points'] == (15 - index if index < 2 else None)
@@ -82,6 +82,14 @@ for index, report in enumerate(previews[3:]):
         assert [data['points'][i]['mp5_count'] for i in (0, 1, 13)] == [-99, 78, -4]
         assert [i for i, point in enumerate(data['points']) if not point['mp5_matches']] == ([5] if index else [])
         assert data['points'][5]['mp5_count'] == (-128 if index else 0)
+for i, report in enumerate(previews[13:]):
+    data = report['data']
+    assert data['save_area_slot'] == 5
+    assert data['save_area_offset'] == (0x82345 if i < 2 else None)
+    if i < 2:
+        assert [{key: row[key] for key in points[0]} for row in data['points']] == points
+    if i == 1:
+        assert data['mp5_matched_points'] == 15 and all(row['mp5_matches'] for row in data['points'])
 core_status = [r for r in reports if r['command'] == 'amd-core-status-decode']
 assert len(core_status) == 19 and [r['ok'] for r in core_status] == [True]*4+[False]*15
 for i,r in enumerate(core_status):
