@@ -3525,6 +3525,52 @@ private slots:
         QVERIFY(!panel.loadTopologyRecord(path)); QVERIFY(!compare->isEnabled());
         QCOMPARE(table->rowCount(),0);
     }
+    void amdTopologySelectsAndRetainsAnExplicitApobInstance() {
+        using namespace octool::core;
+        const auto cpus=octool::platform::systemInfo().allowedCpus; QVERIFY(!cpus.empty());
+        auto *device=new amd_topology_fixture::CatalogDevice(cpus);
+        if(cpus.size()<=32) amd_apob_comparison_fixture::configure(*device,cpus);
+        AmdTuningPanel panel(std::make_shared<HardwareAccess>(std::unique_ptr<HardwareBackend>(device)));
+        auto *instance=panel.findChild<QLineEdit*>("smuTopologyInstance"); QVERIFY(instance);
+        auto *compare=panel.findChild<QPushButton*>("smuTopologyCompare"); QVERIFY(compare);
+        auto *table=panel.findChild<QTableWidget*>("smuTable");
+        auto *status=panel.findChild<QLabel*>("smuStatus");
+
+        QTemporaryDir dir; QVERIFY(dir.isValid()); const auto path=dir.filePath("instances.bin");
+        auto bytes=amd_apob_fixture::container(true);
+        const auto comparison=amd_apob_comparison_fixture::record();
+        for(std::size_t i=0;i<comparison.size();++i) bytes[80+i]=comparison[i];
+        amd_apob_fixture::word(bytes,544,UINT32_MAX);
+        QVERIFY(savePmFile(path,bytes));
+        QVERIFY(!panel.loadTopologyRecord(path)); QVERIFY(!compare->isEnabled());
+        QCOMPARE(table->rowCount(),0);
+        for(const auto &bad:QStringList{"4294967296","0x100000000","ff","-1"}) {
+            instance->setText(bad); QVERIFY(!panel.loadTopologyRecord(path)); QVERIFY(!compare->isEnabled());
+            QVERIFY(status->text().contains("Invalid APOB instance"));
+        }
+        for(const auto &maximum:QStringList{"0xFFFFFFFF","4294967295"}) {
+            instance->setText(maximum); QVERIFY(panel.loadTopologyRecord(path)); QVERIFY(compare->isEnabled());
+            QCOMPARE(table->item(2,1)->text(),QString("536"));
+            QCOMPARE(table->item(3,1)->text(),QString("4294967295"));
+        }
+        compare->click(); QTRY_VERIFY(panel.isEnabled());
+        QVERIFY(status->text().contains("requires instance 0"));
+        QCOMPARE(device->calls,0u);
+
+        instance->setText("0"); QVERIFY(!compare->isEnabled());
+        QVERIFY(status->text().contains("Reopen the topology file"));
+        QCOMPARE(table->rowCount(),0);
+        QVERIFY(panel.loadTopologyRecord(path)); QVERIFY(compare->isEnabled());
+        QCOMPARE(table->item(2,1)->text(),QString("80"));
+        QCOMPARE(table->item(3,1)->text(),QString("0"));
+        QCOMPARE(device->calls,0u);
+        if(cpus.size()<=32) {
+            compare->click(); QTRY_VERIFY(panel.isEnabled());
+            QVERIFY(table->item(0,1));
+            QVERIFY(table->item(0,1)->text().startsWith(QString("%1 matched").arg(qulonglong(cpus.size()))));
+        }
+        QCOMPARE(device->registerRequests,0u);
+    }
     void amdTopologyRecordPreservesIdsWithoutHardwareAccess() {
         auto *device=new amd_topology_fixture::Device;
         AmdTuningPanel panel(std::make_shared<HardwareAccess>(std::unique_ptr<octool::core::HardwareBackend>(device)));

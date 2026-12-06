@@ -6,12 +6,14 @@ to CPUID APIC IDs, preserving OS CPU numbers. It does not establish that a PM
 slot belongs to a physical CCD/core.
 
 In the AMD panel, open a firmware topology file, optionally select L3 cache,
-then choose **Compare file with OS CPUs**. It uses the bytes already loaded;
-loading a different or invalid file clears the previous selection. CLI uses
-the same bounded record/container format:
+then choose **Compare file with OS CPUs**. For a multi-instance container,
+select instance `0` before opening the file. The comparison uses the loaded
+bytes and the selected instance. CLI uses the same bounded record/container
+format:
 
 ```sh
 octool-cli amd-topology --all-cpus --apob topology.bin --l3
+octool-cli amd-topology --all-cpus --apob apob-container.bin --apob-instance 0
 ```
 
 `amd-topology-decode --file topology.bin` remains offline. The comparison

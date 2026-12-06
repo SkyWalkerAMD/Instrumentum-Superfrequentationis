@@ -34,6 +34,14 @@ MODULES = {
         ('transport2', '9ca8b4e78e40f98853163c8414cd61745005ed8d4cd8f7a8463c76e6b16a280e'),
     'AC991242-FBB0-42FA-AEF4-AA9746FD68E1':
         ('register-service', '61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963'),
+    '50578334-FCFD-4DCA-B3AF-47DD76E946CF':
+        ('register-service-alternate', '70436e25f99305a3688739a1f91d83ddd15364834114034a58f0bc6a9a6899d5'),
+}
+DXE_DEPENDENCIES = {
+    'AC991242-FBB0-42FA-AEF4-AA9746FD68E1':
+        (108, 'cb0df3ca206600e080ebcb01157ba86df125c033ca2dc082315dd7e0ccda17e6'),
+    '50578334-FCFD-4DCA-B3AF-47DD76E946CF':
+        (126, 'd8713fee06b06cd31991979cab9081ec4e4e14cd99943373fcfc077a9079d7ad'),
 }
 TE = runpy.run_path(str(Path(__file__).resolve().with_name('firmware-te-pe.py')))
 
@@ -97,7 +105,16 @@ def main():
             if digest(body) != expected:
                 raise ValueError('Unexpected UEFI module: ' + guid)
             (output / ('uefi-granite-' + name + '.bin')).write_bytes(body)
-            manifest['modules'].append(dict(guid=guid, name=name, bytes=len(body), sha256=expected))
+            entry = dict(guid=guid, name=name, bytes=len(body), sha256=expected)
+            if guid in DXE_DEPENDENCIES:
+                length, expected_depex = DXE_DEPENDENCIES[guid]
+                dependency = (dump / ('Section_DXE_dependency_' + guid + '_body.bin')).read_bytes()
+                if len(dependency) != length or digest(dependency) != expected_depex:
+                    raise ValueError('Unexpected DXE dependency: ' + guid)
+                depex_name = 'uefi-granite-' + name + '.depex.bin'
+                (output / depex_name).write_bytes(dependency)
+                entry.update(depex_file=depex_name, depex_bytes=length, depex_sha256=expected_depex)
+            manifest['modules'].append(entry)
         # Keep original producer, consumer and PEI allocator TE identities;
         # their separate PE32 derivatives are only static-analysis inputs.
         for name, profile in TE['GRANITE_TE_MODULES'].items():

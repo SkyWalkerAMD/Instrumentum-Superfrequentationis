@@ -106,6 +106,8 @@ struct Command {
     unsigned minimumRatio = 0, maximumRatio = 0;
     double value = 0;
     bool forEdit = false, pmMapCcds = false, pmGranite = false, topologyL3 = false, topologyAll = false;
+    bool hasApobInstance = false;
+    std::uint32_t apobInstance = 0;
     std::uint32_t pmVersion = 0;
     unsigned pmCaptured = 0, pmFusedCcds = 0;
     AmdPmOptions pmOptions;
@@ -202,6 +204,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-pbo-scalar-set") { keys.insert("--scalar"); keys.insert("--expect-raw"); keys.insert("--expect-caps"); }
     if (c.name == "amd-umc-read") { keys.insert("--bank"); keys.insert("--refresh-slot"); }
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
+    if (c.name == "amd-topology" || topologyOffline) keys.insert("--apob-instance");
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
     if (shaperOffline) { keys.insert("--save-area"); keys.insert("--mp5-file"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
@@ -255,6 +258,12 @@ Command parse(const std::vector<std::string> &args) {
     if(options.count("--apob")) {
         require(c.topologyAll,"--apob requires --all-cpus");
         c.path=get(options,"--apob"); require(!c.path.empty(),"Empty APOB path");
+    }
+    if (options.count("--apob-instance")) {
+        require(topologyOffline || (c.topologyAll && options.count("--apob")),
+            "--apob-instance requires --file or --all-cpus --apob");
+        c.apobInstance = std::uint32_t(wideInteger(get(options, "--apob-instance"), UINT32_MAX, "--apob-instance"));
+        c.hasApobInstance = true;
     }
     if (c.name == "intel-iccmax-set") {
         c.value = decimal(get(options, "--amps"), "--amps"); std::uint32_t encoded = 0;
@@ -1623,16 +1632,25 @@ Result pmTable(const Command &c) {
 }
 Result execute(const Command &c, const BackendFactory &factory) {
     Result out;
+    const std::uint32_t *instance = c.hasApobInstance ? &c.apobInstance : nullptr;
     if(c.name=="amd-topology" && !c.path.empty()) {
         std::vector<std::uint8_t> bytes; AmdApobComparison comparison;
         int error=platform::readBoundedFile(c.path,bytes,1048576);
-        if(!error) error=decodeAmdApobTopology(bytes).error;
+        if (!error) {
+            const auto record = decodeAmdApobTopology(bytes, instance);
+            error = record.error;
+            if (error && instance) comparison.detail = record.detail;
+            if (!error && instance && record.instance) {
+                error = -ENOTSUP;
+                comparison.detail = "Reference comparison requires instance 0, one or two unambiguous groups and prefix thread flags.";
+            }
+        }
         if(!error) {
             const auto before=platform::systemInfo(); error=before.affinityError;
             if(!error) {
                 HardwareService service(factory());
                 error=service.transaction([&](HardwareSession &s) {
-                    comparison=readAmdApobComparison(s,bytes,before.allowedCpus,c.topologyL3); return comparison.error;
+                    comparison=readAmdApobComparison(s,bytes,before.allowedCpus,c.topologyL3,instance); return comparison.error;
                 },int(c.timeout));
                 const auto after=platform::systemInfo();
                 if(!error && (after.affinityError || before.allowedCpus!=after.allowedCpus))
@@ -1763,7 +1781,7 @@ Result execute(const Command &c, const BackendFactory &factory) {
     } else if (c.name == "amd-topology-decode") {
         std::vector<std::uint8_t> bytes; out.error=platform::readBoundedFile(c.path,bytes,1048576);
         AmdApobTopology topology;
-        if(!out.error) { topology=decodeAmdApobTopology(bytes); out.error=topology.error; }
+        if(!out.error) { topology=decodeAmdApobTopology(bytes,instance); out.error=topology.error; }
         else { topology.error=out.error; topology.detail="Cannot read topology record."; }
         out.data={{"offline","true"},{"hardware_accessed","false"},{"path",quote(c.path)},
             {"detail",quote(topology.detail)},{"topology_record",amdApobTopologyJson(topology)}};
@@ -1791,6 +1809,7 @@ Result execute(const Command &c, const BackendFactory &factory) {
         const int error = service.transaction([&](HardwareSession &s) { out = hardware(c, s); return out.error; }, int(c.timeout));
         if (error) out.error = error;
     }
+    if (instance) out.data.emplace_back("requested_apob_instance", number(*instance));
     return out;
 }
 const char *help = R"HELP(octool-cli: Linux x86_64, no Qt or display server required
@@ -1799,7 +1818,9 @@ Usage: octool-cli COMMAND [OPTIONS]
   diagnose                         OS/CPU affinity/driver presence, no device open
   inventory                        BIOS, hwmon and bound-driver DDR4/DDR5 SPD
   spd-decode --file PATH            Decode a bounded offline SPD file
-  amd-topology-decode --file PATH   Decode an APOB record or unique-record container (reference layout)
+  amd-topology-decode --file PATH [--apob-instance ID]
+    Decode a raw APOB record or select one record from a reference-layout container.
+    Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.
   amd-core-status-decode --file PATH
     Decode an exact 528-byte Granite reference core-status GUID HOB offline.
     Stored fuse/runtime masks and three-state core bits only; no PM/physical/OS binding.
@@ -1905,8 +1926,9 @@ Usage: octool-cli COMMAND [OPTIONS]
     ascending core order. CO counts, not mV. Recheck and readback per core;
     stop on first failure, report partial completion, no retry or rollback.
   amd-topology (--cpu N | --all-cpus) [--l3]
-  amd-topology --all-cpus --apob FILE [--l3]
+  amd-topology --all-cpus --apob FILE [--apob-instance 0] [--l3]
     Compare a reference APOB record/container with available OS CPUs via CPUID.
+    Select instance 0 explicitly when the container has multiple instances.
     Model 44h SMT2 reference only; reports unmatched APICs/CPUs. Matching does
     not verify record origin, installed provider, physical targets or PM slots.
   amd-pm-read [--bclk-mhz N]        Read an already installed ryzen_smu driver

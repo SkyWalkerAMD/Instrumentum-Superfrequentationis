@@ -39,6 +39,7 @@ on:
       - 'analysis/tools/firmware-granite-map-binding.py'
       - 'analysis/tools/firmware-granite-map-inputs.py'
       - 'analysis/tools/firmware-granite-map-acquisition.py'
+      - 'analysis/tools/firmware-granite-register-core-selection.py'
       - 'analysis/tools/firmware-granite-local-config.py'
       - 'gui/tests/amd_granite_mapping_vectors.h'
       - 'gui/tests/amd_granite_core_status_vectors.h'
@@ -354,6 +355,14 @@ jobs:
             --provider-a build/firmware-input/uefi-granite-topology-provider-a.bin \
             --register-service build/firmware-input/uefi-granite-register-service.bin \
             --output build/firmware-evidence/granite-map-acquisition.json
+      - name: Compare core-coordinate selection in both Granite register services
+        run: |
+          PYTHONPATH="$PWD/build/firmware-tools/python" python3 analysis/tools/firmware-granite-register-core-selection.py \
+            --reference build/firmware-input/uefi-granite-register-service.bin \
+            --reference-depex build/firmware-input/uefi-granite-register-service.depex.bin \
+            --alternate build/firmware-input/uefi-granite-register-service-alternate.bin \
+            --alternate-depex build/firmware-input/uefi-granite-register-service-alternate.depex.bin \
+            --output build/firmware-evidence/granite-register-core-selection.json
       - name: Replay saved Curve Shaper writes and rail policy with synthetic services
         run: |
           python3 analysis/tools/firmware-granite-shaper-write.py \
@@ -470,6 +479,7 @@ jobs:
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-topology-provider-b.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-topology-provider-b --study granite_topology_provider_b
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-fabric-topology.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-fabric-topology --study granite_fabric_topology
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-register-service.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-register-service --study granite_register_service
+          python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-register-service-alternate.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-register-service-alternate --study granite_register_service_alternate
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-core-status-producer.analysis-pe.bin --original-te build/firmware-input/uefi-granite-core-status-producer.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-core-status-producer --study granite_core_status_producer
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-core-status-consumer.analysis-pe.bin --original-te build/firmware-input/uefi-granite-core-status-consumer.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-core-status-consumer --study granite_core_status_consumer
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-core-status-allocator.analysis-pe.bin --original-te build/firmware-input/uefi-granite-core-status-allocator.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-core-status-allocator --study granite_core_status_allocator

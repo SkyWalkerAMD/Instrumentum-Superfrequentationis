@@ -377,12 +377,25 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *catalog=new QPushButton("Read all available CPU topology",this); catalog->setObjectName("smuTopologyCatalog");
     catalog->setToolTip("Read CPUs allowed to this process, preserving OS and APIC IDs. Include L3 cache to compare CCD capacities.");
     catalogButtons->addWidget(catalog);
+    topologyInstance_=edit("smuTopologyInstance",QString(),this);
+    topologyInstance_->setAccessibleName("APOB instance");
+    topologyInstance_->setPlaceholderText("APOB instance");
+    topologyInstance_->setToolTip("Optional raw 32-bit APOB instance in decimal or 0x hexadecimal. Leave blank to open a file with one topology record.");
+    topologyInstance_->setMaximumWidth(145);
+    catalogButtons->addWidget(topologyInstance_);
     auto *record=new QPushButton("Open firmware topology file…",this); record->setObjectName("smuTopologyRecord");
     catalogButtons->addWidget(record);
     auto *compare=new QPushButton("Compare file with OS CPUs",this); compare->setObjectName("smuTopologyCompare");
     compare->setEnabled(false);
     compare->setToolTip("Open an APOB file first. Compare its reference APIC candidates with available OS CPUs using CPUID. Does not bind PM slots or prepare settings.");
     catalogButtons->addWidget(compare); catalogButtons->addStretch(); layout->addLayout(catalogButtons);
+    connect(topologyInstance_,&QLineEdit::textChanged,this,[this,compare] {
+        if(topologyRecord_.empty()) return;
+        topologyRecord_.clear();
+        compare->setEnabled(false);
+        invalidateCurve();
+        status_->setText("APOB instance changed. Reopen the topology file to use this selection.");
+    });
     connect(compare,&QPushButton::clicked,this,[this] { compareTopologyRecord(); });
     connect(record,&QPushButton::clicked,this,[this] {
         const auto path=QFileDialog::getOpenFileName(this,"Open APOB record or container",QString(),"Binary files (*.bin);;All files (*)");
@@ -1306,12 +1319,20 @@ bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
     if(!isEnabled()) return false;
     invalidateCurve(); table_->setRowCount(0); topologyRecord_.clear();
     findChild<QPushButton*>("smuTopologyCompare")->setEnabled(false);
+    const auto input=topologyInstance_->text().trimmed();
+    quint64 value=0;
+    if(!input.isEmpty() && !parseNumber(input,input.startsWith("0x",Qt::CaseInsensitive)?16:10,UINT32_MAX,value)) {
+        status_->setText("Invalid APOB instance. Enter a 32-bit unsigned value in decimal or 0x hexadecimal.");
+        return false;
+    }
+    const auto instance=std::uint32_t(value);
     std::vector<std::uint8_t> bytes;
     const int error=octool::platform::readBoundedFile(path.toStdString(),bytes,1048576);
     if(error) { status_->setText("Cannot read topology record: "+failure(error)); return false; }
-    const auto t=decodeAmdApobTopology(bytes);
+    const auto t=decodeAmdApobTopology(bytes,input.isEmpty()?nullptr:&instance);
     if(t.error) { status_->setText(QString::fromStdString(t.detail)); return false; }
-    topologyRecord_=bytes; findChild<QPushButton*>("smuTopologyCompare")->setEnabled(true);
+    topologyRecordInstance_=t.instance;
+    topologyRecord_=std::move(bytes); findChild<QPushButton*>("smuTopologyCompare")->setEnabled(true);
     if(t.container) {
         append(table_,{"APOB container version",QString::number(t.containerVersion)});
         append(table_,{"Container records",QString::number(t.containerRecords)});
@@ -1424,12 +1445,16 @@ void AmdTuningPanel::readTopologyCatalog() {
 void AmdTuningPanel::compareTopologyRecord() {
     using namespace octool::core;
     if(!isEnabled() || topologyRecord_.empty()) return;
-    invalidateCurve(); table_->setRowCount(0); setEnabled(false);
+    invalidateCurve();
+    const auto instance=topologyRecordInstance_;
+    if(instance) { status_->setText("Comparison discarded. Reference comparison requires instance 0."); return; }
+    setEnabled(false);
     status_->setText("Comparing file reference APIC IDs with available OS CPUs…");
     const bool includeL3=findChild<QCheckBox*>("smuTopologyL3")->isChecked();
     auto *watcher=new QFutureWatcher<AmdApobComparison>(this);
     connect(watcher,&QFutureWatcher<AmdApobComparison>::finished,this,[this,watcher] {
         const auto r=watcher->result(); setEnabled(true); table_->setRowCount(0);
+        if(topologyRecord_.empty()) { watcher->deleteLater(); return; }
         if(r.error) status_->setText(failure(r.error)+" Comparison discarded. "+QString::fromStdString(r.detail));
         else {
             append(table_,{"Reference comparison",QString("%1 matched · %2 APICs absent from available CPUs · %3 OS CPUs unmatched")
@@ -1453,11 +1478,11 @@ void AmdTuningPanel::compareTopologyRecord() {
         watcher->deleteLater();
     });
     const auto access=access_; const auto cancelled=cancelled_; const auto bytes=topologyRecord_;
-    watcher->setFuture(QtConcurrent::run([access,cancelled,bytes,includeL3] {
+    watcher->setFuture(QtConcurrent::run([access,cancelled,bytes,includeL3,instance] {
         AmdApobComparison out; const auto before=octool::platform::systemInfo();
         int error=before.affinityError;
         if(!error) error=access->transaction([&](HardwareSession &s) {
-            out=readAmdApobComparison(s,bytes,before.allowedCpus,includeL3); return out.error;
+            out=readAmdApobComparison(s,bytes,before.allowedCpus,includeL3,&instance); return out.error;
         },10000,cancelled.get());
         const auto after=octool::platform::systemInfo();
         if(!error && (after.affinityError || before.allowedCpus!=after.allowedCpus))

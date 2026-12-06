@@ -43,7 +43,9 @@ FIRMWARE_STUDIES = {
                            (('0x4e4', 'entry'),('0xbf4','FUN_'))),
     'granite_register_service': ('61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963',
         tuple((offset, 'FUN_') for offset in ('0xbec','0x428c','0x411c','0x52cc',
-              '0x5198','0x5240','0x53f0'))),
+              '0x5198','0x5240','0x53f0','0x497c','0x4898','0x7b74'))),
+    'granite_register_service_alternate': ('70436e25f99305a3688739a1f91d83ddd15364834114034a58f0bc6a9a6899d5',
+        tuple((offset, 'FUN_') for offset in ('0x3890', '0x37c4', '0xb068', '0x8eb8'))),
     'firmware_transport': ('7b5302929acb73d0a6a56842af62850b1b017e5c8d1fe1ccbc22a25551d06e67',
                            (('0x1464', 'entry'),)),
     'firmware_limits': ('7da8e70b76a41f065bfa645b04bdcb58a1cdab3f02bcae111c3c8581467e9f4d',
@@ -212,8 +214,8 @@ def main():
                      coordinate_kind='virtual-address', coordinate_map=derivation['procedures'],
                      basis='Pinned original IA32 TE entry, HOB producer/consumer/allocator and called helpers; ImageBase + RVA')
         (output / 'analysis-derivation.json').write_text(json.dumps(derivation, indent=2) + '\n', encoding='utf-8')
-    elif args.study in ('granite_topology_provider_a', 'granite_topology_provider_b',
-                      'granite_fabric_topology', 'granite_register_service'):
+    elif args.study in ('granite_topology_provider_a', 'granite_topology_provider_b', 'granite_fabric_topology',
+                        'granite_register_service', 'granite_register_service_alternate'):
         # These PE images have base zero and file offsets equal to RVAs here.
         # Their installer constructs a function table at runtime; REA's default
         # discovery leaves some entries as labels. Declare only the pinned

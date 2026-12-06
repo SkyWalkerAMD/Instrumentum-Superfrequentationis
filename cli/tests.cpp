@@ -34,6 +34,7 @@
 #include "tests/intel_tvb_table_fixture.h"
 #include "tests/spd_fixture.h"
 #include "tests/pstates_electrical_fixture.h"
+#include <algorithm>
 #include <cassert>
 #include <cerrno>
 #include <iostream>
@@ -1161,6 +1162,32 @@ void offlineTopologyDoesNotCreateBackend() {
         if(mode==8) assert(json.find("\"selected_record_offset\":80")!=std::string::npos);
         if(emit) std::cout<<json;
     }
+    const auto raw = amd_apob_fixture::record();
+    const auto duplicate = amd_apob_fixture::container(true);
+    auto distinct = duplicate;
+    amd_apob_fixture::word(distinct, 536 + 8, UINT32_MAX);
+    auto malformed = distinct;
+    amd_apob_fixture::word(malformed, 992 + 12, 0);
+    const struct {
+        const std::vector<std::uint8_t> &bytes;
+        const char *instance;
+        int error;
+    } selectors[] = {
+        {raw, "0x102", 0}, {raw, "0", -ENOENT}, {duplicate, "258", -EEXIST},
+        {distinct, "4294967295", 0}, {distinct, "1", -ENOENT}, {malformed, "258", -EINVAL}
+    };
+    for (const auto &scenario : selectors) {
+        {
+            std::ofstream file(path, std::ios::binary);
+            file.write(reinterpret_cast<const char *>(scenario.bytes.data()), scenario.bytes.size());
+        }
+        std::ostringstream out;
+        assert(run({"amd-topology-decode", "--file", path, "--apob-instance", scenario.instance},
+            out, factory) == (scenario.error ? 3 : 0));
+        const auto json = out.str();
+        assert(json.find("\"error\":" + std::to_string(scenario.error) + ",") != std::string::npos);
+        if (emit) std::cout << json;
+    }
     assert(!opens);
 }
 void offlineShaperPreviewDoesNotCreateBackend() {
@@ -1312,12 +1339,19 @@ void apobComparisonCommands() {
         const auto cpus=octool::platform::systemInfo().allowedCpus; assert(cpus.size()==1);
         char path[]="/tmp/octool-apob-compare-XXXXXX"; const int fd=mkstemp(path); assert(fd>=0); close(fd);
         struct Remove { const char *path; ~Remove() { unlink(path); } } cleanup{path};
-        for(unsigned mode=0;mode<12;++mode) {
+        for(unsigned mode=0;mode<17;++mode) {
             auto bytes=amd_apob_comparison_fixture::record();
             if(mode==2) bytes[0x63]=255;
             if(mode==3) bytes[8]=1;
             if(mode==4) bytes[0x33]=0;
             if(mode==5) bytes.resize(455);
+            if (mode >= 12) {
+                auto container = amd_apob_fixture::container(true);
+                std::copy(bytes.begin(), bytes.end(), container.begin() + 80);
+                std::copy(bytes.begin(), bytes.end(), container.begin() + 536);
+                if (mode != 16) amd_apob_fixture::word(container, 80 + 8, 1);
+                bytes = std::move(container);
+            }
             { std::ofstream f(path,std::ios::binary); f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()); }
             amd_topology_fixture::CatalogDevice d(cpus); amd_apob_comparison_fixture::configure(d,cpus);
             auto &cpu=d.devices.at(cpus[0]);
@@ -1329,14 +1363,17 @@ void apobComparisonCommands() {
             unsigned opens=0; std::ostringstream out;
             std::vector<std::string> args={"amd-topology","--all-cpus","--apob",mode==6?std::string(path)+".missing":path};
             if(mode==1) args.push_back("--l3");
-            assert(run(args,out,[&] { ++opens; return std::unique_ptr<HardwareBackend>(new Borrowed(d)); })==(mode<3?0:3));
-            if(mode==5 || mode==6) assert(!opens);
-            if(mode>=3 && mode<=6) assert(!d.calls);
+            if (mode >= 12 && mode <= 14) args.insert(args.end(), {"--apob-instance", std::to_string(mode - 12)});
+            if (mode == 16) args.insert(args.end(), {"--apob-instance", "0"});
+            const bool good = mode < 3 || mode == 12;
+            assert(run(args,out,[&] { ++opens; return std::unique_ptr<HardwareBackend>(new Borrowed(d)); })==(good?0:3));
+            if (mode == 5 || mode == 6 || mode >= 13) assert(!opens);
+            if ((mode >= 3 && mode <= 6) || mode >= 13) assert(!d.calls);
             assert(!d.registerRequests);
             const auto json=out.str();
             assert(json.find("\"runtime_write_enabled\":false")!=std::string::npos);
             assert(json.find("\"pm_slot_mapping_verified\":false")!=std::string::npos);
-            assert(json.find(mode<3?"\"inputs_rechecked\":true":"\"candidates\":[]")!=std::string::npos);
+            assert(json.find(good?"\"inputs_rechecked\":true":"\"candidates\":[]")!=std::string::npos);
             if(emit) std::cout<<json;
         }
         return 0;
@@ -1350,7 +1387,16 @@ void apobComparisonInvalidBeforeOpen() {
         {"amd-topology","--all-cpus","--apob",""},
         {"amd-topology","--all-cpus","--apob","a","--apob","b"},
         {"amd-topology","--all-cpus","--apob","a","--apply"},
-        {"amd-topology-decode","--file","a","--apob","b"}}) {
+        {"amd-topology-decode","--file","a","--apob","b"},
+        {"amd-topology","--all-cpus","--apob-instance","0"},
+        {"amd-topology","--cpu","0","--apob-instance","0"},
+        {"amd-topology-decode","--apob-instance","0"},
+        {"amd-topology-decode","--file","a","--apob-instance"},
+        {"amd-topology-decode","--file","a","--apob-instance","0","--apob-instance","1"},
+        {"amd-topology-decode","--file","a","--apob-instance","0x"},
+        {"amd-topology-decode","--file","a","--apob-instance","4294967296"},
+        {"amd-topology","--all-cpus","--apob","a","--apob-instance","0x100000000"},
+        {"amd-topology","--all-cpus","--apob","a","--apob-instance","-1"}}) {
         unsigned opens=0; std::ostringstream out;
         assert(run(args,out,[&] { ++opens; return std::unique_ptr<HardwareBackend>(); })==2 && !opens);
     }

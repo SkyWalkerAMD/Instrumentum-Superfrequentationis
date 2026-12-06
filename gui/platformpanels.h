@@ -79,7 +79,9 @@ private:
     octool::core::SmuTarget pboTarget_;
     octool::core::AmdCurveSnapshot curveSnapshot_;
     octool::core::SmuTarget curveTarget_;
+    QLineEdit *topologyInstance_;
     std::vector<std::uint8_t> topologyRecord_;
+    std::uint32_t topologyRecordInstance_ = 0;
     unsigned curveRevision_ = 0;
     QComboBox *profile_, *command_;
     QLabel *status_;

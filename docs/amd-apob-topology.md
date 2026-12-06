@@ -6,10 +6,10 @@ verify the file's origin, runtime provider or PM/physical mapping.
 
 The GUI and CLI share a bounded offline decoder for an **APOB group 3,
 type 3 record**, including its complete 48-byte header (16-byte fields and
-32-byte HMAC). Complete APOB containers with exactly one such record are also
-accepted; see the [handoff and container follow-up](amd-apob-handoff.md). This is a recovered
-component of the firmware topology path. It does not connect PM storage slots
-to physical CCDs, OS CPUs or firmware tuning targets.
+32-byte HMAC). Complete APOB containers can supply a unique record by its raw
+instance value. The [handoff and container follow-up](amd-apob-handoff.md)
+describes the checks. Physical CCD, OS CPU and firmware target identity remain
+separate from the decoded record.
 
 The [APIC consumer follow-up](amd-apob-apic-enumeration.md) now replays the
 sorter, provider getters and APIC constructor together. The selected caller
@@ -20,6 +20,7 @@ In AMD tuning, choose **Open firmware topology file…**. In the CLI:
 
 ```sh
 octool-cli amd-topology-decode --file topology-record.bin
+octool-cli amd-topology-decode --file apob-container.bin --apob-instance 0x100
 ```
 
 Input is a raw record or complete APOB container, not a BIOS image, a CPUID

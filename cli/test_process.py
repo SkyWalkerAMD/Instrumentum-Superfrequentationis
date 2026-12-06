@@ -58,7 +58,7 @@ for r in query_results:
         assert d['ln2_enabled'] is None and d['command'] == '0x0000005c'
         assert d['firmware_index'] in (0,1,7,127)
 assert sum(r['error'] == -22 for r in queries) == 20
-assert len(reports) == 1762, len(reports)
+assert len(reports) == 1773, len(reports)
 previews = [r for r in reports if r['command'] == 'amd-curve-shaper-preview']
 assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False] * 8 + [True, True] + [False] * 5
 for r in previews:
@@ -123,20 +123,21 @@ for i,r in enumerate(core_status):
         assert d['fuse_flag'] is None and d['inverse_control_flag'] is None
 run('amd-core-status-decode',code=2)
 comparisons=[r for r in reports if 'apob_comparison' in r['data']]
-assert len(comparisons)==12 and [r['ok'] for r in comparisons]==[True]*3+[False]*9
+assert [r['ok'] for r in comparisons]==[True]*3+[False]*9+[True]+[False]*4
 for i,r in enumerate(comparisons):
     c=r['data']['apob_comparison']
     assert c['error']==r['error'] and not r['data']['register_accessed']
     assert not any(c[k] for k in ('runtime_provider_verified','record_origin_verified','record_hmac_verified',
         'physical_mapping_verified','pm_slot_mapping_verified','runtime_write_enabled','complete_reference_match'))
-    if i<3:
+    if i in (0,1,2,12):
+        partial=i==2
         assert c['inputs_rechecked'] and c['topology_catalog']['rechecked']
         assert c['topology_catalog']['requested_cpus']==[cpu]
-        assert c['matched']==(1 if i<2 else 0) and c['missing_apics']==(31 if i<2 else 16)
-        assert c['unmatched_os_cpus']==([] if i<2 else [cpu])
+        assert c['matched']==(0 if partial else 1) and c['missing_apics']==(16 if partial else 31)
+        assert c['unmatched_os_cpus']==([cpu] if partial else [])
         candidates=c['candidates']
-        assert [x['reference_apic_id'] for x in candidates]==(list(range(16,32))+list(range(16)) if i<2 else list(range(16)))
-        assert [x['os_cpu'] for x in candidates if x['os_cpu'] is not None]==([cpu] if i<2 else [])
+        assert [x['reference_apic_id'] for x in candidates]==(list(range(16)) if partial else list(range(16,32))+list(range(16)))
+        assert [x['os_cpu'] for x in candidates if x['os_cpu'] is not None]==([] if partial else [cpu])
         assert all(x['stored_core_id']==15-x['core_ordinal'] for x in candidates)
         assert c['cpuid_inputs'][0]['fn80000001'][0]==0xb40f40
         assert c['cpuid_inputs'][0]['fn0000000b_0']==[1,2,0x100,31]
@@ -144,8 +145,12 @@ for i,r in enumerate(comparisons):
     else:
         assert c['candidates']==c['cpuid_inputs']==c['unmatched_os_cpus']==c['topology_catalog']['cpus']==[]
         assert not c['inputs_rechecked'] and c['matched'] is None and c['missing_apics'] is None
+assert [r['error'] for r in comparisons[12:]]==[0,-95,-2,-17,-17]
+assert [r['data'].get('requested_apob_instance') for r in comparisons[12:]]==[0,1,2,None,0]
 apob=[r for r in reports if r['command']=='amd-topology-decode']
-assert len(apob)==12 and sum(r['ok'] for r in apob)==2
+assert len(apob)==18 and sum(r['ok'] for r in apob)==4
+assert [r['error'] for r in apob[12:]]==[0,-2,-17,0,-2,-22]
+assert [r['data']['requested_apob_instance'] for r in apob[12:]]==[258,0,258,0xffffffff,1,258]
 for r in apob:
     if 'topology_record' not in r['data']:
         assert not r['ok']
@@ -156,6 +161,7 @@ for r in apob:
         'physical_mapping_verified','os_cpu_mapping_verified','pm_slot_mapping_verified','record_hmac_verified'))
     assert t['record_header_bytes']==48
     if r['ok']:
+        assert t['instance']==r['data'].get('requested_apob_instance',258)
         assert [g['stored_id'] for g in t['groups']]==[8,4]
         routes=t['reference_register_routes']
         assert routes['evidence']=='asus-creator-2503-d20482f8-static'
@@ -171,8 +177,9 @@ for r in apob:
         c=t['groups'][0]['subgroups'][0]['cores'][1]
         assert c['stored_id']==2 and c['thread_flags']==[0,1] and c['thread_prefix_count']==0
         if t['source']=='offline-apob-container':
-            assert t['container']==dict(version=5,record_count=3,selected_record_offset=80)
-            assert t['input_bytes']==584 and t['bytes']==456
+            second=t['instance']==0xffffffff
+            assert t['container']==dict(version=5,record_count=4 if second else 3,selected_record_offset=536 if second else 80)
+            assert t['input_bytes']==(1040 if second else 584) and t['bytes']==456
         else:
             assert t['container'] is None and t['input_bytes']==456
     else:

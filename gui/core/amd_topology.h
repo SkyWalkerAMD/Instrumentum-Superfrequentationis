@@ -83,7 +83,8 @@ struct AmdApobTopology {
     std::vector<AmdApobGroup> groups;
 };
 // Offline group 3/type 3 record INCLUDING its 48-byte header (16-byte fields
-// plus 32-byte HMAC), or a complete APOB container with exactly one such record.
+// plus 32-byte HMAC), or a complete APOB container with exactly one matching record.
+// If supplied, instance must match the raw record or exactly one container record.
 // The whole container is bounds checked before returning any decoded groups.
 // HMAC is not verified. Other records and header extensions are not interpreted.
 // Reference: ASUS ProArt X870E-CREATOR WIFI 2503, D20482F8 protocol providers.
@@ -92,7 +93,8 @@ struct AmdApobTopology {
 // Reference routes describe two DIFFERENT pinned protocol +0x48 selectors.
 // Only raw nonzero flags 0/1 produce candidates; the firmware's unchecked
 // thread argument is never accepted here. No provider or write is selected.
-AmdApobTopology decodeAmdApobTopology(const std::vector<std::uint8_t> &record);
+AmdApobTopology decodeAmdApobTopology(const std::vector<std::uint8_t> &record,
+                                     const std::uint32_t *instance=nullptr);
 std::string amdApobTopologyJson(const AmdApobTopology &topology);
 struct AmdApobCpuCandidate {
     unsigned group=0, subgroup=0, core=0, thread=0;
@@ -119,7 +121,9 @@ struct AmdApobComparison {
 // storage order are NOT verified. Even a complete APIC match is only a
 // reference comparison, never a physical target authorization.
 // Bounds/shape errors precede CPUID; any read/change discards all candidates.
+// An optional selector can identify instance 0 in a multi-instance container.
 AmdApobComparison readAmdApobComparison(HardwareSession &session,
-    const std::vector<std::uint8_t> &record,const std::vector<unsigned> &cpus,bool includeL3=false);
+    const std::vector<std::uint8_t> &record,const std::vector<unsigned> &cpus,bool includeL3=false,
+    const std::uint32_t *instance=nullptr);
 std::string amdApobComparisonJson(const AmdApobComparison &comparison);
 } }

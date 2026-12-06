@@ -184,7 +184,7 @@ std::string amdTopologyCatalogJson(const AmdTopologyCatalog &t) {
     if(!t.error) for(std::size_t i=0;i<t.cpus.size();++i) { if(i) out+=','; out+=amdTopologyJson(t.cpus[i]); }
     return out+"]}";
 }
-AmdApobTopology decodeAmdApobTopology(const std::vector<std::uint8_t> &record) {
+AmdApobTopology decodeAmdApobTopology(const std::vector<std::uint8_t> &record,const std::uint32_t *instance) {
     AmdApobTopology out; out.bytes=record.size(); out.inputBytes=record.size();
     if(record.size()>1048576) { out.error=-EFBIG; out.detail="Topology record exceeds 1 MiB."; return out; }
     const auto word=[&](std::size_t at) {
@@ -209,14 +209,18 @@ AmdApobTopology decodeAmdApobTopology(const std::vector<std::uint8_t> &record) {
             const std::size_t size=word(at+12);
             if(size<48 || size>record.size()-at) return fail(-EINVAL,"Invalid APOB record size in container.");
             ++records;
-            if(word(at)==3 && word(at+4)==3) { ++matches; selected=at; selectedBytes=size; }
+            if(word(at)==3 && word(at+4)==3 && (!instance || word(at+8)==*instance)) {
+                ++matches; selected=at; selectedBytes=size;
+            }
             at+=size;
         }
-        if(!matches) return fail(-ENOENT,"No group 3/type 3 topology record in APOB container.");
-        if(matches!=1) return fail(-EEXIST,"Multiple topology records: extract the intended instance before decoding.");
+        if(!matches) return fail(-ENOENT,instance?"Requested APOB topology instance was not found in the container.":
+                                               "No group 3/type 3 topology record in APOB container.");
+        if(matches!=1) return fail(-EEXIST,instance?"Multiple APOB topology records match the requested instance.":
+                                                 "Multiple topology records: select the intended instance before decoding.");
         std::vector<std::uint8_t> single(selectedBytes);
         for(std::size_t i=0;i<selectedBytes;++i) single[i]=record[selected+i];
-        auto decoded=decodeAmdApobTopology(single);
+        auto decoded=decodeAmdApobTopology(single,instance);
         decoded.container=true; decoded.inputBytes=record.size();
         decoded.containerVersion=word(4); decoded.containerRecords=records; decoded.recordOffset=selected;
         return decoded;
@@ -225,6 +229,9 @@ AmdApobTopology decodeAmdApobTopology(const std::vector<std::uint8_t> &record) {
     if(record.size()<0x1c8) { out.error=-EINVAL; out.detail="Truncated APOB topology record (minimum 456 bytes)."; return out; }
     if(word(0)!=3 || word(4)!=3) { out.error=-ENOTSUP; out.detail="Expected a single APOB group 3/type 3 record, including its header."; return out; }
     if(word(12)!=record.size()) { out.error=-EINVAL; out.detail="Declared record length does not match the file."; return out; }
+    if(instance && word(8)!=*instance) {
+        out.error=-ENOENT; out.detail="Raw APOB topology record does not match the requested instance."; return out;
+    }
     out.instance=word(8); out.extensionBytes=record.size()-0x1c8;
     while(out.referenceThreadStride<2 && record[0x33+out.referenceThreadStride]) ++out.referenceThreadStride;
     std::array<std::set<std::pair<std::uint32_t,unsigned>>,2> routeKeys;
@@ -325,8 +332,9 @@ std::string amdApobTopologyJson(const AmdApobTopology &t) {
     return out+"]}";
 }
 AmdApobComparison readAmdApobComparison(HardwareSession &s,
-    const std::vector<std::uint8_t> &bytes,const std::vector<unsigned> &cpus,bool includeL3) {
-    AmdApobComparison out; out.record=decodeAmdApobTopology(bytes);
+    const std::vector<std::uint8_t> &bytes,const std::vector<unsigned> &cpus,bool includeL3,
+    const std::uint32_t *instance) {
+    AmdApobComparison out; out.record=decodeAmdApobTopology(bytes,instance);
     out.catalog.requestedCpus=cpus; out.catalog.l3Requested=includeL3;
     const auto fail=[&](int error,const char *detail) {
         out.error=error; out.detail=detail; out.inputsRechecked=false; out.completeReferenceMatch=false;
