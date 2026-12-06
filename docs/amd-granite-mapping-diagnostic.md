@@ -100,6 +100,11 @@ These expected tables come from firmware instruction execution, separately
 from the new C++ mapping implementation. `amd_granite_mapping_core_test --emit`
 emits those saved vectors for GUI/CLI parity checks.
 
+The [offline core-status HOB projection](amd-granite-map-binding.md#reference-pm-storage-projection)
+uses the same PM storage layout implementation. It only needs the HOB presence
+mask and an explicit table version. This diagnostic still requires full mask
+words and an explicit SMT mode to compute command ranks and indexes.
+
 Nine core test groups cover those oracle tables, rejected mismatches, sparse
 targets, empty present targets, all mask-bit classes, SMT sibling aliases,
 every low-byte mask in either target, JSON trust boundaries, and non-default

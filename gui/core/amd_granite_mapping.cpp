@@ -34,38 +34,53 @@ void unsignedList(std::ostringstream &s,const std::vector<unsigned> &values) {
     s << ']';
 }
 }
-AmdGraniteMapping diagnoseAmdGraniteMapping(const AmdGraniteMappingInput &input) {
-    AmdGraniteMapping out;
-    out.input=input;
-    out.commandRemap.fill(0xffff);
-    if(input.tableVersion!=0x620105 && input.tableVersion!=0x620205) {
+AmdGranitePmSlotLayout amdGranitePmSlotLayout(std::uint32_t tableVersion, std::uint32_t presenceMask) {
+    AmdGranitePmSlotLayout out;
+    if(tableVersion!=0x620105 && tableVersion!=0x620205) {
         out.error=-ENOTSUP;
         out.detail="Only reference Granite PM versions 0x620105 and 0x620205 are supported";
         return out;
     }
-    if(input.presenceMask==0 || (input.presenceMask&~3u)) {
+    if(presenceMask==0 || (presenceMask&~3u)) {
         out.error=-EINVAL;
         out.detail="The reference presence mask must contain one or both of bits 0 and 1";
         return out;
     }
-    const unsigned width=input.tableVersion==0x620205 ? 2u : 1u;
-    const unsigned present=(input.presenceMask&1u)+((input.presenceMask>>1)&1u);
+    const unsigned width=tableVersion==0x620205 ? 2u : 1u;
+    const unsigned present=(presenceMask&1u)+((presenceMask>>1)&1u);
     if(width!=present) {
         out.error=-EINVAL;
         out.detail="The supplied presence mask disagrees with the PM table storage width";
         return out;
     }
-    out.pmCcdSlots=width;
+    out.width=width;
+    int slot=0;
+    for(unsigned target=0;target<out.targetSlots.size();++target)
+        if(presenceMask&(1u<<target)) out.targetSlots[target]=slot++;
+    return out;
+}
+AmdGraniteMapping diagnoseAmdGraniteMapping(const AmdGraniteMappingInput &input) {
+    AmdGraniteMapping out;
+    out.input=input;
+    out.commandRemap.fill(0xffff);
+    const auto layout=amdGranitePmSlotLayout(input.tableVersion,input.presenceMask);
+    if(layout.error) {
+        out.error=layout.error;
+        out.detail=layout.detail;
+        return out;
+    }
+    out.pmCcdSlots=layout.width;
     out.threadsPerCore=input.smt ? 2u : 1u;
     const unsigned stride=input.smt ? 32u : 16u;
-    unsigned storageRank=0,activeRank=0;
+    unsigned activeRank=0;
     for(unsigned target=0;target<2;++target) {
         AmdGraniteMappingTarget t;
         t.firmwareTarget=target;
         t.rawCoreMask=input.coreMasks[target];
-        t.present=(input.presenceMask&(1u<<target))!=0;
+        t.pmCcdSlot=layout.targetSlots[target];
+        t.present=t.pmCcdSlot>=0;
         if(t.present) {
-            t.pmCcdSlot=int(storageRank);
+            const auto storageRank=unsigned(t.pmCcdSlot);
             t.storedCoreMask=t.rawCoreMask&0xffffu;
             t.enumeratedCoreMask=t.storedCoreMask&0xffu;
             t.discardedHighBits=t.rawCoreMask&0xffff0000u;
@@ -93,7 +108,6 @@ AmdGraniteMapping diagnoseAmdGraniteMapping(const AmdGraniteMappingInput &input)
                 }
                 out.coreSlots.push_back(c);
             }
-            ++storageRank;
         }
         out.targets.push_back(t);
     }

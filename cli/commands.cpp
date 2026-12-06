@@ -107,6 +107,7 @@ struct Command {
     double value = 0;
     bool forEdit = false, pmMapCcds = false, pmGranite = false, topologyL3 = false, topologyAll = false;
     bool hasApobInstance = false;
+    bool coreStatusPmProjection = false;
     std::uint32_t apobInstance = 0;
     std::uint32_t pmVersion = 0;
     unsigned pmCaptured = 0, pmFusedCcds = 0;
@@ -206,6 +207,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
     if (c.name == "amd-topology" || topologyOffline) keys.insert("--apob-instance");
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
+    if (coreStatusOffline) keys.insert("--pm-version");
     if (shaperOffline) { keys.insert("--save-area"); keys.insert("--mp5-file"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
@@ -507,7 +509,11 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-umc-read") { c.umc.bank = uintOption(options, "--bank", 22); c.umc.refreshSlot = uintOption(options, "--refresh-slot", 15); }
     if (c.name == "spd-decode") { c.path = get(options, "--file"); require(!c.path.empty(), "Empty SPD path"); }
     if (topologyOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path"); }
-    if (coreStatusOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path"); }
+    if (coreStatusOffline) {
+        c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path");
+        c.coreStatusPmProjection=options.count("--pm-version")!=0;
+        if(c.coreStatusPmProjection) c.pmVersion=uintOption(options,"--pm-version",UINT32_MAX);
+    }
     if (shaperOffline) {
         c.shaperSaveArea = options.count("--save-area") != 0;
         require(c.shaperSaveArea != (options.count("--file") != 0), "Use exactly one of --file or --save-area");
@@ -1757,8 +1763,18 @@ Result execute(const Command &c, const BackendFactory &factory) {
         std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,528);
         AmdGraniteCoreStatus r;
         if(!out.error){r=decodeAmdGraniteCoreStatus(bytes);out.error=r.error;}
+        AmdGranitePmSlotLayout projection;
+        if(c.coreStatusPmProjection && !out.error) {
+            projection=amdGranitePmSlotLayout(c.pmVersion,r.presenceMask);
+            out.error=projection.error;
+        }
+        const bool valid=r.valid && !out.error;
+        const char *detail="Caller-supplied 528-byte firmware status HOB, not acquired from hardware. The 524-byte allocation request is rounded to eight-byte alignment; the last four padding bytes have no decoded meaning. Two target indexes and eight core-bit positions per target. Absent targets contain ff/0/zero-state sentinel rows, not measured fuse states. For present targets, fuse-disabled takes precedence over runtime-enabled; overlapping masks are retained. Only low eight mask bits were stored, so this record cannot reconstruct the SMU mapper's low sixteen bits or establish PM, APOB, physical CCD or OS identities. The two flags are not decoded as SMT.";
+        if(projection.error) detail=projection.detail;
+        else if(c.coreStatusPmProjection && valid)
+            detail="Reference PM storage positions derived from the HOB presence mask and the supplied table version. Same-boot applicability and physical identities remain unverified.";
         std::vector<std::string> targets;
-        if(r.valid)for(const auto &target:r.targets) {
+        if(valid)for(const auto &target:r.targets) {
             std::vector<std::string> states;
             for(unsigned bit=0;bit<target.states.size();++bit)
                 states.push_back(object({{"core_bit",number(bit)},{"code",number(target.states[bit])},
@@ -1770,14 +1786,29 @@ Result execute(const Command &c, const BackendFactory &factory) {
         out.data={{"path",quote(c.path)},{"captured_bytes",number(bytes.size())},{"expected_bytes",number(528)},
             {"payload_bytes",number(500)},{"allocation_request_bytes",number(524)},{"alignment_padding_bytes",number(4)},
             {"format",quote("Granite reference GUID HOB")},{"reference_guid",quote("0cdfa7da-0d0b-41f0-b98b-0f6359c0857f")},
-            {"valid",boolean(r.valid && !out.error)},{"presence_mask",r.valid?hex(r.presenceMask):"null"},
-            {"fuse_flag",r.valid?number(r.fuseFlag):"null"},{"inverse_control_flag",r.valid?number(r.inverseControlFlag):"null"},
+            {"valid",boolean(valid)},{"presence_mask",valid?hex(r.presenceMask):"null"},
+            {"fuse_flag",valid?number(r.fuseFlag):"null"},{"inverse_control_flag",valid?number(r.inverseControlFlag):"null"},
             {"targets",array(targets)},{"stored_mask_bits",number(8)},
             {"offline","true"},{"hardware_accessed","false"},{"origin_verified","false"},
             {"flags_are_smt","false"},{"mapper_upper_bits_available","false"},
             {"smu_enabled_mask_equivalence_verified","false"},{"pm_slot_mapping_verified","false"},
             {"apob_binding_verified","false"},{"physical_ccd_mapping_verified","false"},{"os_cpu_mapping_verified","false"},
-            {"detail",quote("Caller-supplied 528-byte firmware status HOB, not acquired from hardware. The 524-byte allocation request is rounded to eight-byte alignment; the last four padding bytes have no decoded meaning. Two target indexes and eight core-bit positions per target. Absent targets contain ff/0/zero-state sentinel rows, not measured fuse states. For present targets, fuse-disabled takes precedence over runtime-enabled; overlapping masks are retained. Only low eight mask bits were stored, so this record cannot reconstruct the SMU mapper's low sixteen bits or establish PM, APOB, physical CCD or OS identities. The two flags are not decoded as SMT.")}};
+            {"detail",quote(detail)}};
+        if(c.coreStatusPmProjection) {
+            std::string value="null";
+            if(valid) {
+                std::vector<std::string> slots;
+                for(unsigned target=0;target<projection.targetSlots.size();++target) {
+                    const int slot=projection.targetSlots[target];
+                    if(slot<0) continue;
+                    slots.push_back(object({{"firmware_target_index",number(target)},
+                        {"pm_ccd_slot",number(slot)},{"first_pm_core_slot",number(8*slot)}}));
+                }
+                value=object({{"table_version",hex(c.pmVersion)},{"pm_ccd_slots",number(projection.width)},
+                    {"same_boot_verified","false"},{"target_slots",array(slots)}});
+            }
+            out.data.emplace_back("pm_storage_projection",std::move(value));
+        }
     } else if (c.name == "amd-topology-decode") {
         std::vector<std::uint8_t> bytes; out.error=platform::readBoundedFile(c.path,bytes,1048576);
         AmdApobTopology topology;
@@ -1821,9 +1852,10 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-topology-decode --file PATH [--apob-instance ID]
     Decode a raw APOB record or select one record from a reference-layout container.
     Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.
-  amd-core-status-decode --file PATH
+  amd-core-status-decode --file PATH [--pm-version 0x620105|0x620205]
     Decode an exact 528-byte Granite reference core-status GUID HOB offline.
-    Stored fuse/runtime masks and three-state core bits only; no PM/physical/OS binding.
+    Display stored fuse/runtime masks and three-state core bits. Optionally
+    project reference PM storage slots from the presence mask and supplied version.
   cpu --cpu N                      CPU identity
   register-read --space msr --cpu N --address A
   register-read --space mmio --address A --width 1|2|4|8

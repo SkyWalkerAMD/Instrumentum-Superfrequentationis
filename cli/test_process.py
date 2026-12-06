@@ -58,7 +58,7 @@ for r in query_results:
         assert d['ln2_enabled'] is None and d['command'] == '0x0000005c'
         assert d['firmware_index'] in (0,1,7,127)
 assert sum(r['error'] == -22 for r in queries) == 20
-assert len(reports) == 1773, len(reports)
+assert len(reports) == 1780, len(reports)
 previews = [r for r in reports if r['command'] == 'amd-curve-shaper-preview']
 assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False] * 8 + [True, True] + [False] * 5
 for r in previews:
@@ -91,9 +91,10 @@ for i, report in enumerate(previews[13:]):
     if i == 1:
         assert data['mp5_matched_points'] == 15 and all(row['mp5_matches'] for row in data['points'])
 core_status = [r for r in reports if r['command'] == 'amd-core-status-decode']
-assert len(core_status) == 19 and [r['ok'] for r in core_status] == [True]*4+[False]*15
-for i,r in enumerate(core_status):
+assert len(core_status) == 26 and [r['ok'] for r in core_status] == [True]*4+[False]*15+[True]*2+[False]*5
+for i,r in enumerate(core_status[:19]):
     d=r['data']
+    assert 'pm_storage_projection' not in d
     assert d['offline'] and d['valid']==r['ok'] and d['expected_bytes']==528
     assert (d['payload_bytes'],d['allocation_request_bytes'],d['alignment_padding_bytes'])==(500,524,4)
     assert d['stored_mask_bits']==8
@@ -120,6 +121,21 @@ for i,r in enumerate(core_status):
                 assert c['state']==(('fuse_disabled','runtime_enabled','runtime_not_enabled')[expected] if t['present'] else 'absent')
     else:
         assert d['targets']==[] and d['presence_mask'] is None
+        assert d['fuse_flag'] is None and d['inverse_control_flag'] is None
+assert [r['error'] for r in core_status[19:]] == [0,0,-22,-95,-22,-22,-95]
+for i,r in enumerate(core_status[19:]):
+    d=r['data']
+    assert d['offline'] and d['valid']==r['ok'] and d['expected_bytes']==528
+    assert not any(d[k] for k in ('hardware_accessed','origin_verified','flags_are_smt',
+        'mapper_upper_bits_available','smu_enabled_mask_equivalence_verified',
+        'pm_slot_mapping_verified','apob_binding_verified','physical_ccd_mapping_verified','os_cpu_mapping_verified'))
+    if i < 2:
+        assert d['pm_storage_projection']==dict(table_version=('0x00620105','0x00620205')[i],
+            pm_ccd_slots=i+1,same_boot_verified=False,target_slots=[
+                dict(firmware_target_index=target,pm_ccd_slot=slot,first_pm_core_slot=8*slot)
+                for slot,target in enumerate(((1,),(0,1))[i])])
+    else:
+        assert d['pm_storage_projection'] is None and d['targets']==[] and d['presence_mask'] is None
         assert d['fuse_flag'] is None and d['inverse_control_flag'] is None
 run('amd-core-status-decode',code=2)
 comparisons=[r for r in reports if 'apob_comparison' in r['data']]

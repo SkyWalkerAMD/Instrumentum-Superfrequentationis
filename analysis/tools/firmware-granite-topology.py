@@ -26,6 +26,39 @@ def instructions(path,body,sha):
     return code
 
 
+def startup_packets(smu, sc, present, active, core_masks, slice_type):
+    width = present.bit_count()
+    vm = slice_type(smu, sc)
+    vm.r.update(a1=0x50000, a5=0x8164, a6=0x6814)
+    for start, size in ((0x8164, 0x300), (0xae30, 0x200), (0x8ae4, 0x40)):
+        for offset in range(size):
+            vm.put(start + offset, 0, 1)
+    vm.put(0x50098, present)
+    vm.put(0x5008c, active)
+    vm.put(0x8164 + 0x2a, width, 2)
+    vm.put(0x8164 + 0x2c, active.bit_count(), 2)
+    for i, mask in enumerate(core_masks):
+        vm.put(0x8164 + 0x34 + 2 * i, mask, 2)
+    # Select a supplied configuration byte, avoiding an unrelated fuse read.
+    vm.put(0x81e4 + 0xf9, 1, 1)
+    vm.put(0x81e4 + 0xfa, 7, 1)
+    for i in range(2):
+        vm.put(0x6814 + 4 + 4 * i, 0x8019d20)
+    for i in range(4):
+        vm.putf(0xaf18 + 4 * i, 1 + i)
+    vm.run(0x1d827, 0x1da2e)
+
+    packets = []
+    expected_addresses = set()
+    for target in range(2):
+        if present & (1 << target):
+            base = 0xf8000000 + (target + 2) * 0x100000 + 0x19d20
+            expected_addresses.update(range(base, base + 0x70))
+            packets.append(bytes(vm.get(base + i, 1) for i in range(0x70)))
+    assert {address for address in vm.ram if address >= 0xf8000000} == expected_addresses
+    return packets
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for key in ('smu','mp5','smu-study','mp5-study','output'): p.add_argument('--'+key,type=Path,required=True)
@@ -49,22 +82,8 @@ def main():
         core_masks=[first if present&1 else 0,second if present&2 else 0]
         active=sum(1<<i for i,mask in enumerate(core_masks) if mask)
         ids=[i for i in range(2) if present&(1<<i)];width=len(ids)
-        vm=Slice(smu,sc);vm.r.update(a1=0x50000,a5=0x8164,a6=0x6814)
-        for start,size in ((0x8164,0x300),(0xae30,0x200),(0x8ae4,0x40)):
-            for offset in range(size):vm.put(start+offset,0,1)
-        vm.put(0x50098,present);vm.put(0x5008c,active)
-        vm.put(0x8164+0x2a,width,2);vm.put(0x8164+0x2c,active.bit_count(),2)
-        for i,mask in enumerate(core_masks):vm.put(0x8164+0x34+2*i,mask,2)
-        # Select a supplied configuration byte, avoiding the fuse-reader call.
-        vm.put(0x81e4+0xf9,1,1);vm.put(0x81e4+0xfa,7,1)
-        for i in range(2):vm.put(0x6814+4+4*i,0x8019d20)
-        for i in range(4):vm.putf(0xaf18+4*i,1+i)
-        vm.run(0x1d827,0x1da2e)
-        expected_addresses=set()
-        for slot,target in enumerate(ids):
-            base=0xf8000000+(target+2)*0x100000+0x19d20
-            expected_addresses.update(range(base,base+0x70))
-            packet=bytes(vm.get(base+i,1) for i in range(0x70))
+        for slot,packet in enumerate(startup_packets(smu,sc,present,active,core_masks,Slice)):
+            target=ids[slot]
             assert packet[0]==target and packet[0x18]==slot and packet[0x11]==width
             assert packet[2]==sum(bool(active&(1<<i)) for i in range(target))
             assert packet[0x10]==int(bool(active&(1<<target)) and not (active&((1<<target)-1)))
@@ -79,7 +98,6 @@ def main():
             for row in range(12):
                 assert writes[0x4b4+18*8*width*4+4*(row*width+slot)]==0x3f000000+144+row
             packet_count+=1;copy_words+=len(writes);trace.update(packet)
-        assert {address for address in vm.ram if address>=0xf8000000}==expected_addresses
         cases.append(dict(present_mask=present,active_mask=active,core_masks=core_masks,
                           firmware_target_ids_by_storage_slot=ids,width=width))
     # Connect the fixed local core storage stride to counter read windows. The

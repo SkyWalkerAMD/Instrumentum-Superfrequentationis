@@ -52,9 +52,9 @@ With the second argument zero, it accumulates without publishing that snapshot.
 
 The proof then executes `0x2cae8..0x2cb6a`, including the subtraction of the
 previous latched timer and counter. The resulting CCD row 6 source `0x128a8`
-equals the `0x128cc` counter rate in the checked finite test domain. This is an
-explicit shared-source relation, not a claim that differently ordered
-binary32 expressions are universally bit-identical.
+equals the `0x128cc` counter rate in the checked finite test domain with
+synchronized baselines. The two calculations use different binary32
+operation orders.
 
 ## Coverage and boundaries
 
@@ -77,6 +77,39 @@ overflow, non-finite inputs and actual reciprocal approximation are not
 covered. The first two counters cross uint32 wrap in selected cases; this does
 not establish coherent peripheral reads or real sample freshness. Adjacent
 row 8 prelude values are fixtures and do not establish that row's event.
+
+## Counter baselines at reset and transition
+
+The [reset and transition proof](../analysis/tools/firmware-granite-counter-reset.py)
+follows `0x2d6e8`, called at `0x2e441`. The reset copies the current timer to
+each core and the row 6 previous timer at `0x1289c`, and initializes that row's
+previous counter at `0x128a4` to zero. It then calls `0x2d698`, which primes
+the separate accumulation path with the supplied current timer, counter and
+auxiliary words. The first publication after reset can therefore differ even
+when the two calculations use the same elapsed interval. With a starting
+counter of 64, a first result of 65 and eight elapsed ticks, the PM table exports
+0.8125 for row 6 and the accumulation path reports approximately 0.0125.
+
+The `0x2a1f3..0x2a207` sequence accumulates before a transition and primes the
+accumulator again immediately afterward. The accumulator excludes the
+simulated transition interval and its counter increments. Row 6 retains its
+previous publication baseline and includes the full interval in the checked
+cases. Reports derived from a reset or transition can use different baselines
+even when both values come from the same underlying counter.
+
+The replay uses the original reset, primer, row computation and PM scatter.
+It checks 288 reset/export cases, including 216 first-window differences, seven
+primer rejection cases, and 24 transition cases, including 12 divergences.
+The second reset window agrees in the tested fixtures. Register words, the
+transition's peripheral effects and reciprocal results are supplied by the
+test. The exported row retains its existing scale and unknown physical unit.
+
+```sh
+python3 analysis/tools/firmware-granite-counter-reset.py \
+  --mp5 build/firmware-input/mp5-62-54-body.bin \
+  --study build/firmware-evidence/mp5/smu-study.json \
+  --output build/firmware-evidence/granite-counter-reset.json
+```
 
 ## Why this still does not prove GHz or percent
 

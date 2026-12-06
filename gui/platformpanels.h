@@ -82,6 +82,8 @@ private:
     QLineEdit *topologyInstance_;
     std::vector<std::uint8_t> topologyRecord_;
     std::uint32_t topologyRecordInstance_ = 0;
+    QComboBox *coreStatusPmVersion_;
+    QString coreStatusSummary_;
     unsigned curveRevision_ = 0;
     QComboBox *profile_, *command_;
     QLabel *status_;

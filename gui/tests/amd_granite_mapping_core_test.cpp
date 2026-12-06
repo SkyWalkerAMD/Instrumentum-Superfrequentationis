@@ -42,6 +42,18 @@ void invalidInputsHaveNoMappings() {
     assert(diagnoseAmdGraniteMapping(input(0,3,255,255)).error==-ENOTSUP);
     assert(diagnoseAmdGraniteMapping(input(0x620205,1,255,255)).error==-EINVAL);
 }
+void referenceStorageLayoutUsesOnlyPresence() {
+    const auto first=amdGranitePmSlotLayout(0x620105,1);
+    const auto second=amdGranitePmSlotLayout(0x620105,2);
+    const auto both=amdGranitePmSlotLayout(0x620205,3);
+    assert((!first.error && first.width==1 && first.targetSlots==std::array<int,2>{{0,-1}}));
+    assert((!second.error && second.width==1 && second.targetSlots==std::array<int,2>{{-1,0}}));
+    assert((!both.error && both.width==2 && both.targetSlots==std::array<int,2>{{0,1}}));
+    for(const auto &invalid:{amdGranitePmSlotLayout(0,1),amdGranitePmSlotLayout(0x620105,3),
+                             amdGranitePmSlotLayout(0x620205,0),amdGranitePmSlotLayout(0x620205,7)}) {
+        assert((invalid.error && !invalid.width && invalid.targetSlots==std::array<int,2>{{-1,-1}}));
+    }
+}
 void sparseTargetKeepsPmPositions() {
     const auto m=diagnoseAmdGraniteMapping(input(0x620105,2,0xffffffff,0x81));
     assert(!m.error && m.pmCcdSlots==1 && m.activeTargets==1 && m.enabledCores==2);
@@ -163,9 +175,9 @@ void emitReferenceVectors() {
 int main(int argc,char **argv) {
     if(argc==2 && std::string(argv[1])=="--emit") { emitReferenceVectors(); return 0; }
     if(argc!=1) return 2;
-    referenceByteOracles(); invalidInputsHaveNoMappings(); sparseTargetKeepsPmPositions();
+    referenceByteOracles(); invalidInputsHaveNoMappings(); referenceStorageLayoutUsesOnlyPresence(); sparseTargetKeepsPmPositions();
     emptyTargetsRemainPmSlots(); allMaskBitsRetainTheirDistinctMeaning();
     smtChangesStrideAndPreservesSiblingAliases(); everyByteMaskKeepsStableLocalSlots();
     jsonRetainsInputsAndUnverifiedBoundary(); jsonIgnoresTheProcessLocale();
-    std::cout << "9 AMD Granite mapping scenario groups passed\n";
+    std::cout << "10 AMD Granite mapping scenario groups passed\n";
 }

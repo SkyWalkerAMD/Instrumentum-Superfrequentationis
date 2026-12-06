@@ -1307,6 +1307,7 @@ void offlineCoreStatusDoesNotCreateBackend() {
         assert(json.find("\"hardware_accessed\":false")!=std::string::npos);
         assert(json.find("\"pm_slot_mapping_verified\":false")!=std::string::npos);
         assert(json.find("\"os_cpu_mapping_verified\":false")!=std::string::npos);
+        assert(json.find("\"pm_storage_projection\"")==std::string::npos);
         if(mode<4) {
             assert(json.find("\"valid\":true")!=std::string::npos);
             assert(json.find("\"firmware_target_index\":1")!=std::string::npos);
@@ -1314,6 +1315,38 @@ void offlineCoreStatusDoesNotCreateBackend() {
             assert(json.find("\"targets\":[]")!=std::string::npos);
             assert(json.find("\"presence_mask\":null")!=std::string::npos);
             assert(json.find("\"fuse_flag\":null")!=std::string::npos);
+        }
+        if(emit) std::cout<<json;
+    }
+    struct Scenario {
+        unsigned fixture;
+        const char *version;
+        int error;
+        bool malformed;
+    };
+    const Scenario projections[]={
+        {1,"0x620105",0,false}, {0,"0x620205",0,false},
+        {1,"0x620205",-EINVAL,false}, {1,"0x620305",-ENOTSUP,false},
+        {1,"0x620105",-EINVAL,true}, {2,"0x620105",-EINVAL,false},
+        {1,"0",-ENOTSUP,false}
+    };
+    for(const auto &scenario:projections) {
+        auto bytes=granite_core_status_fixture::bytes(granite_core_status_fixture::vectors[scenario.fixture]);
+        if(scenario.malformed) bytes[8]^=1;
+        { std::ofstream file(path,std::ios::binary); file.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()); }
+        std::ostringstream out;
+        assert(run({"amd-core-status-decode","--file",path,"--pm-version",scenario.version},out,factory)==(scenario.error?3:0));
+        const auto json=out.str();
+        assert(json.find("\"error\":"+std::to_string(scenario.error)+",")!=std::string::npos);
+        assert(json.find("\"hardware_accessed\":false")!=std::string::npos);
+        assert(json.find("\"pm_slot_mapping_verified\":false")!=std::string::npos);
+        if(scenario.error) {
+            assert(json.find("\"pm_storage_projection\":null")!=std::string::npos);
+            assert(json.find("\"targets\":[]")!=std::string::npos);
+        } else {
+            assert(json.find("\"same_boot_verified\":false")!=std::string::npos);
+            assert(json.find(scenario.fixture ? "\"firmware_target_index\":1,\"pm_ccd_slot\":0,\"first_pm_core_slot\":0" :
+                "\"firmware_target_index\":1,\"pm_ccd_slot\":1,\"first_pm_core_slot\":8")!=std::string::npos);
         }
         if(emit) std::cout<<json;
     }
@@ -1327,7 +1360,13 @@ void coreStatusInvalidBeforeOpen() {
         {"amd-core-status-decode","--file","a","--apply"},
         {"amd-core-status-decode","--file","a","--cpu","0"},
         {"amd-core-status-decode","--file","a","--platform","granite-ridge"},
-        {"amd-core-status-decode","--file","a","--apob","b"}}) {
+        {"amd-core-status-decode","--file","a","--apob","b"},
+        {"amd-core-status-decode","--pm-version","0x620105"},
+        {"amd-core-status-decode","--file","a","--pm-version"},
+        {"amd-core-status-decode","--file","a","--pm-version","0x"},
+        {"amd-core-status-decode","--file","a","--pm-version","0x100000000"},
+        {"amd-core-status-decode","--file","a","--pm-version","0x620105","--pm-version","0x620205"},
+        {"amd-topology-decode","--file","a","--pm-version","0x620105"}}) {
         std::ostringstream out;
         assert(run(args,out,[&] { ++opens; return std::unique_ptr<HardwareBackend>(); })==2);
     }

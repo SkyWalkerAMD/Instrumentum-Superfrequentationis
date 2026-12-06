@@ -22,7 +22,9 @@ GUI 和 CLI 现同步提供[保存偏移写入](amd-granite-shaper-write.md)：
 
 新增 `amd-core-status-decode --file capture.hob`，与 GUI 同步离线解码一份
 528 字节的[参考固件核心状态记录](amd-granite-map-binding.md)：申请 524 字节后按 8 字节对齐，最后 4 字节仅为填充。保留两套独立掩码
-和三种核心状态，缺席目标单独标注；不访问硬件，不据此绑定 PM、物理 CCD 或 OS 核心。
+和三种核心状态，缺席目标单独标注。可加 `--pm-version 0x620105` 或 `--pm-version 0x620205`，
+按 HOB 的存在掩码显示对应参考 PM 布局中的存储槽位。单目标记录中，固件目标 1 也可占用
+PM CCD 槽 0。文件来源、与 PM 捕获是否同一启动及物理 CCD／OS 核心绑定仍需独立核实。
 
 新增 [Granite Ridge 四状态 DPM 策略表](amd-granite-dpm-policy.md)：
 `amd-pm-decode` / `amd-pm-native-read --platform granite-ridge` 与 GUI 同步显示

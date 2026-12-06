@@ -4675,6 +4675,67 @@ private slots:
         }
         QCOMPARE(d->calls,0u);QCOMPARE(d->settings,0u);
     }
+    void graniteCoreStatusProjectsReferencePmSlotsWithoutHardware() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = directory.filePath("core-status.hob");
+        auto *device = new AmdPboFixture;
+        AmdTuningPanel panel(std::make_shared<HardwareAccess>(std::unique_ptr<octool::core::HardwareBackend>(device)), nullptr, 130);
+        auto *format = panel.findChild<QComboBox *>("smuCoreStatusPmVersion");
+        auto *table = panel.findChild<QTableWidget *>("smuTable");
+        auto *status = panel.findChild<QLabel *>("smuStatus");
+        QVERIFY(format && table && status);
+        QCOMPARE(format->currentData().toUInt(), 0u);
+        const auto initialStatus = status->text();
+        format->setCurrentIndex(format->findData(0x620105u));
+        QCOMPARE(status->text(), initialStatus);
+
+        const auto &targetOne = granite_core_status_fixture::vectors[1];
+        QCOMPARE(targetOne.presenceMask, 2u);
+        QVERIFY(savePmFile(path, granite_core_status_fixture::bytes(targetOne)));
+        QVERIFY(panel.loadCoreStatusRecord(path));
+        QCOMPARE(table->rowCount(), 16);
+        QCOMPARE(table->columnCount(), 9);
+        QCOMPARE(table->horizontalHeaderItem(7)->text(), QString("Reference PM CCD slot"));
+        QCOMPARE(table->horizontalHeaderItem(8)->text(), QString("Reference PM core slot"));
+        for (int bit = 0; bit < 8; ++bit) {
+            QCOMPARE(table->item(bit, 7)->text(), QString("—"));
+            QCOMPARE(table->item(bit, 8)->text(), QString("—"));
+            QCOMPARE(table->item(8 + bit, 7)->text(), QString("0"));
+            QCOMPARE(table->item(8 + bit, 8)->text(), QString::number(bit));
+        }
+        QVERIFY(status->text().contains("Reference PM 0x620105"));
+        QVERIFY(status->text().contains("same-boot match"));
+
+        format->setCurrentIndex(format->findData(0x620205u));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(table->columnCount(), 2);
+        QVERIFY(status->text().contains("Reopen the core-status file"));
+        QVERIFY(!panel.loadCoreStatusRecord(path));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(table->columnCount(), 2);
+        QVERIFY(status->text().contains("disagrees with the PM table storage width"));
+
+        const auto &bothTargets = granite_core_status_fixture::vectors[0];
+        QCOMPARE(bothTargets.presenceMask, 3u);
+        QVERIFY(savePmFile(path, granite_core_status_fixture::bytes(bothTargets)));
+        QVERIFY(panel.loadCoreStatusRecord(path));
+        QCOMPARE(table->item(8, 7)->text(), QString("1"));
+        QCOMPARE(table->item(15, 8)->text(), QString("15"));
+
+        auto *apply = panel.findChild<QPushButton *>("pboShaperApply");
+        QVERIFY(apply);
+        apply->click();
+        const auto otherStatus = status->text();
+        QVERIFY(otherStatus.contains("Read the complete Curve Shaper table"));
+        format->setCurrentIndex(format->findData(0u));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(status->text(), otherStatus);
+        QVERIFY(panel.loadCoreStatusRecord(path));
+        QCOMPARE(table->columnCount(), 7);
+        QCOMPARE(device->calls, 0u);
+        QCOMPARE(device->settings, 0u);
+    }
     void graniteCoreStatusInvalidationAndFailedImports() {
         QTemporaryDir directory;QVERIFY(directory.isValid());const auto path=directory.filePath("core-status.hob");
         auto bytes=granite_core_status_fixture::bytes(granite_core_status_fixture::vectors[0]);QVERIFY(savePmFile(path,bytes));

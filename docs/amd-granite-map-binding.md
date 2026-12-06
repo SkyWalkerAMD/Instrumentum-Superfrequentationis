@@ -9,7 +9,8 @@ open.
 The reference firmware reads the disabled-fuse byte and the enabled-core
 register independently, then records a three-state result for each local core.
 This supplies a concrete producer and consumer for a **core-status GUID HOB**.
-It does not supply a PM-to-APOB, physical CCD, APIC or OS-CPU binding.
+An explicit PM version allows a projection into the reference storage layout.
+PM-to-APOB, physical CCD, APIC and OS-CPU binding remain unverified.
 
 The source remains ASUS ProArt X870E-CREATOR WIFI BIOS 2503. The user's
 9950X3D is unavailable and its installed BIOS is unknown. Register values,
@@ -144,6 +145,44 @@ with the complement of the disabled byte would falsely yield eight state-1
 positions. A set bit in both masks yields state zero, retaining fuse priority.
 Synthetic overlap cases establish branch behavior, not a claim that a target
 machine actually has contradictory register contents.
+
+## Reference PM storage projection
+
+Choose the corresponding PM version next to **Open firmware core status** in
+the GUI, or run the CLI with an explicit version.
+
+```sh
+octool-cli amd-core-status-decode --file capture.hob --pm-version 0x620105
+```
+
+`0x620105` requires one present target and `0x620205` requires two. In a
+single-target HOB where only firmware target 1 is present, that target
+occupies reference PM CCD slot 0 and its eight local core bits occupy PM core
+slots 0–7. With both targets present, target 0 occupies slots 0–7 and target 1
+occupies slots 8–15. Disabled or inactive core bits retain their storage
+positions. An incompatible version or presence count returns an error.
+
+The composed replay feeds common synthetic register inputs into the actual PEI
+HOB producer, SMU fuse extraction and initializer, and startup packet slice.
+Across 400 cases and 400 packets, storage rank followed the presence bits.
+The MP5 scatter also placed all eight local core positions at each of the
+four tested target/slot pairs across the single- and dual-target layouts.
+Two counterexamples hold the entire HOB and PM storage layout constant while
+changing command ranks via a mask bit above bit 7 or changing SMT via bit 10.
+The projection uses the imported HOB. Capture origin, same-boot applicability,
+current enablement and physical identities remain unverified.
+
+```sh
+PYTHONPATH=build/firmware-tools/python python3 analysis/tools/firmware-granite-hob-pm-slots.py \
+  --producer build/firmware-input/uefi-granite-core-status-producer.bin \
+  --consumer build/firmware-input/uefi-granite-core-status-consumer.bin \
+  --allocator build/firmware-input/uefi-granite-core-status-allocator.bin \
+  --smu build/firmware-input/smu-62-54-body.bin \
+  --smu-study build/firmware-evidence/smu/smu-study.json \
+  --mp5 build/firmware-input/mp5-62-54-body.bin \
+  --mp5-study build/firmware-evidence/mp5/smu-study.json \
+  --output build/firmware-evidence/granite-hob-pm-slots.json
+```
 
 ## GMB-03: a separate consumer uses this exact HOB
 

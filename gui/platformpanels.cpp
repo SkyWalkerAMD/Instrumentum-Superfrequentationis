@@ -4,6 +4,7 @@
 #include "core/amd_curve.h"
 #include "core/amd_topology.h"
 #include "core/amd_granite_core_status.h"
+#include "core/amd_granite_mapping.h"
 #include "core/spd.h"
 #include "platform/linux_inventory.h"
 #include "platform/linux_inventory_native.h"
@@ -402,8 +403,20 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
         if(!path.isEmpty()) loadTopologyRecord(path);
     });
     connect(catalog,&QPushButton::clicked,this,[this] { readTopologyCatalog(); });
-    auto *coreStatus=new QPushButton("Open firmware core status…",this);coreStatus->setObjectName("smuCoreStatusOpen");
-    layout->addWidget(coreStatus);
+    auto *coreStatusRow = new QHBoxLayout;
+    auto *coreStatus = new QPushButton("Open firmware core status…", this);
+    coreStatus->setObjectName("smuCoreStatusOpen");
+    coreStatusPmVersion_ = new QComboBox(this);
+    coreStatusPmVersion_->setObjectName("smuCoreStatusPmVersion");
+    coreStatusPmVersion_->setAccessibleName("Core status PM format");
+    coreStatusPmVersion_->setToolTip("Select a PM version to show reference storage slots from the imported HOB.");
+    coreStatusPmVersion_->addItem("HOB only", 0u);
+    coreStatusPmVersion_->addItem("PM 0x620105", 0x620105u);
+    coreStatusPmVersion_->addItem("PM 0x620205", 0x620205u);
+    coreStatusRow->addWidget(coreStatus);
+    coreStatusRow->addWidget(coreStatusPmVersion_);
+    coreStatusRow->addStretch();
+    layout->addLayout(coreStatusRow);
     connect(coreStatus,&QPushButton::clicked,this,[this] {
         const auto path=QFileDialog::getOpenFileName(this,"Open reference core-status GUID HOB",QString(),"Core-status records (*.hob *.bin);;All files (*)");
         if(!path.isEmpty())loadCoreStatusRecord(path);
@@ -411,6 +424,12 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     table_ = table({"Item", "Result"}, this, layout); table_->setObjectName("smuTable");
     status_ = description("Ready. No hardware access has been performed.", layout, this); status_->setObjectName("smuStatus");
     copyButton(this, buttons, table_, status_);
+    connect(coreStatusPmVersion_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+        if (coreStatusSummary_.isEmpty() || !table_->rowCount()) return;
+        const bool showingCoreStatusSummary = status_->text() == coreStatusSummary_;
+        invalidateCurve();
+        if (showingCoreStatusSummary) status_->setText("PM format changed. Reopen the core-status file.");
+    });
     connect(encode,&QPushButton::clicked,this,[this,ccd,core,mhz] {
         using namespace octool::core;
         quint64 ccdValue=0, coreValue=0, frequencyValue=0; std::uint32_t encoded=0;
@@ -434,6 +453,7 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
 AmdTuningPanel::~AmdTuningPanel() { cancelled_->store(true); }
 void AmdTuningPanel::invalidateCurve() {
     ++curveRevision_; curveSnapshot_ = {}; pboSnapshot_ = {}; pboCaps_ = {}; powerSnapshot_ = {}; fmaxSnapshot_ = {}; shaperSnapshot_ = {};
+    coreStatusSummary_.clear();
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
 }
 bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path) {
@@ -1292,25 +1312,43 @@ bool AmdTuningPanel::loadCoreStatusRecord(const QString &path) {
     if(status.error || !status.valid) {
         status_->setText("Invalid reference core-status GUID HOB. A complete, consistent 528-byte record is required. Previous results cleared.");return false;
     }
-    table_->setColumnCount(7);
-    table_->setHorizontalHeaderLabels({"Firmware target","Present in record","Disabled mask (low 8)","Enabled mask (low 8)",
-        "Local core bit","Raw state","Recorded state"});
+    const auto pmVersion = coreStatusPmVersion_->currentData().toUInt();
+    const auto pmSlots = pmVersion ? amdGranitePmSlotLayout(pmVersion, status.presenceMask) : AmdGranitePmSlotLayout{};
+    if (pmSlots.error) {
+        status_->setText(QString::fromLatin1(pmSlots.detail) + ". Previous results cleared.");
+        return false;
+    }
+    QStringList headers{"Firmware target","Present in record","Disabled mask (low 8)","Enabled mask (low 8)",
+        "Local core bit","Raw state","Recorded state"};
+    if (pmVersion) headers << "Reference PM CCD slot" << "Reference PM core slot";
+    table_->setColumnCount(int(headers.size()));
+    table_->setHorizontalHeaderLabels(headers);
     for(const auto &target:status.targets)for(unsigned core=0;core<8;++core) {
         const QString state=!target.present?"Absent target (fill value)":target.states[core]==0?"Excluded by fuse mask":
             target.states[core]==1?"Enabled in register":"Not enabled in register";
-        append(table_,{QString::number(target.index),target.present?"Yes":"No",hexValue(target.disabledMask,1),hexValue(target.enabledMask,1),
-            QString::number(core),QString::number(target.states[core]),state});
+        QStringList cells{QString::number(target.index),target.present?"Yes":"No",hexValue(target.disabledMask,1),hexValue(target.enabledMask,1),
+            QString::number(core),QString::number(target.states[core]),state};
+        if (pmVersion) {
+            const int slot = pmSlots.targetSlots[target.index];
+            cells << (slot >= 0 ? QString::number(slot) : QString("—"))
+                  << (slot >= 0 ? QString::number(8 * slot + int(core)) : QString("—"));
+        }
+        append(table_, cells);
         const QString note=QString("Target %1: disabled/enabled mask overlap %2. Fuse exclusion has priority; overlapping raw bits are retained. ")
             .arg(target.index).arg(hexValue(target.overlapMask,1))+
-            "Local firmware coordinates only; this record does not identify PM slots, APIC IDs or OS CPUs.";
-        for(int column=0;column<7;++column)table_->item(table_->rowCount()-1,column)->setToolTip(note);
+            (pmVersion ? "Reference PM slots follow the HOB presence mask and selected format." :
+                "Local firmware coordinates only; this record does not identify PM slots, APIC IDs or OS CPUs.");
+        for(int column=0;column<table_->columnCount();++column)table_->item(table_->rowCount()-1,column)->setToolTip(note);
     }
-    status_->setText(QString("Offline caller-supplied core-status HOB · 528 bytes (524 requested, 4 padding) · presence %1. "
+    coreStatusSummary_ = QString("Offline caller-supplied core-status HOB · 528 bytes (524 requested, 4 padding) · presence %1. "
         "Opaque flags: fuse bit-8 OR %2; inverse control bit-8 OR %3. Mask overlap target 0 / 1: %4 / %5.\n"
         "The record retains only low-8 masks; the SMU mapper uses low-16 masks. These flags use bit 8, while the mapper's SMT input uses bit 10. "
         "Origin, runtime provider and PM / physical CCD / APIC / OS CPU binding remain unverified. Absent-target rows are fill values. No hardware access or edit preparation.")
         .arg(hexValue(status.presenceMask,1)).arg(status.fuseFlag).arg(status.inverseControlFlag)
-        .arg(hexValue(status.targets[0].overlapMask,1)).arg(hexValue(status.targets[1].overlapMask,1)));
+        .arg(hexValue(status.targets[0].overlapMask,1)).arg(hexValue(status.targets[1].overlapMask,1));
+    if (pmVersion) coreStatusSummary_ += QString("\nReference PM %1 · %2 CCD slot(s) derived from HOB presence. A same-boot match to a PM capture is unverified.")
+        .arg(hexValue(pmVersion, 3)).arg(pmSlots.width);
+    status_->setText(coreStatusSummary_);
     return true;
 }
 bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
