@@ -626,12 +626,9 @@ bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
     }
     return true;
 }
-AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload) {
+namespace {
+AmdCurveShaperPreview previewShaperConfiguration(const std::uint8_t *payload) {
     AmdCurveShaperPreview out;
-    if (payload.size() != GraniteShaperConfigurationBytes) {
-        out.error = -EINVAL;
-        return out;
-    }
     constexpr std::size_t baselineOffset = 0x4c0;
     constexpr std::size_t savedOffset = 0x4cf;
     const auto signedByte = [](unsigned byte) { return byte < 128 ? int(byte) : int(byte) - 256; };
@@ -649,6 +646,24 @@ AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &pay
     }
     return out;
 }
+}
+AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload) {
+    if (payload.size() == GraniteShaperConfigurationBytes) return previewShaperConfiguration(payload.data());
+    AmdCurveShaperPreview invalid;
+    invalid.error = -EINVAL;
+    return invalid;
+}
+AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t> &image) {
+    if (image.size() < GraniteShaperLocalMinimumBytes || image.size() > GraniteShaperCaptureMaxBytes) {
+        AmdCurveShaperPreview invalid;
+        invalid.error = -EINVAL;
+        return invalid;
+    }
+    auto out = previewShaperConfiguration(image.data() + GraniteShaperLocalConfigOffset);
+    out.callbackGate = image[GraniteShaperLocalGateOffset];
+    out.callbackGateValid = true;
+    return out;
+}
 AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area) {
     constexpr std::size_t directory = 0x80220;
     constexpr std::size_t slotEntry = directory + 4 * GraniteShaperSaveAreaSlot;
@@ -660,8 +675,7 @@ AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8
     const std::uint32_t cursor = littleWord(area, cursorEntry);
     if (offset < GraniteShaperSaveAreaFirstBlock || offset > cursor || cursor > area.size() ||
         cursor - offset < GraniteShaperConfigurationBytes) return invalid;
-    const auto begin = area.begin() + offset;
-    auto out = previewAmdCurveShaper(std::vector<std::uint8_t>(begin, begin + GraniteShaperConfigurationBytes));
+    auto out = previewShaperConfiguration(area.data() + offset);
     out.saveAreaOffset = offset;
     return out;
 }

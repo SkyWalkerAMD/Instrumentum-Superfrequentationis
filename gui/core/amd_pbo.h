@@ -237,9 +237,13 @@ bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
 // Raw SMU 98.84.0 configuration payload at 0x134c4, supplied by the caller.
 // The payload has no format or origin marker for this diagnostic.
 constexpr std::size_t GraniteShaperConfigurationBytes = 0x594;
+constexpr std::size_t GraniteShaperLocalConfigOffset = 0x134c4;
+constexpr std::size_t GraniteShaperLocalGateOffset = 0x82fd;
+constexpr std::size_t GraniteShaperLocalMinimumBytes = GraniteShaperLocalConfigOffset + GraniteShaperConfigurationBytes;
+constexpr std::size_t GraniteShaperCaptureMaxBytes = 1024 * 1024;
 constexpr unsigned GraniteShaperSaveAreaSlot = 5;
 constexpr std::size_t GraniteShaperSaveAreaFirstBlock = 0x81564;
-constexpr std::size_t GraniteShaperSaveAreaMaxBytes = 1024 * 1024;
+constexpr std::size_t GraniteShaperSaveAreaMaxBytes = GraniteShaperCaptureMaxBytes;
 struct AmdCurveShaperPreviewPoint {
     int baseline = 0;
     int saved = 0;
@@ -251,8 +255,14 @@ struct AmdCurveShaperPreview {
     int error = 0;
     std::array<std::array<AmdCurveShaperPreviewPoint, 3>, 5> tiers{};
     std::uint32_t saveAreaOffset = 0;
+    bool callbackGateValid = false;
+    std::uint8_t callbackGate = 0;
 };
 AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload);
+// File byte zero is SMU-local address zero. Only this input supplies the gate
+// byte tested by feature callback 8. Zero takes its Shaper calculation branch
+// when invoked. The byte alone gives no history of callback execution.
+AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t> &image);
 // Offline capture beginning at the SMU save-area base. Slot 5 must fall
 // entirely inside the written prefix identified by the allocation cursor.
 AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area);

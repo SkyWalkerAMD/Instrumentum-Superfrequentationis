@@ -270,6 +270,13 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *applyShaper=new QPushButton("Apply saved offsets…",this);applyShaper->setObjectName("pboShaperApply");shaperEdit->addWidget(applyShaper);
     form->addRow("Read full Shaper table first · one tier",shaperEdit);
     auto *offlineShaper = new QHBoxLayout;
+    shaperFormat_ = new QComboBox(this);
+    shaperFormat_->setObjectName("pboShaperFileFormat");
+    shaperFormat_->setAccessibleName("Shaper file format");
+    shaperFormat_->setToolTip("For SMU local memory, file byte zero must correspond to SMU local address zero.");
+    shaperFormat_->addItem("Configuration / save area", false);
+    shaperFormat_->addItem("SMU local memory (base 0)", true);
+    offlineShaper->addWidget(shaperFormat_);
     auto *previewShaper = new QPushButton("Open Shaper file…", this);
     previewShaper->setObjectName("pboShaperPreview");
     offlineShaper->addWidget(previewShaper);
@@ -277,14 +284,17 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     compareShaper->setObjectName("pboShaperMp5Compare");
     offlineShaper->addWidget(compareShaper);
     form->addRow("Granite 98.84.0 · offline preview", offlineShaper);
-    connect(previewShaper, &QPushButton::clicked, this, [this] {
-        const auto path = QFileDialog::getOpenFileName(this, "Open Granite Shaper configuration or SMU save area",
-            QString(), "Shaper files (*.bin);;All files (*)");
+    auto chooseShaperFile = [this] {
+        const QString title = shaperFormat_->currentData().toBool() ? "Open Granite SMU local memory starting at address zero" :
+            "Open Granite Shaper configuration or SMU save area";
+        return QFileDialog::getOpenFileName(this, title, QString(), "Shaper files (*.bin);;All files (*)");
+    };
+    connect(previewShaper, &QPushButton::clicked, this, [this, chooseShaperFile] {
+        const auto path = chooseShaperFile();
         if (!path.isEmpty()) loadShaperConfiguration(path);
     });
-    connect(compareShaper, &QPushButton::clicked, this, [this] {
-        const auto path = QFileDialog::getOpenFileName(this, "Open Granite Shaper configuration or SMU save area",
-            QString(), "Shaper files (*.bin);;All files (*)");
+    connect(compareShaper, &QPushButton::clicked, this, [this, chooseShaperFile] {
+        const auto path = chooseShaperFile();
         if (path.isEmpty()) return;
         const auto mp5Path = QFileDialog::getOpenFileName(this, "Open 60-byte Granite MP5 receiver table",
             QString(), "MP5 receiver table (*.bin);;All files (*)");
@@ -424,6 +434,12 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     table_ = table({"Item", "Result"}, this, layout); table_->setObjectName("smuTable");
     status_ = description("Ready. No hardware access has been performed.", layout, this); status_->setObjectName("smuStatus");
     copyButton(this, buttons, table_, status_);
+    connect(shaperFormat_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+        if (shaperSummary_.isEmpty() || !table_->rowCount()) return;
+        const bool showingShaperSummary = status_->text() == shaperSummary_;
+        invalidateCurve();
+        if (showingShaperSummary) status_->setText("Shaper file format changed. Reopen the Shaper file.");
+    });
     connect(coreStatusPmVersion_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
         if (coreStatusSummary_.isEmpty() || !table_->rowCount()) return;
         const bool showingCoreStatusSummary = status_->text() == coreStatusSummary_;
@@ -454,6 +470,7 @@ AmdTuningPanel::~AmdTuningPanel() { cancelled_->store(true); }
 void AmdTuningPanel::invalidateCurve() {
     ++curveRevision_; curveSnapshot_ = {}; pboSnapshot_ = {}; pboCaps_ = {}; powerSnapshot_ = {}; fmaxSnapshot_ = {}; shaperSnapshot_ = {};
     coreStatusSummary_.clear();
+    shaperSummary_.clear();
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
 }
 bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path) {
@@ -463,17 +480,27 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
     topologyRecord_.clear();
     findChild<QPushButton *>("smuTopologyCompare")->setEnabled(false);
     std::vector<std::uint8_t> bytes;
-    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperSaveAreaMaxBytes);
+    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperCaptureMaxBytes);
     if (error) {
         status_->setText("Cannot read Shaper file: " + failure(error));
         return false;
     }
-    const bool saveArea = bytes.size() != GraniteShaperConfigurationBytes;
-    const auto preview = saveArea ? previewAmdCurveShaperSaveArea(bytes) : previewAmdCurveShaper(bytes);
-    if (preview.error) {
-        status_->setText(saveArea ? "The SMU save area needs a complete slot 5 within its written prefix." :
-            "Open a 1428-byte Granite 98.84.0 configuration or a complete SMU save-area prefix.");
-        return false;
+    AmdCurveShaperPreview preview;
+    if (shaperFormat_->currentData().toBool()) {
+        preview = previewAmdCurveShaperLocal(bytes);
+        if (preview.error) {
+            status_->setText(QString("The SMU local memory file must start at address zero and contain at least %1 bytes.")
+                .arg(GraniteShaperLocalMinimumBytes));
+            return false;
+        }
+    } else {
+        const bool saveArea = bytes.size() != GraniteShaperConfigurationBytes;
+        preview = saveArea ? previewAmdCurveShaperSaveArea(bytes) : previewAmdCurveShaper(bytes);
+        if (preview.error) {
+            status_->setText(saveArea ? "The SMU save area needs a complete slot 5 within its written prefix." :
+                "Open a 1428-byte Granite 98.84.0 configuration or a complete SMU save-area prefix.");
+            return false;
+        }
     }
     AmdCurveShaperComparison comparison;
     const bool compare = !mp5Path.isEmpty();
@@ -491,7 +518,7 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
         }
     }
     QStringList headers{"Tier", "Point", "Baseline", "Saved offset", "After clamp",
-        "Forwarded count", "Signed byte wrapped"};
+        preview.callbackGateValid ? "Predicted forwarded count" : "Forwarded count", "Signed byte wrapped"};
     if (compare) headers << "MP5 stored count" << "Comparison";
     table_->setColumnCount(int(headers.size()));
     table_->setHorizontalHeaderLabels(headers);
@@ -508,13 +535,22 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
             append(table_, cells);
         }
     }
-    const QString source = saveArea ? QString("SMU save area, slot %1 at 0x%2. ")
-        .arg(GraniteShaperSaveAreaSlot).arg(preview.saveAreaOffset, 0, 16) : QString();
+    QString source;
+    if (preview.callbackGateValid) {
+        source = QString("SMU local memory · gate at %1 = %2. If feature 8 is invoked with this byte, "
+            "the callback %3 the Shaper rebuild branch. Callback execution is unverified.\n")
+            .arg(hexValue(GraniteShaperLocalGateOffset, 2), hexValue(preview.callbackGate, 1),
+                 preview.callbackGate == 0 ? "enters" : "skips");
+    } else if (preview.saveAreaOffset) {
+        source = QString("SMU save area, slot %1 at 0x%2. ")
+            .arg(GraniteShaperSaveAreaSlot).arg(preview.saveAreaOffset, 0, 16);
+    }
     const QString detail = compare ? QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
         "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints) :
         QString("Offline preview in counts. The file supplies the baseline and saved offsets. "
             "File origin, active settings and device application are unverified.");
-    status_->setText(source + detail);
+    shaperSummary_ = source + detail;
+    status_->setText(shaperSummary_);
     return true;
 }
 void AmdTuningPanel::readCurveShaper() {

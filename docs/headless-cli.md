@@ -16,7 +16,14 @@ GUI 和 CLI 现同步提供[保存偏移写入](amd-granite-shaper-write.md)：
 后的值和最终发送计数，并标出有符号字节回绕。输入文件的来源与真机当前设置需另行确认。
 若提供从 SMU 保存区基址开始的完整已写入前缀，改用 `--save-area save-area.bin`，
 程序会从目录定位槽 5、校验范围并返回文件偏移。最大输入为 1 MiB。
-可追加 `--mp5-file mp5.bin`，用独立提供的 60 字节接收表逐点对照发送计数。MP5
+
+若文件偏移 0 对应 SMU 本地地址 0，使用 `amd-curve-shaper-preview --smu-local smu-local.bin`。
+文件长度须在 `0x13a58` 字节到 1 MiB 之间。程序从同一文件的 `0x134c4` 读取配置，从
+`0x82fd` 读取门控字节并以 `callback_gate_byte` 返回原值。若固件调用特性位 8 对应的回调，
+零值会进入重建分支，非零值会跳过该分支，JSON 用 `rebuild_if_feature_8_callback_runs`
+表示这个条件。回调是否曾运行需要独立的执行记录。
+
+三种输入均可追加 `--mp5-file mp5.bin`，用独立提供的 60 字节接收表逐点对照发送计数。MP5
 文件按温区分列，以小端 binary32 存放 15 个有符号字节计数。即使 15 项全匹配，文件
 也缺少共同采集标记与固件提交标记。
 

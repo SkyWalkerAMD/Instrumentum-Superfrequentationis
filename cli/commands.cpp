@@ -100,6 +100,7 @@ const std::map<std::string, IntelTvbTableField> tvbTableFields = {
     {"temperature-a", IntelTvbTableField::TemperatureA}, {"down-bins-a", IntelTvbTableField::DownBinsA},
     {"temperature-b", IntelTvbTableField::TemperatureB}, {"down-bins-b", IntelTvbTableField::DownBinsB}
 };
+enum class ShaperInput { Configuration, SaveArea, SmuLocal };
 struct Command {
     std::string name, path, otherPath, field;
     unsigned cpu = 0, timeout = 10000, ccd = 0, core = 0, point = 0, group = 0;
@@ -118,7 +119,7 @@ struct Command {
     std::uint32_t pboExpected = 0, pboExpectedCaps = 0;
     std::uint32_t powerExpectedRaw = 0;
     unsigned shaperTier = 0;
-    bool shaperSaveArea = false;
+    ShaperInput shaperInput = ShaperInput::Configuration;
     std::array<std::uint32_t, 5> shaperExpected{};
     std::array<int, 3> shaperCounts{};
     unsigned firmwareIndex = 0;
@@ -208,7 +209,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-topology" || topologyOffline) keys.insert("--apob-instance");
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
     if (coreStatusOffline) keys.insert("--pm-version");
-    if (shaperOffline) { keys.insert("--save-area"); keys.insert("--mp5-file"); }
+    if (shaperOffline) { keys.insert("--save-area"); keys.insert("--smu-local"); keys.insert("--mp5-file"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
     if (c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" ||
@@ -515,9 +516,17 @@ Command parse(const std::vector<std::string> &args) {
         if(c.coreStatusPmProjection) c.pmVersion=uintOption(options,"--pm-version",UINT32_MAX);
     }
     if (shaperOffline) {
-        c.shaperSaveArea = options.count("--save-area") != 0;
-        require(c.shaperSaveArea != (options.count("--file") != 0), "Use exactly one of --file or --save-area");
-        c.path = get(options, c.shaperSaveArea ? "--save-area" : "--file");
+        require(options.count("--file") + options.count("--save-area") + options.count("--smu-local") == 1,
+                "Use exactly one of --file, --save-area or --smu-local");
+        if (options.count("--smu-local")) {
+            c.shaperInput = ShaperInput::SmuLocal;
+            c.path = get(options, "--smu-local");
+        } else if (options.count("--save-area")) {
+            c.shaperInput = ShaperInput::SaveArea;
+            c.path = get(options, "--save-area");
+        } else {
+            c.path = get(options, "--file");
+        }
         require(!c.path.empty(), "Empty Shaper input path");
         if (options.count("--mp5-file")) {
             c.otherPath = get(options, "--mp5-file");
@@ -1707,11 +1716,20 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"detail", quote("Original SVI3 encoding preview only. Dual-rail firmware semantics and operating limits are unverified.")}};
     } else if (c.name == "amd-curve-shaper-preview") {
         std::vector<std::uint8_t> bytes;
-        out.error = platform::readBoundedFile(c.path, bytes,
-            c.shaperSaveArea ? GraniteShaperSaveAreaMaxBytes : GraniteShaperConfigurationBytes);
+        const auto limit = c.shaperInput == ShaperInput::Configuration ? GraniteShaperConfigurationBytes : GraniteShaperCaptureMaxBytes;
+        out.error = platform::readBoundedFile(c.path, bytes, limit);
         AmdCurveShaperPreview preview;
+        auto decode = previewAmdCurveShaper;
+        const char *detail = "Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.";
+        if (c.shaperInput == ShaperInput::SaveArea) {
+            decode = previewAmdCurveShaperSaveArea;
+            detail = "Slot 5 supplies the Granite configuration. The complete used prefix of the save area is required. File origin and current device settings are unknown.";
+        } else if (c.shaperInput == ShaperInput::SmuLocal) {
+            decode = previewAmdCurveShaperLocal;
+            detail = "Supply a flat SMU-local image starting at address zero, from 0x13a58 bytes through 1 MiB. The gate byte selects the rebuild branch if the firmware invokes the feature 8 callback. File origin and callback execution are unverified.";
+        }
         if (!out.error) {
-            preview = c.shaperSaveArea ? previewAmdCurveShaperSaveArea(bytes) : previewAmdCurveShaper(bytes);
+            preview = decode(bytes);
             out.error = preview.error;
         }
         const bool compare = !c.otherPath.empty();
@@ -1742,16 +1760,21 @@ Result execute(const Command &c, const BackendFactory &factory) {
                 }
             }
         }
+        const bool localImage = c.shaperInput == ShaperInput::SmuLocal;
         out.data = {{"path", quote(c.path)}, {"captured_bytes", number(bytes.size())},
-            {"expected_bytes", number(GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
+            {localImage ? "minimum_image_bytes" : "expected_bytes",
+                number(localImage ? GraniteShaperLocalMinimumBytes : GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
             {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
             {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
-            {"detail", quote(c.shaperSaveArea ?
-                "Slot 5 supplies the Granite configuration. The complete used prefix of the save area is required. File origin and current device settings are unknown." :
-                "Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.")}};
-        if (c.shaperSaveArea) {
+            {"detail", quote(detail)}};
+        if (c.shaperInput == ShaperInput::SaveArea) {
             out.data.emplace_back("save_area_slot", number(GraniteShaperSaveAreaSlot));
             out.data.emplace_back("save_area_offset", preview.saveAreaOffset ? number(preview.saveAreaOffset) : "null");
+        }
+        if (localImage) {
+            const bool gateValid = !out.error && preview.callbackGateValid;
+            out.data.emplace_back("callback_gate_byte", gateValid ? number(preview.callbackGate) : "null");
+            out.data.emplace_back("rebuild_if_feature_8_callback_runs", gateValid ? boolean(preview.callbackGate == 0) : "null");
         }
         if (compare) {
             out.data.emplace_back("mp5_file", quote(c.otherPath));
@@ -1910,8 +1933,9 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
     Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
-  amd-curve-shaper-preview (--file PATH | --save-area PATH) [--mp5-file PATH]
-    Preview counts from a 1428-byte Granite SMU 98.84.0 configuration or slot 5 of its offline save area.
+  amd-curve-shaper-preview (--file PATH | --save-area PATH | --smu-local PATH) [--mp5-file PATH]
+    Preview counts from a Granite SMU 98.84.0 configuration (1428 bytes), save-area slot 5 or SMU-local image.
+    For --smu-local, file byte zero is local address zero. Supply 0x13a58 bytes through 1 MiB for the callback gate.
     Optionally compare against a 60-byte MP5 receiver table.
   amd-curve-shaper-set --cpu N --platform granite-ridge --tier 0..4 --counts LOW,MID,HIGH --expect-words W0,W1,W2,W3,W4 --expect-caps RAW --apply
     Each count and all 15 previous offsets must be -50..30. Compare all five words

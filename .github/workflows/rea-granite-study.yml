@@ -29,6 +29,8 @@ on:
       - 'analysis/tools/firmware-granite-shaper-config.py'
       - 'analysis/tools/firmware-granite-shaper-receiver.py'
       - 'analysis/tools/firmware-granite-shaper-save-area.py'
+      - 'analysis/tools/firmware-granite-shaper-callback.py'
+      - 'analysis/tools/firmware-granite-shaper-scheduler.py'
       - 'analysis/tools/firmware-granite-initializer-tail.py'
       - 'analysis/tools/firmware-granite-counter-reference.py'
       - 'analysis/tools/firmware-granite-counter-reset.py'
@@ -414,7 +416,17 @@ jobs:
             --mp5 build/firmware-input/mp5-62-54-body.bin \
             --study build/firmware-evidence/mp5/smu-study.json \
             --output build/firmware-evidence/granite-counter-reset.json
-      - name: Import a save area produced by the Granite instruction replay
+      - name: Replay the Curve Shaper callback and its feature scheduler
+        run: |
+          python3 analysis/tools/firmware-granite-shaper-callback.py \
+            --smu build/firmware-input/smu-62-54-body.bin \
+            --study build/firmware-evidence/smu/smu-study.json \
+            --output build/firmware-evidence/granite-shaper-callback.json
+          python3 analysis/tools/firmware-granite-shaper-scheduler.py \
+            --smu build/firmware-input/smu-62-54-body.bin \
+            --study build/firmware-evidence/smu/smu-study.json \
+            --output build/firmware-evidence/granite-shaper-scheduler.json
+      - name: Check CLI imports against the save-area and callback instruction replays
         run: |
           python3 analysis/tools/firmware-granite-shaper-save-area.py \
             --smu build/firmware-input/smu-62-54-body.bin \
@@ -444,7 +456,23 @@ jobs:
           raw = preview('--file', config)
           assert (saved['save_area_slot'], saved['save_area_offset']) == (5, expected_offset)
           assert len(saved['points']) == 15 and saved['points'] == raw['points']
+          assert 'callback_gate_byte' not in raw and 'callback_gate_byte' not in saved
           print(f'Replayed slot 5 at {expected_offset:#x}: all 15 CLI points match the raw payload')
+
+          report = json.loads(Path('build/firmware-evidence/granite-shaper-callback.json').read_text())
+          gate_table = report['gate_branch']['permits_rebuild_by_raw_byte']
+          gate_offset = int(report['gate_address'], 16)
+          assert len(gate_table) == 256
+          image_path = Path('build/firmware-input/synthetic-shaper-local.bin')
+          image = bytearray(0x134c4) + payload
+          for gate, enters_rebuild in enumerate(gate_table):
+              image[gate_offset] = gate
+              image_path.write_bytes(image)
+              local = preview('--smu-local', image_path)
+              assert local['callback_gate_byte'] == gate
+              assert local['rebuild_if_feature_8_callback_runs'] is enters_rebuild
+              assert local['points'] == raw['points']
+          print('All 256 CLI gate results match the original callback branch')
           PY
       - name: Check the SVI3 reference VID interpretation with synthetic responses
         run: |
@@ -508,6 +536,7 @@ jobs:
         run: |
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-transport.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-transport --study granite_transport
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-transport2.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-transport2 --study granite_transport2
+          python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-dxe-pcd-token.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-dxe-pcd-token --study granite_dxe_pcd_token
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-topology.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-topology --study granite_topology
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-topology-provider-a.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-topology-provider-a --study granite_topology_provider_a
           python3 analysis/tools/rea-native-study.py --binary build/firmware-input/uefi-granite-topology-provider-b.bin --rea build/firmware-tools/node_modules/rea-agents/scripts/rea.mjs --output build/firmware-evidence/rea-topology-provider-b --study granite_topology_provider_b

@@ -2,7 +2,9 @@
 #include "amd_pbo.h"
 #include "amd_rsmu.h"
 #include "amd_pbo_fixture.h"
+#include <algorithm>
 #include <cassert>
+#include <cstring>
 #include <iostream>
 #include <limits>
 #include <set>
@@ -483,7 +485,7 @@ void offlineSaveAreaBounds() {
     configuration[0x4dd] = 206;
     const auto captured = saveArea(configuration);
     const auto preview = previewAmdCurveShaperSaveArea(captured);
-    assert(!preview.error && preview.saveAreaOffset == payload);
+    assert(!preview.error && preview.saveAreaOffset == payload && !preview.callbackGateValid);
     assert(preview.tiers[0][0].baseline == 127 && preview.tiers[0][0].forwarded == -99);
     assert(preview.tiers[4][2].saved == -50 && preview.tiers[4][2].forwarded == -50);
     auto withTail = captured;
@@ -506,6 +508,51 @@ void offlineSaveAreaBounds() {
         assert(bad.error == -EINVAL && !bad.saveAreaOffset && !bad.tiers[0][0].baseline);
     }
 }
+void offlineLocalImage() {
+    std::vector<std::uint8_t> configuration(1428);
+    for (unsigned cell = 0; cell < 15; ++cell) {
+        configuration[0x4c0 + cell] = std::uint8_t(127 + 11 * cell);
+        configuration[0x4cf + cell] = std::uint8_t(31 + 17 * cell);
+    }
+    const auto standalone = previewAmdCurveShaper(configuration);
+    assert(!standalone.error && !standalone.callbackGateValid);
+    assert(standalone.tiers[0][0].forwarded == -99 && standalone.tiers[0][0].wrapped);
+    std::vector<std::uint8_t> receiver(60);
+    for (unsigned tier = 0; tier < 5; ++tier) {
+        for (unsigned point = 0; point < 3; ++point) {
+            const float value = float(standalone.tiers[tier][point].forwarded);
+            std::uint32_t bits = 0;
+            std::memcpy(&bits, &value, sizeof(bits));
+            granite_shaper_fixture::putWord(receiver, 4 * (5 * point + tier), bits);
+        }
+    }
+    std::vector<std::uint8_t> image(0x13a58, 0xa5);
+    std::copy(configuration.begin(), configuration.end(), image.begin() + 0x134c4);
+    for (const auto gate : {0, 1, 255}) {
+        image[0x82fd] = std::uint8_t(gate);
+        const auto local = previewAmdCurveShaperLocal(image);
+        assert(!local.error && !local.saveAreaOffset && local.callbackGateValid && local.callbackGate == gate);
+        for (unsigned tier = 0; tier < 5; ++tier) {
+            for (unsigned point = 0; point < 3; ++point) {
+                const auto &a = local.tiers[tier][point];
+                const auto &b = standalone.tiers[tier][point];
+                assert(a.baseline == b.baseline && a.saved == b.saved && a.normalized == b.normalized);
+                assert(a.forwarded == b.forwarded && a.wrapped == b.wrapped);
+            }
+        }
+        const auto comparison = compareAmdCurveShaper(local, receiver);
+        assert(!comparison.error && comparison.matchingPoints == 15);
+    }
+    image.resize(1024 * 1024, 0xa5);
+    const auto withTail = previewAmdCurveShaperLocal(image);
+    assert(!withTail.error && withTail.callbackGateValid && withTail.callbackGate == 255);
+    for (std::size_t size : {1024u * 1024 + 1, 0x13a57u, 0x82feu, 1428u, 0u}) {
+        image.resize(size);
+        const auto invalid = previewAmdCurveShaperLocal(image);
+        assert(invalid.error == -EINVAL && !invalid.callbackGateValid && !invalid.saveAreaOffset);
+        assert(!invalid.tiers[0][0].baseline && !invalid.tiers[0][0].forwarded);
+    }
+}
 }
 int main() {
     fixedAndAllSignedBytes();badTierNeverPublishes();identities();exactFirmware();savedCountsWithoutPboGate();
@@ -513,6 +560,6 @@ int main() {
     writeEncodingAndInputGuards();writeIdentityAndVersionGuards();writeProtocolAndNoop();writeStaleTablesAndCaps();
     writeStateDrift();writeReadbackDifferences();writeRejectionAndLostAck();writeHalFaultBoundaries();
     writeCancellation();closedWriteTransport();
-    offlineSaveAreaBounds();
-    std::cout << "21 Granite Curve Shaper scenario groups passed\n";
+    offlineSaveAreaBounds();offlineLocalImage();
+    std::cout << "22 Granite Curve Shaper scenario groups passed\n";
 }

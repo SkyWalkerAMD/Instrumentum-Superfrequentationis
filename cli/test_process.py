@@ -64,6 +64,7 @@ assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False]
 for r in previews:
     d = r['data']
     assert d['offline'] and d['expected_bytes'] == 1428 and d['unit'] == 'count'
+    assert 'callback_gate_byte' not in d and 'rebuild_if_feature_8_callback_runs' not in d
     assert not any(d[key] for key in ('origin_verified', 'hardware_accessed', 'device_application_verified'))
     if not r['ok']:
         assert d['points'] == []
@@ -90,6 +91,47 @@ for i, report in enumerate(previews[13:]):
         assert [{key: row[key] for key in points[0]} for row in data['points']] == points
     if i == 1:
         assert data['mp5_matched_points'] == 15 and all(row['mp5_matches'] for row in data['points'])
+
+with tempfile.TemporaryDirectory() as temp:
+    image_path = Path(temp) / 'smu-local.bin'
+    mp5_path = Path(temp) / 'mp5.bin'
+    image = bytearray(0x13a58)
+    config = bytearray(1428)
+    config[0x4c0:0x4c2] = bytes((127, 128))
+    config[0x4cf:0x4d1] = bytes((31, 205))
+    config[0x4dc] = 252
+    image[0x134c4:] = config
+    mp5 = [0] * 15
+    mp5[0], mp5[5], mp5[9] = -99, 78, -4
+    mp5_path.write_bytes(struct.pack('<15f', *mp5))
+    cmd = ('amd-curve-shaper-preview', '--smu-local', image_path)
+    for gate in (0, 1, 255):
+        image[0x82fd] = gate
+        image_path.write_bytes(image)
+        result = run(*cmd, '--mp5-file', mp5_path)['data']
+        assert result['captured_bytes'] == result['minimum_image_bytes'] == 0x13a58 and 'expected_bytes' not in result
+        assert result['callback_gate_byte'] == gate
+        assert result['rebuild_if_feature_8_callback_runs'] is (gate == 0)
+        assert result['offline'] and not result['hardware_accessed']
+        assert not result['origin_verified'] and not result['device_application_verified']
+        assert result['points'] == previews[3]['data']['points'] and result['mp5_matched_points'] == 15
+        assert 'save_area_slot' not in result and not result['mp5_commit_verified']
+    image_path.write_bytes(image + bytes(1024 * 1024 - len(image)))
+    result = run(*cmd)['data']
+    assert result['callback_gate_byte'] == 255 and result['points'] == points
+    assert 'mp5_file' not in result
+
+    # A bad receiver table or an incomplete local capture invalidates the result.
+    mp5_path.write_bytes(b'')
+    invalid = [run(*cmd, '--mp5-file', mp5_path, code=3)]
+    for bad_image in (image[:-1], bytes(1024 * 1024 + 1)):
+        image_path.write_bytes(bad_image)
+        invalid.append(run(*cmd, code=3))
+    for result in invalid:
+        data = result['data']
+        assert data['callback_gate_byte'] is None and data['rebuild_if_feature_8_callback_runs'] is None
+        assert data['points'] == [] and not data['hardware_accessed']
+
 core_status = [r for r in reports if r['command'] == 'amd-core-status-decode']
 assert len(core_status) == 26 and [r['ok'] for r in core_status] == [True]*4+[False]*15+[True]*2+[False]*5
 for i,r in enumerate(core_status[:19]):

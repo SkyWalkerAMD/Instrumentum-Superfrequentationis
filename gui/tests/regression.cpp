@@ -4646,6 +4646,80 @@ private slots:
         QCOMPARE(table->rowCount(), 0);
         QCOMPARE(device->calls, 0u);
     }
+    void graniteShaperLocalMemoryRequiresSelectedFormat() {
+        using namespace octool::core;
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = directory.filePath("shaper.bin");
+        const auto mp5Path = directory.filePath("mp5.bin");
+        std::vector<std::uint8_t> config(GraniteShaperConfigurationBytes);
+        config[0x4c0] = 3;
+        auto image = granite_shaper_fixture::saveArea(config);
+        image[GraniteShaperLocalConfigOffset + 0x4c0] = 127;
+        image[GraniteShaperLocalConfigOffset + 0x4cf] = 31;
+        image[GraniteShaperLocalGateOffset] = 0xff;
+        QVERIFY(savePmFile(path, image));
+        QVERIFY(savePmFile(mp5Path, std::vector<std::uint8_t>(GraniteShaperMp5TableBytes)));
+
+        auto *device = new AmdPboFixture;
+        AmdTuningPanel panel(std::make_shared<HardwareAccess>(std::unique_ptr<HardwareBackend>(device)), nullptr, 130);
+        auto *format = panel.findChild<QComboBox *>("pboShaperFileFormat");
+        auto *table = panel.findChild<QTableWidget *>("smuTable");
+        auto *status = panel.findChild<QLabel *>("smuStatus");
+        QVERIFY(format && table && status);
+        QVERIFY(!format->currentData().toBool());
+        // Both layouts fit the same bytes. Only the selected format sets the origin.
+        QVERIFY(panel.loadShaperConfiguration(path));
+        QCOMPARE(table->item(0, 5)->text(), QString("3"));
+        QVERIFY(status->text().contains("slot 5 at 0x82345"));
+        QVERIFY(!status->text().contains("gate"));
+        format->setCurrentIndex(format->findData(true));
+        QCOMPARE(table->rowCount(), 0);
+        QVERIFY(status->text().contains("Reopen the Shaper file"));
+
+        QVERIFY(panel.loadShaperConfiguration(path, mp5Path));
+        QCOMPARE(table->rowCount(), 15);
+        QCOMPARE(table->columnCount(), 9);
+        QCOMPARE(table->horizontalHeaderItem(5)->text(), QString("Predicted forwarded count"));
+        QCOMPARE(table->item(0, 5)->text(), QString("-99"));
+        QCOMPARE(table->item(0, 8)->text(), QString("Different"));
+        QVERIFY(status->text().contains("0x82FD = 0xFF"));
+        QVERIFY(status->text().contains("skips the Shaper rebuild branch"));
+        QVERIFY(status->text().contains("Callback execution is unverified"));
+        QVERIFY(status->text().contains("14 of 15"));
+        QVERIFY(!status->text().contains("slot 5"));
+
+        format->setCurrentIndex(format->findData(false));
+        QCOMPARE(table->rowCount(), 0);
+        QVERIFY(!status->text().contains("0x82FD"));
+        QVERIFY(panel.loadShaperConfiguration(path, mp5Path));
+        QCOMPARE(table->item(0, 5)->text(), QString("3"));
+        QVERIFY(status->text().contains("slot 5 at 0x82345"));
+        QVERIFY(!status->text().contains("0x82FD"));
+        format->setCurrentIndex(format->findData(true));
+
+        image.resize(GraniteShaperLocalMinimumBytes);
+        image[GraniteShaperLocalGateOffset] = 0;
+        QVERIFY(savePmFile(path, image));
+        QVERIFY(panel.loadShaperConfiguration(path));
+        QCOMPARE(table->columnCount(), 7);
+        QVERIFY(status->text().contains("0x82FD = 0x00"));
+        QVERIFY(status->text().contains("enters the Shaper rebuild branch"));
+        QVERIFY(!status->text().contains("14 of 15"));
+        QVERIFY(savePmFile(mp5Path, std::vector<std::uint8_t>(GraniteShaperMp5TableBytes - 1)));
+        QVERIFY(!panel.loadShaperConfiguration(path, mp5Path));
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(table->columnCount(), 2);
+        QVERIFY(!status->text().contains("0x82FD"));
+
+        image.pop_back();
+        QVERIFY(savePmFile(path, image));
+        QVERIFY(!panel.loadShaperConfiguration(path));
+        QCOMPARE(table->rowCount(), 0);
+        QVERIFY(status->text().contains("must start at address zero"));
+        QCOMPARE(device->calls, 0u);
+        QCOMPARE(device->settings, 0u);
+    }
     void graniteCoreStatusImportsOriginalByteVectorsWithoutHardware() {
         QTemporaryDir directory;QVERIFY(directory.isValid());const auto path=directory.filePath("core-status.hob");
         auto *d=new AmdPboFixture;

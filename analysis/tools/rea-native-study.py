@@ -22,6 +22,8 @@ SOURCE_SHA = '44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10'
 # Separately pinned UEFI modules from public ASUS 1317 and 2503 capsules.
 # These profiles do not relax the original ELF identity check.
 FIRMWARE_STUDIES = {
+    'granite_dxe_pcd_token': ('51e7702b0b798ec9ffe66bbab0a968662de3323a56ad9066495562960f93f08f',
+        (('0x1790', 'FUN_'), ('0xc38', 'FUN_'))),
     'granite_topology_provider_a': ('8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295',
         tuple((offset, 'FUN_') for offset in ('0x13e4', '0x1840', '0x1a50', '0x1ce0', '0x1d00',
               '0x1d28', '0x1d78', '0x1de4', '0x1e7c', '0x1f40', '0x2118', '0x2bb0',

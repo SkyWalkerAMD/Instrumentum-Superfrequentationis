@@ -1276,6 +1276,17 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         assert(run(args, reply, factory) == (mode < 2 ? 0 : 3));
         if (emit) std::cout << reply.str();
     }
+    std::vector<std::uint8_t> localImage(0x13a58);
+    std::copy(bytes.begin(), bytes.end(), localImage.begin() + 0x134c4);
+    {
+        std::ofstream file(path, std::ios::binary);
+        file.write(reinterpret_cast<const char *>(localImage.data()), localImage.size());
+    }
+    assert(run({"amd-curve-shaper-preview", "--smu-local", path, "--mp5-file", mp5Path}, out, factory) == 0);
+    assert(run({"amd-curve-shaper-preview", "--smu-local", path, "--file", path}, out, factory) == 2);
+    assert(run({"amd-curve-shaper-preview", "--smu-local", path, "--save-area", path}, out, factory) == 2);
+    assert(run({"amd-curve-shaper-preview", "--smu-local", ""}, out, factory) == 2);
+    assert(run({"amd-curve-shaper-preview"}, out, factory) == 2);
     assert(!opens);
 }
 void offlineCoreStatusDoesNotCreateBackend() {

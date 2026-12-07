@@ -72,6 +72,8 @@ private:
     octool::core::SmuTarget shaperTarget_;
     QComboBox *shaperTier_;
     QLineEdit *shaperCounts_[3];
+    QComboBox *shaperFormat_;
+    QString shaperSummary_;
     QComboBox *ocMode_, *ocFrequencyScope_;
     QLineEdit *ocCcd_, *ocCore_, *ocMHz_;
     octool::core::AmdPboScalar pboSnapshot_;

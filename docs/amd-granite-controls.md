@@ -14,7 +14,7 @@ synthetic tests and cross-platform builds do not establish machine acceptance.
 | Manual OC mode | `amd-oc-mode-set` | Requested mode flag readback; no automatic frequency, voltage or Scalar setting |
 | All-core Curve Optimizer | `amd-curve-all-set` | Acknowledgement only; per-target application and current margins remain unknown |
 | Curve Shaper table | `amd-curve-shaper-read`, `amd-curve-shaper-set` | Five by three saved signed-byte offsets, in counts; one-tier writes verify all five saved words, not effective downstream values |
-| Curve Shaper configuration preview | `amd-curve-shaper-preview (--file PATH \| --save-area PATH) [--mp5-file PATH]` | Baseline, saved offset, normalized offset, and forwarded signed count for each point. An optional MP5 table shows per-point matches |
+| Curve Shaper offline preview | `amd-curve-shaper-preview (--file PATH \| --save-area PATH \| --smu-local PATH) [--mp5-file PATH]` | Baseline, saved and normalized offsets, and predicted forwarded counts. The local-memory input also supplies the callback gate. An optional MP5 table shows per-point matches |
 | Fmax ceiling | `amd-pbo-fmax-read`, `amd-pbo-fmax-set` | Stored ceiling readback, as in the preceding release |
 | PM / command index diagnostic | `amd-granite-map` | Reference mapping from explicit caller inputs; no live capture or OS binding |
 | Firmware core status record | `amd-core-status-decode` | Offline decoding of one reference GUID HOB; separate fuse-disabled and runtime-enabled masks, without PM or OS binding |
@@ -91,6 +91,15 @@ firmware read is required to prepare an edit.
 For a save-area dump, use `--save-area save-area.bin` or open it directly
 with **Open Shaper file**. The tool locates slot 5 through the directory and
 validates its range against the recorded allocation cursor.
+
+For a flat SMU-local memory dump, select **SMU local memory (base 0)** before
+choosing **Open Shaper file** or **Compare with MP5 table**. The CLI accepts
+the same input with `--smu-local smu.bin`. File byte zero corresponds to SMU
+local address zero. The accepted size is `0x13a58` bytes through 1 MiB.
+The preview reads the configuration at `0x134c4` and the gate byte at
+`0x82fd`. If the feature 8 callback runs with that byte, zero selects the
+Shaper rebuild branch and any nonzero value skips it. Callback execution
+and device application remain unverified.
 
 Choose **Compare with MP5 table** or add `--mp5-file mp5.bin`
 to check a second capture. Supply exactly 60 bytes from the MP5 receiver
