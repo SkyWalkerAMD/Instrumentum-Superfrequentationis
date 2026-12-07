@@ -72,8 +72,9 @@ def host_upload(image, address, enabled):
     return packets, trace.hexdigest()
 
 
-def smu_upload(body, code, packets, host_base, host_data, initial_ready=0):
-    vm = SAVE['Slice'](body, code)
+def smu_upload(body, code, packets, host_base, host_data, initial_ready=0, *, vm=None):
+    if vm is None:
+        vm = SAVE['Slice'](body, code)
     put, read = SAVE['put_bytes'], SAVE['read_bytes']
     mailbox = struct.unpack_from('<I', body, 0x6abc)[0]
     put(vm, 0x6abc, body[0x6abc:0x6abc + 12])

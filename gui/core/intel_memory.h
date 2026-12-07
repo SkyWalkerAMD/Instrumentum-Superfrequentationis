@@ -34,12 +34,20 @@ struct IntelAdlTimingTransaction {
     std::uint64_t request = 0;
     std::vector<std::uint64_t> reads;
     bool readError = false;
+    std::string field;
+};
+struct IntelAdlTimingMmio {
+    enum State { Missing, Read, MappingFailed, ReadError } state = Missing;
+    std::uint32_t offset = 0, raw = 0;
 };
 struct IntelAdlTimingCapture {
     // Original list order: MC0 CH0, MC0 CH1, MC1 CH0, MC1 CH1.
     std::array<std::uint64_t, 4> rtl{};
     unsigned selectedRow = 0;
+    bool hasSelection = true;
     std::vector<IntelAdlTimingTransaction> transactions;
+    unsigned version = 1;
+    IntelAdlTimingMmio tppdMmio;
 };
 struct IntelAdlTimingField {
     const char *name;
@@ -50,6 +58,7 @@ struct IntelAdlTimingResult {
     bool hasReply = false, originalDisplayReached = false;
 };
 const std::array<IntelAdlTimingField, 2> &intelAdlTimingFields();
+const std::vector<IntelAdlTimingField> &intelAdlTimingFields(unsigned version);
 struct IntelMemorySnapshot {
     int error = 0;
     bool valid = false, offline = true;
@@ -66,8 +75,12 @@ struct IntelMemorySnapshot {
     bool adlMailbox = false;
     IntelAdlTimingCapture adl;
     unsigned adlPresenceMask = 0, adlTargetId = 0;
-    std::array<IntelAdlTimingResult, 2> adlResults{};
+    std::array<IntelAdlTimingResult, 4> adlResults{};
+    std::uint32_t adlTppdOffset = 0;
+    bool adlTppdPreviousRowIncomplete = false;
 };
+// Compares captured display numbers and their read status across the two windows.
+const char *intelAdlTppdComparison(const IntelMemorySnapshot &snapshot);
 // V1: 12 registers / 30 fields. V2: 14 / 43 adds RTL and power-down.
 // V3: 18 / 57 adds refresh policy, self-refresh and ZQ calibration.
 // V4: 19 / 68 adds DDRIO low-power timing and indication configuration.

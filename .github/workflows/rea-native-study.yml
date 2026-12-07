@@ -6,8 +6,10 @@ on:
       - 'analysis/tools/rea-native-study.py'
       - 'analysis/tools/replay-board-*.py'
       - 'analysis/tools/replay-tr5-qt-loadline-input.py'
+      - 'analysis/tools/replay-tr5-first-*.py'
       - 'analysis/tools/board-boundary-probe.cpp'
       - 'analysis/fixtures/legacy-wrx90e-panel.json'
+      - 'analysis/fixtures/legacy-tr5-first-apply.json'
       - 'docs/validation/six-board-boundaries.json'
   workflow_dispatch:
     inputs:
@@ -94,6 +96,12 @@ jobs:
           python3 analysis/tools/replay-tr5-qt-loadline-input.py "$elf" --output build/rea-evidence/trx50-qt-input.json
           python3 analysis/tools/replay-board-z790.py "$elf" --cli build/board-cli/octool-cli --output build/rea-evidence/z790.json
           python3 analysis/tools/replay-board-boundaries.py --binary "$elf" --core-probe build/rea-tools/board-boundary-probe --output build/rea-evidence/board-boundaries.json
+          python3 analysis/tools/replay-board-w790-loadline.py --elf "$elf" --output build/rea-evidence/w790-loadline.json
+          python3 analysis/tools/replay-board-w890-dual.py "$elf" --check docs/validation/w890-dual-refresh.json --output build/rea-evidence/w890-dual-refresh.json
+          python3 analysis/tools/replay-board-w890-dual-ec.py "$elf" --check docs/validation/w890-dual-ec.json
+          python3 analysis/tools/replay-tr5-first-apply-fields.py --elf "$elf" --output build/rea-evidence/tr5-first-apply-fields.json
+          python3 analysis/tools/replay-tr5-first-enable.py --elf "$elf" --output build/rea-evidence/tr5-first-enable.json
+          python3 analysis/tools/replay-board-z790-tppd.py "$elf" --check docs/validation/six-z790-tppd.json --output build/rea-evidence/z790-tppd.json
       - name: Query the selected original functions
         env:
           GHIDRA_INSTALL_DIR: ${{ github.workspace }}/build/rea-tools/ghidra_12.1.4_PUBLIC

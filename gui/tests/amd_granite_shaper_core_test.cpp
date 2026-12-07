@@ -622,6 +622,63 @@ void offlineLocalImage() {
         assert(!invalid.tiers[0][0].baseline && !invalid.tiers[0][0].forwarded);
     }
 }
+void offlineHostPair() {
+    // Independent signed-byte markers from the original DXE/SMU upload replay.
+    const int baseline[] = {-71,-54,-37,-20,-3,14,31,48,65,82,99,116,-123,-106,-89};
+    const int saved[] = {-72,-55,-38,-21,-4,13,30,47,64,81,98,115,-124,-107,-90};
+    std::vector<std::uint8_t> host(0x594, 0x5a);
+    for (unsigned cell = 0; cell < 15; ++cell) {
+        host[0x4c0 + cell] = std::uint8_t(baseline[cell]);
+        host[0x4cf + cell] = std::uint8_t(saved[cell]);
+    }
+    std::vector<std::uint8_t> local(0x13a58, 0xa5);
+    std::copy(host.begin(), host.end(), local.begin() + 0x134c4);
+    for (auto size : {0x594u, 0x598u, 0x59cu}) {
+        host.resize(size, 0xc3);
+        const auto equal = compareAmdCurveShaperHost(host, local);
+        assert(!equal.error && equal.uploadPrefixMatches && equal.matchingBaselines == 15 && equal.matchingSavedOffsets == 15);
+        for (unsigned cell = 0; cell < 15; ++cell) {
+            const auto &row = equal.tiers[cell / 3][cell % 3];
+            assert(row.hostBaseline == baseline[cell] && row.smuBaseline == baseline[cell]);
+            assert(row.hostSaved == saved[cell] && row.smuSaved == saved[cell]);
+        }
+    }
+    local.resize(1024 * 1024, 0xff);
+    local[0x82fd] ^= 0xff;
+    assert(compareAmdCurveShaperHost(host, local).uploadPrefixMatches);
+    for (unsigned cell = 0; cell < 15; ++cell) {
+        local[0x13984 + cell] ^= 1;
+        const auto newBase = compareAmdCurveShaperHost(host, local);
+        assert(!newBase.error && !newBase.uploadPrefixMatches && newBase.matchingBaselines == 14 && newBase.matchingSavedOffsets == 15);
+        const auto &baseRow = newBase.tiers[cell / 3][cell % 3];
+        assert(baseRow.hostBaseline == baseline[cell] && baseRow.smuBaseline != baseline[cell]);
+        local[0x13984 + cell] ^= 1;
+        local[0x13993 + cell] ^= 1;
+        const auto newSaved = compareAmdCurveShaperHost(host, local);
+        assert(!newSaved.error && !newSaved.uploadPrefixMatches && newSaved.matchingBaselines == 15 && newSaved.matchingSavedOffsets == 14);
+        const auto &savedRow = newSaved.tiers[cell / 3][cell % 3];
+        assert(savedRow.hostSaved == saved[cell] && savedRow.smuSaved != saved[cell]);
+        local[0x13993 + cell] ^= 1;
+    }
+    for (auto offset : {0u, 0x4bfu, 0x4deu, 0x593u}) {
+        local[0x134c4 + offset] ^= 0xff;
+        const auto other = compareAmdCurveShaperHost(host, local);
+        assert(!other.error && !other.uploadPrefixMatches && other.matchingBaselines == 15 && other.matchingSavedOffsets == 15);
+        local[0x134c4 + offset] ^= 0xff;
+    }
+    auto rejected = [](const AmdCurveShaperHostComparison &result) {
+        assert(result.error == -EINVAL && !result.uploadPrefixMatches && !result.matchingBaselines && !result.matchingSavedOffsets);
+        for (const auto &tier : result.tiers)
+            for (const auto &p : tier)
+                assert(!p.hostBaseline && !p.smuBaseline && !p.hostSaved && !p.smuSaved);
+    };
+    for (auto length : {0u, 0x4deu, 0x593u, 0x595u, 0x597u, 0x599u, 0x59bu, 0x59du})
+        rejected(compareAmdCurveShaperHost(std::vector<std::uint8_t>(length), local));
+    for (auto length : {0u, 0x594u, 0x139a2u, 0x13a57u, 1024u * 1024 + 1}) {
+        local.resize(length);
+        rejected(compareAmdCurveShaperHost(host, local));
+    }
+}
 }
 int main() {
     fixedAndAllSignedBytes();badTierNeverPublishes();identities();exactFirmware();savedCountsWithoutPboGate();
@@ -629,6 +686,6 @@ int main() {
     writeEncodingAndInputGuards();writeIdentityAndVersionGuards();writeProtocolAndNoop();writeStaleTablesAndCaps();
     writeStateDrift();writeReadbackDifferences();writeRejectionAndLostAck();writeHalFaultBoundaries();
     writeCancellation();closedWriteTransport();
-    offlineSaveAreaBounds();offlineSavedFeatureMask();offlineLocalImage();
-    std::cout << "23 Granite Curve Shaper scenario groups passed\n";
+    offlineSaveAreaBounds();offlineSavedFeatureMask();offlineLocalImage();offlineHostPair();
+    std::cout << "24 Granite Curve Shaper scenario groups passed\n";
 }

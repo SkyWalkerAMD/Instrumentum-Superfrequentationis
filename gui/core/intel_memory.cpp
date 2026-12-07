@@ -24,13 +24,15 @@ std::uint64_t word64(const capture_json::Json &v) {
 }
 
 const char adlTimingFormat[] = "octool-intel-adl-timings-v1";
+const char adlTimingFormatV2[] = "octool-intel-adl-timings-v2";
 const unsigned adlReadLimit = 101; // One initial Rdmsr followed by at most 100 busy polls.
 
 IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
     using capture_json::check;
     IntelMemorySnapshot out;
     out.adlMailbox = true;
-    out.version = 1;
+    out.version = capture.version;
+    check(out.version == 1 || out.version == 2, "Unsupported original timing capture version");
     out.adl = capture;
     // adl_channel_prescence treats a channel as present if any of its eight
     // RTL bytes differs from both sentinel bytes. Zero is a present byte.
@@ -42,7 +44,7 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
             const unsigned value = unsigned(rtl & 0xff);
             if (value == 0x19 || value == 0xff) continue;
             out.adlPresenceMask |= 1u << slot;
-            if (rows == capture.selectedRow) {
+            if (capture.hasSelection && rows == capture.selectedRow) {
                 out.adlTargetId = targets[slot];
                 out.target.controller = slot / 2;
                 out.target.channel = slot % 2;
@@ -51,20 +53,21 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
             break;
         }
     }
-    if (!out.adlTargetId) {
+    if (!out.adlTargetId && out.version == 1) {
         out.error = -ENODEV;
         out.detail = "Selected original timing row is absent";
         return out;
     }
-    const auto &fields = intelAdlTimingFields();
-    out.values.resize(fields.size());
-    for (auto &v : out.values) v.error = -ENODATA;
-    std::array<bool, 2> seen{};
+    const auto &fields = intelAdlTimingFields(out.version);
+    out.values.resize(out.version == 2 ? 4 : 2);
+    for (auto &v : out.values) v.error = out.adlTargetId ? -ENODATA : -ENODEV;
+    std::array<bool, 3> seen{};
     for (const auto &tx : capture.transactions) {
+        check(out.adlTargetId != 0, "Mailbox request supplied for an absent timing row");
         unsigned field = 0;
         for (; field < fields.size(); ++field) {
             const auto command = 0x8000001eu | (out.adlTargetId << 16) | (fields[field].index << 8);
-            if (tx.request == (std::uint64_t(command) << 32)) break;
+            if (tx.request == (std::uint64_t(command) << 32) && (tx.field.empty() || tx.field == fields[field].name)) break;
         }
         check(field < fields.size(), "Mailbox request does not match this row and timing field");
         check(!seen[field], "Duplicate timing mailbox request");
@@ -91,11 +94,38 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
             v.error = -ETIMEDOUT;
         }
     }
+    if (out.version == 2) {
+        if (seen[1] && seen[2] && !out.adlResults[1].originalDisplayReached) {
+            // The native loop cannot issue the second 0x06 request until the
+            // first row exits its poll. Keep supplied words for inspection.
+            out.adlTppdPreviousRowIncomplete = true;
+            out.adlResults[2].originalDisplayReached = false;
+            if (out.adlResults[2].hasReply) out.values[2].error = -EAGAIN;
+        }
+        // The MMIO window scans only MC0's two RTL words. It always reads
+        // channel zero of its chosen controller, independent of the combo box.
+        out.adlTppdOffset = out.adlPresenceMask & 3u ? 0xe000u : 0x1e000u;
+        const auto &mmio = capture.tppdMmio;
+        auto &v = out.values[3];
+        v.error = -ENODATA;
+        if (mmio.state != IntelAdlTimingMmio::Missing) {
+            check(mmio.offset == out.adlTppdOffset, "MMIO offset does not match the original RTL bank selection");
+            v.error = -EIO;
+            if (mmio.state != IntelAdlTimingMmio::ReadError) {
+                auto &result = out.adlResults[3];
+                // Non-kmod Read_MMIO returns zero when mapping fails.
+                result.lastReply = mmio.state == IntelAdlTimingMmio::Read ? mmio.raw : 0;
+                result.hasReply = result.originalDisplayReached = true;
+                v.encoded = (std::uint32_t(result.lastReply) >> 20) & 15;
+                if (mmio.state == IntelAdlTimingMmio::Read) v.error = 0;
+            }
+        }
+    }
     out.valid = true;
     return out;
 }
 
-IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data) {
+IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data, unsigned version) {
     using namespace capture_json;
     if (!equals(data.at("cpu"), Json::String, "intel-06_b7") || !equals(data.at("host_bridge"), Json::String, "8086:a700")) {
         IntelMemorySnapshot out;
@@ -104,15 +134,24 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data) {
         return out;
     }
     IntelAdlTimingCapture capture;
+    capture.version = version;
     const auto &rtl = data.at("rtl");
     check(rtl.kind == Json::Array && rtl.items.size() == capture.rtl.size(), "Expected four original RTL words");
     for (unsigned i = 0; i < capture.rtl.size(); ++i) capture.rtl[i] = word64(rtl.items[i]);
-    capture.selectedRow = uint(data.at("selected_row"), 3);
-    const auto &transactions = data.at("transactions");
-    check(transactions.kind == Json::Array && transactions.items.size() <= intelAdlTimingFields().size(), "Expected at most two timing transactions");
+    capture.hasSelection = version == 1 || (data.has("selected_row") && data.at("selected_row").kind != Json::Null);
+    if (capture.hasSelection) capture.selectedRow = uint(data.at("selected_row"), 3);
+    Json omitted;
+    omitted.kind = Json::Array;
+    const auto &transactions = version == 2 && !data.has("transactions") ? omitted : data.at("transactions");
+    check(transactions.kind == Json::Array && transactions.items.size() <= intelAdlTimingFields(version).size(), "Invalid original timing transaction list");
     for (const auto &item : transactions.items) {
         IntelAdlTimingTransaction tx;
         tx.request = word64(item.at("request"));
+        if (version == 2 && item.has("field")) {
+            const auto &field = item.at("field");
+            check(field.kind == Json::String && !field.text.empty(), "Expected an original timing field name");
+            tx.field = field.text;
+        }
         const auto &reads = item.at("reads");
         check(reads.kind == Json::Array && reads.items.size() <= adlReadLimit, "Invalid timing read trace");
         for (const auto &read : reads.items) tx.reads.push_back(word64(read));
@@ -123,41 +162,83 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data) {
         }
         capture.transactions.push_back(std::move(tx));
     }
+    if (version == 2 && data.has("tppd_mmio")) {
+        const auto &item = data.at("tppd_mmio");
+        auto &mmio = capture.tppdMmio;
+        mmio.offset = word(item.at("offset"));
+        check(unsigned(item.has("raw")) + unsigned(item.has("mapping_failed")) + unsigned(item.has("read_error")) == 1,
+              "Expected one raw MMIO dword or one read failure");
+        if (item.has("raw")) {
+            mmio.raw = word(item.at("raw"));
+            mmio.state = IntelAdlTimingMmio::Read;
+        } else {
+            const bool mapping = item.has("mapping_failed");
+            check(equals(item.at(mapping ? "mapping_failed" : "read_error"), Json::Boolean, "true"), "Expected a true MMIO failure flag");
+            mmio.state = mapping ? IntelAdlTimingMmio::MappingFailed : IntelAdlTimingMmio::ReadError;
+        }
+    }
     return decodeAdlTimings(capture);
 }
 
 std::string adlTimingJson(const IntelMemorySnapshot &s) {
-    std::string out = std::string("{\"format\":\"") + adlTimingFormat + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
+    std::string out = std::string("{\"format\":\"") + (s.version == 2 ? adlTimingFormatV2 : adlTimingFormat) + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
     for (unsigned i = 0; i < s.adl.rtl.size(); ++i) {
         if (i) out += ',';
         out += hex(s.adl.rtl[i], 16);
     }
-    out += "],\"selected_row\":" + std::to_string(s.adl.selectedRow) + ",\"transactions\":[";
+    out += "],\"selected_row\":" + (s.adl.hasSelection ? std::to_string(s.adl.selectedRow) : "null") + ",\"transactions\":[";
     for (const auto &tx : s.adl.transactions) {
         if (out.back() != '[') out += ',';
-        out += "{\"request\":" + hex(tx.request,16) + ",\"reads\":[";
+        out += "{\"request\":" + hex(tx.request,16);
+        if (!tx.field.empty()) out += ",\"field\":\"" + tx.field + '"';
+        out += ",\"reads\":[";
         for (const auto read : tx.reads) {
             if (out.back() != '[') out += ',';
             out += hex(read,16);
         }
         out += tx.readError ? "],\"read_error\":true}" : "]}";
     }
-    out += "],\"offline\":true,\"origin_verified\":false,\"presence_mask\":" + std::to_string(s.adlPresenceMask) +
-        ",\"target_id\":" + std::to_string(s.adlTargetId) + ",\"controller\":" + std::to_string(s.target.controller) +
-        ",\"channel\":" + std::to_string(s.target.channel) + ",\"fields\":[";
-    const auto &fields = intelAdlTimingFields();
+    out += "]";
+    const auto &mmio = s.adl.tppdMmio;
+    if (s.version == 2 && mmio.state != IntelAdlTimingMmio::Missing) {
+        out += ",\"tppd_mmio\":{\"offset\":" + hex(mmio.offset,8);
+        if (mmio.state == IntelAdlTimingMmio::Read) out += ",\"raw\":" + hex(mmio.raw,8);
+        else out += mmio.state == IntelAdlTimingMmio::MappingFailed ? ",\"mapping_failed\":true" : ",\"read_error\":true";
+        out += '}';
+    }
+    out += ",\"offline\":true,\"origin_verified\":false,\"presence_mask\":" + std::to_string(s.adlPresenceMask) +
+        ",\"target_id\":" + (s.adlTargetId ? std::to_string(s.adlTargetId) : "null") +
+        ",\"controller\":" + (s.adlTargetId ? std::to_string(s.target.controller) : "null") +
+        ",\"channel\":" + (s.adlTargetId ? std::to_string(s.target.channel) : "null") + ",\"fields\":[";
+    const auto &fields = intelAdlTimingFields(s.version);
     for (unsigned i = 0; i < fields.size(); ++i) {
         if (i) out += ',';
         const auto &f = fields[i];
         const auto &v = s.values[i];
         const auto &result = s.adlResults[i];
         const bool completed = result.hasReply && !(result.lastReply >> 63);
-        out += "{\"name\":\"" + std::string(f.name) + "\",\"index\":" + hex(f.index,2) + ",\"low\":" + std::to_string(f.low) +
+        out += "{\"name\":\"" + std::string(f.name) + '"';
+        if (s.version == 2) out += ",\"source\":\"intel_adl_memtime::timings_adl3\"";
+        out += ",\"index\":" + hex(f.index,2) + ",\"low\":" + std::to_string(f.low) +
             ",\"high\":" + std::to_string(f.high) + ",\"encoded\":" + (result.hasReply ? std::to_string(v.encoded) : "null") +
             ",\"display\":" + (result.hasReply ? std::to_string(v.encoded + f.displayBias) : "null") + ",\"error\":" + std::to_string(v.error) +
             ",\"confirmed\":" + (v.error ? "false" : "true") + ",\"original_display_reached\":" + (result.originalDisplayReached ? "true" : "false") +
             ",\"last_reply\":" + (result.hasReply ? hex(result.lastReply,16) : "null") +
-            ",\"completion_code\":" + (completed ? std::to_string((result.lastReply >> 32) & 0xff) : "null") + '}';
+            ",\"completion_code\":" + (completed ? std::to_string((result.lastReply >> 32) & 0xff) : "null");
+        if (s.version == 2 && i == 2) out += std::string(",\"previous_row_incomplete\":") + (s.adlTppdPreviousRowIncomplete ? "true" : "false");
+        out += '}';
+    }
+    if (s.version == 2) {
+        const auto &v = s.values[3];
+        const auto &result = s.adlResults[3];
+        const auto display = result.hasReply ? std::to_string(v.encoded) : "null";
+        out += ",{\"name\":\"tPPD\",\"source\":\"intel_memtime::timings_adl\",\"offset\":" + hex(s.adlTppdOffset,8) +
+            ",\"controller\":" + std::to_string(s.adlTppdOffset == 0xe000 ? 0 : 1) + ",\"channel\":0,\"low\":20,\"high\":23,\"raw\":" +
+            (mmio.state == IntelAdlTimingMmio::Read ? hex(mmio.raw,8) : "null") + ",\"accessor_return\":" +
+            (result.hasReply ? hex(result.lastReply,8) : "null") + ",\"encoded\":" + display + ",\"display\":" + display +
+            ",\"error\":" + std::to_string(v.error) + ",\"confirmed\":" + (v.error ? "false" : "true") +
+            ",\"original_display_reached\":" + (result.originalDisplayReached ? "true" : "false") + '}';
+        return out + "],\"tppd_comparison\":\"" + intelAdlTppdComparison(s) + "\"}";
     }
     return out + "]}";
 }
@@ -165,6 +246,18 @@ std::string adlTimingJson(const IntelMemorySnapshot &s) {
 const std::array<IntelAdlTimingField, 2> &intelAdlTimingFields() {
     static const std::array<IntelAdlTimingField, 2> fields{{{"CMD Rate", 0x17, 3, 4, 1}, {"tRPab_ext", 0x06, 8, 12, 0}}};
     return fields;
+}
+const std::vector<IntelAdlTimingField> &intelAdlTimingFields(unsigned version) {
+    const auto &original = intelAdlTimingFields();
+    static const std::vector<IntelAdlTimingField> v1(original.begin(), original.end());
+    static const std::vector<IntelAdlTimingField> v2{original[0], original[1], {"tPPD", 0x06, 20, 23, 0}};
+    return version == 2 ? v2 : v1;
+}
+const char *intelAdlTppdComparison(const IntelMemorySnapshot &s) {
+    if (!s.valid || !s.adlMailbox || s.version != 2 || s.values.size() != 4) return "missing";
+    if (!s.adlResults[2].hasReply || !s.adlResults[3].hasReply) return "missing";
+    if (s.values[2].error || s.values[3].error) return "unconfirmed";
+    return s.values[2].encoded == s.values[3].encoded ? "same" : "different";
 }
 const std::vector<IntelMemoryRegisterSpec> &intelMemoryRegisters(unsigned version) {
     // Intel 743846-001, sections 3.2.46, 3.2.49-50, 3.2.70-76, 3.2.79-83,
@@ -406,10 +499,11 @@ IntelMemorySnapshot parseIntelMemoryCapture(const std::string &json) {
             check(equals(root.at("command"), Json::String, "intel-memory-read") || equals(root.at("command"), Json::String, "intel-memory-decode"), "Not an Intel memory report");
             data = &root.at("data").at("memory");
         }
-        if (equals(data->at("format"), Json::String, adlTimingFormat)) {
+        const bool adlV2 = equals(data->at("format"), Json::String, adlTimingFormatV2);
+        if (adlV2 || equals(data->at("format"), Json::String, adlTimingFormat)) {
             check(!root.has("schema_version") || equals(root.at("command"), Json::String, "intel-memory-decode"),
                   "Original timing mailbox captures require an offline report");
-            return parseAdlTimings(*data);
+            return parseAdlTimings(*data, adlV2 ? 2 : 1);
         }
         const unsigned version = equals(data->at("format"), Json::String, "octool-intel-memory-v1") ? 1 :
             equals(data->at("format"), Json::String, "octool-intel-memory-v2") ? 2 :

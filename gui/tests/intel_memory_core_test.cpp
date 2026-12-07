@@ -654,6 +654,72 @@ void adlTraceErrors() {
     auto live = wrapped; live.replace(live.find("memory-decode"),13,"memory-read");
     assert(parseIntelMemoryCapture(live).error == -EINVAL);
 }
+std::string adlTwoWindows(unsigned mask, unsigned row, const std::string &tx, const std::string &mmio) {
+    auto text = adlCapture(mask,row,tx);
+    text.replace(text.find("timings-v1"),10,"timings-v2");
+    if (!mmio.empty()) text.insert(text.size()-1,",\"tppd_mmio\":"+mmio);
+    return text;
+}
+void adlTppdSources() {
+    const std::string ext = "{\"request\":\"0x8003061e00000000\",\"field\":\"tRPab_ext\",\"reads\":[\"0x0000000000401a00\"]}";
+    const std::string ppd = "{\"request\":\"0x8003061e00000000\",\"field\":\"tPPD\",\"reads\":[\"0x80000000ffffffff\",\"0x0000000000701b00\"]}";
+    const std::string mc0 = "{\"offset\":\"0x0000e000\",\"raw\":\"0x00b00000\"}";
+    const std::string mc1 = "{\"offset\":\"0x0001e000\",\"raw\":\"0x00000000\"}";
+    const auto parse = [&](const std::string &tx, const std::string &mmio) { return parseIntelMemoryCapture(adlTwoWindows(6,0,tx,mmio)); };
+    const auto s = parse(ext+","+ppd,mc0);
+    assert(s.valid && s.version == 2 && s.values.size() == 4 && s.adlTargetId == 3 && s.target.channel == 1);
+    assert(s.values[1].encoded == 26 && s.values[2].encoded == 7 && s.values[3].encoded == 11);
+    assert(s.adlResults[1].lastReply == 0x401a00 && s.adlResults[2].lastReply == 0x701b00 && s.adlResults[3].lastReply == 0xb00000);
+    assert(std::string(intelAdlTppdComparison(s)) == "different");
+    const auto json = intelMemoryJson(s);
+    assert(json.find("\"source\":\"intel_adl_memtime::timings_adl3\"") != std::string::npos && json.find("\"source\":\"intel_memtime::timings_adl\"") != std::string::npos);
+    assert(intelMemoryJson(parseIntelMemoryCapture(json)) == json);
+    auto forged = json; forged.replace(forged.find("\"different\""),11,"\"same\"");
+    assert(intelMemoryJson(parseIntelMemoryCapture(forged)) == json);
+    const auto onlyMmio = parse(ext,mc0);
+    assert(onlyMmio.values[2].error == -ENODATA && !onlyMmio.adlResults[2].hasReply && onlyMmio.values[3].encoded == 11);
+    assert(std::string(intelAdlTppdComparison(onlyMmio)) == "missing");
+    auto noMailboxWindow = adlTwoWindows(6,0,"",mc0);
+    const std::string absentWindow = ",\"selected_row\":0,\"transactions\":[]";
+    noMailboxWindow.erase(noMailboxWindow.find(absentWindow),absentWindow.size());
+    const auto unselected = parseIntelMemoryCapture(noMailboxWindow);
+    assert(unselected.valid && !unselected.adl.hasSelection && !unselected.adlTargetId && !unselected.values[3].error && unselected.values[3].encoded == 11);
+    assert(intelMemoryJson(parseIntelMemoryCapture(intelMemoryJson(unselected))) == intelMemoryJson(unselected));
+    const auto onlyMailbox = parse(ppd,"");
+    assert(onlyMailbox.values[1].error == -ENODATA && onlyMailbox.values[2].encoded == 7 && onlyMailbox.values[3].error == -ENODATA);
+    auto incompleteFirst = ext;
+    incompleteFirst.replace(incompleteFirst.find("0000000000401a00"),16,"8000000000401a00");
+    const auto discontinuous = parse(incompleteFirst+","+ppd,mc0);
+    assert(discontinuous.valid && discontinuous.adlTppdPreviousRowIncomplete && !discontinuous.adlResults[2].originalDisplayReached);
+    assert(discontinuous.values[2].error == -EAGAIN && discontinuous.values[2].encoded == 7 && !discontinuous.values[3].error);
+    assert(std::string(intelAdlTppdComparison(discontinuous)) == "unconfirmed");
+    assert(parse(ppd+","+ppd,mc0).error == -EINVAL && parse(ext+","+ext,mc0).error == -EINVAL);
+    assert(parse(ppd,mc1).error == -EINVAL);
+    const auto match = parse(ppd,"{\"offset\":\"0x0000e000\",\"raw\":\"0xff7fffff\"}");
+    assert(std::string(intelAdlTppdComparison(match)) == "same");
+    for (unsigned mask = 0; mask < 16; ++mask) {
+        const auto selected = parseIntelMemoryCapture(adlTwoWindows(mask,0,"",mask & 3u ? mc0 : mc1));
+        assert(selected.valid && selected.adlTppdOffset == (mask & 3u ? 0xe000u : 0x1e000u));
+        assert(selected.values[3].error == 0 && selected.values[3].encoded == (mask & 3u ? 11u : 0u));
+        if (!mask) assert(!selected.adlTargetId && selected.values[2].error == -ENODEV);
+        assert(intelMemoryJson(parseIntelMemoryCapture(intelMemoryJson(selected))) == intelMemoryJson(selected));
+    }
+    assert(parseIntelMemoryCapture(adlTwoWindows(0,0,ppd,mc1)).error == -EINVAL);
+    assert(parse(ppd,"{\"offset\":\"0x0000e800\",\"raw\":\"0x00b00000\"}").error == -EINVAL);
+    auto wrongTx = ppd; wrongTx.replace(wrongTx.find("tPPD"),4,"CMD Rate");
+    assert(parse(wrongTx,mc0).error == -EINVAL);
+    auto failedTx = ppd; failedTx.replace(failedTx.find("0000000000701b00"),16,"0000000300701b00");
+    const auto rejected = parse(failedTx,mc0);
+    assert(rejected.values[2].encoded == 7 && rejected.values[2].error == -EIO && std::string(intelAdlTppdComparison(rejected)) == "unconfirmed");
+    const auto mappingFailure = parse(ppd,"{\"offset\":\"0x0000e000\",\"mapping_failed\":true}");
+    assert(mappingFailure.values[3].error == -EIO && mappingFailure.adlResults[3].hasReply && !mappingFailure.adlResults[3].lastReply);
+    assert(std::string(intelAdlTppdComparison(mappingFailure)) == "unconfirmed");
+    assert(intelMemoryJson(mappingFailure).find("\"raw\":null,\"accessor_return\":\"0x00000000\"") != std::string::npos);
+    const auto readFailure = parse(ppd,"{\"offset\":\"0x0000e000\",\"read_error\":true}");
+    assert(readFailure.values[3].error == -EIO && !readFailure.adlResults[3].hasReply && std::string(intelAdlTppdComparison(readFailure)) == "missing");
+    for (const auto *bad : {"{\"offset\":\"0x0000e000\"}","{\"offset\":\"0x0000e000\",\"raw\":\"0x0000000000000000\"}",
+             "{\"offset\":\"0x0000e000\",\"raw\":\"0x00000000\",\"read_error\":true}"}) assert(parse(ppd,bad).error == -EINVAL);
+}
 }
 int main() {
     golden(); routing(); malformedRegisters(); presenceAndType(); zerosAndUnused(); gearEncodings(); roundtrip(); malformedJson();
@@ -663,6 +729,6 @@ int main() {
     ddrioGoldenAndUnits(); ddrioBoundaryAndIsolation(); ddrioCaptureAndFailure();
     odtRanksAndGolden(); odtPinIsolation(); writeDelayBoundariesAndUnits(); odtCaptureIntegrity(); odtLiveFailuresAndCancellation();
     temperatureCodesAndPresence(); temperatureIsolationAndUnits(); temperatureCaptureIntegrity(); temperatureLiveCoherency();
-    adlSelectorAndFields(); adlTraceErrors();
-    std::cout << "37 Intel memory scenario groups passed\n";
+    adlSelectorAndFields(); adlTraceErrors(); adlTppdSources();
+    std::cout << "38 Intel memory scenario groups passed\n";
 }

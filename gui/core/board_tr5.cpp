@@ -2,6 +2,7 @@
 #include "board_tr5.h"
 #include "board_panel.h"
 #include "bounded_json.h"
+#include "tr5_first_apply.h"
 #include "tr5_loadline.h"
 #include <cerrno>
 #include <iomanip>
@@ -28,6 +29,17 @@ Tr5ClockResult refreshTr5Clocks(std::uint16_t pciVendor, const std::string &dmi,
     return result;
 }
 
+Tr5Selector0Reading decodeTr5Selector0(const std::array<std::uint8_t,5> &replies) {
+    Tr5Selector0Reading result;
+    result.rawVcore = static_cast<std::uint16_t>((replies[0] << 8) | replies[1]);
+    result.mode = replies[2];
+    result.rawOffset = static_cast<std::uint16_t>((replies[3] << 8) | replies[4]);
+    if (result.rawVcore && result.mode != 2 && result.mode != 3)
+        result.vcoreDisplay = 5u * result.rawVcore + 245;
+    result.offsetDisplay = 5u * result.rawOffset;
+    return result;
+}
+
 Tr5Vcore0Result refreshTr5Vcore0(std::uint16_t pciVendor, const std::string &dmi,
                                 const std::vector<std::uint8_t> &replies) {
     Tr5Vcore0Result result;
@@ -44,18 +56,18 @@ Tr5Vcore0Result refreshTr5Vcore0(std::uint16_t pciVendor, const std::string &dmi
     result.accesses.push_back({true, 2, 4, 0});
     for (unsigned i = 0; i < 5; ++i)
         result.accesses.push_back({false, regs[i], 4, replies[i]});
-    result.rawVcore = static_cast<std::uint16_t>((replies[0] << 8) | replies[1]);
-    result.mode = replies[2];
-    result.rawOffset = static_cast<std::uint16_t>((replies[3] << 8) | replies[4]);
-    if (result.rawVcore && result.mode != 2 && result.mode != 3)
-        result.vcoreDisplay = 5u * result.rawVcore + 245;
-    result.offsetDisplay = 5u * result.rawOffset;
+    static_cast<Tr5Selector0Reading &>(result) = decodeTr5Selector0(
+        {{replies[0], replies[1], replies[2], replies[3], replies[4]}});
     return result;
 }
 
 void decodeTr5BoardAction(const std::string &action, const capture_json::Json &inputs,
                           BoardPanelResult &result) {
     result.panel = "tr5_mb2";
+    if (action == "first-apply") {
+        decodeTr5FirstApply(inputs, result);
+        return;
+    }
     if (action == "clocks-refresh") {
         bool respondsAtD2 = true;
         if (inputs.has("responds_at_d2")) {

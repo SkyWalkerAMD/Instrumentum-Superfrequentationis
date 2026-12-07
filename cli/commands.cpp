@@ -106,6 +106,7 @@ struct Command {
     std::string name, path, otherPath, field;
     bool editBoardLoadline = false;
     std::string vcore0Input, vcore1Input;
+    Tr5FirstEdits boardFirst;
     unsigned cpu = 0, timeout = 10000, ccd = 0, core = 0, point = 0, group = 0;
     unsigned minimumRatio = 0, maximumRatio = 0;
     double value = 0;
@@ -123,6 +124,7 @@ struct Command {
     std::uint32_t powerExpectedRaw = 0;
     unsigned shaperTier = 0;
     ShaperInput shaperInput = ShaperInput::Configuration;
+    std::string shaperHostPath;
     std::array<std::uint32_t, 5> shaperExpected{};
     std::array<int, 3> shaperCounts{};
     unsigned firmwareIndex = 0;
@@ -213,7 +215,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-topology" || topologyOffline) keys.insert("--apob-instance");
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
     if (coreStatusOffline) keys.insert("--pm-version");
-    if (shaperOffline) { keys.insert("--save-area"); keys.insert("--smu-local"); keys.insert("--mp5-file"); }
+    if (shaperOffline) { keys.insert("--save-area"); keys.insert("--smu-local"); keys.insert("--mp5-file"); keys.insert("--host-config"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
     if (c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" ||
@@ -223,13 +225,26 @@ Command parse(const std::vector<std::string> &args) {
         for (const char *key : {"--tier", "--counts", "--expect-words", "--expect-caps", "--apply"}) keys.insert(key);
     if (c.name == "amd-pm-decode") { keys.insert("--file"); keys.insert("--version"); }
     if (umcOffline || memoryOffline || clockOffline || boardOffline) keys.insert("--file");
-    if (boardOffline) { keys.insert("--vcore0"); keys.insert("--vcore1"); }
+    if (boardOffline) {
+        for (const char *key : {"--vcore0", "--vcore1", "--vcore0-value", "--core0-offset", "--enable", "--field"})
+            keys.insert(key);
+    }
     if (c.name == "intel-memory-read") { keys.insert("--controller"); keys.insert("--channel"); }
     if (c.name == "amd-umc-diff") keys.insert("--compare");
     Options options;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const auto key = args[i];
         require(keys.count(key) != 0, "Unknown option for " + c.name + ": " + key);
+        if (boardOffline && key == "--field") {
+            require(i + 1 < args.size(), "--field requires CONTROL=TEXT");
+            const auto &entry = args[++i];
+            const auto equals = entry.find('=');
+            require(equals != std::string::npos && equals > 0 && entry.compare(0, 2, "--") != 0,
+                    "--field requires CONTROL=TEXT");
+            require(c.boardFirst.fields.emplace(entry.substr(0, equals), entry.substr(equals + 1)).second,
+                    "Duplicate first Apply control");
+            continue;
+        }
         require(!options.count(key), "Duplicate option: " + key);
         const bool flag = key == "--json" || key == "--apply" || key == "--for-edit" || key == "--map-ccd" || key == "--l3" || key == "--all-cpus";
         if (!flag) require(i + 1 < args.size() && args[i + 1].compare(0, 2, "--") != 0, "Missing value: " + key);
@@ -537,6 +552,11 @@ Command parse(const std::vector<std::string> &args) {
             c.otherPath = get(options, "--mp5-file");
             require(!c.otherPath.empty(), "Empty MP5 receiver table path");
         }
+        if (options.count("--host-config")) {
+            require(c.shaperInput == ShaperInput::SmuLocal, "--host-config requires a base-zero --smu-local image");
+            c.shaperHostPath = get(options, "--host-config");
+            require(!c.shaperHostPath.empty(), "Empty host configuration path");
+        }
     }
     c.pmMapCcds = options.count("--map-ccd") != 0;
     if ((pm || c.name == "amd-pm-native-read") && options.count("--bclk-mhz")) {
@@ -613,6 +633,21 @@ Command parse(const std::vector<std::string> &args) {
         c.editBoardLoadline = true;
         if (options.count("--vcore0")) c.vcore0Input = get(options, "--vcore0");
         if (options.count("--vcore1")) c.vcore1Input = get(options, "--vcore1");
+    }
+    if (boardOffline) {
+        for (const auto &entry : {std::make_pair("--vcore0-value", "lineEdit"),
+                                  std::make_pair("--core0-offset", "lineEdit_20")}) {
+            if (options.count(entry.first))
+                require(c.boardFirst.fields.emplace(entry.second, get(options, entry.first)).second,
+                        "Duplicate first Apply control");
+        }
+        if (options.count("--enable")) {
+            const auto value = get(options, "--enable");
+            require(value == "on" || value == "off", "--enable must be on or off");
+            c.boardFirst.checked = value == "on" ? 1 : 0;
+        }
+        require(!c.editBoardLoadline || (c.boardFirst.fields.empty() && c.boardFirst.checked == -1),
+                "Choose load-line edits or first Apply edits for this capture");
     }
     if (umcOffline || memoryOffline || clockOffline || boardOffline) {
         c.path = get(options, "--file"); require(!c.path.empty(), "Empty snapshot path");
@@ -1752,6 +1787,16 @@ Result execute(const Command &c, const BackendFactory &factory) {
                 out.error = comparison.error;
             }
         }
+        const bool compareHost = !c.shaperHostPath.empty();
+        AmdCurveShaperHostComparison hostComparison;
+        if (compareHost && !out.error) {
+            std::vector<std::uint8_t> host;
+            out.error = platform::readBoundedFile(c.shaperHostPath, host, GraniteShaperHostMaxBytes);
+            if (!out.error) {
+                hostComparison = compareAmdCurveShaperHost(host, bytes);
+                out.error = hostComparison.error;
+            }
+        }
         std::vector<std::string> points;
         if (!out.error) {
             for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
@@ -1765,6 +1810,13 @@ Result execute(const Command &c, const BackendFactory &factory) {
                         const int count = comparison.mp5Counts[tier][point];
                         fields.emplace_back("mp5_count", number(count));
                         fields.emplace_back("mp5_matches", boolean(count == row.forwarded));
+                    }
+                    if (compareHost) {
+                        const auto &host = hostComparison.tiers[tier][point];
+                        fields.emplace_back("host_baseline_count", number(host.hostBaseline));
+                        fields.emplace_back("host_saved_count", number(host.hostSaved));
+                        fields.emplace_back("baseline_matches", boolean(host.hostBaseline == host.smuBaseline));
+                        fields.emplace_back("saved_offset_matches", boolean(host.hostSaved == host.smuSaved));
                     }
                     points.push_back(object(fields));
                 }
@@ -1789,6 +1841,17 @@ Result execute(const Command &c, const BackendFactory &factory) {
             const bool gateValid = !out.error && preview.callbackGateValid;
             out.data.emplace_back("callback_gate_byte", gateValid ? number(preview.callbackGate) : "null");
             out.data.emplace_back("rebuild_if_feature_8_callback_runs", gateValid ? boolean(preview.callbackGate == 0) : "null");
+        }
+        if (compareHost) {
+            out.data.emplace_back("host_config", quote(c.shaperHostPath));
+            out.data.emplace_back("host_baseline_offset", number(GraniteShaperBaselineOffset));
+            out.data.emplace_back("host_saved_offset", number(GraniteShaperSavedOffset));
+            out.data.emplace_back("smu_baseline_offset", number(GraniteShaperLocalConfigOffset + GraniteShaperBaselineOffset));
+            out.data.emplace_back("smu_saved_offset", number(GraniteShaperLocalConfigOffset + GraniteShaperSavedOffset));
+            out.data.emplace_back("host_matching_baselines", out.error ? "null" : number(hostComparison.matchingBaselines));
+            out.data.emplace_back("host_matching_saved_offsets", out.error ? "null" : number(hostComparison.matchingSavedOffsets));
+            out.data.emplace_back("upload_prefix_matches", out.error ? "null" : boolean(hostComparison.uploadPrefixMatches));
+            out.data.emplace_back("same_boot_verified", "false");
         }
         if (compare) {
             out.data.emplace_back("mp5_file", quote(c.otherPath));
@@ -1860,8 +1923,12 @@ Result execute(const Command &c, const BackendFactory &factory) {
         if (out.error) result.detail = "Cannot read board capture file";
         else {
             const std::string json(bytes.begin(), bytes.end());
-            result = c.editBoardLoadline ? simulateBoardLoadlineEdit(json, c.vcore0Input, c.vcore1Input)
-                                         : decodeBoardPanelCapture(json);
+            if (c.editBoardLoadline)
+                result = simulateBoardLoadlineEdit(json, c.vcore0Input, c.vcore1Input);
+            else if (!c.boardFirst.fields.empty() || c.boardFirst.checked != -1)
+                result = simulateBoardFirstEdit(json, c.boardFirst);
+            else
+                result = decodeBoardPanelCapture(json);
             out.error = result.error;
         }
         std::vector<std::string> fields;
@@ -1871,6 +1938,13 @@ Result execute(const Command &c, const BackendFactory &factory) {
         out.data = {{"offline", "true"}, {"hardware_accessed", "false"}, {"path", quote(c.path)},
             {"board", quote(result.board)}, {"panel", quote(result.panel)}, {"action", quote(result.action)},
             {"detail", quote(result.detail)}, {"fields", array(fields)}};
+        if (!out.error && result.action == "first-apply") {
+            Fields inputs;
+            for (const auto &field : result.firstEdits.fields) inputs.emplace_back(field.first, quote(field.second));
+            out.data.emplace_back("first_apply_inputs", object(inputs));
+            out.data.emplace_back("requested_enable", boolean(result.firstEdits.checked == 1));
+            out.data.emplace_back("enable_readback", result.firstEnableReadback < 0 ? "null" : boolean(result.firstEnableReadback == 1));
+        }
     } else if (c.name == "spd-decode") {
         std::vector<std::uint8_t> bytes; out.error = platform::readBoundedFile(c.path, bytes);
         out.data.push_back({"spd", spd(c.path, bytes, out.error)});
@@ -1906,6 +1980,8 @@ Usage: octool-cli COMMAND [OPTIONS]
   spd-decode --file PATH            Decode a bounded offline SPD file
   board-panel-decode --file PATH    Replay a W790, W890, WRX90E or TRX50 panel capture offline
       [--vcore0 TEXT] [--vcore1 TEXT]  Simulate a TR5 load-line edit starting from the capture
+      [--vcore0-value TEXT] [--core0-offset TEXT] [--enable on|off]  Override TR5 first Apply inputs
+      [--field CONTROL=TEXT]  Override a captured first Apply edit by its original Qt name (repeatable)
   amd-topology-decode --file PATH [--apob-instance ID]
     Decode a raw APOB record or select one record from a reference-layout container.
     Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.
@@ -1967,10 +2043,12 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
     Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
-  amd-curve-shaper-preview (--file PATH | --save-area PATH | --smu-local PATH) [--mp5-file PATH]
+  amd-curve-shaper-preview (--file PATH | --save-area PATH | --smu-local PATH) [--mp5-file PATH] [--host-config PATH]
     Preview counts from a Granite SMU 98.84.0 configuration (1428 bytes), save-area slot 5 or SMU-local image.
     For --smu-local, file byte zero is local address zero. Supply 0x13a58 bytes through 1 MiB for the callback gate.
     Optionally compare against a 60-byte MP5 receiver table.
+    With --smu-local, --host-config compares the host upload prefix and all 15 baseline and saved counts.
+    File contents alone cannot establish a common boot.
   amd-curve-shaper-set --cpu N --platform granite-ridge --tier 0..4 --counts LOW,MID,HIGH --expect-words W0,W1,W2,W3,W4 --expect-caps RAW --apply
     Each count and all 15 previous offsets must be -50..30. Compare all five words
     from a fresh read and the complete capability word. PBO available / manual OC off.

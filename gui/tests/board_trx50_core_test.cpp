@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "board_panel.h"
 #include "tr5_loadline.h"
+#include "tr5_first_apply.h"
+#include "tr5_first_enable.h"
 #include <cassert>
 #include <iostream>
 
@@ -170,6 +172,104 @@ void enableCheckbox() {
         assert(r.error && r.fields.empty());
     }
 }
+
+void expectEnableTransfer(const Tr5FirstApplyBus &bus, std::size_t index, bool write,
+                          unsigned reg, unsigned value, bool accepted = true) {
+    const auto &op = bus.transfers.at(index);
+    assert(op.write == write && op.bank == 2 && op.reg == reg && op.value == value);
+    assert(op.accepted == accepted);
+}
+
+void firstApplyEnableMasks() {
+    // Independent sweep of the original 0x9ceef0..0x9cf0d1 read/modify/write
+    // instructions. Exercise each possible byte in both preserved registers.
+    for (unsigned byte = 0; byte < 256; ++byte) {
+        const auto old5c = static_cast<std::uint8_t>(255 - byte);
+        const auto old5d = static_cast<std::uint8_t>(byte);
+        const auto old58 = static_cast<std::uint8_t>(byte ^ 0x72);
+        const auto old59 = static_cast<std::uint8_t>(byte ^ 0x9d);
+        for (bool checked : {false, true}) {
+            for (bool accepts : {false, true}) {
+                Tr5FirstApplyBus bus({{1, 2, 1, 0, 7}}, {{old58, old5c, old59, old5d}}, accepts);
+                applyTr5FirstEnable(bus, checked);
+                assert(bus.transfers.size() == (checked ? 8u : 6u));
+                expectEnableTransfer(bus, 0, false, 0x5c, old5c);
+                expectEnableTransfer(bus, 1, false, 0x58, old58);
+                expectEnableTransfer(bus, 2, false, 0x5d, old5d);
+                expectEnableTransfer(bus, 3, false, 0x59, old59);
+                const auto request5c = old5c & 0xfd;
+                const auto request5d = checked ? old5d | 8 : old5d & 0xf7;
+                std::size_t n = 4;
+                if (checked) {
+                    expectEnableTransfer(bus, n++, true, 0x58, 2, accepts);
+                    expectEnableTransfer(bus, n++, true, 0x5c, request5c, accepts);
+                }
+                expectEnableTransfer(bus, n++, true, 0x59, 8, accepts);
+                expectEnableTransfer(bus, n, true, 0x5d, request5d, accepts);
+                assert(bus.read(2, 0x5d) == (accepts ? request5d : old5d));
+                assert(bus.read(2, 0x59) == (accepts ? 8 : old59));
+                assert(bus.read(2, 0x5c) == (accepts && checked ? request5c : old5c));
+                assert(bus.read(2, 0x58) == (accepts && checked ? 2 : old58));
+            }
+        }
+    }
+}
+
+void firstApplyNoticeAndReadback() {
+    for (bool checked : {false, true}) {
+        for (bool accepts : {false, true}) {
+            const auto old5d = static_cast<std::uint8_t>(checked ? 0xf7 : 0xff);
+            Tr5FirstApplyBus bus({{1, 2, 1, 0, 7}}, {{0xaa, 0xff, 0xbb, old5d}}, accepts);
+            const auto run = runTr5FirstApply(bus, "", "", checked);
+            const auto lastWrite = run.noticeAfter - 1;
+            expectEnableTransfer(bus, lastWrite, true, 0x5d, checked ? 0xff : 0xf7, accepts);
+            const auto actual = accepts ? (checked ? 0xff : 0xf7) : old5d;
+            expectEnableTransfer(bus, bus.transfers.size() - 1, false, 0x5d, actual);
+            assert(run.enableByte == actual && run.noticeAfter < bus.transfers.size());
+            assert(run.rawVcore == 0x0102 && run.rawOffset == 7);
+        }
+    }
+}
+
+void firstApplyCapture() {
+    const std::string inputs = R"({"ec_selector0":[1,2,1,0,7],"enable_ec":{"58":170,"5c":255,"59":187,"5d":247},"edits":{"lineEdit":"","lineEdit_20":""},"checked":true})";
+    const auto source = capture("first-apply", inputs);
+    const auto initial = decodeBoardPanelCapture(source);
+    assert(!initial.error && initial.firstEdits.checked == 1 && !initial.fields.empty());
+    assert(initial.fields.back().control == "checkBox" && initial.fields.back().display == "true");
+    Tr5FirstEdits edits;
+    edits.checked = 0;
+    const auto unchecked = simulateBoardFirstEdit(source, edits);
+    assert(!unchecked.error && unchecked.firstEdits.checked == 0 && !unchecked.fields.empty());
+    assert(unchecked.fields.back().control == "checkBox" && unchecked.fields.back().display == "false");
+    unsigned notices = 0;
+    for (const auto &field : unchecked.fields) {
+        if (field.control == "pushButton" && field.display == "Applied!") ++notices;
+    }
+    assert(notices == 1);
+    // Independent reference case: refusing 5c and 59 leaves the later 5d write
+    // eligible. The original does not abort the branch at either refused write.
+    const std::string options = inputs.substr(0, inputs.size() - 1) + ",\"reject_enable_writes\":";
+    const auto partial = decode("first-apply", options + "[92,89]}");
+    assert(!partial.error && partial.fields.size() == 12);
+    assert(partial.fields[4].display == "Accepted by simulation");
+    assert(partial.fields[5].raw == "EC[bank=0x02 reg=0x5c]=0xfd" &&
+           partial.fields[5].display == "Rejected by simulation");
+    assert(partial.fields[6].raw == "EC[bank=0x02 reg=0x59]=0x08" &&
+           partial.fields[6].display == "Rejected by simulation");
+    assert(partial.fields[7].raw == "EC[bank=0x02 reg=0x5d]=0xff" &&
+           partial.fields[7].display == "Accepted by simulation");
+    assert(partial.fields[8].display == "Applied!" && partial.fields.back().display == "true");
+    std::string missing58 = inputs;
+    missing58.erase(missing58.find("\"58\":170,"), std::string("\"58\":170,").size());
+    for (const auto &bad : {decode("first-apply", options + "[92,92]}"),
+                            decode("first-apply", options + "[90]}"),
+                            simulateBoardFirstEdit(capture("first-apply", missing58), edits),
+                            simulateBoardFirstEdit(capture("enable-refresh", R"({"ec_5d_02":0})"), edits),
+                            simulateBoardFirstEdit(capture("first-apply", inputs, wrx90eDmi), edits)}) {
+        assert(bad.error && bad.fields.empty());
+    }
+}
 }
 
 int main() {
@@ -179,5 +279,8 @@ int main() {
     editText();
     userEntry();
     enableCheckbox();
-    std::cout << "TRX50 load-line simulation passed\n";
+    firstApplyEnableMasks();
+    firstApplyNoticeAndReadback();
+    firstApplyCapture();
+    std::cout << "TRX50 load-line and first Apply simulations passed\n";
 }

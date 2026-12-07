@@ -6,6 +6,7 @@
 #include "core/amd_granite_core_status.h"
 #include "core/amd_granite_mapping.h"
 #include "core/board_panel.h"
+#include "core/tr5_first_apply.h"
 #include "core/spd.h"
 #include "platform/linux_inventory.h"
 #include "platform/linux_inventory_native.h"
@@ -19,6 +20,7 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QFutureWatcher>
+#include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -285,6 +287,13 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *compareShaper = new QPushButton("Compare with MP5 table…", this);
     compareShaper->setObjectName("pboShaperMp5Compare");
     offlineShaper->addWidget(compareShaper);
+    auto *compareHost = new QPushButton("Compare with host configuration…", this);
+    compareHost->setObjectName("pboShaperHostCompare");
+    compareHost->setEnabled(false);
+    offlineShaper->addWidget(compareHost);
+    connect(shaperFormat_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, compareHost] {
+        compareHost->setEnabled(shaperFormat_->currentData().toBool());
+    });
     form->addRow("Granite 98.84.0 · offline preview", offlineShaper);
     auto chooseShaperFile = [this] {
         const QString title = shaperFormat_->currentData().toBool() ? "Open Granite SMU local memory starting at address zero" :
@@ -301,6 +310,13 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
         const auto mp5Path = QFileDialog::getOpenFileName(this, "Open 60-byte Granite MP5 receiver table",
             QString(), "MP5 receiver table (*.bin);;All files (*)");
         if (!mp5Path.isEmpty()) loadShaperConfiguration(path, mp5Path);
+    });
+    connect(compareHost, &QPushButton::clicked, this, [this, chooseShaperFile] {
+        const auto smuPath = chooseShaperFile();
+        if (smuPath.isEmpty()) return;
+        const auto hostPath = QFileDialog::getOpenFileName(this, "Open Granite host upload or DXE configuration",
+            QString(), "Shaper files (*.bin);;All files (*)");
+        if (!hostPath.isEmpty()) loadShaperConfiguration(smuPath, QString(), hostPath);
     });
     connect(applyShaper,&QPushButton::clicked,this,[this]{applyCurveShaper();});
     auto *fmax = new QHBoxLayout;
@@ -475,12 +491,17 @@ void AmdTuningPanel::invalidateCurve() {
     shaperSummary_.clear();
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
 }
-bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path) {
+bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path, const QString &hostPath) {
     using namespace octool::core;
     if (!isEnabled()) return false;
     invalidateCurve();
     topologyRecord_.clear();
     findChild<QPushButton *>("smuTopologyCompare")->setEnabled(false);
+    const bool compareHost = !hostPath.isEmpty();
+    if (compareHost && !shaperFormat_->currentData().toBool()) {
+        status_->setText("Choose SMU local memory (base 0) to compare a host configuration.");
+        return false;
+    }
     std::vector<std::uint8_t> bytes;
     const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperCaptureMaxBytes);
     if (error) {
@@ -519,9 +540,25 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
             return false;
         }
     }
-    QStringList headers{"Tier", "Point", "Baseline", "Saved offset", "After clamp",
+    AmdCurveShaperHostComparison hostComparison;
+    if (compareHost) {
+        std::vector<std::uint8_t> host;
+        const int hostError = octool::platform::readBoundedFile(QFile::encodeName(hostPath).toStdString(), host, GraniteShaperHostMaxBytes);
+        if (hostError) {
+            status_->setText("Cannot read host configuration: " + failure(hostError));
+            return false;
+        }
+        hostComparison = compareAmdCurveShaperHost(host, bytes);
+        if (hostComparison.error) {
+            status_->setText("Expected a 0x594-byte host upload or a 0x598/0x59c-byte DXE allocation.");
+            return false;
+        }
+    }
+    QStringList headers{"Tier", "Point", compareHost ? "SMU baseline" : "Baseline",
+        compareHost ? "SMU saved offset" : "Saved offset", "After clamp",
         preview.callbackGateValid ? "Predicted forwarded count" : "Forwarded count", "Signed byte wrapped"};
     if (compare) headers << "MP5 stored count" << "Comparison";
+    if (compareHost) headers << "Host baseline" << "Host saved offset" << "Host comparison";
     table_->setColumnCount(int(headers.size()));
     table_->setHorizontalHeaderLabels(headers);
     for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
@@ -533,6 +570,16 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
             if (compare) {
                 const int count = comparison.mp5Counts[tier][point];
                 cells << QString::number(count) << (count == row.forwarded ? "Matched" : "Different");
+            }
+            if (compareHost) {
+                const auto &host = hostComparison.tiers[tier][point];
+                const bool baselineMatches = host.hostBaseline == host.smuBaseline;
+                const bool savedMatches = host.hostSaved == host.smuSaved;
+                QStringList differences;
+                if (!baselineMatches) differences << "Baseline differs";
+                if (!savedMatches) differences << "Saved offset differs";
+                cells << QString::number(host.hostBaseline) << QString::number(host.hostSaved)
+                      << (differences.isEmpty() ? QString("Matched") : differences.join(", "));
             }
             append(table_, cells);
         }
@@ -556,6 +603,11 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
         QString("Offline preview in counts. The file supplies the baseline and saved offsets. "
             "File origin, active settings and device application are unverified.");
     shaperSummary_ = source + detail + "\n" + QString::fromLatin1(graniteShaperBaselineReference());
+    if (compareHost)
+        shaperSummary_ += QString("\nHost and SMU files: %1/15 baselines and %2/15 saved offsets match. "
+            "The 0x594-byte upload prefix %3. Same-boot origin is unverified.")
+            .arg(hostComparison.matchingBaselines).arg(hostComparison.matchingSavedOffsets)
+            .arg(hostComparison.uploadPrefixMatches ? "matches" : "differs");
     status_->setText(shaperSummary_);
     return true;
 }
@@ -1669,7 +1721,34 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     description("Each run starts from the captured device values. Leave a field empty to skip its write.",
                 editorLayout, boardLoadlineEditor_);
     boardLayout->addWidget(boardLoadlineEditor_);
-    clearBoardLoadlineEditor();
+    boardFirstEditor_ = new QWidget(board);
+    auto *firstLayout = new QGridLayout(boardFirstEditor_);
+    firstLayout->setContentsMargins(0, 0, 0, 0);
+    int index = 0;
+    for (const auto &control : octool::core::tr5FirstControls()) {
+        const std::string name = control.control;
+        const QString original = QString::fromStdString(name);
+        const QString objectName = name == "lineEdit" ? QString("boardFirstVcore0") :
+            name == "lineEdit_20" ? QString("boardFirstCore0Offset") : "boardFirst_" + original;
+        auto *input = edit(qPrintable(objectName), {}, boardFirstEditor_);
+        input->setToolTip(original);
+        auto *label = new QLabel(QString::fromUtf8(control.label), boardFirstEditor_);
+        label->setBuddy(input);
+        const int row = index / 2, col = (index % 2) * 2;
+        firstLayout->addWidget(label, row, col);
+        firstLayout->addWidget(input, row, col + 1);
+        boardFirstFields_.emplace(name, input);
+        ++index;
+    }
+    boardFirstEnable_ = new QCheckBox("Enable", boardFirstEditor_);
+    boardFirstEnable_->setObjectName("boardFirstEnable");
+    boardFirstEnable_->setToolTip("Starts with the requested checkbox state. After Apply it follows the simulated readback.");
+    auto *applyFirst = new QPushButton("Simulate first Apply", boardFirstEditor_);
+    applyFirst->setObjectName("boardFirstApply");
+    firstLayout->addWidget(boardFirstEnable_, (index + 1) / 2, 0);
+    firstLayout->addWidget(applyFirst, (index + 1) / 2, 1);
+    boardLayout->addWidget(boardFirstEditor_);
+    clearBoardEditors();
     boardFields_ = table({"Control", "Field", "Raw input", "Display", "Original visibility"}, board, boardLayout);
     boardFields_->setObjectName("boardPanelFields");
     boardStatus_ = description("Open a simulated W790, W890, WRX90E or TRX50 panel capture.", boardLayout, board);
@@ -1679,22 +1758,38 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
         if (!path.isEmpty()) loadBoardPanelCapture(path);
     });
     connect(applyLoadline, &QPushButton::clicked, this, [this] {
-        if (boardLoadlineCapture_.empty()) return;
-        showBoardPanelResult(octool::core::simulateBoardLoadlineEdit(boardLoadlineCapture_,
+        if (boardCapture_.empty()) return;
+        showBoardPanelResult(octool::core::simulateBoardLoadlineEdit(boardCapture_,
             boardVcore0_->text().toStdString(), boardVcore1_->text().toStdString()));
     });
+    connect(applyFirst, &QPushButton::clicked, this, [this] {
+        if (boardCapture_.empty()) return;
+        octool::core::Tr5FirstEdits edits;
+        edits.checked = boardFirstEnable_->isChecked() ? 1 : 0;
+        for (const auto &field : boardFirstFields_) {
+            if (field.second->isEnabled()) edits.fields.emplace(field.first, field.second->text().toStdString());
+        }
+        const auto result = octool::core::simulateBoardFirstEdit(boardCapture_, edits);
+        showBoardPanelResult(result);
+        if (!result.error && result.firstEnableReadback >= 0)
+            boardFirstEnable_->setChecked(result.firstEnableReadback == 1);
+    });
 }
-void MemoryBoardPanel::clearBoardLoadlineEditor() {
-    boardLoadlineCapture_.clear();
+void MemoryBoardPanel::clearBoardEditors() {
+    boardCapture_.clear();
     boardVcore0_->clear();
     boardVcore1_->clear();
     boardLoadlineEditor_->setEnabled(false);
     boardLoadlineEditor_->hide();
+    for (const auto &field : boardFirstFields_) field.second->clear();
+    boardFirstEnable_->setChecked(false);
+    boardFirstEditor_->setEnabled(false);
+    boardFirstEditor_->hide();
 }
 bool MemoryBoardPanel::loadBoardPanelCapture(const QString &path) {
     using namespace octool::core;
     pages_->setCurrentWidget(boardFields_->parentWidget());
-    clearBoardLoadlineEditor();
+    clearBoardEditors();
     std::vector<std::uint8_t> bytes;
     const int error = octool::platform::readBoundedFile(QFile::encodeName(path).toStdString(), bytes, BoardPanelCaptureMaxBytes);
     if (error) {
@@ -1707,18 +1802,27 @@ bool MemoryBoardPanel::loadBoardPanelCapture(const QString &path) {
     showBoardPanelResult(result);
     if (result.error) return false;
     if (result.panel == "tr5_mb2" && (result.action == "loadline-apply" || result.action == "loadline-refresh")) {
-        boardLoadlineCapture_ = std::move(capture);
+        boardCapture_ = std::move(capture);
         boardVcore0_->setText(QString::fromStdString(result.vcore0Input));
         boardVcore1_->setText(QString::fromStdString(result.vcore1Input));
         boardLoadlineEditor_->setEnabled(true);
         boardLoadlineEditor_->show();
+    } else if (result.panel == "tr5_mb2" && result.action == "first-apply") {
+        boardCapture_ = std::move(capture);
+        for (const auto &field : boardFirstFields_) {
+            const auto it = result.firstEdits.fields.find(field.first);
+            field.second->setEnabled(it != result.firstEdits.fields.end());
+            if (it != result.firstEdits.fields.end()) field.second->setText(QString::fromStdString(it->second));
+        }
+        boardFirstEnable_->setChecked(result.firstEdits.checked == 1);
+        boardFirstEditor_->setEnabled(true);
+        boardFirstEditor_->show();
     }
     return true;
 }
 void MemoryBoardPanel::showBoardPanelResult(const octool::core::BoardPanelResult &result) {
     boardFields_->setRowCount(0);
     if (result.error) {
-        clearBoardLoadlineEditor();
         boardStatus_->setText(QString::fromStdString(result.detail));
         return;
     }

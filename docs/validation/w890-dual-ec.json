@@ -1,0 +1,106 @@
+{
+  "module": "original OCTool Linux x86-64 ELF",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "function": "vrm1929::return_gamer_values_both",
+  "rva": "0x3d4070",
+  "function_sha256": "8a1d1556f60bf9857091227f83b0a9f5d735897fef470d67c9beb9b0360214d2",
+  "capture": "board-w890-vrm-dual-ec-refresh.json",
+  "scope": "Original reader with synthetic bus, STL storage and pow.",
+  "cases": [
+    {
+      "name": "two-distinct-pages",
+      "outcome": "returned",
+      "transactions": 24,
+      "returned_matrix": [
+        [
+          500.0,
+          1000.0,
+          1.25,
+          2.0,
+          52.0,
+          239.0
+        ],
+        [
+          125.0,
+          750.0,
+          2.5,
+          1.0,
+          1.0,
+          182.0
+        ]
+      ]
+    },
+    {
+      "name": "short-block-0",
+      "outcome": "vector-range-error",
+      "transactions": 6,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-1",
+      "outcome": "vector-range-error",
+      "transactions": 8,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-2",
+      "outcome": "vector-range-error",
+      "transactions": 10,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-3",
+      "outcome": "vector-range-error",
+      "transactions": 12,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-4",
+      "outcome": "vector-range-error",
+      "transactions": 17,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-5",
+      "outcome": "vector-range-error",
+      "transactions": 19,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-6",
+      "outcome": "vector-range-error",
+      "transactions": 21,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-block-7",
+      "outcome": "vector-range-error",
+      "transactions": 23,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+{
+  "schema": 1,
+  "subject": "ASUS ProArt X870E-CREATOR WIFI, BIOS 2503, SMU 98.84.0",
+  "source_commit": "c9ca1e9",
+  "outcome": {
+    "same_physical_boot_established": false,
+    "hardware_access": false,
+    "observation": "The inspected material contains an original Linux distribution, a vendor capsule, static analyses and simulation fixtures. No original acquisition record was found that binds a runtime host configuration and SMU-local snapshot to a specific physical boot.",
+    "missing_observation": "A runtime host input and SMU-local capture, with an acquisition record that ties both byte ranges and acquisition order to one boot. The firmware image hash identifies code only."
+  },
+  "user_supplied_linux_zip": {
+    "path": "../octool-linux.zip",
+    "bytes": 54688888,
+    "sha256": "02fd2ae0534c86aed23cb5470fb2520b0772f4421c6ed1c966665d171313b53b",
+    "archive_member_count": 61,
+    "uncompressed_file_bytes": 135918280,
+    "component_counts": {
+      "shell script": 2,
+      "policy XML": 1,
+      "directory": 1,
+      "shared library ELF": 50,
+      "library symlink representation": 2,
+      "application ELF": 1,
+      "kernel module ELF": 3,
+      "README": 1
+    },
+    "zip_or_member_comments_present": false,
+    "analysis": "Read all 60 regular members through the ZIP decoder and CRC checks. No files were extracted or executed. Checked member boundaries for ZIP, tar, gzip, bzip2, XZ, Zstandard, 7z and RAR and checked embedded ZIP local-header candidates.",
+    "nested_archive_members": [],
+    "credible_embedded_zip_local_headers": [],
+    "main_elf": {
+      "path": "octool-linux/octool",
+      "bytes": 34184360,
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "matches_reference_executable": true,
+      "boot_id_literal_rva": "0x1818390",
+      "relative_lea": [
+        [
+          "0x13bc84d",
+          "0x13bc840",
+          "_ZN8QSysInfo12bootUniqueIdEv"
+        ]
+      ],
+      "direct_call_sites_to_qsysinfo_boot_unique_id": [
+        [
+          "0x15be538",
+          "0x15be500",
+          "_ZNK16QLockFilePrivate16lockFileContentsEv"
+        ],
+        [
+          "0x15bf4f2",
+          "0x15bf470",
+          "_ZNK16QLockFilePrivate17isApparentlyStaleEv"
+        ]
+      ],
+      "qt_resource_trees": [
+        {
+          "tree_rva": "0x1762840",
+          "names_rva": "0x1763780",
+          "data_rva": "0x1765580",
+          "data_bytes": 335891,
+          "leaves": 170,
+          "types": {
+            ".png": 170
+          },
+          "non_pngs": []
+        },
+        {
+          "tree_rva": "0x17b75a0",
+          "names_rva": "0x17b7620",
+          "data_rva": "0x17b76a0",
+          "data_bytes": 1036,
+          "leaves": 1,
+          "types": {
+            ".png": 1
+          },
+          "non_pngs": []
+        },
+        {
+          "tree_rva": "0x17f0f20",
+          "names_rva": "0x17f0f80",
+          "data_rva": "0x17f0fe0",
+          "data_bytes": 4491,
+          "leaves": 1,
+          "types": {
+            ".binaryjson": 1
+          },
+          "non_pngs": [
+            "/qgradient/webgradients.binaryjson"
+          ]
+        }
+      ],
+      "runtime_capture": "The named Linux boot-ID path belongs to QSysInfo::bootUniqueId(). The two observed direct callers are QLockFilePrivate lock-file routines. The archive supplies no resulting UUID or acquisition record."
+    },
+    "full_member_hash_inventory": ".tmp-codex/r2-x870-rea/evidence/octool-linux-input.json",
+    "inventory_sha256": "c7ff1f1a13e945cf8f7564d6228560b27b642f2450a5efdc803d5c653cd220c2",
+    "zip_byte_coverage": {
+      "first_local_header": 0,
+      "member_data_gaps": 0,
+      "central_directory_start": 54684048,
+      "central_directory_bytes": 4818,
+      "end_record_offset": 54688866,
+      "trailing_bytes": 0,
+      "zip_extra_fields_or_comments": 0
+    },
+    "member_digest_recipe": "Sort regular members by full name. Concatenate UTF-8 lines <sha256>  <name> followed by LF; hash with SHA-256.",
+    "member_digest_sha256": "f47ddf079baed7065eca52eb72664bb61e533ff5494ae4cbc4f0abd294cedd7d",
+    "program_and_sidecar_members": [
+      {
+        "name": "octool-linux/aptinstalls.sh",
+        "size": 1755,
+        "sha256": "8d423e76233effb789c09fa359a95aaba942ba3a87eac8b5d16f41b7084226b1",
+        "kind": "shell script"
+      },
+      {
+        "name": "octool-linux/com.octool.qt.policy",
+        "size": 936,
+        "sha256": "f810f20346a9746a8eebc3928d0c9066c70350d0a9fdf041bd6565733164f1c1",
+        "kind": "policy XML"
+      },
+      {
+        "name": "octool-linux/octool",
+        "size": 34184360,
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "kind": "application ELF"
+      },
+      {
+        "name": "octool-linux/peter_kernel.ko",
+        "size": 495968,
+        "sha256": "4538764d874c39641106f8e3b3d97f0e6a6b02f1d27ba538e79dea1472b4a026",
+        "kind": "kernel module ELF"
+      },
+      {
+        "name": "octool-linux/peter_kernel_new.ko",
+        "size": 531808,
+        "sha256": "405b5a59b1a80a21e246f9cae90c112a232574978097a0aeaaafb8f71581322f",
+        "kind": "kernel module ELF"
+      },
+      {
+        "name": "octool-linux/peter_kernel_old.ko",
+        "size": 442312,
+        "sha256": "955be8f274f831d77ae259cad45a19ad663f3c62de93c0b565c3d35cc2c8d975",
+        "kind": "kernel module ELF"
+      },
+      {
+        "name": "octool-linux/readme.txt",
+        "size": 1625,
+        "sha256": "0602914ead4c7acfa7e13fbdd4d5cbe19690d5254f765398d91b7cd1f297f670",
+        "kind": "README"
+      },
+      {
+        "name": "octool-linux/run_lib.sh",
+        "size": 5916,
+        "sha256": "64657c5163ba1a38605dd0780841e7093e556523963298c241469247aa282171",
+        "kind": "shell script"
+      }
+    ]
+  },
+  "vendor_input": {
+    "archive_sha256": "fc7211637882a09ccf01059d4ee1681c0a9876e2aff58d57949d903664012d9d",
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "files": [
+      {
+        "name": "BIOSRenamer.exe",
+        "bytes": 128088
+      },
+      {
+        "name": "ProArt-X870E-CREATOR-WIFI-ASUS-2503.CAP",
+        "bytes": 33558528
+      },
+      {
+        "name": "ProArt-X870E-CREATOR-WIFI-ASUS-2503.CFG",
+        "bytes": 168
+      }
+    ],
+    "vendor_cfg_sha256": "9a82d3a8ab2cc172475c70bc3d1841405193ecc118c997cc775cf71b547f6c99",
+    "finding": "The 168-byte CFG is an ASCII [ZIP] distribution manifest naming BIOS, TOOL, CFG and ZipFileName. It carries no runtime settings. The existing input manifest marks hardware_execution and installed_bios_known false."
+  },
+  "workspace_audit": {
+    "scanned_subtrees_relative_to_project_parent": [
+      "octool/analysis",
+      "octool/build",
+      "octool/.tmp-codex",
+      "octool/docs/validation",
+      "octool/dist",
+      "octool-local-research/analysis",
+      "octool-local-research/docs",
+      "octool-graph/docs",
+      "octool-graph/isg-cleanroom",
+      "octool-windows/resources"
+    ],
+    "snapshot_counts": {
+      "files": 27114,
+      "metadata_examined": 5911,
+      "raw_extension": 72
+    },
+    "raw_candidates": 18,
+    "distinct_raw_candidates": 8,
+    "scan_method": "Scanned host-record sizes 1428/1432/1436, SMU-local-compatible 80472..1048576, and capture/SMU/MP5/save-area-related names among binary data formats. Checked bounded text/JSON metadata selected by manifest/capture/provenance/board-related names for boot, capture, acquisition and machine identity keys. The one same_boot_verified field found in a prior synthetic HOB/PM report is false.",
+    "exclusions": "Dependency/toolchain trees, Git internals, the flattened static UEFI extraction and this round\u2019s r2 simulation directories are excluded from live-data counts. The official capsule and selected static components were checked separately. No device, user-wide or network search.",
+    "related_sibling_name_checks": [
+      "BIOS",
+      "BIOS-build-inputs",
+      "BIOS-firmware",
+      "BIOS-private-current-evidence",
+      "octool-graph",
+      "octool-windows"
+    ],
+    "groups": [
+      {
+        "bytes": 1428,
+        "sha256": "508ead55e0354ff74866dbc197c1a8860400bd24949953c8dc3663107e393ace",
+        "paths": [
+          "octool/build/granite-shaper-reference-config.bin"
+        ],
+        "finding": "A 1428-byte all-zero buffer, identical to the static SMU body slice at 0x134c4. No acquisition record was identified."
+      },
+      {
+        "bytes": 534160,
+        "sha256": "669976c1e8ef1d71a90b79dfefc2c5331978f040ac2d4369dfe2a600f0bf44d8",
+        "paths": [
+          "octool/build/granite-shaper-save-area-example.bin",
+          "octool/build/dec5-local/granite-shaper-save-area-example.bin",
+          "octool/build/dec5-local/rea-cloud-47521855500/granite-shaper-save-area-example.bin"
+        ],
+        "finding": "Repeated save-area example. Slot 5 begins at 0x8192c and all 1428 bytes equal (5 + 17 * index) mod 256, the pattern from the tracked firmware-granite-shaper-save-area.py simulator."
+      },
+      {
+        "bytes": 528,
+        "sha256": "240ea5d7f1a760ce8a7c8807380e5c70def27f0bb220e7cb1a224bf2ec7d964f",
+        "paths": [
+          "octool/build/dec2-rea-artifacts/rea-granite-study/granite-core-status-example.hob",
+          "octool/build/dec4-rea-artifacts/rea-granite-study/granite-core-status-example.hob",
+          "octool/build/dec5-local/rea-cloud-47521855500/granite-core-status-example.hob",
+          "octool/build/firmware-evidence/granite-core-status-example.hob"
+        ],
+        "finding": "528-byte synthetic core-status GUID HOB from REA fixtures; it is a different structure."
+      },
+      {
+        "bytes": 262144,
+        "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+        "paths": [
+          "octool/build/dec5-review-depex-extract/mp5-62-54-body.bin",
+          "octool/build/dec5-workflow-input/mp5-62-54-body.bin",
+          "octool/build/firmware-input/mp5-62-54-body.bin"
+        ],
+        "finding": "262144-byte MP5 firmware body extracted from the ASUS capsule."
+      },
+      {
+        "bytes": 262144,
+        "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+        "paths": [
+          "octool/build/dec5-review-depex-extract/smu-62-54-body.bin",
+          "octool/build/dec5-workflow-input/smu-62-54-body.bin",
+          "octool/build/firmware-input/smu-62-54-body.bin"
+        ],
+        "finding": "262144-byte SMU firmware body extracted from the ASUS capsule."
+      },
+      {
+        "bytes": 528,
+        "sha256": "a31183caee0f37ad581e8dbda1db6938ae4f10a4d473bb4859e2c6fa965832f4",
+        "paths": [
+          "octool/build/dec7-hob-cli/fixture.hob"
+        ],
+        "finding": "528-byte core-status HOB decoder fixture, outside the host/SMU configuration layout."
+      },
+      {
+        "bytes": 534400,
+        "sha256": "b392cd155ddeb786a46931e5ac184b3d90f14a60a95b74904d79537ad4d383d4",
+        "paths": [
+          "octool/.tmp-codex/six-x870-rea/evidence/fresh.bin",
+          "octool/dist/six-platform-panel-recovery-269cc5f/fixtures/x870e-simulated-save-area.bin"
+        ],
+        "finding": "Deterministic fresh-directory save area from firmware-granite-shaper-feature-mask.py; one copy also ships in the simulation fixture package."
+      },
+      {
+        "bytes": 557544,
+        "sha256": "d4612850c5647853426766b710bf72068a852fdc995276a307f34a9d9a59555a",
+        "paths": [
+          "octool/.tmp-codex/six-x870-rea/evidence/reversed.bin"
+        ],
+        "finding": "Deterministic reversed-directory save area emitted by the same instruction replay."
+      }
+    ],
+    "cloud_archives": [
+      {
+        "path": "build/rea-baseline-46902151527.zip",
+        "sha256": "f17bb17740c83fcebe3c979f6acbe4af6d6d32eefb7093cd47da9a38d2fb49a6",
+        "members": 2773,
+        "size_or_raw_candidates": [
+          [
+            "granite-core-status-example.hob",
+            528
+          ],
+          [
+            "smu/function-000229cc.txt",
+            1428
+          ]
+        ]
+      },
+      {
+        "path": "build/dec2-rea-artifacts/rea-granite-study.zip",
+        "sha256": "2aa880db5cbf37e87ad322a742db0119fba6f4aedd178ded853406c024600ec4",
+        "members": 2777,
+        "size_or_raw_candidates": [
+          [
+            "granite-core-status-example.hob",
+            528
+          ],
+          [
+            "smu/function-000229cc.txt",
+            1428
+          ]
+        ]
+      },
+      {
+        "path": "build/dec4-rea-artifacts/rea-granite-study.zip",
+        "sha256": "76442ab9c29154d140367eae7f704786db562b841db6d86b0c2d11774dba2299",
+        "members": 2781,
+        "size_or_raw_candidates": [
+          [
+            "granite-core-status-example.hob",
+            528
+          ],
+          [
+            "smu/function-000229cc.txt",
+            1428
+          ]
+        ]
+      },
+      {
+        "path": "build/dec6-apob-verify/rea-cloud-47636937727.zip",
+        "sha256": "1b1e46201fddf0121cfe6f6a401b06dd2030c928bea6179627027a0324c19988",
+        "members": 2809,
+        "size_or_raw_candidates": [
+          [
+            "granite-core-status-example.hob",
+            528
+          ],
+          [
+            "granite-shaper-save-area-example.bin",
+            534160
+          ],
+          [
+            "smu/function-000229cc.txt",
+            1428
+          ]
+        ]
+      }
+    ],
+    "scope_note": "This is a scoped search of the named inputs. A file-size match, firmware version, content equality, timestamp or self-asserted run label does not establish the hardware acquisition history."
+  },
+  "native_firmware_rea": {
+    "engine": "REA 6.7.0 / Ghidra 12.1.4",
+    "module": "AC991242-FBB0-42FA-AEF4-AA9746FD68E1",
+    "sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+    "procedure_info": [
+      {
+        "rva": "0xbec",
+        "evidence_id": "ev_a5c538853b9cef0476ffcaea7885c40958c826c41621f71d165475715325f798"
+      },
+      {
+        "rva": "0x6d10",
+        "evidence_id": "ev_e8ac09b404f03bd1697a17acbf2143b8da06d7608d1dd64d5906419e26f0c998"
+      },
+      {
+        "rva": "0x6dd8",
+        "evidence_id": "ev_be6a7a8679209ce5cdd93679ddaa3ff2a0e81c89438f82e1a4f6bd2fd0cf7a55"
+      }
+    ],
+    "mailbox_dossier": "ev_e70ab9302288dbd0280117776aa35555491d831c86500779349b35753fb08634",
+    "binary_session_open": true,
+    "bundle": ".tmp-codex/r2-x870-rea/evidence/rea-host-pair/evidence.json",
+    "behavior": "The observed calls at DXE 0xeb0 and 0xedf send selector 5 with address words followed by 0x10 via 0x6dd8. SMU 0x1f8c4 registers the source; 0x1f9a4 checks readiness and 0x3b418 constructs the 1428-byte transfer to 0x134c4. These request words do not encode a boot identifier."
+  },
+  "simulated_comparison": {
+    "tool": "analysis/tools/firmware-granite-shaper-capture-pair.py",
+    "replay_args": "--dxe build/firmware-input/uefi-granite-register-service.bin --smu build/firmware-input/smu-62-54-body.bin --study build/firmware-evidence/smu/smu-study.json --output .tmp-codex/r2-x870-rea/evidence/replay.json --examples .tmp-codex/r2-x870-rea/evidence/pairs",
+    "dxe_sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "runs": 6,
+    "comparison_order": [
+      "baseline_cells_matching",
+      "saved_offset_cells_matching",
+      "upload_prefix_matches"
+    ],
+    "cases": [
+      {
+        "host": "a-host",
+        "local": "a-smu-local",
+        "same_emulator_instance": true,
+        "comparison": [
+          15,
+          15,
+          true
+        ]
+      },
+      {
+        "host": "b-identical-host",
+        "local": "a-smu-local",
+        "same_emulator_instance": false,
+        "comparison": [
+          15,
+          15,
+          true
+        ]
+      },
+      {
+        "host": "c-different-host",
+        "local": "a-smu-local",
+        "same_emulator_instance": false,
+        "comparison": [
+          14,
+          14,
+          false
+        ]
+      },
+      {
+        "host": "d-nonshaper-host",
+        "local": "a-smu-local",
+        "same_emulator_instance": false,
+        "comparison": [
+          15,
+          15,
+          false
+        ]
+      },
+      {
+        "host": "e-tail-host",
+        "local": "a-smu-local",
+        "same_emulator_instance": false,
+        "comparison": [
+          15,
+          15,
+          true
+        ]
+      },
+      {
+        "host": "a-host",
+        "local": "a-after-save-edit-smu-local",
+        "same_emulator_instance": true,
+        "comparison": [
+          15,
+          12,
+          false
+        ]
+      },
+      {
+        "host": "a-rejected-host",
+        "local": "a-rejected-smu-local",
+        "same_emulator_instance": true,
+        "comparison": [
+          0,
+          0,
+          false
+        ]
+      },
+      {
+        "host": "truncated-host",
+        "local": "a-smu-local",
+        "same_emulator_instance": true,
+        "comparison": null
+      },
+      {
+        "host": "a-host",
+        "local": "truncated-local",
+        "same_emulator_instance": true,
+        "comparison": null
+      }
+    ],
+    "later_setter": {
+      "handler": "0x2abcc",
+      "apply": "0x2ab74",
+      "mailbox": "0xa6",
+      "word": "0x1604ef02",
+      "target_tier": 2,
+      "signed_points": [
+        -17,
+        4,
+        22
+      ],
+      "ack": [
+        1
+      ],
+      "simulated_output_packets": [
+        [
+          71,
+          3249775872
+        ],
+        [
+          71,
+          3957182209
+        ],
+        [
+          71,
+          722398722
+        ],
+        [
+          71,
+          1060184835
+        ],
+        [
+          71,
+          1767591172
+        ],
+        [
+          71,
+          128
+        ]
+      ]
+    },
+    "example_sha256": {
+      "a-host": "39e4932d88dd332d5c368e1e27a2d01e9849854a16337b61d43d7917273e137f",
+      "a-smu-local": "5266293b45e92a8561d6f8d900f7407c9801e433f67c6b73b61d2adba11e5d1b",
+      "b-identical-host": "39e4932d88dd332d5c368e1e27a2d01e9849854a16337b61d43d7917273e137f",
+      "b-identical-smu-local": "5266293b45e92a8561d6f8d900f7407c9801e433f67c6b73b61d2adba11e5d1b",
+      "c-different-host": "2e73a4e3e7016acd181eda045fb8572c26e0b1490a51d8977a9d2be619d5a2c7",
+      "d-nonshaper-host": "e4e8df333df4a016fe7bc9dcce523b849278cf62a309edba61eb4981c0879eda",
+      "e-tail-host": "38b1e29539fbba4b0cc10cba3e5556ca23fe6822668a4d4b2cb5f37aa3a23041",
+      "a-after-save-edit-smu-local": "5d3b50f567be918d352d95bb32c69e71346766e0dd212260612074498b2fcf27",
+      "a-rejected-host": "39e4932d88dd332d5c368e1e27a2d01e9849854a16337b61d43d7917273e137f",
+      "a-rejected-smu-local": "d19eb1a5d2d7aa176a29dc785d61b5b21ca8c295650cce5744c986a49aefa251",
+      "truncated-host": "4cfbba7ed8c626c3c5e2914b0d5cd202bd038201c1bc34b602b998a320f3f763",
+      "truncated-local": "4093c8de7159e21a8c2708938e221b31cc3d0659e0e63626dae8fab14114b8c1"
+    },
+    "identity": "Synthetic-run identity is observed by retaining the same emulator object, independent of the bytes. Results describe no physical machine.",
+    "old_api_regression": "12 complete transfers; one disabled DXE path and three incomplete SMU registrations.",
+    "capture_boundary": "For successful uploads the local sample is taken at Xtensa 0x1f9c6, immediately after the original transfer and before the remaining initialization. The later setter uses the same emulator RAM."
+  }
+}

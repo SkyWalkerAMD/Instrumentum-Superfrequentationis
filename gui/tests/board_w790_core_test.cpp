@@ -63,6 +63,73 @@ void invalidReads() {
     rejected(capture("unrecognized", "{}"));
 }
 
+std::string loadlineTransaction(const std::string &word) {
+    return R"({"op":"write-ec","register":0,"bank":4,"value":0},)"
+           R"({"op":"write-byte","address":190,"command":0,"value":0},)"
+           R"({"op":"read-word","address":190,"command":40,"value":)" + word +
+           R"(},{"op":"write-ec","register":0,"bank":4,"value":2})";
+}
+
+std::string loadlineInputs(const std::string &vcore, const std::string &fivra) {
+    return "{\"transactions\":[" + loadlineTransaction(vcore) + "," + loadlineTransaction(fivra) + "]}";
+}
+
+BoardPanelResult loadlines(unsigned vcore, unsigned fivra) {
+    return decodeBoardPanelCapture(capture("loadline-refresh",
+        loadlineInputs(std::to_string(vcore), std::to_string(fivra))));
+}
+
+void loadlineLevels() {
+    const auto shared = loadlines(0xc880, 0xc880);
+    assert(!shared.error && shared.panel == "w790_mb" && shared.fields.size() == 2);
+    label(shared.fields[0], "label_24", "VCore LL", "0xbe[0x28]=0xc880", "2");
+    label(shared.fields[1], "label_25", "FIVRA LL", "0xbe[0x28]=0xc880", "1");
+
+    const auto extremes = loadlines(0xffff, 0x0000);
+    assert(!extremes.error && extremes.fields.size() == 2);
+    label(extremes.fields[0], "label_24", "VCore LL", "0xbe[0x28]=0xffff", "1");
+    label(extremes.fields[1], "label_25", "FIVRA LL", "0xbe[0x28]=0x0000", "8");
+
+    // Golden transition pairs from rd_ll / rd_ll2. The exact bound still takes
+    // the next level, and the two reads may return different words.
+    const unsigned vcore[] = {0xc88b, 0xc86b, 0xc85d, 0xc84c, 0xc83f, 0xc829, 0xc814};
+    const unsigned fivra[] = {0xc87f, 0xc858, 0xc849, 0xc83a, 0xc82a, 0xc81b, 0xc80c};
+    for (unsigned i = 0; i < 7; ++i) {
+        const auto edge = loadlines(vcore[i], fivra[i]);
+        const auto above = loadlines(vcore[i] + 1, fivra[i] + 1);
+        assert(!edge.error && edge.fields.size() == 2 && !above.error && above.fields.size() == 2);
+        for (unsigned field = 0; field < 2; ++field) {
+            assert(edge.fields[field].display == std::to_string(i + 2));
+            assert(above.fields[field].display == std::to_string(i + 1));
+        }
+    }
+}
+
+void invalidLoadlineReads() {
+    const auto valid = loadlineInputs("51328", "51328");
+    struct Change { const char *from, *to; };
+    const Change changes[] = {
+        {R"("bank":4)", R"("bank":0)"},
+        {R"("command":0,"value":0)", R"("command":0,"value":1)"},
+        {R"("address":190,"command":40)", R"("address":188,"command":40)"},
+        {R"("command":40)", R"("command":41)"},
+        {R"("op":"read-word")", R"("op":"read-byte")"},
+        {R"("bank":4,"value":2)", R"("bank":4,"value":0)"},
+        {R"("value":51328)", R"("error":5)"}
+    };
+    for (const auto &change : changes) {
+        auto text = valid;
+        const auto index = text.rfind(change.from);
+        assert(index != std::string::npos);
+        text.replace(index, std::string(change.from).size(), change.to);
+        rejected(capture("loadline-refresh", text));
+    }
+    rejected(capture("loadline-refresh", loadlineInputs("null", "0")));
+    rejected(capture("loadline-refresh", loadlineInputs("0", "65536")));
+    rejected(capture("loadline-refresh", "{\"transactions\":[" + loadlineTransaction("51328") + "]}"));
+    rejected(capture("loadline-refresh", valid, 0x8086, true));
+}
+
 void separateClockReads() {
     const std::string mixed = R"({"fd1":[8,0,0,0,99],"fd0":[8,0,0,0,100]})";
     const auto clocks = decodeBoardPanelCapture(capture("clocks-refresh", mixed));
@@ -88,6 +155,8 @@ void separateClockReads() {
 int main() {
     railReads();
     invalidReads();
+    loadlineLevels();
+    invalidLoadlineReads();
     separateClockReads();
     std::cout << "W790 simulated panel refresh tests passed\n";
 }

@@ -1,0 +1,1707 @@
+{
+  "schema": 1,
+  "module": "OCPak_1506/octool-linux/octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "scope": "Original meta slot 1, full button, EC wrappers and polling, refresh. All IN/OUT intercepted against synthetic ports. Other panel edits blank except the named integer case. Ancillary clock/Qt services are simulated.",
+  "samples": {
+    "first_button": "legacy-tr5-first-apply.json",
+    "first_fixture_sha256": "06265001c3dd22b34ea40049b92d0c62e9ae6d090e0aa7715d166320da20b50d",
+    "refresh_fixture": "legacy-wrx90e-panel.json",
+    "qt": "ui+0x158 checkBox"
+  },
+  "ui_rea": "docs/validation/tr5-first-apply-rea.json",
+  "ec_transport_rea": "docs/validation/tr5-first-ec-rea.json",
+  "read_semantics": "Bank 2 registers are read in the listed order. Zero and 0xff are real data when ready. The original wrappers poll readiness without a retry counter or an error byte. A still-pending case stops after eight simulated attempts.",
+  "native": [
+    {
+      "symbol": "_ZN7tr5_mb27refreshEv",
+      "va": "0x9cd670",
+      "size": 3049,
+      "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+    },
+    {
+      "symbol": "_Z14rd_cg_bclk_fd1v",
+      "va": "0x3a52b0",
+      "size": 200,
+      "sha256": "a9963f5a9f3a01e650e1a1fd48d5c0af90381ce63d4b2592c5e912c29e17a3f4"
+    },
+    {
+      "symbol": "_Z14rd_cg_bclk_fd0v",
+      "va": "0x3a51e0",
+      "size": 200,
+      "sha256": "030caff01df19a21041ce3c0c9db3a43ed2d2bf3c695bd16bc330b4c60cf78a8"
+    },
+    {
+      "symbol": "constructor_presence_and_refresh",
+      "va": "0x9ce318",
+      "size": 129,
+      "sha256": "9e9f1679951264be2e7ad6e71ddc06ec47741ec744ebdf5cf7d725b7e99ef292"
+    },
+    {
+      "symbol": "tr5_mb2::on_pushButton_clicked",
+      "va": "0x9ce3e0",
+      "size": 4841,
+      "sha256": "01b30a5d1ff3770f7b1b8855e3b575a574e233c811587ccd7d879d4f2775fae3"
+    },
+    {
+      "symbol": "tr5_mb2::qt_static_metacall",
+      "va": "0xa79950",
+      "size": 86,
+      "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+    },
+    {
+      "symbol": "EC::Rd_ECRAM",
+      "va": "0x4b2920",
+      "size": 25,
+      "sha256": "1ec8192278e7154d95a53174809862f7597ab921e87d6eabe3aa1e5332a8ef91"
+    },
+    {
+      "symbol": "EC::Wr_ECRAM",
+      "va": "0x4b2950",
+      "size": 32,
+      "sha256": "643246a3ca377ee0d66507bc00ffd49728eb40a020af18d5956e62827723daf6"
+    },
+    {
+      "symbol": "EC input buffer wait",
+      "va": "0xa7d8b0",
+      "size": 53,
+      "sha256": "c49cb125f0bcc27e7c59b01936a0655a489f51aa96e1bd5c13b0ea3688d4f77d"
+    },
+    {
+      "symbol": "banked EC read",
+      "va": "0xa7d960",
+      "size": 149,
+      "sha256": "18686c90a3b3938ce4d8a4cf557912f6df51818c72ce63b83d1399bf9567d468"
+    },
+    {
+      "symbol": "banked EC write",
+      "va": "0xa7da50",
+      "size": 128,
+      "sha256": "e1bb545c6c5fb8fb716b76e56f1099c7f3af4fc4807d194ad40a8d96d6d561cf"
+    }
+  ],
+  "initial_order": [
+    "bank2.5c",
+    "bank2.58",
+    "bank2.5d",
+    "bank2.59"
+  ],
+  "cases_passed": 16,
+  "cases": [
+    {
+      "case": "checked",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "read",
+          2,
+          89,
+          103
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          165,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          251,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          251
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "unchecked",
+      "initial": [
+        255,
+        1,
+        255,
+        41
+      ],
+      "requested": false,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          255
+        ],
+        [
+          "read",
+          2,
+          88,
+          1
+        ],
+        [
+          "read",
+          2,
+          93,
+          255
+        ],
+        [
+          "read",
+          2,
+          89,
+          41
+        ],
+        [
+          "isChecked",
+          false
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          247,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          247
+        ],
+        [
+          "setChecked",
+          false
+        ]
+      ]
+    },
+    {
+      "case": "already checked",
+      "initial": [
+        0,
+        2,
+        8,
+        8
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          0
+        ],
+        [
+          "read",
+          2,
+          88,
+          2
+        ],
+        [
+          "read",
+          2,
+          93,
+          8
+        ],
+        [
+          "read",
+          2,
+          89,
+          8
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          0,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          8,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          8
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "reject 5d set",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [
+        93
+      ],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "read",
+          2,
+          89,
+          103
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          165,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          251,
+          false
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "setChecked",
+          false
+        ]
+      ]
+    },
+    {
+      "case": "reject 5d clear",
+      "initial": [
+        0,
+        1,
+        251,
+        7
+      ],
+      "requested": false,
+      "reject_writes": [
+        93
+      ],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          0
+        ],
+        [
+          "read",
+          2,
+          88,
+          1
+        ],
+        [
+          "read",
+          2,
+          93,
+          251
+        ],
+        [
+          "read",
+          2,
+          89,
+          7
+        ],
+        [
+          "isChecked",
+          false
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          243,
+          false
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          251
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "reject 5c and 59",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [
+        92,
+        89
+      ],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "read",
+          2,
+          89,
+          103
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          165,
+          false
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          false
+        ],
+        [
+          "write",
+          2,
+          93,
+          251,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          251
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "all zero replies",
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requested": false,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          0
+        ],
+        [
+          "read",
+          2,
+          88,
+          0
+        ],
+        [
+          "read",
+          2,
+          93,
+          0
+        ],
+        [
+          "read",
+          2,
+          89,
+          0
+        ],
+        [
+          "isChecked",
+          false
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          0,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          0
+        ],
+        [
+          "setChecked",
+          false
+        ]
+      ]
+    },
+    {
+      "case": "all ones, dialog ignored",
+      "initial": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 0,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          255
+        ],
+        [
+          "read",
+          2,
+          88,
+          255
+        ],
+        [
+          "read",
+          2,
+          93,
+          255
+        ],
+        [
+          "read",
+          2,
+          89,
+          255
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          253,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          255,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          255
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "read delayed, populated first field",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {
+        "248": "1450"
+      },
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          4
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "read",
+          2,
+          89,
+          103
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          165,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          251,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          251
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "independent readback",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": 135,
+      "stalled_read": null,
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ],
+        [
+          "refresh",
+          93,
+          1
+        ]
+      ],
+      "outcome": "returned",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "read",
+          2,
+          89,
+          103
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          165,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          251,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          135
+        ],
+        [
+          "setChecked",
+          false
+        ]
+      ]
+    },
+    {
+      "case": "first read remains pending",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": [
+        "enable",
+        2,
+        92
+      ],
+      "read_polls": [],
+      "outcome": "waiting for data",
+      "events": [
+        [
+          "waiting",
+          2,
+          92,
+          8
+        ]
+      ]
+    },
+    {
+      "case": "third read remains pending",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": false,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": [
+        "enable",
+        2,
+        93
+      ],
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ]
+      ],
+      "outcome": "waiting for data",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "waiting",
+          2,
+          93,
+          8
+        ]
+      ]
+    },
+    {
+      "case": "readback remains pending",
+      "initial": [
+        167,
+        66,
+        243,
+        103
+      ],
+      "requested": true,
+      "reject_writes": [],
+      "edits": {},
+      "dialog_return": 1024,
+      "override_readback": null,
+      "stalled_read": [
+        "refresh",
+        2,
+        93
+      ],
+      "read_polls": [
+        [
+          "enable",
+          92,
+          1
+        ],
+        [
+          "enable",
+          88,
+          1
+        ],
+        [
+          "enable",
+          93,
+          1
+        ],
+        [
+          "enable",
+          89,
+          1
+        ]
+      ],
+      "outcome": "waiting for data",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          167
+        ],
+        [
+          "read",
+          2,
+          88,
+          66
+        ],
+        [
+          "read",
+          2,
+          93,
+          243
+        ],
+        [
+          "read",
+          2,
+          89,
+          103
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          165,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          251,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "waiting",
+          2,
+          93,
+          8
+        ]
+      ]
+    },
+    {
+      "case": "board-trx50-first-apply.json",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "capture_sha256": "8ad7fb1fe469077fca89332a06529c3d516e2cc08f58bc04eef74f9a861c2f3f",
+      "label_8": "1535",
+      "label_40": "35",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          255
+        ],
+        [
+          "read",
+          2,
+          88,
+          170
+        ],
+        [
+          "read",
+          2,
+          93,
+          247
+        ],
+        [
+          "read",
+          2,
+          89,
+          187
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          253,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          255,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          255
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "board-trx50-first-apply-rejected.json",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "capture_sha256": "b4a679b3bb805f1c1dd2ca5e6dcbea4dec6610d3007d0916d28b1fd8150663de",
+      "label_8": "1535",
+      "label_40": "35",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          255
+        ],
+        [
+          "read",
+          2,
+          88,
+          170
+        ],
+        [
+          "read",
+          2,
+          93,
+          255
+        ],
+        [
+          "read",
+          2,
+          89,
+          187
+        ],
+        [
+          "isChecked",
+          false
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          false
+        ],
+        [
+          "write",
+          2,
+          93,
+          247,
+          false
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          255
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "board-wrx90e-first-apply.json",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "capture_sha256": "96e7c838fce4da701c36a466c877f655e52edabc833194845b107751dca812a0",
+      "label_8": "1535",
+      "label_40": "35",
+      "events": [
+        [
+          "read",
+          2,
+          92,
+          255
+        ],
+        [
+          "read",
+          2,
+          88,
+          170
+        ],
+        [
+          "read",
+          2,
+          93,
+          64
+        ],
+        [
+          "read",
+          2,
+          89,
+          187
+        ],
+        [
+          "isChecked",
+          true
+        ],
+        [
+          "write",
+          2,
+          88,
+          2,
+          true
+        ],
+        [
+          "write",
+          2,
+          92,
+          253,
+          true
+        ],
+        [
+          "write",
+          2,
+          89,
+          8,
+          true
+        ],
+        [
+          "write",
+          2,
+          93,
+          72,
+          true
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!",
+          1024,
+          0
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "read",
+          2,
+          93,
+          72
+        ],
+        [
+          "setChecked",
+          true
+        ]
+      ]
+    }
+  ]
+}

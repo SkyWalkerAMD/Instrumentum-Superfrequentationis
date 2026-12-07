@@ -39,7 +39,8 @@ install(FILES ../gui/LICENSE DESTINATION share/licenses/octool-cli)
 install(FILES ../docs/original-board-panels.md DESTINATION share/doc/octool-cli)
 install(DIRECTORY ../analysis/fixtures/ DESTINATION share/doc/octool-cli/examples
     FILES_MATCHING PATTERN "board-*.json" PATTERN "w790-rails-refresh.json"
-    PATTERN "z790-adl-timings-simulated.json" PATTERN "granite-shaper-feature-mask-*.qz")
+    PATTERN "z790-adl-timings-simulated.json" PATTERN "z790-tppd-sources-simulated.json"
+    PATTERN "granite-shaper-feature-mask-*.qz" PATTERN "granite-shaper-upload-*.qz")
 install(FILES ../docs/intel-clock.md ../docs/intel-memory.md ../docs/intel-memory-extended.md ../docs/intel-memory-refresh.md ../docs/intel-memory-temperature.md DESTINATION share/doc/octool-cli)
 install(FILES ../docs/intel-tvb.md ../docs/intel-energy.md ../docs/intel-avx-offset.md ../docs/intel-thermal.md ../docs/intel-limits.md DESTINATION share/doc/octool-cli)
 install(FILES ../docs/intel-iccmax.md ../docs/intel-bclk-voltage.md ../docs/intel-energy-counters.md ../docs/intel-pl4.md DESTINATION share/doc/octool-cli)

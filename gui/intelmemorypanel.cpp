@@ -75,27 +75,49 @@ void IntelMemoryPanel::clear() {
 }
 QByteArray IntelMemoryPanel::captureBytes() const { return capture_; }
 void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
-    table_->setColumnCount(7);
-    table_->setHorizontalHeaderLabels({"Field", "Display value", "Encoded", "Mailbox index", "Bits", "Trace status", "Last reply (hex)"});
-    const auto &fields = intelAdlTimingFields();
-    table_->setRowCount(int(fields.size()));
+    const bool compare = s.version == 2;
+    QStringList headers = {"Field", "Display value", "Encoded", compare ? "Index / offset" : "Mailbox index", "Bits", "Trace status", compare ? "Raw word (hex)" : "Last reply (hex)"};
+    if (compare) headers << "Original source";
+    table_->setColumnCount(headers.size());
+    table_->setHorizontalHeaderLabels(headers);
+    const auto &fields = intelAdlTimingFields(s.version);
+    table_->setRowCount(int(s.values.size()));
     for (unsigned i = 0; i < fields.size(); ++i) {
         const auto &f = fields[i];
         const auto &v = s.values[i];
         const auto &result = s.adlResults[i];
         QString status = "Confirmed in trace";
-        if (v.error == -ENODATA) status = result.hasReply ? "Incomplete trace · last payload" : "Missing reply";
+        if (compare && i == 2 && s.adlTppdPreviousRowIncomplete) status = "Sequence unconfirmed · preceding mailbox row incomplete";
+        else if (v.error == -ENODEV) status = "No selected mailbox row";
+        else if (v.error == -ENODATA) status = result.hasReply ? "Incomplete trace · last payload" : "Missing reply";
         else if (v.error == -ETIMEDOUT) status = "Unconfirmed · busy at poll limit";
         else if (v.error && result.originalDisplayReached) status = "Unconfirmed · completion code " + hexValue((result.lastReply >> 32) & 0xff,1);
         else if (v.error) status = "Read failed";
-        const QStringList columns = {QString::fromLatin1(f.name), result.hasReply ? QString::number(v.encoded + f.displayBias) : QString("—"),
+        QStringList columns = {QString::fromLatin1(f.name), result.hasReply ? QString::number(v.encoded + f.displayBias) : QString("—"),
             result.hasReply ? QString::number(v.encoded) : QString("—"), hexValue(f.index, 1), QString("%1:%2").arg(f.high).arg(f.low),
             status, result.hasReply ? hexValue(result.lastReply, 8) : QString("—")};
+        if (compare) columns << "intel_adl_memtime::timings_adl3";
         for (int col = 0; col < columns.size(); ++col) table_->setItem(int(i), col, new QTableWidgetItem(columns[col]));
     }
-    context_->setText(QString("Original ADL timings · row %1 · controller %2 / channel %3 · mailbox target %4 · RTL presence mask %5")
-        .arg(s.adl.selectedRow).arg(s.target.controller).arg(s.target.channel).arg(s.adlTargetId).arg(hexValue(s.adlPresenceMask,1)));
-    status_->setText("Offline mailbox trace. The original formats the last payload after completion or the poll limit. Incomplete traces show the last captured value. Physical timing units are unverified.");
+    if (compare) {
+        const auto &mmio = s.adl.tppdMmio;
+        const auto &result = s.adlResults[3];
+        const QString display = result.hasReply ? QString::number(s.values[3].encoded) : QString("—");
+        QString status = "Missing read";
+        if (mmio.state == IntelAdlTimingMmio::Read) status = "Confirmed in trace";
+        else if (mmio.state == IntelAdlTimingMmio::MappingFailed) status = "Unconfirmed · mapping failed, accessor returned zero";
+        else if (mmio.state == IntelAdlTimingMmio::ReadError) status = "Read failed";
+        const QStringList columns = {"tPPD", display, display, hexValue(s.adlTppdOffset,4), "23:20", status,
+            mmio.state == IntelAdlTimingMmio::Read ? hexValue(mmio.raw,4) : QString("—"), "intel_memtime::timings_adl"};
+        for (int col = 0; col < columns.size(); ++col) table_->setItem(3, col, new QTableWidgetItem(columns[col]));
+    }
+    const QString target = s.adlTargetId ? QString("controller %1 / channel %2 · mailbox target %3").arg(s.target.controller).arg(s.target.channel).arg(s.adlTargetId) : QString("no mailbox target");
+    const QString row = s.adl.hasSelection ? QString::number(s.adl.selectedRow) : QString("—");
+    auto context = QString("Original ADL timings · row %1 · %2 · RTL presence mask %3").arg(row).arg(target).arg(hexValue(s.adlPresenceMask,1));
+    if (compare) context += QString(" · tPPD display comparison: %1").arg(QString::fromLatin1(intelAdlTppdComparison(s)));
+    context_->setText(context);
+    status_->setText(compare ? "Two offline timing windows. Each tPPD retains its original source and read status. The comparison uses the displayed numbers. Physical timing units are unverified." :
+        "Offline mailbox trace. The original formats the last payload after completion or the poll limit. Incomplete traces show the last captured value. Physical timing units are unverified.");
 }
 void IntelMemoryPanel::present(const IntelMemorySnapshot &s) {
     capture_ = QByteArray::fromStdString(intelMemoryJson(s)); copy_->setEnabled(true); save_->setEnabled(true);

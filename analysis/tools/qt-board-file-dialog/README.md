@@ -31,3 +31,5 @@ done
 ```
 
 `DRIVER-TIMEOUT` records the chooser state before a file is returned to the panel. `PRODUCT-OUTPUT-MISMATCH` records a different displayed value after the chooser accepted a file. A complete run emits six `LOADED` lines and exits zero.
+
+Set `SIX_DIALOG_SET=round2` when running the second six-platform desktop bundle. This mode opens W790 load lines, both W890 voltage domains, WRX90E first Apply, TRX50 rejected writes, Z790 mailbox and MMIO tPPD, and the X870E host/SMU pair. The X870E comparison opens the local SMU capture first and the host configuration second, for a total of seven file selections. The bundle includes both raw binary inputs. To reproduce them from a checkout, expand `analysis/fixtures/granite-shaper-upload-local.qz` and `granite-shaper-upload-host.qz` with Qt `qUncompress`, or with Python `zlib.decompress(data[4:])`. Name the output files `x870e-smu-local.bin` and `x870e-host.bin`.

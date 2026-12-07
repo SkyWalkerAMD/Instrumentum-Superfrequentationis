@@ -57,6 +57,7 @@
 #include <QClipboard>
 #include <QCryptographicHash>
 #include <QLineEdit>
+#include <QMap>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -207,8 +208,13 @@ private slots:
         struct BoardCase { QString name; QStringList displays; };
         const BoardCase cases[] = {
             {"w790-rails-refresh", {"790", "1090", "1020"}},
+            {"board-w790-loadline-refresh", {"2", "1"}},
             {"board-w890-vrm-refresh", {"50%", "", "15mV/uS", "2.5 of Up", "12", "24", "1.23457"}},
             {"board-w890-vrm-ec-refresh", {"50%", "50%", "5mV/uS", "Same as Up", "500", "1000", "5"}},
+            {"board-w890-vrm-dual-refresh", {"50%", "75%", "", "50%", "12.5mV/uS", "17.5mV/uS",
+                "0.75 of Up", "2.75 of Up", "11", "22", "1.25", "31", "42", "2.5"}},
+            {"board-w890-vrm-dual-ec-refresh", {"50%", "75%", "", "50%", "12.5mV/uS", "17.5mV/uS",
+                "0.75 of Up", "2.75 of Up", "500", "1000", "1.25", "125", "750", "2.5"}},
             {"board-w890-rails-refresh", {"810", "1060", "-250", "3320", "1770"}},
             {"board-wrx90e-clocks-refresh", {"100", "200"}},
             {"board-wrx90e-vcore0-refresh", {"1535", "35"}},
@@ -314,6 +320,151 @@ private slots:
             QVERIFY(!amd.loadShaperConfiguration(temporary));
             QCOMPARE(shaper->rowCount(), 0);
         }
+        QCOMPARE(reference.calls.load(), 0);
+    }
+    void tr5FirstSimulatedApplyControls() {
+        const QString first = QFINDTESTDATA("../../analysis/fixtures/board-wrx90e-first-apply.json");
+        QVERIFY(!first.isEmpty());
+        const QDir fixtures = QFileInfo(first).absoluteDir();
+        MemoryBoardPanel board;
+        auto *vcore = board.findChild<QLineEdit *>("boardFirstVcore0");
+        auto *offset = board.findChild<QLineEdit *>("boardFirstCore0Offset");
+        auto *enabled = board.findChild<QCheckBox *>("boardFirstEnable");
+        auto *apply = board.findChild<QPushButton *>("boardFirstApply");
+        auto *fields = board.findChild<QTableWidget *>("boardPanelFields");
+        QVERIFY(vcore && offset && enabled && apply && fields);
+        QVERIFY(board.loadBoardPanelCapture(first));
+        QVERIFY(apply->isEnabled() && enabled->isChecked());
+        QCOMPARE(vcore->text(), QString("1535"));
+        QCOMPARE(offset->text(), QString("-35"));
+        const auto readback = [fields]() {
+            QStringList values;
+            for (int i = qMax(0, fields->rowCount() - 4); i < fields->rowCount(); ++i)
+                values << fields->item(i, 3)->text();
+            return values;
+        };
+        const QStringList initial{"Applied!", "1535", "35", "true"};
+        QCOMPARE(readback(), initial);
+        vcore->clear();
+        enabled->setChecked(false);
+        apply->click();
+        const QStringList adjusted{"Applied!", "250", "327645", "false"};
+        QCOMPARE(readback(), adjusted);
+        QVERIFY(board.loadBoardPanelCapture(fixtures.filePath("board-trx50-first-apply.json")));
+        QCOMPARE(readback(), initial);
+        QCOMPARE(fields->rowCount(), 12);
+        QCOMPARE(fields->item(4, 2)->text(), QString("EC[bank=0x02 reg=0x58]=0x02"));
+        QCOMPARE(fields->item(7, 3)->text(), QString("Accepted by simulation"));
+        enabled->setChecked(false);
+        apply->click();
+        QCOMPARE(fields->rowCount(), 10);
+        QCOMPARE(fields->item(5, 2)->text(), QString("EC[bank=0x02 reg=0x5d]=0xf7"));
+        QCOMPARE(fields->item(9, 3)->text(), QString("false"));
+        QVERIFY(board.loadBoardPanelCapture(fixtures.filePath("board-trx50-first-apply-rejected.json")));
+        QVERIFY(!enabled->isChecked());
+        QCOMPARE(fields->rowCount(), 10);
+        QCOMPARE(fields->item(5, 2)->text(), QString("EC[bank=0x02 reg=0x5d]=0xf7"));
+        QCOMPARE(fields->item(5, 3)->text(), QString("Rejected by simulation"));
+        QCOMPARE(fields->item(9, 2)->text(), QString("EC[bank=0x02 reg=0x5d]=0xff"));
+        QCOMPARE(readback(), initial);
+        apply->click();
+        QVERIFY(enabled->isChecked());
+        QCOMPARE(fields->item(5, 3)->text(), QString("Rejected by simulation"));
+        QCOMPARE(readback(), initial);
+        const QString all = fixtures.filePath("board-wrx90e-first-apply-all.json");
+        QVERIFY(board.loadBoardPanelCapture(all));
+        auto *vsoc = board.findChild<QLineEdit *>("boardFirst_lineEdit_2");
+        auto *pll = board.findChild<QLineEdit *>("boardFirst_lineEdit_4");
+        auto *socOffset = board.findChild<QLineEdit *>("boardFirst_lineEdit_21");
+        auto *vcore1Offset = board.findChild<QLineEdit *>("boardFirst_lineEdit_22");
+        auto *ioOffset = board.findChild<QLineEdit *>("boardFirst_lineEdit_23");
+        QVERIFY(vsoc && pll && socOffset && vcore1Offset && ioOffset);
+        QCOMPARE(vsoc->text(), QString("1250"));
+        vcore->clear();
+        pll->setText("3080");
+        for (auto *edit : {offset, socOffset, vcore1Offset, ioOffset}) edit->setText("10");
+        apply->click();
+        QMap<QString, QString> readings;
+        for (int row = 0; row < fields->rowCount(); ++row)
+            readings.insert(fields->item(row, 0)->text(), fields->item(row, 3)->text());
+        QCOMPARE(readings.value("label_9"), QString("1250"));
+        QCOMPARE(readings.value("label_11"), QString("1800"));
+        QCOMPARE(readings.value("label_40"), QString("10"));
+        for (const auto *label : {"label_42", "label_47", "label_48"}) QCOMPARE(readings.value(label), QString("0"));
+        QVERIFY(board.loadBoardPanelCapture(fixtures.filePath("board-w790-loadline-refresh.json")));
+        QVERIFY(!apply->isEnabled());
+    }
+    void intelTppdSnapshotKeepsBothSources() {
+        const QString path = QFINDTESTDATA("../../analysis/fixtures/z790-tppd-sources-simulated.json");
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto capture = QJsonDocument::fromJson(file.readAll()).object();
+        Reference reference;
+        IntelMemoryPanel panel(reference.access());
+        auto *table = panel.findChild<QTableWidget *>("imcTable");
+        auto *context = panel.findChild<QLabel *>("imcContext");
+        QVERIFY(table && context);
+        QVERIFY(panel.loadCapture(QJsonDocument(capture).toJson()));
+        QCOMPARE(table->rowCount(), 4);
+        QCOMPARE(table->columnCount(), 8);
+        QCOMPARE(table->item(2, 0)->text(), QString("tPPD"));
+        QCOMPARE(table->item(3, 0)->text(), QString("tPPD"));
+        QCOMPARE(table->item(2, 1)->text(), QString("7"));
+        QCOMPARE(table->item(3, 1)->text(), QString("11"));
+        QCOMPARE(table->item(2, 7)->text(), QString("intel_adl_memtime::timings_adl3"));
+        QCOMPARE(table->item(3, 7)->text(), QString("intel_memtime::timings_adl"));
+        QVERIFY(context->text().contains("different"));
+        capture.remove("tppd_mmio");
+        QVERIFY(panel.loadCapture(QJsonDocument(capture).toJson()));
+        QCOMPARE(table->item(2, 1)->text(), QString("7"));
+        QVERIFY(context->text().contains("missing"));
+        QCOMPARE(reference.calls.load(), 0);
+    }
+    void graniteShaperComparesUploadedCapture() {
+        const QString localFixture = QFINDTESTDATA("../../analysis/fixtures/granite-shaper-upload-local.qz");
+        QTemporaryDir scratch;
+        QVERIFY(scratch.isValid() && !localFixture.isEmpty());
+        const QDir fixtures = QFileInfo(localFixture).absoluteDir();
+        const auto unpack = [](const QString &file) {
+            QFile input(file);
+            return input.open(QIODevice::ReadOnly) ? qUncompress(input.readAll()) : QByteArray();
+        };
+        const auto write = [](const QString &path, const QByteArray &bytes) {
+            QFile out(path);
+            return out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size();
+        };
+        auto local = unpack(localFixture);
+        const auto host = unpack(fixtures.filePath("granite-shaper-upload-host.qz"));
+        QCOMPARE(local.size(), 80472);
+        QCOMPARE(host.size(), 1432);
+        const auto hostFile = scratch.filePath("host.bin");
+        const auto localFile = scratch.filePath("local.bin");
+        QVERIFY(write(localFile, local) && write(hostFile, host));
+        Reference reference;
+        AmdTuningPanel panel(reference.access());
+        auto *format = panel.findChild<QComboBox *>("pboShaperFileFormat");
+        auto *compare = panel.findChild<QPushButton *>("pboShaperHostCompare");
+        auto *table = panel.findChild<QTableWidget *>("smuTable");
+        auto *status = panel.findChild<QLabel *>("smuStatus");
+        QVERIFY(format && compare && table && status);
+        QVERIFY(!compare->isEnabled());
+        format->setCurrentIndex(format->findData(true));
+        QVERIFY(panel.loadShaperConfiguration(localFile, {}, hostFile));
+        QVERIFY(compare->isEnabled());
+        QCOMPARE(table->rowCount(), 15);
+        QCOMPARE(table->horizontalHeaderItem(table->columnCount() - 1)->text(), QString("Host comparison"));
+        for (int row = 0; row < 15; ++row)
+            QCOMPARE(table->item(row, table->columnCount() - 1)->text(), QString("Matched"));
+        QVERIFY(status->text().contains("15/15 baselines") && status->text().contains("15/15 saved offsets"));
+        QVERIFY(status->text().contains("Same-boot origin is unverified"));
+        local[0x13993 + 14] = char(local.at(0x13993 + 14) ^ 1);
+        QVERIFY(write(localFile, local));
+        QVERIFY(panel.loadShaperConfiguration(localFile, {}, hostFile));
+        QCOMPARE(table->item(14, table->columnCount() - 1)->text(), QString("Saved offset differs"));
+        QVERIFY(status->text().contains("14/15 saved offsets") && status->text().contains("upload prefix differs"));
+        QVERIFY(write(hostFile, host.left(0x593)));
+        QVERIFY(!panel.loadShaperConfiguration(localFile, {}, hostFile));
+        QCOMPARE(table->rowCount(), 0);
         QCOMPARE(reference.calls.load(), 0);
     }
     void intelClockOfflineSnapshot() {

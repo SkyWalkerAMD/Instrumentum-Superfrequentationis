@@ -2,12 +2,14 @@
 #include "board_panel.h"
 #include "board_tr5.h"
 #include "bounded_json.h"
+#include "tr5_first_apply.h"
 #include "tr5_loadline.h"
 #include <cerrno>
 
 namespace octool { namespace core {
 namespace {
-BoardPanelResult decodeCapture(const std::string &json, const std::array<std::string, 2> *edits) {
+BoardPanelResult decodeCapture(const std::string &json, const std::array<std::string, 2> *loadline,
+                               const Tr5FirstEdits *first) {
     using namespace capture_json;
     BoardPanelResult result;
     try {
@@ -20,10 +22,13 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
               "Expected board and action names and an inputs object");
         result.board = board.text;
         result.action = action.text;
-        if (edits)
+        if (loadline)
             check((result.board == "wrx90e" || result.board == "trx50") &&
                   (result.action == "loadline-refresh" || result.action == "loadline-apply"),
                   "Editing requires a TR5 load-line capture");
+        if (first)
+            check((result.board == "wrx90e" || result.board == "trx50") && result.action == "first-apply",
+                  "Editing the first Apply requires a TR5 first-apply capture");
         result.pciVendor = static_cast<std::uint16_t>(uint(root.at("pci_vendor"), 65535));
         const bool amd = result.pciVendor == 0x1022 || result.pciVendor == 0x1002;
         if (result.board == "w790" || result.board == "w890") {
@@ -40,7 +45,8 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
             const auto expected = result.board == "wrx90e" ? Tr5Board::Wrx90e : Tr5Board::Trx50;
             check(matchTr5Board(result.pciVendor, result.dmiProduct) == expected,
                   "Board disagrees with the original PCI vendor / DMI selector");
-            if (edits) decodeTr5LoadlineAction(result.action, inputs, result, edits);
+            if (first) decodeTr5FirstApply(inputs, result, first);
+            else if (loadline) decodeTr5LoadlineAction(result.action, inputs, result, loadline);
             else decodeTr5BoardAction(result.action, inputs, result);
         }
     } catch (const std::invalid_argument &e) {
@@ -51,15 +57,21 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
         result.fields.clear();
         result.vcore0Input.clear();
         result.vcore1Input.clear();
+        result.firstEdits = {};
+        result.firstEnableReadback = -1;
     }
     return result;
 }
 }
 
-BoardPanelResult decodeBoardPanelCapture(const std::string &json) { return decodeCapture(json, nullptr); }
+BoardPanelResult decodeBoardPanelCapture(const std::string &json) { return decodeCapture(json, nullptr, nullptr); }
 
 BoardPanelResult simulateBoardLoadlineEdit(const std::string &json, const std::string &vcore0, const std::string &vcore1) {
     const std::array<std::string, 2> edits{{vcore0, vcore1}};
-    return decodeCapture(json, &edits);
+    return decodeCapture(json, &edits, nullptr);
+}
+
+BoardPanelResult simulateBoardFirstEdit(const std::string &json, const Tr5FirstEdits &edits) {
+    return decodeCapture(json, nullptr, &edits);
 }
 } }

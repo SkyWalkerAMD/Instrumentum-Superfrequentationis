@@ -1,0 +1,316 @@
+{
+  "source": "OCPak_1506/octool-linux/octool",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "route": "w790_mb::refresh 0xa2c390, from the existing non-AMD W790 route with GLOBAL_IS_GNR_SP clear",
+  "fields": [
+    {
+      "caption": "VCore LL",
+      "object": "label_24",
+      "ui_offset": "0xb8",
+      "function": "0x3b73f0",
+      "refresh_call": "0xa2c47c",
+      "decimal_qlabel_settext": "0xa2c71f",
+      "compare_ax_sites": [
+        "0x3b7424",
+        "0x3b7430",
+        "0x3b743c",
+        "0x3b7448",
+        "0x3b7454",
+        "0x3b7460",
+        "0x3b7469"
+      ],
+      "descending_exclusive_lower_bounds_for_levels_1_to_7": [
+        "0xc88b",
+        "0xc86b",
+        "0xc85d",
+        "0xc84c",
+        "0xc83f",
+        "0xc829",
+        "0xc814"
+      ]
+    },
+    {
+      "caption": "FIVRA LL",
+      "object": "label_25",
+      "ui_offset": "0xc0",
+      "function": "0x3b7490",
+      "refresh_call": "0xa2c489",
+      "decimal_qlabel_settext": "0xa2c769",
+      "compare_ax_sites": [
+        "0x3b74c4",
+        "0x3b74d0",
+        "0x3b74dc",
+        "0x3b74e8",
+        "0x3b74f4",
+        "0x3b7500",
+        "0x3b7509"
+      ],
+      "descending_exclusive_lower_bounds_for_levels_1_to_7": [
+        "0xc87f",
+        "0xc858",
+        "0xc849",
+        "0xc83a",
+        "0xc82a",
+        "0xc81b",
+        "0xc80c"
+      ]
+    }
+  ],
+  "controller": "w790_mb constructor 0xa2cda0 and 0xa2cda5 bind vrm152c to panel+0x30. At 0x3b6daf its constructor stores 0x33be at object+4. The readers use byte 0xbe.",
+  "transaction_for_each_field": [
+    "stopec at 0x3b71d0 -> EC RAM(bank=4,offset=0,data=0)",
+    "Wr_ECSMB_Byte(0xbe,0x00,0x00) selects page zero",
+    "Rd_ECSMB_Word(0xbe,0x28) at 0x3a4250",
+    "startec at 0x3b7220 -> EC RAM(bank=4,offset=0,data=2)"
+  ],
+  "word_layout": "Read EC RAM registers 4 and 5. comby::get_16bit at 0x4b15c0 combines the first as the low byte and the second as the high byte.",
+  "classifier": "Unsigned word. Level 8 covers the smallest threshold and all smaller words. All 65536 inputs map to a display level.",
+  "negative_controls": "0xc880 yields levels 2 and 1 for the two distinct 0xbe reads. A complete but never-ready read still returns the data bytes after 52 polls. A missing simulated reply is a fixture error. Panel+0x38 holds vrm1528, whose constructor stores 0xbc and whose 0x3b84d0 reader has its own thresholds.",
+  "wrong_controller_replay": {
+    "controller": "vrm1528",
+    "device": "0xbc",
+    "readers": [
+      "0x3b84d0",
+      "0x3b8570"
+    ],
+    "page_values": [
+      0,
+      1
+    ],
+    "raw_word": "0xc880",
+    "levels": [
+      6,
+      6
+    ],
+    "same_word_on_vrm152c": [
+      2,
+      1
+    ]
+  },
+  "elf_exhaustive": [
+    {
+      "from": "0x3b7424",
+      "until_exclusive": "0x3b7475",
+      "results_per_level": [
+        14196,
+        32,
+        14,
+        17,
+        13,
+        22,
+        21,
+        51221
+      ],
+      "outputs_ascending_u16_sha256": "8db85894085141aa84d1ec9dbcc5debaf0a5878a8ad402b4302d04b146c04b5a"
+    },
+    {
+      "from": "0x3b74c4",
+      "until_exclusive": "0x3b7515",
+      "results_per_level": [
+        14208,
+        39,
+        15,
+        15,
+        16,
+        15,
+        15,
+        51213
+      ],
+      "outputs_ascending_u16_sha256": "a3e314efaad0c3d89c64c9a616d916c5d3c7bffeaa27658621ea180b50717aa4"
+    }
+  ],
+  "full_refresh_cases": [
+    {
+      "word_replies": [
+        "0xc880",
+        "0xc880"
+      ],
+      "word_poll_counts": [
+        1,
+        1
+      ],
+      "labels_decimal": [
+        2,
+        1
+      ],
+      "missing_ready_index": null
+    },
+    {
+      "word_replies": [
+        "0xc88b",
+        "0xc80c"
+      ],
+      "word_poll_counts": [
+        1,
+        1
+      ],
+      "labels_decimal": [
+        2,
+        8
+      ],
+      "missing_ready_index": null
+    },
+    {
+      "word_replies": [
+        "0xc88c",
+        "0xc80d"
+      ],
+      "word_poll_counts": [
+        1,
+        1
+      ],
+      "labels_decimal": [
+        1,
+        7
+      ],
+      "missing_ready_index": null
+    },
+    {
+      "word_replies": [
+        "0x0",
+        "0xffff"
+      ],
+      "word_poll_counts": [
+        1,
+        1
+      ],
+      "labels_decimal": [
+        8,
+        1
+      ],
+      "missing_ready_index": null
+    },
+    {
+      "word_replies": [
+        "0xffff",
+        "0x0"
+      ],
+      "word_poll_counts": [
+        52,
+        1
+      ],
+      "labels_decimal": [
+        1,
+        8
+      ],
+      "missing_ready_index": 0
+    },
+    {
+      "word_replies": [
+        "0xc814",
+        "0xffff"
+      ],
+      "word_poll_counts": [
+        1,
+        52
+      ],
+      "labels_decimal": [
+        8,
+        1
+      ],
+      "missing_ready_index": 1
+    }
+  ],
+  "scope": "Only original instructions in Unicorn and static REA. EC RAM, sleep, unrelated telemetry and Qt callbacks are simulated. Display levels have no physical unit assigned.",
+  "windows": {
+    "module": "Tool.exe",
+    "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "methods": [
+      "0x140438410",
+      "0x140436cf0"
+    ],
+    "exhaustive": [
+      {
+        "from": "0x14043846d",
+        "until_exclusive": "0x1404384e3",
+        "results_per_level": [
+          14196,
+          32,
+          14,
+          17,
+          13,
+          22,
+          21,
+          51221
+        ],
+        "outputs_ascending_u16_sha256": "8db85894085141aa84d1ec9dbcc5debaf0a5878a8ad402b4302d04b146c04b5a"
+      },
+      {
+        "from": "0x140436d4d",
+        "until_exclusive": "0x140436dc3",
+        "results_per_level": [
+          14208,
+          39,
+          15,
+          15,
+          16,
+          15,
+          15,
+          51213
+        ],
+        "outputs_ascending_u16_sha256": "a3e314efaad0c3d89c64c9a616d916c5d3c7bffeaa27658621ea180b50717aa4"
+      }
+    ]
+  },
+  "rea": {
+    "view_sha256": "583f07c9b0155c3bfd84c0212b92816f55d064024bb7e6dcf7e721a52a0a2bef",
+    "bytes": 13312,
+    "source_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "origin_rva": "0x436000",
+    "source_page_count": 3,
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "server": {
+      "name": "rea",
+      "version": "6.7.0"
+    },
+    "read_function_instructions": [
+      {
+        "entry": "0x140438410",
+        "evidence_id": "ev_0e0c0c10e61f4b3ad41a71e107eb8bd7fe5cb3f93baf4bf1fd291c6ec4d24c1c",
+        "instructions": 74,
+        "extent": [
+          {
+            "start": "0x140438410",
+            "end": "0x140438521"
+          }
+        ],
+        "selected_instructions": [
+          "0x14043845d: CALL 0x14028e4f0",
+          "0x140438468: CALL 0x14028df20",
+          "0x14043846d: MOV ECX, 0xc88c",
+          "0x140438475: JC 0x14043847e",
+          "0x1404384d5: MOV ECX, 0xc815",
+          "0x1404384dd: SETC BL",
+          "0x1404384e0: ADD EBX, 0x7",
+          "0x1404384e3: MOV R9B, 0x2"
+        ]
+      },
+      {
+        "entry": "0x140436cf0",
+        "evidence_id": "ev_75649433928135554309c568e9cedebcf0f0711fec117c091a88c60a7872510d",
+        "instructions": 74,
+        "extent": [
+          {
+            "start": "0x140436cf0",
+            "end": "0x140436e01"
+          }
+        ],
+        "selected_instructions": [
+          "0x140436d3d: CALL 0x14028e4f0",
+          "0x140436d48: CALL 0x14028df20",
+          "0x140436d4d: MOV ECX, 0xc880",
+          "0x140436d55: JC 0x140436d5e",
+          "0x140436db5: MOV ECX, 0xc80d",
+          "0x140436dbd: SETC BL",
+          "0x140436dc0: ADD EBX, 0x7",
+          "0x140436dc3: MOV R9B, 0x2"
+        ]
+      }
+    ],
+    "analyze_function": "ev_606f2138ef96f30082c737ed37af89e1ad94b4f6b660a0dfbbb0db9adda55f1e"
+  }
+}

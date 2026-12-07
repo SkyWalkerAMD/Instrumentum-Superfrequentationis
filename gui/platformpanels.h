@@ -5,7 +5,9 @@
 #include "core/amd_curve.h"
 #include "core/amd_pbo.h"
 #include <QWidget>
+#include <map>
 #include <string>
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QTableWidget;
@@ -37,7 +39,8 @@ public:
     ~AmdTuningPanel() override;
     bool loadTopologyRecord(const QString &path);
     bool loadCoreStatusRecord(const QString &path);
-    bool loadShaperConfiguration(const QString &path, const QString &mp5Path = QString());
+    bool loadShaperConfiguration(const QString &path, const QString &mp5Path = QString(),
+                                 const QString &hostPath = QString());
 private:
     void submit(bool probeOnly);
     void readTopology();
@@ -102,7 +105,7 @@ public:
 private:
     void refresh();
     void showSpd(const QString &path, const QByteArray &bytes, const QString &error = QString());
-    void clearBoardLoadlineEditor();
+    void clearBoardEditors();
     void showBoardPanelResult(const octool::core::BoardPanelResult &result);
     QTableWidget *table_;
     QLabel *status_;
@@ -111,5 +114,8 @@ private:
     QLabel *boardStatus_;
     QWidget *boardLoadlineEditor_;
     QLineEdit *boardVcore0_, *boardVcore1_;
-    std::string boardLoadlineCapture_;
+    QWidget *boardFirstEditor_;
+    QCheckBox *boardFirstEnable_;
+    std::map<std::string, QLineEdit *> boardFirstFields_;
+    std::string boardCapture_;
 };

@@ -57,13 +57,45 @@ python analysis/tools/replay-board-boundaries.py --binary "$ORIGINAL_ELF"
 
 Windows Release 核心通过 47 个测试，最后修改涉及的六个目标均已重建复验。在无网 Ubuntu 客体内，Qt 5.15.13 和 5.15.18 各自通过全部 276 个 GUI 测试。交付的桌面程序使用 xcb，在两套独立用户配置中各打开六板样本并核对显示，12 次均通过。Linux CLI 通过六平台的 36 次进程调用与既有 1,780 份 JSON 回归，另外逐项匹配了 Z790 原指令的 10 份邮箱显示。[本机原指令与共享核心](validation/six-platforms-local.json) · [Linux 集成回归](validation/six-platforms-integration.json) · [桌面文件选择复验方法](../analysis/tools/qt-board-file-dialog/README.md)
 
-## 下一轮需要的输入
+## 第二轮逐项复验
 
-| 平台 | 待补的原版对照 |
-|---|---|
-| W790 | 对 `vrm152c::rd_ll`（`0x3b73f0`）分别提供页选择和命令 `0x28` 的回复，核对已知与未知编码如何显示。 |
-| W890 | 对选择器 `0x78d` 的两个目标各给一组不同的返回值，确认 `panel+0x38` 两排控件与目标的绑定。 |
-| WRX90E | 对第一枚 Apply（`0x9ce3e0`）分别输入空值和非空的 Vcore0、Core0 Offset，核对写入条件与刷新回读。 |
-| TRX50 | 对同一枚 Apply 分别勾选和取消 Enable，回放 EC bank 2 的 `0x58`、`0x5c`、`0x59`、`0x5d` 组合事务。 |
-| Z790 | 追 ADL Times 对 `tPPD` 的邮箱读取，在相同稀疏通道上与已实现的 MCHBAR 来源对照。 |
-| X870E | 用这块 ProArt 主板同一次启动的主机配置与 SMU 恢复后镜像核对 15 点，再用独立记录判断回调是否实际执行。 |
+| 平台 | 可导入的输入 | 原版回放与显示 |
+|---|---|---|
+| W790 | [两次读取 0x28](../analysis/fixtures/board-w790-loadline-refresh.json) | 两次各自停 EC、选设备 `0xbe` 页 0、读命令 `0x28` 并恢复 EC。`vrm152c::rd_ll` 与 `rd_ll2` 使用不同阈值。同一 `0xc880` 的 VCore LL 显示 2，FIVRA LL 显示 1。全部 16 位回字都对应一个档位。[原指令与 Windows/ELF 对照](validation/w790-vrm152c-loadline.json) |
+| W890 | [双行值](../analysis/fixtures/board-w890-vrm-dual-refresh.json) 或 [24 笔 EC 事务](../analysis/fixtures/board-w890-vrm-dual-ec-refresh.json) | `0x78d` 选择 `vrm1929`，地址 `0xa4`。行 0 绑定 FAON_1.0v_In，行 1 绑定 FIVRA_1.8V_In。两行 DVID 分别来自元素 4 和 5。原刷新先检查两行长度，再写入本组 14 个控件。[控件绑定](validation/w890-dual-refresh.json) · [EC 顺序](validation/w890-dual-ec.json) |
+| WRX90E | [第一枚 Apply 的 12 个编辑框](../analysis/fixtures/board-wrx90e-first-apply-all.json) | `tr5_mb2::on_pushButton_clicked`（`0x9ce3e0`）区分空框和转换为零的非空字符串。原 Vcore0 抑制同次 Core0 Offset，VSOC 抑制另三个偏移框。单独输入 Core0 Offset 为 −35 可写入 `0xfff9`，原刷新以无符号读数显示 327645。TMC 的刷新标签固定显示 2400。[52 组按钮与刷新回放](validation/tr5-first-apply-fields.json) |
+| TRX50 | [勾选 Enable](../analysis/fixtures/board-trx50-first-apply.json) 或 [取消时拒写](../analysis/fixtures/board-trx50-first-apply-rejected.json) | 同一原槽先读 bank 2 的 `5c/58/5d/59`。勾选写 `58/5c/59/5d`，取消写 `59/5d`。原窗口先提示 `Write / Applied!`，随后按实际回读的 `5d.bit3` 更新复选框。[原事务与失败用例](validation/tr5-first-enable.json) |
+| Z790 | [两个窗口的 tPPD](../analysis/fixtures/z790-tppd-sources-simulated.json) | ADL Times 随选行再次取邮箱索引 6。Intel Mem Timings 根据 MC0 的 16 个 RTL 字节读 `E000` 或 `1E000`。两者均用位 23:20，样本显示 7 和 11。原字、读数状态与来源分别保留。[双窗口证据](validation/six-z790-tppd.json) · [快照格式](intel-memory.md) |
+| X870E | [主机配置](../analysis/fixtures/granite-shaper-upload-host.qz) 和 [SMU 本地镜像](../analysis/fixtures/granite-shaper-upload-local.qz) | 在 ProArt 2503 / SMU 98.84.0 模拟运行中，主机 `+0x4c0/+0x4cf` 两段各 15 字节，对应 SMU `0x13984/0x13993`。不同运行可给出完全相同的内容，同一运行随后写入可令三个保存值改变。本阶段提供的原版 Linux 安装归档没有成对采集记录。[样本审计](validation/x870e-same-boot-audit.json) · [跨平台对照](validation/r2-boundary-crosscheck.json) |
+
+在主板面板打开 TR5 的 `first-apply` 样本后，可修改具备模拟设备初值的编辑框和 Enable，再点击 **Simulate first Apply**。每次从文件中记录的设备初始状态回放。CLI 的 `--vcore0-value`、`--core0-offset` 和 `--enable on|off` 对应这枚按钮。其余原编辑框可用可重复的 `--field 控件名=文本`。未覆盖的控件沿用样本输入，显式空字符串会清空对应框。
+
+`inputs.enable_readback` 可以单独提供最终回读的 `5d` 字节。CLI 分别返回 `requested_enable` 和 `enable_readback`，GUI 执行后按已完成的回读更新复选框。用 `"enable_wait":{"phase":"apply","reg":88}` 模拟预读寄存器 `58` 一直未就绪时，结果停在提示之前。改为 `{"phase":"refresh","reg":93}` 时，结果包含提示，回读仍为未知。离线回放保留已完成的事务并立即返回。
+
+```sh
+octool-cli board-panel-decode --file analysis/fixtures/board-w790-loadline-refresh.json
+octool-cli board-panel-decode --file analysis/fixtures/board-w890-vrm-dual-ec-refresh.json
+octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-first-apply-all.json --vcore0-value "" --core0-offset -35
+octool-cli board-panel-decode --file analysis/fixtures/board-trx50-first-apply-rejected.json --enable off
+octool-cli intel-memory-decode --file analysis/fixtures/z790-tppd-sources-simulated.json
+```
+
+X870E 在 **AMD tuning → SMU / curves** 选择 **SMU local memory (base 0) → Compare with host configuration…**，依次选择 SMU 镜像与主机文件。源码中的两个 `.qz` 输入使用 Qt qCompress。下面的命令将其解到项目内，并调用同一比较器。
+
+```sh
+python - <<'PY'
+from pathlib import Path
+import zlib
+
+destination = Path('.tmp-codex/tmp')
+destination.mkdir(parents=True, exist_ok=True)
+for name in ('host', 'local'):
+    packed = Path(f'analysis/fixtures/granite-shaper-upload-{name}.qz').read_bytes()
+    data = zlib.decompress(packed[4:])
+    assert len(data) == int.from_bytes(packed[:4], 'big')
+    (destination / f'{name}.bin').write_bytes(data)
+PY
+octool-cli amd-curve-shaper-preview --smu-local .tmp-codex/tmp/local.bin --host-config .tmp-codex/tmp/host.bin
+```
+
+主机输入可为上传的 `0x594` 字节，或本固件两种完整 DXE 分配 `0x598/0x59c`。界面同时列出两份输入的 15 个基线、15 个保存偏移，以及整个上传前缀是否相同。真实同次启动及回调执行仍需采集时序和来源记录。

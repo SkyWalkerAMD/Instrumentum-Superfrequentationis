@@ -73,6 +73,21 @@ offset 统一保存为 MC0/channel0 的规范偏移：共享的 D800 不加 chan
 
 GUI 的 **Trace status** 和 CLI 的 `confirmed` 标出已取得完成码 0 的模拟读取。原程序首次读取后最多再轮询 100 次，达到上限仍忙、或完成码非零时，也会把最后一个低 DWORD 送进显示函数。在这两种情况下，输出保留 `display`、`last_reply` 和相应错误。对于提前中断但已有应答的记录，`original_display_reached=false` 表示 `display` 仅由最后捕获的原字计算。没有应答时 `encoded` 与 `display` 为 `null`。`read_error=true` 表示最后一次模拟读取失败。该入口全程在文件中回放，真机验收待进行。[原程序指令与回放结果](validation/six-z790.json)
 
+### 比较两个原窗口的 tPPD
+
+在同一 **Open snapshot** 入口打开 `z790-tppd-sources-simulated.json`，或运行 `octool-cli intel-memory-decode --file analysis/fixtures/z790-tppd-sources-simulated.json`。GUI 中的两行 `tPPD` 分别显示 7 和 11。**Original source** 列给出各自的原函数，**Raw word (hex)** 列保留应答或 MMIO 原字，CLI 的 `fields` 给出相同数据。[双窗口模拟夹具](../analysis/fixtures/z790-tppd-sources-simulated.json)
+
+| 原版窗口与函数 | 目标如何选取 | 示例中的原始证据与显示 |
+| --- | --- | --- |
+| `adl_timings` 的 `intel_adl_memtime::timings_adl3` | 在可见列表里选择 MC0 CH1，邮箱目标 3。连续两行都提交 `0x8003061e00000000`，分别取得应答。 | `tRPab_ext` 首次取得 `0x00401a00`，显示 26。标记 `field="tPPD"` 的第二笔取得 `0x00701b00`，位 23:20 显示 7。 |
+| `intel_memtime::timings_adl` | 检查 MC0 CH0 和 CH1 的 16 个 RTL 字节。任一字节同时异于 `0xff` 和 `0x19`，选 `0xe000`，否则选 `0x1e000`。 | 原窗口始终读取所选控制器的通道 0。示例在 `0xe000` 读到 `0x00b00000`，位 23:20 显示 11。即使四个槽位全部缺失，本窗口仍选 `0x1e000`。 |
+
+`octool-intel-adl-timings-v2` 允许为相同请求分别提供 `field="tRPab_ext"` 和 `field="tPPD"` 交易。省略某行交易会保留该行的缺失状态。省略 `tppd_mmio` 时仍显示已捕获的邮箱值，省略邮箱交易时仍显示有来源的 MMIO 值。`tppd_comparison` 为 `same` 或 `different` 时表示两次已确认的模拟读数相同或不同。缺少一侧为 `missing`，有两份数值但读取未确认时为 `unconfirmed`。非 kmod 的原 `Read_MMIO` 映射失败会返回零，`mapping_failed=true` 因此产生 `display=0`、`raw=null` 和 `confirmed=false`。对于只知道读取失败的记载，`read_error=true` 保留未知的显示值。
+
+两笔索引 `0x06` 的交易都提供时，原循环必须先退出 `tRPab_ext` 的轮询，才能提交 `tPPD` 请求。若所给第一笔仍不完整，`previous_row_incomplete=true` 标出这项矛盾，第二笔保留给定的原字与计算值，`original_display_reached=false`。这时仍可独立查看 MMIO 读数。单独提供标记为 `tPPD` 的后续交易，也可以查看该项观测。
+
+两个原窗口都直接输出位域，没有 DDR 类型判断。现有 Raptor Lake-S 寄存器快照按 Intel 规格将 `tPPD` 限定为 DDR4。双窗口回放保留原显示，来源、目标和采样时刻分别以各自的记录为准。物理单位及真机效果仍待验收。[原指令重放与模拟边界](validation/six-z790-tppd.json)
+
 ## 依据和边界
 
 依据 Intel 官方 [743846-001 桌面版手册](https://cdrdv2-public.intel.com/743846/743846-001.pdf)，

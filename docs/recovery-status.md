@@ -1,5 +1,7 @@
 # 功能还原状态
 
+从 `c9ca1e9` 继续的[六平台第二轮](original-board-panels.md#第二轮逐项复验)已接入 W790 两路负载线、W890 双 VRM 目标、两块 TR5 的第一枚 Apply、Z790 双来源 tPPD，以及 X870E 主机配置与 SMU 文件的逐点比较。用户提供的原版 Linux ELF 与回放输入的 SHA-256 一致。X870E 的物理同次启动仍缺采集记录，六平台板级验证均使用模拟后端。
+
 2026-12-08 的[六平台面板与固件回放](original-board-panels.md)接通了 W790/W890 的 EC 与 VRM 字段、WRX90E/TRX50 的时钟与负载线模拟、Z790 两个邮箱时序字段，以及 X870E 保存区的特性掩码。ASUS ProArt X870E-CREATOR WIFI BIOS 2503 两条已验证的 DXE 初始化及上传路径均从模板取得 15 个基线初值。各项均经模拟，真机验收待做。
 
 2026-12-04 的 [9950X3D 还原记录](amd-granite-restoration-2026-12-04.md)同步加入 Curve Shaper 配置与 MP5 接收表的 GUI/CLI 离线逐点对照，并补充槽位保存、核心映射、计数参考和 SVI3 回读证据。云端 44 项通过，含 EL7。

@@ -38,7 +38,7 @@ std::int32_t cvttsd2si(double value) {
 }
 
 struct VrmValues {
-    std::array<double, 5> used;
+    std::array<double, 6> used{};
     std::array<std::string, 3> textRaw;
 };
 
@@ -61,7 +61,7 @@ VrmValues readGamerValues(const Json &values) {
 }
 
 int controllerExponent(Json node) {
-    // The constructor stores (VOUT_MODE & 31) - 32 at vrm192c+0x1d4.
+    // Both controller constructors store (VOUT_MODE & 31) - 32 per page.
     check(node.kind == Json::Number && node.text.front() == '-', "Expected VRM controller exponent -32..-1");
     node.text.erase(0, 1);
     const auto magnitude = capture_json::uint(node, 32);
@@ -69,21 +69,29 @@ int controllerExponent(Json node) {
     return -static_cast<int>(magnitude);
 }
 
-VrmValues readVrmEcTrace(const Json &capture) {
+std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, bool dual) {
     check(capture.kind == Json::Object && capture.members.size() == 2,
-          "Expected controller_exponent and transactions in ec_trace");
-    const int exponent = controllerExponent(capture.at("controller_exponent"));
+          "Expected controller exponent input and transactions in ec_trace");
+    std::array<int, 2> exponents{};
+    if (dual) {
+        const auto &list = capture.at("controller_exponents");
+        check(list.kind == Json::Array && list.items.size() == 2, "Expected an exponent for each VRM page");
+        exponents = {{controllerExponent(list.items[0]), controllerExponent(list.items[1])}};
+    } else {
+        exponents[0] = controllerExponent(capture.at("controller_exponent"));
+    }
     const auto &transactions = capture.at("transactions");
     check(transactions.kind == Json::Array, "Expected VRM EC transaction array");
     std::size_t next = 0;
+    const unsigned address = dual ? 0xa4 : 0xa0;
     const auto take = [&](const char *op, unsigned command, std::size_t members) -> const Json & {
         check(next < transactions.items.size(), "Missing VRM EC transaction");
         const auto &transaction = transactions.items[next++];
         check(transaction.kind == Json::Object && transaction.members.size() == members &&
               capture_json::equals(transaction.at("op"), Json::String, op) &&
-              capture_json::uint(transaction.at("address"), 255) == 0xa0 &&
+              capture_json::uint(transaction.at("address"), 255) == address &&
               capture_json::uint(transaction.at("command"), 255) == command,
-              "VRM EC operation, address or command disagrees with the VCore read sequence");
+              "VRM EC operation, address or command disagrees with the selected VRM read sequence");
         return transaction;
     };
     const auto block = [&](const char *op) -> const Json & {
@@ -100,57 +108,124 @@ VrmValues readVrmEcTrace(const Json &capture) {
             check(capture_json::uint(bytes[i], 255) == (i == 1 ? value : 0), "Wrong VRM EC selector");
     };
 
-    check(capture_json::uint(take("write-byte", 0, 4).at("value"), 255) == 0, "Expected VRM page zero");
-    const auto minimum = capture_json::uint(take("read-word", 0x2b, 4).at("value"), 65535);
-    const auto maximum = capture_json::uint(take("read-word", 0x24, 4).at("value"), 65535);
-    static const unsigned selectors[] = {7, 1, 2, 5};
-    std::array<unsigned, 4> words;
-    for (std::size_t i = 0; i < words.size(); ++i) {
-        writeSelector(selectors[i]);
-        const auto &bytes = block("read-block").items;
-        check(bytes.size() >= 4, "VRM EC read-block is missing index 3");
-        for (const auto &byte : bytes) capture_json::uint(byte, 255);
-        words[i] = capture_json::uint(bytes[2], 255) | (capture_json::uint(bytes[3], 255) << 8);
-    }
-    writeSelector(0);
-    check(next == transactions.items.size(), "Unexpected trailing VRM EC transaction");
+    const auto ecRam = [&](unsigned value) {
+        check(next < transactions.items.size(), "Missing VRM EC RAM gate");
+        const auto &t = transactions.items[next++];
+        check(t.kind == Json::Object && t.members.size() == 4 &&
+              capture_json::equals(t.at("op"), Json::String, "write-ecram") &&
+              capture_json::uint(t.at("bank"), 255) == 0 && capture_json::uint(t.at("index"), 255) == 4 &&
+              capture_json::uint(t.at("value"), 255) == value, "Expected VRM EC RAM gate at bank 0, index 4");
+    };
 
-    // 0x3d1a97..0x3d1abe rounds the power, word product and x1000 to
-    // binary32 before storing a double. The LL calculation uses binary64.
-    const float scale = std::ldexp(1.0f, exponent);
-    VrmValues values;
-    values.used = {{(static_cast<float>(minimum) * scale) * 1000.0f,
-                    (static_cast<float>(maximum) * scale) * 1000.0f,
-                    std::min(19.98, words[0] * 5.0 / 256.0),
-                    static_cast<double>(words[1]), static_cast<double>(words[2])}};
-    values.textRaw = {{std::to_string(minimum), std::to_string(maximum), std::to_string(words[0])}};
-    return values;
+    std::array<VrmValues, 2> rows;
+    if (dual) ecRam(0);
+    for (unsigned page = 0; page < (dual ? 2u : 1u); ++page) {
+        check(capture_json::uint(take("write-byte", 0, 4).at("value"), 255) == page, "Unexpected VRM page");
+        const auto minimum = capture_json::uint(take("read-word", 0x2b, 4).at("value"), 65535);
+        const auto maximum = capture_json::uint(take("read-word", 0x24, 4).at("value"), 65535);
+        static const unsigned selectors[] = {7, 1, 2, 5};
+        std::array<unsigned, 4> words;
+        for (std::size_t i = 0; i < words.size(); ++i) {
+            writeSelector(selectors[i]);
+            const auto &bytes = block("read-block").items;
+            check(bytes.size() >= 4, "VRM EC read-block is missing index 3");
+            for (const auto &byte : bytes) capture_json::uint(byte, 255);
+            words[i] = capture_json::uint(bytes[2], 255) | (capture_json::uint(bytes[3], 255) << 8);
+        }
+        // Both readers use binary32 for the word products and binary64 for the LL calculation.
+        const float scale = std::ldexp(1.0f, exponents[page]);
+        rows[page].used = {{(static_cast<float>(minimum) * scale) * 1000.0f,
+                            (static_cast<float>(maximum) * scale) * 1000.0f,
+                            std::min(19.98, words[0] * 5.0 / 256.0),
+                            static_cast<double>(words[1]), static_cast<double>(words[2]),
+                            static_cast<double>(words[3])}};
+        rows[page].textRaw = {{std::to_string(minimum), std::to_string(maximum), std::to_string(words[0])}};
+    }
+    if (dual) ecRam(2);
+    else writeSelector(0);
+    check(next == transactions.items.size(), "Unexpected trailing VRM EC transaction");
+    return rows;
 }
 
-void refreshVrm(const Json &inputs, BoardPanelResult &result) {
-    const bool hasTrace = inputs.has("ec_trace");
-    const auto decoded = hasTrace ? readVrmEcTrace(inputs.at("ec_trace")) : readGamerValues(inputs.at("gamer_values"));
+struct VrmControls {
+    const char *domain;
+    unsigned firstCombo, firstEdit, slewWord;
+};
+
+std::array<BoardPanelField, 7> vrmFields(const VrmValues &decoded, const VrmControls &controls) {
     const auto &used = decoded.used;
     const auto iout = cvttsd2si(used[3]);
     const auto temp = cvttsd2si(used[4]);
-    // Both slew controls use the temperature index in the original,
-    // including when the backend supplies another word after it.
-    const auto bits = static_cast<std::uint32_t>(temp);
+    const auto bits = static_cast<std::uint32_t>(cvttsd2si(used[controls.slewWord]));
     const unsigned up = bits & 15u;
     const unsigned down = (bits >> 4) & 15u;
     static const char *const ioutItems[] = {"100%", "75%", "50%", "25%"};
     static const char *const tempItems[] = {"100%", "50%"};
-    result.fields = {
-        {"comboBox", "IOut Scale", std::to_string(iout), iout >= 0 && iout < 4 ? ioutItems[iout] : ""},
-        {"comboBox_2", "Temp Scale", std::to_string(temp), temp >= 0 && temp < 2 ? tempItems[temp] : ""},
-        {"comboBox_3", "DVID Slew Up", std::to_string(up), boardQtNumber((up + 1) * 2.5) + "mV/uS"},
-        {"comboBox_4", "DVID Slew Down", std::to_string(down),
-            down ? boardQtNumber(down * 0.25) + " of Up" : "Same as Up"},
-        {"lineEdit", "VMin", decoded.textRaw[0], std::to_string(cvttsd2si(used[0]))},
-        {"lineEdit_2", "VMax", decoded.textRaw[1], std::to_string(cvttsd2si(used[1]))},
-        {"lineEdit_3", "Gamer LL Override MOhms", decoded.textRaw[2], boardQtNumber(used[2])}
+    const auto widget = [](const char *type, unsigned n) -> std::string {
+        return n == 1 ? type : std::string(type) + "_" + std::to_string(n);
     };
-    result.detail = "VCore_1.8V_In (selector 0x78c). Raw combo values are requested indices.";
+    const std::string prefix = controls.domain[0] ? std::string(controls.domain) + " / " : "";
+    return {{
+        {widget("comboBox", controls.firstCombo), prefix + "IOut Scale", std::to_string(iout),
+            iout >= 0 && iout < 4 ? ioutItems[iout] : ""},
+        {widget("comboBox", controls.firstCombo + 1), prefix + "Temp Scale", std::to_string(temp),
+            temp >= 0 && temp < 2 ? tempItems[temp] : ""},
+        {widget("comboBox", controls.firstCombo + 2), prefix + "DVID Slew Up", std::to_string(up),
+            boardQtNumber((up + 1) * 2.5) + "mV/uS"},
+        {widget("comboBox", controls.firstCombo + 3), prefix + "DVID Slew Down", std::to_string(down),
+            down ? boardQtNumber(down * 0.25) + " of Up" : "Same as Up"},
+        {widget("lineEdit", controls.firstEdit), prefix + "VMin", decoded.textRaw[0], std::to_string(cvttsd2si(used[0]))},
+        {widget("lineEdit", controls.firstEdit + 1), prefix + "VMax", decoded.textRaw[1], std::to_string(cvttsd2si(used[1]))},
+        {widget("lineEdit", controls.firstEdit + 2), prefix + "Gamer LL Override MOhms", decoded.textRaw[2], boardQtNumber(used[2])}
+    }};
+}
+
+std::array<VrmValues, 2> readDualGamerValues(const Json &matrix) {
+    check(matrix.kind == Json::Array, "Expected two rows from return_gamer_values_both");
+    const auto require = [&](unsigned row, unsigned index) {
+        if (row >= matrix.items.size())
+            throw std::invalid_argument("return_gamer_values_both is missing row " + std::to_string(row));
+        const auto &values = matrix.items[row];
+        check(values.kind == Json::Array, "Expected a VRM row array");
+        if (index >= values.items.size())
+            throw std::invalid_argument("return_gamer_values_both row " + std::to_string(row) +
+                                        " is missing index " + std::to_string(index));
+    };
+    // The original checks both rows before publishing any widget for this target.
+    for (unsigned index : {0u, 1u, 3u, 4u}) {
+        require(0, index);
+        require(1, index);
+    }
+    require(1, 5);
+    for (std::size_t row = 2; row < matrix.items.size(); ++row) {
+        const auto &unused = matrix.items[row];
+        check(unused.kind == Json::Array, "Expected a VRM row array");
+        for (const auto &number : unused.items) capturedDouble(number);
+    }
+    return {{readGamerValues(matrix.items[0]), readGamerValues(matrix.items[1])}};
+}
+
+void refreshVrm(const Json &inputs, BoardPanelResult &result, bool dual) {
+    const bool hasTrace = inputs.has("ec_trace");
+    std::array<VrmValues, 2> rows;
+    if (hasTrace) rows = readVrmEcTrace(inputs.at("ec_trace"), dual);
+    else if (dual) rows = readDualGamerValues(inputs.at("gamer_values"));
+    else rows[0] = readGamerValues(inputs.at("gamer_values"));
+    if (dual) {
+        const auto faon = vrmFields(rows[0], {"FAON_1.0v_In", 13, 10, 4});
+        const auto fivra = vrmFields(rows[1], {"FIVRA_1.8V_In", 5, 4, 5});
+        for (unsigned i = 0; i < 4; ++i) {
+            result.fields.push_back(faon[i]);
+            result.fields.push_back(fivra[i]);
+        }
+        result.fields.insert(result.fields.end(), faon.begin() + 4, faon.end());
+        result.fields.insert(result.fields.end(), fivra.begin() + 4, fivra.end());
+        result.detail = "FAON_1.0v_In and FIVRA_1.8V_In (selector 0x78d). Raw combo values are requested indices.";
+    } else {
+        const auto vcore = vrmFields(rows[0], {"", 1, 1, 4});
+        result.fields.assign(vcore.begin(), vcore.end());
+        result.detail = "VCore_1.8V_In (selector 0x78c). Raw combo values are requested indices.";
+    }
     if (hasTrace) result.detail += " Raw text-field values are the simulated EC words.";
 }
 
@@ -175,9 +250,9 @@ void refreshRails(const Json &inputs, BoardPanelResult &result) {
 void decodeW890BoardAction(const std::string &action, const capture_json::Json &inputs,
                            BoardPanelResult &result) {
     check(inputs.kind == Json::Object && inputs.members.size() == 1, "Expected one W890 capture input");
-    if (action == "vrm-refresh") {
+    if (action == "vrm-refresh" || action == "vrm-dual-refresh") {
         result.panel = "w890_vrm_module";
-        refreshVrm(inputs, result);
+        refreshVrm(inputs, result, action == "vrm-dual-refresh");
     } else if (action == "rails-refresh") {
         result.panel = "w890_mb";
         refreshRails(inputs, result);

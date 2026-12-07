@@ -629,14 +629,12 @@ bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
 namespace {
 AmdCurveShaperPreview previewShaperConfiguration(const std::uint8_t *payload) {
     AmdCurveShaperPreview out;
-    constexpr std::size_t baselineOffset = 0x4c0;
-    constexpr std::size_t savedOffset = 0x4cf;
     const auto signedByte = [](unsigned byte) { return byte < 128 ? int(byte) : int(byte) - 256; };
     std::size_t cell = 0;
     for (auto &tier : out.tiers) {
         for (auto &point : tier) {
-            point.baseline = signedByte(payload[baselineOffset + cell]);
-            point.saved = signedByte(payload[savedOffset + cell]);
+            point.baseline = signedByte(payload[GraniteShaperBaselineOffset + cell]);
+            point.saved = signedByte(payload[GraniteShaperSavedOffset + cell]);
             point.normalized = std::max(-50, std::min(30, point.saved));
             const int sum = point.baseline + point.normalized;
             point.forwarded = signedByte(unsigned(sum) & 0xffu);
@@ -668,6 +666,31 @@ AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t>
     out.callbackGate = image[GraniteShaperLocalGateOffset];
     out.callbackGateValid = true;
     return out;
+}
+AmdCurveShaperHostComparison compareAmdCurveShaperHost(const std::vector<std::uint8_t> &host,
+                                                       const std::vector<std::uint8_t> &smuLocal) {
+    AmdCurveShaperHostComparison result;
+    const auto local = previewAmdCurveShaperLocal(smuLocal);
+    if (local.error || (host.size() != GraniteShaperConfigurationBytes &&
+                        host.size() != 0x598 && host.size() != GraniteShaperHostMaxBytes)) {
+        result.error = -EINVAL;
+        return result;
+    }
+    const auto uploaded = previewShaperConfiguration(host.data());
+    result.uploadPrefixMatches = std::equal(host.begin(), host.begin() + GraniteShaperConfigurationBytes,
+                                           smuLocal.begin() + GraniteShaperLocalConfigOffset);
+    for (std::size_t tier = 0; tier < result.tiers.size(); ++tier) {
+        for (std::size_t point = 0; point < result.tiers[tier].size(); ++point) {
+            auto &pair = result.tiers[tier][point];
+            pair.hostBaseline = uploaded.tiers[tier][point].baseline;
+            pair.hostSaved = uploaded.tiers[tier][point].saved;
+            pair.smuBaseline = local.tiers[tier][point].baseline;
+            pair.smuSaved = local.tiers[tier][point].saved;
+            result.matchingBaselines += pair.hostBaseline == pair.smuBaseline;
+            result.matchingSavedOffsets += pair.hostSaved == pair.smuSaved;
+        }
+    }
+    return result;
 }
 AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area) {
     constexpr std::size_t directory = 0x80220;

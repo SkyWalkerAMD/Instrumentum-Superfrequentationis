@@ -32,6 +32,7 @@ on:
       - 'analysis/tools/firmware-granite-shaper-feature-mask.py'
       - 'analysis/tools/firmware-granite-shaper-host-pcd.py'
       - 'analysis/tools/firmware-granite-shaper-host-upload.py'
+      - 'analysis/tools/firmware-granite-shaper-capture-pair.py'
       - 'analysis/tools/firmware-granite-shaper-callback.py'
       - 'analysis/tools/firmware-granite-shaper-scheduler.py'
       - 'analysis/tools/firmware-granite-initializer-tail.py'
@@ -437,6 +438,10 @@ jobs:
           PYTHONPATH="$PWD/build/firmware-tools/python" python3 analysis/tools/firmware-granite-shaper-host-upload.py \
             --dxe build/firmware-input/uefi-granite-register-service.bin --smu build/firmware-input/smu-62-54-body.bin \
             --study build/firmware-evidence/smu/smu-study.json --output build/firmware-evidence/granite-shaper-host-upload.json
+          PYTHONPATH="$PWD/build/firmware-tools/python" python3 analysis/tools/firmware-granite-shaper-capture-pair.py \
+            --dxe build/firmware-input/uefi-granite-register-service.bin --smu build/firmware-input/smu-62-54-body.bin \
+            --study build/firmware-evidence/smu/smu-study.json --output build/firmware-evidence/shaper-capture-pairs.json \
+            --examples build/firmware-input/capture-pairs
           python3 analysis/tools/firmware-granite-shaper-feature-mask.py \
             --smu build/firmware-input/smu-62-54-body.bin --study build/firmware-evidence/smu/smu-study.json \
             --output build/firmware-evidence/granite-shaper-feature-mask.json \
@@ -491,6 +496,25 @@ jobs:
               assert local['rebuild_if_feature_8_callback_runs'] is enters_rebuild
               assert local['points'] == raw['points']
           print('All 256 CLI gate results match the original callback branch')
+          cases = json.loads(Path('build/firmware-evidence/shaper-capture-pairs.json').read_bytes())['cases']
+          pair_dir = Path('build/firmware-input/capture-pairs')
+          for case in cases:
+              host = pair_dir / (case['host'] + '.bin')
+              local = pair_dir / (case['local'] + '.bin')
+              proc = subprocess.run(['build/rea-cli/octool-cli', 'amd-curve-shaper-preview',
+                                     '--smu-local', str(local), '--host-config', str(host)], capture_output=True, text=True)
+              reply = json.loads(proc.stdout)
+              data = reply['data']
+              expected = case['comparison']
+              assert data['same_boot_verified'] is False and data['hardware_accessed'] is False
+              assert (proc.returncode == 0) == reply['ok'] == (expected is not None)
+              if expected is None:
+                  assert data['points'] == []
+              else:
+                  assert [data['host_matching_baselines'], data['host_matching_saved_offsets'],
+                          data['upload_prefix_matches']] == expected
+                  assert len(data['points']) == 15
+          print(f"{len(cases)} original host/SMU capture pairs matched the CLI")
           PY
       - name: Check the SVI3 reference VID interpretation with synthetic responses
         run: |

@@ -79,19 +79,25 @@ void originalQtNumberFormatting() {
     assert(vrm("[1,2,123456.5,0,0]").fields.at(6).display == "123457");
 }
 
-std::string ecCapture(int exponent, const std::array<std::string, 4> &replies) {
-    std::string capture = "{\"schema\":1,\"board\":\"w890\",\"pci_vendor\":32902,\"gnr_sp\":true,"
-        "\"action\":\"vrm-refresh\",\"inputs\":{\"ec_trace\":{\"controller_exponent\":" +
-        std::to_string(exponent) + ",\"transactions\":["
-        "{\"op\":\"write-byte\",\"address\":160,\"command\":0,\"value\":0},"
-        "{\"op\":\"read-word\",\"address\":160,\"command\":43,\"value\":64},"
-        "{\"op\":\"read-word\",\"address\":160,\"command\":36,\"value\":128},";
-    const std::string write = "{\"op\":\"write-block\",\"address\":160,\"command\":205,\"length\":4,\"bytes\":";
-    const std::string read = "{\"op\":\"read-block\",\"address\":160,\"command\":205,\"length\":4,\"bytes\":";
+std::string ecPage(unsigned address, unsigned page, unsigned minimum, unsigned maximum,
+                   const std::array<std::string, 4> &replies) {
+    const std::string addressKey = "\",\"address\":" + std::to_string(address) + ",\"command\":";
+    std::string capture = "{\"op\":\"write-byte" + addressKey + "0,\"value\":" + std::to_string(page) + "},"
+        "{\"op\":\"read-word" + addressKey + "43,\"value\":" + std::to_string(minimum) + "},"
+        "{\"op\":\"read-word" + addressKey + "36,\"value\":" + std::to_string(maximum) + "}";
+    const std::string write = "{\"op\":\"write-block" + addressKey + "205,\"length\":4,\"bytes\":";
+    const std::string read = "{\"op\":\"read-block" + addressKey + "205,\"length\":4,\"bytes\":";
     const unsigned selectors[] = {7, 1, 2, 5};
     for (std::size_t i = 0; i < replies.size(); ++i)
-        capture += write + "[0," + std::to_string(selectors[i]) + ",0,0]}," + read + replies[i] + "},";
-    return capture + write + "[0,0,0,0]}]}}}";
+        capture += "," + write + "[0," + std::to_string(selectors[i]) + ",0,0]}," + read + replies[i] + "}";
+    return capture;
+}
+
+std::string ecCapture(int exponent, const std::array<std::string, 4> &replies) {
+    return "{\"schema\":1,\"board\":\"w890\",\"pci_vendor\":32902,\"gnr_sp\":true,"
+        "\"action\":\"vrm-refresh\",\"inputs\":{\"ec_trace\":{\"controller_exponent\":" +
+        std::to_string(exponent) + ",\"transactions\":[" + ecPage(160, 0, 64, 128, replies) +
+        ",{\"op\":\"write-block\",\"address\":160,\"command\":205,\"length\":4,\"bytes\":[0,0,0,0]}]}}}";
 }
 
 void ecTraceProjectionAndFaults() {
@@ -160,13 +166,82 @@ void railProjectionAndReadOrder() {
     assert(reordered.error && reordered.fields.empty());
     assert(failed.error && failed.fields.empty());
 }
+
+void dualVectors() {
+    const std::string prefix = "{\"schema\":1,\"board\":\"w890\",\"pci_vendor\":32902,\"gnr_sp\":true,"
+        "\"action\":\"vrm-dual-refresh\",\"inputs\":{\"gamer_values\":";
+    const auto decode = [&](const std::string &matrix) { return decodeBoardPanelCapture(prefix + matrix + "}}"); };
+    const std::string faon = "[11,22,1.25,2,52,239]";
+    const std::string fivra = "[31,42,2.5,1,1,182]";
+    const auto r = decode("[" + faon + "," + fivra + "]");
+    assert(!r.error && r.panel == "w890_vrm_module" && r.fields.size() == 14);
+    field(r, 0, "comboBox_13", "FAON_1.0v_In / IOut Scale", "2", "50%");
+    field(r, 1, "comboBox_5", "FIVRA_1.8V_In / IOut Scale", "1", "75%");
+    field(r, 2, "comboBox_14", "FAON_1.0v_In / Temp Scale", "52", "");
+    field(r, 3, "comboBox_6", "FIVRA_1.8V_In / Temp Scale", "1", "50%");
+    field(r, 4, "comboBox_15", "FAON_1.0v_In / DVID Slew Up", "4", "12.5mV/uS");
+    field(r, 5, "comboBox_7", "FIVRA_1.8V_In / DVID Slew Up", "6", "17.5mV/uS");
+    field(r, 6, "comboBox_16", "FAON_1.0v_In / DVID Slew Down", "3", "0.75 of Up");
+    field(r, 7, "comboBox_8", "FIVRA_1.8V_In / DVID Slew Down", "11", "2.75 of Up");
+    field(r, 8, "lineEdit_10", "FAON_1.0v_In / VMin", "11", "11");
+    field(r, 9, "lineEdit_11", "FAON_1.0v_In / VMax", "22", "22");
+    field(r, 10, "lineEdit_12", "FAON_1.0v_In / Gamer LL Override MOhms", "1.25", "1.25");
+    field(r, 11, "lineEdit_4", "FIVRA_1.8V_In / VMin", "31", "31");
+    field(r, 12, "lineEdit_5", "FIVRA_1.8V_In / VMax", "42", "42");
+    field(r, 13, "lineEdit_6", "FIVRA_1.8V_In / Gamer LL Override MOhms", "2.5", "2.5");
+    const auto extra = decode("[[11,22,1.25,2,52]," + fivra + ",[]]");
+    assert(!extra.error && extra.fields.size() == 14 && extra.fields[4].raw == "4" && extra.fields[5].raw == "6");
+    for (const auto &bad : {decode("[]"), decode("[" + faon + "]"), decode("[[]," + fivra + "]"),
+                           decode("[" + faon + ",[31,42,2.5,1,1]]"), decode("[" + faon + "," + fivra + ",4]"),
+                           decode(faon), vrm("[" + faon + "," + fivra + "]")})
+        assert(bad.error && bad.fields.empty());
+    // Row 1 index 0 is checked before row 0 index 1.
+    assert(decode("[[1],[]]").detail.find("row 1 is missing index 0") != std::string::npos);
+}
+
+void dualEc() {
+    const std::array<std::string, 4> left{{"[144,7,64,0]", "[144,1,2,0]", "[144,2,52,0]", "[144,5,239,0]"}};
+    const std::array<std::string, 4> right{{"[145,7,128,0]", "[145,1,1,0]", "[145,2,1,0]", "[145,5,182,0]"}};
+    const std::string prefix = "{\"schema\":1,\"board\":\"w890\",\"pci_vendor\":32902,\"gnr_sp\":true,"
+        "\"action\":\"vrm-dual-refresh\",\"inputs\":{\"ec_trace\":{\"controller_exponents\":[-7,-8],"
+        "\"transactions\":[{\"op\":\"write-ecram\",\"bank\":0,\"index\":4,\"value\":0},";
+    const std::string start = prefix + ecPage(164, 0, 64, 128, left) + ",";
+    const std::string finish = ",{\"op\":\"write-ecram\",\"bank\":0,\"index\":4,\"value\":2}]}}}";
+    const auto r = decodeBoardPanelCapture(start + ecPage(164, 1, 32, 192, right) + finish);
+    assert(!r.error && r.fields.size() == 14);
+    field(r, 8, "lineEdit_10", "FAON_1.0v_In / VMin", "64", "500");
+    field(r, 9, "lineEdit_11", "FAON_1.0v_In / VMax", "128", "1000");
+    field(r, 11, "lineEdit_4", "FIVRA_1.8V_In / VMin", "32", "125");
+    field(r, 12, "lineEdit_5", "FIVRA_1.8V_In / VMax", "192", "750");
+    assert(r.fields[4].raw == "4" && r.fields[5].raw == "6" && r.fields[13].display == "2.5");
+    for (auto i = 0u; i < 8; ++i) {
+        auto first = left, second = right;
+        (i < 4 ? first : second)[i % 4] = "[144,0,1]";
+        const auto full = prefix + ecPage(164, 0, 64, 128, first) + "," + ecPage(164, 1, 32, 192, second);
+        const std::string shortRead = "[144,0,1]}";
+        const auto cut = decodeBoardPanelCapture(full.substr(0, full.find(shortRead) + shortRead.size()) + "]}}}");
+        assert(cut.error && cut.fields.empty() && cut.detail.find("missing index 3") != std::string::npos);
+    }
+    const auto valid = start + ecPage(164, 1, 32, 192, right) + finish;
+    const char *invalid[][2] = { {"vrm-dual-refresh", "vrm-refresh"}, {"[-7,-8]", "[-7]"}, {"[-7,-8]", "[-7,0]"},
+        {"\"address\":164", "\"address\":160"}, {"\"value\":1},{\"op\":\"read-word", "\"value\":0},{\"op\":\"read-word"},
+        {"[0,5,0,0]", "[0,0,0,0]"}, {"\"index\":4", "\"index\":5"}, {"\"value\":2}]}}}", "\"value\":0}]}}}"} };
+    for (const auto &pair : invalid) {
+        auto text = valid;
+        text.replace(text.find(pair[0]), std::string(pair[0]).size(), pair[1]);
+        const auto bad = decodeBoardPanelCapture(text);
+        assert(bad.error && bad.fields.empty());
+    }
+}
 }
 
 int main() {
+    dualVectors();
+    dualEc();
     ecTraceProjectionAndFaults();
     originalQtNumberFormatting();
     vrmFieldProjection();
     vrmFailures();
     railProjectionAndReadOrder();
-    std::cout << "W890 VCore fields, EC rails, range checks and platform boundaries passed\n";
+    std::cout << "W890 single and dual VRM fields, EC rails, range checks and platform boundaries passed\n";
 }
