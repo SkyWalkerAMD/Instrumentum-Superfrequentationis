@@ -54,3 +54,16 @@ python analysis/tools/replay-board-boundaries.py --binary "$ORIGINAL_ELF"
 ```
 
 六组报告分别为 [W790](validation/six-w790.json)、[W890](validation/six-w890.json)、[WRX90E](validation/six-wrx90e.json)、[TRX50](validation/six-trx50.json)、[Z790](validation/six-z790.json) 和 [X870E](validation/six-x870e.json)。[跨板对照](validation/six-board-boundaries.json) 检查共用控件、厂商及 DMI 分派、错误寄存器地址和错投板型。
+
+Windows Release 核心通过 47 个测试，最后修改涉及的六个目标均已重建复验。在无网 Ubuntu 客体内，Qt 5.15.13 和 5.15.18 各自通过全部 276 个 GUI 测试。交付的桌面程序使用 xcb，在两套独立用户配置中各打开六板样本并核对显示，12 次均通过。Linux CLI 通过六平台的 36 次进程调用与既有 1,780 份 JSON 回归，另外逐项匹配了 Z790 原指令的 10 份邮箱显示。[本机原指令与共享核心](validation/six-platforms-local.json) · [Linux 集成回归](validation/six-platforms-integration.json) · [桌面文件选择复验方法](../analysis/tools/qt-board-file-dialog/README.md)
+
+## 下一轮需要的输入
+
+| 平台 | 待补的原版对照 |
+|---|---|
+| W790 | 对 `vrm152c::rd_ll`（`0x3b73f0`）分别提供页选择和命令 `0x28` 的回复，核对已知与未知编码如何显示。 |
+| W890 | 对选择器 `0x78d` 的两个目标各给一组不同的返回值，确认 `panel+0x38` 两排控件与目标的绑定。 |
+| WRX90E | 对第一枚 Apply（`0x9ce3e0`）分别输入空值和非空的 Vcore0、Core0 Offset，核对写入条件与刷新回读。 |
+| TRX50 | 对同一枚 Apply 分别勾选和取消 Enable，回放 EC bank 2 的 `0x58`、`0x5c`、`0x59`、`0x5d` 组合事务。 |
+| Z790 | 追 ADL Times 对 `tPPD` 的邮箱读取，在相同稀疏通道上与已实现的 MCHBAR 来源对照。 |
+| X870E | 用这块 ProArt 主板同一次启动的主机配置与 SMU 恢复后镜像核对 15 点，再用独立记录判断回调是否实际执行。 |
