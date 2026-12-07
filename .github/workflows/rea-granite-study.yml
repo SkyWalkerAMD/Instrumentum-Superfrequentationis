@@ -29,6 +29,9 @@ on:
       - 'analysis/tools/firmware-granite-shaper-config.py'
       - 'analysis/tools/firmware-granite-shaper-receiver.py'
       - 'analysis/tools/firmware-granite-shaper-save-area.py'
+      - 'analysis/tools/firmware-granite-shaper-feature-mask.py'
+      - 'analysis/tools/firmware-granite-shaper-host-pcd.py'
+      - 'analysis/tools/firmware-granite-shaper-host-upload.py'
       - 'analysis/tools/firmware-granite-shaper-callback.py'
       - 'analysis/tools/firmware-granite-shaper-scheduler.py'
       - 'analysis/tools/firmware-granite-initializer-tail.py'
@@ -428,6 +431,16 @@ jobs:
             --output build/firmware-evidence/granite-shaper-scheduler.json
       - name: Check CLI imports against the save-area and callback instruction replays
         run: |
+          PYTHONPATH="$PWD/build/firmware-tools/python" python3 analysis/tools/firmware-granite-shaper-host-pcd.py \
+            --dump build/firmware-input/ProArt-X870E-CREATOR-WIFI-ASUS-2503.CAP.dump \
+            --output build/firmware-evidence/granite-shaper-host-pcd.json
+          PYTHONPATH="$PWD/build/firmware-tools/python" python3 analysis/tools/firmware-granite-shaper-host-upload.py \
+            --dxe build/firmware-input/uefi-granite-register-service.bin --smu build/firmware-input/smu-62-54-body.bin \
+            --study build/firmware-evidence/smu/smu-study.json --output build/firmware-evidence/granite-shaper-host-upload.json
+          python3 analysis/tools/firmware-granite-shaper-feature-mask.py \
+            --smu build/firmware-input/smu-62-54-body.bin --study build/firmware-evidence/smu/smu-study.json \
+            --output build/firmware-evidence/granite-shaper-feature-mask.json \
+            --example-area build/firmware-input/feature-mask-fresh.bin --reused-area build/firmware-input/feature-mask-reversed.bin
           python3 analysis/tools/firmware-granite-shaper-save-area.py \
             --smu build/firmware-input/smu-62-54-body.bin \
             --study build/firmware-evidence/smu/smu-study.json \
@@ -458,6 +471,11 @@ jobs:
           assert len(saved['points']) == 15 and saved['points'] == raw['points']
           assert 'callback_gate_byte' not in raw and 'callback_gate_byte' not in saved
           print(f'Replayed slot 5 at {expected_offset:#x}: all 15 CLI points match the raw payload')
+
+          for name in ('fresh', 'reversed'):
+              parsed = preview('--save-area', Path(f'build/firmware-input/feature-mask-{name}.bin'))
+              assert parsed['saved_feature_mask'] == '0x8000000100000100' and parsed['saved_feature_8'] is True
+              assert len(parsed['points']) == 15 and parsed['saved_feature_mask_offset'] != parsed['save_area_offset']
 
           report = json.loads(Path('build/firmware-evidence/granite-shaper-callback.json').read_text())
           gate_table = report['gate_branch']['permits_rebuild_by_raw_byte']

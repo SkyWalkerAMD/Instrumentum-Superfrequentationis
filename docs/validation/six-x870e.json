@@ -1,0 +1,511 @@
+{
+  "schema": 1,
+  "board": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "simulated_only": true,
+  "save_area": {
+    "schema": 1,
+    "board": "ASUS ProArt X870E-CREATOR WIFI",
+    "bios": "2503",
+    "smu": "98.84.0",
+    "module": "smu-62-54-body.bin",
+    "source_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "hardware_execution": false,
+    "firmware_offsets": {
+      "slot_directory": "0x80220",
+      "slot2_entry": "0x80228",
+      "slot5_entry": "0x80234",
+      "cursor": "0x81560",
+      "first_data": "0x81564",
+      "feature_mask": "0x68c8",
+      "separate_gate": "0x82fd",
+      "config": "0x134c4",
+      "baseline_in_config": "0x4c0..0x4ce",
+      "baseline_in_local_memory": "0x13984..0x13992"
+    },
+    "procedures": {
+      "save": "0x3d444",
+      "pack_slot2": "0x3d10c",
+      "restore": "0x3d590",
+      "unpack_slot2": "0x3d258",
+      "write_slot": "0x352f0",
+      "read_slot": "0x35384",
+      "descriptor_transfer": "0x34f30",
+      "restored_mask_call_input": "0x3d0dd..0x3d0e7"
+    },
+    "slot2_bytes": 196,
+    "slot5_bytes": 1428,
+    "mask_offset_in_slot2": 0,
+    "mask_little_endian_bytes": 8,
+    "roundtrips": 134,
+    "distinct_masks": 67,
+    "trace_sha256": "2dbdaa4e1a8c441f19f24a929213ec11736ae986c480556f4b19605f0eb4e9e3",
+    "examples": [
+      {
+        "directory": "fresh",
+        "mask": "8000000100000100",
+        "baseline_hex": "31425364758697a8b9cadbecfd0e1f",
+        "feature8": true,
+        "slot2_offset": 530488,
+        "slot5_offset": 530972,
+        "saved_slot2_sha256": "84c0a026cc630998a646cab4cacc971614efc052b7528d8199452ae21025615c",
+        "gate_at_save": 0,
+        "gate_after_restore": 255,
+        "cursor": 534400,
+        "instruction_trace_sha256": "8592d8df0b5ee0a6968545bd93ccdf2841276a04990d9cbfa5fa1dbf9eff8bcf",
+        "image_sha256": "b392cd155ddeb786a46931e5ac184b3d90f14a60a95b74904d79537ad4d383d4"
+      },
+      {
+        "directory": "existing_reversed",
+        "mask": "8000000100000100",
+        "baseline_hex": "31425364758697a8b9cadbecfd0e1f",
+        "feature8": true,
+        "slot2_offset": 552932,
+        "slot5_offset": 548324,
+        "saved_slot2_sha256": "84c0a026cc630998a646cab4cacc971614efc052b7528d8199452ae21025615c",
+        "gate_at_save": 0,
+        "gate_after_restore": 255,
+        "cursor": 557544,
+        "instruction_trace_sha256": "865093d7cc064056618dad5b43d8722ad0cf924eca615a4b96149d5b7b618dd0",
+        "image_sha256": "d4612850c5647853426766b710bf72068a852fdc995276a307f34a9d9a59555a"
+      }
+    ],
+    "raw_gate_after_restore": [
+      [
+        0,
+        255
+      ],
+      [
+        1,
+        254
+      ],
+      [
+        255,
+        0
+      ]
+    ],
+    "fixtures": [
+      "synthetic MMIO values and DMA memory copies, locks and waits",
+      "initialized local RAM, mapped memory, finite floats and old stack padding",
+      "slot-3 empty list follows its byte-checked LOOPNEZ exit",
+      "unrelated post-restore helpers and logger calls return immediately",
+      "slot-5 baseline bytes are independent synthetic source markers"
+    ],
+    "limitations": [
+      "the SMU save/restore copies supplied baseline bytes; firmware-granite-shaper-host-pcd.py tests the host initializers",
+      "caller of the feature dispatcher sampled independently after restore",
+      "saved mask cannot establish the gate, execution, capture provenance or hardware effect"
+    ]
+  },
+  "host": {
+    "board": "ASUS ProArt X870E-CREATOR WIFI",
+    "bios": "2503",
+    "hardware_execution": false,
+    "sources": {
+      "pcd_names": {
+        "section_prefix": "Freeform_subtype_GUID_B81C4AA7",
+        "sha256": "9cf8abc82e1744b1e2b2e7414c5c2b8c4ab43a44638b8e735f7e62b21b24ba67"
+      },
+      "producer": {
+        "section_prefix": "TE_image_C8F6D366",
+        "sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6"
+      },
+      "dxe": {
+        "section_prefix": "PE32_image_AC991242",
+        "sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963"
+      },
+      "STX": {
+        "section_prefix": "Raw_D28F233A",
+        "sha256": "61390e853fd4b1d86dee51125ed2827babb7c86eba911a4b09ebe7bf9d48de69"
+      },
+      "RPL": {
+        "section_prefix": "Raw_467649FB",
+        "sha256": "18e3acb65954fad4870cf07b67839b87100b42faf701e1d3f3aafb6a8611bff7"
+      }
+    },
+    "named_pcd": {
+      "offset": "0x2712e",
+      "token": "0x520",
+      "name": "PcdCurveShaperPsmArray",
+      "namespace": "gEfiAmdAgesaPkgTokenSpaceGuid"
+    },
+    "setup": {
+      "STX": {
+        "raw_te_file_entry": "0x103a",
+        "first_triplet": "0x1ca",
+        "record_bytes": 800
+      },
+      "RPL": {
+        "raw_te_file_entry": "0x182c",
+        "first_triplet": "0x1d9",
+        "record_bytes": 800
+      }
+    },
+    "dxe": {
+      "0x30a0": {
+        "template_rva": "0x8830",
+        "size": "0x598",
+        "template_sha256": "c3710febb8368b996f9e4d5d50cdd49e1749d1ded36b4195c69f6cfaf265c980"
+      },
+      "0x36bc": {
+        "template_rva": "0x8290",
+        "size": "0x59c",
+        "template_sha256": "70526c63d07315e344695b343bc80c84645a8a462c30db74cedb17869825f305"
+      }
+    },
+    "pcd_read_offsets": [
+      "0x3658,0x3667",
+      "0x3bf0,0x3bff"
+    ],
+    "pcd_copy_offsets": [
+      "0x3684",
+      "0x3c1c"
+    ],
+    "source_address_of_encoded_data": "PEI setter at file offset 0x4231 calls the PPI at +0x48 with token, low and high",
+    "named_positions": "Min/Low/Med/High/Max frequency, each at Low/Med/High temperature",
+    "counts": {
+      "setup_encodings": 1056,
+      "setup_failures": 4,
+      "host_initializations": 16,
+      "platform_overrides": 48,
+      "ids_dispatch": 7
+    },
+    "encoder_output_digest": "b997c4ce38ee5f2c19c5cccf9adf863bb585bb40d16b27b115f0ebf725522b90",
+    "platform_override": {
+      "entry": "0x2d20",
+      "helpers": [
+        "0x21a8",
+        "0x2aa4",
+        "0x2474",
+        "0x2784"
+      ],
+      "selector_values": [
+        "0xa60f00/0",
+        "0xa60f00/1",
+        "0xb40f00/0",
+        "0xb40f00/1"
+      ],
+      "pcd_reply_fixtures": [
+        0,
+        1,
+        2
+      ],
+      "data_writes_observed": 640,
+      "writes_overlapping_0x4c0_through_0x4dd": 0,
+      "highest_adjacent_write": "0x4be (2 bytes)"
+    },
+    "ids": {
+      "dispatcher": "0x7004",
+      "stock_header": "0x8e40",
+      "original_hook_record": "0x8e20",
+      "original_handler": "0x73d4",
+      "original_handler_return": "0x7a4d clears eax",
+      "external_protocol_guid": "0ecad4a0-75e9-46d7-a3a6-81fe173f2eca",
+      "external_protocol_call": "0x70d3",
+      "cases": [
+        {
+          "input": null,
+          "original_table": true,
+          "external_available": true,
+          "events": [
+            "builtin"
+          ],
+          "direct_object_writes": 0,
+          "return_status": 4
+        },
+        {
+          "input": 0,
+          "original_table": true,
+          "external_available": true,
+          "events": [
+            "builtin"
+          ],
+          "direct_object_writes": 0,
+          "return_status": 4
+        },
+        {
+          "input": 1,
+          "original_table": true,
+          "external_available": true,
+          "events": [
+            "builtin"
+          ],
+          "direct_object_writes": 25,
+          "return_status": 4
+        },
+        {
+          "input": 2,
+          "original_table": true,
+          "external_available": true,
+          "events": [
+            "builtin"
+          ],
+          "direct_object_writes": 3,
+          "return_status": 4
+        },
+        {
+          "input": 255,
+          "original_table": true,
+          "external_available": true,
+          "events": [
+            "builtin"
+          ],
+          "direct_object_writes": 3,
+          "return_status": 4
+        },
+        {
+          "input": null,
+          "original_table": false,
+          "external_available": false,
+          "events": [
+            "locate_external"
+          ],
+          "direct_object_writes": 0,
+          "return_status": 4
+        },
+        {
+          "input": null,
+          "original_table": false,
+          "external_available": true,
+          "events": [
+            "locate_external",
+            "external"
+          ],
+          "direct_object_writes": 0,
+          "return_status": 0
+        }
+      ]
+    },
+    "boundaries": [
+      "raw TE file offsets differ from original TE RVAs; DXE file offsets here equal RVAs",
+      "allocation, setup protocol location, RPL input dispatch, CPU matching, PCD and IDS option replies are scripted",
+      "IDS mutation counterexample substitutes the table signature and an external protocol; it is not a stock host trace",
+      "selecting one of the two layouts at boot, other upload sources, captured runtime state and hardware are outside these slices",
+      "UEFI templates initially zero +0x4c0..0x4ce; the PCD pointer supplies only +0x4cf..0x4dd",
+      "the 0x598/0x59c host objects do not by length alone identify the 0x594 SMU receive object"
+    ]
+  },
+  "host_examples": [
+    [
+      "0x30a0",
+      [
+        "0x2016000",
+        "0x2016000"
+      ],
+      false,
+      "000000000000000000000000000000",
+      "01f6ed1cdbd237c0b752a59c6d8a81"
+    ],
+    [
+      "0x30a0",
+      [
+        "0x2016000",
+        "0x2016000"
+      ],
+      true,
+      "9192939495969798999a9b9c9d9e9f",
+      "01f6ed1cdbd237c0b752a59c6d8a81"
+    ],
+    [
+      "0x30a0",
+      [
+        "0x0"
+      ],
+      false,
+      "000000000000000000000000000000",
+      "000000000000000000000000000000"
+    ],
+    [
+      "0x30a0",
+      [
+        "0x0"
+      ],
+      true,
+      "9192939495969798999a9b9c9d9e9f",
+      "000000000000000000000000000000"
+    ]
+  ],
+  "native_rea": [
+    {
+      "engine": "REA 6.7.0 / Ghidra 12.1.4",
+      "module_sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+      "session_bundle": ".tmp-codex/six-x870-rea/evidence/rea-pcd/evidence.json",
+      "procedures": [
+        {
+          "rva": "0xbec",
+          "file_offset": "0xbec",
+          "evidence_id": "ev_f68cfa4567c441e911af68f798f86c05479104991ce64539f307174fcd176811"
+        },
+        {
+          "rva": "0x30a0",
+          "file_offset": "0x30a0",
+          "evidence_id": "ev_2870aad8b7d3dbb55f4a74cf17a3501a616aca46c262e39278ade05e5a74d827"
+        },
+        {
+          "rva": "0x36bc",
+          "file_offset": "0x36bc",
+          "evidence_id": "ev_41bfe8fe4724182c965d592b0d50f9d97a911510e7c0fcaa5fa3c30bddcc171e"
+        },
+        {
+          "rva": "0x5038",
+          "file_offset": "0x5038",
+          "evidence_id": "ev_a8604c9b7d0999d7823aa53ea2dc7b58c20b50ba03920cfc8392766d44b55907"
+        },
+        {
+          "rva": "0x2a0",
+          "file_offset": "0x2a0",
+          "evidence_id": "ev_da035e06e82de726d7612f4d135d03741abd8361f6137546bbc667fb180ca86c"
+        }
+      ]
+    },
+    {
+      "engine": "REA 6.7.0 / Ghidra 12.1.4",
+      "module_sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+      "session_bundle": ".tmp-codex/six-x870-rea/evidence/rea-ids/evidence.json",
+      "procedures": [
+        {
+          "rva": "0x2d20",
+          "file_offset": "0x2d20",
+          "evidence_id": "ev_c3fa540ac8021141fc2b3ceb9850f50315db9acd0c63c56d5d921ff7afd94e6f"
+        },
+        {
+          "rva": "0x7004",
+          "file_offset": "0x7004",
+          "evidence_id": "ev_b4954de4d579e7ef18a0286057499a286bca40b4f0f5049e6c0d2e576f4a7c26"
+        },
+        {
+          "rva": "0x73d4",
+          "file_offset": "0x73d4",
+          "evidence_id": "ev_6311d8d7efba48fc4af4e8d423095b5810b8fd78293f943cdf05c2dcf9ddd61d"
+        }
+      ]
+    }
+  ],
+  "reproduction": {
+    "workspace_output": "Create the project-local evidence directory before running the scripts from project root.",
+    "smu": "python analysis/tools/firmware-granite-shaper-feature-mask.py --smu build/firmware-input/smu-62-54-body.bin --study build/firmware-evidence/smu/smu-study.json --output .tmp-codex/six-x870-rea/evidence/mask.json --example-area .tmp-codex/six-x870-rea/evidence/fresh.bin --reused-area .tmp-codex/six-x870-rea/evidence/reversed.bin",
+    "host": "python analysis/tools/firmware-granite-shaper-host-pcd.py --dump build/dec5-review-depex-extract/ProArt-X870E-CREATOR-WIFI-ASUS-2503.CAP.dump --output .tmp-codex/six-x870-rea/evidence/host-pcd.json",
+    "upload": "python analysis/tools/firmware-granite-shaper-host-upload.py --dxe build/firmware-input/uefi-granite-register-service.bin --smu build/firmware-input/smu-62-54-body.bin --study build/firmware-evidence/smu/smu-study.json --output .tmp-codex/six-x870-rea/evidence/upload.json",
+    "native": "Open the pinned AC991242 PE32+ in a private REA/Ghidra session. Query procedure_pseudo_code with file-offset:<offset> and procedure_info at the returned address for each native_rea entry. Export evidence before closing.",
+    "product": "octool-cli amd-curve-shaper-preview --save-area .tmp-codex/six-x870-rea/evidence/fresh.bin; repeat for reversed.bin"
+  },
+  "validation": {
+    "wrong_input": [
+      "Changed SMU rejected before replay",
+      "Changed C8F6D366 TE rejected before replay"
+    ],
+    "save_area_comparison": "Two byte-identical Ghidra listings reproduce instruction trace 2dbdaa4e1a8c441f19f24a929213ec11736ae986c480556f4b19605f0eb4e9e3.",
+    "host_upload_cases": 12,
+    "host_upload_rejections": 4,
+    "physical_hardware": "not run"
+  },
+  "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+  "source_scope": [
+    "When the 0x30a0 or 0x36bc initializer runs, the two original templates contain fifteen zero baseline bytes. Replacing only the template data with markers moves those markers to +0x4c0 in the same original code.",
+    "PCD 0x520 supplies bytes for the separate saved-offset array at +0x4cf. Input mode 1 enables the cell, a nonzero sign negates its magnitude modulo 256. Other modes leave it zero.",
+    "Tested 0x2d20 and stock 0x7004 paths preserve both arrays. A substituted IDS signature and a simulated external callback show that the callback can change the input under those different conditions.",
+    "The companion DXE/SMU replay transfers the first 0x594 bytes at the buffer base. The template baseline maps to SMU-local 0x13984 and the saved offsets to 0x13993.",
+    "Other upload sources, prior save/restore, runtime replacement of the table, and installed firmware or hardware values are outside this evidence."
+  ],
+  "xtensa_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+  "xtensa_instruction_witness": [
+    {
+      "address": "0003d11a",
+      "text": "l32r a15,0x00011584",
+      "bytes": "f11a51"
+    },
+    {
+      "address": "0003d126",
+      "text": "l32i.n a12,a15,0x0",
+      "bytes": "c80f"
+    },
+    {
+      "address": "0003d128",
+      "text": "s32i.n a12,a1,0x0",
+      "bytes": "c901"
+    },
+    {
+      "address": "0003d12e",
+      "text": "l32i.n a15,a15,0x4",
+      "bytes": "f81f"
+    },
+    {
+      "address": "0003d130",
+      "text": "s32i.n a15,a1,0x4",
+      "bytes": "f911"
+    },
+    {
+      "address": "0003d25d",
+      "text": "movi a11,0xc4",
+      "bytes": "b2a0c4"
+    },
+    {
+      "address": "0003d260",
+      "text": "movi.n a12,0x2",
+      "bytes": "0c2c"
+    },
+    {
+      "address": "0003d262",
+      "text": "call8 0x00035384",
+      "bytes": "2512f8"
+    },
+    {
+      "address": "0003d274",
+      "text": "l32i.n a12,a1,0x0",
+      "bytes": "c801"
+    },
+    {
+      "address": "0003d276",
+      "text": "l32i.n a13,a1,0x4",
+      "bytes": "d811"
+    },
+    {
+      "address": "0003d278",
+      "text": "s32i.n a13,a10,0x4",
+      "bytes": "d91a"
+    },
+    {
+      "address": "0003d27a",
+      "text": "s32i.n a12,a10,0x0",
+      "bytes": "c90a"
+    },
+    {
+      "address": "0003d59e",
+      "text": "movi a11,0x594",
+      "bytes": "b2a594"
+    },
+    {
+      "address": "0003d5a1",
+      "text": "movi.n a12,0x5",
+      "bytes": "0c5c"
+    },
+    {
+      "address": "0003d5a3",
+      "text": "call8 0x00035384",
+      "bytes": "25def7"
+    }
+  ],
+  "host_upload": {
+    "smu_module": "smu-62-54-body.bin",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "disabled_dxe_cases": 1,
+    "incomplete_registration_cases": 3,
+    "host_registration": "0xeb0",
+    "host_upload": "0xedf",
+    "mailbox_writer": "0x6dd8",
+    "host_pointer_split": [
+      "0xe99",
+      "0xea0",
+      "0xea7"
+    ],
+    "smu_registration": "0x1f8c4",
+    "smu_upload": "0x1f9a4",
+    "smu_address_mapper": "0x3b5f8",
+    "smu_descriptor": "0x3b418",
+    "payload_bytes": 1428,
+    "payload_start_offset": 0,
+    "baseline_host_offset": "0x4c0",
+    "baseline_smu_local": "0x13984"
+  }
+}

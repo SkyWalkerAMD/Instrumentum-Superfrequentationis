@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "vcore0-refresh",
+  "inputs": {
+    "ec_selector0": [1, 2, 1, 0, 7]
+  }
+}

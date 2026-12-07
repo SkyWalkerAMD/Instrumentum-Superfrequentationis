@@ -63,6 +63,16 @@ offset 统一保存为 MC0/channel0 的规范偏移：共享的 D800 不加 chan
 一次快照必须包含所声明版本的全部寄存器（v1 为 12，v2 为 14，v3 为 18，v4 为 19，v5 为 21，v6 为 22）；版本与寄存器集合
 不匹配时拒绝导入，不将不完整采样补零成成功结果。
 
+## Z790 原版 ADL 面板的离线时序回放
+
+在 **Intel Controls → Memory timings → Open snapshot** 打开模拟夹具，或执行 `octool-cli intel-memory-decode --file analysis/fixtures/z790-adl-timings-simulated.json`。该夹具选择 MC0 CH1，原页面行号为 0，邮箱目标号为 3。`CMD Rate` 的原编码 2 显示为 3，`tRPab_ext` 的原编码 18 显示为 18。两个字段保留原版名称和显示值，物理单位待确认。[模拟夹具](../analysis/fixtures/z790-adl-timings-simulated.json)
+
+`octool-intel-adl-timings-v1` 使用四份 64 位 RTL 原字，依次对应 MC0 CH0、MC0 CH1、MC1 CH0、MC1 CH1。某通道的八个字节中只要有一项同时异于 `0x19`、`0xff`，原控件就把它加入列表，零也是有效字节。`selected_row` 是该列表的零起始行号，保留的槽位依次对应邮箱目标 1、3、2、4。本期离线输入限定 `cpu=intel-06_b7`、`host_bridge=8086:a700`。原 `isit_adl` 还识别其他 Intel PCI 设备，此处的平台标记由输入方提供。
+
+每条 `transactions` 记录包含原 64 位 MSR 请求及按读取先后排列的 `reads` 原字。索引 `0x17` 的低 DWORD 位 4:3 加 1 得到 `CMD Rate`，索引 `0x06` 的位 12:8 直接显示为 `tRPab_ext`。这两项由模拟邮箱应答提供，与 MCHBAR 快照分别解码。
+
+GUI 的 **Trace status** 和 CLI 的 `confirmed` 标出已取得完成码 0 的模拟读取。原程序首次读取后最多再轮询 100 次，达到上限仍忙、或完成码非零时，也会把最后一个低 DWORD 送进显示函数。在这两种情况下，输出保留 `display`、`last_reply` 和相应错误。对于提前中断但已有应答的记录，`original_display_reached=false` 表示 `display` 仅由最后捕获的原字计算。没有应答时 `encoded` 与 `display` 为 `null`。`read_error=true` 表示最后一次模拟读取失败。该入口全程在文件中回放，真机验收待进行。[原程序指令与回放结果](validation/six-z790.json)
+
 ## 依据和边界
 
 依据 Intel 官方 [743846-001 桌面版手册](https://cdrdv2-public.intel.com/743846/743846-001.pdf)，

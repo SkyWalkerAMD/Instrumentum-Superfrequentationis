@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "fixture_sha256": "4d51f5c50128a7e14c3cab14496ba21a1e22879b79d2e78df0e28a31b6dec3c0",
+  "module": "OCPak_1506/octool-linux/octool",
+  "functions": {
+    "tr5_mb2::tr5_mb2": "0x9ce260 / branch 0x9ce318..0x9ce344",
+    "tr5_mb2::refresh": "0x9cd670",
+    "rd_cg_bclk_fd1": "0x3a52b0",
+    "rd_cg_bclk_fd0": "0x3a51e0",
+    "Ui_tr5_mb2::setupUi": "0x9c9ee0",
+    "Ui_tr5_mb2::retranslateUi": "0x9c8ee0"
+  },
+  "clock_fields": {
+    "FD1": "CLK1 / d1_5 / ui+0xe0",
+    "FD0": "CLK0 / d1_6 / ui+0x160",
+    "fraction_scale_float_at_0x16239c4": "2^-28",
+    "numerator_float_at_0x1622478": 10000
+  },
+  "ec_fields": {
+    "selector": "Wr_ECRAM(2,4,0) at 0x9cd76b",
+    "label_8": "ui+0x10, Vcore0. Big-endian 7:8 reads as 0 if raw=0 or mode[5] in {2,3}, else 5*raw+245",
+    "label_40": "ui+0x50, Core0 Offset, big-endian 9:10, 5*raw, independent of mode[5]"
+  },
+  "offset_caption": {
+    "retranslateUi": "0x9c957b selects ui+0xc0, 0x9c9590 references Core0 Offset, 0x9c95a2 sets caption",
+    "layout": "Two aligned vertical layouts use y=41..421 at 0x9ca00c and 0x9ca709. The first nine addWidget calls in each column are verified in order. The ninth caption at ui+0xc0 joins left ui+0x78 at 0x9cac6a. Value label_40 at ui+0x50 joins right ui+0x08 at 0x9ca52a."
+  },
+  "scope": "Original constructor probe branch, two complete clock helpers, and complete normal refresh path. EC, SMB, probe, VRM and Qt methods are simulated. Clock doubles and Qt format arguments are captured at the native boundary. The stub renders six significant digits. Physical units and hardware acceptance remain unverified. DMI matching belongs to the existing menu replay.",
+  "cases_passed": 6,
+  "cases": [
+    {
+      "case": "distinct FD1 and FD0",
+      "clock_bytes_E7_E6_E5_E4_F0_E0": [
+        16,
+        0,
+        0,
+        0,
+        99,
+        49
+      ],
+      "ec_selector_0_bytes_7_8_5_9_10": [
+        1,
+        2,
+        1,
+        0,
+        7
+      ],
+      "probe_D2": true,
+      "probe_6C": false,
+      "hidden_ui_offsets": [],
+      "FD1_FD0_QString_arguments": [
+        "100.0",
+        "200.0"
+      ],
+      "d1_5_d1_6_label_8_label_40": [
+        "100",
+        "200",
+        "1535",
+        "35"
+      ]
+    },
+    {
+      "case": "fractional divisor and EC mode 2",
+      "clock_bytes_E7_E6_E5_E4_F0_E0": [
+        8,
+        0,
+        0,
+        0,
+        2,
+        4
+      ],
+      "ec_selector_0_bytes_7_8_5_9_10": [
+        1,
+        2,
+        2,
+        0,
+        7
+      ],
+      "probe_D2": true,
+      "probe_6C": true,
+      "hidden_ui_offsets": [],
+      "FD1_FD0_QString_arguments": [
+        "4000.0",
+        "2222.222222222222"
+      ],
+      "d1_5_d1_6_label_8_label_40": [
+        "4000",
+        "2222.22",
+        "0",
+        "35"
+      ]
+    },
+    {
+      "case": "hidden CLK0 refresh and EC mode 3",
+      "clock_bytes_E7_E6_E5_E4_F0_E0": [
+        0,
+        0,
+        0,
+        0,
+        100,
+        50
+      ],
+      "ec_selector_0_bytes_7_8_5_9_10": [
+        1,
+        2,
+        3,
+        0,
+        7
+      ],
+      "probe_D2": false,
+      "probe_6C": false,
+      "hidden_ui_offsets": [
+        "0x188",
+        "0x160"
+      ],
+      "FD1_FD0_QString_arguments": [
+        "100.0",
+        "200.0"
+      ],
+      "d1_5_d1_6_label_8_label_40": [
+        "100",
+        "200",
+        "0",
+        "35"
+      ]
+    },
+    {
+      "case": "zero divisor and zero voltage word",
+      "clock_bytes_E7_E6_E5_E4_F0_E0": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        100
+      ],
+      "ec_selector_0_bytes_7_8_5_9_10": [
+        0,
+        0,
+        4,
+        0,
+        1
+      ],
+      "probe_D2": true,
+      "probe_6C": false,
+      "hidden_ui_offsets": [],
+      "FD1_FD0_QString_arguments": [
+        "inf",
+        "100.0"
+      ],
+      "d1_5_d1_6_label_8_label_40": [
+        "inf",
+        "100",
+        "0",
+        "5"
+      ]
+    },
+    {
+      "case": "raw all-ones is ordinary data",
+      "clock_bytes_E7_E6_E5_E4_F0_E0": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "ec_selector_0_bytes_7_8_5_9_10": [
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "probe_D2": true,
+      "probe_6C": false,
+      "hidden_ui_offsets": [],
+      "FD1_FD0_QString_arguments": [
+        "36.90036900419729",
+        "36.90036900419729"
+      ],
+      "d1_5_d1_6_label_8_label_40": [
+        "36.9004",
+        "36.9004",
+        "327920",
+        "327675"
+      ]
+    },
+    {
+      "case": "all fractional byte lanes and nonzero offset high byte",
+      "clock_bytes_E7_E6_E5_E4_F0_E0": [
+        1,
+        2,
+        3,
+        4,
+        37,
+        8
+      ],
+      "ec_selector_0_bytes_7_8_5_9_10": [
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "probe_D2": true,
+      "probe_6C": false,
+      "hidden_ui_offsets": [],
+      "FD1_FD0_QString_arguments": [
+        "269.8109269592599",
+        "1240.2345240205827"
+      ],
+      "d1_5_d1_6_label_8_label_40": [
+        "269.811",
+        "1240.23",
+        "250",
+        "1290"
+      ]
+    }
+  ]
+}

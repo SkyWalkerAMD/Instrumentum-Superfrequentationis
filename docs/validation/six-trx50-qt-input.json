@@ -1,0 +1,179 @@
+{
+  "source": "octool-linux/octool",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "slot": "tr5_mb2::on_pushButton_2_clicked at 0x9cf6d0",
+  "calls": [
+    "0x9cf7a1",
+    "0x9cf83a"
+  ],
+  "arguments": "QString::toUInt(nullptr, 10)",
+  "functions": [
+    {
+      "symbol": "QString::toUInt",
+      "address": "0x14317a0",
+      "size": 109,
+      "sha256": "596594dbe85831e76ebecff77e80b1e902252728bf8ff0ff8f43fbd63132954c"
+    },
+    {
+      "symbol": "QLocaleData::c",
+      "address": "0x140dac0",
+      "size": 12,
+      "sha256": "10210a17d2d56e4c4232e890c28f1c37607003e81b691b2c806888749e705cf7"
+    },
+    {
+      "symbol": "QLocaleData::stringToUnsLongLong",
+      "address": "0x1410820",
+      "size": 181,
+      "sha256": "2fa6b2b1589dedde1b66bde4e8491c1c873be4da4909880f8c2c56e374504e78"
+    },
+    {
+      "symbol": "QLocaleData::numberToCLocale",
+      "address": "0x140fbd0",
+      "size": 1996,
+      "sha256": "e96793ce2bbf2b3dde96ce34cfd19ba0cafdc9fb12c3ed11688dae55e8387786"
+    },
+    {
+      "symbol": "QLocaleData::bytearrayToUnsLongLong",
+      "address": "0x1410760",
+      "size": 178,
+      "sha256": "d007836e8b1f31d625a68bd860ccbcc70b5cbd420a4d24b98292c0add62774c1"
+    },
+    {
+      "symbol": "qstrtoull",
+      "address": "0x1419480",
+      "size": 220,
+      "sha256": "2f94bd2755f2342de6a15f39277763ae3e339f3dc93f60880d0be93d7fa76eb4"
+    },
+    {
+      "symbol": "qt_strtoull",
+      "address": "0x1418b10",
+      "size": 675,
+      "sha256": "ba46afafead9989ef45d49129b867d237fd29f3f1266b609ef36c226c1d7e599"
+    }
+  ],
+  "simulation": "Original code and locale data with synthetic QString, stack, TLS and __errno_location.",
+  "coverage": "Inputs shorter than Qt's inline buffer. The panel separately skips an empty QLineEdit.",
+  "cases_passed": 23,
+  "cases": [
+    {
+      "text": "",
+      "returned_uint32": 0
+    },
+    {
+      "text": "8",
+      "returned_uint32": 8
+    },
+    {
+      "text": "0007",
+      "returned_uint32": 7
+    },
+    {
+      "text": "+02",
+      "returned_uint32": 2
+    },
+    {
+      "text": "\t+0007\r",
+      "returned_uint32": 7
+    },
+    {
+      "text": "4\u202f",
+      "returned_uint32": 4
+    },
+    {
+      "text": "\u00a08\u3000",
+      "returned_uint32": 8
+    },
+    {
+      "text": "-2",
+      "returned_uint32": 0
+    },
+    {
+      "text": "\u22128",
+      "returned_uint32": 0
+    },
+    {
+      "text": "\uff0b8",
+      "returned_uint32": 0
+    },
+    {
+      "text": "\uff18",
+      "returned_uint32": 0
+    },
+    {
+      "text": "\u0668",
+      "returned_uint32": 0
+    },
+    {
+      "text": "\ud835\udfe0",
+      "returned_uint32": 0
+    },
+    {
+      "text": "2.0",
+      "returned_uint32": 0
+    },
+    {
+      "text": "2,0",
+      "returned_uint32": 0
+    },
+    {
+      "text": "6 2",
+      "returned_uint32": 0
+    },
+    {
+      "text": "8\u0000",
+      "returned_uint32": 0
+    },
+    {
+      "text": "7\u0000x",
+      "returned_uint32": 0
+    },
+    {
+      "text": "0x8",
+      "returned_uint32": 0
+    },
+    {
+      "text": "4294967295",
+      "returned_uint32": 4294967295
+    },
+    {
+      "text": "4294967296",
+      "returned_uint32": 0
+    },
+    {
+      "text": "18446744073709551615",
+      "returned_uint32": 0
+    },
+    {
+      "text": "18446744073709551616",
+      "returned_uint32": 0
+    }
+  ],
+  "bmp_scalar_pairs_checked": 63488,
+  "accepted_edge_code_points": [
+    "U+0009",
+    "U+000A",
+    "U+000B",
+    "U+000C",
+    "U+000D",
+    "U+0020",
+    "U+0085",
+    "U+00A0",
+    "U+1680",
+    "U+2000",
+    "U+2001",
+    "U+2002",
+    "U+2003",
+    "U+2004",
+    "U+2005",
+    "U+2006",
+    "U+2007",
+    "U+2008",
+    "U+2009",
+    "U+200A",
+    "U+2028",
+    "U+2029",
+    "U+202F",
+    "U+205F",
+    "U+3000"
+  ]
+}

@@ -8,8 +8,9 @@ import tarfile
 from pathlib import Path
 from build_packages import ROOT, version
 
-SKIP_DIRS = {".git", "build", "dist", "__pycache__", ".tmp_versions"}
-SKIP_SUFFIXES = {".pyc", ".o", ".a", ".so", ".ko", ".mod", ".zip", ".key", ".der", ".pem"}
+SKIP_DIRS = {".git", ".tmp-codex", "build", "dist", "__pycache__", ".tmp_versions"}
+SKIP_SUFFIXES = {".pyc", ".o", ".a", ".so", ".ko", ".mod", ".zip", ".key", ".der", ".pem",
+                 ".img", ".qcow2", ".vhd", ".vhdx"}
 SKIP_NAMES = {"loopback", "transport", "bus-acpi", "bus-noacpi", "port-thread",
               "capture-harness", "octool_parity", "hwio_smoke", "gui-regression", "Module.symvers", "modules.order"}
 
@@ -31,7 +32,7 @@ def create(output):
             rel = p.relative_to(ROOT)
             if not p.is_file():
                 continue
-            if p.suffix in SKIP_SUFFIXES or p.name in SKIP_NAMES or p.name.endswith((".tar.gz", ".tar.xz", ".mod.c", ".cmd")):
+            if p.suffix.lower() in SKIP_SUFFIXES or p.name in SKIP_NAMES or p.name.endswith((".tar.gz", ".tar.xz", ".mod.c", ".cmd")):
                 continue
             if rel.parts[:2] == ("port", "tests") and p.suffix == ".bin":
                 continue

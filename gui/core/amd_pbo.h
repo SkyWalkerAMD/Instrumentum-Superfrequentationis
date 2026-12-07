@@ -257,14 +257,19 @@ struct AmdCurveShaperPreview {
     std::uint32_t saveAreaOffset = 0;
     bool callbackGateValid = false;
     std::uint8_t callbackGate = 0;
+    // A nonzero offset identifies the complete slot 2 containing this mask.
+    std::uint32_t savedFeatureMaskOffset = 0;
+    std::uint64_t savedFeatureMask = 0;
 };
 AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload);
+const char *graniteShaperBaselineReference();
 // File byte zero is SMU-local address zero. Only this input supplies the gate
 // byte tested by feature callback 8. Zero takes its Shaper calculation branch
 // when invoked. The byte alone gives no history of callback execution.
 AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t> &image);
 // Offline capture beginning at the SMU save-area base. Slot 5 must fall
 // entirely inside the written prefix identified by the allocation cursor.
+// A separate, complete slot 2 supplies the saved current feature mask.
 AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area);
 // MP5 98.84.0 receiver table. Five binary32 counts per temperature column.
 constexpr std::size_t GraniteShaperMp5TableBytes = 60;

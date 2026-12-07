@@ -1,5 +1,7 @@
 # 功能还原状态
 
+2026-12-08 的[六平台面板与固件回放](original-board-panels.md)接通了 W790/W890 的 EC 与 VRM 字段、WRX90E/TRX50 的时钟与负载线模拟、Z790 两个邮箱时序字段，以及 X870E 保存区的特性掩码。ASUS ProArt X870E-CREATOR WIFI BIOS 2503 两条已验证的 DXE 初始化及上传路径均从模板取得 15 个基线初值。各项均经模拟，真机验收待做。
+
 2026-12-04 的 [9950X3D 还原记录](amd-granite-restoration-2026-12-04.md)同步加入 Curve Shaper 配置与 MP5 接收表的 GUI/CLI 离线逐点对照，并补充槽位保存、核心映射、计数参考和 SVI3 回读证据。云端 44 项通过，含 EL7。
 
 2026-12-03：[9950X3D 本轮还原](amd-granite-restoration-2026-12-02.md)同步加入 Curve Shaper 配置离线预览，GUI 与 CLI 均显示基线、保存值、限幅结果及发送计数。新增四项固件回放，追到 APOB 描述符、供电轨寄存器响应和模型加项的来源。云端 44 项全部通过，含 EL7。

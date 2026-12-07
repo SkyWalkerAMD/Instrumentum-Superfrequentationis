@@ -11,6 +11,7 @@
 #include "core/amd_smu.h"
 #include "core/amd_topology.h"
 #include "core/amd_umc.h"
+#include "core/board_panel.h"
 #include "core/umc_capture.h"
 #include "core/intel_controls.h"
 #include "core/intel_oc.h"
@@ -103,6 +104,8 @@ const std::map<std::string, IntelTvbTableField> tvbTableFields = {
 enum class ShaperInput { Configuration, SaveArea, SmuLocal };
 struct Command {
     std::string name, path, otherPath, field;
+    bool editBoardLoadline = false;
+    std::string vcore0Input, vcore1Input;
     unsigned cpu = 0, timeout = 10000, ccd = 0, core = 0, point = 0, group = 0;
     unsigned minimumRatio = 0, maximumRatio = 0;
     double value = 0;
@@ -142,6 +145,7 @@ Command parse(const std::vector<std::string> &args) {
     const std::set<std::string> hardware = {"amd-pm-native-read", "intel-iccmax-read", "intel-iccmax-set", "cpu", "amd-pstates", "intel-read", "intel-set", "intel-oc-read", "intel-oc-set", "intel-vf-read", "intel-vf-set", "intel-turbo-read", "intel-turbo-set",
         "intel-memory-read", "intel-clock-read", "intel-tvb-read", "intel-tvb-set", "intel-tvb-table", "intel-tvb-table-set", "intel-energy-read", "intel-energy-set", "intel-avx-read", "intel-avx-set", "intel-bclk-voltage-read", "intel-bclk-voltage-set", "intel-thermal-read", "intel-thermal-set", "intel-limits-read", "intel-limits-clear", "intel-uncore-read", "intel-uncore-set", "amd-smu-probe", "amd-smu-read", "amd-smu-send", "amd-curve-read", "amd-curve-set", "amd-pbo-scalar-read", "amd-pbo-scalar-set", "amd-topology", "amd-umc-read", "register-read", "register-write"};
     const bool memoryOffline = c.name == "intel-memory-decode";
+    const bool boardOffline = c.name == "board-panel-decode";
     const bool clockOffline = c.name == "intel-clock-decode";
     const bool topologyOffline = c.name == "amd-topology-decode";
     const bool coreStatusOffline = c.name == "amd-core-status-decode";
@@ -155,7 +159,7 @@ Command parse(const std::vector<std::string> &args) {
     const bool rails = c.name == "amd-pbo-rails-encode";
     const bool layoutAudit = c.name == "amd-pm-layout-audit";
     const bool graniteMap = c.name == "amd-granite-map";
-    require(hardware.count(c.name) || pboCapabilityCommand || rails || layoutAudit || graniteMap || c.name == "diagnose" || c.name == "inventory" || c.name == "spd-decode" || umcOffline || memoryOffline || clockOffline || topologyOffline || coreStatusOffline || shaperOffline || pm, "Unknown command: " + c.name);
+    require(hardware.count(c.name) || pboCapabilityCommand || rails || layoutAudit || graniteMap || c.name == "diagnose" || c.name == "inventory" || c.name == "spd-decode" || umcOffline || memoryOffline || boardOffline || clockOffline || topologyOffline || coreStatusOffline || shaperOffline || pm, "Unknown command: " + c.name);
     std::set<std::string> keys = {"--json"};
     if (hardware.count(c.name) || pboCapabilityCommand) { keys.insert("--cpu"); keys.insert("--timeout-ms"); }
     const bool rawRegister = c.name == "register-read" || c.name == "register-write";
@@ -218,7 +222,8 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-curve-shaper-set")
         for (const char *key : {"--tier", "--counts", "--expect-words", "--expect-caps", "--apply"}) keys.insert(key);
     if (c.name == "amd-pm-decode") { keys.insert("--file"); keys.insert("--version"); }
-    if (umcOffline || memoryOffline || clockOffline) keys.insert("--file");
+    if (umcOffline || memoryOffline || clockOffline || boardOffline) keys.insert("--file");
+    if (boardOffline) { keys.insert("--vcore0"); keys.insert("--vcore1"); }
     if (c.name == "intel-memory-read") { keys.insert("--controller"); keys.insert("--channel"); }
     if (c.name == "amd-umc-diff") keys.insert("--compare");
     Options options;
@@ -604,7 +609,12 @@ Command parse(const std::vector<std::string> &args) {
             require(amdPmTableSize(c.pmVersion) != 0, "Unsupported exact PM table version");
         }
     }
-    if (umcOffline || memoryOffline || clockOffline) {
+    if (boardOffline && (options.count("--vcore0") || options.count("--vcore1"))) {
+        c.editBoardLoadline = true;
+        if (options.count("--vcore0")) c.vcore0Input = get(options, "--vcore0");
+        if (options.count("--vcore1")) c.vcore1Input = get(options, "--vcore1");
+    }
+    if (umcOffline || memoryOffline || clockOffline || boardOffline) {
         c.path = get(options, "--file"); require(!c.path.empty(), "Empty snapshot path");
         if (c.name == "amd-umc-diff") { c.otherPath = get(options, "--compare"); require(!c.otherPath.empty(), "Empty comparison path"); }
     }
@@ -1766,10 +1776,14 @@ Result execute(const Command &c, const BackendFactory &factory) {
                 number(localImage ? GraniteShaperLocalMinimumBytes : GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
             {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
             {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
-            {"detail", quote(detail)}};
+            {"detail", quote(detail)}, {"baseline_reference", quote(graniteShaperBaselineReference())}};
         if (c.shaperInput == ShaperInput::SaveArea) {
             out.data.emplace_back("save_area_slot", number(GraniteShaperSaveAreaSlot));
-            out.data.emplace_back("save_area_offset", preview.saveAreaOffset ? number(preview.saveAreaOffset) : "null");
+            out.data.emplace_back("save_area_offset", !out.error && preview.saveAreaOffset ? number(preview.saveAreaOffset) : "null");
+            const bool hasMask = !out.error && preview.savedFeatureMaskOffset != 0;
+            out.data.emplace_back("saved_feature_mask_offset", hasMask ? number(preview.savedFeatureMaskOffset) : "null");
+            out.data.emplace_back("saved_feature_mask", hasMask ? hex(preview.savedFeatureMask, 16) : "null");
+            out.data.emplace_back("saved_feature_8", hasMask ? boolean((preview.savedFeatureMask & 0x100u) != 0) : "null");
         }
         if (localImage) {
             const bool gateValid = !out.error && preview.callbackGateValid;
@@ -1839,6 +1853,24 @@ Result execute(const Command &c, const BackendFactory &factory) {
         else { topology.error=out.error; topology.detail="Cannot read topology record."; }
         out.data={{"offline","true"},{"hardware_accessed","false"},{"path",quote(c.path)},
             {"detail",quote(topology.detail)},{"topology_record",amdApobTopologyJson(topology)}};
+    } else if (c.name == "board-panel-decode") {
+        std::vector<std::uint8_t> bytes;
+        out.error = platform::readBoundedFile(c.path, bytes, BoardPanelCaptureMaxBytes);
+        BoardPanelResult result;
+        if (out.error) result.detail = "Cannot read board capture file";
+        else {
+            const std::string json(bytes.begin(), bytes.end());
+            result = c.editBoardLoadline ? simulateBoardLoadlineEdit(json, c.vcore0Input, c.vcore1Input)
+                                         : decodeBoardPanelCapture(json);
+            out.error = result.error;
+        }
+        std::vector<std::string> fields;
+        for (const auto &field : result.fields)
+            fields.push_back(object({{"control", quote(field.control)}, {"label", quote(field.label)},
+                {"raw", quote(field.raw)}, {"display", quote(field.display)}, {"visible", boolean(field.visible)}}));
+        out.data = {{"offline", "true"}, {"hardware_accessed", "false"}, {"path", quote(c.path)},
+            {"board", quote(result.board)}, {"panel", quote(result.panel)}, {"action", quote(result.action)},
+            {"detail", quote(result.detail)}, {"fields", array(fields)}};
     } else if (c.name == "spd-decode") {
         std::vector<std::uint8_t> bytes; out.error = platform::readBoundedFile(c.path, bytes);
         out.data.push_back({"spd", spd(c.path, bytes, out.error)});
@@ -1872,6 +1904,8 @@ Usage: octool-cli COMMAND [OPTIONS]
   diagnose                         OS/CPU affinity/driver presence, no device open
   inventory                        BIOS, hwmon and bound-driver DDR4/DDR5 SPD
   spd-decode --file PATH            Decode a bounded offline SPD file
+  board-panel-decode --file PATH    Replay a W790, W890, WRX90E or TRX50 panel capture offline
+      [--vcore0 TEXT] [--vcore1 TEXT]  Simulate a TR5 load-line edit starting from the capture
   amd-topology-decode --file PATH [--apob-instance ID]
     Decode a raw APOB record or select one record from a reference-layout container.
     Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.

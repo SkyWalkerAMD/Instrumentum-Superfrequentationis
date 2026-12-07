@@ -23,7 +23,7 @@ IntelMemoryPanel::IntelMemoryPanel(std::shared_ptr<HardwareAccess> access, QWidg
     : QWidget(parent), access_(std::move(access)), cancelled_(std::make_shared<std::atomic<bool>>(false)) {
     setObjectName("intelMemory"); auto *layout = new QVBoxLayout(this);
     auto *heading = new QLabel("Intel memory timings and thermal categories · Raptor Lake-S\n"
-        "Read one controller channel or open a saved snapshot. Supported hardware: CPU 06_B7 and host bridge 8086:A700. "
+        "Read one controller channel or open a saved snapshot, including an original ADL timing mailbox trace. Supported hardware: CPU 06_B7 and host bridge 8086:A700. "
         "DDR4 uses channel 0; DDR5 uses channel 0 or 1. Controller/channel indices are not motherboard DIMM labels.", this);
     heading->setWordWrap(true); layout->addWidget(heading);
     auto *target = new QHBoxLayout;
@@ -74,7 +74,34 @@ void IntelMemoryPanel::clear() {
     context_->setText("No timing snapshot loaded.");
 }
 QByteArray IntelMemoryPanel::captureBytes() const { return capture_; }
+void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
+    table_->setColumnCount(7);
+    table_->setHorizontalHeaderLabels({"Field", "Display value", "Encoded", "Mailbox index", "Bits", "Trace status", "Last reply (hex)"});
+    const auto &fields = intelAdlTimingFields();
+    table_->setRowCount(int(fields.size()));
+    for (unsigned i = 0; i < fields.size(); ++i) {
+        const auto &f = fields[i];
+        const auto &v = s.values[i];
+        const auto &result = s.adlResults[i];
+        QString status = "Confirmed in trace";
+        if (v.error == -ENODATA) status = result.hasReply ? "Incomplete trace · last payload" : "Missing reply";
+        else if (v.error == -ETIMEDOUT) status = "Unconfirmed · busy at poll limit";
+        else if (v.error && result.originalDisplayReached) status = "Unconfirmed · completion code " + hexValue((result.lastReply >> 32) & 0xff,1);
+        else if (v.error) status = "Read failed";
+        const QStringList columns = {QString::fromLatin1(f.name), result.hasReply ? QString::number(v.encoded + f.displayBias) : QString("—"),
+            result.hasReply ? QString::number(v.encoded) : QString("—"), hexValue(f.index, 1), QString("%1:%2").arg(f.high).arg(f.low),
+            status, result.hasReply ? hexValue(result.lastReply, 8) : QString("—")};
+        for (int col = 0; col < columns.size(); ++col) table_->setItem(int(i), col, new QTableWidgetItem(columns[col]));
+    }
+    context_->setText(QString("Original ADL timings · row %1 · controller %2 / channel %3 · mailbox target %4 · RTL presence mask %5")
+        .arg(s.adl.selectedRow).arg(s.target.controller).arg(s.target.channel).arg(s.adlTargetId).arg(hexValue(s.adlPresenceMask,1)));
+    status_->setText("Offline mailbox trace. The original formats the last payload after completion or the poll limit. Incomplete traces show the last captured value. Physical timing units are unverified.");
+}
 void IntelMemoryPanel::present(const IntelMemorySnapshot &s) {
+    capture_ = QByteArray::fromStdString(intelMemoryJson(s)); copy_->setEnabled(true); save_->setEnabled(true);
+    if (s.adlMailbox) { presentAdlTimings(s); return; }
+    table_->setColumnCount(6);
+    table_->setHorizontalHeaderLabels({"Field","Value","Unit","Offset","Bits","Register (hex)"});
     const auto &fields = intelMemoryFields(s.version); table_->setRowCount(int(fields.size()));
     for (std::size_t i = 0; i < fields.size(); ++i) {
         const auto &f = fields[i]; const auto &v = s.values[i]; std::uint64_t raw = 0;
@@ -99,7 +126,6 @@ void IntelMemoryPanel::present(const IntelMemorySnapshot &s) {
     context_->setText(QString("%1 · controller %2 / channel %3 · rank mask %4 · Gear2 %5 / Gear4 %6 · command-stretch encoding %7 · snapshot v%8")
         .arg(s.dramType ? "DDR5" : "DDR4").arg(s.target.controller).arg(s.target.channel).arg(hexValue(s.rankMask,1))
         .arg(s.gear2 ? "on" : "off").arg(s.gear4 ? "on" : "off").arg(s.commandStretch).arg(s.version));
-    capture_ = QByteArray::fromStdString(intelMemoryJson(s)); copy_->setEnabled(true); save_->setEnabled(true);
     status_->setText((s.offline ? QString("Offline snapshot; capture origin unverified. ") : QString("Two matching register reads completed; the capture is not atomic. ")) +
         (s.noGear2Divide || s.noGear4Divide ? "Gear parameter overrides are active; tCK fields retain their register encoding. " : "Programmed timing values; units are shown per field. ") +
         (s.version == 1 ? "Legacy v1: RTL and power-down timings were not captured. " : "RTL uses QCLK; tCSL and tCSH use MC DCLK. ") +

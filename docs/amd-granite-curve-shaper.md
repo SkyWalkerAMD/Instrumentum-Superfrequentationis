@@ -189,8 +189,13 @@ builder before running the original clamp and packing loop. It checks 150
 full payloads, covering all 15 positions with signed boundary values, and
 one unavailable-buffer case. Buffer mapping, DMA, completion and downstream
 packet delivery are fixtures. The separate callback replay below follows
-post-transfer initialization. The host-side producer and the baseline on a
-running system remain unverified.
+post-transfer initialization. In ASUS ProArt X870E-CREATOR WIFI BIOS 2503,
+the two traced DXE initialization paths copy 15 zero bytes from their
+respective templates at configuration offset `0x4c0`. The original built-in
+IDS handler preserves those bytes in the tested paths. The paired host and SMU
+replay transfers them to local address `0x13984` using the same offset.
+Runtime values from other input configurations and restored saves can differ.
+[Host and SMU transfer](validation/six-x870e-upload.json)
 
 Open the 1428-byte configuration payload with **Open Shaper file**
 in the GUI or run `octool-cli amd-curve-shaper-preview --file config.bin`.
@@ -309,8 +314,10 @@ ASUS 2503 DXE module `060644B6-6A7F-4A97-900C-49645DA956D7`, routine
 `0x1790` locates the PCD protocol. At `0x1353`, its caller supplies
 `0x594` as the token to `Get32` and stores the four-byte result at structure
 offset `0xef`. The `granite_dxe_pcd_token` REA profile exports the locator
-and its caller for inspection. The producer of the Shaper configuration
-payload remains unresolved. [EDK II PCD protocol layout](https://github.com/tianocore/edk2/blob/edk2-stable202411/MdePkg/Include/Protocol/Pcd.h)
+and its caller for inspection. In the traced host path, PEI `C8F6D366` builds
+15 saved offsets for the named token `PcdCurveShaperPsmArray` (`0x520`).
+DXE `AC991242` copies these bytes to `+0x4cf` after template selection.
+[Host initialization replay](validation/six-x870e.json) · [EDK II PCD protocol layout](https://github.com/tianocore/edk2/blob/edk2-stable202411/MdePkg/Include/Protocol/Pcd.h)
 
 ## Reproduction and coverage
 

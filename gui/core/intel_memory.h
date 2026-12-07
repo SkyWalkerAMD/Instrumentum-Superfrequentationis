@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "register_update.h"
+#include <array>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,26 @@ struct IntelMemoryValue {
     unsigned encoded = 0;
     int error = 0;
 };
+struct IntelAdlTimingTransaction {
+    std::uint64_t request = 0;
+    std::vector<std::uint64_t> reads;
+    bool readError = false;
+};
+struct IntelAdlTimingCapture {
+    // Original list order: MC0 CH0, MC0 CH1, MC1 CH0, MC1 CH1.
+    std::array<std::uint64_t, 4> rtl{};
+    unsigned selectedRow = 0;
+    std::vector<IntelAdlTimingTransaction> transactions;
+};
+struct IntelAdlTimingField {
+    const char *name;
+    unsigned index, low, high, displayBias;
+};
+struct IntelAdlTimingResult {
+    std::uint64_t lastReply = 0;
+    bool hasReply = false, originalDisplayReached = false;
+};
+const std::array<IntelAdlTimingField, 2> &intelAdlTimingFields();
 struct IntelMemorySnapshot {
     int error = 0;
     bool valid = false, offline = true;
@@ -42,6 +63,10 @@ struct IntelMemorySnapshot {
     std::vector<IntelMemoryRegister> registers;
     std::vector<IntelMemoryValue> values;
     std::string detail;
+    bool adlMailbox = false;
+    IntelAdlTimingCapture adl;
+    unsigned adlPresenceMask = 0, adlTargetId = 0;
+    std::array<IntelAdlTimingResult, 2> adlResults{};
 };
 // V1: 12 registers / 30 fields. V2: 14 / 43 adds RTL and power-down.
 // V3: 18 / 57 adds refresh policy, self-refresh and ZQ calibration.

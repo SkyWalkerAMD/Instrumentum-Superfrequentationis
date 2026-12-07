@@ -653,6 +653,11 @@ AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &pay
     invalid.error = -EINVAL;
     return invalid;
 }
+const char *graniteShaperBaselineReference() {
+    return "Both DXE templates in ASUS ProArt X870E-CREATOR WIFI BIOS 2503 initialize the 15 baseline bytes to zero. "
+           "During upload, SMU 98.84.0 receives them at the same configuration offset (0x4c0). "
+           "The preview shows the supplied values, which can differ with another configuration or a later restore.";
+}
 AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t> &image) {
     if (image.size() < GraniteShaperLocalMinimumBytes || image.size() > GraniteShaperCaptureMaxBytes) {
         AmdCurveShaperPreview invalid;
@@ -667,16 +672,27 @@ AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t>
 AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area) {
     constexpr std::size_t directory = 0x80220;
     constexpr std::size_t slotEntry = directory + 4 * GraniteShaperSaveAreaSlot;
+    constexpr std::size_t featureEntry = directory + 4 * 2;
+    constexpr std::size_t featureBlockBytes = 0xc4;
     constexpr std::size_t cursorEntry = GraniteShaperSaveAreaFirstBlock - 4;
     AmdCurveShaperPreview invalid;
     invalid.error = -EINVAL;
     if (area.size() < GraniteShaperSaveAreaFirstBlock || area.size() > GraniteShaperSaveAreaMaxBytes) return invalid;
     const std::uint32_t offset = littleWord(area, slotEntry);
     const std::uint32_t cursor = littleWord(area, cursorEntry);
-    if (offset < GraniteShaperSaveAreaFirstBlock || offset > cursor || cursor > area.size() ||
-        cursor - offset < GraniteShaperConfigurationBytes) return invalid;
+    if (cursor > area.size()) return invalid;
+    const auto containsBlock = [cursor](std::uint32_t start, std::size_t size) {
+        return start >= GraniteShaperSaveAreaFirstBlock && start <= cursor && size <= cursor - start;
+    };
+    if (!containsBlock(offset, GraniteShaperConfigurationBytes)) return invalid;
     auto out = previewShaperConfiguration(area.data() + offset);
     out.saveAreaOffset = offset;
+    const std::uint32_t feature = littleWord(area, featureEntry);
+    if (containsBlock(feature, featureBlockBytes) &&
+        (feature + featureBlockBytes <= offset || offset + GraniteShaperConfigurationBytes <= feature)) {
+        out.savedFeatureMaskOffset = feature;
+        out.savedFeatureMask = littleWord(area, feature) | (std::uint64_t(littleWord(area, feature + 4)) << 32);
+    }
     return out;
 }
 AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &preview,

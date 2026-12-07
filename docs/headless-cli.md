@@ -2,6 +2,8 @@
 
 # 无桌面版 OCTool
 
+`board-panel-decode --file FILE` 在模拟后端回放 W790、W890、WRX90E 和 TRX50 原版面板。Z790 邮箱样本使用 `intel-memory-decode`，X870E 保存区使用 `amd-curve-shaper-preview --save-area`。[可打开的示例与结果](original-board-panels.md)
+
 新增 `amd-curve-shaper-read --cpu N --platform granite-ridge`：与 GUI 同步读取
 5×3 个保存的 signed8 计数偏移，保留完整 −128..127；读取失败或上下文变化时
 清空整表。它不包含 fuse 锚点、隐藏 baseline 或实际硬件效果。

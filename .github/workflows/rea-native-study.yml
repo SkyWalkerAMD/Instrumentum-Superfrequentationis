@@ -4,12 +4,17 @@ on:
     paths:
       - '.github/workflows/rea-native-study.yml'
       - 'analysis/tools/rea-native-study.py'
+      - 'analysis/tools/replay-board-*.py'
+      - 'analysis/tools/replay-tr5-qt-loadline-input.py'
+      - 'analysis/tools/board-boundary-probe.cpp'
+      - 'analysis/fixtures/legacy-wrx90e-panel.json'
+      - 'docs/validation/six-board-boundaries.json'
   workflow_dispatch:
     inputs:
       study:
         description: Selected, hash-verified original functions
         type: choice
-        options: [baseline, arrays, monitors, percore, pbo_layout, pbo_semantics, pbo_limits, oc_frequency, oc_cores, pm_transport, curve_all, vf_sources, power_adjustment]
+        options: [baseline, arrays, monitors, percore, pbo_layout, pbo_semantics, pbo_limits, oc_frequency, oc_cores, pm_transport, curve_all, vf_sources, power_adjustment, board_panels]
         default: baseline
       startup_timeout_ms:
         description: Ghidra startup deadline in milliseconds
@@ -69,7 +74,27 @@ jobs:
           echo 'ddac49f903da9d5bac833e5cc79395098b9c33cfd3279be5f31bd00387d2d4db  build/rea-tools/ghidra.zip' | sha256sum -c -
           unzip -q build/rea-tools/ghidra.zip -d build/rea-tools
           cp build/rea-tools/package-lock.json build/rea-evidence/
-      - name: Query the static AMD PM implementation
+      - name: Replay original board controls with simulated devices
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/rea-tools/python
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --no-deps \
+            --target build/rea-tools/python unicorn==2.1.4 capstone==5.0.7
+          elf=build/rea-input/octool
+          cmake -S cli -B build/board-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build/board-cli --target octool-cli -j 2
+          c++ -std=c++11 -Igui/core analysis/tools/board-boundary-probe.cpp \
+            build/board-cli/core/liboctool_core.a -pthread -o build/rea-tools/board-boundary-probe
+          python3 analysis/tools/replay-board-w790.py --elf "$elf" --output build/rea-evidence/w790.json
+          python3 analysis/tools/replay-board-w890.py "$elf" --check docs/validation/six-w890.json --output build/rea-evidence/w890.json
+          python3 analysis/tools/replay-board-w890.py "$elf" --controller-init --check docs/validation/six-w890-controller-init.json
+          python3 analysis/tools/replay-board-qt-number.py "$elf" --check docs/validation/six-board-qt-number.json
+          python3 analysis/tools/replay-board-wrx90e.py --elf "$elf" --output build/rea-evidence/wrx90e.json
+          python3 analysis/tools/replay-board-trx50.py "$elf" --output build/rea-evidence/trx50.json
+          python3 analysis/tools/replay-tr5-qt-loadline-input.py "$elf" --output build/rea-evidence/trx50-qt-input.json
+          python3 analysis/tools/replay-board-z790.py "$elf" --cli build/board-cli/octool-cli --output build/rea-evidence/z790.json
+          python3 analysis/tools/replay-board-boundaries.py --binary "$elf" --core-probe build/rea-tools/board-boundary-probe --output build/rea-evidence/board-boundaries.json
+      - name: Query the selected original functions
         env:
           GHIDRA_INSTALL_DIR: ${{ github.workspace }}/build/rea-tools/ghidra_12.1.4_PUBLIC
           GHIDRA_HEADLESS_MAXMEM: 4G

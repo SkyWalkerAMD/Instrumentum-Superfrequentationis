@@ -1,0 +1,102 @@
+{
+  "module": "octool (original Linux x86-64 ELF)",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "function": "QString::number(double, char, int)",
+  "rva": "0x1431e90",
+  "function_sha256": "842acb2a11e2956f1ce88e50e1e8db049daf2466244120fe0f6a7d332a016fb9",
+  "scope": "Original Qt g/6 formatter and QLocale instructions with five simulated libc memory imports.",
+  "cases": [
+    {
+      "binary64": "40fe240800000000",
+      "display": "123457"
+    },
+    {
+      "binary64": "c0fe240800000000",
+      "display": "-123457"
+    },
+    {
+      "binary64": "40fe2407ffffffff",
+      "display": "123456"
+    },
+    {
+      "binary64": "40fe240800000001",
+      "display": "123457"
+    },
+    {
+      "binary64": "3ff0400000000000",
+      "display": "1.01563"
+    },
+    {
+      "binary64": "bff0400000000000",
+      "display": "-1.01563"
+    },
+    {
+      "binary64": "4132d68500000000",
+      "display": "1.23457e+06"
+    },
+    {
+      "binary64": "412e847ecccccccd",
+      "display": "999999"
+    },
+    {
+      "binary64": "412e847f00000000",
+      "display": "1e+06"
+    },
+    {
+      "binary64": "412e848000000000",
+      "display": "1e+06"
+    },
+    {
+      "binary64": "4023ffff583a53b9",
+      "display": "10"
+    },
+    {
+      "binary64": "c023ffff583a53b9",
+      "display": "-10"
+    },
+    {
+      "binary64": "3f1a36e1e33a449b",
+      "display": "9.99999e-05"
+    },
+    {
+      "binary64": "3f1a36e20f35445e",
+      "display": "0.0001"
+    },
+    {
+      "binary64": "3ee4f8b588e368f1",
+      "display": "1e-05"
+    },
+    {
+      "binary64": "0000000000000000",
+      "display": "0"
+    },
+    {
+      "binary64": "8000000000000000",
+      "display": "0"
+    },
+    {
+      "binary64": "0000000000000001",
+      "display": "4.94066e-324"
+    },
+    {
+      "binary64": "0010000000000000",
+      "display": "2.22507e-308"
+    },
+    {
+      "binary64": "7fefffffffffffff",
+      "display": "1.79769e+308"
+    },
+    {
+      "binary64": "7ff0000000000000",
+      "display": "inf"
+    },
+    {
+      "binary64": "fff0000000000000",
+      "display": "-inf"
+    },
+    {
+      "binary64": "7ff8000000000000",
+      "display": "nan"
+    }
+  ]
+}

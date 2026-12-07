@@ -5,10 +5,13 @@
 #include "core/amd_curve.h"
 #include "core/amd_pbo.h"
 #include <QWidget>
+#include <string>
 class QLabel;
 class QLineEdit;
 class QTableWidget;
+class QTabWidget;
 class QComboBox;
+namespace octool { namespace core { struct BoardPanelResult; } }
 
 class IntelControlsPanel : public QWidget {
 public:
@@ -95,9 +98,18 @@ class MemoryBoardPanel : public QWidget {
 public:
     explicit MemoryBoardPanel(QWidget *parent = nullptr);
     bool loadSpdFile(const QString &path);
+    bool loadBoardPanelCapture(const QString &path);
 private:
     void refresh();
     void showSpd(const QString &path, const QByteArray &bytes, const QString &error = QString());
+    void clearBoardLoadlineEditor();
+    void showBoardPanelResult(const octool::core::BoardPanelResult &result);
     QTableWidget *table_;
     QLabel *status_;
+    QTabWidget *pages_;
+    QTableWidget *boardFields_;
+    QLabel *boardStatus_;
+    QWidget *boardLoadlineEditor_;
+    QLineEdit *boardVcore0_, *boardVcore1_;
+    std::string boardLoadlineCapture_;
 };

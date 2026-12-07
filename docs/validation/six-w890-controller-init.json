@@ -1,0 +1,133 @@
+{
+  "module": "octool (original Linux x86-64 ELF)",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "parent_selector": "0x78c",
+  "constructor": "0x3b3dc0",
+  "setup_calls": [
+    [
+      "Wr_ECSMB_Byte",
+      128,
+      0,
+      0
+    ],
+    [
+      "Rd_ECSMB_Byte",
+      128,
+      32
+    ]
+  ],
+  "exponent_instructions": [
+    "0x3b41a6 call Rd_ECSMB_Byte",
+    "0x3b41ab or eax, 0xffffffe0",
+    "0x3b41ae mov dword ptr [rbx+0x1d4], eax"
+  ],
+  "setaddress": "0x3acc40",
+  "address_after_parent_constructor": "0xa0",
+  "end_class_id": "0x781",
+  "reply_byte_count": 256,
+  "exponent_range": [
+    -32,
+    -1
+  ],
+  "reply_counts_in_exponent_order": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "examples": [
+    {
+      "reply": "0x0",
+      "exponent": -32
+    },
+    {
+      "reply": "0xf",
+      "exponent": -17
+    },
+    {
+      "reply": "0x10",
+      "exponent": -16
+    },
+    {
+      "reply": "0x15",
+      "exponent": -11
+    },
+    {
+      "reply": "0x19",
+      "exponent": -7
+    },
+    {
+      "reply": "0x1f",
+      "exponent": -1
+    },
+    {
+      "reply": "0x20",
+      "exponent": -32
+    },
+    {
+      "reply": "0x99",
+      "exponent": -7
+    },
+    {
+      "reply": "0xff",
+      "exponent": -1
+    }
+  ],
+  "refresh_virtual_calls": [
+    {
+      "slot": "0xa0",
+      "entry": "0x3acd20",
+      "symbol": "vrm192c::stopec",
+      "calls": [
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          0
+        ]
+      ]
+    },
+    {
+      "slot": "0x260",
+      "entry": "0x3acd70",
+      "symbol": "vrm192c::startec",
+      "calls": [
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          2
+        ]
+      ]
+    }
+  ],
+  "scope": "Original constructors, address setter and two virtual wrappers. All EC memory and SMBus helpers were intercepted. No physical chip, unit or bus transaction was observed."
+}

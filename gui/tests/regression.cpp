@@ -55,6 +55,7 @@
 #include <QComboBox>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QLineEdit>
 #include <QLabel>
 #include <QMessageBox>
@@ -179,6 +180,142 @@ static std::shared_ptr<HardwareAccess> intelMemoryAccess(const std::shared_ptr<i
 class Regression : public QObject {
     Q_OBJECT
 private slots:
+    void sixPlatformOfflineControls() {
+        const QString first = QFINDTESTDATA("../../analysis/fixtures/w790-rails-refresh.json");
+        QVERIFY(!first.isEmpty());
+        const QDir fixtures = QFileInfo(first).absoluteDir();
+        QTemporaryDir scratch;
+        QVERIFY(scratch.isValid());
+        const QString temporary = scratch.filePath("capture");
+        const auto read = [](const QString &path) {
+            QFile file(path);
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        const auto write = [&](const QByteArray &bytes) {
+            QFile file(temporary);
+            return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size();
+        };
+
+        MemoryBoardPanel board;
+        auto *open = board.findChild<QPushButton *>("boardPanelOpen");
+        auto *fields = board.findChild<QTableWidget *>("boardPanelFields");
+        auto *status = board.findChild<QLabel *>("boardPanelStatus");
+        auto *vcore0 = board.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *vcore1 = board.findChild<QLineEdit *>("boardVcore1Edit");
+        auto *apply = board.findChild<QPushButton *>("boardLoadlineApply");
+        QVERIFY(open && open->isEnabled() && fields && status && vcore0 && vcore1 && apply);
+        struct BoardCase { QString name; QStringList displays; };
+        const BoardCase cases[] = {
+            {"w790-rails-refresh", {"790", "1090", "1020"}},
+            {"board-w890-vrm-refresh", {"50%", "", "15mV/uS", "2.5 of Up", "12", "24", "1.23457"}},
+            {"board-w890-vrm-ec-refresh", {"50%", "50%", "5mV/uS", "Same as Up", "500", "1000", "5"}},
+            {"board-w890-rails-refresh", {"810", "1060", "-250", "3320", "1770"}},
+            {"board-wrx90e-clocks-refresh", {"100", "200"}},
+            {"board-wrx90e-vcore0-refresh", {"1535", "35"}},
+            {"board-trx50-loadline-apply", {"Accepted by simulation", "Rejected by simulation", "Applied!", "2", "6"}},
+            {"board-trx50-enable-refresh", {"true"}}
+        };
+        for (const auto &test : cases) {
+            const auto path = fixtures.filePath(test.name + ".json");
+            QVERIFY2(board.loadBoardPanelCapture(path), qPrintable(test.name + ": " + status->text()));
+            QCOMPARE(fields->columnCount(), 5);
+            QCOMPARE(fields->rowCount(), test.displays.size());
+            for (int row = 0; row < fields->rowCount(); ++row) {
+                QCOMPARE(fields->item(row, 3)->text(), test.displays.at(row));
+                QCOMPARE(fields->item(row, 4)->text(), QString("Visible"));
+            }
+            if (test.name == "board-trx50-loadline-apply") {
+                QVERIFY(apply->isEnabled());
+                QCOMPARE(vcore0->text(), QString("2"));
+                QCOMPARE(vcore1->text(), QString("7"));
+                vcore0->setText("4");
+                vcore1->setText("1");
+                apply->click();
+                QCOMPARE(fields->rowCount(), 5);
+                QCOMPARE(fields->item(0, 2)->text(), QString("0xac[0x28]=0xc88c"));
+                QCOMPARE(fields->item(0, 3)->text(), QString("Accepted by simulation"));
+                QCOMPARE(fields->item(1, 2)->text(), QString("0xb0[0x28]=0xc8e1"));
+                QCOMPARE(fields->item(1, 3)->text(), QString("Rejected by simulation"));
+                QCOMPARE(fields->item(2, 3)->text(), QString("Applied!"));
+                QCOMPARE(fields->item(3, 3)->text(), QString("4"));
+                QCOMPARE(fields->item(4, 3)->text(), QString("6"));
+            } else {
+                QVERIFY(!apply->isEnabled());
+            }
+            auto capture = QJsonDocument::fromJson(read(path)).object();
+            if (test.name == "board-wrx90e-clocks-refresh") {
+                auto inputs = capture.value("inputs").toObject();
+                inputs.insert("responds_at_d2", false);
+                capture.insert("inputs", inputs);
+                QVERIFY(write(QJsonDocument(capture).toJson()));
+                QVERIFY(board.loadBoardPanelCapture(temporary));
+                QCOMPARE(fields->item(1, 3)->text(), QString("200"));
+                QCOMPARE(fields->item(1, 4)->text(), QString("Hidden"));
+            }
+            if (capture.contains("gnr_sp")) capture.insert("gnr_sp", !capture.value("gnr_sp").toBool());
+            else capture.insert("dmi_product", capture.value("dmi_product").toString().toLower());
+            QVERIFY(write(QJsonDocument(capture).toJson()));
+            QVERIFY(!board.loadBoardPanelCapture(temporary));
+            QCOMPARE(fields->rowCount(), 0);
+            QVERIFY(!apply->isEnabled());
+        }
+
+        Reference reference;
+        IntelMemoryPanel intel(reference.access());
+        const auto z790 = read(fixtures.filePath("z790-adl-timings-simulated.json"));
+        QVERIFY(intel.loadCapture(z790));
+        auto *timings = intel.findChild<QTableWidget *>("imcTable");
+        QVERIFY(timings);
+        QCOMPARE(timings->rowCount(), 2);
+        QCOMPARE(timings->item(0, 0)->text(), QString("CMD Rate"));
+        QCOMPARE(timings->item(0, 1)->text(), QString("3"));
+        QCOMPARE(timings->item(1, 0)->text(), QString("tRPab_ext"));
+        QCOMPARE(timings->item(1, 1)->text(), QString("18"));
+        auto captured = QJsonDocument::fromJson(z790).object();
+        auto transactions = captured.value("transactions").toArray();
+        auto command = transactions.at(0).toObject();
+        QJsonArray busy;
+        for (int i = 0; i < 101; ++i) busy.append("0x8000000000000018");
+        command.insert("reads", busy);
+        transactions.replace(0, command);
+        captured.insert("transactions", transactions);
+        QVERIFY(intel.loadCapture(QJsonDocument(captured).toJson()));
+        QCOMPARE(timings->item(0, 1)->text(), QString("4"));
+        QVERIFY(timings->item(0, 5)->text().contains("limit", Qt::CaseInsensitive));
+        QCOMPARE(timings->item(1, 1)->text(), QString("18"));
+        auto wrongHost = z790;
+        wrongHost.replace("8086:a700", "8086:7a00");
+        QVERIFY(!intel.loadCapture(wrongHost));
+        QCOMPARE(timings->rowCount(), 0);
+
+        AmdTuningPanel amd(reference.access());
+        auto *shaper = amd.findChild<QTableWidget *>("smuTable");
+        auto *shaperStatus = amd.findChild<QLabel *>("smuStatus");
+        QVERIFY(shaper && shaperStatus);
+        struct Replay { QString name; QByteArray digest; int maskOffset; };
+        const Replay replays[] = {
+            {"fresh", "b392cd155ddeb786a46931e5ac184b3d90f14a60a95b74904d79537ad4d383d4", 530488},
+            {"reversed", "d4612850c5647853426766b710bf72068a852fdc995276a307f34a9d9a59555a", 552932}
+        };
+        for (const auto &replay : replays) {
+            auto bytes = qUncompress(read(fixtures.filePath("granite-shaper-feature-mask-" + replay.name + ".qz")));
+            QCOMPARE(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex(), replay.digest);
+            QVERIFY(write(bytes));
+            QVERIFY(amd.loadShaperConfiguration(temporary));
+            QCOMPARE(shaper->rowCount(), 15);
+            QVERIFY(shaperStatus->text().contains("8000000100000100"));
+            QVERIFY(shaperStatus->text().contains("bit 8 set"));
+            bytes[replay.maskOffset + 1] = char(0);
+            QVERIFY(write(bytes));
+            QVERIFY(amd.loadShaperConfiguration(temporary));
+            QVERIFY(shaperStatus->text().contains("8000000100000000"));
+            QVERIFY(shaperStatus->text().contains("bit 8 clear"));
+            QVERIFY(write(bytes.left(bytes.size() - 1)));
+            QVERIFY(!amd.loadShaperConfiguration(temporary));
+            QCOMPARE(shaper->rowCount(), 0);
+        }
+        QCOMPARE(reference.calls.load(), 0);
+    }
     void intelClockOfflineSnapshot() {
         using namespace octool::core;
         Reference reference; IntelClockPanel panel(reference.access(),nullptr,130); panel.resize(1200,850); panel.show();

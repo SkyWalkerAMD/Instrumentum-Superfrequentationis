@@ -486,6 +486,7 @@ void offlineSaveAreaBounds() {
     const auto captured = saveArea(configuration);
     const auto preview = previewAmdCurveShaperSaveArea(captured);
     assert(!preview.error && preview.saveAreaOffset == payload && !preview.callbackGateValid);
+    assert(!preview.savedFeatureMaskOffset);
     assert(preview.tiers[0][0].baseline == 127 && preview.tiers[0][0].forwarded == -99);
     assert(preview.tiers[4][2].saved == -50 && preview.tiers[4][2].forwarded == -50);
     auto withTail = captured;
@@ -505,8 +506,75 @@ void offlineSaveAreaBounds() {
         case 8: area.resize(GraniteShaperSaveAreaMaxBytes + 1); break;
         }
         const auto bad = previewAmdCurveShaperSaveArea(area);
-        assert(bad.error == -EINVAL && !bad.saveAreaOffset && !bad.tiers[0][0].baseline);
+        assert(bad.error == -EINVAL && !bad.saveAreaOffset && !bad.savedFeatureMaskOffset && !bad.tiers[0][0].baseline);
     }
+}
+void offlineSavedFeatureMask() {
+    using namespace granite_shaper_fixture;
+    constexpr std::size_t featureEntry = 0x80228;
+    constexpr std::uint32_t featureBytes = 0xc4;
+    struct Layout { std::uint32_t feature, config, end; };
+    // Directory and cursor from the fresh and reused 98.84.0 instruction replays.
+    const Layout layouts[] = {{0x81838, 0x81a1c, 0x82780}, {0x86fe4, 0x85de4, 0x881e8}};
+    for (const auto &layout : layouts) {
+        std::vector<std::uint8_t> area(layout.end);
+        putWord(area, featureEntry, layout.feature);
+        putWord(area, slotEntry, layout.config);
+        putWord(area, cursor, layout.end);
+        area[layout.config + 0x4c0] = 127;
+        area[layout.config + 0x4cf] = 31;
+        // Non-mask words in the saved descriptor must not change the two mask words.
+        std::fill_n(area.begin() + layout.feature + 8, featureBytes - 8, 0xff);
+        auto checkMask = [&](std::uint64_t expected) {
+            const auto preview = previewAmdCurveShaperSaveArea(area);
+            assert(!preview.error && preview.saveAreaOffset == layout.config);
+            assert(preview.savedFeatureMaskOffset == layout.feature && preview.savedFeatureMask == expected);
+            assert(!preview.callbackGateValid && preview.tiers[0][0].forwarded == -99);
+        };
+        checkMask(0);
+        for (unsigned bit = 0; bit < 64; ++bit) {
+            const std::uint64_t mask = UINT64_C(1) << bit;
+            putWord(area, layout.feature, std::uint32_t(mask));
+            putWord(area, layout.feature + 4, std::uint32_t(mask >> 32));
+            checkMask(mask);
+        }
+        const std::uint8_t bytes[] = {0x81, 0x51, 0xa5, 0xaa, 0x0f, 0x00, 0x21, 0x43};
+        std::copy(bytes, bytes + sizeof(bytes), area.begin() + layout.feature);
+        for (auto gate : {0, 1, 255}) {
+            area[0x82fd] = std::uint8_t(gate);
+            checkMask(UINT64_C(0x4321000faaa55181));
+        }
+        std::fill_n(area.begin() + layout.feature, 8, 0xff);
+        checkMask(UINT64_MAX);
+    }
+
+    auto area = saveArea(std::vector<std::uint8_t>(GraniteShaperConfigurationBytes));
+    area[payload + 0x4c0] = 17;
+    const std::uint32_t afterConfig = std::uint32_t(area.size());
+    const std::uint32_t end = afterConfig + featureBytes;
+    area.resize(end + featureBytes);
+    putWord(area, cursor, end);
+    for (std::uint32_t offset : {std::uint32_t(payload - featureBytes), afterConfig}) {
+        putWord(area, featureEntry, offset);
+        const auto adjacent = previewAmdCurveShaperSaveArea(area);
+        assert(!adjacent.error && adjacent.savedFeatureMaskOffset == offset && !adjacent.savedFeatureMask);
+    }
+    const std::uint32_t unavailable[] = {
+        0, UINT32_MAX, GraniteShaperSaveAreaFirstBlock - 1,
+        std::uint32_t(payload - featureBytes + 1), std::uint32_t(payload), afterConfig - 1,
+        end - featureBytes + 1, end - 8, end, end + 1
+    };
+    for (auto offset : unavailable) {
+        putWord(area, featureEntry, offset);
+        const auto partial = previewAmdCurveShaperSaveArea(area);
+        assert(!partial.error && partial.saveAreaOffset == payload && partial.tiers[0][0].baseline == 17);
+        assert(!partial.savedFeatureMaskOffset && !partial.callbackGateValid);
+    }
+    putWord(area, featureEntry, afterConfig);
+    putWord(area, afterConfig, 1u << 8);
+    putWord(area, slotEntry, 0);
+    const auto badConfig = previewAmdCurveShaperSaveArea(area);
+    assert(badConfig.error == -EINVAL && !badConfig.savedFeatureMaskOffset && !badConfig.saveAreaOffset);
 }
 void offlineLocalImage() {
     std::vector<std::uint8_t> configuration(1428);
@@ -515,7 +583,7 @@ void offlineLocalImage() {
         configuration[0x4cf + cell] = std::uint8_t(31 + 17 * cell);
     }
     const auto standalone = previewAmdCurveShaper(configuration);
-    assert(!standalone.error && !standalone.callbackGateValid);
+    assert(!standalone.error && !standalone.callbackGateValid && !standalone.savedFeatureMaskOffset);
     assert(standalone.tiers[0][0].forwarded == -99 && standalone.tiers[0][0].wrapped);
     std::vector<std::uint8_t> receiver(60);
     for (unsigned tier = 0; tier < 5; ++tier) {
@@ -532,6 +600,7 @@ void offlineLocalImage() {
         image[0x82fd] = std::uint8_t(gate);
         const auto local = previewAmdCurveShaperLocal(image);
         assert(!local.error && !local.saveAreaOffset && local.callbackGateValid && local.callbackGate == gate);
+        assert(!local.savedFeatureMaskOffset);
         for (unsigned tier = 0; tier < 5; ++tier) {
             for (unsigned point = 0; point < 3; ++point) {
                 const auto &a = local.tiers[tier][point];
@@ -560,6 +629,6 @@ int main() {
     writeEncodingAndInputGuards();writeIdentityAndVersionGuards();writeProtocolAndNoop();writeStaleTablesAndCaps();
     writeStateDrift();writeReadbackDifferences();writeRejectionAndLostAck();writeHalFaultBoundaries();
     writeCancellation();closedWriteTransport();
-    offlineSaveAreaBounds();offlineLocalImage();
-    std::cout << "22 Granite Curve Shaper scenario groups passed\n";
+    offlineSaveAreaBounds();offlineSavedFeatureMask();offlineLocalImage();
+    std::cout << "23 Granite Curve Shaper scenario groups passed\n";
 }

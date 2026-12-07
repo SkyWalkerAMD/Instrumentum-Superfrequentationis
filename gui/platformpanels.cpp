@@ -5,6 +5,7 @@
 #include "core/amd_topology.h"
 #include "core/amd_granite_core_status.h"
 #include "core/amd_granite_mapping.h"
+#include "core/board_panel.h"
 #include "core/spd.h"
 #include "platform/linux_inventory.h"
 #include "platform/linux_inventory_native.h"
@@ -24,6 +25,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
+#include <QTabWidget>
 #include <QVBoxLayout>
 #include <QtConcurrent>
 #include <cerrno>
@@ -544,12 +546,16 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
     } else if (preview.saveAreaOffset) {
         source = QString("SMU save area, slot %1 at 0x%2. ")
             .arg(GraniteShaperSaveAreaSlot).arg(preview.saveAreaOffset, 0, 16);
+        if (preview.savedFeatureMaskOffset)
+            source += QString("Saved feature mask %1 at %2, bit 8 %3. ")
+                .arg(hexValue(preview.savedFeatureMask, 8), hexValue(preview.savedFeatureMaskOffset, 4),
+                     (preview.savedFeatureMask & 0x100u) ? "set" : "clear");
     }
     const QString detail = compare ? QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
         "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints) :
         QString("Offline preview in counts. The file supplies the baseline and saved offsets. "
             "File origin, active settings and device application are unverified.");
-    shaperSummary_ = source + detail;
+    shaperSummary_ = source + detail + "\n" + QString::fromLatin1(graniteShaperBaselineReference());
     status_->setText(shaperSummary_);
     return true;
 }
@@ -1609,7 +1615,13 @@ void AmdTuningPanel::submit(bool probeOnly) {
     }));
 }
 MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
-    setObjectName("memoryBoard"); auto *layout=new QVBoxLayout(this);
+    setObjectName("memoryBoard");
+    auto *outer = new QVBoxLayout(this);
+    pages_ = new QTabWidget(this);
+    outer->addWidget(pages_);
+    auto *inventory = new QWidget(pages_);
+    pages_->addTab(inventory, "Inventory / SPD");
+    auto *layout = new QVBoxLayout(inventory);
     description("Memory and motherboard · BIOS identity, kernel sensors and DDR4 / DDR5 SPD\n"
         "SPD describes the module, not the currently trained timings. Sensors depend on the installed kernel driver. "
         "DDR4 XMP 2.0, DDR5 XMP 3.0 and EXPO 1.0 basic profiles show stored voltages and timings. "
@@ -1619,7 +1631,7 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
         "Supported geometry includes stacked packages and confirmed DDR4/DDR5 mixed-rank layouts; XMP 2.0 reports recommended DIMMs per channel. "
         "XMP 2.0 has no profile checksum; DDR5 profiles include CRC checks. "
         "XMP user slots and stored EXPO enhanced timings are readable; their enablement is unknown. "
-        "Timing writes, PMIC / VRM controls and board-specific clocks are not yet recovered.",layout,this);
+        "Open Original board panel to replay a board capture.",layout,this);
     auto *buttons=new QHBoxLayout; auto *read=new QPushButton("Read once",this); read->setObjectName("inventoryRead"); buttons->addWidget(read);
     auto *open=new QPushButton("Open SPD dump…",this); open->setObjectName("spdOpen"); buttons->addWidget(open); layout->addLayout(buttons);
     table_=table({"Device", "Item", "Value", "Unit", "Status", "Source"},this,layout); table_->setObjectName("inventoryTable");
@@ -1630,6 +1642,92 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
         const QString path=QFileDialog::getOpenFileName(this,"Open binary SPD dump",{},"SPD dump (*.bin *.spd);;All files (*)"); if(path.isEmpty()) return;
         loadSpdFile(path);
     });
+    auto *board = new QWidget(pages_);
+    pages_->addTab(board, "Original board panel");
+    auto *boardLayout = new QVBoxLayout(board);
+    auto *openBoard = new QPushButton("Open board capture…", board);
+    openBoard->setObjectName("boardPanelOpen");
+    boardLayout->addWidget(openBoard, 0, Qt::AlignLeft);
+    boardLoadlineEditor_ = new QWidget(board);
+    auto *editorLayout = new QVBoxLayout(boardLoadlineEditor_);
+    editorLayout->setContentsMargins(0, 0, 0, 0);
+    auto *inputRow = new QHBoxLayout;
+    editorLayout->addLayout(inputRow);
+    boardVcore0_ = edit("boardVcore0Edit", {}, boardLoadlineEditor_);
+    boardVcore1_ = edit("boardVcore1Edit", {}, boardLoadlineEditor_);
+    auto *label0 = new QLabel("VCore0 LL", boardLoadlineEditor_);
+    auto *label1 = new QLabel("VCore1 LL", boardLoadlineEditor_);
+    label0->setBuddy(boardVcore0_);
+    label1->setBuddy(boardVcore1_);
+    inputRow->addWidget(label0);
+    inputRow->addWidget(boardVcore0_);
+    inputRow->addWidget(label1);
+    inputRow->addWidget(boardVcore1_);
+    auto *applyLoadline = new QPushButton("Simulate Apply", boardLoadlineEditor_);
+    applyLoadline->setObjectName("boardLoadlineApply");
+    inputRow->addWidget(applyLoadline);
+    description("Each run starts from the captured device values. Leave a field empty to skip its write.",
+                editorLayout, boardLoadlineEditor_);
+    boardLayout->addWidget(boardLoadlineEditor_);
+    clearBoardLoadlineEditor();
+    boardFields_ = table({"Control", "Field", "Raw input", "Display", "Original visibility"}, board, boardLayout);
+    boardFields_->setObjectName("boardPanelFields");
+    boardStatus_ = description("Open a simulated W790, W890, WRX90E or TRX50 panel capture.", boardLayout, board);
+    boardStatus_->setObjectName("boardPanelStatus");
+    connect(openBoard, &QPushButton::clicked, this, [this] {
+        const auto path = QFileDialog::getOpenFileName(this, "Open board capture", {}, "JSON capture (*.json);;All files (*)");
+        if (!path.isEmpty()) loadBoardPanelCapture(path);
+    });
+    connect(applyLoadline, &QPushButton::clicked, this, [this] {
+        if (boardLoadlineCapture_.empty()) return;
+        showBoardPanelResult(octool::core::simulateBoardLoadlineEdit(boardLoadlineCapture_,
+            boardVcore0_->text().toStdString(), boardVcore1_->text().toStdString()));
+    });
+}
+void MemoryBoardPanel::clearBoardLoadlineEditor() {
+    boardLoadlineCapture_.clear();
+    boardVcore0_->clear();
+    boardVcore1_->clear();
+    boardLoadlineEditor_->setEnabled(false);
+    boardLoadlineEditor_->hide();
+}
+bool MemoryBoardPanel::loadBoardPanelCapture(const QString &path) {
+    using namespace octool::core;
+    pages_->setCurrentWidget(boardFields_->parentWidget());
+    clearBoardLoadlineEditor();
+    std::vector<std::uint8_t> bytes;
+    const int error = octool::platform::readBoundedFile(QFile::encodeName(path).toStdString(), bytes, BoardPanelCaptureMaxBytes);
+    if (error) {
+        boardFields_->setRowCount(0);
+        boardStatus_->setText("Cannot read board capture: " + failure(error));
+        return false;
+    }
+    std::string capture(bytes.begin(), bytes.end());
+    const auto result = decodeBoardPanelCapture(capture);
+    showBoardPanelResult(result);
+    if (result.error) return false;
+    if (result.panel == "tr5_mb2" && (result.action == "loadline-apply" || result.action == "loadline-refresh")) {
+        boardLoadlineCapture_ = std::move(capture);
+        boardVcore0_->setText(QString::fromStdString(result.vcore0Input));
+        boardVcore1_->setText(QString::fromStdString(result.vcore1Input));
+        boardLoadlineEditor_->setEnabled(true);
+        boardLoadlineEditor_->show();
+    }
+    return true;
+}
+void MemoryBoardPanel::showBoardPanelResult(const octool::core::BoardPanelResult &result) {
+    boardFields_->setRowCount(0);
+    if (result.error) {
+        clearBoardLoadlineEditor();
+        boardStatus_->setText(QString::fromStdString(result.detail));
+        return;
+    }
+    for (const auto &field : result.fields)
+        append(boardFields_, {QString::fromStdString(field.control), QString::fromStdString(field.label),
+            QString::fromStdString(field.raw), QString::fromStdString(field.display), field.visible ? "Visible" : "Hidden"});
+    boardStatus_->setText(QString("Simulation · %1 · %2 · %3").arg(QString::fromStdString(result.board),
+        QString::fromStdString(result.panel), QString::fromStdString(result.action)) +
+        (result.detail.empty() ? QString() : "\n" + QString::fromStdString(result.detail)));
 }
 bool MemoryBoardPanel::loadSpdFile(const QString &path) {
     table_->setRowCount(0);

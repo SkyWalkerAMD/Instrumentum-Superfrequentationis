@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pinned, static-only REA/Ghidra study of the original AMD PM implementation.
+"""Pinned, static-only REA/Ghidra studies of the original OCTool and firmware.
 
 Uses one isolated MCP session; the reference executable is never launched.
 Decompiler output is research evidence, not recovered source or firmware proof.
@@ -152,6 +152,14 @@ CURVE_ALL_PROCEDURES = (('0x238d90', 'AMD_PM_LOG::set_curve_opt'),
 POWER_ADJUSTMENT_PROCEDURES = (('0x239100', 'get_percore_power_offset'),
                                ('0x21f700', 'MP1_C2PMSG'),
                                ('0x239990', 'set_core01_rails'))
+BOARD_PANEL_PROCEDURES = (('0xa2c390', 'w790_mb::refresh'),
+                         ('0xa479d0', 'w890_vrm_module::refresh'),
+                         ('0xa3e080', 'w890_mb::refresh'),
+                         ('0x9cd670', 'tr5_mb2::refresh'),
+                         ('0x9cf6d0', 'on_pushButton_2_clicked'),
+                         ('0x3ad020', 'rd_ll_tr5'), ('0x3ad6f0', 'wr_ll_tr5'),
+                         ('0x6a7ce0', 'adl_timings::refresh'),
+                         ('0x3043b0', 'timings_adl3'), ('0x23b000', 'getval_frommem2'))
 VF_SOURCES_PROCEDURES = (('0x6ece40', 'get_amd_freq_vid'),
                          ('0x6eebf0', 'tr5_loop_boost_curve'),
                          ('0x6fd190', 'tr5_get_boost_curve'),
@@ -184,7 +192,7 @@ def main():
                         help='Required original TE identity for each derived analysis PE profile')
     parser.add_argument('--rea', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--study', choices=('baseline', 'arrays', 'monitors', 'percore', 'pbo_layout', 'pbo_semantics', 'pbo_limits', 'oc_frequency', 'oc_cores', 'pm_transport', 'curve_all', 'vf_sources', 'power_adjustment', *FIRMWARE_STUDIES), default='baseline')
+    parser.add_argument('--study', choices=('baseline', 'arrays', 'monitors', 'percore', 'pbo_layout', 'pbo_semantics', 'pbo_limits', 'oc_frequency', 'oc_cores', 'pm_transport', 'curve_all', 'vf_sources', 'power_adjustment', 'board_panels', *FIRMWARE_STUDIES), default='baseline')
     args = parser.parse_args()
     binary, rea, output = args.binary.resolve(), args.rea.resolve(), args.output.resolve()
     source_sha = FIRMWARE_STUDIES[args.study][0] if args.study in FIRMWARE_STUDIES else SOURCE_SHA
@@ -333,6 +341,7 @@ def main():
                               'curve_all': CURVE_ALL_PROCEDURES,
                               'vf_sources': VF_SOURCES_PROCEDURES,
                               'power_adjustment': POWER_ADJUSTMENT_PROCEDURES,
+                              'board_panels': BOARD_PANEL_PROCEDURES,
                               **{key: value[1] for key, value in FIRMWARE_STUDIES.items()}}[args.study]
                 if te_procedures is not None:
                     procedures = te_procedures

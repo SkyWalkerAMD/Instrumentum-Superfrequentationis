@@ -22,6 +22,149 @@ std::uint64_t word64(const capture_json::Json &v) {
     for (std::size_t i = 2; i < 18; ++i) { const auto d = hexDigit(v.text[i]); check(d < 16, "Invalid hex word"); result = (result << 4) | d; }
     return result;
 }
+
+const char adlTimingFormat[] = "octool-intel-adl-timings-v1";
+const unsigned adlReadLimit = 101; // One initial Rdmsr followed by at most 100 busy polls.
+
+IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
+    using capture_json::check;
+    IntelMemorySnapshot out;
+    out.adlMailbox = true;
+    out.version = 1;
+    out.adl = capture;
+    // adl_channel_prescence treats a channel as present if any of its eight
+    // RTL bytes differs from both sentinel bytes. Zero is a present byte.
+    const unsigned targets[] = {1, 3, 2, 4};
+    unsigned rows = 0;
+    for (unsigned slot = 0; slot < capture.rtl.size(); ++slot) {
+        auto rtl = capture.rtl[slot];
+        for (unsigned byte = 0; byte < 8; ++byte, rtl >>= 8) {
+            const unsigned value = unsigned(rtl & 0xff);
+            if (value == 0x19 || value == 0xff) continue;
+            out.adlPresenceMask |= 1u << slot;
+            if (rows == capture.selectedRow) {
+                out.adlTargetId = targets[slot];
+                out.target.controller = slot / 2;
+                out.target.channel = slot % 2;
+            }
+            ++rows;
+            break;
+        }
+    }
+    if (!out.adlTargetId) {
+        out.error = -ENODEV;
+        out.detail = "Selected original timing row is absent";
+        return out;
+    }
+    const auto &fields = intelAdlTimingFields();
+    out.values.resize(fields.size());
+    for (auto &v : out.values) v.error = -ENODATA;
+    std::array<bool, 2> seen{};
+    for (const auto &tx : capture.transactions) {
+        unsigned field = 0;
+        for (; field < fields.size(); ++field) {
+            const auto command = 0x8000001eu | (out.adlTargetId << 16) | (fields[field].index << 8);
+            if (tx.request == (std::uint64_t(command) << 32)) break;
+        }
+        check(field < fields.size(), "Mailbox request does not match this row and timing field");
+        check(!seen[field], "Duplicate timing mailbox request");
+        seen[field] = true;
+        check(tx.reads.size() <= adlReadLimit && !(tx.readError && tx.reads.size() == adlReadLimit),
+              "Timing trace exceeds original poll limit");
+        auto &v = out.values[field];
+        auto &result = out.adlResults[field];
+        const auto &f = fields[field];
+        for (std::size_t i = 0; i < tx.reads.size(); ++i) {
+            const auto reply = tx.reads[i];
+            result.hasReply = true;
+            result.lastReply = reply;
+            v.encoded = (std::uint32_t(reply) >> f.low) & ((1u << (f.high - f.low + 1)) - 1);
+            if (reply >> 63) continue;
+            check(i + 1 == tx.reads.size() && !tx.readError, "Timing trace continues after a completed read");
+            result.originalDisplayReached = true;
+            v.error = ((reply >> 32) & 0xff) ? -EIO : 0;
+        }
+        if (tx.readError) v.error = -EIO;
+        else if (!result.originalDisplayReached && tx.reads.size() == adlReadLimit) {
+            // The original still formats the last low dword when the poll limit expires.
+            result.originalDisplayReached = true;
+            v.error = -ETIMEDOUT;
+        }
+    }
+    out.valid = true;
+    return out;
+}
+
+IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data) {
+    using namespace capture_json;
+    if (!equals(data.at("cpu"), Json::String, "intel-06_b7") || !equals(data.at("host_bridge"), Json::String, "8086:a700")) {
+        IntelMemorySnapshot out;
+        out.error = -ENOTSUP;
+        out.detail = "This offline timing capture requires Intel 06_B7 and host bridge 8086:A700";
+        return out;
+    }
+    IntelAdlTimingCapture capture;
+    const auto &rtl = data.at("rtl");
+    check(rtl.kind == Json::Array && rtl.items.size() == capture.rtl.size(), "Expected four original RTL words");
+    for (unsigned i = 0; i < capture.rtl.size(); ++i) capture.rtl[i] = word64(rtl.items[i]);
+    capture.selectedRow = uint(data.at("selected_row"), 3);
+    const auto &transactions = data.at("transactions");
+    check(transactions.kind == Json::Array && transactions.items.size() <= intelAdlTimingFields().size(), "Expected at most two timing transactions");
+    for (const auto &item : transactions.items) {
+        IntelAdlTimingTransaction tx;
+        tx.request = word64(item.at("request"));
+        const auto &reads = item.at("reads");
+        check(reads.kind == Json::Array && reads.items.size() <= adlReadLimit, "Invalid timing read trace");
+        for (const auto &read : reads.items) tx.reads.push_back(word64(read));
+        if (item.has("read_error")) {
+            const auto &error = item.at("read_error");
+            check(error.kind == Json::Boolean, "Expected a boolean read_error");
+            tx.readError = error.text == "true";
+        }
+        capture.transactions.push_back(std::move(tx));
+    }
+    return decodeAdlTimings(capture);
+}
+
+std::string adlTimingJson(const IntelMemorySnapshot &s) {
+    std::string out = std::string("{\"format\":\"") + adlTimingFormat + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
+    for (unsigned i = 0; i < s.adl.rtl.size(); ++i) {
+        if (i) out += ',';
+        out += hex(s.adl.rtl[i], 16);
+    }
+    out += "],\"selected_row\":" + std::to_string(s.adl.selectedRow) + ",\"transactions\":[";
+    for (const auto &tx : s.adl.transactions) {
+        if (out.back() != '[') out += ',';
+        out += "{\"request\":" + hex(tx.request,16) + ",\"reads\":[";
+        for (const auto read : tx.reads) {
+            if (out.back() != '[') out += ',';
+            out += hex(read,16);
+        }
+        out += tx.readError ? "],\"read_error\":true}" : "]}";
+    }
+    out += "],\"offline\":true,\"origin_verified\":false,\"presence_mask\":" + std::to_string(s.adlPresenceMask) +
+        ",\"target_id\":" + std::to_string(s.adlTargetId) + ",\"controller\":" + std::to_string(s.target.controller) +
+        ",\"channel\":" + std::to_string(s.target.channel) + ",\"fields\":[";
+    const auto &fields = intelAdlTimingFields();
+    for (unsigned i = 0; i < fields.size(); ++i) {
+        if (i) out += ',';
+        const auto &f = fields[i];
+        const auto &v = s.values[i];
+        const auto &result = s.adlResults[i];
+        const bool completed = result.hasReply && !(result.lastReply >> 63);
+        out += "{\"name\":\"" + std::string(f.name) + "\",\"index\":" + hex(f.index,2) + ",\"low\":" + std::to_string(f.low) +
+            ",\"high\":" + std::to_string(f.high) + ",\"encoded\":" + (result.hasReply ? std::to_string(v.encoded) : "null") +
+            ",\"display\":" + (result.hasReply ? std::to_string(v.encoded + f.displayBias) : "null") + ",\"error\":" + std::to_string(v.error) +
+            ",\"confirmed\":" + (v.error ? "false" : "true") + ",\"original_display_reached\":" + (result.originalDisplayReached ? "true" : "false") +
+            ",\"last_reply\":" + (result.hasReply ? hex(result.lastReply,16) : "null") +
+            ",\"completion_code\":" + (completed ? std::to_string((result.lastReply >> 32) & 0xff) : "null") + '}';
+    }
+    return out + "]}";
+}
+}
+const std::array<IntelAdlTimingField, 2> &intelAdlTimingFields() {
+    static const std::array<IntelAdlTimingField, 2> fields{{{"CMD Rate", 0x17, 3, 4, 1}, {"tRPab_ext", 0x06, 8, 12, 0}}};
+    return fields;
 }
 const std::vector<IntelMemoryRegisterSpec> &intelMemoryRegisters(unsigned version) {
     // Intel 743846-001, sections 3.2.46, 3.2.49-50, 3.2.70-76, 3.2.79-83,
@@ -213,6 +356,12 @@ IntelMemorySnapshot readIntelMemory(HardwareSession &s, const IntelMemoryTarget 
 }
 std::string intelMemoryJson(const IntelMemorySnapshot &s) {
     if (!s.valid || s.error) return "null";
+    if (s.adlMailbox) {
+        try {
+            const auto decoded = decodeAdlTimings(s.adl);
+            return decoded.valid ? adlTimingJson(decoded) : "null";
+        } catch (const std::invalid_argument &) { return "null"; }
+    }
     const auto d = decodeIntelMemory(s.target, s.registers, s.version);
     if (d.error) return "null";
     const auto boolean = [](bool v) { return v ? "true" : "false"; };
@@ -256,6 +405,11 @@ IntelMemorySnapshot parseIntelMemoryCapture(const std::string &json) {
                 uint(root.at("error"), 0) == 0, "Only successful schema v1 reports can be imported");
             check(equals(root.at("command"), Json::String, "intel-memory-read") || equals(root.at("command"), Json::String, "intel-memory-decode"), "Not an Intel memory report");
             data = &root.at("data").at("memory");
+        }
+        if (equals(data->at("format"), Json::String, adlTimingFormat)) {
+            check(!root.has("schema_version") || equals(root.at("command"), Json::String, "intel-memory-decode"),
+                  "Original timing mailbox captures require an offline report");
+            return parseAdlTimings(*data);
         }
         const unsigned version = equals(data->at("format"), Json::String, "octool-intel-memory-v1") ? 1 :
             equals(data->at("format"), Json::String, "octool-intel-memory-v2") ? 2 :

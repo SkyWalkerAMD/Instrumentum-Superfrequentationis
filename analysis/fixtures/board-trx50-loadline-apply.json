@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "trx50",
+  "action": "loadline-apply",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS TRX50-SAGE WIFI",
+  "inputs": {
+    "probe_status": 0,
+    "devices": [
+      {"raw": 51340},
+      {"raw": 51253, "accepts_write": false}
+    ],
+    "vcore0": "2",
+    "vcore1": "7"
+  }
+}

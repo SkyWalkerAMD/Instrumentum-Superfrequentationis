@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "board": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "hardware_execution": false,
+  "dxe_module": "AC991242-FBB0-42FA-AEF4-AA9746FD68E1",
+  "smu_module": "smu-62-54-body.bin",
+  "dxe_sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+  "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+  "cases": [
+    {
+      "template": "0x8830",
+      "length": 1432,
+      "markers": false,
+      "address": "0x100123",
+      "baseline": "000000000000000000000000000000",
+      "saved": "000000000000000000000000000000",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "eb8cfeeb674f3698b57c295c7b067e615d218c30c3eb681ec95cf57d6ce34a32"
+    },
+    {
+      "template": "0x8830",
+      "length": 1432,
+      "markers": false,
+      "address": "0x2fc012340",
+      "baseline": "000000000000000000000000000000",
+      "saved": "000000000000000000000000000000",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8830",
+      "length": 1432,
+      "markers": false,
+      "address": "0x7ffffff20",
+      "baseline": "000000000000000000000000000000",
+      "saved": "000000000000000000000000000000",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8830",
+      "length": 1432,
+      "markers": true,
+      "address": "0x100123",
+      "baseline": "b9cadbecfd0e1f30415263748596a7",
+      "saved": "b8c9daebfc0d1e2f405162738495a6",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "eb8cfeeb674f3698b57c295c7b067e615d218c30c3eb681ec95cf57d6ce34a32"
+    },
+    {
+      "template": "0x8830",
+      "length": 1432,
+      "markers": true,
+      "address": "0x2fc012340",
+      "baseline": "b9cadbecfd0e1f30415263748596a7",
+      "saved": "b8c9daebfc0d1e2f405162738495a6",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8830",
+      "length": 1432,
+      "markers": true,
+      "address": "0x7ffffff20",
+      "baseline": "b9cadbecfd0e1f30415263748596a7",
+      "saved": "b8c9daebfc0d1e2f405162738495a6",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8290",
+      "length": 1436,
+      "markers": false,
+      "address": "0x100123",
+      "baseline": "000000000000000000000000000000",
+      "saved": "000000000000000000000000000000",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "eb8cfeeb674f3698b57c295c7b067e615d218c30c3eb681ec95cf57d6ce34a32"
+    },
+    {
+      "template": "0x8290",
+      "length": 1436,
+      "markers": false,
+      "address": "0x2fc012340",
+      "baseline": "000000000000000000000000000000",
+      "saved": "000000000000000000000000000000",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8290",
+      "length": 1436,
+      "markers": false,
+      "address": "0x7ffffff20",
+      "baseline": "000000000000000000000000000000",
+      "saved": "000000000000000000000000000000",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8290",
+      "length": 1436,
+      "markers": true,
+      "address": "0x100123",
+      "baseline": "b9cadbecfd0e1f30415263748596a7",
+      "saved": "b8c9daebfc0d1e2f405162738495a6",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "eb8cfeeb674f3698b57c295c7b067e615d218c30c3eb681ec95cf57d6ce34a32"
+    },
+    {
+      "template": "0x8290",
+      "length": 1436,
+      "markers": true,
+      "address": "0x2fc012340",
+      "baseline": "b9cadbecfd0e1f30415263748596a7",
+      "saved": "b8c9daebfc0d1e2f405162738495a6",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    },
+    {
+      "template": "0x8290",
+      "length": 1436,
+      "markers": true,
+      "address": "0x7ffffff20",
+      "baseline": "b9cadbecfd0e1f30415263748596a7",
+      "saved": "b8c9daebfc0d1e2f405162738495a6",
+      "dxe_trace_sha256": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+      "smu_trace_sha256": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c"
+    }
+  ],
+  "rejections": [
+    {
+      "input": "DXE bit 15 set",
+      "packets": [],
+      "transfers": [],
+      "replies": [],
+      "dxe_trace_sha256": "683c212b3d2904131a9d80b8c220074c9fdb6700cbeb8b4adc7ee4319ab201a5"
+    },
+    {
+      "input": "SMU 0x10 without full registration",
+      "registration_flags": 0,
+      "transfers": [],
+      "replies": [
+        255
+      ]
+    },
+    {
+      "input": "SMU 0x10 without full registration",
+      "registration_flags": 1,
+      "transfers": [],
+      "replies": [
+        255
+      ]
+    },
+    {
+      "input": "SMU 0x10 without full registration",
+      "registration_flags": 2,
+      "transfers": [],
+      "replies": [
+        255
+      ]
+    }
+  ],
+  "disabled_dxe_cases": 1,
+  "incomplete_registration_cases": 3,
+  "host_registration": "0xeb0",
+  "host_upload": "0xedf",
+  "mailbox_writer": "0x6dd8",
+  "host_pointer_split": [
+    "0xe99",
+    "0xea0",
+    "0xea7"
+  ],
+  "smu_registration": "0x1f8c4",
+  "smu_upload": "0x1f9a4",
+  "smu_address_mapper": "0x3b5f8",
+  "smu_descriptor": "0x3b418",
+  "payload_bytes": 1428,
+  "payload_start_offset": 0,
+  "baseline_host_offset": "0x4c0",
+  "baseline_smu_local": "0x13984",
+  "boundaries": [
+    "synthetic target and register backend, mailbox forwarding and completion",
+    "SMU window selector and register programming, DMA data movement, waits and locks",
+    "DXE buffer supplied after policy processing and the 0x7004 IDS hook",
+    "template defaults and synthetic markers do not identify installed hardware values"
+  ]
+}

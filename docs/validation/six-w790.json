@@ -1,0 +1,293 @@
+{
+  "module": "OCPak_1506/octool-linux/octool",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "platform_gate": "Existing W790 non-AMD, non-GNR motherboard menu route.",
+  "qt_metacall": "0xa7c570 method 0 -> w790_mb::refresh at 0xa2c390",
+  "rail_calls": [
+    "0xa2c3c4",
+    "0xa2c3ef",
+    "0xa2c41a"
+  ],
+  "source": "Rd_ECSMB_Byte at 0x3a4180, device 0x22 and register 1, 2, 3 in order",
+  "decode": "The low byte holds a sign-magnitude offset. The Qt label displays the field baseline plus 10 per signed step as a decimal integer.",
+  "fields": [
+    {
+      "caption": "PCH_V082",
+      "object": "label_13",
+      "ui_offset": "0x200",
+      "baseline": 820,
+      "translate_string": "0xa27cb0",
+      "setup_object_name": "0xa2a7eb",
+      "label_set_text": "0xa2c96f"
+    },
+    {
+      "caption": "PCH_V105",
+      "object": "label_14",
+      "ui_offset": "0x218",
+      "baseline": 1050,
+      "translate_string": "0xa27d4d",
+      "setup_object_name": "0xa2a9ba",
+      "label_set_text": "0xa2c9b9"
+    },
+    {
+      "caption": "VNN Main",
+      "object": "label_16",
+      "ui_offset": "0x230",
+      "baseline": 1020,
+      "translate_string": "0xa27dea",
+      "setup_object_name": "0xa2ab89",
+      "label_set_text": "0xa2ca03"
+    }
+  ],
+  "exhaustive_distinct_inputs_per_rail": 256,
+  "representative_rail_cases": [
+    {
+      "bytes": [
+        1,
+        129,
+        128
+      ],
+      "widgets_decimal": [
+        830,
+        1040,
+        1020
+      ]
+    },
+    {
+      "bytes": [
+        127,
+        128,
+        255
+      ],
+      "widgets_decimal": [
+        2090,
+        1050,
+        -250
+      ]
+    },
+    {
+      "bytes": [
+        255,
+        0,
+        1
+      ],
+      "widgets_decimal": [
+        -450,
+        1050,
+        1030
+      ]
+    }
+  ],
+  "clock_helpers": {
+    "fd1": "0x3a52b0 -> ui+0x1f0 d1_5 (CLK1 row)",
+    "fd0": "0x3a51e0 -> ui+0x1f8 d1_6 (CLK0 row)",
+    "scale": "0x16239c4",
+    "numerator": "0x1622478",
+    "format_calls": [
+      "0xa2c502",
+      "0xa2c559"
+    ],
+    "format": "QString::number(double, 'g', 6), QLineEdit::setText",
+    "scope": "The replay observes input to Qt and setText widget routing. Qt conversion is intercepted."
+  },
+  "clock_cases": [
+    {
+      "e7_e6_e5_e4": "00000000",
+      "f0_e0": [
+        100,
+        80
+      ],
+      "qt_g6_inputs": [
+        100.0,
+        125.0
+      ]
+    },
+    {
+      "e7_e6_e5_e4": "08000000",
+      "f0_e0": [
+        99,
+        100
+      ],
+      "qt_g6_inputs": [
+        100.50251256281408,
+        99.50248756218906
+      ]
+    },
+    {
+      "e7_e6_e5_e4": "12345678",
+      "f0_e0": [
+        7,
+        129
+      ],
+      "qt_g6_inputs": [
+        1228.8367015961644,
+        76.84163792353168
+      ]
+    },
+    {
+      "e7_e6_e5_e4": "ffffffff",
+      "f0_e0": [
+        0,
+        255
+      ],
+      "qt_g6_inputs": [
+        625.0000001455192,
+        36.90036900419729
+      ]
+    },
+    {
+      "e7_e6_e5_e4": "00000000",
+      "f0_e0": [
+        0,
+        1
+      ],
+      "qt_g6_inputs": [
+        "+infinity",
+        10000.0
+      ]
+    }
+  ],
+  "ec_ram_poll_cases": [
+    {
+      "case": "immediate",
+      "polls": 1,
+      "request_attempts": 1,
+      "delays": 0,
+      "returned_data_byte": 255
+    },
+    {
+      "case": "delayed",
+      "polls": 2,
+      "request_attempts": 1,
+      "delays": 1,
+      "returned_data_byte": 255
+    },
+    {
+      "case": "ready_at_index_50_reissues_request",
+      "polls": 52,
+      "request_attempts": 2,
+      "delays": 50,
+      "returned_data_byte": 255
+    },
+    {
+      "case": "ready_at_index_51",
+      "polls": 52,
+      "request_attempts": 1,
+      "delays": 51,
+      "returned_data_byte": 255
+    },
+    {
+      "case": "no_ready_52_polls_still_reads_data",
+      "polls": 52,
+      "request_attempts": 1,
+      "delays": 51,
+      "returned_data_byte": 255
+    }
+  ],
+  "scope": "Original native instructions in Unicorn with synthetic EC RAM/SMBus, other VRM accessors and Qt callbacks. Physical effects and units require board measurements.",
+  "next": "vrm152c::rd_ll (0x3b73f0), refresh call 0xa2c47c to ui+0xb8 and decimal QLabel::setText at 0xa2c71f. Missing independent stop/start, page selection and command 0x28 word replies for recognized and unrecognized encodings.",
+  "windows": {
+    "module": "Tool.exe",
+    "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "image_base": "0x140000000",
+    "method0_metacall_rva": "0xda2770",
+    "refresh_rva": "0xd5b990",
+    "end_of_replayed_prefix_rva_exclusive": "0xd5ba2b",
+    "read_helper_rva": "0x28db10",
+    "exhaustive_distinct_inputs_per_rail": 256,
+    "extent": "Three SMBus replies and three signed integer stack results. The ELF replay observes the Qt display calls."
+  },
+  "rea_static": {
+    "server": {
+      "name": "rea",
+      "version": "6.7.0"
+    },
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "tool": "read_function_instructions",
+    "source": "Tool.exe",
+    "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "view_sha256": "6eb5f30ea83d283450c49ecc010cc3df2ac2f4953f24bbffb0fbfd07bae2c2bd",
+    "view_bytes": 13312,
+    "view": "Three complete 4096-byte pages at RVAs 0x28d000, 0xd5b000 and 0xda2000. The PE view preserves the original bytes and image base. Other sections and imports are omitted.",
+    "reproduce": "Generate --rea-view with --windows, seed the three entry VAs below as functions, open_binary with Ghidra, verify the view SHA-256 with binary_session and query each entry using read_function_instructions.",
+    "procedures": [
+      {
+        "role": "metacall",
+        "entry": "0x140da2770",
+        "bytes": 71,
+        "instruction_count": 21,
+        "evidence_id": "ev_8ca0c4ff37766c620bbf1caeeb8886841308dbca658ac747fab16dc50d8a92d6",
+        "selected_instructions": [
+          "0x140da2770: TEST EDX, EDX",
+          "0x140da2774: TEST R8D, R8D",
+          "0x140da2777: JZ 0x140da27b1",
+          "0x140da27b1: JMP 0x140d5b990"
+        ]
+      },
+      {
+        "role": "refresh",
+        "entry": "0x140d5b990",
+        "bytes": 1318,
+        "instruction_count": 344,
+        "evidence_id": "ev_b5aef8226ed4f0ac196cea744e605e68023567519af619ae61d3672151b2b35b",
+        "selected_instructions": [
+          "0x140d5b9af: CALL 0x14028db10",
+          "0x140d5b9b9: AND EDX, 0x7f",
+          "0x140d5b9bf: NEG R8D",
+          "0x140d5b9c2: CMP EAX, 0x80",
+          "0x140d5b9c7: CMOVC R8D, EDX",
+          "0x140d5b9cb: ADD R8D, 0x52",
+          "0x140d5b9dc: CALL 0x14028db10",
+          "0x140d5b9f5: ADD EDX, 0x69",
+          "0x140d5ba04: CALL 0x14028db10",
+          "0x140d5ba23: ADD EAX, 0x3fc"
+        ]
+      },
+      {
+        "role": "read",
+        "entry": "0x14028db10",
+        "bytes": 235,
+        "instruction_count": 66,
+        "evidence_id": "ev_7b74e6e41d2d8f11b136bacb540078fd2593e2c3df58d1f1dbdbdf79042f6609",
+        "selected_instructions": [
+          "0x14028db65: CMP EBX, 0x32",
+          "0x14028db8f: MOV R8B, 0x7",
+          "0x14028dbb0: CMP EBX, 0x33",
+          "0x14028dbd5: MOV DL, 0x4"
+        ]
+      }
+    ]
+  },
+  "qt_native_format": {
+    "module": "Qt5Core.dll",
+    "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "export_rva": "0xaed40",
+    "function": "QString::number(double, char, int)",
+    "fd1_fd0_rendered": [
+      [
+        "100",
+        "125"
+      ],
+      [
+        "100.503",
+        "99.5025"
+      ],
+      [
+        "1228.84",
+        "76.8416"
+      ],
+      [
+        "625",
+        "36.9004"
+      ],
+      [
+        "inf",
+        "10000"
+      ]
+    ]
+  }
+}
