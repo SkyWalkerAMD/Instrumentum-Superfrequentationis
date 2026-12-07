@@ -99,3 +99,21 @@ octool-cli amd-curve-shaper-preview --smu-local .tmp-codex/tmp/local.bin --host-
 ```
 
 主机输入可为上传的 `0x594` 字节，或本固件两种完整 DXE 分配 `0x598/0x59c`。界面同时列出两份输入的 15 个基线、15 个保存偏移，以及整个上传前缀是否相同。真实同次启动及回调执行仍需采集时序和来源记录。
+
+### 用原文件复验第二轮结果
+
+以下命令在源码根目录运行。`ORIGINAL_ELF` 指向原包的 `octool-linux/octool`，`ORIGINAL_WINDOWS_PE` 指向对应 Windows 程序，`OCTOOL_CLI` 指向本轮构建的可执行文件。X870E 使用 ProArt BIOS 2503 提取的寄存器服务 DXE、98.84.0 SMU 和该 SMU 的分析记录。
+
+```sh
+mkdir -p .tmp-codex/tmp
+python analysis/tools/replay-board-w790-loadline.py --elf "$ORIGINAL_ELF" --windows "$ORIGINAL_WINDOWS_PE" --output .tmp-codex/tmp/w790.json
+python analysis/tools/replay-board-w890-dual.py "$ORIGINAL_ELF" --check docs/validation/w890-dual-refresh.json
+python analysis/tools/replay-board-w890-dual-ec.py "$ORIGINAL_ELF" --check docs/validation/w890-dual-ec.json
+python analysis/tools/replay-tr5-first-apply-fields.py --elf "$ORIGINAL_ELF" --verify-qt-bmp --output .tmp-codex/tmp/tr5-fields.json
+python analysis/tools/replay-tr5-first-enable.py --elf "$ORIGINAL_ELF" --output .tmp-codex/tmp/tr5-enable.json
+python analysis/tools/replay-board-z790-tppd.py "$ORIGINAL_ELF" --check docs/validation/six-z790-tppd.json --output .tmp-codex/tmp/z790.json
+python analysis/tools/check-z790-tppd-cli.py "$OCTOOL_CLI" .tmp-codex/tmp/z790.json --scratch .tmp-codex/tmp
+python analysis/tools/firmware-granite-shaper-capture-pair.py --dxe "$GRANITE_DXE" --smu "$GRANITE_SMU" --study "$SMU_STUDY" --output .tmp-codex/tmp/pairs.json --examples .tmp-codex/tmp/pairs
+```
+
+本轮程序来自 `729b7c8`。Windows 共享核心和原指令报告、Linux GUI 与 CLI 的构建输入、文件校验和、回归输出分别收录在[本机复验记录](validation/r2-platform-local.json)和[集成验证记录](validation/r2-platform-integration.json)。六个平台的真机验收均待进行。

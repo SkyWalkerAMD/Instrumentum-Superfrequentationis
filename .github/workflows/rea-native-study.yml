@@ -5,6 +5,7 @@ on:
       - '.github/workflows/rea-native-study.yml'
       - 'analysis/tools/rea-native-study.py'
       - 'analysis/tools/replay-board-*.py'
+      - 'analysis/tools/check-z790-tppd-cli.py'
       - 'analysis/tools/replay-tr5-qt-loadline-input.py'
       - 'analysis/tools/replay-tr5-first-*.py'
       - 'analysis/tools/board-boundary-probe.cpp'
@@ -102,6 +103,7 @@ jobs:
           python3 analysis/tools/replay-tr5-first-apply-fields.py --elf "$elf" --output build/rea-evidence/tr5-first-apply-fields.json
           python3 analysis/tools/replay-tr5-first-enable.py --elf "$elf" --output build/rea-evidence/tr5-first-enable.json
           python3 analysis/tools/replay-board-z790-tppd.py "$elf" --check docs/validation/six-z790-tppd.json --output build/rea-evidence/z790-tppd.json
+          python3 analysis/tools/check-z790-tppd-cli.py build/board-cli/octool-cli build/rea-evidence/z790-tppd.json --scratch .tmp-codex/tmp
       - name: Query the selected original functions
         env:
           GHIDRA_INSTALL_DIR: ${{ github.workspace }}/build/rea-tools/ghidra_12.1.4_PUBLIC

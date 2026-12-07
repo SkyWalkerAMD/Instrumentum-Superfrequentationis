@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "source_commit": "729b7c81e3e978e6bc5d44ad8b86bd817bcf0329",
+  "initial_commit": "c9ca1e9b177c9c87bce09f3a377ac0c3e268d454",
+  "guest": "Offline QEMU TCG, Ubuntu 24.04.5 LTS x86_64, Linux 6.8.0-151-generic, GCC 13.3.0, CMake 3.28.3 and qmake 3.1",
+  "network": "none (-nic none)",
+  "device_passthrough": false,
+  "physical_board_acceptance": "pending on all six platforms",
+  "inputs": "Only the newly recovered actions and the board-level cases exercised in this report use simulated backends and capture files. The executables retain their other existing commands. The real desktop session ran as guest UID 65534.",
+  "source_audit": {
+    "hashes": {
+      "path": ".tmp-codex/r2-integration/reports/commit-build-inputs.json",
+      "bytes": 42401,
+      "sha256": "e89e318774854953dbe8b88af704f65163bb0941c21252561029c830a95fd1ea"
+    },
+    "runs": {
+      "desktop-final": {
+        "checked_build_test_fixture_files": 407,
+        "differences": []
+      },
+      "cli-freeze": {
+        "checked_build_test_fixture_files": 407,
+        "differences": []
+      },
+      "qt-freeze": {
+        "checked_build_test_fixture_files": 407,
+        "differences": []
+      }
+    }
+  },
+  "cli": {
+    "product": {
+      "path": "dist/six-platform-panel-r2-729b7c8/octool-cli",
+      "bytes": 1541928,
+      "sha256": "54677951bf4659cd010a0769356d674ecdb2fb3ab1b792b47f69607dcf2a4fef"
+    },
+    "needed": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "cmake_configuration": "Debug, -O1 -g0, BUILD_TESTING=ON",
+    "test": "cli/test_six_platforms.py",
+    "headless_subprocesses": 67,
+    "exit": 0,
+    "trace": {
+      "path": ".tmp-codex/r2-integration/reports/cli-invocations.log",
+      "bytes": 5157,
+      "sha256": "bf1ca4e02a74bd7e30ac99a6f64947dae915b3a67758281c484c151ed45e024b"
+    },
+    "installed_examples_compared_to_source": 7,
+    "original_x870e_differential_files": 12,
+    "original_x870e_differential_cases": 9,
+    "x870e_individual_bytes_checked": 420,
+    "x870e_trace": {
+      "path": ".tmp-codex/r2-integration/reports/x870e-pairs-cli.json",
+      "bytes": 3492,
+      "sha256": "711a4708be5e368e1fbfb772ba12607007fb62618da5dadf1bd5f3529b6836c7"
+    },
+    "z790_original_cli_differential": {
+      "total": 19,
+      "paired": 7,
+      "mailbox": 9,
+      "mmio": 3,
+      "log": {
+        "path": ".tmp-codex/r2-integration/reports/z790-cli.log",
+        "bytes": 70,
+        "sha256": "afbc96ffa2852cf3d1eb2b7bb30defb80fc90b2a19133bf55af9279fefe8169d"
+      },
+      "script": "analysis/tools/check-z790-tppd-cli.py",
+      "script_sha256": "f05e1034f188a727ab7850d136de1d12c8e329b947ca7fb2e38471678ceb7e5d",
+      "expected": "docs/validation/six-z790-tppd.json",
+      "expected_sha256": "54b049f8ae48bfa480e4857ef7bdb9268fe8d1ccb8db3e84f81e5e4838057296"
+    },
+    "legacy": {
+      "commands_exit": 0,
+      "process_exit": 0,
+      "json_reports": 1780,
+      "original_emitter_timeout_seconds": 60,
+      "process_source_sha256": "f928530da2a7012285f6172277854b53821e05b517bdc90f997d43ddfe052aee",
+      "timer": "QEMU TCG single vCPU -icount shift=0,align=off,sleep=off",
+      "commands_log": {
+        "path": ".tmp-codex/r2-integration/reports/cli-commands.log",
+        "bytes": 84,
+        "sha256": "b0855a08a3e005b9fb5ca54d13143c73f67a2107b4eb3a0c89f00a171d81ce9f"
+      },
+      "process_log": {
+        "path": ".tmp-codex/r2-integration/reports/cli-process.log",
+        "bytes": 381,
+        "sha256": "e04bc1f116fd1d093b36bd9b6b19e4b8e1c0de0a363115bff0a126178baf9adb"
+      },
+      "serial": {
+        "path": ".tmp-codex/r2-integration/reports/legacy-serial.log",
+        "bytes": 1007,
+        "sha256": "dfede96da7979dacafc480032461e37f226a84bd97cf14ca24b8f7cb4fad7063"
+      },
+      "scenario_groups": 98
+    }
+  },
+  "linux_core": {
+    "tests": 47,
+    "passed": 47,
+    "failed": 0,
+    "log": {
+      "path": ".tmp-codex/r2-integration/reports/ctest-core.log",
+      "bytes": 5097,
+      "sha256": "1c2bbcbd0cb84685e97eee1b02beca3bbc5b6d783e4bd9c875ebe8ddd7ea592b"
+    },
+    "elapsed_seconds": 381.54
+  },
+  "system_qt": {
+    "version": "5.15.13, system shared libraries",
+    "project": "gui/tests/regression.pro",
+    "configuration": "qmake Debug, GCC -O0 -g0, QT_QPA_PLATFORM=offscreen, LC_ALL=C.UTF-8, DejaVu Sans",
+    "focused": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "elapsed_ms": 948
+    },
+    "focused_log": {
+      "path": ".tmp-codex/r2-integration/reports/qt-focused.log",
+      "bytes": 592,
+      "sha256": "f66085714a243f0c7b4eaeb13137a3457bea572da0fa3019e2ed7973f5f6b245"
+    },
+    "full": {
+      "passed": 279,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "elapsed_ms": 461613
+    },
+    "full_log": {
+      "path": ".tmp-codex/r2-integration/reports/qt-full.log",
+      "bytes": 110290,
+      "sha256": "f0f374cfa05ef3a6235f164f845d8ffafa744f253fc6961cd464ee853e1bc487"
+    }
+  },
+  "desktop": {
+    "product": {
+      "path": "dist/six-platform-panel-r2-729b7c8/octool",
+      "bytes": 5968888,
+      "sha256": "5c0b45d47784fcb43baae75ac06b683509ac8862b427af714fc386b13cf9c980"
+    },
+    "build": "Native gui/octool.pro, fresh dedicated build directory, GNU C++11 and qmake Debug -O0 -g0",
+    "needed": [
+      "libQt5Widgets.so.5",
+      "libQt5Gui.so.5",
+      "libQt5Core.so.5",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "ldd": {
+      "path": ".tmp-codex/r2-integration/reports/desktop-ldd.log",
+      "bytes": 2629,
+      "sha256": "24144969115436c8b5a447d91b9df8f024410ef0c3da0806758c8d027b3aede3"
+    },
+    "xcb_ldd": {
+      "path": ".tmp-codex/r2-integration/reports/xcb-ldd.log",
+      "bytes": 5122,
+      "sha256": "3ccc193ff19d18231e4834658c7156efa0470ddf1da589c6390b5e726a3118b6"
+    },
+    "diagnose": {
+      "affinity_error": 0,
+      "allowed_cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "architecture": "x86_64",
+      "cpu_model": "QEMU TCG CPU version 2.5+",
+      "helper_installed": false,
+      "kernel": "6.8.0-151-generic",
+      "module_loaded": false,
+      "online_cpus": 4,
+      "os": "Ubuntu 24.04.5 LTS",
+      "register_access_tested": false,
+      "version": "2.0.1"
+    },
+    "display": "System Qt X11 xcb; Xvfb :37, 1440x1000x24, TCP disabled; UID 65534",
+    "test_driver": "analysis/tools/qt-board-file-dialog/driver.cpp",
+    "environment": "SIX_DIALOG_SET=round2, SIX_DIALOG_RUN=A or B",
+    "normal_ui_file_selections": 14,
+    "platform_output_checks": 12,
+    "windows": [
+      {
+        "configuration": "/qa/tmp/r2-window-A-gEIKrz/config",
+        "opened": [
+          "Open board capture | /qa/fixtures/board-w790-loadline-refresh.json",
+          "Open board capture | /qa/fixtures/board-w890-vrm-dual-ec-refresh.json",
+          "Open board capture | /qa/fixtures/board-wrx90e-first-apply.json",
+          "Open board capture | /qa/fixtures/board-trx50-first-apply-rejected.json",
+          "Open Intel memory snapshot | /qa/fixtures/z790-tppd-sources-simulated.json",
+          "Open Granite SMU local memory starting at address zero | /qa/fixtures/x870e-smu-local.bin",
+          "Open Granite host upload or DXE configuration | /qa/fixtures/x870e-host.bin"
+        ],
+        "results": [
+          "board-w790-loadline-refresh.json | 1",
+          "board-w890-vrm-dual-ec-refresh.json | 2.5",
+          "board-wrx90e-first-apply.json | 1535",
+          "board-trx50-first-apply-rejected.json | Rejected by simulation",
+          "z790-tppd-sources-simulated.json | 7/11",
+          "x870e-smu-local.bin + x870e-host.bin | 15/15 baselines, 15/15 saved offsets, upload prefix matches"
+        ],
+        "simulated_apply": "request off / rejected / Applied! / checkbox on",
+        "log": {
+          "path": ".tmp-codex/r2-integration/reports/dialog-A.log",
+          "bytes": 1993,
+          "sha256": "8eecd94e68ad833d5922b6f850bd5901c598258d97739077fdceec722ba09996"
+        }
+      },
+      {
+        "configuration": "/qa/tmp/r2-window-B-eEfz18/config",
+        "opened": [
+          "Open board capture | /qa/fixtures/board-w790-loadline-refresh.json",
+          "Open board capture | /qa/fixtures/board-w890-vrm-dual-ec-refresh.json",
+          "Open board capture | /qa/fixtures/board-wrx90e-first-apply.json",
+          "Open board capture | /qa/fixtures/board-trx50-first-apply-rejected.json",
+          "Open Intel memory snapshot | /qa/fixtures/z790-tppd-sources-simulated.json",
+          "Open Granite SMU local memory starting at address zero | /qa/fixtures/x870e-smu-local.bin",
+          "Open Granite host upload or DXE configuration | /qa/fixtures/x870e-host.bin"
+        ],
+        "results": [
+          "board-w790-loadline-refresh.json | 1",
+          "board-w890-vrm-dual-ec-refresh.json | 2.5",
+          "board-wrx90e-first-apply.json | 1535",
+          "board-trx50-first-apply-rejected.json | Rejected by simulation",
+          "z790-tppd-sources-simulated.json | 7/11",
+          "x870e-smu-local.bin + x870e-host.bin | 15/15 baselines, 15/15 saved offsets, upload prefix matches"
+        ],
+        "simulated_apply": "request off / rejected / Applied! / checkbox on",
+        "log": {
+          "path": ".tmp-codex/r2-integration/reports/dialog-B.log",
+          "bytes": 1993,
+          "sha256": "e91f05727a31c6a52de96b5bb38f417376e5306d4c1d5e5ca7e716755c425100"
+        }
+      }
+    ]
+  },
+  "bundle": {
+    "directory": "dist/six-platform-panel-r2-729b7c8",
+    "files": 13,
+    "bytes": 7601764,
+    "checksum_manifest": {
+      "path": "dist/six-platform-panel-r2-729b7c8/SHA256SUMS",
+      "bytes": 1169,
+      "sha256": "f3043c852b1fc03fadd5cb02c0f10b2097fa3c11f6acaeb13b8eb3afa9d28c3a"
+    },
+    "instructions": "dist/six-platform-panel-r2-729b7c8/README.md"
+  },
+  "reproduction": [
+    "cmake -S cli -B .tmp-codex/cli -DBUILD_TESTING=ON",
+    "cmake --build .tmp-codex/cli",
+    "ctest --test-dir .tmp-codex/cli --output-on-failure",
+    "In an empty project-local directory, qmake the absolute path to gui/tests/regression.pro and run make",
+    "LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen ./gui-regression",
+    "For real X11 file selection, use analysis/tools/qt-board-file-dialog/README.md with SIX_DIALOG_SET=round2."
+  ],
+  "reusable_guest": {
+    "image": {
+      "path": ".tmp-codex/six-integration/vm/ubuntu-noble-qt5.qcow2",
+      "bytes": 545849344,
+      "sha256": "2b055920c22630ed6bd64555fd77e1174c4eb4ac340beb617f455644b0fe893b"
+    },
+    "kernel": {
+      "path": ".tmp-codex/six-integration/vm/boot-kernel/vmlinuz",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    "initrd": {
+      "path": ".tmp-codex/six-integration/vm/boot-kernel/initrd.img",
+      "bytes": 15106048,
+      "sha256": "85548ac86ecc5dbd1b587062d765e298a074ac972d88d0e6a0c918d7ffbf145b"
+    },
+    "existing_before_round_2": true,
+    "new_guest_overlays_retained": 0
+  },
+  "evidence_directory": ".tmp-codex/r2-integration/reports",
+  "retained_round_2_cache": {
+    "directory": ".tmp-codex/r2-integration",
+    "total_files": 37,
+    "total_bytes": 421676,
+    "reports": {
+      "path": ".tmp-codex/r2-integration/reports",
+      "files": 25,
+      "bytes": 385465
+    },
+    "signed_byte_check_and_compressed_original_replay_pairs": {
+      "path": ".tmp-codex/r2-integration/stage/extra",
+      "files": 2,
+      "bytes": 6172
+    },
+    "reusable_host_and_guest_scripts": {
+      "path": ".tmp-codex/r2-integration",
+      "direct_files": 10,
+      "bytes": 30039
+    },
+    "disposable_overlays_raw_disks_source_archives_isos_and_duplicate_executables_removed": true
+  },
+  "hardware_replay_reports": [
+    "w790-vrm152c-loadline.json",
+    "w890-dual-ec.json",
+    "tr5-first-apply-fields.json",
+    "tr5-first-enable.json",
+    "six-z790-tppd.json",
+    "x870e-same-boot-audit.json",
+    "r2-boundary-crosscheck.json"
+  ],
+  "independent_qt": {
+    "version": "5.15.18 static EL8 SDK, original qmake 3.1 and moc 5.15.18",
+    "sdk_artifact_id": 16070651687,
+    "sdk_sha256": "83bc2ba0b867df8944e5b27b1f23048d1694c2917a8c89c49f6712860a81f4c4",
+    "platform": "offscreen (QT_QPA_OFFSCREEN_NO_GLX=1); C.UTF-8; DejaVu Sans",
+    "compiler": "Ubuntu GCC 13.3.0",
+    "build_seconds": 289,
+    "source_files": 637,
+    "regression_elf_sha256": "458bff7c46b9ddeddc2b8deaf630ffa6e74f7f90cf0588324ef132c45479e4ca",
+    "focused": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 872
+    },
+    "full": {
+      "passed": 279,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 232234
+    },
+    "exit": 0,
+    "metadata": {
+      "path": ".tmp-codex/r2-qt-cross/validated/offscreen-qt-5.15.18.json",
+      "bytes": 1279,
+      "sha256": "92df6f82c6a4fc771b23dfe0fffa283dda96746b1840435740572a57d1002b7f"
+    },
+    "log": {
+      "path": ".tmp-codex/r2-qt-cross/validated/offscreen-qt-5.15.18.log.gz",
+      "bytes": 7125,
+      "sha256": "991ffc84b70de32560cc134aed6c387aaf4eef63cfa81727664d93d928ea4551"
+    }
+  },
+  "retained_independent_qt_evidence": {
+    "path": ".tmp-codex/r2-qt-cross/validated",
+    "files": 2,
+    "bytes": 8404
+  }
+}
