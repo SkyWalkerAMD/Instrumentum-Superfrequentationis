@@ -82,7 +82,7 @@ X870E 使用 **AMD tuning → SMU / curves → Open Shaper file…** 和 `amd-cu
 随附的 `granite-shaper-feature-mask-fresh.qz` 和 `granite-shaper-feature-mask-reversed.qz` 是原指令在模拟内存生成的两种槽位布局。以下命令在项目内解出第一份并导入。两份均显示掩码 `0x8000000100000100`。
 
 ```sh
-python -c "from pathlib import Path; import zlib; p=Path('.tmp-codex/tmp'); p.mkdir(parents=True, exist_ok=True); b=Path('analysis/fixtures/granite-shaper-feature-mask-fresh.qz').read_bytes(); (p/'shaper-save.bin').write_bytes(zlib.decompress(b[4:]))"
+python3 -c "from pathlib import Path; import zlib; p=Path('.tmp-codex/tmp'); p.mkdir(parents=True, exist_ok=True); b=Path('analysis/fixtures/granite-shaper-feature-mask-fresh.qz').read_bytes(); (p/'shaper-save.bin').write_bytes(zlib.decompress(b[4:]))"
 octool-cli amd-curve-shaper-preview --save-area .tmp-codex/tmp/shaper-save.bin
 ```
 
@@ -91,12 +91,12 @@ octool-cli amd-curve-shaper-preview --save-area .tmp-codex/tmp/shaper-save.bin
 原版 Linux x86-64 ELF 的 SHA-256 为 `44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10`。脚本静态读取原字节，在 Unicorn 中执行处理函数，EC、MSR、PCI、Qt 和固件交互按各报告列出的边界模拟。每份报告记录对应模块、地址、范围和反例。常用环境为 Python 3.10 以上、Unicorn 2.1.4 与 Capstone 5.0.7。
 
 ```sh
-python analysis/tools/replay-board-w790.py --elf "$ORIGINAL_ELF"
-python analysis/tools/replay-board-w890.py "$ORIGINAL_ELF" --check docs/validation/six-w890.json
-python analysis/tools/replay-board-wrx90e.py --elf "$ORIGINAL_ELF"
-python analysis/tools/replay-board-trx50.py "$ORIGINAL_ELF"
-python analysis/tools/replay-board-z790.py "$ORIGINAL_ELF"
-python analysis/tools/replay-board-boundaries.py --binary "$ORIGINAL_ELF"
+python3 analysis/tools/replay-board-w790.py --elf "$ORIGINAL_ELF"
+python3 analysis/tools/replay-board-w890.py "$ORIGINAL_ELF" --check docs/validation/six-w890.json
+python3 analysis/tools/replay-board-wrx90e.py --elf "$ORIGINAL_ELF"
+python3 analysis/tools/replay-board-trx50.py "$ORIGINAL_ELF"
+python3 analysis/tools/replay-board-z790.py "$ORIGINAL_ELF"
+python3 analysis/tools/replay-board-boundaries.py --binary "$ORIGINAL_ELF"
 ```
 
 六组报告分别为 [W790](validation/six-w790.json)、[W890](validation/six-w890.json)、[WRX90E](validation/six-wrx90e.json)、[TRX50](validation/six-trx50.json)、[Z790](validation/six-z790.json) 和 [X870E](validation/six-x870e.json)。[跨板对照](validation/six-board-boundaries.json) 检查共用控件、厂商及 DMI 分派、错误寄存器地址和错投板型。
@@ -129,7 +129,7 @@ octool-cli intel-memory-decode --file analysis/fixtures/z790-tppd-sources-simula
 X870E 在 **AMD tuning → SMU / curves** 选择 **SMU local memory (base 0) → Compare with host configuration…**，依次选择 SMU 镜像与主机文件。源码中的两个 `.qz` 输入使用 Qt qCompress。下面的命令将其解到项目内，并调用同一比较器。
 
 ```sh
-python - <<'PY'
+python3 - <<'PY'
 from pathlib import Path
 import zlib
 
@@ -152,14 +152,14 @@ octool-cli amd-curve-shaper-preview --smu-local .tmp-codex/tmp/local.bin --host-
 
 ```sh
 mkdir -p .tmp-codex/tmp
-python analysis/tools/replay-board-w790-loadline.py --elf "$ORIGINAL_ELF" --windows "$ORIGINAL_WINDOWS_PE" --output .tmp-codex/tmp/w790.json
-python analysis/tools/replay-board-w890-dual.py "$ORIGINAL_ELF" --check docs/validation/w890-dual-refresh.json
-python analysis/tools/replay-board-w890-dual-ec.py "$ORIGINAL_ELF" --check docs/validation/w890-dual-ec.json
-python analysis/tools/replay-tr5-first-apply-fields.py --elf "$ORIGINAL_ELF" --verify-qt-bmp --output .tmp-codex/tmp/tr5-fields.json
-python analysis/tools/replay-tr5-first-enable.py --elf "$ORIGINAL_ELF" --output .tmp-codex/tmp/tr5-enable.json
-python analysis/tools/replay-board-z790-tppd.py "$ORIGINAL_ELF" --check docs/validation/six-z790-tppd.json --output .tmp-codex/tmp/z790.json
-python analysis/tools/check-z790-tppd-cli.py "$OCTOOL_CLI" .tmp-codex/tmp/z790.json --scratch .tmp-codex/tmp
-python analysis/tools/firmware-granite-shaper-capture-pair.py --dxe "$GRANITE_DXE" --smu "$GRANITE_SMU" --study "$SMU_STUDY" --output .tmp-codex/tmp/pairs.json --examples .tmp-codex/tmp/pairs
+python3 analysis/tools/replay-board-w790-loadline.py --elf "$ORIGINAL_ELF" --windows "$ORIGINAL_WINDOWS_PE" --output .tmp-codex/tmp/w790.json
+python3 analysis/tools/replay-board-w890-dual.py "$ORIGINAL_ELF" --check docs/validation/w890-dual-refresh.json
+python3 analysis/tools/replay-board-w890-dual-ec.py "$ORIGINAL_ELF" --check docs/validation/w890-dual-ec.json
+python3 analysis/tools/replay-tr5-first-apply-fields.py --elf "$ORIGINAL_ELF" --verify-qt-bmp --output .tmp-codex/tmp/tr5-fields.json
+python3 analysis/tools/replay-tr5-first-enable.py --elf "$ORIGINAL_ELF" --output .tmp-codex/tmp/tr5-enable.json
+python3 analysis/tools/replay-board-z790-tppd.py "$ORIGINAL_ELF" --check docs/validation/six-z790-tppd.json --output .tmp-codex/tmp/z790.json
+python3 analysis/tools/check-z790-tppd-cli.py "$OCTOOL_CLI" .tmp-codex/tmp/z790.json --scratch .tmp-codex/tmp
+python3 analysis/tools/firmware-granite-shaper-capture-pair.py --dxe "$GRANITE_DXE" --smu "$GRANITE_SMU" --study "$SMU_STUDY" --output .tmp-codex/tmp/pairs.json --examples .tmp-codex/tmp/pairs
 ```
 
 本轮程序来自 `729b7c8`。Windows 共享核心和原指令报告、Linux GUI 与 CLI 的构建输入、文件校验和、回归输出分别收录在[本机复验记录](validation/r2-platform-local.json)和[集成验证记录](validation/r2-platform-integration.json)。六个平台的真机验收均待进行。
@@ -197,17 +197,17 @@ octool-cli amd-core-status-decode --hob-list analysis/fixtures/granite-hob-pm-ta
 ```sh
 out=.tmp-codex/r3-replay
 mkdir -p "$out"
-python analysis/tools/replay-w790-bc-panel.py --elf "$ORIGINAL_ELF" --windows "$ORIGINAL_WINDOWS_PE" --check docs/validation/r3-w790-bc-panel.json --output "$out/w790.json"
-python analysis/tools/replay-w890-78e.py "$ORIGINAL_ELF" --check docs/validation/r3-w890-78e.json --output "$out/w890.json"
-python analysis/tools/replay-wrx90-tmc.py --elf "$ORIGINAL_ELF" --output "$out/wrx90e.json"
-python analysis/tools/replay-trx50-full-refresh.py --elf "$ORIGINAL_ELF" --output "$out/trx50.json"
-python analysis/tools/replay-z790-kmod-tppd.py "$ORIGINAL_ELF" --check docs/validation/r3-z790-kmod-tppd.json --output "$out/z790.json"
-python analysis/tools/firmware-granite-hob-pm-r3-consumer.py \
+python3 analysis/tools/replay-w790-bc-panel.py --elf "$ORIGINAL_ELF" --windows "$ORIGINAL_WINDOWS_PE" --check docs/validation/r3-w790-bc-panel.json --output "$out/w790.json"
+python3 analysis/tools/replay-w890-78e.py "$ORIGINAL_ELF" --check docs/validation/r3-w890-78e.json --output "$out/w890.json"
+python3 analysis/tools/replay-wrx90-tmc.py --elf "$ORIGINAL_ELF" --output "$out/wrx90e.json"
+python3 analysis/tools/replay-trx50-full-refresh.py --elf "$ORIGINAL_ELF" --output "$out/trx50.json"
+python3 analysis/tools/replay-z790-kmod-tppd.py "$ORIGINAL_ELF" --check docs/validation/r3-z790-kmod-tppd.json --output "$out/z790.json"
+python3 analysis/tools/firmware-granite-hob-pm-r3-consumer.py \
   --producer "$FW/uefi-granite-core-status-producer.bin" --consumer "$FW/uefi-granite-core-status-consumer.bin" \
   --allocator "$FW/uefi-granite-core-status-allocator.bin" --smu "$FW/smu-62-54-body.bin" \
   --mp5 "$FW/mp5-62-54-body.bin" --smu-study "$STUDY/smu/smu-study.json" --mp5-study "$STUDY/mp5/smu-study.json" \
   --output "$out/x870e.json" --examples "$out/hob-pm"
-python analysis/tools/check-r3-platform-cli.py --cli "$OCTOOL_CLI" --reports "$out" \
+python3 analysis/tools/check-r3-platform-cli.py --cli "$OCTOOL_CLI" --reports "$out" \
   --x870e "$out/hob-pm" --scratch "$out/cli-tmp" --output "$out/linux-cli.json"
 ```
 
@@ -294,7 +294,7 @@ octool-cli amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apo
 将原 SMU 镜像解入项目的临时目录后，可以直接核对五档掩码。`--smu-local` 对应解压后的 SMU 本地镜像，`--mp5-file` 对应 60 字节设备接收表。[逐档 CLI 差分](../analysis/tools/check-r5-x870e-shaper.py)
 
 ```sh
-python -c "from pathlib import Path; import zlib; p=Path('.tmp-codex/tmp'); p.mkdir(parents=True, exist_ok=True); b=Path('analysis/fixtures/granite-shaper-upload-local.qz').read_bytes(); (p/'r5-smu-local.bin').write_bytes(zlib.decompress(b[4:]))"
+python3 -c "from pathlib import Path; import zlib; p=Path('.tmp-codex/tmp'); p.mkdir(parents=True, exist_ok=True); b=Path('analysis/fixtures/granite-shaper-upload-local.qz').read_bytes(); (p/'r5-smu-local.bin').write_bytes(zlib.decompress(b[4:]))"
 octool-cli amd-curve-shaper-preview --smu-local .tmp-codex/tmp/r5-smu-local.bin --mp5-file analysis/fixtures/granite-shaper-mp5-partial-r5.bin
 ```
 
@@ -312,8 +312,8 @@ octool-cli amd-curve-shaper-preview --smu-local .tmp-codex/tmp/r5-smu-local.bin 
 | X870E | [逐目标行 8 生产者与公共字 295](../analysis/tools/replay-r5-x870e-a.py) | [SMU 五档发送与 MP5 逐字接收](../analysis/tools/replay-r5-x870e-b.py) · [两份 DXE 的 HOB 前缀反例](../analysis/tools/check-r5-x870e-adversarial.py) |
 
 ```sh
-python analysis/tools/replay-r5-wrx90-a.py --cap "$WRX90E_1405_CAP" --check docs/validation/r5-wrx90-a-rea.json
-python analysis/tools/replay-r5-trx50-a.py --elf "$ORIGINAL_ELF" --pe "$ORIGINAL_WINDOWS_TOOL" --check docs/validation/r5-trx50-a-rea.json
+python3 analysis/tools/replay-r5-wrx90-a.py --cap "$WRX90E_1405_CAP" --check docs/validation/r5-wrx90-a-rea.json
+python3 analysis/tools/replay-r5-trx50-a.py --elf "$ORIGINAL_ELF" --pe "$ORIGINAL_WINDOWS_TOOL" --check docs/validation/r5-trx50-a-rea.json
 ```
 
 要复验 W790 八框的十进制输入边界，可在 64 位 Windows 上对照原 ELF 和随原 Windows 应用附带的 Qt5Core.dll。该命令逐项比较两个原函数的返回值。[Qt 转换检查](../analysis/tools/check-r5-w790-adversarial.py)
@@ -371,6 +371,6 @@ octool-cli amd-core-status-decode --file analysis/fixtures/granite-hob-pm-target
 以下命令分别需要 WRX90E 1405 的原始 CAP 和 OCTool 1.5.06 的原应用。R6 归档另给出各原件的 SHA-256、地址空间和回放的输入范围。[共享应用指令证据](validation/r6-shared-rea.json) · [1405 双视图解码](validation/r6-wrx90-sleigh.json)
 
 ```sh
-python analysis/tools/replay-r6-wrx90-a.py --cap "$WRX90E_1405_CAP" --check docs/validation/r6-wrx90-a-rea.json
-python analysis/tools/replay-r6-w890-b.py "$ORIGINAL_ELF" --pe "$ORIGINAL_WINDOWS_TOOL" --check docs/validation/r6-w890-b-rea.json
+python3 analysis/tools/replay-r6-wrx90-a.py --cap "$WRX90E_1405_CAP" --check docs/validation/r6-wrx90-a-rea.json
+python3 analysis/tools/replay-r6-w890-b.py "$ORIGINAL_ELF" --pe "$ORIGINAL_WINDOWS_TOOL" --check docs/validation/r6-w890-b-rea.json
 ```
