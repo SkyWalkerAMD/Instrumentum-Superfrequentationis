@@ -9,9 +9,12 @@ now provide exact-version Scalar, limits, mode and all-core CO paths. The PM
 panel also offers an offline mapping diagnostic with explicit masks. This does
 not establish physical CCD/OS binding or enable the generic Shimada mailbox.
 
-The [four-state DPM policy study](amd-granite-dpm-policy.md) exposes all 20
-common sampling-share and clock/voltage policy fields. The common view now has
-41 fields; the GUI has dedicated DPM policy and configuration-mirror views. Nominal MHz policies
+The [four-state DPM policy study](amd-granite-dpm-policy.md) identifies 20
+sampling-share and clock/voltage policy fields among the 41 common fields available before R7.
+R7 adds 15 firmware policy values, sample means and sample maxima, bringing the common view to 56 fields.
+The GUI also has dedicated DPM policy and configuration-mirror views. [R7 X870E capture and observations](original-board-panels.md#第七轮操作样例)
+
+Nominal MHz policies
 are not measured clocks, voltage policies are not physical-rail readback, and
 sampling shares are not elapsed-time residency.
 
