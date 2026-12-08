@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "platform": "ProArt X870E-CREATOR WIFI",
+  "track": "R5 A",
+  "reference_bios": "2503",
+  "reference_firmware": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "reference_replay": {
+    "path": "docs/validation/r5-x870e-a-rea.json",
+    "sha256": "c4b4514bb777ec3e4cb3e242bc0e45af9fc6901230e93fd044297d871889702e",
+    "script": "analysis/tools/replay-r5-x870e-a.py",
+    "cases": 324,
+    "archive_reproduced": true,
+    "smu_image_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5_image_sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+  },
+  "sources": [
+    "gui/core/r5_x870e_a.cpp",
+    "gui/core/r4_x870e_a.cpp",
+    "gui/core/amd_pm.cpp",
+    "gui/tests/r5_x870e_a_core_test.cpp"
+  ],
+  "entries": {
+    "pm_cli": "amd-pm-decode --file analysis/fixtures/x870e-pm-producers-r5.json",
+    "pm_gui": "AMD PM table monitor, open captured JSON",
+    "paired_cli": "amd-core-status-decode --file analysis/fixtures/granite-hob-pm-target1.hob --pm-file analysis/fixtures/granite-hob-pm-target1.pm --pm-version 0x620105 --pm-target-row 8",
+    "paired_gui": "Granite core-status HOB with PM table, Per firmware target, row 8"
+  },
+  "fixture": {
+    "path": "analysis/fixtures/x870e-pm-producers-r5.json",
+    "sha256": "a1e43d662b122be65565ab472e71f9819981944904b26084159f0574f2e6489e",
+    "pm_bytes": 1828,
+    "pm_sha256": "80d13388c699d5b848299a024269c2766ddc5f12bdac8b35e8870b7fa4b2864c",
+    "presence_mask": 2,
+    "target": 1,
+    "rank": 0,
+    "row": 8,
+    "byte_offset": "0x714",
+    "source_updated": [true, false],
+    "count_after": [2, 2],
+    "source_bits": ["0x41480000", "0x41480000"],
+    "average_bits": "0x38c80000",
+    "matches_pm_word": true,
+    "common_word_295_hex": "44432020",
+    "software_label": "DC  ",
+    "requested_flag": 0,
+    "setter_response": 255,
+    "retained_flag": 128
+  },
+  "legacy_quirk": [
+    {
+      "id": "granite_mp5_target_row8_retains_gated_counter",
+      "mp5_rvas": ["0x2cafa", "0x2cb0b", "0x2cb89", "0x2cba5", "0x2f4df", "0x2f51b"],
+      "behavior": "An inactive acquisition or zero elapsed counter retains the previous reconstructed count and row source. The next PM collection still multiplies the retained source by the current factor from the target's first local block."
+    }
+  ],
+  "simulations": {
+    "both_layouts_all_256_retained_flag_bytes": 512,
+    "both_layouts_setter_permit_and_rejection": 48,
+    "both_layouts_unrecognized_tag_words": 10,
+    "partial_bytes_and_complete_tag_in_short_table": 5,
+    "two_window_differentials_with_original_mp5_words": 40,
+    "capture_roundtrip_tampering_rejections_and_bounds": 18,
+    "total": 633,
+    "windows_msvc_19_44_35230_W4_WX": 633,
+    "windows_llvm_mingw_clang_23_1_7_strict": 633,
+    "existing_target_row_comparisons": 4333,
+    "existing_amd_pm_scenario_groups": 43
+  },
+  "coverage": [
+    "SMU setters 0x1e30c and 0x1e364 update 0x82d8 only when byte[0x8170] equals one. At 0x2d113 the SMU formats four bytes at 0x15fdc. Index 295 of the final pointer copy is zero, preserving the formatted word at PM offset 0x49c for either valid layout.",
+    "The offline tag exposes up to four actually present bytes. Only exact 41432020 and 44432020 produce labels. The enclosing PM decoder retains its existing error for a short table.",
+    "Original counter reconstruction and addition use 32-bit wrap, low-five-bit hardware shifts and a full-byte unsigned tag comparison. The signed shift-31 normalization, extended shift 32, carry, wrap, independent timer state, changed coefficient and unrelated adjacent bits are exercised.",
+    "The producer input uses the exact-power-of-two reciprocal for checked normal divisors or an explicitly supplied result of the reciprocal instruction/helper. Simulated PM words are compared to the original raw table and never replace captured bytes.",
+    "An altered exported result is recomputed from the supplied inputs. An unknown firmware label, an unmatched word, a target absent from the selected layout, invalid reciprocal inputs, and truncation retain separate outcomes."
+  ],
+  "physical_power_source_verified": false,
+  "counter_event_or_physical_unit_verified": false,
+  "timer_frequency_verified": false,
+  "r6": "Trace the updater of the runtime MP5 configuration parameter at 0x7cac and how it selects or changes the coefficient inputs during operation."
+}

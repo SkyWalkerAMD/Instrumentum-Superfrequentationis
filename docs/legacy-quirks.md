@@ -1,6 +1,6 @@
-# R1–R4 原版行为与真机安全模式建议
+# R1–R5 原版行为与真机安全模式建议
 
-本索引以六平台收口基线 `506235e` 为准。R4 的 12 条轨道有 29 个 `legacy_quirk` 源码见证项，Curve Shaper 专项另有 1 项。其中两块 TR5 的 FD 选页拒绝共用同一段指令，下表合列。R1–R3 已复现的相关行为附在对应平台下。右栏是未来真机模式的设计建议，本轮验收使用模拟后端。[逐轨道见证、原件 SHA-256 和样本](validation/r4-evidence-audit.json) · [原版面板与复验入口](original-board-panels.md)
+前六平台表记录截至 `506235e` 的 R1–R4 行为。R4 的 12 条轨道有 29 个 `legacy_quirk` 源码见证项，Curve Shaper 专项另有 1 项。其中两块 TR5 的 FD 选页拒绝共用同一段指令，下表合列。R5 从 `33c1619` 继续，新增见证按原版窗口和固件地址列于文末。右栏供未来真机模式设计，现有回放均使用模拟输入。[R4 审计](validation/r4-evidence-audit.json) · [R5 审计](validation/r5-evidence-audit.json) · [原版面板与复验入口](original-board-panels.md)
 
 未标模块的地址是 OCTool Linux ELF RVA（最低加载地址为零）。Windows 地址标为 PE RVA。8051、SMU 和 MP5 使用各自固件镜像的代码地址，DXE 使用模块 RVA。
 
@@ -61,3 +61,57 @@
 | `granite_mp5_target_row4_retains_disabled_sensor` | MP5 在 `0x2c187` 按传感器使能跳过写入，逐目标 PM 第 4 行仍在 `0x2f4b0/0x2f4fd` 读取并累加先前值。 | 记录采样使能和新鲜度，保留字不能证明当前测量。[逐行来源与累加](validation/r4-x870e-a-rea.json) |
 | `x870e_apob_descriptor_size_ignored` | 两个 DXE 提供者的记录选择器（模块 RVA `0x2bb0/0x2b20`）取首枚匹配 GUID 描述符，未用其声明长度约束独立 APOB 容器。 | 以实际捕获长度检查边界，报告声明长度与差异，保持描述符物理指针不解引用。[双提供者回放](validation/r4-x870e-b-rea.json) |
 | `x870e_curve_shaper_forwarded_signed_byte_wrap` | SMU 转发表（镜像 PC `0x2ab74`）和 MP5 接收端（`0x2a048/0x2a073`）间传递求和结果的低八位并作符号扩展。不同输入甚至不同模拟实例可得到相同 15 项接收表。 | 并列显示宽整数的和、发送字节及接收结果。缺少采集时序时维持 `same_boot_verified=false`。[回绕与跨实例反例](validation/r4-x870e-shaper-boundary.json) |
+
+## R5 新增见证
+
+### W790
+
+| 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|
+| `w790_pe_ocp_read_reuses_ec_bank` | Windows `Rd_ECSMB_Word`（PE `0x28df20`）整笔只选一次 EC bank，Linux（`0x3a4250`）在各寄存器访问前重选。模拟在低、高字节之间切到 bank 7，同一输入使 VCore 标签分别显示 2868 和 564。 | 将选 bank 与两次读取置于同一受控访问区间，无法保证一致时保留字节来源。[双版原字节与窗口回放](validation/r5-w790-a-rea.json) |
+| `w790_faon_f2_and_word_can_land_on_different_pages` | `w790_mb` 第二枚 Apply（`0xa2da80`）通过 `0x3c49d3/0x3c4ae8` 两次选页。初始页 1 且只拒绝第一次选页时，FAON 的 F2 块改写页 1，接下来的 `0x28` 字改写页 0。页 1 的短回复还能在写字和恢复 EC 前中止。 | 逐段记录实际页与成功的部分，读回两页后再报告四项设置的结果。[选页、短块与拒写](validation/r5-w790-b-rea.json) |
+| `w790_fivra_loadline_word_writes_page_zero` | 同一按钮在前一台 `0xbe` 控制器写 FIVRA 负载线时，先选页 1 读改 F2，再显式选页 0 写 `0x28`（ELF `0x3c4676/0x3c4788/0x3c479a`，PE `0x447139/0x447222/0x447231`）。即使全部写入均被接受，第二个字仍可能覆盖刚写入页 0 的 VCore。该控制器与 `0xbc` 的 EHV 各有独立页状态。 | 分别读回两个控制器的两页，并比对 F2 和 `0x28` 的实际落点。[八框联合回放](validation/r5-w790-adversarial.json) |
+
+### W890
+
+| 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|
+| `w890_mc_apply_writes_base_0x80_refreshes_0xac` | 两枚 MC 按钮（`0xa4bb00/0xa4c3a0`）调用 `vrm192c` 写函数，经对象 `+0x08` 向 `0x80` 选页和写入。窗口随后经派生对象 `+0x20a` 从 `0xac` 刷新。 | 将请求与回读的目标地址分别呈现，验证同一目标的回读后再确认。[MC 两页写入与读回](validation/r5-w890-a-rea.json) |
+| `w890_mc_apply_negative_combo_serializes_ffff` | 两行的 IOut/Temp 写函数（页 0 入口 `0x3c6eb0/0x3c6c50`）只封顶，空选择的索引 −1 转成 `0xffff`。DVID 两个索引各自取低四位，两项都为 −1 时数据字节为 `0xff`。 | 编辑未作有效选择时跳过对应事务，并显示原始寄存器值。[负索引与逐笔负载](validation/r5-w890-a-rea.json) |
+| `w890_mc_apply_notice_precedes_unconfirmed_refresh` | 两枚 MC 按钮显示 `Write / Applied!` 后才进入 `refresh`（`0xa479d0`）。全部拒写也能显示提示，随后 MC 短块可阻断两行更新与 EC 恢复。 | 以各项接收与刷新完成状态分别报告，保留旧标签的采样时间。[独立拒写与短块](validation/r5-w890-a-rea.json) |
+| `w890_vrm1929_ocp2_retains_high_nibble` | `vrm1929::rd_ocp2`（`0x3aed4b`）返回页 1 的完整 16 位，页 0 的 `rd_ocp1` 在 `0x3af220` 取低 12 位。同一字 `0xf123` 分别显示 61731 与 291。 | 同时显示原始字、页和显示位宽，等待板型证据确认高位的解释。[两页读数](validation/r5-w890-b-rea.json) |
+| `w890_dialog_vmin_uses_base_address_80` | 独立 VRM 窗口的 FAON、FIVRA、EHV 三枚 VMin 按钮经 `0x3adca8/0x3addc8` 向基类地址 `0x80` 写 `0x2b`，独立刷新分别读 A4、A4、A8。与同表 MC 的双地址现象共用基类机制，这三枚按钮具有各自的目标及页。 | 分别记录所操作窗口、基类写目标及派生读目标，校验控制器身份。[三枚 VMin 按钮](validation/r5-w890-b-rea.json) |
+| `w890_b0_voltage_request_ignores_refused_page` | 主板刷新在 `0xa3e192` 调 `vrm1929::rd_vcore2`（`0x3cc0e0`）。B4 探测通过后，B0 的页 1 选择遭拒，后续 `0xcd` 四字节电压请求仍发往当前页。缺回复时四个 OCP 标签保留旧值，已经发出的 Apply 通知仍在。 | 为电压请求保留实际页和回复状态，页失配时停止解释后续 OCP 标签。[B0 电压请求与窗口对抗](validation/r5-w890-adversarial.json) |
+
+### WRX90E 与 TRX50
+
+| 平台与标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|
+| WRX90E `wrx90e_tmc_timer0_pending_bit_coalesces` | 1405 MBEC 的 8051 ISR（`0xdae6`）对 `F900.bit1` 作 OR，分派器（`0xb0b8`）清除此位后处理事件。此前的多个中断可合并。只有 `FE84` 的阶段 1、3 经 `0xdf3c` 调用 `0x2033`。 | 用分派序列记录进度。Timer0 重载后的 2,501 个计数只能在输入时钟已知时换算时间。[原中断、分派与相位](validation/r5-wrx90-a-rea.json) |
+| WRX90E `wrx90e_tmc_init_equal_active_retains_request` | 1405 的运行初始化 `0xa661` 设置槽 5 默认 336。若活动字已为 336，`0xa776` 直接返回，旧请求镜像仍可为 `0x1234`。同一返回分支在 R4 已证实会保留待处理目标，本项记录初始化入口的后果。 | 分别读取活动字、请求镜像及待处理位。仅凭初始化或默认活动值不能确认队列状态。[初始化与宿主到槽 5 的回放](validation/r5-wrx90-a-rea.json) |
+| 两板 `tr5_enable_input_buffer_wait_has_no_deadline` | `tr5_mb2` 的 Enable 写入每个寄存器前经历六处输入缓冲等待。ELF `0xa7d8b0` 和 PE `0x4d75e0` 在忙位持续置位时停在当处，较早完成的寄存器写入保留，通知尚未出现。 | 保留最后到达的端口阶段和已完成的寄存器，给等待设置时限。[独立忙位与部分写入](validation/r5-wrx90-b-rea.json) |
+| Windows 两板 `tr5_windows_clock_button_blank_clk1_reaches_setter` | `tr5_mb2::on_pushButton_7_clicked`（PE `0xce5a30`）允许空或转换失败的 CLK1 以零进入设置函数。CLK0 有单独的非空门。Linux 同一元对象槽号进入 `closeEvent`。 | 对每一路分别校验转换和可编辑状态，显示设置后独立返回的时钟。[Windows Apply BCLK 与 Linux 槽位](validation/r5-wrx90-b-rea.json) |
+| TR5 备用窗口 `tr5_manual_clock_scratch_ignores_fd_refusal` | `tr5_mb` 的设置槽（ELF `0x9c6140`，PE `0xce09a0`）在外部时钟写被拒后仍按 Scratch 签名和 strap 条件更新 Scratch。 | 分开核对设备与 Scratch，记录各笔接受状态。[两种原窗口构建](validation/r5-trx50-a-rea.json) |
+| TR5 备用窗口 `tr5_manual_internal_refresh_reads_external` | 内部模式的 Apply 经 `0x233030` 更新 FCH。另一次独立 `refresh`（`0x9c63d0`）仍读外部 FD1、FD0，更新两个文本，包括隐藏的 CLK0。 | 把设置源和显示读数源同时展示，按实际路由确认结果。[内部写与外部回读](validation/r5-trx50-a-rea.json) |
+| TR5 备用窗口 `tr5_manual_fd1_read_uses_fd0_fraction` | `rd_cg_bclk_fd1`（`0x3a52b0`）和 FD0（`0x3a51e0`）都取 E7…E4 的分数。FD1 写包从 F0 开始。在按字节存储的模拟设备上，FD0 的分数会改变随后显示的 CLK1。 | 保存各通道读写的实际寄存器，板级时钟器件的寄存器别名需独立核实。[写包与两路读包](validation/r5-trx50-a-rea.json) |
+| TR5 备用窗口 `tr5_manual_out_of_range_divider_abi_rounding` | 外部时钟写函数（ELF `0x3a5a40/0x3a5d70`，PE `0x28f620/0x28f3d0`）用不同精度计算越界除数的分数。输入 `6.25e-7`，ELF 写包为 `0000000000feffff`，PE 为全零。在同一字节设备模型上分别显示 625 与 `inf`。 | 检查除数是否可表示、回读是否有限，再提交设置。[双版极值回放](validation/r5-trx50-a-rea.json) |
+| TR5 备用窗口 `tr5_manual_scratch_value_overwrites_tag` | `tr5_mb` 手动设置（ELF `0x9c6140`，PE `0xce09a0`）将输入乘 100 后与签名作 OR，未先截成低 16 位。`2622.5` 使 Scratch0/1 变为 `0x4d47006a/0x4247006a`，后续签名测试将失败。 | 写前检查数值位宽，写后同时复核签名与值。[两组 Scratch 标识](validation/r5-trx50-a-rea.json) |
+| 两板 `tr5_loadline_restore_forces_ec_mode_two` | `tr5_mb2` 的第二枚 Apply 经 `stopec/startec`（`0x3acd20/0x3acd70`）依次写 EC bank 4、reg 0 为 0 和 2。初值为 `0xa5` 时也恢复为 2。设备已接收负载线字后等待状态时，仍可停在 0。 | 记录进入前的 EC 模式和各通道已发出的命令，复核恢复结果。[前后模式与六个等待点](validation/r5-trx50-b-rea.json) |
+
+### Z790
+
+| 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|
+| `z790_tvb_voltage_opt_also_writes_vmax` | `intel_ctl::on_pushButton_4_clicked`（`0x851f80`）选项 17 的分支 `0x852470` 先提交 bit 3，再独立提交 Vmax 的 bit 4。选项 18 只操作 bit 4。 | 在写入前列出两个实际改变项，分别确认。[两条完整按钮分支](validation/r5-z790-b-rea.json) |
+| `z790_tvb_second_read_overrides_ready_word` | 两个设置器（`0x37fe50/0x37ff10`）在首次查到 ready 后另读一次，最终修改这笔低字。额外一读即使又忙或报错，也可用来构造 SET。 | 记录两次原始回复，仅使用状态已确认的操作数。[独立查询与操作数](validation/r5-z790-b-rea.json) |
+| `z790_tvb_rejected_set_still_reports_applied` | `0x37feea/0x37ffaa` 发出 SET 后返回，槽在 `0x8522c3` 路径显示 `Applied!`。拒绝其中任一笔仍可看到提示。 | 对每笔 SET 单独标出接收/拒绝/未知，并安排独立读回。[拒写掩码](validation/r5-z790-b-rea.json) |
+| `z790_tvb_invalid_text_clears_disable_bits` | `0x851ffd/0x852028` 的原 Qt 无符号转换令非空的 `1x` 或 `4294967296` 生成零，选项 17 可清除两个 disable 位。 | 显式检查 Qt 的转换成功标志，越界或非法时保留旧值。[原字符串转换](validation/r5-z790-b-rea.json) |
+| `z790_tvb_report_formats_unconfirmed_word` | 独立报告 `intel_report::refresh` 经 `Rd_Misc_Ratio`（`0x395240`）取回复，未依据高字的 busy/error 分支就格式化低字的位 1…4。 | 将报告采样的状态与显示位分开，保留缺少返回字时的不确定状态。[独立报告场景](validation/r5-z790-b-rea.json) |
+| `z790_tvb_report_vmax_sress_label` | 同一报告 `0x32857f/0x3285a8` 的 Vmax 标题原文拼作 `TVB VMax Sress Disabled`。 | 可保留原文作诊断映射，界面同时提供明确的字段含义。[报告字面与指令](validation/r5-z790-b-rea.json) |
+
+### X870E
+
+| 标记 | 固件函数与行为 | 未来真机安全模式建议 |
+|---|---|---|
+| `granite_mp5_target_row8_retains_gated_counter` | 2503 MP5 行 8 的生产者（`0x2cae8`）关闭或经过计数为零时保留旧计数与源 `0x12888`。PM 采样仍使用当次 `0x1302c` 系数累计，存在的目标继续按紧凑序号输出。 | 分开记录采样门、计数是否推进与乘数，给沿用的值标记上一次来源。[双固件生产与导出](validation/r5-x870e-a-rea.json) |
+| `x870e_mp5_shaper_commit_ignores_tier_history` | MP5 接收器在 `0x2a052` 测提交位，置位便在 `0x2a055/0x2a058` 调用两次重建。原序列中的五档未全部写入时也能触发。同一 60 字节表可来自不同发送历史。 | 除逐点吻合程度外，独立保留发送时序。只比较离线文件时维持 `same_boot_verified=false`、`mp5_commit_verified=false`。[逐存储快照与六个提交时点](validation/r5-x870e-b-rea.json) |

@@ -1,5 +1,11 @@
 # 功能还原状态
 
+六平台 R5 从 `33c1619` 接续，实现提交为 `fac7eea`。WRX90E BIOS 1405 已从 Timer0 中断追到槽 5 的活动字。阶段 1、3 调用 `0x2033`，中断能够合并。`XDATA[0x1052:0x1053]` 存放活动字，原始限值为 288 和 511。启动校验回退分支用选择器 `0x25` 设置 `XDATA[4].5`，运行固件的初始化另经 `0xa661`。实际引脚、PWM/DAC 换算和 Timer0 输入频率仍待证。[8051 指令、触发与输出边界](validation/r5-wrx90-a-rea.json)
+
+W790 新增 `0xbe` 两路 OCP、`0xbc` 四框联动以及两台设备的完整八框 Apply。W890 的 MC 按钮写 `0x80`，从 `0xac` 刷新，主板的 OCP 标签与独立 VRM 窗口也有各自的来源。两块 TR5 主板的写等待可保留已经生效的第一路和界面的旧值。备用 `tr5_mb` 手工时钟按钮与 Windows `tr5_mb2` 的 **Apply BCLK** 已按原菜单分别接入模拟捕获。Z790 新增五个时序字段、两种来源的 `trefsbrd` 及 B7 两个 TVB 操作。X870E 新增公共表索引 295 的四字节字段、逐目标行 8 的生产条件和 MP5 接收表逐档比较。跨文件的 `same_boot_verified` 保持 false。[模拟入口与样本](original-board-panels.md#第五轮双线复验) · [12 条轨道的验证记录和 R6 方向](validation/r5-platform-summary.md)
+
+冻结实现的 Windows MSVC、Clang 共享核心各通过 71/71，25 个原件、边界与审计生成器完成复核。无网 Linux CLI 通过 999 个实际子进程，其中 R5 为 965 个。单版本 Qt 5.15.13 的 XCB 定向测试 8/8 通过。十二轨主报告有 4,617 次原件回放和 38,996 项独立模拟输入，新增 27 项原版怪癖。双版本 Qt 全套和 1,780 份 CLI JSON 留待下次收口。[冻结回归](validation/r5-regression.json) · [CLI 断言](validation/r5-cli.json) · [GUI 控件与样本](validation/r5-gui-integration.json) · [R5 怪癖索引](legacy-quirks.md#r5-新增见证)
+
 2026-12-08 完成六平台 R1–R4 本地收口。还原基线为 `506235e`，测试源码为 `4c4b6b7`。Windows 和 Linux 的共享核心各通过 59/59 项。无网 Ubuntu 上 Qt 5.15.13、5.15.18 各通过 285 项，零失败、零跳过。真实 XCB 桌面在 10 套独立空配置中覆盖全部 52 份变更样本。Linux CLI 通过既有 98 组场景和 1,780 份 JSON，另覆盖六平台 R1–R3 的 101 次公共入口调用、R3 的 112 次原指令对照和 R4 的 140 次子进程断言。输入均来自模拟后端或离线文件，六平台实板验收仍待进行。[收口结果](validation/r1-r4-closeout.json) · [逐项日志](validation/r1-r4-closeout-logs.tar.gz) · [原版怪癖索引](legacy-quirks.md) · [面板和文件选择核对](original-board-panels.md#r1r4-收口验证)
 
 两套 Qt 在 QEMU 的 `max` 和 `Nehalem` CPU 模型上使用各自相同的二进制，四次全量运行均通过。另在 `max` 上单跑 `pmNativeCcdMapping` 时，Qt 5.15.13 的 Fusion 离屏绘制收到 `SIGSEGV`。给该次单测设置 `QT_NO_CPU_FEATURE='avx512f avx2 avx'` 或 `QT_STYLE_OVERRIDE=Windows` 均可通过。全量测试使用默认样式和 Qt CPU 特性。[单测对照及调用栈](validation/r1-r4-closeout-logs.tar.gz)

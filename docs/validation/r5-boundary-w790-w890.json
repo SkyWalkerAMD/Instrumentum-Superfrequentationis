@@ -1,0 +1,3751 @@
+{
+  "schema": 1,
+  "scope": "Original 1.5.06 application instructions, memory-backed PCI/EC, synthetic Qt objects. Each native capture uses decodeBoardPanelCapture in one persistent process.",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "source_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+  "source_windows": {
+    "elf": {
+      "menu": {
+        "rva": "0x8f0120",
+        "size": 671,
+        "bytes_at_start": "f30f1efa4156415541545548",
+        "sha256": "5d3691d2b484555721a982411d547e85f9c132bb605d52a791075dc67aadebed"
+      },
+      "w790_apply": {
+        "rva": "0xa2da80",
+        "size": 2074,
+        "bytes_at_start": "f30f1efa4156415541545548",
+        "sha256": "9a391615c1e6f27dd81dd4a18d8f2e549317929956e0e01fb0258a5dfdc0afff"
+      },
+      "w890_apply": {
+        "rva": "0xa3f9d0",
+        "size": 2042,
+        "bytes_at_start": "f30f1efa4156415541545548",
+        "sha256": "a221f53c224836b1000a8a5ec6d44e13f7b95061829432c5deead301612d588b"
+      },
+      "w890_board_constructor": {
+        "rva": "0xa3ea90",
+        "size": 621,
+        "bytes_at_start": "f30f1efa415531d241545548",
+        "sha256": "a1cdfa5a055506c3177427d64e6aa2d1603ec74998823a1d7585e7f8fc4c9481"
+      }
+    },
+    "windows": {
+      "menu": {
+        "rva": "0xbe5960",
+        "size": 532,
+        "bytes_at_start": "40534883ec60488bd9e8d233",
+        "sha256": "f6d44017faec1a1f10ee9de6cf58061108a08b5741991d9df45f6be374f3e685"
+      },
+      "vendor_check": {
+        "rva": "0x4d8d40",
+        "size": 34,
+        "bytes_at_start": "4883ec2833d233c9e8c3ffb8",
+        "sha256": "df04676295108dc10da2f353c792b519af0d15337c7099d4c673905303bddf2e"
+      },
+      "GNR_Tuners_constructor": {
+        "rva": "0x7a6330",
+        "size": 195,
+        "bytes_at_start": "48895c241048894c24085748",
+        "sha256": "cdc1c964e68c523a159ea4553ceb6b5bd895e3e9852b6c3651191c751e883b9c"
+      },
+      "GNR_Tuners_title": {
+        "rva": "0x1038588",
+        "size": 11,
+        "bytes_at_start": "474e522054756e65727300",
+        "sha256": "ec5c5b3f5142244415915aab0db3665233db0c6e0f77281a4dbfdc6d1d7dcacd"
+      },
+      "w790_apply": {
+        "rva": "0xd5aed0",
+        "size": 1055,
+        "bytes_at_start": "48895c241848897c24205548",
+        "sha256": "1d26fe0713795235715187bcb8a3938d6e6b302fb14e703f8c1b5fb4d9fa4563"
+      }
+    }
+  },
+  "counts": {
+    "original_menu_elf": 30,
+    "original_menu_windows": 30,
+    "original_paired_ocp_panels": 192,
+    "original_cut_panel_slots": 20,
+    "original_board_and_independent_dialog_constructors": 40,
+    "original_mc_constructor": 1,
+    "original_mc_and_vmin_slots": 24,
+    "original_total": 337,
+    "native_public_by_group": {
+      "menu": 150,
+      "same_OC_inputs": 288,
+      "short_followed_by_other_board": 40,
+      "two_independent_dialogs": 24,
+      "swapped_transport": 20,
+      "swapped_platform": 12,
+      "fresh_valid_after_rejections": 19,
+      "foreign_VMin_refresh_address": 7
+    },
+    "native_public_usable": 416,
+    "native_public_rejected": 144,
+    "native_public_total": 560
+  },
+  "hardware_accessed": false,
+  "menu": [
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "W790 / W890",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "WRX90E",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "W790 / W890",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "WRX90E",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "W790 / W890",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "WRX90E",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "W790 / W890",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "WRX90E",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "W790 / W890",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "WRX90E",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "W790 / W890",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "WRX90E",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "",
+      "elf": [],
+      "windows": []
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "W790 / W890",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "WRX90E",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "W790 / W890",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "WRX90E",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "W790 / W890",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "WRX90E",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "",
+      "elf": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "W790 / W890",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "WRX90E",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "",
+      "elf": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module",
+        "GNR Tuners"
+      ]
+    }
+  ],
+  "pe_rtti": {
+    "w790_mb": {
+      "ctor_vtable_lea_rva": "0xd5acd7",
+      "vtable_rva": "0x10901e8",
+      "type_descriptor_rva": "0x4527208",
+      "name": ".?AVw790_mb@@"
+    },
+    "w790_vrm_module": {
+      "ctor_vtable_lea_rva": "0xd5f291",
+      "vtable_rva": "0x1090460",
+      "type_descriptor_rva": "0x4527228",
+      "name": ".?AVw790_vrm_module@@"
+    },
+    "w890_mb": {
+      "ctor_vtable_lea_rva": "0xd65947",
+      "vtable_rva": "0x1090630",
+      "type_descriptor_rva": "0x4527250",
+      "name": ".?AVw890_mb@@"
+    },
+    "w890_vrm_module": {
+      "ctor_vtable_lea_rva": "0xd6a851",
+      "vtable_rva": "0x1090828",
+      "type_descriptor_rva": "0x4527270",
+      "name": ".?AVw890_vrm_module@@"
+    },
+    "gnr_tuners": {
+      "ctor_vtable_lea_rva": "0x7a634c",
+      "vtable_rva": "0x10383b0",
+      "type_descriptor_rva": "0x45241c0",
+      "name": ".?AVgnr_tuners@@"
+    }
+  },
+  "independent_dialogs": [
+    {
+      "b4_status": "0x80",
+      "button": "pushButton_4",
+      "row": 0,
+      "cut": false,
+      "original_word": 256,
+      "independent_write_page": 0,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 14,
+      "mc_outcome": "mc-refreshed"
+    },
+    {
+      "b4_status": "0x80",
+      "button": "pushButton_4",
+      "row": 0,
+      "cut": true,
+      "original_word": 320,
+      "independent_write_page": 1,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 0,
+      "mc_outcome": "vector-range-error"
+    },
+    {
+      "b4_status": "0x80",
+      "button": "pushButton_3",
+      "row": 0,
+      "cut": false,
+      "original_word": 256,
+      "independent_write_page": 0,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa8",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 14,
+      "mc_outcome": "mc-refreshed"
+    },
+    {
+      "b4_status": "0x80",
+      "button": "pushButton_3",
+      "row": 0,
+      "cut": true,
+      "original_word": 320,
+      "independent_write_page": 1,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa8",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 0,
+      "mc_outcome": "vector-range-error"
+    },
+    {
+      "b4_status": "0x80",
+      "button": "pushButton_2",
+      "row": 1,
+      "cut": false,
+      "original_word": 256,
+      "independent_write_page": 1,
+      "mc_write_page": 1,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 14,
+      "mc_outcome": "mc-refreshed"
+    },
+    {
+      "b4_status": "0x80",
+      "button": "pushButton_2",
+      "row": 1,
+      "cut": true,
+      "original_word": 320,
+      "independent_write_page": 0,
+      "mc_write_page": 1,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 0,
+      "mc_outcome": "vector-range-error"
+    },
+    {
+      "b4_status": "0x81",
+      "button": "pushButton_4",
+      "row": 0,
+      "cut": false,
+      "original_word": 256,
+      "independent_write_page": 0,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 14,
+      "mc_outcome": "mc-refreshed"
+    },
+    {
+      "b4_status": "0x81",
+      "button": "pushButton_4",
+      "row": 0,
+      "cut": true,
+      "original_word": 320,
+      "independent_write_page": 1,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 0,
+      "mc_outcome": "vector-range-error"
+    },
+    {
+      "b4_status": "0x81",
+      "button": "pushButton_3",
+      "row": 0,
+      "cut": false,
+      "original_word": 256,
+      "independent_write_page": 0,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa8",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 14,
+      "mc_outcome": "mc-refreshed"
+    },
+    {
+      "b4_status": "0x81",
+      "button": "pushButton_3",
+      "row": 0,
+      "cut": true,
+      "original_word": 320,
+      "independent_write_page": 1,
+      "mc_write_page": 0,
+      "independent_refresh_address": "0xa8",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 0,
+      "mc_outcome": "vector-range-error"
+    },
+    {
+      "b4_status": "0x81",
+      "button": "pushButton_2",
+      "row": 1,
+      "cut": false,
+      "original_word": 256,
+      "independent_write_page": 1,
+      "mc_write_page": 1,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 14,
+      "mc_outcome": "mc-refreshed"
+    },
+    {
+      "b4_status": "0x81",
+      "button": "pushButton_2",
+      "row": 1,
+      "cut": true,
+      "original_word": 320,
+      "independent_write_page": 0,
+      "mc_write_page": 1,
+      "independent_refresh_address": "0xa4",
+      "mc_refresh_address": "0xac",
+      "mc_qt_row_writes": 0,
+      "mc_outcome": "vector-range-error"
+    }
+  ],
+  "same_edits": [
+    {
+      "input": "0",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        3072,
+        3072,
+        3072,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        3072,
+        3072,
+        3072,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        3072,
+        1929,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        3072,
+        1929,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        3072,
+        62550,
+        3072,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        3072,
+        62550,
+        3072,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        291,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        291,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        1929,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        1929,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        291,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        291,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        4095,
+        65535,
+        4095,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        4095,
+        65535,
+        4095,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        65535,
+        1929,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        65535,
+        1929,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        4095,
+        62550,
+        4095,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        4095,
+        62550,
+        4095,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "linux",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        3072,
+        3072,
+        3072,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        3072,
+        3072,
+        3072,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        3072,
+        1929,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        3072,
+        1929,
+        3072
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        3072,
+        62550,
+        3072,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        3072,
+        62550,
+        3072,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "3072",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        0,
+        1110,
+        0,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "0xf123",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        291,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        291,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        1929,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        61731,
+        1929,
+        291
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        291,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        291,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "61731",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        4095,
+        65535,
+        4095,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        4095,
+        65535,
+        4095,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        65535,
+        1929,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        65535,
+        1929,
+        4095
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        4095,
+        62550,
+        4095,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        4095,
+        62550,
+        4095,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65535",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 0,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 0,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        3071,
+        3071,
+        3071
+      ],
+      "w890_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 5,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 5,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        3071,
+        1929,
+        3071
+      ],
+      "w890_labels": [
+        291,
+        0,
+        1929,
+        0
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 10,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 10,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        3071,
+        1110,
+        3071,
+        2748
+      ],
+      "w890_labels": [
+        0,
+        62550,
+        0,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 15,
+      "probe_status": "0x80",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    },
+    {
+      "input": "65536",
+      "refused_mask": 15,
+      "probe_status": "0x81",
+      "w790_source": "windows",
+      "w790_labels": [
+        291,
+        1110,
+        1929,
+        2748
+      ],
+      "w890_labels": [
+        291,
+        62550,
+        1929,
+        2748
+      ],
+      "w890_board_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_dialog_addresses": [
+        160,
+        164,
+        168,
+        172
+      ]
+    }
+  ],
+  "aborted_and_following_window": [
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 0,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 0,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 1,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        176
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 1,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        176
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 2,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        176,
+        176
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 2,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        176,
+        176
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 3,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        176,
+        176,
+        180
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 128,
+      "row": 3,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        176,
+        176,
+        180
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 0,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 0,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 1,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        164
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 1,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        164
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 2,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        164,
+        164
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 2,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        164,
+        164
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 3,
+      "missing_register": 4,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        164,
+        164,
+        168
+      ]
+    },
+    {
+      "board": "w890",
+      "probe_status": 129,
+      "row": 3,
+      "missing_register": 5,
+      "ec_gate": 0,
+      "read_addresses": [
+        160,
+        164,
+        164,
+        168
+      ]
+    },
+    {
+      "board": "w790",
+      "retained_page": 1,
+      "f2_length": 0,
+      "trace_events": 4,
+      "original_labels": [
+        2,
+        5,
+        81,
+        82
+      ]
+    },
+    {
+      "board": "w790",
+      "retained_page": 1,
+      "f2_length": 3,
+      "trace_events": 4,
+      "original_labels": [
+        2,
+        5,
+        81,
+        82
+      ]
+    },
+    {
+      "board": "w790",
+      "retained_page": 1,
+      "f2_length": 10,
+      "trace_events": 4,
+      "original_labels": [
+        2,
+        5,
+        81,
+        82
+      ]
+    },
+    {
+      "board": "w790",
+      "retained_page": 1,
+      "f2_length": 13,
+      "trace_events": 4,
+      "original_labels": [
+        2,
+        5,
+        81,
+        82
+      ]
+    }
+  ],
+  "shared_controls": [
+    [
+      "lineEdit_14",
+      "label_26"
+    ],
+    [
+      "lineEdit_15",
+      "label_27"
+    ],
+    [
+      "lineEdit_22",
+      "label_46"
+    ],
+    [
+      "lineEdit_23",
+      "label_47"
+    ]
+  ],
+  "legacy_quirk": [
+    "w890_vrm1929_ocp2_retains_high_nibble",
+    "w790_faon_f2_and_word_can_land_on_different_pages",
+    "w890_mc_apply_writes_base_0x80_refreshes_0xac",
+    "w890_dialog_vmin_uses_base_address_80"
+  ],
+  "limits": "PE workstation menu checks include the third GNR Tuners constructor and its original title. Its controls are outside the two board capture interfaces. W890 panel bodies in this cross-check use ELF only. The application-level controls use synthetic EC outcomes.",
+  "r6": "Trace the Windows-only GNR Tuners constructor 0x7a6330 and its first read at 0x7a63c9, including independent register/state ownership."
+}

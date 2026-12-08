@@ -1,0 +1,4189 @@
+{
+  "schema": 1,
+  "platform": "Pro WS WRX90E-SAGE SE",
+  "track": "B",
+  "panel": "tr5_mb2",
+  "originals": {
+    "linux": {
+      "file": "octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "functions": [
+        {
+          "function": "tr5_mb2::qt_static_metacall",
+          "rva": "0xa79950",
+          "size": 86,
+          "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+        },
+        {
+          "function": "first Apply Enable tail and unchecked branch",
+          "rva": "0x9ceef0",
+          "size": 486,
+          "sha256": "70fd1b919c0b333fa5a065d182f26f8316613b27a4190469e8302a1f6a414a5b"
+        },
+        {
+          "function": "EC::Wr_ECRAM",
+          "rva": "0x4b2950",
+          "size": 32,
+          "sha256": "643246a3ca377ee0d66507bc00ffd49728eb40a020af18d5956e62827723daf6"
+        },
+        {
+          "function": "banked writer",
+          "rva": "0xa7da50",
+          "size": 128,
+          "sha256": "e1bb545c6c5fb8fb716b76e56f1099c7f3af4fc4807d194ad40a8d96d6d561cf"
+        },
+        {
+          "function": "input buffer wait",
+          "rva": "0xa7d8b0",
+          "size": 53,
+          "sha256": "c49cb125f0bcc27e7c59b01936a0655a489f51aa96e1bd5c13b0ea3688d4f77d"
+        }
+      ],
+      "instructions": [
+        {
+          "rva": "0xa79978",
+          "bytes": "83fa03",
+          "instruction": "cmp edx, 3"
+        },
+        {
+          "rva": "0xa79987",
+          "bytes": "488b8008010000",
+          "instruction": "mov rax, qword ptr [rax + 0x108]"
+        },
+        {
+          "rva": "0xa7998e",
+          "bytes": "ffe0",
+          "instruction": "jmp rax"
+        },
+        {
+          "rva": "0x9cef4b",
+          "bytes": "e800c43e00",
+          "instruction": "call 0xdbb350"
+        },
+        {
+          "rva": "0x9cef52",
+          "bytes": "0f8448010000",
+          "instruction": "je 0x9cf0a0"
+        },
+        {
+          "rva": "0x9cef70",
+          "bytes": "e8db39aeff",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x9cef8b",
+          "bytes": "e8c039aeff",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x9cefa2",
+          "bytes": "e8a939aeff",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x9cefb7",
+          "bytes": "e89439aeff",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x9cf01f",
+          "bytes": "e83c8a4c00",
+          "instruction": "call 0xe97a60"
+        },
+        {
+          "rva": "0x9cf06d",
+          "bytes": "e8fee5ffff",
+          "instruction": "call 0x9cd670"
+        },
+        {
+          "rva": "0x9cf0b2",
+          "bytes": "e89938aeff",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x9cf0cc",
+          "bytes": "e87f38aeff",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0xa7d8b7",
+          "bytes": "b910270000",
+          "instruction": "mov ecx, 0x2710"
+        },
+        {
+          "rva": "0xa7d8c8",
+          "bytes": "ec",
+          "instruction": "in al, dx"
+        },
+        {
+          "rva": "0xa7d8d2",
+          "bytes": "740c",
+          "instruction": "je 0xa7d8e0"
+        },
+        {
+          "rva": "0xa7d8d4",
+          "bytes": "ebea",
+          "instruction": "jmp 0xa7d8c0"
+        },
+        {
+          "rva": "0xa7da76",
+          "bytes": "ee",
+          "instruction": "out dx, al"
+        },
+        {
+          "rva": "0xa7da86",
+          "bytes": "ee",
+          "instruction": "out dx, al"
+        },
+        {
+          "rva": "0xa7da94",
+          "bytes": "ee",
+          "instruction": "out dx, al"
+        },
+        {
+          "rva": "0xa7daa4",
+          "bytes": "ee",
+          "instruction": "out dx, al"
+        },
+        {
+          "rva": "0xa7dab2",
+          "bytes": "ee",
+          "instruction": "out dx, al"
+        },
+        {
+          "rva": "0xa7dac0",
+          "bytes": "ee",
+          "instruction": "out dx, al"
+        }
+      ]
+    },
+    "windows": {
+      "file": "Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "functions": [
+        {
+          "function": "constructor",
+          "rva": "0xce5520",
+          "size": 422,
+          "sha256": "e3c34774fea8901c671d726e914c7d868ba679abfa6f8cfaeca5c9bd67bd8811"
+        },
+        {
+          "function": "tr5_mb2::qt_static_metacall",
+          "rva": "0xd9dcc0",
+          "size": 71,
+          "sha256": "18f442ff2365b65402fa3d87264d67b5c9ac5a31cc598dedf15ff8ffa51c0d0a"
+        },
+        {
+          "function": "tr5_mb2::on_pushButton_7_clicked",
+          "rva": "0xce5a30",
+          "size": 593,
+          "sha256": "20d5d3161a63c8b42331e545971598341a499c42d9d085107e669b859ab42333"
+        },
+        {
+          "function": "tr5_mb2::on_pushButton_clicked",
+          "rva": "0xce5c90",
+          "size": 2823,
+          "sha256": "f0ca7ab49ad2ec506d20f8b54f6fca2a01f7f5b3abe3a3de62ed39a7602b9fe1"
+        },
+        {
+          "function": "banked writer",
+          "rva": "0x4d75e0",
+          "size": 438,
+          "sha256": "9b1937cd3c9c4db76359225b765713dd32a696db5ddfdf9bed0422cdb6af1a47"
+        }
+      ],
+      "instructions": [
+        {
+          "rva": "0xd9dcf2",
+          "bytes": "e9397df4ff",
+          "instruction": "jmp 0xce5a30"
+        },
+        {
+          "rva": "0xd9dcfc",
+          "bytes": "e98f7ff4ff",
+          "instruction": "jmp 0xce5c90"
+        },
+        {
+          "rva": "0xce557e",
+          "bytes": "66c787440100000001",
+          "instruction": "mov word ptr [rdi + 0x144], 0x100"
+        },
+        {
+          "rva": "0xce5627",
+          "bytes": "e8d4270000",
+          "instruction": "call 0xce7e00"
+        },
+        {
+          "rva": "0xce565b",
+          "bytes": "b1d2",
+          "instruction": "mov cl, 0xd2"
+        },
+        {
+          "rva": "0xce565d",
+          "bytes": "e86e975aff",
+          "instruction": "call 0x28edd0"
+        },
+        {
+          "rva": "0xce5664",
+          "bytes": "7407",
+          "instruction": "je 0xce566d"
+        },
+        {
+          "rva": "0xce566d",
+          "bytes": "c6874401000001",
+          "instruction": "mov byte ptr [rdi + 0x144], 1"
+        },
+        {
+          "rva": "0xce569a",
+          "bytes": "ff15f0422a00",
+          "instruction": "call qword ptr [rip + 0x2a42f0]"
+        },
+        {
+          "rva": "0xce7b63",
+          "bytes": "4c8d0522bb3200",
+          "instruction": "lea r8, [rip + 0x32bb22]"
+        },
+        {
+          "rva": "0xce7c17",
+          "bytes": "488b9f80010000",
+          "instruction": "mov rbx, qword ptr [rdi + 0x180]"
+        },
+        {
+          "rva": "0xce7c29",
+          "bytes": "4c8d0568ba3200",
+          "instruction": "lea r8, [rip + 0x32ba68]"
+        },
+        {
+          "rva": "0xce7c6b",
+          "bytes": "4c8d0532ba3200",
+          "instruction": "lea r8, [rip + 0x32ba32]"
+        },
+        {
+          "rva": "0xce8cbb",
+          "bytes": "4989bee0000000",
+          "instruction": "mov qword ptr [r14 + 0xe0], rdi"
+        },
+        {
+          "rva": "0xce8cc6",
+          "bytes": "488d1507a93200",
+          "instruction": "lea rdx, [rip + 0x32a907]"
+        },
+        {
+          "rva": "0xce94d0",
+          "bytes": "4989be60010000",
+          "instruction": "mov qword ptr [r14 + 0x160], rdi"
+        },
+        {
+          "rva": "0xce94db",
+          "bytes": "488d15faa03200",
+          "instruction": "lea rdx, [rip + 0x32a0fa]"
+        },
+        {
+          "rva": "0xce9732",
+          "bytes": "4989be80010000",
+          "instruction": "mov qword ptr [r14 + 0x180], rdi"
+        },
+        {
+          "rva": "0xce973d",
+          "bytes": "488d15ac513100",
+          "instruction": "lea rdx, [rip + 0x3151ac]"
+        },
+        {
+          "rva": "0xce97ce",
+          "bytes": "4989be88010000",
+          "instruction": "mov qword ptr [r14 + 0x188], rdi"
+        },
+        {
+          "rva": "0xce97d9",
+          "bytes": "488d15089e3200",
+          "instruction": "lea rdx, [rip + 0x329e08]"
+        },
+        {
+          "rva": "0xce5a5d",
+          "bytes": "ff1535402a00",
+          "instruction": "call qword ptr [rip + 0x2a4035]"
+        },
+        {
+          "rva": "0xce5a69",
+          "bytes": "ff15091c2a00",
+          "instruction": "call qword ptr [rip + 0x2a1c09]"
+        },
+        {
+          "rva": "0xce5a80",
+          "bytes": "80bf4401000000",
+          "instruction": "cmp byte ptr [rdi + 0x144], 0"
+        },
+        {
+          "rva": "0xce5a93",
+          "bytes": "e898b455ff",
+          "instruction": "call 0x240f30"
+        },
+        {
+          "rva": "0xce5aa9",
+          "bytes": "e802d34fff",
+          "instruction": "call 0x1e2db0"
+        },
+        {
+          "rva": "0xce5ae9",
+          "bytes": "e872955aff",
+          "instruction": "call 0x28f060"
+        },
+        {
+          "rva": "0xce5af1",
+          "bytes": "e82a9b5aff",
+          "instruction": "call 0x28f620"
+        },
+        {
+          "rva": "0xce5b1a",
+          "bytes": "81fb0000434d",
+          "instruction": "cmp ebx, 0x4d430000"
+        },
+        {
+          "rva": "0xce5b25",
+          "bytes": "e8261137ff",
+          "instruction": "call 0x56c50"
+        },
+        {
+          "rva": "0xce5b2d",
+          "bytes": "7408",
+          "instruction": "je 0xce5b37"
+        },
+        {
+          "rva": "0xce5b32",
+          "bytes": "e8691137ff",
+          "instruction": "call 0x56ca0"
+        },
+        {
+          "rva": "0xce5b69",
+          "bytes": "745f",
+          "instruction": "je 0xce5bca"
+        },
+        {
+          "rva": "0xce5ba7",
+          "bytes": "e824985aff",
+          "instruction": "call 0x28f3d0"
+        },
+        {
+          "rva": "0xce5bb6",
+          "bytes": "3d00004342",
+          "instruction": "cmp eax, 0x42430000"
+        },
+        {
+          "rva": "0xce5bc0",
+          "bytes": "7508",
+          "instruction": "jne 0xce5bca"
+        },
+        {
+          "rva": "0xce5bc5",
+          "bytes": "e8d61037ff",
+          "instruction": "call 0x56ca0"
+        },
+        {
+          "rva": "0xce5bca",
+          "bytes": "e891945aff",
+          "instruction": "call 0x28f060"
+        },
+        {
+          "rva": "0xce5c13",
+          "bytes": "e858925aff",
+          "instruction": "call 0x28ee70"
+        },
+        {
+          "rva": "0xce6666",
+          "bytes": "ff15ec302a00",
+          "instruction": "call qword ptr [rip + 0x2a30ec]"
+        },
+        {
+          "rva": "0xce667f",
+          "bytes": "e85c0f7fff",
+          "instruction": "call 0x4d75e0"
+        },
+        {
+          "rva": "0xce6694",
+          "bytes": "e8470f7fff",
+          "instruction": "call 0x4d75e0"
+        },
+        {
+          "rva": "0xce66a4",
+          "bytes": "e8370f7fff",
+          "instruction": "call 0x4d75e0"
+        },
+        {
+          "rva": "0xce66b5",
+          "bytes": "e8260f7fff",
+          "instruction": "call 0x4d75e0"
+        },
+        {
+          "rva": "0xce672b",
+          "bytes": "ff1507322a00",
+          "instruction": "call qword ptr [rip + 0x2a3207]"
+        },
+        {
+          "rva": "0xce674a",
+          "bytes": "e851000000",
+          "instruction": "call 0xce67a0"
+        },
+        {
+          "rva": "0x4d7614",
+          "bytes": "f645f002",
+          "instruction": "test byte ptr [rbp - 0x10], 2"
+        },
+        {
+          "rva": "0x4d7632",
+          "bytes": "75ec",
+          "instruction": "jne 0x4d7620"
+        },
+        {
+          "rva": "0x4d7774",
+          "bytes": "b962000000",
+          "instruction": "mov ecx, 0x62"
+        },
+        {
+          "rva": "0x4d7791",
+          "bytes": "e98a16b9ff",
+          "instruction": "jmp 0x68e20"
+        }
+      ]
+    }
+  },
+  "legacy_quirk": [
+    "tr5_enable_input_buffer_wait_has_no_deadline",
+    "tr5_windows_clock_button_blank_clk1_reaches_setter"
+  ],
+  "scope": "Original button/dispatcher code, banked writes and busy loops execute under Unicorn. No device I/O. Enable's four pre-write reads are fixed independent byte replies. The finite persistent-busy observation ends after eight polls. A separate run clears bit 1 after 10000 busy polls. Linux initializes ECX to 10000 but never decrements it; Windows loops on the byte alone. The Windows clock setter, signature, selector and independent readback functions are synthetic call boundaries. No physical change, timing, or signature interpretation is claimed.",
+  "qt_clock_boundary": {
+    "module": "Qt5Core.dll",
+    "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "method": "The replay supplies the listed imported Qt conversion/formatting results. On Windows --qt-core verifies them by invoking the original DLL.",
+    "toDouble_null_ok": [
+      {
+        "text": "",
+        "value": 0.0
+      },
+      {
+        "text": "bad",
+        "value": 0.0
+      },
+      {
+        "text": "1,5",
+        "value": 0.0
+      },
+      {
+        "text": "100.125",
+        "value": 100.125
+      },
+      {
+        "text": " 96.5 ",
+        "value": 96.5
+      },
+      {
+        "text": "0",
+        "value": 0.0
+      }
+    ],
+    "number_g_6": [
+      {
+        "value": 102.10005,
+        "text": "102.1"
+      },
+      {
+        "value": 93.75,
+        "text": "93.75"
+      },
+      {
+        "value": 101.125,
+        "text": "101.125"
+      }
+    ]
+  },
+  "enable_gate_ports": [
+    [
+      102,
+      129
+    ],
+    [
+      98,
+      255
+    ],
+    [
+      98,
+      2
+    ],
+    [
+      102,
+      129
+    ],
+    [
+      98,
+      "register"
+    ],
+    [
+      98,
+      "value"
+    ]
+  ],
+  "enable_linux_pe_pairs": [
+    {
+      "checked": false,
+      "register": null,
+      "gate": null,
+      "busy_replies": 0,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          true
+        ],
+        [
+          93,
+          243,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "widget_checked_request": false,
+      "notice": true,
+      "refresh_call_reached": true,
+      "target_polls": 0
+    },
+    {
+      "checked": false,
+      "register": 89,
+      "gate": 0,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 89,
+      "gate": 1,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 89,
+      "gate": 2,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 89,
+      "gate": 3,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 89,
+      "gate": 4,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 89,
+      "gate": 5,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 0,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 1,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 2,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 3,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 4,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 5,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": false,
+      "register": 93,
+      "gate": 5,
+      "busy_replies": 10000,
+      "rejected": [
+        89,
+        93
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          89,
+          8,
+          false
+        ],
+        [
+          93,
+          243,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": false,
+      "notice": true,
+      "refresh_call_reached": true,
+      "target_polls": 10001
+    },
+    {
+      "checked": true,
+      "register": null,
+      "gate": null,
+      "busy_replies": 0,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          true
+        ],
+        [
+          93,
+          251,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 251,
+        "0x59": 8
+      },
+      "widget_checked_request": true,
+      "notice": true,
+      "refresh_call_reached": true,
+      "target_polls": 0
+    },
+    {
+      "checked": true,
+      "register": 88,
+      "gate": 0,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 88,
+      "gate": 1,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 88,
+      "gate": 2,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 88,
+      "gate": 3,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 88,
+      "gate": 4,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 88,
+      "gate": 5,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          88
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 92,
+      "gate": 0,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 92,
+      "gate": 1,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 92,
+      "gate": 2,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 92,
+      "gate": 3,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 92,
+      "gate": 4,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 92,
+      "gate": 5,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          92
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 89,
+      "gate": 0,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 89,
+      "gate": 1,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 89,
+      "gate": 2,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 89,
+      "gate": 3,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 89,
+      "gate": 4,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 89,
+      "gate": 5,
+      "busy_replies": null,
+      "rejected": [],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 0,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 1,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 2,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 3,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 4,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 5,
+      "busy_replies": null,
+      "rejected": [
+        89
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": false,
+      "refresh_call_reached": false,
+      "target_polls": 8
+    },
+    {
+      "checked": true,
+      "register": 93,
+      "gate": 5,
+      "busy_replies": 10000,
+      "rejected": [
+        89,
+        93
+      ],
+      "linux_equals_windows": true,
+      "writes": [
+        [
+          88,
+          2,
+          true
+        ],
+        [
+          92,
+          165,
+          true
+        ],
+        [
+          89,
+          8,
+          false
+        ],
+        [
+          93,
+          251,
+          false
+        ]
+      ],
+      "pending_wire_prefix": [],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "widget_checked_request": true,
+      "notice": true,
+      "refresh_call_reached": true,
+      "target_polls": 10001
+    }
+  ],
+  "pe_status_read_failed_buffer_unchanged": {
+    "writes": [
+      [
+        88,
+        2,
+        true
+      ]
+    ],
+    "pending_wire_prefix": [],
+    "bank2": {
+      "0x5c": 167,
+      "0x58": 2,
+      "0x5d": 243,
+      "0x59": 103
+    },
+    "widget_checked_request": true,
+    "notice": false,
+    "refresh_call_reached": false,
+    "target_polls": 8
+  },
+  "windows_apply_bclk": [
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x42430001",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x42430001",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x4242ffff",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x4242ffff",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d420001",
+      "signature0": "0x42430001",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d420001",
+      "signature0": "0x42430001",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d420001",
+      "signature0": "0x4242ffff",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d420001",
+      "signature0": "0x4242ffff",
+      "selector": 0,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x42430001",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x42430001",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "side_effect_b",
+          96.5
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x4242ffff",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x4242ffff",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d420001",
+      "signature0": "0x42430001",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d420001",
+      "signature0": "0x42430001",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "side_effect_b",
+          96.5
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d420001",
+      "signature0": "0x4242ffff",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d420001",
+      "signature0": "0x4242ffff",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x42430001",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x42430001",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x4242ffff",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d43ffff",
+      "signature0": "0x4242ffff",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "side_effect_b",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d420001",
+      "signature0": "0x42430001",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d420001",
+      "signature0": "0x42430001",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": "",
+      "signature1": "0x4d420001",
+      "signature0": "0x4242ffff",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d420001",
+      "signature0": "0x4242ffff",
+      "selector": 2,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": false,
+      "clk1_text": "",
+      "clk0_text": "",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "alternate_write1",
+          0.0
+        ],
+        [
+          "alternate_read1"
+        ],
+        [
+          "setText",
+          224,
+          "101.125"
+        ]
+      ],
+      "display": [
+        "101.125",
+        ""
+      ]
+    },
+    {
+      "d2": false,
+      "clk1_text": "bad",
+      "clk0_text": "0",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "alternate_write1",
+          0.0
+        ],
+        [
+          "alternate_read1"
+        ],
+        [
+          "setText",
+          224,
+          "101.125"
+        ]
+      ],
+      "display": [
+        "101.125",
+        "0"
+      ]
+    },
+    {
+      "d2": false,
+      "clk1_text": "1,5",
+      "clk0_text": "bad",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "alternate_write1",
+          0.0
+        ],
+        [
+          "alternate_read1"
+        ],
+        [
+          "setText",
+          224,
+          "101.125"
+        ]
+      ],
+      "display": [
+        "101.125",
+        "bad"
+      ]
+    },
+    {
+      "d2": false,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "alternate_write1",
+          100.125
+        ],
+        [
+          "alternate_read1"
+        ],
+        [
+          "setText",
+          224,
+          "101.125"
+        ]
+      ],
+      "display": [
+        "101.125",
+        " 96.5 "
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "",
+      "clk0_text": "",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          0.0
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          0.0
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "bad",
+      "clk0_text": "0",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          0.0
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          0.0
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          0.0
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "side_effect_b",
+          0.0
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "1,5",
+      "clk0_text": "bad",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          0.0
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          0.0
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          0.0
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "side_effect_b",
+          0.0
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "clk1_text": "100.125",
+      "clk0_text": " 96.5 ",
+      "signature1": "0x4d430000",
+      "signature0": "0x42430000",
+      "selector": 1,
+      "events": [
+        [
+          "text",
+          224
+        ],
+        [
+          "read1"
+        ],
+        [
+          "write1",
+          100.125
+        ],
+        [
+          "signature1"
+        ],
+        [
+          "construct"
+        ],
+        [
+          "selector"
+        ],
+        [
+          "side_effect_a",
+          100.125
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "text",
+          352
+        ],
+        [
+          "write0",
+          96.5
+        ],
+        [
+          "signature0"
+        ],
+        [
+          "side_effect_b",
+          96.5
+        ],
+        [
+          "read1"
+        ],
+        [
+          "setText",
+          224,
+          "102.1"
+        ],
+        [
+          "read0"
+        ],
+        [
+          "setText",
+          352,
+          "93.75"
+        ],
+        [
+          "destroy"
+        ]
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    }
+  ],
+  "linux_dispatch": [
+    {
+      "slot": 3,
+      "call_type": 0,
+      "dispatch": "closeEvent"
+    },
+    {
+      "slot": 4,
+      "call_type": 0,
+      "dispatch": null
+    },
+    {
+      "slot": 3,
+      "call_type": 1,
+      "dispatch": null
+    },
+    {
+      "slot": 0,
+      "call_type": 0,
+      "dispatch": "refresh"
+    },
+    {
+      "slot": 1,
+      "call_type": 0,
+      "dispatch": "first Apply"
+    },
+    {
+      "slot": 2,
+      "call_type": 0,
+      "dispatch": "second Apply"
+    }
+  ],
+  "windows_constructor": [
+    {
+      "d2": false,
+      "device_6c": false,
+      "events": [
+        [
+          "probe",
+          210
+        ],
+        [
+          "hide",
+          392
+        ],
+        [
+          "hide",
+          352
+        ],
+        [
+          "probe",
+          108
+        ]
+      ],
+      "alternate_clock": true
+    },
+    {
+      "d2": false,
+      "device_6c": true,
+      "events": [
+        [
+          "probe",
+          210
+        ],
+        [
+          "hide",
+          392
+        ],
+        [
+          "hide",
+          352
+        ],
+        [
+          "probe",
+          108
+        ]
+      ],
+      "alternate_clock": true
+    },
+    {
+      "d2": true,
+      "device_6c": false,
+      "events": [
+        [
+          "probe",
+          210
+        ],
+        [
+          "step_size"
+        ],
+        [
+          "probe",
+          108
+        ]
+      ],
+      "alternate_clock": false
+    },
+    {
+      "d2": true,
+      "device_6c": true,
+      "events": [
+        [
+          "probe",
+          210
+        ],
+        [
+          "step_size"
+        ],
+        [
+          "probe",
+          108
+        ]
+      ],
+      "alternate_clock": false
+    }
+  ],
+  "executed": {
+    "enable_linux": 40,
+    "enable_windows": 41,
+    "windows_apply_bclk": 32,
+    "linux_dispatch": 6,
+    "windows_constructor": 4,
+    "total": 123
+  },
+  "r6": "Trace the identified PE alternate/D2 clock writer and side-effect callees to independent simulated bus transactions; compare construction and persisted clock state across windows."
+}

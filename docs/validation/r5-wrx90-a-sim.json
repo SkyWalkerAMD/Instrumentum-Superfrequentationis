@@ -1,0 +1,92 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "round": "R5",
+  "hardware_accessed": false,
+  "instruction_evidence": "docs/validation/r5-wrx90-a-rea.json",
+  "source_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+  "core_test": "gui/tests/r5_wrx90_a_core_test.cpp",
+  "simulated_core_cases": 322,
+  "simulated_by_category": {
+    "phase": 256,
+    "scheduler": 10,
+    "adjustment": 18,
+    "init": 8,
+    "host_grid": 4,
+    "rejected": 26
+  },
+  "core_output": "WRX90E 1405 simulated captures: phase=256 scheduler=10 adjustment=18 init=8 host_grid=4 rejected=26 total=322",
+  "gui": "Board Panel / first-apply capture, exact DMI Pro WS WRX90E-SAGE SE",
+  "cli": "board-panel-decode --file FILE",
+  "fixtures": {
+    "analysis/fixtures/board-wrx90e-tmc-runtime-1405.json": {
+      "sha256": "3b8c76168ff8a82dc32a50662fc909268d179cb99113112dd8d4029fea71003c",
+      "stored_word": 348,
+      "fields": {
+        "phase": "0x00",
+        "event_latch": "0x82",
+        "timer0_irqs": "6",
+        "dispatches": "4",
+        "service_calls": "2",
+        "adjust_writes": "1",
+        "slot5": "Queued",
+        "active": "0x0164",
+        "queued": "0x0180",
+        "pending": "0x20",
+        "flags": "0x12"
+      }
+    },
+    "analysis/fixtures/board-wrx90e-tmc-init-1405.json": {
+      "sha256": "4aa8d4413b19e475a1746a22703a43434ec8701fa283af45a7f85f051d16e250",
+      "stored_word": 42330,
+      "fields": {
+        "phase": "0x02",
+        "event_latch": "0x00",
+        "timer0_irqs": "1",
+        "dispatches": "1",
+        "service_calls": "1",
+        "adjust_writes": "0",
+        "selector_byte": "0x68",
+        "output_block": "0xA1 0x05 0x01 0x55 0x01 0xFF",
+        "runtime_bounds": "0x0120..0x01FF",
+        "slot5": "No low-byte write accepted",
+        "active": "0x0155",
+        "queued": "0x0155",
+        "pending": "0x00",
+        "flags": "0x81"
+      }
+    }
+  },
+  "original_differential": {
+    "scenarios": 310,
+    "by_category": {
+      "phase_byte_sweep": 256,
+      "ordered_event_sequences": 9,
+      "slot5_immediate_adjustments": 28,
+      "boot_channel_configuration": 3,
+      "runtime_channel_configuration": 4,
+      "host_to_channel_sequences": 10
+    },
+    "ordered_trace_prefix_comparisons": 68,
+    "phase_bytes_sha256": "34cb4a3022479355c0ff9113fd24ffa8709bffaa31655733ab5c09f856dcf69b",
+    "scope": "Slot-5 results use the original replay. Extra event-prefix checks overlap the nine ordered sequences. The raw timer SFR setup, eight other-slot adjustments and reset-code routing have separate original evidence."
+  },
+  "evidence_boundaries": {
+    "timer0_reload": "0xf63b",
+    "timer_increments_to_overflow": 2501,
+    "elapsed_service_time": null,
+    "timer_frequency_hz": null,
+    "normal_slot5_adjust_caller": null,
+    "physical_output_pin": null,
+    "pwm_or_dac": null,
+    "physical_units": null,
+    "event_dispatch": "Entry 1 only; the full scan also services other pending event bits.",
+    "init_output": "Explicit 0x0340 block on the 0x0200 boot/recovery branch.",
+    "load_defaults": "Explicit 0xa661 slot-5 initialization; preserves XDATA[0x0004]."
+  },
+  "legacy_quirk": [
+    "wrx90e_tmc_timer0_pending_bit_coalesces",
+    "wrx90e_tmc_init_equal_active_retains_request"
+  ],
+  "r6": "Resolve the MBEC peripheral register map, channel-5 selector 0x25 pin mux and schematic net, then pin function/transfer curve; identify timer clock/divider against SFR 0x86 bit 1 and independent timing evidence. Distinguish callable adjustment bodies from actual board-event callers."
+}

@@ -1,5 +1,7 @@
 # 原版主板面板的离线回放
 
+R5 的可导入样本覆盖两种原版 TR5 窗口、W790 两台控制器的八框 Apply、W890 双地址写入与刷新、Z790 两套时序入口和 X870E 固件文件比较。[第五轮双线复验](#第五轮双线复验) · [R5 原函数和验证结果](validation/r5-platform-summary.md)
+
 在 **Memory / Motherboard → Original board panel → Open board capture…** 打开 JSON，或给 `octool-cli board-panel-decode --file` 传入同一文件。两个入口调用同一个核心解码器。每行保留原 Qt 控件名、字段名、原始输入、显示文本和原窗口可见性。CLI 的 `data.hardware_accessed` 为 `false`。导入失败会清除上一个文件的字段。
 
 ## R1–R4 收口验证
@@ -217,3 +219,67 @@ X870E Track B 还复核了 **AMD tuning → SMU / curves → Compare with MP5 ta
 | TRX50 | [步长设置、两路回读和备用窗口](../analysis/tools/replay-r4-trx50-clocks.py) | [第二枚 Apply 与整页刷新](../analysis/tools/replay-r4-trx50-second-apply.py) |
 | Z790 | [四行 MMIO 读取](../analysis/tools/replay-r4-z790-adjacent-mmio.py) | [ADL Times 四笔邮箱读取](../analysis/tools/replay-r4-z790-primary.py) |
 | X870E | [每目标 12 行 PM](../analysis/tools/firmware-granite-r4-target-rows.py) | [两个 DXE 的 APOB 选择](../analysis/tools/replay-r4-x870e-apob-pair.py) |
+
+## 第五轮双线复验
+
+板型捕获从 **Memory / Motherboard → Original board panel → Open board capture…** 打开，也可用 `octool-cli board-panel-decode --file FILE`。捕获决定打开哪种原窗口，以及可编辑的原控件。`--panel-edit CONTROL=VALUE` 可重复，用于重放当前捕获支持的编辑框或下拉索引。表中的拒写、EC 等待和时钟读数均由文件给出。[CLI 入口断言](../cli/test_r5_platforms.py) · [原指令、样本与 R6 交接](validation/r5-platform-summary.md)
+
+下列入口随 `fac7eea` 在真实 Linux CLI 和 Qt 5.15.13 的 XCB 控件中复核。CLI 的 965 个 R5 子进程含普通文件导入、命令行编辑和六批逐项差分。GUI 从控件的文件加载入口核对导入后的状态和下一次操作，6 个功能用例及初始化、清理全部通过。[真实 CLI 子进程](validation/r5-cli.json) · [XCB 面板与控件检查](validation/r5-gui-integration.json)
+
+| 平台 | Track A 的入口与样本结果 | Track B 的入口与样本结果 |
+|---|---|---|
+| WRX90E | `first-apply` 识别完整型号 `Pro WS WRX90E-SAGE SE` 和 `tmc_firmware_1405`。运行样本给 Timer0 六次中断，产生四次分派、两次服务和一次显式加减写，活动字为 `0x0164`，排队目标为 `0x0180`。初始化样本可单独查看六个通道字节。[运行与服务](../analysis/fixtures/board-wrx90e-tmc-runtime-1405.json) · [通道初始化](../analysis/fixtures/board-wrx90e-tmc-init-1405.json) | Windows `tr5_mb2` 的 **Apply BCLK** 接受 CLK1/CLK0 独立输入。样本中 CLK1 设置被拒，随后两路读回显示 102.1 和 93.75。Linux 同一元对象槽进入 `closeEvent`。另一份样本在写 Enable 的第二笔 `5c` 时等待，第一笔 `58` 已生效，尚未显示 `Applied!`。[两个时钟](../analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json) · [Enable 部分写](../analysis/fixtures/board-wrx90e-enable-write-pending.json) |
+| W790 | `vcore-fivra-ocp-apply` 用 `lineEdit_14/15` 编辑 `0xbe` 两页的 `0x46`。在同一模拟位置切换 EC bank，`label_26` 在 Windows 显示 2868，切换为 `source_build=linux-1506` 显示 564。缺少高字节的样本保留旧标签 71、72 和已经弹出的通知。[两版读数](../analysis/fixtures/board-w790-vcore-fivra-ocp-windows.json) · [缺高字节](../analysis/fixtures/board-w790-vcore-fivra-ocp-short.json) | `faon-ehv-combined-apply` 按 `lineEdit_20..23` 顺序操作 `0xbc` 两页。首笔选页失败的样本将 F2 写到页 1、`0x28` 写到页 0，四个标签为 7、8、701、802。另一份样本在索引 13 中止，保留四个旧标签。[四框合并 Apply](../analysis/fixtures/board-w790-faon-ehv-combined-apply.json) · [短 F2](../analysis/fixtures/board-w790-faon-ehv-combined-short-f2.json) |
+| W890 | `vrm-mc-apply` 捕获展示独立 VRM 窗口中的 MC 行。三个编辑框和四个下拉分别决定本行向 `0x80` 送出的数据，`0xac` 的独立回复供刷新使用。MC0 样本写出 DVID `0xe9`，回显 `comboBox_19/20` 为 4、3。短块保留已完成的写入。[独立读写](../analysis/fixtures/board-w890-vrm-mc-apply.json) · [刷新短块](../analysis/fixtures/board-w890-vrm-mc-apply-short.json) | 主板 `board-ocp-apply` 样本四行显示 1、62004、3、4。第二个 OCP 回字中断时保留全部旧标签。独立窗口 `vrm-vmin-apply` 的样本向 `0x80` 写字 256，刷新从 `0xa4` 读取。[主板 OCP](../analysis/fixtures/board-w890-ocp-apply.json) · [缺回字](../analysis/fixtures/board-w890-ocp-short.json) · [独立窗口 VMin](../analysis/fixtures/board-w890-vrm-vmin-apply.json) |
+| TRX50 | 备用 `tr5_mb` 的 `manual-bclk-apply` 捕获使用小写 `trx50` 和原菜单的备用路由条件。样本在手工操作结束后仍显示编辑值 125、160，显式刷新后变成 124.224、160。含大写 `TRX50` 的正常板名优先进入 `tr5_mb2`。[手工改频](../analysis/fixtures/board-tr5-manual-bclk.json) · [拒写](../analysis/fixtures/board-tr5-manual-bclk-refused.json) · [内部 FCH](../analysis/fixtures/board-tr5-manual-bclk-internal.json) | `tr5_mb2` 第二枚 `loadline-apply` 到第二路 `word-status` 时，模拟器已接受第一路、拒绝第二路，`label_20` 仍为 `old LL0`，尚未弹窗。两块 TR5 主板共用此入口。[第二通道写等待](../analysis/fixtures/board-trx50-loadline-write-wait.json) |
+| Z790 | **Intel Controls → Memory timings → Open snapshot…** 或 `intel-memory-decode --file`。前五行依次为 5、2、2、98、31。`trefsbrd` 的 MMIO 和 ADL Times 邮箱读数分别为 144 和 18。若第六次 MMIO 读取仍在等待，五个值仅保留在格式器缓冲区。[两种来源](../analysis/fixtures/z790-adl-reset-rows-simulated.json) · [第六读等待](../analysis/fixtures/z790-adl-reset-rows-wait-simulated.json) | 在 **Original board panel** 打开 `tvb-write`，索引 17 的 bit 3 SET 被拒，bit 4 SET 被接受，最后提示 `Applied!`。截断输入可让第一笔生效，第二笔等待。独立 `tvb-report` 捕获保留原标签 `TVB VMax Sress Disabled`，展示未确认回字。[双 SET](../analysis/fixtures/z790-tvb-write.json) · [中断](../analysis/fixtures/z790-tvb-write-truncated.json) · [独立报告](../analysis/fixtures/z790-tvb-report.json) |
+| X870E | **AMD tuning → PM telemetry → Open PM snapshot...** 或 `amd-pm-decode --file`。第 295 字包含 `44 43 20 20`，即固件软件标签 `DC` 后跟两个空格。目标 1 在紧凑表中占槽 0，行 8 的字节偏移为 `0x714`。第二次采集经过零时间差分支，沿用旧源值。**Compare HOB and PM table…** 也可按目标和行取表字。[PM 生产者样本](../analysis/fixtures/x870e-pm-producers-r5.json) · [目标 1 的 HOB](../analysis/fixtures/granite-hob-pm-target1.hob) · [目标表](../analysis/fixtures/granite-hob-pm-target1.pm) | **AMD tuning → SMU / curves → Compare with MP5 table…** 接受一份 SMU 本地镜像和 60 字节的 MP5 表。样本有 7/15 个点相同，五档匹配掩码为 `[7,7,1,0,0]`。假设起始表未知且本轮正序发送，完整写入档数可以为 0、1 或 2。`same_boot_verified` 与 `mp5_commit_verified` 均为 false。[SMU 本地压缩输入](../analysis/fixtures/granite-shaper-upload-local.qz) · [MP5 半档样本](../analysis/fixtures/granite-shaper-mp5-partial-r5.bin) |
+
+W790 的 `vrm-second-apply` 可在一次操作中联动前四个 `0xbe` 编辑和后四个 `0xbc` 编辑。样本的八个标签依次为 7、6、127、490、2、8、701、802。短 F2 样本展示第一台设备已经接受的写入，通知尚未出现。另一份样本在八项 Apply 发出通知后卡在刷新，保留八个旧标签。[八框 Apply](../analysis/fixtures/board-w790-vrm-second-apply.json) · [写入阶段短 F2](../analysis/fixtures/board-w790-vrm-second-short-f2.json) · [提示后等待读回](../analysis/fixtures/board-w790-vrm-second-refresh-wait.json)
+
+X870E 的 **AMD tuning → SMU / curves → Compare APOB descriptor HOB…** 仍先选 HOB 列表，再选独立 APOB 容器。截断样本的首个匹配 GUID 在偏移 8，声明记录长 40 字节，实得 36 字节。`descriptor_prefix` 中已能看到支持字节 128 和声明大小 `0xffffffff`，64 位指针只到一半，故 `pointer=null`。旧的 `error=-22`、`descriptor_found=false` 仍保留，`same_boot_verified=false`。完整 GUID 之前的残损记录不能用后方任意字节补齐。[短 HOB](../analysis/fixtures/granite-apob-prefix-pointer-short-r5.hoblist) · [独立 APOB 容器](../analysis/fixtures/granite-apob-pair-r4.apob) · [两份 DXE 的观察边界](validation/r5-x870e-adversarial.json)
+
+在源码根目录运行下列示例。W890 只能向所选 MC 行提供该行控件，GUI 与 CLI 随后均按刷新回复更新可见值。[控件和返回值断言](../cli/test_r5_platforms.py)
+
+```sh
+octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-tmc-runtime-1405.json
+octool-cli board-panel-decode --file analysis/fixtures/board-w790-faon-ehv-combined-short-f2.json --faon-ll "" --faon-ocp 301
+octool-cli board-panel-decode --file analysis/fixtures/board-w790-vrm-second-apply.json --panel-edit lineEdit_23=1234
+octool-cli board-panel-decode --file analysis/fixtures/board-w890-vrm-mc-apply.json --panel-edit comboBox_19=6 --panel-edit lineEdit_13=1200
+octool-cli board-panel-decode --file analysis/fixtures/board-tr5-manual-bclk.json
+octool-cli intel-memory-decode --file analysis/fixtures/z790-adl-reset-rows-wait-simulated.json
+octool-cli board-panel-decode --file analysis/fixtures/z790-tvb-write.json --panel-edit lineEdit_2=bad
+octool-cli amd-pm-decode --file analysis/fixtures/x870e-pm-producers-r5.json
+octool-cli amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --descriptor-hob analysis/fixtures/granite-apob-prefix-pointer-short-r5.hoblist
+```
+
+将原 SMU 镜像解入项目的临时目录后，可以直接核对五档掩码。`--smu-local` 对应解压后的 SMU 本地镜像，`--mp5-file` 对应 60 字节设备接收表。[逐档 CLI 差分](../analysis/tools/check-r5-x870e-shaper.py)
+
+```sh
+python -c "from pathlib import Path; import zlib; p=Path('.tmp-codex/tmp'); p.mkdir(parents=True, exist_ok=True); b=Path('analysis/fixtures/granite-shaper-upload-local.qz').read_bytes(); (p/'r5-smu-local.bin').write_bytes(zlib.decompress(b[4:]))"
+octool-cli amd-curve-shaper-preview --smu-local .tmp-codex/tmp/r5-smu-local.bin --mp5-file analysis/fixtures/granite-shaper-mp5-partial-r5.bin
+```
+
+### 用原件重跑第五轮
+
+每份回放器从固定版本的原应用或固件取指令，`--check docs/validation/r5-平台-轨道-rea.json` 对比归档。WRX90E A 的输入是华硕 1405 CAP，TRX50 A 的 Windows 文件参数名为 `--pe`。X870E B 分别读取 SMU、MP5 的原镜像及其反汇编清单。[原件 SHA-256、样例及独立审计](validation/r5-platform-summary.md#并行分工与验证)
+
+| 平台 | Track A 原件回放器 | Track B 原件回放器 |
+|---|---|---|
+| WRX90E | [8051 中断、初始化与活动字](../analysis/tools/replay-r5-wrx90-a.py) | [两版 Enable 及 Windows 主窗口 BCLK](../analysis/tools/replay-r5-wrx90-b.py) |
+| W790 | [VCore/FIVRA OCP 和两版 bank 读取](../analysis/tools/replay-r5-w790-a.py) · [前序选页](../analysis/tools/replay-r5-w790-vcore-pages.py) | [四个 0xbc 编辑](../analysis/tools/replay-r5-w790-b.py) · [两个控制器的完整八框 Apply](../analysis/tools/check-r5-w790-adversarial.py) |
+| W890 | [MC 双行按钮、独立写字与刷新](../analysis/tools/replay-r5-w890-a.py) | [主板 OCP 与独立窗口 VMin](../analysis/tools/replay-r5-w890-b.py) |
+| TRX50 | [双版本备用菜单、手工 Apply 与独立刷新](../analysis/tools/replay-r5-trx50-a.py) | [第二枚 Apply 的六种 EC 等待](../analysis/tools/replay-r5-trx50-b.py) |
+| Z790 | [MMIO 整页与 ADL Times 邮箱](../analysis/tools/replay-r5-z790-a.py) | [B7 索引 17、18 与独立 TVB 报告](../analysis/tools/replay-r5-z790-b.py) |
+| X870E | [逐目标行 8 生产者与公共字 295](../analysis/tools/replay-r5-x870e-a.py) | [SMU 五档发送与 MP5 逐字接收](../analysis/tools/replay-r5-x870e-b.py) · [两份 DXE 的 HOB 前缀反例](../analysis/tools/check-r5-x870e-adversarial.py) |
+
+```sh
+python analysis/tools/replay-r5-wrx90-a.py --cap "$WRX90E_1405_CAP" --check docs/validation/r5-wrx90-a-rea.json
+python analysis/tools/replay-r5-trx50-a.py --elf "$ORIGINAL_ELF" --pe "$ORIGINAL_WINDOWS_TOOL" --check docs/validation/r5-trx50-a-rea.json
+```
+
+要复验 W790 八框的十进制输入边界，可在 64 位 Windows 上对照原 ELF 和随原 Windows 应用附带的 Qt5Core.dll。该命令逐项比较两个原函数的返回值。[Qt 转换检查](../analysis/tools/check-r5-w790-adversarial.py)
+
+```powershell
+python analysis/tools/check-r5-w790-adversarial.py --elf $env:ORIGINAL_ELF --qt-core $env:ORIGINAL_QT5CORE_DLL
+```

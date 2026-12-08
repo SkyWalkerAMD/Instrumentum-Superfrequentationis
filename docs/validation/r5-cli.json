@@ -1,0 +1,1275 @@
+{
+  "schema": 1,
+  "implementation_commit": "fac7eea571f59b8fc1b25880c198596aa068d234",
+  "input_backend": "Simulated device state and offline fixture files.",
+  "linux_x86_64": [
+    "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake version 3.28.3",
+    "Linux 6.8.0-151-generic x86_64 GNU/Linux"
+  ],
+  "network": "QEMU -nic none; Linux guest verified lo only",
+  "build": {
+    "type": "Debug",
+    "flags": [
+      "-O1",
+      "-g0"
+    ],
+    "target": "octool-cli",
+    "executable_format": "ELF64 little-endian x86-64",
+    "binary_sha256": "42c2bc56facf5630d2a3242c1984f4e601a6407e4c15c779b5a2bd2dff369e26"
+  },
+  "drivers": {
+    "ordinary": {
+      "file": "cli/test_r5_platforms.py",
+      "sha256": "8cb042eeb443a8ccbf905f4cb1d39d4979f790e6f78770648be8d1c3843a3211"
+    },
+    "r4": {
+      "file": "cli/test_r4_platforms.py",
+      "sha256": "0b1b5c465031ae78c88fb981d38db563b63f3618492fcaaccc3b0eb7f20e0f8d"
+    },
+    "w790_eight_edits": {
+      "file": "analysis/tools/check-r5-w790-adversarial.py",
+      "sha256": "289d7265923f93fdd4bacb82d0ee44763180b010faa8f3d49060a49eb6fc54b6"
+    },
+    "w890_mc": {
+      "file": "analysis/tools/check-r5-w890-mc-apply.py",
+      "sha256": "0adadb68723be37ae3a3066885ec0b8955b4425be84c1a8520acbe4a3b77788b"
+    },
+    "z790_reset": {
+      "file": "analysis/tools/check-r5-z790-reset-rows.py",
+      "sha256": "aa718a6401231d05953a8d9470dacf90399541612a0285c3936281149eb5da9c"
+    },
+    "trx50_manual_clock": {
+      "file": "analysis/tools/check-r5-trx50-manual.py",
+      "sha256": "7b2945068fe33b59f4268b2365c95654d8a4189dfa1c5b5c3355416f9000db11"
+    },
+    "x870e_curve_shaper": {
+      "file": "analysis/tools/check-r5-x870e-shaper.py",
+      "sha256": "f5294bf6eb9dbdd8148f9528eee7541f5b8a24cb6ecd10d1b11c85dd7f0cc0da"
+    },
+    "x870e_adversarial": {
+      "file": "analysis/tools/check-r5-x870e-adversarial.py",
+      "sha256": "8bf384ed3702ded12fc1af84c4b294708bd3fcf6f25593eddebb6472e1520583"
+    }
+  },
+  "counts": {
+    "ordinary": 44,
+    "r5_differentials": {
+      "w890_mc": 214,
+      "z790_reset": 97,
+      "trx50_manual_clock": 210,
+      "x870e_curve_shaper": 70,
+      "x870e_adversarial": 134,
+      "w790_eight_edits": 196
+    },
+    "r5_subprocesses": 965,
+    "r4_subprocesses": 34,
+    "total_subprocesses": 999
+  },
+  "ordinary": {
+    "hardware_accessed": false,
+    "binary_sha256": "42c2bc56facf5630d2a3242c1984f4e601a6407e4c15c779b5a2bd2dff369e26",
+    "passed_subprocesses": 44,
+    "by_track": {
+      "W790 A": [
+        "Windows mixes EC banks across an OCP word",
+        "Linux reselects bank zero before the high OCP byte",
+        "Windows missing high byte leaves both labels intact after Apply"
+      ],
+      "W790 B": [
+        "rejected first selector separates F2 and loadline word pages",
+        "short block aborts slot before OCP and notification",
+        "blank first edit bypasses the short block",
+        "one Apply processes eight edits across both VRM controllers",
+        "ordinary edit option overrides the eighth edit",
+        "board-w790-vrm-second-short-f2",
+        "board-w790-vrm-second-refresh-wait"
+      ],
+      "WRX90E A": [
+        "timer coalescing, phase gates and explicit slot adjustment",
+        "four pending interrupts produce one phase-zero dispatch",
+        "1405 runtime rejects TRX50 at the normal file entry",
+        "slot initialization copies its six-byte output block"
+      ],
+      "WRX90E B": [
+        "Windows BCLK applies partial edits then independently reads both rows",
+        "Windows setter uses the edited text before readback",
+        "same meta-call closes the Linux window",
+        "input buffer waits after the first Enable transfer"
+      ],
+      "TRX50 B": [
+        "trx50 retains partial writes while second status reply is pending",
+        "wrx90e retains partial writes while second status reply is pending"
+      ],
+      "TRX50 A": [
+        "alternate tr5_mb window explicitly refreshes both written clock blocks",
+        "the manual Apply alone leaves the edited texts visible",
+        "normal upper-case TRX50 DMI cannot open the alternate window"
+      ],
+      "W890 A": [
+        "write and refresh target different MC controllers",
+        "accepted up-DVID edit is independent of the refresh source",
+        "MC row zero rejects row one's widget",
+        "short refresh preserves completed MC writes"
+      ],
+      "W890 B": [
+        "board OCP applies despite a rejected second page write",
+        "rejected B0 voltage page still issues the request after Apply",
+        "short second OCP word retains all prior UI labels",
+        "standalone Vmin refresh retains its own controller"
+      ],
+      "Z790 A": [
+        "five reset and power-down rows from independent MMIO reads",
+        "sixth MMIO wait preserves formatter values before publication",
+        "in-flight MMIO capture cannot assert the final GUI publication"
+      ],
+      "Z790 B": [
+        "two TVB bit edits use independent replies and acceptance",
+        "TVB report displays bit four from the unconfirmed final reply",
+        "first TVB edit survives truncation before second operand",
+        "malformed unsigned edit follows the original QString conversion"
+      ],
+      "X870E B": [
+        "seven MP5 cell matches admit a prefix of at most two tiers",
+        "missing last MP5 float rejects the offline comparison",
+        "descriptor prefix with half a pointer cannot identify an APOB buffer"
+      ],
+      "X870E A": [
+        "replayed sensor producer and power tag match independent PM bytes",
+        "two independently corrupted PM words disagree",
+        "row eight on a single surviving target occupies PM slot zero"
+      ]
+    }
+  },
+  "retained_r4": {
+    "hardware_accessed": false,
+    "binary_sha256": "42c2bc56facf5630d2a3242c1984f4e601a6407e4c15c779b5a2bd2dff369e26",
+    "passed_subprocesses": 34,
+    "by_track": {
+      "W790 A": [
+        "OCP writes and subsequent page reads",
+        "blank FAON and independent EHV override",
+        "reject load-line command in OCP path",
+        "refused EHV page selection leaves FAON active"
+      ],
+      "W790 B": [
+        "Linux offset wraps and second rail rejects",
+        "Windows caps the first rail at 1800",
+        "override blank first and unsigned invalid third"
+      ],
+      "W890 A": [
+        "two MC groups with separate DVID selection",
+        "MC0 ignores slot 5 while MC1 consumes it",
+        "EC trace runs both pages",
+        "short first block withholds both MC groups"
+      ],
+      "W890 B": [
+        "B4 response remaps two motherboard controllers",
+        "fault status keeps two default addresses",
+        "missing probe status"
+      ],
+      "WRX90E A": [
+        "host TMC write queues firmware slot 5",
+        "out-of-range pair restores active word in EC grid",
+        "board-specific firmware rejected on TRX50"
+      ],
+      "WRX90E B": [
+        "D2 absent, 6c returns zero",
+        "second probe lacks its EC byte"
+      ],
+      "TRX50 A": [
+        "step word and later page write rejected independently",
+        "failed D2 hides CLK0 yet performs both reads"
+      ],
+      "TRX50 B": [
+        "second Apply updates all labels after modal",
+        "empty edits still show modal and full refresh"
+      ],
+      "Z790 A": [
+        "four independent reads before final text publication",
+        "missing return word does not erase subsequent observed rows",
+        "full-width completion pending at capture timeout"
+      ],
+      "Z790 B": [
+        "sample independent mailbox index 7 operations",
+        "101 busy words still supply a display value"
+      ],
+      "X870E A": [
+        "target row 11 in target1 PM layout",
+        "target row 11 in dual PM layout",
+        "row 4 identifies retained sensor data"
+      ],
+      "X870E B": [
+        "descriptor and independent APOB file",
+        "disabled first GUID wins over enabled second GUID",
+        "descriptor cannot supply missing external APOB bytes"
+      ]
+    }
+  },
+  "differentials": {
+    "shaper": {
+      "platform": "X870E",
+      "track": "B",
+      "command": "amd-curve-shaper-preview",
+      "hardware_accessed": false,
+      "same_boot_verified": false,
+      "mp5_commit_verified": false,
+      "cli_subprocesses": 70,
+      "distinct_tables": 36,
+      "cases": [
+        {
+          "case": "tier-0-mask-0",
+          "table_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+          "matched_points": 0,
+          "tier_match_masks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-1",
+          "table_sha256": "5a850a75795e18b0be64e9dbc6516984c93f532634c789b0f8c148c67d1d954e",
+          "matched_points": 1,
+          "tier_match_masks": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-2",
+          "table_sha256": "6a5851945d0ab809560555eeba38fafd25cd40fce15296ade14384981287a6cc",
+          "matched_points": 1,
+          "tier_match_masks": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-3",
+          "table_sha256": "235cc2b50643830c3cb333e785ba2efd746dc2019aabe57b6badb7c095ceea17",
+          "matched_points": 2,
+          "tier_match_masks": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-4",
+          "table_sha256": "f346fd705e667d49789cdea2a30d79af1b856d0b7f9f624efd4baf7df89a9e0a",
+          "matched_points": 1,
+          "tier_match_masks": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-5",
+          "table_sha256": "6f3923c3edb10be5820ed8a353e59eef1bc11742e86160169e2e7aaf60032785",
+          "matched_points": 2,
+          "tier_match_masks": [
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-6",
+          "table_sha256": "0297be01a5677cbf80e18bd46ae53a08a619a6ca106f57159edc7d6987f0c9aa",
+          "matched_points": 2,
+          "tier_match_masks": [
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "tier-0-mask-7",
+          "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+          "matched_points": 3,
+          "tier_match_masks": [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-0",
+          "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+          "matched_points": 3,
+          "tier_match_masks": [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-1",
+          "table_sha256": "cd6f259df51f6cc4d257cdfdfdb8b93464896f46cdfee5f26a2c99e49777eac7",
+          "matched_points": 4,
+          "tier_match_masks": [
+            7,
+            1,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-2",
+          "table_sha256": "47f559c292128fd73762c7bcfb8805da5667104b7e64a40e69d412b838857efc",
+          "matched_points": 4,
+          "tier_match_masks": [
+            7,
+            2,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-3",
+          "table_sha256": "d230e680efb66b26eba1a144c8cbcded0949ad80f5f9fb99b8e8aca68ca87e50",
+          "matched_points": 5,
+          "tier_match_masks": [
+            7,
+            3,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-4",
+          "table_sha256": "e76e3be8e788e7b9a9e916e602cb0c41c177373ec88cc7d89ef4aba04eb074b0",
+          "matched_points": 4,
+          "tier_match_masks": [
+            7,
+            4,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-5",
+          "table_sha256": "077245eefb68fbb028f2599af0e61d3a6d88bd1226f5d599bbf9869c537f00db",
+          "matched_points": 5,
+          "tier_match_masks": [
+            7,
+            5,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-6",
+          "table_sha256": "971e64db6191313be1df7386c7d2d5ade51c0ec775c2dfbf2199a328b3f29620",
+          "matched_points": 5,
+          "tier_match_masks": [
+            7,
+            6,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "tier-1-mask-7",
+          "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+          "matched_points": 6,
+          "tier_match_masks": [
+            7,
+            7,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-0",
+          "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+          "matched_points": 6,
+          "tier_match_masks": [
+            7,
+            7,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-1",
+          "table_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5",
+          "matched_points": 7,
+          "tier_match_masks": [
+            7,
+            7,
+            1,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-2",
+          "table_sha256": "b3c0a4f89a9ed8c06c9e000ac38e4a66b1fb597f552fc205f2d16e944dec8ea1",
+          "matched_points": 7,
+          "tier_match_masks": [
+            7,
+            7,
+            2,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-3",
+          "table_sha256": "73b2b8affaee5676792d501f990231e9ba9446706fcc88cd7e04b8e80c0fe8fc",
+          "matched_points": 8,
+          "tier_match_masks": [
+            7,
+            7,
+            3,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-4",
+          "table_sha256": "4094ba2872cb30ffcf8faf7b45849622532c6626b11d2b6e6ea59e991a42a4a0",
+          "matched_points": 7,
+          "tier_match_masks": [
+            7,
+            7,
+            4,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-5",
+          "table_sha256": "cc8c606c0e7d87ec3cb27d9e1694499e81b8b4f67a2ecf67f3d89fce2cf79200",
+          "matched_points": 8,
+          "tier_match_masks": [
+            7,
+            7,
+            5,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-6",
+          "table_sha256": "90d761bb2154f25cf4c14a360b853c97c27dd87a6f11b3a6c062a9aca000bba8",
+          "matched_points": 8,
+          "tier_match_masks": [
+            7,
+            7,
+            6,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "tier-2-mask-7",
+          "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+          "matched_points": 9,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-0",
+          "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+          "matched_points": 9,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-1",
+          "table_sha256": "7c9ecf37e8ce766219d65d8ed2f2657bd15d00a1f9793cf5e2d7c7ceb19f7b97",
+          "matched_points": 10,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            1,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-2",
+          "table_sha256": "d60667bfe23267a113dc2dab6638ffdb37e7da54ff7abf2659a97e4c6b54ce9f",
+          "matched_points": 10,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            2,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-3",
+          "table_sha256": "f0138f93bbf0f596756cb1827f942661d85505339bcb5c8982ba4dc446bf6e93",
+          "matched_points": 11,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            3,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-4",
+          "table_sha256": "d1942f0d895f098463f24d9b770dd9ee377ee64c104b13408e8b513bd538a6a0",
+          "matched_points": 10,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            4,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-5",
+          "table_sha256": "61aab14704e68c5b513e300ad32e7e777a60c622fec3b63f8bbc92fa2a1faa5b",
+          "matched_points": 11,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            5,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-6",
+          "table_sha256": "52a928bf8bc82c174f2288f9d853e74da08cddf433e57a06a3b502930ef5ad42",
+          "matched_points": 11,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            6,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "tier-3-mask-7",
+          "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+          "matched_points": 12,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            0
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-0",
+          "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+          "matched_points": 12,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            0
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-1",
+          "table_sha256": "6bd6feaf0ac999bce66b8476e18e8a120a5022e83469991194181a57945620d1",
+          "matched_points": 13,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            1
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-2",
+          "table_sha256": "c8aa4426600ab021a63050c47a064b9c30c6443a7cb3a5a15c37313664ec8920",
+          "matched_points": 13,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            2
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-3",
+          "table_sha256": "e5e22d543e1304a80effd0ea45fbb6d0963d986086721abc69a840328764edcf",
+          "matched_points": 14,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            3
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-4",
+          "table_sha256": "97334106a058da61027af07296efd28ade8aae81724d2f47d61e01430278ba24",
+          "matched_points": 13,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-5",
+          "table_sha256": "3630144ac917ecdadc7f91f632a1d4cebaba307a2cbfe501b927cb5951002b62",
+          "matched_points": 14,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            5
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-6",
+          "table_sha256": "26c6bb012a1f34d187ce7d436a46dcf8a8397562192039b405291ba5faa694ee",
+          "matched_points": 14,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            6
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "tier-4-mask-7",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "store-0-0",
+          "table_sha256": "5a850a75795e18b0be64e9dbc6516984c93f532634c789b0f8c148c67d1d954e",
+          "matched_points": 1,
+          "tier_match_masks": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "store-0-1",
+          "table_sha256": "235cc2b50643830c3cb333e785ba2efd746dc2019aabe57b6badb7c095ceea17",
+          "matched_points": 2,
+          "tier_match_masks": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "store-0-2",
+          "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+          "matched_points": 3,
+          "tier_match_masks": [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "store-1-0",
+          "table_sha256": "cd6f259df51f6cc4d257cdfdfdb8b93464896f46cdfee5f26a2c99e49777eac7",
+          "matched_points": 4,
+          "tier_match_masks": [
+            7,
+            1,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "store-1-1",
+          "table_sha256": "d230e680efb66b26eba1a144c8cbcded0949ad80f5f9fb99b8e8aca68ca87e50",
+          "matched_points": 5,
+          "tier_match_masks": [
+            7,
+            3,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "store-1-2",
+          "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+          "matched_points": 6,
+          "tier_match_masks": [
+            7,
+            7,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "store-2-0",
+          "table_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5",
+          "matched_points": 7,
+          "tier_match_masks": [
+            7,
+            7,
+            1,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "store-2-1",
+          "table_sha256": "73b2b8affaee5676792d501f990231e9ba9446706fcc88cd7e04b8e80c0fe8fc",
+          "matched_points": 8,
+          "tier_match_masks": [
+            7,
+            7,
+            3,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "store-2-2",
+          "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+          "matched_points": 9,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "store-3-0",
+          "table_sha256": "7c9ecf37e8ce766219d65d8ed2f2657bd15d00a1f9793cf5e2d7c7ceb19f7b97",
+          "matched_points": 10,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            1,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "store-3-1",
+          "table_sha256": "f0138f93bbf0f596756cb1827f942661d85505339bcb5c8982ba4dc446bf6e93",
+          "matched_points": 11,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            3,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "store-3-2",
+          "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+          "matched_points": 12,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            0
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "store-4-0",
+          "table_sha256": "6bd6feaf0ac999bce66b8476e18e8a120a5022e83469991194181a57945620d1",
+          "matched_points": 13,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            1
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "store-4-1",
+          "table_sha256": "e5e22d543e1304a80effd0ea45fbb6d0963d986086721abc69a840328764edcf",
+          "matched_points": 14,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            3
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "store-4-2",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "commit-after-0",
+          "table_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+          "matched_points": 0,
+          "tier_match_masks": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 0
+        },
+        {
+          "case": "commit-after-1",
+          "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+          "matched_points": 3,
+          "tier_match_masks": [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 1
+        },
+        {
+          "case": "commit-after-2",
+          "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+          "matched_points": 6,
+          "tier_match_masks": [
+            7,
+            7,
+            0,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "commit-after-3",
+          "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+          "matched_points": 9,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 3
+        },
+        {
+          "case": "commit-after-4",
+          "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+          "matched_points": 12,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            0
+          ],
+          "max_possible_completed_tiers": 4
+        },
+        {
+          "case": "commit-after-5",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "already-matching",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "all-in-order",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "all-in-reverse",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "one-duplicate",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "old-source-then-current",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "all-then-commit",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "early-commit",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        },
+        {
+          "case": "tracked-partial-fixture",
+          "table_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5",
+          "matched_points": 7,
+          "tier_match_masks": [
+            7,
+            7,
+            1,
+            0,
+            0
+          ],
+          "max_possible_completed_tiers": 2
+        },
+        {
+          "case": "complete-fixture-from-sender-words",
+          "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+          "matched_points": 15,
+          "tier_match_masks": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "max_possible_completed_tiers": 5
+        }
+      ]
+    },
+    "w890": {
+      "cli_sha256": "42c2bc56facf5630d2a3242c1984f4e601a6407e4c15c779b5a2bd2dff369e26",
+      "passed_subprocesses": 214,
+      "original_report_sha256": "682f5dfc8869e8d2c100339f40ef943fbe3de2206ae1e56b1eaba2d09615693d",
+      "refresh_outcomes": {
+        "complete": 150,
+        "short-block": 64
+      }
+    },
+    "z790": {
+      "hardware_accessed": false,
+      "passed_subprocesses": 97,
+      "cases": [
+        "five distinct read words",
+        "five distinct read words",
+        "later sixth read ends observation before page publication",
+        "five distinct read words",
+        "five distinct read words",
+        "later sixth read ends observation before page publication",
+        "single bit rotation 0",
+        "single bit rotation 1",
+        "single bit rotation 2",
+        "single bit rotation 3",
+        "single bit rotation 4",
+        "single bit rotation 5",
+        "single bit rotation 6",
+        "single bit rotation 7",
+        "single bit rotation 8",
+        "single bit rotation 9",
+        "single bit rotation 10",
+        "single bit rotation 11",
+        "single bit rotation 12",
+        "single bit rotation 13",
+        "single bit rotation 14",
+        "single bit rotation 15",
+        "single bit rotation 16",
+        "single bit rotation 17",
+        "single bit rotation 18",
+        "single bit rotation 19",
+        "single bit rotation 20",
+        "single bit rotation 21",
+        "single bit rotation 22",
+        "single bit rotation 23",
+        "single bit rotation 24",
+        "single bit rotation 25",
+        "single bit rotation 26",
+        "single bit rotation 27",
+        "single bit rotation 28",
+        "single bit rotation 29",
+        "single bit rotation 30",
+        "single bit rotation 31",
+        "reset_on_command valid mapped zero",
+        "reset_on_command null mapping",
+        "reset_on_command mapping result unavailable",
+        "reset_on_command trace ends before read returns",
+        "reset_on_command completion high-word alias and finite timeout",
+        "reset_on_command request diagnostic with returned payload",
+        "reset_on_command missing payload 0",
+        "reset_on_command missing payload 4294967295",
+        "reset_on_command missing payload 0",
+        "reset_on_command missing payload 4294967295",
+        "reset_delay valid mapped zero",
+        "reset_delay null mapping",
+        "reset_delay mapping result unavailable",
+        "reset_delay trace ends before read returns",
+        "reset_delay completion high-word alias and finite timeout",
+        "reset_delay request diagnostic with returned payload",
+        "reset_delay missing payload 0",
+        "reset_delay missing payload 4294967295",
+        "reset_delay missing payload 0",
+        "reset_delay missing payload 4294967295",
+        "tCAL valid mapped zero",
+        "tCAL null mapping",
+        "tCAL mapping result unavailable",
+        "tCAL trace ends before read returns",
+        "tCAL completion high-word alias and finite timeout",
+        "tCAL request diagnostic with returned payload",
+        "tCAL missing payload 0",
+        "tCAL missing payload 4294967295",
+        "tCAL missing payload 0",
+        "tCAL missing payload 4294967295",
+        "tXPDLL valid mapped zero",
+        "tXPDLL null mapping",
+        "tXPDLL mapping result unavailable",
+        "tXPDLL trace ends before read returns",
+        "tXPDLL completion high-word alias and finite timeout",
+        "tXPDLL request diagnostic with returned payload",
+        "tXPDLL missing payload 0",
+        "tXPDLL missing payload 4294967295",
+        "tXPDLL missing payload 0",
+        "tXPDLL missing payload 4294967295",
+        "tXP valid mapped zero",
+        "tXP null mapping",
+        "tXP mapping result unavailable",
+        "tXP trace ends before read returns",
+        "tXP completion high-word alias and finite timeout",
+        "tXP request diagnostic with returned payload",
+        "tXP missing payload 0",
+        "tXP missing payload 4294967295",
+        "tXP missing payload 0",
+        "tXP missing payload 4294967295",
+        "completes after 102 nonready observations",
+        "trefsbrd pair 1",
+        "trefsbrd pair 2",
+        "trefsbrd pair 3",
+        "trefsbrd pair 4",
+        "trefsbrd pair 5",
+        "trefsbrd pair 6",
+        "trefsbrd pair 7",
+        "trefsbrd pair 8"
+      ],
+      "mmio_groups": 89,
+      "dual_source_pairs": 8,
+      "cli_sha256": "42c2bc56facf5630d2a3242c1984f4e601a6407e4c15c779b5a2bd2dff369e26",
+      "replay_sha256": "cd1a3c74ce6f74a19db0251329e7ee78974bffda77a2bc7ced3cfd6e46688f8d"
+    },
+    "x870e-adversarial": {
+      "apob_prefix_comparisons": 114,
+      "apob_short_record_controls": 10,
+      "pm_cli": 6,
+      "shaper_cli": 4
+    },
+    "trx50": {
+      "checks_by_source_and_path": {
+        "linux_constructor_refresh": 2,
+        "linux_extreme": 30,
+        "linux_manual": 65,
+        "linux_menu": 6,
+        "windows_constructor_refresh": 2,
+        "windows_extreme": 30,
+        "windows_manual": 65,
+        "windows_menu": 10
+      },
+      "passed_subprocesses": 210
+    },
+    "w790-eight": {
+      "passed_subprocesses": 196,
+      "rows": 98,
+      "cases_sha256": "a31e4a762f4b936ca18cbdaf8a4e7023aa10bdee6e825cd4bb2172e694b4cf35"
+    }
+  },
+  "cli_test_sha256": "8cb042eeb443a8ccbf905f4cb1d39d4979f790e6f78770648be8d1c3843a3211",
+  "raw_guest_log_sha256": "2e26d9648c42a1b5e824ca64eb5626255332f9b986b840b718a07b43f5a20a85"
+}

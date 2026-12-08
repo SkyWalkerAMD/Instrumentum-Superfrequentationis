@@ -1,0 +1,57 @@
+{
+  "platform": "Z790",
+  "track": "A",
+  "hardware_accessed": false,
+  "original": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "mmio": {"function":"intel_memtime::timings_adl","rva":"0x8aa9e0","ordered_read":"0x8ad94a","format_value":"0x8ada4f","publish":"0x8afce4"},
+    "mailbox": {"function":"intel_adl_memtime::timings_adl3","rva":"0x3043b0","helper":"0x23b000","trefsbrd_descriptor":"0x305c5f"},
+    "report": "docs/validation/r5-z790-a-rea.json",
+    "report_sha256": "cd1a3c74ce6f74a19db0251329e7ee78974bffda77a2bc7ced3cfd6e46688f8d",
+    "native_executions": 105
+  },
+  "entry": {
+    "gui": "Intel Controls > Memory timings > Open snapshot...",
+    "cli": "intel-memory-decode --file",
+    "format": "octool-intel-adl-reset-rows-v1",
+    "fixture": "analysis/fixtures/z790-adl-reset-rows-simulated.json",
+    "fixture_sha256": "81a849cdc4f654ce2d0fb3c1073ac9b277dffd1025bb29bf2b246572cacbaab2",
+    "wait_fixture": "analysis/fixtures/z790-adl-reset-rows-wait-simulated.json",
+    "wait_fixture_sha256": "cd07fa596f5d9a93013ebd055e7dc5deaa2e05fe318019d132fc26f9fed13a74",
+    "rows": ["reset_on_command","reset_delay","tCAL","tXPDLL","tXP"],
+    "offsets": ["0xe0bc","0xe0bc","0xe088","0xe050","0xe050"],
+    "high_low": [[4,1],[7,5],[21,19],[20,14],[13,7]],
+    "normal_display": [5,2,2,98,31],
+    "wait_buffered": [5,2,2,98,31],
+    "wait_display": [null,null,null,null,null],
+    "wait_at": "controller 1 / sixth call 0x1e074",
+    "trefsbrd": {
+      "mmio_offset": "0xe008",
+      "mailbox_index": "0x08",
+      "high_low": [31,24],
+      "display_mmio_mailbox": [144,18],
+      "comparison": "different",
+      "target_selection": "The MMIO bank follows the main window RTL words. The independent ADL Times capture carries its own four RTL words, selected row, request and replies."
+    }
+  },
+  "simulation": {
+    "test": "gui/tests/r5_z790_a_core_test.cpp",
+    "ctest": "r5_z790_a_core",
+    "windows_compilers": ["MSVC 19.44 x64 /W4 /WX", "LLVM-MinGW Clang 23.1.7 x86_64 -Wall -Wextra -Wpedantic -Werror"],
+    "cases_per_compiler": 257,
+    "cases": {"rtl_masks_and_individual_payload_bits":176,"accessor_and_page_publication":57,"independent_mmio_and_mailbox":24},
+    "mailbox_poll_boundary": {"one_busy_reply":"0x800000003a000045","one_or_100_busy_buffered":null,"one_or_100_busy_display":null,"busy_reply_101":"0x8000000045000000","busy_reply_101_buffered":69,"busy_reply_101_display":69,"busy_reply_101_confirmed":false,"mmio_publication_independent":true},
+    "public_api": ["parseIntelMemoryCapture","intelMemoryJson"],
+    "canonical_file_round_trip_checked": true,
+    "existing_msvc_compatibility": {"intel_memory_scenario_groups":39,"r4_mmio_groups":62,"r4_primary_mailbox_cases":1292}
+  },
+  "differential": {
+    "script": "analysis/tools/check-r5-z790-reset-rows.py",
+    "windows_public_core_probe": {"mmio_groups":89,"independent_source_pairs":8,"matched":97},
+    "checks": ["ordered fields and bank-relative offsets","returned or unknown payload","confirmation independent of value","buffered versus published value","consumed 64-bit completion samples","mailbox target selection and formatted value"]
+  },
+  "legacy_quirk": ["null_mapping_streams_zero","unbounded_completion_poll","z790_adl_settext_restores_only_vertical_scroll","z790_adl_mailbox_unconfirmed_value_printed"],
+  "new_legacy_quirks": [],
+  "r6": "Continue after the first five descriptors at tAONPD, tZQCS and the refresh thresholds, preserving separate rd_mmio calls and the final setText observation."
+}

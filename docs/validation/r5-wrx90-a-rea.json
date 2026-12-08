@@ -1,0 +1,1804 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "round": "R5",
+  "original": "Pro WS WRX90E-SAGE SE 1405",
+  "replay_script": "analysis/tools/replay-r5-wrx90-a.py",
+  "source": {
+    "capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "mbec_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "common_code_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+    "mbec_id": "$ecinfo$MBEC-X690-0139",
+    "address_basis": "8051 common CODE RVA equals MBEC file offset for 0x0000..0xffff; XDATA and SFR addresses use separate spaces.",
+    "extraction": "reuse digest-locked nested UEFI FFS/LZMA extraction in replay-r4-wrx90-tmc-firmware.py",
+    "instruction_anchors": [
+      {
+        "rva": "0x198",
+        "bytes": "e490202293c3997018",
+        "instruction_or_data": "post-checksum XOR comparison"
+      },
+      {
+        "rva": "0x1ae",
+        "bytes": "c3e8b40006758580022030020200",
+        "instruction_or_data": "sum branch: enter runtime via 2030 or boot fallback via 0200"
+      },
+      {
+        "rva": "0x2e3",
+        "bytes": "940a5059",
+        "instruction_or_data": "boot fallback loop advances to the 0340 channel block"
+      },
+      {
+        "rva": "0x340",
+        "bytes": "e490f043f090f043e0ffc39408",
+        "instruction_or_data": "boot slot counter and eight channels"
+      },
+      {
+        "rva": "0x363",
+        "bytes": "900a47e493fdef5d6077",
+        "instruction_or_data": "boot enable mask from CODE:0a47"
+      },
+      {
+        "rva": "0x37b",
+        "bytes": "120cffc454f02402f582e43410f583ecf0a3edf0",
+        "instruction_or_data": "boot channel high and low writes at 0x1002 + 16*slot"
+      },
+      {
+        "rva": "0x39f",
+        "bytes": "740193ff7d01120d4f",
+        "instruction_or_data": "select slot's secondary byte as the bit-selector argument"
+      },
+      {
+        "rva": "0x3b9",
+        "bytes": "7401f074052ff582e43410f583",
+        "instruction_or_data": "program channel register offsets +4 and +5"
+      },
+      {
+        "rva": "0x3d3",
+        "bytes": "7405f074002ff582e43410f583e04401f0",
+        "instruction_or_data": "write channel +1 and set +0 bit 0"
+      },
+      {
+        "rva": "0xbee",
+        "bytes": "ef131313541ffeef5407ff22",
+        "instruction_or_data": "split selector into byte index and bit index"
+      },
+      {
+        "rva": "0xc1d",
+        "bytes": "74002ef582e43400f58322",
+        "instruction_or_data": "selector bank begins at XDATA zero"
+      },
+      {
+        "rva": "0xd4f",
+        "bytes": "efd3946f5030120beeed6013120c1d",
+        "instruction_or_data": "selector bounds, read-modify-write branch"
+      },
+      {
+        "rva": "0xd67",
+        "bytes": "c333d8fc4e8012",
+        "instruction_or_data": "form bit and combine with sampled byte"
+      },
+      {
+        "rva": "0xd80",
+        "bytes": "d082d083f022",
+        "instruction_or_data": "write resulting selector byte"
+      },
+      {
+        "rva": "0xa31",
+        "bytes": "0025",
+        "instruction_or_data": "CODE data: slot-5 selector 0x0025"
+      },
+      {
+        "rva": "0xa41",
+        "bytes": "0150",
+        "instruction_or_data": "CODE data: boot slot-5 word 0x0150"
+      },
+      {
+        "rva": "0xa47",
+        "bytes": "20",
+        "instruction_or_data": "CODE data: boot mask 0x20"
+      },
+      {
+        "rva": "0x9a39",
+        "bytes": "12d15412226012a661",
+        "instruction_or_data": "timer initialization at d154 and runtime channel setup at a661"
+      },
+      {
+        "rva": "0xd154",
+        "bytes": "c28c438602e58954f04401f589758a3b758cf6c28dd2a9d28c22",
+        "instruction_or_data": "16-bit Timer0 setup, reload f63b, interrupt enable and start"
+      },
+      {
+        "rva": "0x800b",
+        "bytes": "02dae6",
+        "instruction_or_data": "application vector jumps to ISR"
+      },
+      {
+        "rva": "0xdae6",
+        "bytes": "c0e0c083c082758a3b758cf690f900e04402f0d082d083d0e032",
+        "instruction_or_data": "save registers, reload TL0/TH0, OR event bit, restore and RETI"
+      },
+      {
+        "rva": "0xc375",
+        "bytes": "12b0b8901801e06005e0ff12d9eb12e0f580ed",
+        "instruction_or_data": "main event scanner call and loop back"
+      },
+      {
+        "rva": "0xb0b8",
+        "bytes": "e490fb60f012d97712d982e0fd",
+        "instruction_or_data": "scan 32 event flags, starting at index zero"
+      },
+      {
+        "rva": "0xb0e2",
+        "bytes": "6044a2af9200c2af12d977",
+        "instruction_or_data": "skip unset bit; save EA and disable interrupts"
+      },
+      {
+        "rva": "0xb106",
+        "bytes": "6dd082d083f0a20092af",
+        "instruction_or_data": "XOR serviced bit and restore EA"
+      },
+      {
+        "rva": "0xb110",
+        "bytes": "ee75f018a42441f582e434e4f58375f003ef122f7e12d96c",
+        "instruction_or_data": "CODE base e441, offset group*24 + bit*3, consume descriptor"
+      },
+      {
+        "rva": "0xd96c",
+        "bytes": "740193fa740293f9022ffb",
+        "instruction_or_data": "load event address high and low from descriptor then jump indirect"
+      },
+      {
+        "rva": "0x2ffb",
+        "bytes": "8a838982e473",
+        "instruction_or_data": "indirect function dispatch through DPTR"
+      },
+      {
+        "rva": "0xe444",
+        "bytes": "ff8016",
+        "instruction_or_data": "CODE data: event bit 1 descriptor ff 80 16"
+      },
+      {
+        "rva": "0x8016",
+        "bytes": "02b2ea",
+        "instruction_or_data": "timer event handler trampoline"
+      },
+      {
+        "rva": "0xb2ea",
+        "bytes": "90fe84e014600f1460141460162403706e12e0",
+        "instruction_or_data": "FE84 exact-value phase discriminator"
+      },
+      {
+        "rva": "0xb300",
+        "bytes": "12df3912dfeb806112dea0805c12df39",
+        "instruction_or_data": "phase 1 and phase 3 make the shared service call"
+      },
+      {
+        "rva": "0xb369",
+        "bytes": "90fe84e004f0e05403f022",
+        "instruction_or_data": "post-dispatch increment of phase followed by AND 3"
+      },
+      {
+        "rva": "0xdf39",
+        "bytes": "12226a12203312b5971222ab12ca9f022247",
+        "instruction_or_data": "service wrapper; second call is 0x2033"
+      },
+      {
+        "rva": "0x2033",
+        "bytes": "90fdf3e070030220fe",
+        "instruction_or_data": "pending mask is tested, independent of F4D0 bit 4"
+      },
+      {
+        "rva": "0xa5ae",
+        "bytes": "e0c454f0fd2402f582e43410f583e0fe74032df582e43410f583e07c002400ffec3e22",
+        "instruction_or_data": "read big-endian channel-code word at offsets 2/3, stride 16"
+      },
+      {
+        "rva": "0xa5eb",
+        "bytes": "c454f0fe2402f582e43410f583eff022",
+        "instruction_or_data": "compute 0x1002+slot*16 and write active high byte"
+      },
+      {
+        "rva": "0xa612",
+        "bytes": "74032ef582e43410f58322",
+        "instruction_or_data": "compute active low-byte address"
+      },
+      {
+        "rva": "0x20db",
+        "bytes": "ecffe912a5eb12a612edf0",
+        "instruction_or_data": "service writes active high, then active low"
+      },
+      {
+        "rva": "0xb3fe",
+        "bytes": "90fea412a65190fea412a5ae",
+        "instruction_or_data": "subtract helper copies slot and delta then reads active"
+      },
+      {
+        "rva": "0xb423",
+        "bytes": "d39fec95f0405c",
+        "instruction_or_data": "do nothing if active <= lower"
+      },
+      {
+        "rva": "0xb43c",
+        "bytes": "90fea512a62d9e500f",
+        "instruction_or_data": "compare unsigned delta with distance to lower bound"
+      },
+      {
+        "rva": "0xb473",
+        "bytes": "90fea4e0fd12a5a412a5e290fea712a60feff022",
+        "instruction_or_data": "decrease synchronizes mirror then writes channel word"
+      },
+      {
+        "rva": "0xb7a0",
+        "bytes": "90fe9f12a65190fe9f12a5ae",
+        "instruction_or_data": "add helper copies slot and delta then reads active"
+      },
+      {
+        "rva": "0xb7bf",
+        "bytes": "90fea212a62c95f05056",
+        "instruction_or_data": "do nothing if active >= upper"
+      },
+      {
+        "rva": "0xb7d9",
+        "bytes": "90fea012a62d9e500e",
+        "instruction_or_data": "compare delta with available room"
+      },
+      {
+        "rva": "0xb80c",
+        "bytes": "90fe9fe0fd12a5a412a5e290fea212a60feff022",
+        "instruction_or_data": "increase synchronizes mirror then writes channel word"
+      },
+      {
+        "rva": "0xa661",
+        "bytes": "90fb607420f0e4a3f0a3f0",
+        "instruction_or_data": "runtime initialization starts with slot mask 0x20"
+      },
+      {
+        "rva": "0xa67b",
+        "bytes": "25e02484f582e434e512a605",
+        "instruction_or_data": "upper bound table begins at CODE e584"
+      },
+      {
+        "rva": "0xa69c",
+        "bytes": "25e02494f582e434e512a605",
+        "instruction_or_data": "lower bound table begins at CODE e594"
+      },
+      {
+        "rva": "0xa6b9",
+        "bytes": "12d265",
+        "instruction_or_data": "initialize channel from default"
+      },
+      {
+        "rva": "0xd294",
+        "bytes": "12a5fbe4fb12a72222",
+        "instruction_or_data": "mode zero: apply default immediately"
+      },
+      {
+        "rva": "0xa776",
+        "bytes": "6062",
+        "instruction_or_data": "equal active returns before updating request mirror"
+      },
+      {
+        "rva": "0xa7b2",
+        "bytes": "90fb6fe0fca3e0fdecff90fb6ee012a5eb12a612edf090fb6f12a63690fb6e12",
+        "instruction_or_data": "different value: active pair written first, then request mirror"
+      },
+      {
+        "rva": "0xa6ce",
+        "bytes": "7401f074052ef582e43410f58374fff074012ef582e43410f5837405f0",
+        "instruction_or_data": "runtime channel writes +4=1,+5=ff,+1=5"
+      },
+      {
+        "rva": "0xa6f0",
+        "bytes": "30e01befc454f0ff12a6214401f090",
+        "instruction_or_data": "runtime channel enables bit0 for masked slot"
+      },
+      {
+        "rva": "0xe57e",
+        "bytes": "0150",
+        "instruction_or_data": "CODE data: runtime default for slot 5"
+      },
+      {
+        "rva": "0xe58e",
+        "bytes": "01ff",
+        "instruction_or_data": "CODE data: runtime upper limit for slot 5"
+      },
+      {
+        "rva": "0xe59e",
+        "bytes": "0120",
+        "instruction_or_data": "CODE data: runtime lower limit for slot 5"
+      }
+    ]
+  },
+  "independent_decoder": {
+    "name": "Ghidra 12.2 SLEIGH 8051:BE:16:default",
+    "sites": 46,
+    "receipt_sha256": "8cdfa992399952d95a901ab309add27d3857882583849f7c5176babc76910e81",
+    "reproduction": "Supply --prepare-sleigh DIR, import DIR/common.bin at CODE:0 with BinaryLoader, -noanalysis -processor 8051:BE:16:default -scriptPath DIR -postScript Wrx90MbecTmc.java -scriptlog LOG; verify with --sleigh-log LOG."
+  },
+  "scope": {
+    "backend": "synthetic XDATA/SFR and interrupt delivery; unchanged firmware bytes",
+    "timer": "Timer0 in 16-bit mode, TH0:TL0=f63b, 2501 timer increments after reload to overflow. ISR sets F900 bit 1. The dispatcher clears the event before calling descriptor FF:8016. FE84 phases 1 and 3 invoke 2033. Relative interval is every other accepted dispatch once phase is normalized.",
+    "elapsed_service_time": null,
+    "actual_timer_input_hz": null,
+    "output": "The service writes the high and low bytes of the active word to XDATA[0x1052] and XDATA[0x1053], in that order. Both bounded adjust functions read the same word. In the 01b9 -> 0200 boot fallback, the 0340 block uses selector 0x25 to set XDATA[0004].5. This block writes 1051, 1054, 1055 and sets 1050 bit 0. On the 01b3 -> 2030 runtime startup path, A661 configures the channel without writing XDATA[0004].",
+    "runtime_ranges": "CODE slot-5 defaults initialize raw active=336, lower=288, upper=511. Host-supplied input and firmware service limits remain distinct.",
+    "direct_function_provenance": "b3fe and b7a0 are explicitly invoked original function bodies; a normal slot-5 caller for either has not been established.",
+    "physical_pin": null,
+    "identified_pwm_or_dac": null,
+    "raw_to_physical_units": null,
+    "unrelated_firmware_callbacks": "The scheduler replay returns from enumerated non-channel callbacks at their entries, including the siblings around 2033 in df39; boot block stops at 03ed. item executes only event index 1; scan traverses the entire original 32-entry scanner. IRQ injection represents a delivered interrupt, not wall time.",
+    "summarized_callbacks": [
+      "0x2247",
+      "0x226a",
+      "0x22ab",
+      "0xb597",
+      "0xca0a",
+      "0xca9f",
+      "0xdb34",
+      "0xdb4e",
+      "0xdea0",
+      "0xdf9d",
+      "0xdfad",
+      "0xdfeb",
+      "0xe05d",
+      "0xe153",
+      "0xe159"
+    ],
+    "hardware_measured": false
+  },
+  "legacy_quirk": [
+    "wrx90e_tmc_timer0_pending_bit_coalesces",
+    "wrx90e_tmc_init_equal_active_retains_request"
+  ],
+  "r6": "Resolve the MBEC peripheral register map, channel-5 selector 0x25 pin mux and schematic net, then pin function/transfer curve; identify timer clock/divider against SFR 0x86 bit 1 and independent timing evidence. Distinguish callable adjustment bodies from actual board-event callers.",
+  "replay": {
+    "counts": {
+      "timer_register_setup": 1,
+      "phase_byte_sweep": 256,
+      "ordered_event_sequences": 9,
+      "immediate_channel_adjustments": 36,
+      "reset_code_routes": 3,
+      "boot_channel_configuration": 3,
+      "runtime_channel_configuration": 4,
+      "host_to_channel_sequences": 10
+    },
+    "original_scenarios": 322,
+    "timer0_setup": {
+      "entry": "0xd154",
+      "tmod_before": 172,
+      "tmod_after": 161,
+      "reload": 63035,
+      "increments_to_16bit_overflow": 2501,
+      "tr0": true,
+      "et0": true,
+      "tf0": false,
+      "sfr86_before": 128,
+      "sfr86_after": 130
+    },
+    "initial_phase_sweep": {
+      "inputs": 256,
+      "phases_calling_service": [
+        1,
+        3
+      ],
+      "next_phase": "(original + 1) & 3 after dispatch",
+      "receipt_sha256": "34cb4a3022479355c0ff9113fd24ffa8709bffaa31655733ab5c09f856dcf69b",
+      "receipt_layout": "concatenated old phase, next phase, service-call count as bytes"
+    },
+    "event_sequences": [
+      {
+        "initial_phase": 0,
+        "initial_latch": 0,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "scan",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "scan",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "scan",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "scan",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 344
+          }
+        ]
+      },
+      {
+        "initial_phase": 1,
+        "initial_latch": 0,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 344
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 344
+          }
+        ]
+      },
+      {
+        "initial_phase": 1,
+        "initial_latch": 0,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "scan",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 344
+          },
+          {
+            "action": "irq",
+            "phase": 2,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 344
+          },
+          {
+            "action": "scan",
+            "phase": 3,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 344
+          },
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 344
+          },
+          {
+            "action": "scan",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 352
+          }
+        ]
+      },
+      {
+        "initial_phase": 3,
+        "initial_latch": 5,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 7,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 5,
+            "service_calls": 1,
+            "active": 344
+          },
+          {
+            "action": "scan",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 344
+          }
+        ]
+      },
+      {
+        "initial_phase": 3,
+        "initial_latch": 5,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 7,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "scan",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 344
+          }
+        ]
+      },
+      {
+        "initial_phase": 255,
+        "initial_latch": 0,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "irq",
+            "phase": 255,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "item",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 336
+          }
+        ]
+      },
+      {
+        "initial_phase": 1,
+        "initial_latch": 2,
+        "mask": 0,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 336
+          }
+        ]
+      },
+      {
+        "initial_phase": 1,
+        "initial_latch": 2,
+        "mask": 32,
+        "service_flags": 0,
+        "trace": [
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 344
+          }
+        ]
+      },
+      {
+        "initial_phase": 0,
+        "initial_latch": 0,
+        "mask": 32,
+        "service_flags": 16,
+        "trace": [
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "item",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 336
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 344
+          },
+          {
+            "action": "irq",
+            "phase": 2,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 344
+          },
+          {
+            "action": "item",
+            "phase": 3,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 344
+          },
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 344
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 352
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 352
+          },
+          {
+            "action": "item",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 352
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 352
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 360
+          },
+          {
+            "action": "irq",
+            "phase": 2,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 360
+          },
+          {
+            "action": "item",
+            "phase": 3,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 360
+          },
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 360
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 368
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 368
+          },
+          {
+            "action": "item",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 368
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 368
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 2,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 3,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 2,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 3,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 0,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 1,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 1,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 2,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 2,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 3,
+            "event_latch": 0,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "irq",
+            "phase": 3,
+            "event_latch": 2,
+            "service_calls": 0,
+            "active": 373
+          },
+          {
+            "action": "item",
+            "phase": 0,
+            "event_latch": 0,
+            "service_calls": 1,
+            "active": 373
+          }
+        ]
+      }
+    ],
+    "direct_adjustments": [
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 0,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 336,
+        "request_after": 336,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 1,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 335,
+        "request_after": 335,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 8,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 328,
+        "request_after": 328,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 48,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 288,
+        "request_after": 288,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 175,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 288,
+        "request_after": 288,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 65535,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 288,
+        "request_after": 288,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 288,
+        "delta": 0,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 288,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 511,
+        "delta": 0,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 511,
+        "request_after": 511,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 287,
+        "delta": 65535,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 287,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 512,
+        "delta": 65535,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 288,
+        "request_after": 288,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 1,
+        "lower": 336,
+        "upper": 336,
+        "active_after": 336,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 8,
+        "lower": 350,
+        "upper": 320,
+        "active_after": 336,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 65526,
+        "delta": 65535,
+        "lower": 1,
+        "upper": 65535,
+        "active_after": 1,
+        "request_after": 1,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 5,
+        "active_before": 1,
+        "delta": 65535,
+        "lower": 0,
+        "upper": 65535,
+        "active_after": 0,
+        "request_after": 0,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 0,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4403,
+        "request_after": 4403,
+        "writes": [
+          "0xf764",
+          "0xf765",
+          "0x1002",
+          "0x1003"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 4,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4403,
+        "request_after": 4403,
+        "writes": [
+          "0xf76c",
+          "0xf76d",
+          "0x1042",
+          "0x1043"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 6,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4403,
+        "request_after": 4403,
+        "writes": [
+          "0xf770",
+          "0xf771",
+          "0x1062",
+          "0x1063"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb3fe",
+        "direction": "decrease",
+        "slot": 7,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4403,
+        "request_after": 4403,
+        "writes": [
+          "0xf772",
+          "0xf773",
+          "0x1072",
+          "0x1073"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 0,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 336,
+        "request_after": 336,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 1,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 337,
+        "request_after": 337,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 8,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 344,
+        "request_after": 344,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 48,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 384,
+        "request_after": 384,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 175,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 511,
+        "request_after": 511,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 65535,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 511,
+        "request_after": 511,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 288,
+        "delta": 0,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 288,
+        "request_after": 288,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 511,
+        "delta": 0,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 511,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 287,
+        "delta": 65535,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 511,
+        "request_after": 511,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 512,
+        "delta": 65535,
+        "lower": 288,
+        "upper": 511,
+        "active_after": 512,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 1,
+        "lower": 336,
+        "upper": 336,
+        "active_after": 336,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 336,
+        "delta": 8,
+        "lower": 350,
+        "upper": 320,
+        "active_after": 336,
+        "request_after": 21930,
+        "writes": [],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 65526,
+        "delta": 65535,
+        "lower": 1,
+        "upper": 65535,
+        "active_after": 65535,
+        "request_after": 65535,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 5,
+        "active_before": 1,
+        "delta": 65535,
+        "lower": 0,
+        "upper": 65535,
+        "active_after": 65535,
+        "request_after": 65535,
+        "writes": [
+          "0xf76e",
+          "0xf76f",
+          "0x1052",
+          "0x1053"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 0,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4917,
+        "request_after": 4917,
+        "writes": [
+          "0xf764",
+          "0xf765",
+          "0x1002",
+          "0x1003"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 4,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4917,
+        "request_after": 4917,
+        "writes": [
+          "0xf76c",
+          "0xf76d",
+          "0x1042",
+          "0x1043"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 6,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4917,
+        "request_after": 4917,
+        "writes": [
+          "0xf770",
+          "0xf771",
+          "0x1062",
+          "0x1063"
+        ],
+        "queue_preserved": true
+      },
+      {
+        "entry": "0xb7a0",
+        "direction": "increase",
+        "slot": 7,
+        "active_before": 4660,
+        "delta": 257,
+        "lower": 256,
+        "upper": 57344,
+        "active_after": 4917,
+        "request_after": 4917,
+        "writes": [
+          "0xf772",
+          "0xf773",
+          "0x1072",
+          "0x1073"
+        ],
+        "queue_preserved": true
+      }
+    ],
+    "reset_code_routes": [
+      {
+        "entry": "0x0198",
+        "seeded_checksum_xor_matches": true,
+        "seeded_checksum_sum_matches": true,
+        "target": "0x2030",
+        "control_sfr85": 128
+      },
+      {
+        "entry": "0x0198",
+        "seeded_checksum_xor_matches": false,
+        "seeded_checksum_sum_matches": true,
+        "target": "0x200",
+        "control_sfr85": 0
+      },
+      {
+        "entry": "0x0198",
+        "seeded_checksum_xor_matches": true,
+        "seeded_checksum_sum_matches": false,
+        "target": "0x200",
+        "control_sfr85": 0
+      }
+    ],
+    "boot_configuration": [
+      {
+        "entry": "0x0340",
+        "stop": "0x03ed",
+        "channel_mask": 32,
+        "selector": 37,
+        "pin_bank_byte": "0x0004",
+        "pin_bank_before": 0,
+        "pin_bank_after": 32,
+        "control_before": 0,
+        "channel_bytes": "0105015001ff"
+      },
+      {
+        "entry": "0x0340",
+        "stop": "0x03ed",
+        "channel_mask": 32,
+        "selector": 37,
+        "pin_bank_byte": "0x0004",
+        "pin_bank_before": 72,
+        "pin_bank_after": 104,
+        "control_before": 160,
+        "channel_bytes": "a105015001ff"
+      },
+      {
+        "entry": "0x0340",
+        "stop": "0x03ed",
+        "channel_mask": 32,
+        "selector": 37,
+        "pin_bank_byte": "0x0004",
+        "pin_bank_before": 255,
+        "pin_bank_after": 255,
+        "control_before": 255,
+        "channel_bytes": "ff05015001ff"
+      }
+    ],
+    "runtime_configuration": [
+      {
+        "entry": "0xa661",
+        "control_before": 0,
+        "active_before": 0,
+        "channel_bytes": "0105015001ff",
+        "request_before": 4660,
+        "request": 336,
+        "word_writes": [
+          "0x1052",
+          "0x1053",
+          "0xf76e",
+          "0xf76f"
+        ],
+        "queue_preserved": true,
+        "lower": 288,
+        "upper": 511
+      },
+      {
+        "entry": "0xa661",
+        "control_before": 72,
+        "active_before": 335,
+        "channel_bytes": "4905015001ff",
+        "request_before": 4660,
+        "request": 336,
+        "word_writes": [
+          "0x1052",
+          "0x1053",
+          "0xf76e",
+          "0xf76f"
+        ],
+        "queue_preserved": true,
+        "lower": 288,
+        "upper": 511
+      },
+      {
+        "entry": "0xa661",
+        "control_before": 160,
+        "active_before": 336,
+        "channel_bytes": "a105015001ff",
+        "request_before": 4660,
+        "request": 4660,
+        "word_writes": [],
+        "queue_preserved": true,
+        "lower": 288,
+        "upper": 511
+      },
+      {
+        "entry": "0xa661",
+        "control_before": 255,
+        "active_before": 65535,
+        "channel_bytes": "ff05015001ff",
+        "request_before": 4660,
+        "request": 336,
+        "word_writes": [
+          "0x1052",
+          "0x1053",
+          "0xf76e",
+          "0xf76f"
+        ],
+        "queue_preserved": true,
+        "lower": 288,
+        "upper": 511
+      }
+    ],
+    "host_to_channel": [
+      {
+        "request": 373,
+        "phase_before": 1,
+        "interrupts": 1,
+        "scans": 1,
+        "readback": 373,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 344,
+        "channel_bytes": "0105015801ff",
+        "request_after": 373,
+        "pending_mask_after": 32
+      },
+      {
+        "request": 288,
+        "phase_before": 3,
+        "interrupts": 2,
+        "scans": 2,
+        "readback": 288,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 328,
+        "channel_bytes": "0105014801ff",
+        "request_after": 288,
+        "pending_mask_after": 32
+      },
+      {
+        "request": 337,
+        "phase_before": 1,
+        "interrupts": 1,
+        "scans": 1,
+        "readback": 337,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 337,
+        "channel_bytes": "0105015101ff",
+        "request_after": 337,
+        "pending_mask_after": 0
+      },
+      {
+        "request": 336,
+        "phase_before": 1,
+        "interrupts": 1,
+        "scans": 1,
+        "readback": 336,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 336,
+        "channel_bytes": "0105015001ff",
+        "request_after": 336,
+        "pending_mask_after": 0
+      },
+      {
+        "request": 511,
+        "phase_before": 3,
+        "interrupts": 3,
+        "scans": 1,
+        "readback": 511,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 344,
+        "channel_bytes": "0105015801ff",
+        "request_after": 511,
+        "pending_mask_after": 32
+      },
+      {
+        "request": 512,
+        "phase_before": 1,
+        "interrupts": 1,
+        "scans": 1,
+        "readback": 336,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 336,
+        "channel_bytes": "0105015001ff",
+        "request_after": 336,
+        "pending_mask_after": 0
+      },
+      {
+        "request": 287,
+        "phase_before": 1,
+        "interrupts": 1,
+        "scans": 1,
+        "readback": 336,
+        "service_calls": 1,
+        "active_before": 336,
+        "active_after": 336,
+        "channel_bytes": "0105015001ff",
+        "request_after": 336,
+        "pending_mask_after": 0
+      },
+      {
+        "request": 373,
+        "phase_before": 0,
+        "interrupts": 1,
+        "scans": 1,
+        "readback": 373,
+        "service_calls": 0,
+        "active_before": 336,
+        "active_after": 336,
+        "channel_bytes": "0105015001ff",
+        "request_after": 373,
+        "pending_mask_after": 32
+      },
+      {
+        "request": 373,
+        "phase_before": 1,
+        "interrupts": 0,
+        "scans": 1,
+        "readback": 373,
+        "service_calls": 0,
+        "active_before": 336,
+        "active_after": 336,
+        "channel_bytes": "0105015001ff",
+        "request_after": 373,
+        "pending_mask_after": 32
+      },
+      {
+        "request": 373,
+        "phase_before": 1,
+        "interrupts": 1,
+        "scans": 0,
+        "readback": 373,
+        "service_calls": 0,
+        "active_before": 336,
+        "active_after": 336,
+        "channel_bytes": "0105015001ff",
+        "request_after": 373,
+        "pending_mask_after": 32
+      }
+    ]
+  }
+}

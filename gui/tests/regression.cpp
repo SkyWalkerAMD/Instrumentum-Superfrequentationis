@@ -437,6 +437,130 @@ private slots:
         QCOMPARE(table->item(5, 3)->text(), QString("6"));
         QCOMPARE(table->item(6, 3)->text(), QString("6"));
     }
+    void r5W790AndW890PanelEditors() {
+        const auto firstPath = QFINDTESTDATA("../../analysis/fixtures/board-w790-faon-ehv-combined-apply.json");
+        const QDir fixtures = QFileInfo(firstPath).absoluteDir();
+        MemoryBoardPanel panel;
+        auto *fourth = panel.findChild<QLineEdit *>("boardFourthEdit");
+        auto *eighth = panel.findChild<QLineEdit *>("boardPanelEdit8");
+        auto *iout = panel.findChild<QComboBox *>("boardMcCombo0");
+        auto *down = panel.findChild<QComboBox *>("boardMcCombo3");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        QVERIFY(fourth && eighth && iout && down && table && apply && panel.loadBoardPanelCapture(firstPath));
+        const auto cell = [table](const QString &control, int column) {
+            const auto matches = table->findItems(control, Qt::MatchExactly);
+            return matches.size() == 1 ? table->item(matches.front()->row(), column)->text() : QString();
+        };
+        QVERIFY(!fourth->isHidden());
+        QCOMPARE(fourth->text(), QString("802"));
+        fourth->setText("1234");
+        apply->click();
+        QCOMPARE(cell("label_47", 3), QString("1234"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-w790-vrm-second-apply.json")));
+        QVERIFY(!eighth->isHidden());
+        QCOMPARE(eighth->toolTip(), QString("lineEdit_23"));
+        eighth->setText("1234");
+        apply->click();
+        QCOMPARE(cell("label_47", 3), QString("1234"));
+
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-w890-vrm-mc-apply.json")));
+        QVERIFY(fourth->isHidden() && eighth->isHidden() && !down->parentWidget()->isHidden());
+        QCOMPARE(down->currentData().toString(), QString("14"));
+        QCOMPARE(cell("mc_write_dvid", 2), QString("233"));
+        down->setCurrentIndex(down->findData(QString("2")));
+        iout->setCurrentIndex(iout->findData(QString("-1")));
+        apply->click();
+        QCOMPARE(cell("mc_write_dvid", 2), QString("41"));
+        QCOMPARE(cell("mc_write_iout", 2), QString("65535"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-w890-ocp-apply.json")));
+        QVERIFY(down->parentWidget()->isHidden() && !fourth->isHidden());
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-w790-vcore-fivra-ocp-windows.json")));
+        QVERIFY(fourth->isHidden());
+    }
+    void r5Tr5ClockWindowSwitch() {
+        const auto mb2 = QFINDTESTDATA("../../analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json");
+        const QDir fixtures = QFileInfo(mb2).absoluteDir();
+        MemoryBoardPanel panel;
+        auto *first = panel.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *second = panel.findChild<QLineEdit *>("boardVcore1Edit");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        auto *status = panel.findChild<QLabel *>("boardPanelStatus");
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        QVERIFY(first && second && apply && status && table && panel.loadBoardPanelCapture(mb2));
+        QCOMPARE(first->text(), QString());
+        QCOMPARE(second->text(), QString(" 96.5 "));
+        QVERIFY(status->text().contains("tr5_mb2"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-tr5-manual-bclk.json")));
+        QCOMPARE(first->text(), QString("125"));
+        QCOMPARE(second->text(), QString("160"));
+        apply->click();
+        QVERIFY(!table->findItems("pushButton_7", Qt::MatchExactly).isEmpty());
+        QVERIFY(!status->text().contains("tr5_mb2"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-tr5-manual-bclk-internal.json")));
+        QVERIFY(!first->isHidden() && second->isHidden());
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-trx50-loadline-write-wait.json")));
+        QVERIFY(!second->isHidden() && status->text().contains("tr5_mb2"));
+        QVERIFY(table->findItems("Applied!", Qt::MatchExactly).isEmpty());
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-wrx90e-tmc-runtime-1405.json")));
+        QVERIFY(!table->findItems("tmc_firmware_1405.service_calls", Qt::MatchExactly).isEmpty());
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("board-wrx90e-enable-write-pending.json")));
+        QVERIFY(table->findItems("Applied!", Qt::MatchExactly).isEmpty());
+    }
+    void r5Z790TimingWindows() {
+        Reference reference;
+        IntelMemoryPanel panel(reference.access());
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/z790-adl-reset-rows-simulated.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        const auto load = [&panel](const QString &file) {
+            QFile capture(file);
+            return capture.open(QIODevice::ReadOnly) && panel.loadCapture(capture.readAll());
+        };
+        auto *table = panel.findChild<QTableWidget *>("imcTable");
+        auto *context = panel.findChild<QLabel *>("imcContext");
+        auto *status = panel.findChild<QLabel *>("imcStatus");
+        QVERIFY(table && context && status && load(path));
+        QCOMPARE(table->rowCount(), 7);
+        QCOMPARE(table->item(5, 2)->text(), QString("144"));
+        QCOMPARE(table->item(6, 2)->text(), QString("18"));
+        QVERIFY(context->text().contains("different"));
+        QVERIFY(load(fixtures.filePath("z790-adl-reset-rows-wait-simulated.json")));
+        QCOMPARE(table->rowCount(), 5);
+        QCOMPARE(table->item(4, 0)->text(), QString("tXP"));
+        QCOMPARE(table->item(4, 2)->text(), QString("—"));
+        QVERIFY(status->text().contains("sixth MMIO read"));
+        MemoryBoardPanel tvb;
+        auto *value = tvb.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *apply = tvb.findChild<QPushButton *>("boardLoadlineApply");
+        auto *report = tvb.findChild<QTableWidget *>("boardPanelFields");
+        QVERIFY(value && apply && report && tvb.loadBoardPanelCapture(fixtures.filePath("z790-tvb-write.json")));
+        QCOMPARE(value->text(), QString("1"));
+        value->clear();
+        apply->click();
+        QVERIFY(!report->findItems("Nothing to Write!", Qt::MatchExactly).isEmpty());
+        QVERIFY(tvb.loadBoardPanelCapture(fixtures.filePath("z790-tvb-report.json")));
+        QVERIFY(!report->findItems("report_word", Qt::MatchExactly).isEmpty() && value->isHidden());
+        QCOMPARE(reference.calls.load(), 0);
+    }
+    void r5GranitePmAndDescriptorPrefix() {
+        const auto fixture = QFINDTESTDATA("../../analysis/fixtures/x870e-pm-producers-r5.json");
+        const QDir fixtures = QFileInfo(fixture).absoluteDir();
+        Reference reference;
+        AmdPmPanel pm(nullptr, {}, reference.access());
+        auto *metadata = pm.findChild<QLabel *>("pmMetadata");
+        QVERIFY(metadata && pm.loadSnapshotFile(fixture));
+        QVERIFY(metadata->text().contains("PM word 295"));
+        AmdTuningPanel tuning(reference.access());
+        auto *table = tuning.findChild<QTableWidget *>("smuTable");
+        QVERIFY(table);
+        const auto apob = fixtures.filePath("granite-apob-pair-r4.apob");
+        QVERIFY(!tuning.loadTopologyRecord(apob, fixtures.filePath("granite-apob-prefix-pointer-short-r5.hoblist")));
+        QVERIFY(!table->findItems("pointer_missing", Qt::MatchExactly).isEmpty());
+        QVERIFY(!table->findItems("Incomplete", Qt::MatchExactly).isEmpty());
+        QVERIFY(tuning.loadTopologyRecord(apob, fixtures.filePath("granite-apob-pair-r4.hoblist")));
+        QVERIFY(table->findItems("pointer_missing", Qt::MatchExactly).isEmpty());
+        QCOMPARE(reference.calls.load(), 0);
+    }
     void w790OcpAndRailEditorsFollowTheCapture() {
         const auto ocp = QFINDTESTDATA("../../analysis/fixtures/board-w790-faon-ehv-ocp-apply.json");
         const auto rails = QFINDTESTDATA("../../analysis/fixtures/board-w790-rails-apply.json");
@@ -640,6 +764,9 @@ private slots:
             QCOMPARE(table->item(row, table->columnCount() - 1)->text(), QString("Matched"));
         QVERIFY(status->text().contains("15/15 baselines") && status->text().contains("15/15 saved offsets"));
         QVERIFY(status->text().contains("Same-boot origin is unverified"));
+        QVERIFY(panel.loadShaperConfiguration(localFile, fixtures.filePath("granite-shaper-mp5-partial-r5.bin")));
+        QVERIFY(status->text().contains("7, 7, 1, 0, 0"));
+        QVERIFY(status->text().contains("0 to 2 complete tiers"));
         local[0x13993 + 14] = char(local.at(0x13993 + 14) ^ 1);
         QVERIFY(write(localFile, local));
         QVERIFY(panel.loadShaperConfiguration(localFile, {}, hostFile));

@@ -1,0 +1,124 @@
+{
+  "platform": "W790",
+  "track": "B",
+  "base_commit": "33c1619482f32c0d048db14caeff9a0b892f5286",
+  "hardware_accessed": false,
+  "action": "faon-ehv-combined-apply",
+  "panel": "w790_mb",
+  "controls": [
+    "lineEdit_20",
+    "lineEdit_21",
+    "lineEdit_22",
+    "lineEdit_23"
+  ],
+  "cli_options": [
+    "--faon-ll",
+    "--ehv-ll",
+    "--faon-ocp",
+    "--ehv-ocp"
+  ],
+  "original_replay": "docs/validation/r5-w790-b-rea.json",
+  "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_apply_rva": "0xa2da80",
+  "original_refresh_rva": "0xa2c390",
+  "core_test": "gui/tests/r5_w790_b_core_test.cpp",
+  "reproduce": "python -B analysis/tools/check-r5-w790-combined.py --elf ORIGINAL_ELF --core-test R5_W790_B_CORE_TEST --scratch SCRATCH --check docs/validation/r5-w790-b-sim.json",
+  "standalone_valid_captures": 83,
+  "standalone_invalid_captures_rejected": 20,
+  "original_paired_captures": 2229,
+  "paired_by_group": {
+    "page_selects": 2048,
+    "independent_writes": 64,
+    "empty_edits": 16,
+    "f2_boundaries": 88,
+    "qt_numeric_boundaries": 5,
+    "refresh_capture_boundaries": 8
+  },
+  "paired_scope": "The C++ decoder is called once per original replay. Compare physical data pages, selector outcomes, attempted writes, F2 payloads, notice, buffered reads, range/observation boundaries, published or retained label strings, and final mock state. EC bank hold/restore transfers are covered in the original trace hashes.",
+  "ordered_original_trace_sha256": {
+    "page_selects": "b336470bcea65ae20cd1850e81805bba88f969ab62a3078cf6baa0289a47b73c",
+    "independent_writes": "b4fba04908a15e76cfc8c38291d9684b9454e0b333d51c46c63f9caa2bf7bd34",
+    "empty_edits": "5d722eadea0574df84d5426ecefb4fee297ea8bc328c27e1942f16a563f29a2d",
+    "f2_boundaries": "1ba0d4014a2b1ba2240a308d09119480ff7e4e5c442b21a06c157552fa07c055",
+    "qt_numeric_boundaries": "62914098c78a89e76bf744015af00f526853fab2d39a6a197d620cff32e4038d",
+    "refresh_capture_boundaries": "ade95f70cff33a6a10d072ebd6c60961a79b7d2cd6a18fdb51c69ef6efc53006"
+  },
+  "fixtures": {
+    "analysis/fixtures/board-w790-faon-ehv-combined-apply.json": "76b2c8a24b6e45b5bbbf66fa9f11cd2e6a4a034356751ce59fb042aab9677cb0",
+    "analysis/fixtures/board-w790-faon-ehv-combined-short-f2.json": "33293fdbc121ee5bfc44f1298569387da34c920857c775b464d95c576364026f"
+  },
+  "full_second_apply": {
+    "action": "vrm-second-apply",
+    "elf_apply_rva": "0xa2da80",
+    "windows_apply_rva": "0xd5aed0",
+    "adversarial_replay": "analysis/tools/check-r5-w790-adversarial.py",
+    "standalone_valid_captures": 39,
+    "standalone_invalid_captures_rejected": 8,
+    "public_fixtures_checked": 3,
+    "public_edit_override": {
+      "lineEdit_23": "1234",
+      "label_47": "1234"
+    },
+    "fixtures": {
+      "analysis/fixtures/board-w790-vrm-second-apply.json": "4140d094ca44961086021c158d1a54f12e8c881d953c7ff2ad41ebac1ac8ba39",
+      "analysis/fixtures/board-w790-vrm-second-short-f2.json": "fcdcbf54efd3e81403fa7a093469b7c1cd91453071cc4a23a0caf1ae99a0ef92",
+      "analysis/fixtures/board-w790-vrm-second-refresh-wait.json": "e7eaddf4b19a8f211bb1f2d619a224e81ff1e2f9cab6a5a0ae5dc7593da0510a"
+    },
+    "controls_in_write_order": [
+      "lineEdit_12",
+      "lineEdit_13",
+      "lineEdit_14",
+      "lineEdit_15",
+      "lineEdit_20",
+      "lineEdit_21",
+      "lineEdit_22",
+      "lineEdit_23"
+    ],
+    "refresh_word_order": [
+      "be LL0",
+      "be LL1",
+      "bc LL0",
+      "bc LL1",
+      "be OCP0",
+      "be OCP1",
+      "bc OCP0",
+      "bc OCP1"
+    ],
+    "label_publish_order": [
+      "label_24",
+      "label_25",
+      "label_26",
+      "label_27",
+      "label_44",
+      "label_45",
+      "label_46",
+      "label_47"
+    ],
+    "nominal_displays": [
+      7,
+      6,
+      127,
+      490,
+      2,
+      8,
+      701,
+      802
+    ],
+    "capture": "Eight original edits execute on two independently latched VRM devices. Both 0xbe load-line writes patch F2 and independently select page 0 for the word. The two 0xbe load-line readers also both request page 0. Device 0xbc uses its existing four-edit behavior. A short BC F2 preserves prior BE writes and stops before the notice. An unavailable last BC word occurs after the notice and before all eight labels. Optional 0xbe OCP read_ports use the selected source_build and the shared EC word helper.",
+    "legacy_quirk": {
+      "w790_fivra_loadline_word_writes_page_zero": "At ELF 0x3c4788 or PE RVA 0x447222, the FIVRA LL writer requests page zero independently of its earlier page-one F2 patch."
+    }
+  },
+  "capture": {
+    "device": "At address 0xbc, loadline_words and ocp_words each contain two physical page words. The optional f2_by_page contains returned vectors for pages 0 and 1. A null page means its F2 response is unrecorded. initial_page is needed when a transfer uses an otherwise unknown page.",
+    "select_accepts": "Ten optional fixed-site Boolean outcomes in Apply order: FAON LL selects 0/0, EHV LL selects 1/0, OCP writes select 0/1, refresh selects 0/1/0/1. Default all true.",
+    "write_accepts": "Five optional fixed-site Boolean outcomes: FAON F2, FAON LL, EHV LL, FAON OCP, EHV OCP. Skipped empty controls leave the assignments of later outcomes intact.",
+    "refresh_words_returned": "0 to 4, default 4. A cutoff before a returned word records the pending read, the preceding buffered reads and any prior_labels. Applied! has already appeared.",
+    "f2_boundary": "A vector of length below 14 stops at index max(10,length). The FAON word, later edits, EC restore, notice and refresh have not run. The normal EC reader requests 20 bytes. Short and oversized vectors are injected at the return boundary."
+  },
+  "legacy_quirk": {
+    "w790_faon_f2_and_word_can_land_on_different_pages": "When the first FAON page select is discarded with page 1 active, the FAON F2 read/patch/write changes page 1. The second select can still move the following 0x28 word write to page 0. A short F2 on the retained page aborts even if the requested page has a complete block. The EC restore call has not run at the throw.",
+    "mixed_ehv_loadline_page": "The EHV 0x28 helper requests page 1 then 0. If its second select is discarded with page 1 active, its word reaches page 1 instead.",
+    "applied_after_discard": "After all requested helpers return, even five discarded data transfers do not prevent the Applied! notice. Refresh reads and publishes the effective device state."
+  }
+}

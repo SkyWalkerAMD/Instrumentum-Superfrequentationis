@@ -1,0 +1,3395 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "hardware_accessed": false,
+  "source_sha256": {
+    "linux": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "instruction_anchors": {
+    "linux": [
+      {
+        "rva": "0x9c6140",
+        "bytes": "f30f1efa4156415541545553"
+      },
+      {
+        "rva": "0x9c63d0",
+        "bytes": "f30f1efa4157415641554154"
+      },
+      {
+        "rva": "0x232310",
+        "bytes": "f30f1efa41564189ce89f641"
+      },
+      {
+        "rva": "0x9cf6d0",
+        "bytes": "f30f1efa4157415641554154"
+      },
+      {
+        "rva": "0x3ad739",
+        "bytes": "e8c271ffff488b45005b4889"
+      },
+      {
+        "rva": "0x3a49c5",
+        "bytes": "31d2be010000004889efe84c"
+      }
+    ],
+    "windows": [
+      {
+        "rva": "0xce09a0",
+        "bytes": "4c8bdc49895b104989731857"
+      },
+      {
+        "rva": "0xce1390",
+        "bytes": "405553565741544155415641"
+      },
+      {
+        "rva": "0x1d9e40",
+        "bytes": "48895c241048896c24184889"
+      },
+      {
+        "rva": "0x28f620",
+        "bytes": "405553565741564157488bec"
+      },
+      {
+        "rva": "0x56c50",
+        "bytes": "4883ec380f2974242041b868"
+      }
+    ]
+  },
+  "manual": [
+    {
+      "case": "full-width scratch tag survives refused packet but blocks next scratch write",
+      "source": "linux",
+      "calls": 4,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "2622.5",
+              "2622.5"
+            ],
+            "refused": [
+              "write-fd1/block",
+              "write-fd0/block"
+            ]
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0300000038af020d",
+              false
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0300000038af020d",
+              false
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296498794
+            ],
+            [
+              1,
+              1111949418
+            ]
+          ],
+          "scratch_after": [
+            1296498794,
+            1111949418
+          ],
+          "fch_write_count": 0,
+          "published": [],
+          "shown": [
+            "2622.5",
+            "2622.5"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "123.5",
+              "157.25"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "5000000045eb8b0f",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "3f00000091f27c09",
+              true
+            ]
+          ],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296498794,
+            1111949418
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "124.08"
+            ],
+            [
+              "d1_6",
+              "157.25"
+            ]
+          ],
+          "shown": [
+            "124.08",
+            "157.25"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "apply": false,
+            "wait": "refresh-fd0/e6"
+          },
+          "selected_page": 1,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296498794,
+            1111949418
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "124.08"
+            ]
+          ],
+          "shown": [
+            "124.08",
+            "157.25"
+          ],
+          "pending": "refresh-fd0/e6"
+        }
+      ]
+    },
+    {
+      "case": "rejected selects and separately triggered refresh on two register pages",
+      "source": "linux",
+      "calls": 5,
+      "captures": 4,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "139.5",
+              "177.25"
+            ],
+            "refused": [
+              "pre-fd1/select",
+              "write-fd1/select",
+              "write-fd0/select"
+            ]
+          },
+          "selected_page": 2,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              2,
+              "470000005912f40a",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              2,
+              "380000006309ae06",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296250494
+            ],
+            [
+              1,
+              1111704893
+            ]
+          ],
+          "scratch_after": [
+            1296250494,
+            1111704893
+          ],
+          "fch_write_count": 0,
+          "published": [],
+          "shown": [
+            "139.5",
+            "177.25"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "apply": false,
+            "refused": [
+              "refresh-fd1/select"
+            ]
+          },
+          "selected_page": 1,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296250494,
+            1111704893
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "140.022"
+            ],
+            [
+              "d1_6",
+              "200"
+            ]
+          ],
+          "shown": [
+            "140.022",
+            "200"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "121.125",
+              ""
+            ],
+            "strap": 0,
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "52000000000ef308",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296248656
+            ],
+            [
+              1,
+              1111699280
+            ]
+          ],
+          "scratch_after": [
+            1296248656,
+            1111699280
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "120.482"
+            ],
+            [
+              "d1_6",
+              "200"
+            ]
+          ],
+          "shown": [
+            "120.482",
+            "200"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "127",
+              "101.25"
+            ],
+            "wait": "write-fd0/block"
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "4e0000005eafd70b",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296249244
+            ]
+          ],
+          "scratch_after": [
+            1296249244,
+            1111699280
+          ],
+          "fch_write_count": 0,
+          "published": [],
+          "shown": [
+            "127",
+            "101.25"
+          ],
+          "pending": "write-fd0/block"
+        }
+      ]
+    },
+    {
+      "case": "internal bitfield refusals survive a separate hidden clock read",
+      "source": "linux",
+      "calls": 3,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "151.9375",
+              "previous hidden"
+            ],
+            "refused_mmio_writes": [
+              0,
+              2,
+              5,
+              7
+            ]
+          },
+          "selected_page": 2,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296236545,
+            1111687170
+          ],
+          "fch_write_count": 8,
+          "published": [],
+          "shown": [
+            "151.9375",
+            "previous hidden"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "95.8125",
+              "previous hidden"
+            ],
+            "refused_mmio_writes": [
+              1,
+              3,
+              4,
+              6
+            ]
+          },
+          "selected_page": 2,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296236545,
+            1111687170
+          ],
+          "fch_write_count": 8,
+          "published": [],
+          "shown": [
+            "95.8125",
+            "previous hidden"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "apply": false,
+            "wait": "refresh-fd0/e7"
+          },
+          "selected_page": 1,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296236545,
+            1111687170
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "100"
+            ]
+          ],
+          "shown": [
+            "100",
+            "previous hidden"
+          ],
+          "pending": "refresh-fd0/e7"
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal 2147483648",
+      "source": "linux",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "4.6566128730773917e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000080000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "4.6566128730773926e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "4.6566128730773934e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "ff00000080ffff0f",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "36.9004"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "36.9004",
+            "625"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal -2147483648",
+      "source": "linux",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "-4.6566128730773934e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "01000000800000f0",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "588.235"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "588.235",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-4.6566128730773926e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-4.6566128730773917e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000080ffffff",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal 32212254720",
+      "source": "linux",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "3.1044085820515943e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000080000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "3.1044085820515949e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "3.1044085820515954e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000fcffff",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal 66571993088",
+      "source": "linux",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "1.5021331848636747e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "1.5021331848636749e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "1.5021331848636752e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000f8ffff",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal -36507222016",
+      "source": "linux",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "-2.7391840429867021e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000080000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-2.7391840429867016e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-2.739184042986701e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000feffff",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "625"
+            ],
+            [
+              "d1_6",
+              "625"
+            ]
+          ],
+          "shown": [
+            "625",
+            "625"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "full-width scratch tag survives refused packet but blocks next scratch write",
+      "source": "windows",
+      "calls": 4,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "2622.5",
+              "2622.5"
+            ],
+            "refused": [
+              "write-fd1/block",
+              "write-fd0/block"
+            ]
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0300000038af020d",
+              false
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0300000038af020d",
+              false
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296498794
+            ],
+            [
+              1,
+              1111949418
+            ]
+          ],
+          "scratch_after": [
+            1296498794,
+            1111949418
+          ],
+          "fch_write_count": 0,
+          "published": [],
+          "shown": [
+            "2622.5",
+            "2622.5"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "123.5",
+              "157.25"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "5000000045eb8b0f",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "3f00000091f27c09",
+              true
+            ]
+          ],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296498794,
+            1111949418
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "124.08"
+            ],
+            [
+              "d1_6",
+              "157.25"
+            ]
+          ],
+          "shown": [
+            "124.08",
+            "157.25"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "apply": false,
+            "wait": "refresh-fd0/e6"
+          },
+          "selected_page": 1,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296498794,
+            1111949418
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "124.08"
+            ]
+          ],
+          "shown": [
+            "124.08",
+            "157.25"
+          ],
+          "pending": "refresh-fd0/e6"
+        }
+      ]
+    },
+    {
+      "case": "rejected selects and separately triggered refresh on two register pages",
+      "source": "windows",
+      "calls": 5,
+      "captures": 4,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "139.5",
+              "177.25"
+            ],
+            "refused": [
+              "pre-fd1/select",
+              "write-fd1/select",
+              "write-fd0/select"
+            ]
+          },
+          "selected_page": 2,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              2,
+              "470000005912f40a",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              2,
+              "380000006309ae06",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296250494
+            ],
+            [
+              1,
+              1111704893
+            ]
+          ],
+          "scratch_after": [
+            1296250494,
+            1111704893
+          ],
+          "fch_write_count": 0,
+          "published": [],
+          "shown": [
+            "139.5",
+            "177.25"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "apply": false,
+            "refused": [
+              "refresh-fd1/select"
+            ]
+          },
+          "selected_page": 1,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296250494,
+            1111704893
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "140.022"
+            ],
+            [
+              "d1_6",
+              "200"
+            ]
+          ],
+          "shown": [
+            "140.022",
+            "200"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "121.125",
+              ""
+            ],
+            "strap": 0,
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "52000000000ef308",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296248656
+            ],
+            [
+              1,
+              1111699280
+            ]
+          ],
+          "scratch_after": [
+            1296248656,
+            1111699280
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "120.482"
+            ],
+            [
+              "d1_6",
+              "200"
+            ]
+          ],
+          "shown": [
+            "120.482",
+            "200"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "127",
+              "101.25"
+            ],
+            "wait": "write-fd0/block"
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "4e0000005eafd70b",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296249244
+            ]
+          ],
+          "scratch_after": [
+            1296249244,
+            1111699280
+          ],
+          "fch_write_count": 0,
+          "published": [],
+          "shown": [
+            "127",
+            "101.25"
+          ],
+          "pending": "write-fd0/block"
+        }
+      ]
+    },
+    {
+      "case": "internal bitfield refusals survive a separate hidden clock read",
+      "source": "windows",
+      "calls": 3,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "151.9375",
+              "previous hidden"
+            ],
+            "refused_mmio_writes": [
+              0,
+              2,
+              5,
+              7
+            ]
+          },
+          "selected_page": 2,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296236545,
+            1111687170
+          ],
+          "fch_write_count": 8,
+          "published": [],
+          "shown": [
+            "151.9375",
+            "previous hidden"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "95.8125",
+              "previous hidden"
+            ],
+            "refused_mmio_writes": [
+              1,
+              3,
+              4,
+              6
+            ]
+          },
+          "selected_page": 2,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296236545,
+            1111687170
+          ],
+          "fch_write_count": 8,
+          "published": [],
+          "shown": [
+            "95.8125",
+            "previous hidden"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "apply": false,
+            "wait": "refresh-fd0/e7"
+          },
+          "selected_page": 1,
+          "clock_packets": [],
+          "scratch_writes": [],
+          "scratch_after": [
+            1296236545,
+            1111687170
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "100"
+            ]
+          ],
+          "shown": [
+            "100",
+            "previous hidden"
+          ],
+          "pending": "refresh-fd0/e7"
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal 2147483648",
+      "source": "windows",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "4.6566128730773917e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "4.6566128730773926e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "4.6566128730773934e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "ff00000080ffff0f",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "39.2157"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "39.2157",
+            "inf"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal -2147483648",
+      "source": "windows",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "-4.6566128730773934e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "01000000800000f0",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "10000"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "10000",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-4.6566128730773926e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-4.6566128730773917e-06",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000080ffffff",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal 32212254720",
+      "source": "windows",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "3.1044085820515943e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000080000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "3.1044085820515949e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "3.1044085820515954e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000fcffff",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal 66571993088",
+      "source": "windows",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "1.5021331848636747e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "1.5021331848636749e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "1.5021331848636752e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000f8ffff",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "case": "neighboring binary64 text at reciprocal -36507222016",
+      "source": "windows",
+      "calls": 6,
+      "captures": 3,
+      "steps": [
+        {
+          "input": {
+            "edits": [
+              "-2.7391840429867021e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000080000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-2.7391840429867016e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        },
+        {
+          "input": {
+            "edits": [
+              "-2.739184042986701e-07",
+              "6.25e-7"
+            ],
+            "later": true
+          },
+          "selected_page": 1,
+          "clock_packets": [
+            [
+              "block",
+              "write-fd1",
+              1,
+              "0000000000000000",
+              true
+            ],
+            [
+              "block",
+              "write-fd0",
+              1,
+              "0000000000000000",
+              true
+            ]
+          ],
+          "scratch_writes": [
+            [
+              0,
+              1296236544
+            ],
+            [
+              1,
+              1111687168
+            ]
+          ],
+          "scratch_after": [
+            1296236544,
+            1111687168
+          ],
+          "fch_write_count": 0,
+          "published": [
+            [
+              "d1_5",
+              "inf"
+            ],
+            [
+              "d1_6",
+              "inf"
+            ]
+          ],
+          "shown": [
+            "inf",
+            "inf"
+          ],
+          "pending": null
+        }
+      ]
+    }
+  ],
+  "loadline": [
+    {
+      "case": "two word restarts then missing status",
+      "addresses": [
+        136,
+        160
+      ],
+      "d2": true,
+      "ec_mode_at_input": 90,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        51340,
+        51253
+      ],
+      "published": []
+    },
+    {
+      "case": "two word restarts then ready",
+      "addresses": [
+        136,
+        160
+      ],
+      "d2": false,
+      "ec_mode_at_input": 255,
+      "mode_at_dialog": 2,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        51395,
+        51228
+      ],
+      "published": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ]
+    },
+    {
+      "case": "first page restarts then second word restarts",
+      "addresses": [
+        136,
+        160
+      ],
+      "d2": true,
+      "ec_mode_at_input": 165,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        51340,
+        51253
+      ],
+      "published": []
+    },
+    {
+      "case": "second word not yet acknowledged after first accepted",
+      "addresses": [
+        136,
+        160
+      ],
+      "d2": false,
+      "ec_mode_at_input": 90,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        51395,
+        51228
+      ],
+      "published": []
+    },
+    {
+      "case": "52 busy replies complete without reissuing",
+      "addresses": [
+        136,
+        160
+      ],
+      "d2": true,
+      "ec_mode_at_input": 255,
+      "mode_at_dialog": 2,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        51340,
+        51253
+      ],
+      "published": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ]
+    },
+    {
+      "case": "first page ends before any word",
+      "addresses": [
+        136,
+        160
+      ],
+      "d2": false,
+      "ec_mode_at_input": 165,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        51395,
+        51253
+      ],
+      "published": []
+    },
+    {
+      "case": "two word restarts then missing status",
+      "addresses": [
+        172,
+        176
+      ],
+      "d2": false,
+      "ec_mode_at_input": 90,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        51340,
+        51253
+      ],
+      "published": []
+    },
+    {
+      "case": "two word restarts then ready",
+      "addresses": [
+        172,
+        176
+      ],
+      "d2": true,
+      "ec_mode_at_input": 255,
+      "mode_at_dialog": 2,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        51395,
+        51228
+      ],
+      "published": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ]
+    },
+    {
+      "case": "first page restarts then second word restarts",
+      "addresses": [
+        172,
+        176
+      ],
+      "d2": false,
+      "ec_mode_at_input": 165,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        51340,
+        51253
+      ],
+      "published": []
+    },
+    {
+      "case": "second word not yet acknowledged after first accepted",
+      "addresses": [
+        172,
+        176
+      ],
+      "d2": true,
+      "ec_mode_at_input": 90,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        51395,
+        51228
+      ],
+      "published": []
+    },
+    {
+      "case": "52 busy replies complete without reissuing",
+      "addresses": [
+        172,
+        176
+      ],
+      "d2": false,
+      "ec_mode_at_input": 255,
+      "mode_at_dialog": 2,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        51340,
+        51253
+      ],
+      "published": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ]
+    },
+    {
+      "case": "first page ends before any word",
+      "addresses": [
+        172,
+        176
+      ],
+      "d2": true,
+      "ec_mode_at_input": 165,
+      "mode_at_dialog": null,
+      "observed_frame_sequence": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        51395,
+        51253
+      ],
+      "published": []
+    }
+  ],
+  "routing_preconditions": [
+    {
+      "source": "linux",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": 4130,
+      "tr5_bdf": 0,
+      "shimada": true,
+      "button_reachable": false
+    },
+    {
+      "source": "linux",
+      "dmi": "WRX90E/TRX50",
+      "vendor": 4098,
+      "tr5_bdf": 256,
+      "shimada": true,
+      "button_reachable": false
+    },
+    {
+      "source": "linux",
+      "dmi": "Pro WS trx50-SAGE WIFI",
+      "vendor": 4130,
+      "tr5_bdf": 0,
+      "shimada": false,
+      "button_reachable": true
+    },
+    {
+      "source": "linux",
+      "dmi": "TrX50",
+      "vendor": 4098,
+      "tr5_bdf": -1,
+      "shimada": true,
+      "button_reachable": true
+    },
+    {
+      "source": "linux",
+      "dmi": "TRX 50",
+      "vendor": 4130,
+      "tr5_bdf": -1,
+      "shimada": false,
+      "button_reachable": false
+    },
+    {
+      "source": "linux",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": 32902,
+      "tr5_bdf": 256,
+      "shimada": true,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": 4130,
+      "root_device_id": 0,
+      "tr5_menu_flag": 0,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "prefix-WRX90E",
+      "vendor": 4098,
+      "root_device_id": 0,
+      "tr5_menu_flag": 4294967295,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "fakeTxxxTRX50",
+      "vendor": 4130,
+      "root_device_id": 5284,
+      "tr5_menu_flag": 0,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "WRX90E+TRX50",
+      "vendor": 4130,
+      "root_device_id": 5284,
+      "tr5_menu_flag": 1,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "Pro WS trx50-SAGE WIFI",
+      "vendor": 4130,
+      "root_device_id": 5284,
+      "tr5_menu_flag": 0,
+      "button_reachable": true
+    },
+    {
+      "source": "windows",
+      "dmi": "TrX50",
+      "vendor": 4130,
+      "root_device_id": 5283,
+      "tr5_menu_flag": 0,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "TrX50",
+      "vendor": 4098,
+      "root_device_id": 5284,
+      "tr5_menu_flag": 0,
+      "button_reachable": false
+    },
+    {
+      "source": "windows",
+      "dmi": "TrX50",
+      "vendor": 4098,
+      "root_device_id": 5284,
+      "tr5_menu_flag": 256,
+      "button_reachable": true
+    },
+    {
+      "source": "windows",
+      "dmi": "",
+      "vendor": 4130,
+      "root_device_id": 0,
+      "tr5_menu_flag": 1,
+      "button_reachable": true
+    },
+    {
+      "source": "windows",
+      "dmi": "TRX50",
+      "vendor": 32902,
+      "root_device_id": 5284,
+      "tr5_menu_flag": 1,
+      "button_reachable": false
+    }
+  ],
+  "manual_sessions": 16,
+  "loadline_captures": 12,
+  "baseline_menu_replays": 16,
+  "public_captures": 78,
+  "original_manual_slot_calls": 84,
+  "original_loadline_button_calls": 12,
+  "legacy_quirk": [
+    "tr5_manual_clock_scratch_ignores_fd_refusal",
+    "tr5_manual_internal_refresh_reads_external",
+    "tr5_manual_fd1_read_uses_fd0_fraction",
+    "tr5_manual_out_of_range_divider_abi_rounding",
+    "tr5_manual_scratch_value_overwrites_tag",
+    "tr5_loadline_restore_forces_ec_mode_two"
+  ],
+  "boundaries": "Clock packet, scratch and display comparisons use original Qt slots with simulated registers. Each successive call starts from the previous original device state. The two load-line layouts use simulated EC bytes with actual original command reissues. Windows input conversion uses the original Linux Qt5 boundary shared by the baseline.",
+  "r6": "Follow the first voltage read after both tr5_mb clock setters and trace the actual selected 0x28 page when the load-line page command is refused."
+}

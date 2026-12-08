@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "track": "A",
+  "panel": "tr5_mb",
+  "hardware_accessed": false,
+  "source_report": "docs/validation/r5-trx50-a-rea.json",
+  "source_report_sha256": "12e18c942aa5ecfeeeba42dfa70f4817878b14e467de01ac2b088df3a799bbe2",
+  "originals": [
+    {
+      "source": "linux",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "menu_rva": "0x8ee5f0",
+      "apply_rva": "0x9c6140",
+      "refresh_rva": "0x9c63d0",
+      "internal_setter_rva": "0x233030"
+    },
+    {
+      "source": "windows",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "menu_rva": "0xbdc3f0",
+      "apply_rva": "0xce09a0",
+      "refresh_rva": "0xce1390",
+      "internal_setter_rva": "0x240f30"
+    }
+  ],
+  "product": "gui/core/r5_trx50_a.cpp",
+  "unit_test": "gui/tests/r5_trx50_a_core_test.cpp",
+  "entry_points": {
+    "gui": "Board capture file selector and the d1_5 / d1_6 Apply BCLK edits; absent D2 hides d1_6.",
+    "cli": "board-panel-decode --file CAPTURE [--panel-edit d1_5=VALUE] [--panel-edit d1_6=VALUE]",
+    "board": "tr5",
+    "apply": "manual-bclk-apply",
+    "refresh": "manual-bclk-refresh",
+    "subsequent_refresh": "refresh_after_apply=true explicitly schedules a second invocation. Apply alone preserves both edit texts."
+  },
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/board-tr5-manual-bclk.json",
+      "sha256": "9f5d32445120dba1c2b61884f90000f10f4b94d379f59e08f140247c5eaf5bdb",
+      "display": ["124.224", "160"]
+    },
+    {
+      "path": "analysis/fixtures/board-tr5-manual-bclk-refused.json",
+      "sha256": "c646d3d74eace6d7c62e8492acd865acc393d3c163cb3b44b12610ee5b8e53be",
+      "display": ["125", "160"],
+      "scratch_after": ["0x4d4330d4", "0x42433e80"]
+    },
+    {
+      "path": "analysis/fixtures/board-tr5-manual-bclk-internal.json",
+      "sha256": "ef8f784b4ee09ddb310374f53f36e54dc5daa406c3803a4c41cb3bd8911cc941",
+      "display": ["100", "old hidden value"],
+      "pending": "refresh-fd0/e0"
+    }
+  ],
+  "mock_cases": 366,
+  "case_counts": {
+    "platform_specific_menu_matrix": 72,
+    "external_blocks_scratch_refresh_wait_and_extreme_inputs": 24,
+    "eight_independent_internal_fch_writes_all_acceptance_masks": 256,
+    "edited_controls_and_malformed_captures": 14
+  },
+  "passed_compilers": [
+    "Windows LLVM-MinGW Clang 23.1.7, C++11, -Wall -Wextra -Wpedantic -Werror",
+    "Windows Microsoft C/C++ 19.44.35230.0, /W4 /WX"
+  ],
+  "additional_differential": {
+    "script": "analysis/tools/check-r5-trx50-manual.py",
+    "scope": "Independent comparison with the archived original results using the Windows C++ capture observer. The same script accepts the production Linux CLI.",
+    "passed": 210,
+    "linux_manual": 65,
+    "windows_manual": 65,
+    "linux_extreme": 30,
+    "windows_extreme": 30,
+    "linux_menu": 6,
+    "windows_menu": 10,
+    "linux_constructor_and_standalone_refresh": 2,
+    "windows_constructor_and_standalone_refresh": 2
+  },
+  "legacy_quirk": [
+    "tr5_manual_clock_scratch_ignores_fd_refusal",
+    "tr5_manual_internal_refresh_reads_external",
+    "tr5_manual_fd1_read_uses_fd0_fraction",
+    "tr5_manual_out_of_range_divider_abi_rounding",
+    "tr5_manual_scratch_value_overwrites_tag"
+  ],
+  "evidence_limits": "The simulated generator stores accepted blocks at consecutive addresses of the selected page. Samples report typed text, requests, device storage and independently requested readback. Physical clock frequency and clock-generator effects are not established.",
+  "r6": "Trace tr5_mb::refresh past the two clock setters to the first supply value, including both controller-family branches."
+}

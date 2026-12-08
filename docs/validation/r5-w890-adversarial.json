@@ -1,0 +1,975 @@
+{
+  "schema": 1,
+  "platform": "W890",
+  "hardware_accessed": false,
+  "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "method": "Each four-action sequence carries the simulated register 0x2b on both 0x80 pages across MC and independent VMin windows. The OCP window owns separate devices. All captures, including wrong-window input substitutions, run in one decoder process.",
+  "scope": "The independent VMin original is stopped at its next edit. Its derived read address is from the original constructor. The motherboard oracle stubs preceding unrelated callbacks except when targeting the absent B0 voltage reply.",
+  "instruction_anchors": [
+    {
+      "role": "MC0 DVID up widget",
+      "rva": "0xa4bd23",
+      "bytes": "488bb8d0030000",
+      "instruction": "mov rdi, qword ptr [rax + 0x3d0]"
+    },
+    {
+      "role": "MC slew base address",
+      "rva": "0x3c714a",
+      "bytes": "410fb67c2408",
+      "instruction": "movzx edi, byte ptr [r12 + 8]"
+    },
+    {
+      "role": "VMin base address",
+      "rva": "0x3adca8",
+      "bytes": "0fb67d08",
+      "instruction": "movzx edi, byte ptr [rbp + 8]"
+    },
+    {
+      "role": "OCP page one returns all sixteen bits",
+      "rva": "0x3aed4b",
+      "bytes": "0fb7c3",
+      "instruction": "movzx eax, bx"
+    },
+    {
+      "role": "OCP page zero masks to twelve bits",
+      "rva": "0x3af220",
+      "bytes": "6625ff0f",
+      "instruction": "and ax, 0xfff"
+    },
+    {
+      "role": "motherboard Vcore2 callback",
+      "rva": "0xa3e192",
+      "bytes": "e889e298ff",
+      "instruction": "call 0x3cc420"
+    },
+    {
+      "role": "Vcore2 select page",
+      "rva": "0x3cc164",
+      "bytes": "e80786fdff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "role": "Vcore2 send CD request",
+      "rva": "0x3cc1c0",
+      "bytes": "e8bb8cfdff",
+      "instruction": "call 0x3a4e80"
+    },
+    {
+      "role": "Vcore2 read four CD bytes",
+      "rva": "0x3cc1db",
+      "bytes": "e81094fdff",
+      "instruction": "call 0x3a55f0"
+    },
+    {
+      "role": "second Apply modal",
+      "rva": "0xa3fec8",
+      "bytes": "e8937b4500",
+      "instruction": "call 0xe97a60"
+    },
+    {
+      "role": "second Apply refresh",
+      "rva": "0xa3ff14",
+      "bytes": "e867e1ffff",
+      "instruction": "call 0xa3e080"
+    }
+  ],
+  "legacy_quirk": [
+    "w890_mc_apply_writes_base_0x80_refreshes_0xac",
+    "w890_dialog_vmin_uses_base_address_80",
+    "w890_vrm1929_ocp2_retains_high_nibble",
+    "w890_mc_apply_notice_precedes_unconfirmed_refresh",
+    "w890_b0_voltage_request_ignores_refused_page"
+  ],
+  "original_constructor_runs": 5,
+  "original_action_runs": 40,
+  "simulated_captures": 66,
+  "expected_rejections": 26,
+  "witnesses": {
+    "chain-2-mc1": {
+      "write": {
+        "vmin": 227,
+        "vmax": 435,
+        "loadline": 72,
+        "iout": 0,
+        "temp": 0,
+        "dvid": 105
+      },
+      "mc_setters": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          118
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          7
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "281"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "500"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "5.625"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          3
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          5
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          10
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "500"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "703"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ]
+      ],
+      "refusals": [
+        6,
+        25
+      ],
+      "base_pages": [
+        [
+          275,
+          276,
+          277,
+          278,
+          279,
+          280
+        ],
+        [
+          227,
+          2178,
+          72,
+          0,
+          0,
+          2182
+        ]
+      ],
+      "outcome": "mc-refreshed"
+    },
+    "chain-2-motherboard": {
+      "words": [
+        37142,
+        62088,
+        50073,
+        33811
+      ],
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          160,
+          70,
+          0,
+          61701,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          false,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          57878,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          false,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          54055,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          180,
+          70,
+          0,
+          50232,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-block",
+          176,
+          205,
+          [
+            0,
+            0,
+            0,
+            32
+          ]
+        ],
+        [
+          "read-block",
+          176,
+          205,
+          4
+        ]
+      ],
+      "labels": {
+        "label_26": "prior-label_26",
+        "label_27": "prior-label_27",
+        "label_46": "prior-label_46",
+        "label_47": "prior-label_47"
+      },
+      "cut": 2
+    },
+    "chain-2-independent": [
+      [
+        "gate",
+        0
+      ],
+      [
+        "select-page",
+        128,
+        1,
+        false,
+        1
+      ],
+      [
+        "write-word",
+        128,
+        43,
+        1,
+        315,
+        true
+      ],
+      [
+        "gate",
+        2
+      ]
+    ],
+    "chain-2-mc0": {
+      "write": {
+        "vmin": 227,
+        "vmax": 435,
+        "loadline": 72,
+        "iout": 2,
+        "temp": 0,
+        "dvid": 199
+      },
+      "mc_setters": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          118
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          7
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "281"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "500"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "5.625"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          3
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          5
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          10
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "500"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "703"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ]
+      ],
+      "refusals": [
+        1,
+        20
+      ],
+      "base_pages": [
+        [
+          275,
+          435,
+          72,
+          2,
+          279,
+          199
+        ],
+        [
+          227,
+          2178,
+          72,
+          0,
+          0,
+          2182
+        ]
+      ],
+      "outcome": "mc-refreshed"
+    },
+    "b0-missing-apply-1-old-page-0-accept-0": {
+      "events": [
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          false,
+          0
+        ],
+        [
+          "write-block",
+          176,
+          205,
+          [
+            0,
+            0,
+            0,
+            32
+          ]
+        ],
+        [
+          "read-block",
+          176,
+          205,
+          4
+        ]
+      ],
+      "retained_page": 0,
+      "labels": {
+        "label_26": "prior-label_26",
+        "label_27": "prior-label_27",
+        "label_46": "prior-label_46",
+        "label_47": "prior-label_47"
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "chain-0-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "b6b608fc5f85183ace3f51cfd6802779e4b7d7cc8cf89748915990f7a1dbad45"
+    },
+    {
+      "case": "chain-0-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "959c376ab5ea338eaccf81ea68dbba9fab903543ff8f70b26423db63ebbd43ed"
+    },
+    {
+      "case": "chain-0-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "0f4c7ed7b8503f644f8ed0fb08922baf4d34bac6353dbb8c44264badf51e34ad"
+    },
+    {
+      "case": "chain-0-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "112ae45c7c890e10b801c7decc4ea852c8e273cff1023438beac81b8ae29b887"
+    },
+    {
+      "case": "chain-0-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-0-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-0-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-1-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "b986d3e350f56137089bd31bd0e435c61d0bcb991985ac4f667e1ed2020907dc"
+    },
+    {
+      "case": "chain-1-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "be5c521ebe65902b246bae70577742db8e6707c429be68bc23fadc67626aee78"
+    },
+    {
+      "case": "chain-1-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "def4cd82610771e3caebc74aecd60e7949cd3465b0f96acc432a3965887c4163"
+    },
+    {
+      "case": "chain-1-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 14,
+      "original_observation_sha256": "2f2040f2e9ee278ee1a314adb23e81bc00f91db5e92b9ebd0509e5ba0bd57f5c"
+    },
+    {
+      "case": "chain-1-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-1-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-1-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-2-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "2f4125e6b26d093a878042aa889c26252b6864bd4ee01923982c603f55e5d63e"
+    },
+    {
+      "case": "chain-2-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "0198891bbeaeb672ea49f896cb2ccb0ff3ba3d89b4518706e423d766551268e5"
+    },
+    {
+      "case": "chain-2-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "8756ab1206b2b6645bb248d5ed90dc91bdb17f0f1f1fe840df7bf71611391e0f"
+    },
+    {
+      "case": "chain-2-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "1710643c744c1542b096fedbc429edf33b99e01b2539558f9b4749ff339d0956"
+    },
+    {
+      "case": "chain-2-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-2-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-2-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-3-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "72e40070a933ceac99cfc706460196b336fca965cad3d64a6d88f32e6f330bfe"
+    },
+    {
+      "case": "chain-3-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "eb3dec8782ddbcda1fdfdf42947d53752e5bd8080259675644d493a66d78c4c3"
+    },
+    {
+      "case": "chain-3-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "da0f75ef64e0980c7babad8f0a84f2bd0f0ca7f9766463b24a11a22d80bdb26a"
+    },
+    {
+      "case": "chain-3-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 14,
+      "original_observation_sha256": "b77d830f342d9de1aee4120d0398a03989e9d1708c88dc3472a47ce8f6d15080"
+    },
+    {
+      "case": "chain-3-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-3-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-3-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-4-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "80cd38a68489ea146b772ed543ffd5ee58dc5c6d5ccd6b88f770db624a378e4b"
+    },
+    {
+      "case": "chain-4-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "43d8c8a8cab824e68f6424334e084eaa3109a37bf37e7a7f2ffc7ee0447714a3"
+    },
+    {
+      "case": "chain-4-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "4ac016387b0a5cef032e7f28b637a3085b311158f08a93d8d9a0c7807b0cd068"
+    },
+    {
+      "case": "chain-4-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "db2545b432694dbc62d5893feadec4ba0ca7b2359ebd41d449d8589d08315178"
+    },
+    {
+      "case": "chain-4-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-4-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-4-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-5-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "930da3da04dc1c5ffe8228bde6eceeb29104e37980cd97bf2c103c2590bc308b"
+    },
+    {
+      "case": "chain-5-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "d095e4fbf07cc84c998ea1f32b82e911915043cf3b54249cfafc5343a06c840f"
+    },
+    {
+      "case": "chain-5-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "00e46006c6835918087e3f95f05cfea52159a7d0ba87ce2dc329ffe28def6726"
+    },
+    {
+      "case": "chain-5-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 14,
+      "original_observation_sha256": "c2456393e27790cb3435f8a10debdd624014080e1ad3f3b5b47ab443e3729cc5"
+    },
+    {
+      "case": "chain-5-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-5-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-5-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-6-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "a961701cc1a36a8a0bd15f68bb8b5d6d512c6e67d72498fb4840b98b593dc979"
+    },
+    {
+      "case": "chain-6-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "909d76b96a8bd7a92eea96fccd9f85fd3c3e091bad7e5eb7e5def90aaadb1af6"
+    },
+    {
+      "case": "chain-6-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "c422394a5494929602c1f24a4255611924516105258061a53724a789a5213a34"
+    },
+    {
+      "case": "chain-6-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "2d848f92304eff224ff7884ec676d6e1c967e05613bea0d282de44de8053520b"
+    },
+    {
+      "case": "chain-6-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-6-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-6-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-7-mc1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 27,
+      "original_observation_sha256": "ca6f91a42fc03d6e1d4bacdf224a4b8a03902720a418f9b20b1284069bbbdf58"
+    },
+    {
+      "case": "chain-7-motherboard",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 16,
+      "original_observation_sha256": "57c838aa9193d599ce30d811f08946abd0871301f7b2c1b5730d9a96154bbc59"
+    },
+    {
+      "case": "chain-7-independent",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 4,
+      "original_observation_sha256": "6501512e91b90ad3c676fe8e41bc9d89e66e336cebab40f749693da7ef2eb0fe"
+    },
+    {
+      "case": "chain-7-mc0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 14,
+      "original_observation_sha256": "d7e6616d49f2bf89d3ef8863461075dc3ddd78aa8de10ebade93858bb2ec4360"
+    },
+    {
+      "case": "chain-7-reject-vrm-mc-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-7-reject-vrm-vmin-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "chain-7-reject-board-ocp-apply",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "ce4206a2105cc51e7a2c75d94b13fb3a2fa4412d9a082e249df71a210399dfd1"
+    },
+    {
+      "case": "b0-missing-apply-0-old-page-0-accept-0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 8,
+      "original_observation_sha256": "7c7fcde17b05010e96bfec48c22b82b0255f89318c8d1d1ba287a17e5e464d09"
+    },
+    {
+      "case": "b0-missing-apply-0-old-page-0-accept-1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 8,
+      "original_observation_sha256": "50edfb784628b32b677cead96de15d1af91ecfe7540fc34ecff678df68cd9d6e"
+    },
+    {
+      "case": "b0-missing-apply-0-old-page-1-accept-0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 8,
+      "original_observation_sha256": "38cf13c757e289b37ba99e4b62d452c12346d262a368856d2a6584d140939b21"
+    },
+    {
+      "case": "b0-missing-apply-0-old-page-1-accept-1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 8,
+      "original_observation_sha256": "50edfb784628b32b677cead96de15d1af91ecfe7540fc34ecff678df68cd9d6e"
+    },
+    {
+      "case": "b0-missing-apply-1-old-page-0-accept-0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 9,
+      "original_observation_sha256": "3aee1c59b5f417414dc832a607ee1a5e8fc9c03cd2a97cb7cc20bb279fc0f919"
+    },
+    {
+      "case": "b0-missing-apply-1-old-page-0-accept-1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 9,
+      "original_observation_sha256": "39f745aeb97f7dd3a25cd461ae9e4135c9b05124b1f57065f45e49710824786c"
+    },
+    {
+      "case": "b0-missing-apply-1-old-page-1-accept-0",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 9,
+      "original_observation_sha256": "ad1c47b5fcb61abed7ef4c04a568c42339ed8fd5197bf9db74d18b6c577fbf5b"
+    },
+    {
+      "case": "b0-missing-apply-1-old-page-1-accept-1",
+      "source_runs": 1,
+      "public_error": 0,
+      "asserted_fields": 9,
+      "original_observation_sha256": "39f745aeb97f7dd3a25cd461ae9e4135c9b05124b1f57065f45e49710824786c"
+    },
+    {
+      "case": "reject-voltage-outcome-without-missing-voltage",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "fc2ba887e525ba158683d85808127db6836a52309218f828a0aaf834313863a8"
+    },
+    {
+      "case": "reject-string-voltage-selector-result",
+      "source_runs": 0,
+      "public_error": -22,
+      "asserted_fields": 0,
+      "original_observation_sha256": "758ee621730b72060000405be599d7630a4b6f3a89783073ec5c1b4fb10d165b"
+    }
+  ],
+  "r6": "Follow the B0 voltage reply through the remainder of the original pre-OCP refresh and compare its page side effects with a later refused OCP select."
+}

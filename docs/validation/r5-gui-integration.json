@@ -1,0 +1,129 @@
+{
+  "implementation_commit": "fac7eea571f59b8fc1b25880c198596aa068d234",
+  "platform": "Ubuntu 24.04 x86_64",
+  "compiler": "GCC 13.3.0",
+  "qt": "5.15.13",
+  "qpa": "xcb",
+  "display": "Xvfb :37",
+  "uid": 65534,
+  "fresh_xdg_config_home": true,
+  "network": "disabled",
+  "hardware_accessed": false,
+  "vm_base": ".tmp-codex/six-integration/vm/ubuntu-noble-qt5.qcow2",
+  "build_mode": "Incremental qmake build in a private VM overlay, with inputs synchronized by SHA-256.",
+  "build": [
+    [
+      "qmake",
+      "/qa/src/gui/tests/regression.pro",
+      "CONFIG+=debug",
+      "CONFIG-=release",
+      "QMAKE_CXXFLAGS_DEBUG=-O0 -g0",
+      "QMAKE_CFLAGS_DEBUG=-O0 -g0"
+    ],
+    [
+      "make",
+      "-j4"
+    ]
+  ],
+  "gui_cases": {
+    "r5W790AndW890PanelEditors": [
+      "Four-field FAON/EHV and eight-field dual-controller OCP edits",
+      "W890 MC indexed DVID and missing IOut selection",
+      "W890 board OCP and W790 VCore/FIVRA editor visibility"
+    ],
+    "r5Tr5ClockWindowSwitch": [
+      "Windows tr5_mb2 clock edits",
+      "Alternate tr5_mb normal and hidden-clock captures",
+      "Shared TRX50 load-line write wait",
+      "WRX90E 1405 service and pending Enable write"
+    ],
+    "r5Z790TimingWindows": [
+      "Two timing sources with 144 versus 18",
+      "Sixth MMIO read incomplete",
+      "Original TVB empty edit and separate report"
+    ],
+    "r5GranitePmAndDescriptorPrefix": [
+      "Granite PM word 295",
+      "Short pointer kept incomplete",
+      "Subsequent complete APOB comparison"
+    ],
+    "graniteShaperComparesUploadedCapture": [
+      "Host and SMU file comparison",
+      "MP5 partial tier match masks and possible completed prefix",
+      "Rejected short host"
+    ],
+    "w790OcpAndRailEditorsFollowTheCapture": [
+      "Existing independent OCP and voltage rail editor behavior after reloading"
+    ]
+  },
+  "qtest": {
+    "cases": 6,
+    "init_and_cleanup": 2,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "blacklisted": 0
+  },
+  "source_check": {
+    "archive_paths": [
+      "gui",
+      "port",
+      "analysis/fixtures",
+      "VERSION"
+    ],
+    "archive_files": 522,
+    "product_sources_and_fixtures_match": true,
+    "separate_gui_regression_source": "gui/tests/regression.cpp",
+    "gui_regression_sha256": "5e6d1ce26f47ce642491bdac6350695928cb962ce9dd758321816f655d89e9b5",
+    "integration_files_sha256": {
+      "gui/amdpmpanel.cpp": "dc98ed5c821d2a2dbdaf996fc17c8c9b3d8bb8f7dea12d43e7608d05dee6c3f1",
+      "gui/common.pri": "772cc19987d1875a6bdca22c721f0368721aa66a97dc62c27b5018e8baa5e6f8",
+      "gui/core/CMakeLists.txt": "3c6cc0ee7f2fbd7d01a53426cc6ef612039dc1aadeebee972df70822c7d5d139",
+      "gui/core/board_panel.cpp": "5aa9b8d7cdcaefb4888bb6306cc7a0ec97afa1d79e1722005552f01abd0bd01d",
+      "gui/core/board_panel.h": "e0bbc9e2e37125477f49da0e21cda0f5ad3f4463f3261337993a74ee07d52558",
+      "gui/intelmemorypanel.cpp": "700bab3c3f9c316b860451dc370bd18a54330f4dae1476b94f6692277f8fd6a7",
+      "gui/platformpanels.cpp": "29b372680c7507e63bc5478717836fb67e3d5dc7aa3279f80d019daf7d2cbc44",
+      "gui/platformpanels.h": "0abd2b2888fe80ca29ed2ad54f477efa09abeea2d506bee390380537102b489f"
+    }
+  },
+  "registrations": {
+    "new_sources_in_cmake_and_qmake": [
+      "r5_trx50_a.cpp",
+      "r5_w790_a.cpp",
+      "r5_w790_b.cpp",
+      "r5_w890_a.cpp",
+      "r5_w890_b.cpp",
+      "r5_wrx90_b.cpp",
+      "r5_x870e_a.cpp",
+      "r5_z790_a.cpp",
+      "r5_z790_b.cpp"
+    ],
+    "new_cmake_core_tests": [
+      "r5_trx50_a_core_test.cpp",
+      "r5_trx50_b_core_test.cpp",
+      "r5_w790_a_core_test.cpp",
+      "r5_w790_b_core_test.cpp",
+      "r5_w890_a_core_test.cpp",
+      "r5_w890_b_core_test.cpp",
+      "r5_wrx90_a_core_test.cpp",
+      "r5_wrx90_b_core_test.cpp",
+      "r5_x870e_a_core_test.cpp",
+      "r5_x870e_b_core_test.cpp",
+      "r5_z790_a_core_test.cpp",
+      "r5_z790_b_core_test.cpp"
+    ]
+  },
+  "serial_log_sha256": "a4f503093f07d36b471bd868cb0d353b56ae345cbf378916750d3ffb0d91f0a5",
+  "qtest_log": [
+    "Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04",
+    "PASS   : Regression::initTestCase()",
+    "PASS   : Regression::r5W790AndW890PanelEditors()",
+    "PASS   : Regression::r5Tr5ClockWindowSwitch()",
+    "PASS   : Regression::r5Z790TimingWindows()",
+    "PASS   : Regression::r5GranitePmAndDescriptorPrefix()",
+    "PASS   : Regression::graniteShaperComparesUploadedCapture()",
+    "PASS   : Regression::w790OcpAndRailEditorsFollowTheCapture()",
+    "PASS   : Regression::cleanupTestCase()",
+    "Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1153ms"
+  ]
+}

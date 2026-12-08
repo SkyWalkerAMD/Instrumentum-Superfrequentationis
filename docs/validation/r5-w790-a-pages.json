@@ -1,0 +1,784 @@
+{
+  "platform": "W790",
+  "track": "A",
+  "hardware_accessed": false,
+  "original_cases": 64,
+  "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+  "instruction_windows": {
+    "linux": [
+      {
+        "rva": "0x3b740d",
+        "bytes": "31d231f6e85ad3feff0f"
+      },
+      {
+        "rva": "0x3b74ad",
+        "bytes": "31d231f6e8bad2feff0f"
+      }
+    ],
+    "windows": [
+      {
+        "rva": "0x438458",
+        "bytes": "4533c033d2e88e60e5ff"
+      },
+      {
+        "rva": "0x436d38",
+        "bytes": "4533c033d2e8ae77e5ff"
+      }
+    ]
+  },
+  "helper_order": [
+    "VCore LL",
+    "FIVRA LL",
+    "VCore OCP",
+    "FIVRA OCP"
+  ],
+  "commands": [
+    40,
+    40,
+    70,
+    70
+  ],
+  "selector_requests": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "scope": "Original helper sequences with one simulated device latch. Unrelated 0xbc reads affect their own latch. The two load-line table results are distinct despite both requesting page zero.",
+  "mask": "bits 0..3 accept the corresponding helper's page selector in execution order",
+  "witness": {
+    "initial": 1,
+    "mask": 2,
+    "requested": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "actual_pages": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "displays": [
+      2,
+      1,
+      564,
+      564
+    ]
+  },
+  "both_builds_match": true,
+  "cases_per_build": 32,
+  "rows": [
+    {
+      "initial": 0,
+      "mask": 0,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 1,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 2,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 3,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 4,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 5,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 6,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 7,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 8,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 9,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 10,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 11,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 12,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 13,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 14,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 0,
+      "mask": 15,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 0,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 1,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 2,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 3,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 4,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 5,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 6,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 7,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        564
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 8,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 9,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 10,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 11,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 12,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 13,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 14,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    },
+    {
+      "initial": 1,
+      "mask": 15,
+      "requested": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "displays": [
+        2,
+        1,
+        564,
+        1110
+      ]
+    }
+  ],
+  "canonical_rows_sha256": "781752da77cdbc7d2a5eb2b258c59aaf0694a0e5cbecc95f76ccd3b3f7ebe2b4",
+  "legacy_quirk": {
+    "w790_ocp_rejected_select_uses_prior_page": "When only the second load-line selector is accepted, it establishes page zero. Both refused OCP selectors retain this page."
+  }
+}

@@ -1,0 +1,1353 @@
+{
+  "schema": 1,
+  "platform": "Z790",
+  "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "input": "OCPak_1506/octool-linux/octool",
+  "hardware_accessed": false,
+  "entry_points": [
+    "parseIntelMemoryCapture/intelMemoryJson",
+    "decodeBoardPanelCapture"
+  ],
+  "instruction_anchors": [
+    {
+      "name": "MMIO timing group read",
+      "rva": "0x8ad94a",
+      "bytes": "e8513598ff",
+      "instruction": "call 0x230ea0"
+    },
+    {
+      "name": "MMIO stream insertion",
+      "rva": "0x8ada4f",
+      "bytes": "e8dcf189ff",
+      "instruction": "call 0x14cc30"
+    },
+    {
+      "name": "QTextEdit setText",
+      "rva": "0x8afce4",
+      "bytes": "e887dd5800",
+      "instruction": "call 0xe3da70"
+    },
+    {
+      "name": "ADL3 mailbox call",
+      "rva": "0x305f30",
+      "bytes": "e8cb50f3ff",
+      "instruction": "call 0x23b000"
+    },
+    {
+      "name": "initial mailbox read",
+      "rva": "0x23b067",
+      "bytes": "e864471300",
+      "instruction": "call 0x36f7d0"
+    },
+    {
+      "name": "first ready exit",
+      "rva": "0x23b072",
+      "bytes": "792b",
+      "instruction": "jns 0x23b09f"
+    },
+    {
+      "name": "100 further reads",
+      "rva": "0x23b074",
+      "bytes": "bb64000000",
+      "instruction": "mov ebx, 0x64"
+    },
+    {
+      "name": "exhausted poll budget exit",
+      "rva": "0x23b082",
+      "bytes": "741b",
+      "instruction": "je 0x23b09f"
+    },
+    {
+      "name": "subsequent mailbox read",
+      "rva": "0x23b092",
+      "bytes": "e839471300",
+      "instruction": "call 0x36f7d0"
+    },
+    {
+      "name": "busy poll back edge",
+      "rva": "0x23b09d",
+      "bytes": "78e1",
+      "instruction": "js 0x23b080"
+    },
+    {
+      "name": "ADL3 stream insertion",
+      "rva": "0x305fc4",
+      "bytes": "e8676ce4ff",
+      "instruction": "call 0x14cc30"
+    },
+    {
+      "name": "Intel Controls Write",
+      "rva": "0x851f80",
+      "bytes": "f30f1efa",
+      "instruction": "endbr64"
+    },
+    {
+      "name": "TVB bit 3 setter",
+      "rva": "0x37fe50",
+      "bytes": "f30f1efa",
+      "instruction": "endbr64"
+    },
+    {
+      "name": "TVB bit 3 operand read",
+      "rva": "0x37fec2",
+      "bytes": "e809f9feff",
+      "instruction": "call 0x36f7d0"
+    },
+    {
+      "name": "TVB bit 3 SET",
+      "rva": "0x37feea",
+      "bytes": "e831f8feff",
+      "instruction": "call 0x36f720"
+    },
+    {
+      "name": "TVB bit 4 setter",
+      "rva": "0x37ff10",
+      "bytes": "f30f1efa",
+      "instruction": "endbr64"
+    },
+    {
+      "name": "TVB bit 4 operand read",
+      "rva": "0x37ff82",
+      "bytes": "e849f8feff",
+      "instruction": "call 0x36f7d0"
+    },
+    {
+      "name": "TVB bit 4 SET",
+      "rva": "0x37ffaa",
+      "bytes": "e871f7feff",
+      "instruction": "call 0x36f720"
+    },
+    {
+      "name": "independent report call",
+      "rva": "0x328363",
+      "bytes": "e8d8ce0600",
+      "instruction": "call 0x395240"
+    }
+  ],
+  "original_code": {
+    "MMIO timing group read": "0x8ad94a",
+    "QTextEdit setText": "0x8afce4",
+    "ADL3 mailbox call": "0x305f30",
+    "ADL3 stream number": "0x305fc4",
+    "Intel Controls write": "0x851f80",
+    "TVB setters": [
+      "0x37fe50",
+      "0x37ff10"
+    ],
+    "report call": "0x328363"
+  },
+  "counts": {
+    "native_mmio_pages_and_adl3_groups": 72,
+    "public_timing_captures": 32,
+    "native_and_public_tvb_writes": 42,
+    "native_and_public_reports": 8,
+    "additional_public_rejections": 9,
+    "native_executions": 122,
+    "public_captures": 91
+  },
+  "legacy_quirk": [
+    "unbounded_completion_poll",
+    "z790_adl_mailbox_unconfirmed_value_printed",
+    "z790_tvb_voltage_opt_also_writes_vmax",
+    "z790_tvb_second_read_overrides_ready_word",
+    "z790_tvb_rejected_set_still_reports_applied",
+    "z790_tvb_invalid_text_clears_disable_bits",
+    "z790_tvb_report_formats_unconfirmed_word",
+    "z790_tvb_report_vmax_sress_label"
+  ],
+  "timing": [
+    {
+      "case": "controller-0/mailbox-1/complete",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": true,
+      "mmio_trefsbrd": 159,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-1/missing-two-words",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 159,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-1/pending-fourth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-1/pending-sixth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000001",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-3/complete",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": true,
+      "mmio_trefsbrd": 161,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-3/missing-two-words",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 161,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-3/pending-fourth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-3/pending-sixth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000003",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-2/complete",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": true,
+      "mmio_trefsbrd": 160,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-2/missing-two-words",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 160,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-2/pending-fourth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-2/pending-sixth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000002",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-4/complete",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": true,
+      "mmio_trefsbrd": 162,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-4/missing-two-words",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 162,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-0/mailbox-4/pending-fourth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-0/mailbox-4/pending-sixth",
+      "mmio_buffered": [
+        11,
+        7,
+        3,
+        112,
+        8
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000004",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-1/complete",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": true,
+      "mmio_trefsbrd": 160,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-1/missing-two-words",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 160,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-1/pending-fourth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-1/pending-sixth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000001",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-3/complete",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": true,
+      "mmio_trefsbrd": 162,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-3/missing-two-words",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 162,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-3/pending-fourth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-3/pending-sixth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000003",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-2/complete",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": true,
+      "mmio_trefsbrd": 161,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-2/missing-two-words",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 161,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-2/pending-fourth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-2/pending-sixth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000002",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-4/complete",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": true,
+      "mmio_trefsbrd": 163,
+      "mailbox_reads": 2,
+      "mailbox_last_reply": "0x0000002193004422",
+      "mailbox_trefsbrd": 147,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-4/missing-two-words",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": true,
+      "mmio_trefsbrd": 163,
+      "mailbox_reads": 101,
+      "mailbox_last_reply": "0x8000000059002200",
+      "mailbox_trefsbrd": 89,
+      "comparison": "unconfirmed"
+    },
+    {
+      "case": "controller-1/mailbox-4/pending-fourth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        null,
+        null
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 100,
+      "mailbox_last_reply": "0x8000000071004433",
+      "mailbox_trefsbrd": null,
+      "comparison": "unpublished"
+    },
+    {
+      "case": "controller-1/mailbox-4/pending-sixth",
+      "mmio_buffered": [
+        2,
+        7,
+        3,
+        114,
+        70
+      ],
+      "published": false,
+      "mmio_trefsbrd": null,
+      "mailbox_reads": 1,
+      "mailbox_last_reply": "0x0000000082000004",
+      "mailbox_trefsbrd": 130,
+      "comparison": "unpublished"
+    }
+  ],
+  "tvb_writes": [
+    {
+      "option": 17,
+      "prefix": 0,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 0,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 0,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 1,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 1,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 1,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 2,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 2,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 2,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 3,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit3.operand",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 3,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.operand",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 3,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit3.operand",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 4,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 4,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905da2",
+          true
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 4,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 5,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 5,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905da2",
+          true
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 5,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 6,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 6,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905da2",
+          true
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 6,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 7,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.operand",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 7,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905da2",
+          true
+        ]
+      ],
+      "waiting": "bit4.operand",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 7,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ]
+      ],
+      "waiting": "bit4.operand",
+      "notice": null
+    },
+    {
+      "option": 17,
+      "prefix": 8,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ],
+        [
+          "0x8000001900000018",
+          false
+        ]
+      ],
+      "waiting": null,
+      "notice": [
+        "information",
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "option": 17,
+      "prefix": 8,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905da2",
+          true
+        ],
+        [
+          "0x8000001900000008",
+          false
+        ]
+      ],
+      "waiting": null,
+      "notice": [
+        "information",
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "option": 17,
+      "prefix": 8,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          false
+        ],
+        [
+          "0x8000001900000018",
+          true
+        ]
+      ],
+      "waiting": null,
+      "notice": [
+        "information",
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "option": 18,
+      "prefix": 0,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 0,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 0,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 1,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 1,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 1,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 2,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 2,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 2,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.poll",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 3,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [],
+      "waiting": "bit4.operand",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 3,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.operand",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 3,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [],
+      "waiting": "bit4.operand",
+      "notice": null
+    },
+    {
+      "option": 18,
+      "prefix": 4,
+      "edit": "\u2007+02\u202f",
+      "wrapper_ok": true,
+      "set_words": [
+        [
+          "0x800000193a905dba",
+          false
+        ]
+      ],
+      "waiting": null,
+      "notice": [
+        "information",
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "option": 18,
+      "prefix": 4,
+      "edit": "1\u0000x",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905daa",
+          true
+        ]
+      ],
+      "waiting": null,
+      "notice": [
+        "information",
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "option": 18,
+      "prefix": 4,
+      "edit": "000000000000000000004294967295",
+      "wrapper_ok": false,
+      "set_words": [
+        [
+          "0x800000193a905dba",
+          false
+        ]
+      ],
+      "waiting": null,
+      "notice": [
+        "information",
+        "Write",
+        "Applied!"
+      ]
+    }
+  ],
+  "independent_reports": [
+    {
+      "word": "0x8000004300000000",
+      "rocket_lake": false,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          false
+        ],
+        [
+          "TVB VMax Sress Disabled",
+          false
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000000",
+      "rocket_lake": true,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          false
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000008",
+      "rocket_lake": false,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          true
+        ],
+        [
+          "TVB VMax Sress Disabled",
+          false
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000008",
+      "rocket_lake": true,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          true
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000010",
+      "rocket_lake": false,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          false
+        ],
+        [
+          "TVB VMax Sress Disabled",
+          true
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000010",
+      "rocket_lake": true,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          false
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000018",
+      "rocket_lake": false,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          true
+        ],
+        [
+          "TVB VMax Sress Disabled",
+          true
+        ]
+      ]
+    },
+    {
+      "word": "0x8000004300000018",
+      "rocket_lake": true,
+      "rows": [
+        [
+          "Ring Downbin Disabled ",
+          false
+        ],
+        [
+          "TVB Clipping Disabled ",
+          false
+        ],
+        [
+          "TVB V Opt Disabled ",
+          true
+        ]
+      ]
+    }
+  ],
+  "rejected": [
+    "unobserved rejection",
+    "foreign bundle device",
+    "HEDT panel",
+    "oversized mailbox word",
+    "wrong bank in following read",
+    "pending prior timing group",
+    "fifth field after fourth waits",
+    "wrong independently selected target",
+    "claimed publication before fifth call"
+  ],
+  "correction": "Before 101 busy ADL Times reads the last mailbox word is observable, but its value has not reached the original stream insertion. Keep last_reply and leave buffered/display unknown.",
+  "r6": "Follow the sixth E074 timing descriptor and its neighbours to publication, and compare the adjacent per-core ratio slot's second editor and independent report."
+}

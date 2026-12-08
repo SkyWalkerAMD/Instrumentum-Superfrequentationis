@@ -1,0 +1,1163 @@
+{
+  "schema": 1,
+  "platform": "ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu_version": "98.84.0",
+  "track": "B",
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "hardware_accessed": false,
+  "sources": {
+    "smu": {
+      "file": "smu-62-54-body.bin",
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+      "rva": "0x2ab74",
+      "end_exclusive": "0x2abcb",
+      "code_sha256": "967b4fc0276f49767fb9e185126e9d6cb9ff6935465f848ce11659ae712ac9d1",
+      "instructions": [
+        {
+          "rva": "0x2ab74",
+          "bytes": "366100",
+          "text": "entry a1,0x30"
+        },
+        {
+          "rva": "0x2abb5",
+          "bytes": "a5baf2",
+          "text": "call8 0x0001d760"
+        },
+        {
+          "rva": "0x2abba",
+          "bytes": "0c38",
+          "text": "movi.n a8,0x3"
+        },
+        {
+          "rva": "0x2abbc",
+          "bytes": "1b22",
+          "text": "addi.n a2,a2,0x1"
+        },
+        {
+          "rva": "0x2abbe",
+          "bytes": "6652c1",
+          "text": "bnei a2,0x5,0x0002ab83"
+        },
+        {
+          "rva": "0x2abc3",
+          "bytes": "b2a080",
+          "text": "movi a11,0x80"
+        },
+        {
+          "rva": "0x2abc6",
+          "bytes": "a5b9f2",
+          "text": "call8 0x0001d760"
+        }
+      ]
+    },
+    "mp5": {
+      "file": "mp5-62-54-body.bin",
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf",
+      "rva": "0x2a048",
+      "end_exclusive": "0x2a083",
+      "code_sha256": "db9e05f2836bd50d4322e7ab582dc7602cb402de2f2d5821447093eb3a5f2dbd",
+      "instructions": [
+        {
+          "rva": "0x2a048",
+          "bytes": "366100",
+          "text": "entry a1,0x30"
+        },
+        {
+          "rva": "0x2a052",
+          "bytes": "776a0a",
+          "text": "bbci a10,0x7,0x0002a060"
+        },
+        {
+          "rva": "0x2a055",
+          "bytes": "e5abff",
+          "text": "call8 0x00029b14"
+        },
+        {
+          "rva": "0x2a058",
+          "bytes": "25f4ff",
+          "text": "call8 0x00029f9c"
+        },
+        {
+          "rva": "0x2a06a",
+          "bytes": "b099a0",
+          "text": "addx4 a9,a9,a11"
+        },
+        {
+          "rva": "0x2a06d",
+          "bytes": "76a80d",
+          "text": "loopgtz a8,0x0002a07e"
+        },
+        {
+          "rva": "0x2a073",
+          "bytes": "00cc23",
+          "text": "sext a12,a12,7"
+        },
+        {
+          "rva": "0x2a07b",
+          "bytes": "03c905",
+          "text": "ssip f0,a9,0x14"
+        },
+        {
+          "rva": "0x2a07e",
+          "bytes": "657b04",
+          "text": "call8 0x0002e834"
+        }
+      ]
+    }
+  },
+  "fixture": {
+    "file": "granite-shaper-upload-local.qz",
+    "sha256": "b493d3288ed6e25d9c4bc79292d8e033ae6e688115a99966ded80c6d69a9e5d3",
+    "local_sha256": "5266293b45e92a8561d6f8d900f7407c9801e433f67c6b73b61d2adba11e5d1b",
+    "torn_mp5_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5",
+    "full_mp5_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+  },
+  "original_instruction_replays": 656,
+  "counts": {
+    "smu_senders": 2,
+    "mp5_receives": 654,
+    "witness_receives": 600,
+    "tier_mask_cases": 40,
+    "distinct_mask_patterns": 36,
+    "possible_delivery_histories_checked": 240,
+    "ordered_store_snapshots": 15,
+    "commit_boundaries": 6,
+    "identical_full_matrix_histories": 7
+  },
+  "sender_trace_sha256": "5effef59ca43225bb5d496406cbcbaca7244bdf5aff9604ef8d1d83d94c83948",
+  "sender_words": [
+    "0xc1b3a500",
+    "0xebddcf01",
+    "0x1507f902",
+    "0x3f312303",
+    "0x695b4d04",
+    "0x00000080"
+  ],
+  "legacy_quirk": [
+    "x870e_mp5_shaper_commit_ignores_tier_history"
+  ],
+  "prefix_assumptions": "One canonical sender sequence, packets handled in order, unknown starting matrix, no independent writers. This is a set of compatible lengths, not observed progress.",
+  "observations": "RVA is the offset in the pinned, uncompressed firmware body. Both model rebuilds, acknowledgements and transport are observable call boundaries with synthetic returns. No live device or effect is inferred.",
+  "r6_next": "Enter the two rebuild callees on a mixed old/new receiver matrix. Record downstream model changes using the same synthetic fuse inputs and separate the two call effects.",
+  "witness_cases": [
+    {
+      "focus_tier": 0,
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "5a850a75795e18b0be64e9dbc6516984c93f532634c789b0f8c148c67d1d954e",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "6a5851945d0ab809560555eeba38fafd25cd40fce15296ade14384981287a6cc",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "235cc2b50643830c3cb333e785ba2efd746dc2019aabe57b6badb7c095ceea17",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "f346fd705e667d49789cdea2a30d79af1b856d0b7f9f624efd4baf7df89a9e0a",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "6f3923c3edb10be5820ed8a353e59eef1bc11742e86160169e2e7aaf60032785",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "0297be01a5677cbf80e18bd46ae53a08a619a6ca106f57159edc7d6987f0c9aa",
+      "compatible_complete_prefix_lengths": [
+        0
+      ]
+    },
+    {
+      "focus_tier": 0,
+      "masks": [
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        1,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "cd6f259df51f6cc4d257cdfdfdb8b93464896f46cdfee5f26a2c99e49777eac7",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        2,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "47f559c292128fd73762c7bcfb8805da5667104b7e64a40e69d412b838857efc",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        3,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "d230e680efb66b26eba1a144c8cbcded0949ad80f5f9fb99b8e8aca68ca87e50",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        4,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "e76e3be8e788e7b9a9e916e602cb0c41c177373ec88cc7d89ef4aba04eb074b0",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        5,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "077245eefb68fbb028f2599af0e61d3a6d88bd1226f5d599bbf9869c537f00db",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        6,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "971e64db6191313be1df7386c7d2d5ade51c0ec775c2dfbf2199a328b3f29620",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1
+      ]
+    },
+    {
+      "focus_tier": 1,
+      "masks": [
+        7,
+        7,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        1,
+        0,
+        0
+      ],
+      "table_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        2,
+        0,
+        0
+      ],
+      "table_sha256": "b3c0a4f89a9ed8c06c9e000ac38e4a66b1fb597f552fc205f2d16e944dec8ea1",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        3,
+        0,
+        0
+      ],
+      "table_sha256": "73b2b8affaee5676792d501f990231e9ba9446706fcc88cd7e04b8e80c0fe8fc",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        4,
+        0,
+        0
+      ],
+      "table_sha256": "4094ba2872cb30ffcf8faf7b45849622532c6626b11d2b6e6ea59e991a42a4a0",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        5,
+        0,
+        0
+      ],
+      "table_sha256": "cc8c606c0e7d87ec3cb27d9e1694499e81b8b4f67a2ecf67f3d89fce2cf79200",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        6,
+        0,
+        0
+      ],
+      "table_sha256": "90d761bb2154f25cf4c14a360b853c97c27dd87a6f11b3a6c062a9aca000bba8",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "focus_tier": 2,
+      "masks": [
+        7,
+        7,
+        7,
+        0,
+        0
+      ],
+      "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        0,
+        0
+      ],
+      "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        1,
+        0
+      ],
+      "table_sha256": "7c9ecf37e8ce766219d65d8ed2f2657bd15d00a1f9793cf5e2d7c7ceb19f7b97",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        2,
+        0
+      ],
+      "table_sha256": "d60667bfe23267a113dc2dab6638ffdb37e7da54ff7abf2659a97e4c6b54ce9f",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        3,
+        0
+      ],
+      "table_sha256": "f0138f93bbf0f596756cb1827f942661d85505339bcb5c8982ba4dc446bf6e93",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        4,
+        0
+      ],
+      "table_sha256": "d1942f0d895f098463f24d9b770dd9ee377ee64c104b13408e8b513bd538a6a0",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        5,
+        0
+      ],
+      "table_sha256": "61aab14704e68c5b513e300ad32e7e777a60c622fec3b63f8bbc92fa2a1faa5b",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        6,
+        0
+      ],
+      "table_sha256": "52a928bf8bc82c174f2288f9d853e74da08cddf433e57a06a3b502930ef5ad42",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "focus_tier": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        0
+      ],
+      "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        0
+      ],
+      "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        1
+      ],
+      "table_sha256": "6bd6feaf0ac999bce66b8476e18e8a120a5022e83469991194181a57945620d1",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        2
+      ],
+      "table_sha256": "c8aa4426600ab021a63050c47a064b9c30c6443a7cb3a5a15c37313664ec8920",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        3
+      ],
+      "table_sha256": "e5e22d543e1304a80effd0ea45fbb6d0963d986086721abc69a840328764edcf",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        4
+      ],
+      "table_sha256": "97334106a058da61027af07296efd28ade8aae81724d2f47d61e01430278ba24",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        5
+      ],
+      "table_sha256": "3630144ac917ecdadc7f91f632a1d4cebaba307a2cbfe501b927cb5951002b62",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        6
+      ],
+      "table_sha256": "26c6bb012a1f34d187ce7d436a46dcf8a8397562192039b405291ba5faa694ee",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "focus_tier": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+      "compatible_complete_prefix_lengths": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "sequential_stores": [
+    {
+      "tier": 0,
+      "point": 0,
+      "mp5_offset": 0,
+      "masks": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "5a850a75795e18b0be64e9dbc6516984c93f532634c789b0f8c148c67d1d954e"
+    },
+    {
+      "tier": 0,
+      "point": 1,
+      "mp5_offset": 20,
+      "masks": [
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "235cc2b50643830c3cb333e785ba2efd746dc2019aabe57b6badb7c095ceea17"
+    },
+    {
+      "tier": 0,
+      "point": 2,
+      "mp5_offset": 40,
+      "masks": [
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496"
+    },
+    {
+      "tier": 1,
+      "point": 0,
+      "mp5_offset": 4,
+      "masks": [
+        7,
+        1,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "cd6f259df51f6cc4d257cdfdfdb8b93464896f46cdfee5f26a2c99e49777eac7"
+    },
+    {
+      "tier": 1,
+      "point": 1,
+      "mp5_offset": 24,
+      "masks": [
+        7,
+        3,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "d230e680efb66b26eba1a144c8cbcded0949ad80f5f9fb99b8e8aca68ca87e50"
+    },
+    {
+      "tier": 1,
+      "point": 2,
+      "mp5_offset": 44,
+      "masks": [
+        7,
+        7,
+        0,
+        0,
+        0
+      ],
+      "table_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a"
+    },
+    {
+      "tier": 2,
+      "point": 0,
+      "mp5_offset": 8,
+      "masks": [
+        7,
+        7,
+        1,
+        0,
+        0
+      ],
+      "table_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5"
+    },
+    {
+      "tier": 2,
+      "point": 1,
+      "mp5_offset": 28,
+      "masks": [
+        7,
+        7,
+        3,
+        0,
+        0
+      ],
+      "table_sha256": "73b2b8affaee5676792d501f990231e9ba9446706fcc88cd7e04b8e80c0fe8fc"
+    },
+    {
+      "tier": 2,
+      "point": 2,
+      "mp5_offset": 48,
+      "masks": [
+        7,
+        7,
+        7,
+        0,
+        0
+      ],
+      "table_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a"
+    },
+    {
+      "tier": 3,
+      "point": 0,
+      "mp5_offset": 12,
+      "masks": [
+        7,
+        7,
+        7,
+        1,
+        0
+      ],
+      "table_sha256": "7c9ecf37e8ce766219d65d8ed2f2657bd15d00a1f9793cf5e2d7c7ceb19f7b97"
+    },
+    {
+      "tier": 3,
+      "point": 1,
+      "mp5_offset": 32,
+      "masks": [
+        7,
+        7,
+        7,
+        3,
+        0
+      ],
+      "table_sha256": "f0138f93bbf0f596756cb1827f942661d85505339bcb5c8982ba4dc446bf6e93"
+    },
+    {
+      "tier": 3,
+      "point": 2,
+      "mp5_offset": 52,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        0
+      ],
+      "table_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48"
+    },
+    {
+      "tier": 4,
+      "point": 0,
+      "mp5_offset": 16,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        1
+      ],
+      "table_sha256": "6bd6feaf0ac999bce66b8476e18e8a120a5022e83469991194181a57945620d1"
+    },
+    {
+      "tier": 4,
+      "point": 1,
+      "mp5_offset": 36,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        3
+      ],
+      "table_sha256": "e5e22d543e1304a80effd0ea45fbb6d0963d986086721abc69a840328764edcf"
+    },
+    {
+      "tier": 4,
+      "point": 2,
+      "mp5_offset": 56,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "table_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    }
+  ],
+  "early_commits": [
+    {
+      "complete_tiers": 0,
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_at_rebuild_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+      "calls": [
+        "rebuild_model",
+        "rebuild_cores",
+        "ack"
+      ]
+    },
+    {
+      "complete_tiers": 1,
+      "masks": [
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "table_at_rebuild_sha256": "dae4bd248b7e314a136aa07c2486c3032a22d336255e9e8ed289b8fb5b52d496",
+      "calls": [
+        "rebuild_model",
+        "rebuild_cores",
+        "ack"
+      ]
+    },
+    {
+      "complete_tiers": 2,
+      "masks": [
+        7,
+        7,
+        0,
+        0,
+        0
+      ],
+      "table_at_rebuild_sha256": "6084feb857b24d53b56110a02cd1d4bf9efe3b8cacb3c1655e750cc51cf95c3a",
+      "calls": [
+        "rebuild_model",
+        "rebuild_cores",
+        "ack"
+      ]
+    },
+    {
+      "complete_tiers": 3,
+      "masks": [
+        7,
+        7,
+        7,
+        0,
+        0
+      ],
+      "table_at_rebuild_sha256": "ea6171c161119605a6dcd68329fb1d4ef006948e16414c6a2a90fa99a642a83a",
+      "calls": [
+        "rebuild_model",
+        "rebuild_cores",
+        "ack"
+      ]
+    },
+    {
+      "complete_tiers": 4,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        0
+      ],
+      "table_at_rebuild_sha256": "cf30f00126021c9795b8693b89d61f65a033e0067251f918712ebb1b409f6b48",
+      "calls": [
+        "rebuild_model",
+        "rebuild_cores",
+        "ack"
+      ]
+    },
+    {
+      "complete_tiers": 5,
+      "masks": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "table_at_rebuild_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+      "calls": [
+        "rebuild_model",
+        "rebuild_cores",
+        "ack"
+      ]
+    }
+  ],
+  "identical_table": [
+    {
+      "name": "already-matching",
+      "initial_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+      "words": [],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    },
+    {
+      "name": "all-in-order",
+      "initial_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+      "words": [
+        "0xc1b3a500",
+        "0xebddcf01",
+        "0x1507f902",
+        "0x3f312303",
+        "0x695b4d04"
+      ],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    },
+    {
+      "name": "all-in-reverse",
+      "initial_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+      "words": [
+        "0x695b4d04",
+        "0x3f312303",
+        "0x1507f902",
+        "0xebddcf01",
+        "0xc1b3a500"
+      ],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    },
+    {
+      "name": "one-duplicate",
+      "initial_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+      "words": [
+        "0xc1b3a500",
+        "0xebddcf01",
+        "0x1507f902",
+        "0x1507f902",
+        "0x3f312303",
+        "0x695b4d04"
+      ],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    },
+    {
+      "name": "old-source-then-current",
+      "initial_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+      "words": [
+        "0xecded001",
+        "0xebddcf01"
+      ],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    },
+    {
+      "name": "all-then-commit",
+      "initial_sha256": "d48c32d71ca87bda45be9ea9635beda496cdcdd8947355008cd2da6e49cd1ef6",
+      "words": [
+        "0xc1b3a500",
+        "0xebddcf01",
+        "0x1507f902",
+        "0x3f312303",
+        "0x695b4d04",
+        "0x00000080"
+      ],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    },
+    {
+      "name": "early-commit",
+      "initial_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2",
+      "words": [
+        "0x00000080"
+      ],
+      "final_sha256": "e8c23be9e6e24369e8583e840f75ca077631441a419f138bc48a13d9c51fd9c2"
+    }
+  ]
+}
