@@ -1606,7 +1606,10 @@ private slots:
             auto access = std::make_shared<HardwareAccess>(std::unique_ptr<HardwareBackend>(device));
             AmdPmPanel panel(nullptr,{},access,130); panel.resize(1500,1000); panel.show();
             auto *map = panel.findChild<QCheckBox *>("pmMapCcds"); map->setChecked(true);
-            auto *read = panel.findChild<QPushButton *>("pmNativeRead"); read->click(); QTRY_VERIFY(read->isEnabled());
+            auto *read = panel.findChild<QPushButton *>("pmNativeRead");
+            read->click();
+            // A complete simulated PM capture and its CCD map can take several seconds under TCG.
+            QTRY_VERIFY_WITH_TIMEOUT(read->isEnabled(), 30000);
             auto *table = panel.findChild<QTableWidget *>("pmTable");
             panel.findChild<QComboBox *>("pmView")->setCurrentIndex(12);
             QCOMPARE(table->rowCount(),changed ? 0 : 288);
