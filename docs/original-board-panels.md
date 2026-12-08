@@ -117,3 +117,52 @@ python analysis/tools/firmware-granite-shaper-capture-pair.py --dxe "$GRANITE_DX
 ```
 
 本轮程序来自 `729b7c8`。Windows 共享核心和原指令报告、Linux GUI 与 CLI 的构建输入、文件校验和、回归输出分别收录在[本机复验记录](validation/r2-platform-local.json)和[集成验证记录](validation/r2-platform-integration.json)。六个平台的真机验收均待进行。
+
+## 第三轮逐项复验
+
+本轮从 `d85b6a9` 继续。下表前四项都在 **Memory / Motherboard → Original board panel → Open board capture…** 导入样本。CLI 使用 `board-panel-decode --file`。两个入口均在共享核心运行模拟事务。表中五块主板的程序地址为原版 Linux ELF 虚拟地址，X870E 的 PEI 地址为固件模块 RVA。
+
+| 平台 | 可导入的输入与原控件 | 可复验的结果 |
+|---|---|---|
+| W790 | [FAON / EHV Apply](../analysis/fixtures/board-w790-faon-ehv-loadline-apply.json)。`w790_mb::refresh`（`0xa2c390`）从 `0xbc` 的页 0、1 读命令 `0x28`，分别更新 `label_44`（FAON LL）和 `label_45`（EHV LL）。 | 两页初值同为 `0xc880` 时均显示 6。只填 EHV=8，原 `vrm1528::wr_ll2`（`0x3b8610`）先选页 1，再选页 0 写。设备接收后回读为 FAON 8、EHV 6，拒写则仍为 6、6，两次都有 Applied! 提示。[接收与拒写回放](validation/r3-w790-bc-panel.json) |
+| W890 | [EHV 低层 EC 捕获](../analysis/fixtures/board-w890-ehv-ec-refresh.json)。`w890_vrm_module::refresh`（`0xa479d0`）由选择器 `0x78e` 绑定 EHV_1.8v_In 的 `comboBox_9..12` 和 `lineEdit_7..9`。 | `vrm1929::return_gamer_values`（`0x3d1190`）在地址 `0xa8`、页 0 执行 14 笔事务。第 5 个返回值的两半分别选择两个 DVID 项，第 6 个值已取回。短回复会中止本组 7 个控件的更新，之前 21 个已更新。[原刷新与异常](validation/r3-w890-78e.json) · [REA](validation/r3-w890-rea.json) |
+| WRX90E | [TMC 初值、写入接收与读取](../analysis/fixtures/board-wrx90e-tmc-state.json)。勾选 **Read TMC in EC grid** 并点击 **Simulate first Apply**，先回放 `tr5_mb2::on_pushButton_clicked`（`0x9ce3e0`），再回放原 **CPU → RW ECRAM** 的 `rw_ecram::refreshit`（`0x698c20`）。 | 填 46125 请求写入 bank 3 的 `1c d4`。拒绝高字节后，设备保存 `a5 d4`，独立网格显示 `0xA5`、`0xD4`。主板标签始终为 2400。原网格扫满 256 字节才发布，若在 `0x70` 等待，已取得的 TMC 两字节仍在本轮结果中标为未发布。[12 组回放与格式器](validation/r3-wrx90-tmc.json) · [REA](validation/r3-wrx90-tmc-rea.json) |
+| TRX50 | [带整页刷新的第一枚 Apply](../analysis/fixtures/board-trx50-first-apply-full-refresh.json) 和 [独立刷新等待](../analysis/fixtures/board-trx50-full-refresh-wait.json)。与 WRX90E 共用 `tr5_mb2::refresh`（`0x9cd670`）。 | 提示后先更新两个时钟，再提交其余 14 个标签，最后读取 Enable，共 17 个控件。样本中 Enable 请求为开，回读为关。FD0 等待时只有 CLK1 更新，界面保留先前捕获的 CLK0 和后续字段。14 个编辑框保留输入。[19 组原刷新](validation/r3-trx50-full-refresh.json) · [REA](validation/r3-trx50-full-refresh-rea.json) |
+| Z790 | **Intel Controls → Memory timings → Open snapshot…** 或 `intel-memory-decode --file`。打开 [kmod tPPD 快照](../analysis/fixtures/z790-kmod-tppd-simulated.json)。 | `intel_memtime::timings_adl`（`0x8aa9e0`）使用 `Read_MMIO`（`0x36ef70`）。只有首个完整 64 位状态字等于 1，格式器才采用回字的位 23:20。等待、缺失回字、确认的零及附有故障诊断的模拟载荷分别报告。[原指令与失败分支](validation/r3-z790-kmod-tppd.json) · [快照语义](intel-memory.md) |
+| X870E | **AMD tuning → SMU / curves → Compare HOB and PM table…**。可选单个 HOB 或 HOB 列表、PM 版本和第 0–17 行。参见[参考板输入及 CLI 用法](amd-granite-map-binding.md)。 | ASUS ProArt X870E-CREATOR WIFI BIOS 2503 / SMU 98.84.0。PEI 消费函数 `0x1f7b` 使用首个匹配 GUID。目标 1 的本地核 7 在单、双目标下分别落在 PM 槽 7、15，第 2 行偏移为 `0x510`、`0x570`。两份文件逐字相同仍可对应不同的 SMU 命令序号。物理核心和同次启动配对均待独立样本。[固件哈希、REA 与回放](validation/r3-x870e-hob-pm.json) |
+
+以下命令使用随源码提供的模拟文件。W790 的显式空字符串清空 FAON 编辑框。X870E 的 HOB 列表含两个相同 GUID，当前顺序选中偏移 `0x250` 的记录。
+
+```sh
+octool-cli board-panel-decode --file analysis/fixtures/board-w790-faon-ehv-loadline-apply.json --faon-ll "" --ehv-ll 8
+octool-cli board-panel-decode --file analysis/fixtures/board-w890-ehv-ec-short.json
+octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-tmc-state.json --read-tmc-grid
+octool-cli board-panel-decode --file analysis/fixtures/board-trx50-first-apply-full-refresh.json --enable on
+octool-cli intel-memory-decode --file analysis/fixtures/z790-kmod-tppd-simulated.json
+octool-cli amd-core-status-decode --hob-list analysis/fixtures/granite-hob-pm-target1.hoblist --pm-version 0x620105 --pm-file analysis/fixtures/granite-hob-pm-target1.pm --pm-row 2
+```
+
+原始回放比较还覆盖两个 Intel 工作站平台互换输入、两块 TR5 的共用控件与独立 bank 状态、kmod 完成状态、错误的 PM 版本和截断文件。完整运行方法及原件 SHA-256 随[跨平台验证记录](validation/r3-boundary-crosscheck.json)提供。
+
+### 用原件重跑第三轮
+
+`ORIGINAL_ELF` 为上文原版 Linux 应用，`ORIGINAL_WINDOWS_PE` 为同版本 Windows 应用。`FW` 为 ProArt 2503 的原始模块所在目录，`STUDY` 为配套 SMU、MP5 反汇编所在目录。脚本按 SHA-256 核对输入。
+
+```sh
+out=.tmp-codex/r3-replay
+mkdir -p "$out"
+python analysis/tools/replay-w790-bc-panel.py --elf "$ORIGINAL_ELF" --windows "$ORIGINAL_WINDOWS_PE" --check docs/validation/r3-w790-bc-panel.json --output "$out/w790.json"
+python analysis/tools/replay-w890-78e.py "$ORIGINAL_ELF" --check docs/validation/r3-w890-78e.json --output "$out/w890.json"
+python analysis/tools/replay-wrx90-tmc.py --elf "$ORIGINAL_ELF" --output "$out/wrx90e.json"
+python analysis/tools/replay-trx50-full-refresh.py --elf "$ORIGINAL_ELF" --output "$out/trx50.json"
+python analysis/tools/replay-z790-kmod-tppd.py "$ORIGINAL_ELF" --check docs/validation/r3-z790-kmod-tppd.json --output "$out/z790.json"
+python analysis/tools/firmware-granite-hob-pm-r3-consumer.py \
+  --producer "$FW/uefi-granite-core-status-producer.bin" --consumer "$FW/uefi-granite-core-status-consumer.bin" \
+  --allocator "$FW/uefi-granite-core-status-allocator.bin" --smu "$FW/smu-62-54-body.bin" \
+  --mp5 "$FW/mp5-62-54-body.bin" --smu-study "$STUDY/smu/smu-study.json" --mp5-study "$STUDY/mp5/smu-study.json" \
+  --output "$out/x870e.json" --examples "$out/hob-pm"
+python analysis/tools/check-r3-platform-cli.py --cli "$OCTOOL_CLI" --reports "$out" \
+  --x870e "$out/hob-pm" --scratch "$out/cli-tmp" --output "$out/linux-cli.json"
+```
+
+发行程序从本地提交 `0622f9e` 构建。产品 CLI 与上述六份原报告逐例对照共 112 项，Windows 原生探针对共享核心另做了 99 次跨平台比较。两套 Qt（5.15.13、5.15.18）各通过 284 项回归。交付目录为 `dist/six-platform-panel-r3-0622f9e/`，内含 Linux 桌面程序、CLI、15 份样本、使用说明及 SHA-256 清单。[本地原指令与共享核心记录](validation/r3-platform-local.json) · [Linux 核心、CLI 与 GUI 集成记录](validation/r3-platform-integration.json)

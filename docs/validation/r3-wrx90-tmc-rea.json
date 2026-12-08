@@ -1,0 +1,926 @@
+{
+  "module": "OCPak_1506/octool-linux/octool",
+  "version": "1.5.06",
+  "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "view_sha256": "e6ba86139e0f59007c6d735bd855295152faa9a831519b111884ba8527a3dae1",
+  "view_artifact": "analysis/tools/replay-wrx90-tmc-view.py",
+  "view_sections": [
+    {
+      "original_va": "0x36f000",
+      "bytes": 8192,
+      "view_file_offset": "0x400",
+      "sha256": "7217dd0f16beb1d76072fe0867476231d4f625c59a48cf1d25080bec14bfc912"
+    },
+    {
+      "original_va": "0x4b2000",
+      "bytes": 4096,
+      "view_file_offset": "0x2400",
+      "sha256": "4e91c790575006d5a209fd929a23c42cc1149aec21b29b933e47dc0b7429ded2"
+    },
+    {
+      "original_va": "0x697000",
+      "bytes": 12288,
+      "view_file_offset": "0x3400",
+      "sha256": "08d64edde72ac82ee107dfc905dd65534797041bf9eb68b44534f84218fe795a"
+    },
+    {
+      "original_va": "0x8e6000",
+      "bytes": 4096,
+      "view_file_offset": "0x6400",
+      "sha256": "1843e16e56207757ab35422481bb2ccf9d484afe931155ffd56bb23cb8bba442"
+    },
+    {
+      "original_va": "0x9cd000",
+      "bytes": 12288,
+      "view_file_offset": "0x7400",
+      "sha256": "8f83bb435379f09b9a38d564e4230611c7f0a7978e88ef628e038357691cbd1d"
+    },
+    {
+      "original_va": "0xa7d000",
+      "bytes": 4096,
+      "view_file_offset": "0xa400",
+      "sha256": "fb4165d14458facc37232b263126a85558c00d6584a9b7d46d879e9f2a1650ac"
+    }
+  ],
+  "method": "REA 7.0.0 MCP with private Ghidra 12.2. Static PE headers export the named ELF functions for this provider; original ELF section bytes and virtual addresses are preserved. The original ELF is the execution source for the separate Unicorn replay.",
+  "sessions": {
+    "initially_open": false,
+    "opened": true,
+    "active_sha256": "e6ba86139e0f59007c6d735bd855295152faa9a831519b111884ba8527a3dae1",
+    "closed": true
+  },
+  "instructions": {
+    "access": {
+      "entry": "0x8e6ee0",
+      "elf_symbol": "_ZN10MainWindow27on_actionRW_ECRAM_triggeredEv",
+      "elf_function_bytes": 97,
+      "elf_function_sha256": "f07c1692b7f7d3ad5c523d1de7d476149e0f3b7600571792e6dcb53a076c4b65",
+      "instruction_evidence_id": "ev_b9a731732e9f3f1fd8c19155dd2c9710b46db0e0f02528d3a173b30a2ec7937c",
+      "ghidra_instruction_count": 23,
+      "ghidra_body_bytes": 85,
+      "anchors": [
+        {
+          "va": "0x8e6ef0",
+          "bytes": "e8bb5786ff",
+          "instruction": "call 0x14c6b0",
+          "rea": "CALL 0x0014c6b0"
+        },
+        {
+          "va": "0x8e6efd",
+          "bytes": "e85e15dbff",
+          "instruction": "call 0x698460",
+          "rea": "CALL 0x00698460"
+        },
+        {
+          "va": "0x8e6f05",
+          "bytes": "e8b68e4500",
+          "instruction": "call 0xd3fdc0",
+          "rea": "CALL 0x00d3fdc0"
+        }
+      ]
+    },
+    "constructor": {
+      "entry": "0x698460",
+      "elf_symbol": "_ZN8rw_ecramC1EP7QWidget",
+      "elf_function_bytes": 481,
+      "elf_function_sha256": "4f1d6733127c3b833ada50c95097365b107ea89e6bc47d6b31ff75911c30c7e3",
+      "instruction_evidence_id": "ev_b183b25ea36899c7b31d41b6ef211f4d853d25f50ae91a3e3530c2a1855d577e",
+      "ghidra_instruction_count": 107,
+      "ghidra_body_bytes": 436,
+      "anchors": [
+        {
+          "va": "0x69849e",
+          "bytes": "41c7454400000000",
+          "instruction": "mov dword ptr [r13 + 0x44], 0",
+          "rea": "MOV dword ptr [R13 + 0x44], 0x0"
+        },
+        {
+          "va": "0x6984e4",
+          "bytes": "e8f7f6ffff",
+          "instruction": "call 0x697be0",
+          "rea": "CALL 0x00697be0"
+        },
+        {
+          "va": "0x6984ee",
+          "bytes": "488d3dc775fa00",
+          "instruction": "lea rdi, [rip + 0xfa75c7]",
+          "rea": "LEA RDI, [0x163fabc]"
+        },
+        {
+          "va": "0x69853e",
+          "bytes": "4c8b6838",
+          "instruction": "mov r13, qword ptr [rax + 0x38]",
+          "rea": "MOV R13, qword ptr [RAX + 0x38]"
+        },
+        {
+          "va": "0x698551",
+          "bytes": "e8ea427400",
+          "instruction": "call 0xddc840",
+          "rea": "CALL 0x00ddc840"
+        },
+        {
+          "va": "0x69857b",
+          "bytes": "31d2",
+          "instruction": "xor edx, edx",
+          "rea": "XOR EDX, EDX"
+        },
+        {
+          "va": "0x69857d",
+          "bytes": "b9ff000000",
+          "instruction": "mov ecx, 0xff",
+          "rea": "MOV ECX, 0xff"
+        },
+        {
+          "va": "0x698582",
+          "bytes": "e879543e00",
+          "instruction": "call 0xa7da00",
+          "rea": "CALL 0x00a7da00"
+        },
+        {
+          "va": "0x698595",
+          "bytes": "4c8d0501f3f900",
+          "instruction": "lea r8, [rip + 0xf9f301]",
+          "rea": "LEA R8, [0x163789d]"
+        },
+        {
+          "va": "0x69859c",
+          "bytes": "488d152052f900",
+          "instruction": "lea rdx, [rip + 0xf95220]",
+          "rea": "LEA RDX, [0x162d7c3]"
+        },
+        {
+          "va": "0x6985b7",
+          "bytes": "bed0070000",
+          "instruction": "mov esi, 0x7d0",
+          "rea": "MOV ESI, 0x7d0"
+        },
+        {
+          "va": "0x6985bc",
+          "bytes": "e83f1fea00",
+          "instruction": "call 0x153a500",
+          "rea": "CALL 0x0153a500"
+        }
+      ]
+    },
+    "grid": {
+      "entry": "0x698c20",
+      "elf_symbol": "_ZN8rw_ecram9refreshitEv",
+      "elf_function_bytes": 4218,
+      "elf_function_sha256": "dde4cf125aa9b8ac0fcac9b1735e2b82799a3fcbbf644d0036571b5f05cfe425",
+      "instruction_evidence_id": "ev_6ba962d4af974ee261982ec4ae409703b60b54a6b53437b49b36fbddf0509714",
+      "ghidra_instruction_count": 740,
+      "ghidra_body_bytes": 3974,
+      "anchors": [
+        {
+          "va": "0x698c62",
+          "bytes": "488b7038",
+          "instruction": "mov rsi, qword ptr [rax + 0x38]",
+          "rea": "MOV RSI, qword ptr [RAX + 0x38]"
+        },
+        {
+          "va": "0x698c66",
+          "bytes": "e8653a7400",
+          "instruction": "call 0xddc6d0",
+          "rea": "CALL 0x00ddc6d0"
+        },
+        {
+          "va": "0x698c6b",
+          "bytes": "488db547fcffff",
+          "instruction": "lea rsi, [rbp - 0x3b9]",
+          "rea": "LEA RSI, [RBP + -0x3b9]"
+        },
+        {
+          "va": "0x698c72",
+          "bytes": "ba10000000",
+          "instruction": "mov edx, 0x10",
+          "rea": "MOV EDX, 0x10"
+        },
+        {
+          "va": "0x698c7a",
+          "bytes": "e8218bd900",
+          "instruction": "call 0x14317a0",
+          "rea": "CALL 0x014317a0"
+        },
+        {
+          "va": "0x698ca8",
+          "bytes": "440fb7f3",
+          "instruction": "movzx r14d, bx",
+          "rea": "MOVZX R14D, BX"
+        },
+        {
+          "va": "0x698cac",
+          "bytes": "45397744",
+          "instruction": "cmp dword ptr [r15 + 0x44], r14d",
+          "rea": "CMP dword ptr [R15 + 0x44], R14D"
+        },
+        {
+          "va": "0x698cb0",
+          "bytes": "7419",
+          "instruction": "je 0x698ccb",
+          "rea": "JZ 0x00698ccb"
+        },
+        {
+          "va": "0x698cb6",
+          "bytes": "0fb7d3",
+          "instruction": "movzx edx, bx",
+          "rea": "MOVZX EDX, BX"
+        },
+        {
+          "va": "0x698cb9",
+          "bytes": "b9ff000000",
+          "instruction": "mov ecx, 0xff",
+          "rea": "MOV ECX, 0xff"
+        },
+        {
+          "va": "0x698cbe",
+          "bytes": "e83d4d3e00",
+          "instruction": "call 0xa7da00",
+          "rea": "CALL 0x00a7da00"
+        },
+        {
+          "va": "0x698cc3",
+          "bytes": "45897744",
+          "instruction": "mov dword ptr [r15 + 0x44], r14d",
+          "rea": "MOV dword ptr [R15 + 0x44], R14D"
+        },
+        {
+          "va": "0x699010",
+          "bytes": "48c78530fcffff10000000",
+          "instruction": "mov qword ptr [rbp - 0x3d0], 0x10",
+          "rea": "MOV qword ptr [RBP + -0x3d0], 0x10"
+        },
+        {
+          "va": "0x6993f2",
+          "bytes": "488b8530fcffff",
+          "instruction": "mov rax, qword ptr [rbp - 0x3d0]",
+          "rea": "MOV RAX, qword ptr [RBP + -0x3d0]"
+        },
+        {
+          "va": "0x6993f9",
+          "bytes": "488d58f0",
+          "instruction": "lea rbx, [rax - 0x10]",
+          "rea": "LEA RBX, [RAX + -0x10]"
+        },
+        {
+          "va": "0x69943b",
+          "bytes": "4883c301",
+          "instruction": "add rbx, 1",
+          "rea": "ADD RBX, 0x1"
+        },
+        {
+          "va": "0x69943f",
+          "bytes": "48399d30fcffff",
+          "instruction": "cmp qword ptr [rbp - 0x3d0], rbx",
+          "rea": "CMP qword ptr [RBP + -0x3d0], RBX"
+        },
+        {
+          "va": "0x699446",
+          "bytes": "0f8484010000",
+          "instruction": "je 0x6995d0",
+          "rea": "JZ 0x006995d0"
+        },
+        {
+          "va": "0x699450",
+          "bytes": "4889d9",
+          "instruction": "mov rcx, rbx",
+          "rea": "MOV RCX, RBX"
+        },
+        {
+          "va": "0x699453",
+          "bytes": "e898443e00",
+          "instruction": "call 0xa7d8f0",
+          "rea": "CALL 0x00a7d8f0"
+        },
+        {
+          "va": "0x69945c",
+          "bytes": "0fb6f0",
+          "instruction": "movzx esi, al",
+          "rea": "MOVZX ESI, AL"
+        },
+        {
+          "va": "0x699462",
+          "bytes": "e86969cdff",
+          "instruction": "call 0x36fdd0",
+          "rea": "CALL 0x0036fdd0"
+        },
+        {
+          "va": "0x6994e6",
+          "bytes": "488d35503dfb00",
+          "instruction": "lea rsi, [rip + 0xfb3d50]",
+          "rea": "LEA RSI, [0x164d23d]"
+        },
+        {
+          "va": "0x699734",
+          "bytes": "48838530fcffff10",
+          "instruction": "add qword ptr [rbp - 0x3d0], 0x10",
+          "rea": "ADD qword ptr [RBP + -0x3d0], 0x10"
+        },
+        {
+          "va": "0x699743",
+          "bytes": "483d10010000",
+          "instruction": "cmp rax, 0x110",
+          "rea": "CMP RAX, 0x110"
+        },
+        {
+          "va": "0x699749",
+          "bytes": "0f85e9f8ffff",
+          "instruction": "jne 0x699038",
+          "rea": "JNZ 0x00699038"
+        },
+        {
+          "va": "0x69981d",
+          "bytes": "498b4748",
+          "instruction": "mov rax, qword ptr [r15 + 0x48]",
+          "rea": "MOV RAX, qword ptr [R15 + 0x48]"
+        },
+        {
+          "va": "0x699824",
+          "bytes": "488b7810",
+          "instruction": "mov rdi, qword ptr [rax + 0x10]",
+          "rea": "MOV RDI, qword ptr [RAX + 0x10]"
+        },
+        {
+          "va": "0x699828",
+          "bytes": "e843427a00",
+          "instruction": "call 0xe3da70",
+          "rea": "CALL 0x00e3da70"
+        }
+      ]
+    },
+    "rawread": {
+      "entry": "0xa7d8f0",
+      "elf_symbol": null,
+      "elf_function_bytes": 101,
+      "elf_function_sha256": "2f55560b2c2b4da50514c15837dbe21747ca7dcd1b869cd097567f7c6be6cd3a",
+      "instruction_evidence_id": "ev_0582b83631d7fd76ee24b16e90136c13527b30d8cb6d47d9fa8c9f3f1cdbaf63",
+      "ghidra_instruction_count": 43,
+      "ghidra_body_bytes": 97,
+      "anchors": [
+        {
+          "va": "0xa7d8fe",
+          "bytes": "e8adffffff",
+          "instruction": "call 0xa7d8b0",
+          "rea": "CALL 0x00a7d8b0"
+        },
+        {
+          "va": "0xa7d91a",
+          "bytes": "ee",
+          "instruction": "out dx, al",
+          "rea": "OUT DX, AL"
+        },
+        {
+          "va": "0xa7d928",
+          "bytes": "ee",
+          "instruction": "out dx, al",
+          "rea": "OUT DX, AL"
+        },
+        {
+          "va": "0xa7d933",
+          "bytes": "ec",
+          "instruction": "in al, dx",
+          "rea": "IN AL, DX"
+        },
+        {
+          "va": "0xa7d934",
+          "bytes": "2401",
+          "instruction": "and al, 1",
+          "rea": "AND AL, 0x1"
+        },
+        {
+          "va": "0xa7d938",
+          "bytes": "7406",
+          "instruction": "je 0xa7d940",
+          "rea": "JZ 0x00a7d940"
+        },
+        {
+          "va": "0xa7d93a",
+          "bytes": "ebd4",
+          "instruction": "jmp 0xa7d910",
+          "rea": "JMP 0x00a7d910"
+        },
+        {
+          "va": "0xa7d948",
+          "bytes": "ec",
+          "instruction": "in al, dx",
+          "rea": "IN AL, DX"
+        }
+      ]
+    },
+    "rawbank": {
+      "entry": "0xa7da00",
+      "elf_symbol": null,
+      "elf_function_bytes": 79,
+      "elf_function_sha256": "f2937f4f02aee51a072549c454d02afb17c62bbbbf9209d2b5787d1ee93c76e8",
+      "instruction_evidence_id": "ev_043ef1212335f643bf91d9b40b33e7deaa8c79574d087931e711eca1335b608d",
+      "ghidra_instruction_count": 33,
+      "ghidra_body_bytes": 79,
+      "anchors": [
+        {
+          "va": "0xa7da0e",
+          "bytes": "4989c8",
+          "instruction": "mov r8, rcx",
+          "rea": "MOV R8, RCX"
+        },
+        {
+          "va": "0xa7da11",
+          "bytes": "4989d2",
+          "instruction": "mov r10, rdx",
+          "rea": "MOV R10, RDX"
+        },
+        {
+          "va": "0xa7da23",
+          "bytes": "ee",
+          "instruction": "out dx, al",
+          "rea": "OUT DX, AL"
+        },
+        {
+          "va": "0xa7da31",
+          "bytes": "ee",
+          "instruction": "out dx, al",
+          "rea": "OUT DX, AL"
+        },
+        {
+          "va": "0xa7da3f",
+          "bytes": "ee",
+          "instruction": "out dx, al",
+          "rea": "OUT DX, AL"
+        }
+      ]
+    },
+    "tmc-write": {
+      "entry": "0x9ce3e0",
+      "elf_symbol": "_ZN7tr5_mb221on_pushButton_clickedEv",
+      "elf_function_bytes": 4841,
+      "elf_function_sha256": "01b30a5d1ff3770f7b1b8855e3b575a574e233c811587ccd7d879d4f2775fae3",
+      "instruction_evidence_id": "ev_53c39acd79905653b608ea278746ab5013c1640a9464800697f70dbfac20f6e9",
+      "ghidra_instruction_count": 1040,
+      "ghidra_body_bytes": 4514,
+      "anchors": [
+        {
+          "va": "0x9ceb1a",
+          "bytes": "e8b1db4000",
+          "instruction": "call 0xddc6d0",
+          "rea": "CALL 0x00ddc6d0"
+        },
+        {
+          "va": "0x9ceb29",
+          "bytes": "e8722ca600",
+          "instruction": "call 0x14317a0",
+          "rea": "CALL 0x014317a0"
+        },
+        {
+          "va": "0x9ceb39",
+          "bytes": "f2480f2ac0",
+          "instruction": "cvtsi2sd xmm0, rax",
+          "rea": "CVTSI2SD XMM0, RAX"
+        },
+        {
+          "va": "0x9ceb5c",
+          "bytes": "f20f5e05bce5bf00",
+          "instruction": "divsd xmm0, qword ptr [rip + 0xbfe5bc]",
+          "rea": "DIVSD XMM0, qword ptr [0x015cd120]"
+        },
+        {
+          "va": "0x9ceb64",
+          "bytes": "f20f2cd8",
+          "instruction": "cvttsd2si ebx, xmm0",
+          "rea": "CVTTSD2SI EBX, XMM0"
+        },
+        {
+          "va": "0x9ceb68",
+          "bytes": "ba03000000",
+          "instruction": "mov edx, 3",
+          "rea": "MOV EDX, 0x3"
+        },
+        {
+          "va": "0x9ceb74",
+          "bytes": "be6e000000",
+          "instruction": "mov esi, 0x6e",
+          "rea": "MOV ESI, 0x6e"
+        },
+        {
+          "va": "0x9ceb7c",
+          "bytes": "0fb6cf",
+          "instruction": "movzx ecx, bh",
+          "rea": "MOVZX ECX, BH"
+        },
+        {
+          "va": "0x9ceb7f",
+          "bytes": "e8cc3daeff",
+          "instruction": "call 0x4b2950",
+          "rea": "CALL 0x004b2950"
+        },
+        {
+          "va": "0x9ceb84",
+          "bytes": "0fb6cb",
+          "instruction": "movzx ecx, bl",
+          "rea": "MOVZX ECX, BL"
+        },
+        {
+          "va": "0x9ceb87",
+          "bytes": "ba03000000",
+          "instruction": "mov edx, 3",
+          "rea": "MOV EDX, 0x3"
+        },
+        {
+          "va": "0x9ceb8f",
+          "bytes": "be6f000000",
+          "instruction": "mov esi, 0x6f",
+          "rea": "MOV ESI, 0x6f"
+        },
+        {
+          "va": "0x9ceb94",
+          "bytes": "e8b73daeff",
+          "instruction": "call 0x4b2950",
+          "rea": "CALL 0x004b2950"
+        },
+        {
+          "va": "0x9cf01f",
+          "bytes": "e83c8a4c00",
+          "instruction": "call 0xe97a60",
+          "rea": "CALL 0x00e97a60"
+        },
+        {
+          "va": "0x9cf06d",
+          "bytes": "e8fee5ffff",
+          "instruction": "call 0x9cd670",
+          "rea": "CALL 0x009cd670"
+        }
+      ]
+    },
+    "tmc-label": {
+      "entry": "0x9cd670",
+      "elf_symbol": "_ZN7tr5_mb27refreshEv",
+      "elf_function_bytes": 3049,
+      "elf_function_sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0",
+      "instruction_evidence_id": "ev_bd5f13d94a1a1cf484b582d48069d65367d5bcd4e0cc5303e561a73f620fb1cc",
+      "ghidra_instruction_count": 649,
+      "ghidra_body_bytes": 2771,
+      "anchors": [
+        {
+          "va": "0x9cdd7a",
+          "bytes": "ba0a000000",
+          "instruction": "mov edx, 0xa",
+          "rea": "MOV EDX, 0xa"
+        },
+        {
+          "va": "0x9cdd7f",
+          "bytes": "be60090000",
+          "instruction": "mov esi, 0x960",
+          "rea": "MOV ESI, 0x960"
+        },
+        {
+          "va": "0x9cdd87",
+          "bytes": "4c8b6848",
+          "instruction": "mov r13, qword ptr [rax + 0x48]",
+          "rea": "MOV R13, qword ptr [RAX + 0x48]"
+        },
+        {
+          "va": "0x9cdd8b",
+          "bytes": "e8403fa600",
+          "instruction": "call 0x1431cd0",
+          "rea": "CALL 0x01431cd0"
+        },
+        {
+          "va": "0x9cdd96",
+          "bytes": "e875884000",
+          "instruction": "call 0xdd6610",
+          "rea": "CALL 0x00dd6610"
+        },
+        {
+          "va": "0x9cdf8d",
+          "bytes": "e88e49aeff",
+          "instruction": "call 0x4b2920",
+          "rea": "CALL 0x004b2920"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "start": "0x8e6ee0",
+      "goal": "0x698460",
+      "status": "reached",
+      "path": [
+        "0x8e6ee0",
+        "0x698460"
+      ],
+      "evidence_id": "ev_fee982f349deeced5c56b07a4fc7b027fcf6b38e224514e8293e5baa63218353"
+    },
+    {
+      "start": "0x698c20",
+      "goal": "0xa7da00",
+      "status": "reached",
+      "path": [
+        "0x698c20",
+        "0xa7da00"
+      ],
+      "evidence_id": "ev_c95fd32f883041cbbb8f4d2b37d7c4e3933afa00a7e0d317aca34295d792b05a"
+    },
+    {
+      "start": "0x698c20",
+      "goal": "0xa7d8f0",
+      "status": "reached",
+      "path": [
+        "0x698c20",
+        "0xa7d8f0"
+      ],
+      "evidence_id": "ev_8cb93626103a75034573460bb8a9cade19b90b7f4b70709343f0c38a19a1f574"
+    },
+    {
+      "start": "0x9ce3e0",
+      "goal": "0x9cd670",
+      "status": "reached",
+      "path": [
+        "0x9ce3e0",
+        "0x9cd670"
+      ],
+      "evidence_id": "ev_6feb30f9b35fc9b46d04d09b65b36767ed73939b0961fcc085698c0de0c62220"
+    }
+  ],
+  "action": {
+    "evidence_id": "ev_a00b684638d2c3e5fe6bd3d1c9ba71b594e4e05be523141f63302a62fba25479",
+    "start": "native:function:0x8e6ee0",
+    "direct_calls": [
+      "call:0x8e6ee0:0x8e6ef0:0x14c6b0:direct_call",
+      "call:0x8e6ee0:0x8e6efd:0x698460:direct_call",
+      "call:0x8e6ee0:0x8e6f05:0xd3fdc0:direct_call",
+      "call:0x8e6ee0:0x8e6f17:0xd356f0:direct_call"
+    ]
+  },
+  "analyzed_grid": {
+    "evidence_id": "ev_4520b21252d5179a4077b811efc70a6b78a1aa526ae0ac2983dd04dbb7e908f4",
+    "upstream": "ev_07cd05ffb6340d8404bd248822f1069c31c4d8ad6b401c318639933674cfbee0"
+  },
+  "gui_binding": {
+    "literals": [
+      {
+        "va": "0x8e244c",
+        "bytes": "488d35cf05d800",
+        "instruction": "lea rsi, [rip + 0xd805cf]",
+        "literal_va": "0x1662a22",
+        "literal": "menuAMD"
+      },
+      {
+        "va": "0x8dfe2f",
+        "bytes": "488d154ec7d600",
+        "instruction": "lea rdx, [rip + 0xd6c74e]",
+        "literal_va": "0x164c584",
+        "literal": "CPU"
+      },
+      {
+        "va": "0x8e1f41",
+        "bytes": "488d35c509d800",
+        "instruction": "lea rsi, [rip + 0xd809c5]",
+        "literal_va": "0x166290d",
+        "literal": "actionRW_ECRAM"
+      },
+      {
+        "va": "0x8df9f7",
+        "bytes": "488d15ac29d800",
+        "instruction": "lea rdx, [rip + 0xd829ac]",
+        "literal_va": "0x16623aa",
+        "literal": "RW ECRAM"
+      },
+      {
+        "va": "0x6984ee",
+        "bytes": "488d3dc775fa00",
+        "instruction": "lea rdi, [rip + 0xfa75c7]",
+        "literal_va": "0x163fabc",
+        "literal": "RW IOPort"
+      },
+      {
+        "va": "0x697ad4",
+        "bytes": "488d15c77ffa00",
+        "instruction": "lea rdx, [rip + 0xfa7fc7]",
+        "literal_va": "0x163faa2",
+        "literal": "Bank Hex"
+      },
+      {
+        "va": "0x69817a",
+        "bytes": "488d35855af900",
+        "instruction": "lea rsi, [rip + 0xf95a85]",
+        "literal_va": "0x162dc06",
+        "literal": "lineEdit_3"
+      },
+      {
+        "va": "0x697e09",
+        "bytes": "488d3575faf900",
+        "instruction": "lea rsi, [rip + 0xf9fa75]",
+        "literal_va": "0x1637885",
+        "literal": "textBrowser"
+      },
+      {
+        "va": "0x698595",
+        "bytes": "4c8d0501f3f900",
+        "instruction": "lea r8, [rip + 0xf9f301]",
+        "literal_va": "0x163789d",
+        "literal": "1refreshit()"
+      },
+      {
+        "va": "0x69859c",
+        "bytes": "488d152052f900",
+        "instruction": "lea rdx, [rip + 0xf95220]",
+        "literal_va": "0x162d7c3",
+        "literal": "2timeout()"
+      },
+      {
+        "va": "0x6994e6",
+        "bytes": "488d35503dfb00",
+        "instruction": "lea rsi, [rip + 0xfb3d50]",
+        "literal_va": "0x164d23d",
+        "literal": "0x"
+      }
+    ],
+    "original_instructions": [
+      {
+        "va": "0x8e237f",
+        "bytes": "49899c24c0020000",
+        "instruction": "mov qword ptr [r12 + 0x2c0], rbx"
+      },
+      {
+        "va": "0x8e243f",
+        "bytes": "49899c24d0020000",
+        "instruction": "mov qword ptr [r12 + 0x2d0], rbx"
+      },
+      {
+        "va": "0x8e2635",
+        "bytes": "498bbc24d0020000",
+        "instruction": "mov rdi, qword ptr [r12 + 0x2d0]"
+      },
+      {
+        "va": "0x8e263d",
+        "bytes": "498bac24c0020000",
+        "instruction": "mov rbp, qword ptr [r12 + 0x2c0]"
+      },
+      {
+        "va": "0x8e2645",
+        "bytes": "e806e25100",
+        "instruction": "call 0xe00850"
+      },
+      {
+        "va": "0x8e2650",
+        "bytes": "e8eb594500",
+        "instruction": "call 0xd38040"
+      },
+      {
+        "va": "0x8e1f34",
+        "bytes": "49899c2448020000",
+        "instruction": "mov qword ptr [r12 + 0x248], rbx"
+      },
+      {
+        "va": "0x8e2b0d",
+        "bytes": "498bb42448020000",
+        "instruction": "mov rsi, qword ptr [r12 + 0x248]"
+      },
+      {
+        "va": "0x8e2b15",
+        "bytes": "498bbc24d0020000",
+        "instruction": "mov rdi, qword ptr [r12 + 0x2d0]"
+      },
+      {
+        "va": "0x8e2b1d",
+        "bytes": "e81e554500",
+        "instruction": "call 0xd38040"
+      },
+      {
+        "va": "0x8df9e2",
+        "bytes": "4c8bab48020000",
+        "instruction": "mov r13, qword ptr [rbx + 0x248]"
+      },
+      {
+        "va": "0x8dfa09",
+        "bytes": "e8326f4200",
+        "instruction": "call 0xd06940"
+      },
+      {
+        "va": "0x8dfe1a",
+        "bytes": "4c8babd0020000",
+        "instruction": "mov r13, qword ptr [rbx + 0x2d0]"
+      },
+      {
+        "va": "0x698170",
+        "bytes": "49895c2438",
+        "instruction": "mov qword ptr [r12 + 0x38], rbx"
+      },
+      {
+        "va": "0x697dff",
+        "bytes": "4d897c2410",
+        "instruction": "mov qword ptr [r12 + 0x10], r15"
+      },
+      {
+        "va": "0x370039",
+        "bytes": "83e0b5",
+        "instruction": "and eax, 0xffffffb5"
+      },
+      {
+        "va": "0x37003c",
+        "bytes": "83c808",
+        "instruction": "or eax, 8"
+      },
+      {
+        "va": "0x370083",
+        "bytes": "41be02000000",
+        "instruction": "mov r14d, 2"
+      },
+      {
+        "va": "0x3700a0",
+        "bytes": "c6041830",
+        "instruction": "mov byte ptr [rax + rbx], 0x30"
+      },
+      {
+        "va": "0x37013d",
+        "bytes": "e8aea3ddff",
+        "instruction": "call 0x14a4f0"
+      },
+      {
+        "va": "0x14a4f0",
+        "bytes": "ff258244b201",
+        "instruction": "jmp qword ptr [rip + 0x1b24482]"
+      }
+    ],
+    "visible_menu": "CPU > RW ECRAM",
+    "window_title": "RW IOPort",
+    "bank_field": "Bank Hex / lineEdit_3",
+    "grid": "textBrowser",
+    "independent_menu_reference": {
+      "file": "docs/references/platforms/trx50-cpu-menu.jpeg",
+      "sha256": "3c88f21fa4fa160a143abd64d9ea109baafdeaf4c475b9fd25c11a13dd346bca",
+      "observation": "The archived TRX50 CPU menu visibly lists RW ECRAM immediately below RW Memory. This screenshot records the menu entry only."
+    },
+    "route_scope": "The slot allocates, constructs and shows this independent window without checking platform or DMI. Ui_MainWindow::setupUi registers the action under menuAMD, translated to CPU; the original TR5 menu supplies the DMI checks for the separate board panel."
+  },
+  "interpretation": {
+    "panel": "First Apply sends high then low bytes to EC bank 3, registers 0x6e/0x6f. The confirmation appears before refresh. The TR5 label_35 gets the decimal constant 2400. No direct EC::Rd_ECRAM call in the TR5 board refresh reads this pair.",
+    "independent_observer": "Bank Hex is base 16. The viewer compares the low 16 bits to its cached selector; on change it writes the low byte through index 0xff. It scans the currently active bank from register 0x00 through 0xff and publishes after the complete sweep. Only row 6 columns E/F of bank 3 expose the two requested TMC storage bytes.",
+    "formatting": "The grid prefixes 0x. get_hex_byte_from_int selects std::hex, pads with ASCII 0 to two digits and invokes the dynamically linked toupper on the digits (GOT 0x1c6e978).",
+    "direct_wrapper_scan": "Direct near CALL/JMP destinations were verified at ELF symbol instruction boundaries. An argument counted as constant only when the final assignment to ESI/EDX lay in the same basic block. The census cannot rule out indirect calls, computed register addresses, firmware consumers, or a different device accessed through another low-level interface.",
+    "wrapper_calls": [
+      {
+        "target": "_ZN2EC8Rd_ECRAMEhh",
+        "decoded_direct_sites": 339,
+        "locally_constant_arguments": 287,
+        "unresolved_arguments": 52,
+        "bank3_6e_6f": []
+      },
+      {
+        "target": "_ZN2EC8Wr_ECRAMEhhh",
+        "decoded_direct_sites": 586,
+        "locally_constant_arguments": 514,
+        "unresolved_arguments": 72,
+        "bank3_6e_6f": [
+          {
+            "pc": "0x4fa009",
+            "target": "_ZN2EC8Wr_ECRAMEhhh",
+            "entry": "0x4f9a20",
+            "fn": "_ZN7am5_mb321on_pushButton_clickedEv",
+            "reg": 110,
+            "bank": 3
+          },
+          {
+            "pc": "0x4fa01e",
+            "target": "_ZN2EC8Wr_ECRAMEhhh",
+            "entry": "0x4f9a20",
+            "fn": "_ZN7am5_mb321on_pushButton_clickedEv",
+            "reg": 111,
+            "bank": 3
+          },
+          {
+            "pc": "0x9c79c8",
+            "target": "_ZN2EC8Wr_ECRAMEhhh",
+            "entry": "0x9c7460",
+            "fn": "_ZN6tr5_mb21on_pushButton_clickedEv",
+            "reg": 110,
+            "bank": 3
+          },
+          {
+            "pc": "0x9c79dd",
+            "target": "_ZN2EC8Wr_ECRAMEhhh",
+            "entry": "0x9c7460",
+            "fn": "_ZN6tr5_mb21on_pushButton_clickedEv",
+            "reg": 111,
+            "bank": 3
+          },
+          {
+            "pc": "0x9ceb7f",
+            "target": "_ZN2EC8Wr_ECRAMEhhh",
+            "entry": "0x9ce3e0",
+            "fn": "_ZN7tr5_mb221on_pushButton_clickedEv",
+            "reg": 110,
+            "bank": 3
+          },
+          {
+            "pc": "0x9ceb94",
+            "target": "_ZN2EC8Wr_ECRAMEhhh",
+            "entry": "0x9ce3e0",
+            "fn": "_ZN7tr5_mb221on_pushButton_clickedEv",
+            "reg": 111,
+            "bank": 3
+          }
+        ]
+      }
+    ],
+    "firmware": "The raw grid demonstrates independent EC storage observation. Firmware interpretation, physical TMC units and platform effects await separate evidence.",
+    "simulation": "docs/validation/r3-wrx90-tmc.json"
+  }
+}

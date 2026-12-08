@@ -1,0 +1,695 @@
+{
+  "original": "OCTool 1.5.06 Linux x86-64",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "inputs": "Run with --elf pointing to the original ELF. No device is opened.",
+  "first_apply": "0x9ce3e0",
+  "tr5_refresh": "0x9cd670",
+  "rw_ecram_refresh": "0x698c20",
+  "scope": "Complete original TR5 first Apply and refresh use simulated EC/Qt boundaries. Each TMC write also executes the original banked EC wrapper and all six port outputs into simulated storage. The separate grid executes original QString base-16 conversion, cache comparison, bank selection, row and column iteration, raw EC helpers and grid-widget selection. Stream allocation and Qt output are boundaries. Native digit padding and casing control flow is replayed for all 256 formatter inputs with libstdc++ input and the imported C-locale toupper call modeled.",
+  "grid_widget": "CPU > RW ECRAM > RW IOPort > Bank Hex (lineEdit_3) > textBrowser",
+  "formatter_bytes_checked": 256,
+  "panel_read_scope": "panel_banked_reads counts calls made by the board refresh to EC::Rd_ECRAM. Other VRM and SMBus telemetry accessors use their own simulated boundaries.",
+  "tests": 12,
+  "tmc_writes": [
+    {
+      "case": "both accepted",
+      "before": [
+        165,
+        90
+      ],
+      "writes": [
+        [
+          110,
+          28,
+          true
+        ],
+        [
+          111,
+          212,
+          true
+        ]
+      ],
+      "simulated_port_outputs": [
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            110
+          ],
+          [
+            98,
+            28
+          ]
+        ],
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            111
+          ],
+          [
+            98,
+            212
+          ]
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "panel_label_35": 2400,
+      "panel_banked_reads": 24,
+      "last_panel_banked_read": [
+        2,
+        93
+      ],
+      "panel_tmc_reads": [],
+      "bank3_memory": [
+        28,
+        212
+      ],
+      "independent_grid": {
+        "input": "3",
+        "cached_before": 0,
+        "active_before": 2,
+        "parsed": 3,
+        "conversion_ok": true,
+        "bank_select_writes": [
+          3
+        ],
+        "cached_after": 3,
+        "active_after": 3,
+        "completed_cells": 256,
+        "published": true,
+        "readiness_polls_at_stall": 0,
+        "grid_tmc_cells": [
+          "0x1C",
+          "0xD4"
+        ],
+        "row6_cols_d_to_f": [
+          8,
+          28,
+          212
+        ],
+        "row7_col0": [
+          241
+        ],
+        "grid_bytes_sha256": "4a5255211594b3a1e481335ec4722359a6957fcfc91b1d6945303fcf9013ad08"
+      }
+    },
+    {
+      "case": "high rejected",
+      "before": [
+        165,
+        90
+      ],
+      "writes": [
+        [
+          110,
+          28,
+          false
+        ],
+        [
+          111,
+          212,
+          true
+        ]
+      ],
+      "simulated_port_outputs": [
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            110
+          ],
+          [
+            98,
+            28
+          ]
+        ],
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            111
+          ],
+          [
+            98,
+            212
+          ]
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "panel_label_35": 2400,
+      "panel_banked_reads": 24,
+      "last_panel_banked_read": [
+        2,
+        93
+      ],
+      "panel_tmc_reads": [],
+      "bank3_memory": [
+        165,
+        212
+      ],
+      "independent_grid": {
+        "input": "3",
+        "cached_before": 0,
+        "active_before": 2,
+        "parsed": 3,
+        "conversion_ok": true,
+        "bank_select_writes": [
+          3
+        ],
+        "cached_after": 3,
+        "active_after": 3,
+        "completed_cells": 256,
+        "published": true,
+        "readiness_polls_at_stall": 0,
+        "grid_tmc_cells": [
+          "0xA5",
+          "0xD4"
+        ],
+        "row6_cols_d_to_f": [
+          8,
+          165,
+          212
+        ],
+        "row7_col0": [
+          241
+        ],
+        "grid_bytes_sha256": "299de82ab49b5fea40f79ee117f2705a0912fda5b165c7f5a75d5249fc166fdf"
+      }
+    },
+    {
+      "case": "low rejected",
+      "before": [
+        165,
+        90
+      ],
+      "writes": [
+        [
+          110,
+          28,
+          true
+        ],
+        [
+          111,
+          212,
+          false
+        ]
+      ],
+      "simulated_port_outputs": [
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            110
+          ],
+          [
+            98,
+            28
+          ]
+        ],
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            111
+          ],
+          [
+            98,
+            212
+          ]
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "panel_label_35": 2400,
+      "panel_banked_reads": 24,
+      "last_panel_banked_read": [
+        2,
+        93
+      ],
+      "panel_tmc_reads": [],
+      "bank3_memory": [
+        28,
+        90
+      ],
+      "independent_grid": {
+        "input": "3",
+        "cached_before": 0,
+        "active_before": 2,
+        "parsed": 3,
+        "conversion_ok": true,
+        "bank_select_writes": [
+          3
+        ],
+        "cached_after": 3,
+        "active_after": 3,
+        "completed_cells": 256,
+        "published": true,
+        "readiness_polls_at_stall": 0,
+        "grid_tmc_cells": [
+          "0x1C",
+          "0x5A"
+        ],
+        "row6_cols_d_to_f": [
+          8,
+          28,
+          90
+        ],
+        "row7_col0": [
+          241
+        ],
+        "grid_bytes_sha256": "6596df2c3c6fe1e5b0e3e7913fb7ce3066783bddca5062c5df8f40d2b5869c50"
+      }
+    },
+    {
+      "case": "both rejected",
+      "before": [
+        165,
+        90
+      ],
+      "writes": [
+        [
+          110,
+          28,
+          false
+        ],
+        [
+          111,
+          212,
+          false
+        ]
+      ],
+      "simulated_port_outputs": [
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            110
+          ],
+          [
+            98,
+            28
+          ]
+        ],
+        [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            3
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            111
+          ],
+          [
+            98,
+            212
+          ]
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "panel_label_35": 2400,
+      "panel_banked_reads": 24,
+      "last_panel_banked_read": [
+        2,
+        93
+      ],
+      "panel_tmc_reads": [],
+      "bank3_memory": [
+        165,
+        90
+      ],
+      "independent_grid": {
+        "input": "3",
+        "cached_before": 0,
+        "active_before": 2,
+        "parsed": 3,
+        "conversion_ok": true,
+        "bank_select_writes": [
+          3
+        ],
+        "cached_after": 3,
+        "active_after": 3,
+        "completed_cells": 256,
+        "published": true,
+        "readiness_polls_at_stall": 0,
+        "grid_tmc_cells": [
+          "0xA5",
+          "0x5A"
+        ],
+        "row6_cols_d_to_f": [
+          8,
+          165,
+          90
+        ],
+        "row7_col0": [
+          241
+        ],
+        "grid_bytes_sha256": "e5b04c4dab9c3577341d909cc335b3c36a61e65fe40871ecdbee4ea524d674d6"
+      }
+    }
+  ],
+  "viewer_boundaries": [
+    {
+      "case": "matching bank and cache",
+      "input": "3",
+      "cached_before": 3,
+      "active_before": 3,
+      "parsed": 3,
+      "conversion_ok": true,
+      "bank_select_writes": [],
+      "cached_after": 3,
+      "active_after": 3,
+      "completed_cells": 256,
+      "published": true,
+      "readiness_polls_at_stall": 0,
+      "grid_tmc_cells": [
+        "0x1C",
+        "0xD4"
+      ],
+      "row6_cols_d_to_f": [
+        0,
+        28,
+        212
+      ],
+      "row7_col0": [
+        0
+      ],
+      "grid_bytes_sha256": "ffd62f6ce74193930ff3c14e5cba0b5cdd3220222c8ca356b78f63fa03774802"
+    },
+    {
+      "case": "stale cache after another client selects bank 2",
+      "input": "3",
+      "cached_before": 3,
+      "active_before": 2,
+      "parsed": 3,
+      "conversion_ok": true,
+      "bank_select_writes": [],
+      "cached_after": 3,
+      "active_after": 2,
+      "completed_cells": 256,
+      "published": true,
+      "readiness_polls_at_stall": 0,
+      "grid_tmc_cells": [
+        "0x21",
+        "0x43"
+      ],
+      "row6_cols_d_to_f": [
+        0,
+        33,
+        67
+      ],
+      "row7_col0": [
+        0
+      ],
+      "grid_bytes_sha256": "3c30920e4000903d31cc8afba42997c6dc1a1c90040c4495cd6667284fcf592b"
+    },
+    {
+      "case": "changed 16-bit selector with same low byte",
+      "input": "103",
+      "cached_before": 3,
+      "active_before": 2,
+      "parsed": 259,
+      "conversion_ok": true,
+      "bank_select_writes": [
+        3
+      ],
+      "cached_after": 259,
+      "active_after": 3,
+      "completed_cells": 256,
+      "published": true,
+      "readiness_polls_at_stall": 0,
+      "grid_tmc_cells": [
+        "0x1C",
+        "0xD4"
+      ],
+      "row6_cols_d_to_f": [
+        0,
+        28,
+        212
+      ],
+      "row7_col0": [
+        0
+      ],
+      "grid_bytes_sha256": "ffd62f6ce74193930ff3c14e5cba0b5cdd3220222c8ca356b78f63fa03774802"
+    },
+    {
+      "case": "discarded high bits before cache comparison",
+      "input": "10003",
+      "cached_before": 3,
+      "active_before": 2,
+      "parsed": 65539,
+      "conversion_ok": true,
+      "bank_select_writes": [],
+      "cached_after": 3,
+      "active_after": 2,
+      "completed_cells": 256,
+      "published": true,
+      "readiness_polls_at_stall": 0,
+      "grid_tmc_cells": [
+        "0x21",
+        "0x43"
+      ],
+      "row6_cols_d_to_f": [
+        0,
+        33,
+        67
+      ],
+      "row7_col0": [
+        0
+      ],
+      "grid_bytes_sha256": "3c30920e4000903d31cc8afba42997c6dc1a1c90040c4495cd6667284fcf592b"
+    },
+    {
+      "case": "invalid hex resets a nonzero cache",
+      "input": "xyz",
+      "cached_before": 3,
+      "active_before": 3,
+      "parsed": 0,
+      "conversion_ok": false,
+      "bank_select_writes": [
+        0
+      ],
+      "cached_after": 0,
+      "active_after": 0,
+      "completed_cells": 256,
+      "published": true,
+      "readiness_polls_at_stall": 0,
+      "grid_tmc_cells": [
+        "0x00",
+        "0x00"
+      ],
+      "row6_cols_d_to_f": [
+        0,
+        0,
+        0
+      ],
+      "row7_col0": [
+        0
+      ],
+      "grid_bytes_sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+    },
+    {
+      "case": "32-bit overflow clears selection",
+      "input": "100000000",
+      "cached_before": 3,
+      "active_before": 3,
+      "parsed": 0,
+      "conversion_ok": false,
+      "bank_select_writes": [
+        0
+      ],
+      "cached_after": 0,
+      "active_after": 0,
+      "completed_cells": 256,
+      "published": true,
+      "readiness_polls_at_stall": 0,
+      "grid_tmc_cells": [
+        "0x00",
+        "0x00"
+      ],
+      "row6_cols_d_to_f": [
+        0,
+        0,
+        0
+      ],
+      "row7_col0": [
+        0
+      ],
+      "grid_bytes_sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+    },
+    {
+      "case": "source never ready at 0x6e; stop after eight observed polls",
+      "input": "3",
+      "cached_before": 0,
+      "active_before": 2,
+      "parsed": 3,
+      "conversion_ok": true,
+      "bank_select_writes": [
+        3
+      ],
+      "cached_after": 3,
+      "active_after": 3,
+      "completed_cells": 110,
+      "published": false,
+      "readiness_polls_at_stall": 8,
+      "grid_tmc_cells": [],
+      "row6_cols_d_to_f": [
+        0
+      ],
+      "row7_col0": [],
+      "grid_bytes_sha256": "f23391587f1c9fc48eabd1e95f4caf16f585ef09941b7bc24f023d228e81ccd5"
+    },
+    {
+      "case": "source never ready at 0x70; stop after eight observed polls",
+      "input": "3",
+      "cached_before": 0,
+      "active_before": 2,
+      "parsed": 3,
+      "conversion_ok": true,
+      "bank_select_writes": [
+        3
+      ],
+      "cached_after": 3,
+      "active_after": 3,
+      "completed_cells": 112,
+      "published": false,
+      "readiness_polls_at_stall": 8,
+      "grid_tmc_cells": [],
+      "row6_cols_d_to_f": [
+        0,
+        28,
+        212
+      ],
+      "row7_col0": [],
+      "grid_bytes_sha256": "5ac86f0dd1b640b4d17f045937d08da60cf4e0305cab710195f3172c6deab01a"
+    }
+  ]
+}

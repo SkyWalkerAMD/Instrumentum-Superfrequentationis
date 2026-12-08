@@ -1,0 +1,835 @@
+{
+  "schema": 1,
+  "original_ELF_SHA256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "hardware_accessed": false,
+  "w790": {
+    "handlers": [
+      "vrm1528::rd_ll 0x3b84d0",
+      "vrm1528::rd_ll2 0x3b8570",
+      "w790_mb Apply2 0xa2da80"
+    ],
+    "address": 188,
+    "command": 40,
+    "scope": "Original vrm1528 constructor and read/write handlers with simulated EC, SMBus and Qt.",
+    "refresh_cases": [
+      {
+        "raw_by_page": [
+          51328,
+          51328
+        ],
+        "original_levels": [
+          6,
+          6
+        ],
+        "selected_pages": [
+          0,
+          1
+        ]
+      },
+      {
+        "raw_by_page": [
+          51610,
+          51260
+        ],
+        "original_levels": [
+          1,
+          8
+        ],
+        "selected_pages": [
+          0,
+          1
+        ]
+      },
+      {
+        "raw_by_page": [
+          51260,
+          51610
+        ],
+        "original_levels": [
+          8,
+          1
+        ],
+        "selected_pages": [
+          0,
+          1
+        ]
+      },
+      {
+        "raw_by_page": [
+          65535,
+          0
+        ],
+        "original_levels": [
+          1,
+          8
+        ],
+        "selected_pages": [
+          0,
+          1
+        ]
+      }
+    ],
+    "apply_cases": [
+      {
+        "inputs": [
+          "",
+          "8"
+        ],
+        "writes_persist": true,
+        "requests": [
+          {
+            "select": [
+              1,
+              0
+            ],
+            "page": 0,
+            "word": 51200
+          }
+        ],
+        "displayed_levels": [
+          8,
+          1
+        ]
+      },
+      {
+        "inputs": [
+          "",
+          "8"
+        ],
+        "writes_persist": false,
+        "requests": [
+          {
+            "select": [
+              1,
+              0
+            ],
+            "page": 0,
+            "word": 51200
+          }
+        ],
+        "displayed_levels": [
+          6,
+          1
+        ]
+      },
+      {
+        "inputs": [
+          "4",
+          "7"
+        ],
+        "writes_persist": true,
+        "requests": [
+          {
+            "select": [
+              0,
+              0
+            ],
+            "page": 0,
+            "word": 51446
+          },
+          {
+            "select": [
+              1,
+              0
+            ],
+            "page": 0,
+            "word": 51261
+          }
+        ],
+        "displayed_levels": [
+          7,
+          1
+        ]
+      },
+      {
+        "inputs": [
+          "2",
+          ""
+        ],
+        "writes_persist": false,
+        "requests": [
+          {
+            "select": [
+              0,
+              0
+            ],
+            "page": 0,
+            "word": 51571
+          }
+        ],
+        "displayed_levels": [
+          6,
+          1
+        ]
+      }
+    ]
+  },
+  "w890": {
+    "target": "0x78e",
+    "panel_member": "0x40",
+    "VRM_address": "0xa8",
+    "vector_cases": [
+      {
+        "length": 5,
+        "sixth_input": null,
+        "outcome": "ehv-refreshed",
+        "fields": {
+          "IOut Scale": 2,
+          "Temp Scale": 52,
+          "DVID Slew Up": 4,
+          "DVID Slew Down": 3,
+          "VMin": "11",
+          "VMax": "22",
+          "Gamer LL Override MOhms": "1.25"
+        }
+      },
+      {
+        "length": 6,
+        "sixth_input": 186,
+        "outcome": "ehv-refreshed",
+        "fields": {
+          "IOut Scale": 2,
+          "Temp Scale": 52,
+          "DVID Slew Up": 4,
+          "DVID Slew Down": 3,
+          "VMin": "11",
+          "VMax": "22",
+          "Gamer LL Override MOhms": "1.25"
+        }
+      },
+      {
+        "length": 6,
+        "sixth_input": 15,
+        "outcome": "ehv-refreshed",
+        "fields": {
+          "IOut Scale": 2,
+          "Temp Scale": 52,
+          "DVID Slew Up": 4,
+          "DVID Slew Down": 3,
+          "VMin": "11",
+          "VMax": "22",
+          "Gamer LL Override MOhms": "1.25"
+        }
+      },
+      {
+        "length": 4,
+        "sixth_input": null,
+        "outcome": "vector-range-error",
+        "fields": {}
+      }
+    ],
+    "original_EC": [
+      [
+        "write-ecram",
+        0,
+        4,
+        0
+      ],
+      [
+        "write-byte",
+        168,
+        0,
+        0
+      ],
+      [
+        "read-word",
+        168,
+        43
+      ],
+      [
+        "read-word",
+        168,
+        36
+      ],
+      [
+        "write-block",
+        168,
+        205,
+        4,
+        "00070000"
+      ],
+      [
+        "read-block",
+        168,
+        205,
+        4
+      ],
+      [
+        "write-block",
+        168,
+        205,
+        4,
+        "00010000"
+      ],
+      [
+        "read-block",
+        168,
+        205,
+        4
+      ],
+      [
+        "write-block",
+        168,
+        205,
+        4,
+        "00020000"
+      ],
+      [
+        "read-block",
+        168,
+        205,
+        4
+      ],
+      [
+        "write-block",
+        168,
+        205,
+        4,
+        "00050000"
+      ],
+      [
+        "read-block",
+        168,
+        205,
+        4
+      ],
+      [
+        "write-block",
+        168,
+        205,
+        4,
+        "00000000"
+      ],
+      [
+        "write-ecram",
+        0,
+        4,
+        2
+      ]
+    ]
+  },
+  "wrx90e_trx50": {
+    "handlers": [
+      "tr5_mb2::on_pushButton_clicked 0x9ce3e0",
+      "tr5_mb2::refresh 0x9cd670"
+    ],
+    "TMC_source_writes": [
+      [
+        "EC",
+        110,
+        3,
+        28
+      ],
+      [
+        "EC",
+        111,
+        3,
+        212
+      ]
+    ],
+    "TMC_initial_word": 42330,
+    "TMC_per_byte_rejection_results": [
+      7380,
+      42452,
+      7258,
+      42330
+    ],
+    "TMC_panel_instruction": "0x9cdd7f immediate 2400",
+    "original_refresh_cases": [
+      {
+        "wait": null,
+        "updated": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ],
+          [
+            "label_8",
+            "1535"
+          ],
+          [
+            "label_9",
+            "0"
+          ],
+          [
+            "label_10",
+            "250"
+          ],
+          [
+            "label_11",
+            "1780"
+          ],
+          [
+            "label_12",
+            "440"
+          ],
+          [
+            "label_14",
+            "1100"
+          ],
+          [
+            "label_25",
+            "995"
+          ],
+          [
+            "label_35",
+            "2400"
+          ],
+          [
+            "label_40",
+            "35"
+          ],
+          [
+            "label_42",
+            "5"
+          ],
+          [
+            "label_47",
+            "10"
+          ],
+          [
+            "label_48",
+            "327675"
+          ],
+          [
+            "label_20",
+            "3"
+          ],
+          [
+            "label_27",
+            "7"
+          ],
+          [
+            "checkBox",
+            false
+          ]
+        ],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      },
+      {
+        "wait": "FD1:e7",
+        "updated": [],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      },
+      {
+        "wait": "FD0:e0",
+        "updated": [
+          [
+            "d1_5",
+            "100"
+          ]
+        ],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      },
+      {
+        "wait": "S2:08",
+        "updated": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      },
+      {
+        "wait": "SMB:22:01",
+        "updated": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      },
+      {
+        "wait": "SMB:b0:28",
+        "updated": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      },
+      {
+        "wait": "Enable",
+        "updated": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ],
+          [
+            "label_8",
+            "1535"
+          ],
+          [
+            "label_9",
+            "0"
+          ],
+          [
+            "label_10",
+            "250"
+          ],
+          [
+            "label_11",
+            "1780"
+          ],
+          [
+            "label_12",
+            "440"
+          ],
+          [
+            "label_14",
+            "1100"
+          ],
+          [
+            "label_25",
+            "995"
+          ],
+          [
+            "label_35",
+            "2400"
+          ],
+          [
+            "label_40",
+            "35"
+          ],
+          [
+            "label_42",
+            "5"
+          ],
+          [
+            "label_47",
+            "10"
+          ],
+          [
+            "label_48",
+            "327675"
+          ],
+          [
+            "label_20",
+            "3"
+          ],
+          [
+            "label_27",
+            "7"
+          ]
+        ],
+        "hidden": [
+          "label_45",
+          "d1_6"
+        ]
+      }
+    ]
+  },
+  "tr5_external_EC_grid": {
+    "handler": "RW_ECRAM::refreshit 0x698c20",
+    "cases": [
+      {
+        "cached_bank": 0,
+        "active_bank": 2,
+        "bank_select_writes": [
+          3
+        ],
+        "observed_registers_6e_6f": [
+          165,
+          212
+        ]
+      },
+      {
+        "cached_bank": 3,
+        "active_bank": 2,
+        "bank_select_writes": [],
+        "observed_registers_6e_6f": [
+          33,
+          67
+        ]
+      },
+      {
+        "cached_bank": 3,
+        "active_bank": 3,
+        "bank_select_writes": [],
+        "observed_registers_6e_6f": [
+          165,
+          212
+        ]
+      }
+    ]
+  },
+  "z790": {
+    "window": "intel_memtime::timings_adl",
+    "completion_predicate": "0x36e150",
+    "cases": [
+      {
+        "capture": {
+          "completion_reads": [
+            "0x0000000000000000",
+            "0x0000000000000002",
+            "0x0000000100000001"
+          ],
+          "returned_word": "0xdeadbeef00b00000",
+          "request_status": "ok"
+        },
+        "original_observation": {
+          "completion_reached": false,
+          "samples_consumed": 3,
+          "observed_low_dword": null,
+          "display": null
+        }
+      },
+      {
+        "capture": {
+          "completion_reads": [
+            "0x0000000000000002",
+            "0x0000000000000001"
+          ],
+          "returned_word": "0xdeadbeef00b00000",
+          "request_status": "error"
+        },
+        "original_observation": {
+          "completion_reached": true,
+          "samples_consumed": 2,
+          "observed_low_dword": 11534336,
+          "display": 11
+        }
+      },
+      {
+        "capture": {
+          "completion_reads": [
+            "0x0000000100000001",
+            "0x0000000000000001"
+          ],
+          "returned_word": "0x0000000000000000",
+          "request_status": "ok"
+        },
+        "original_observation": {
+          "completion_reached": true,
+          "samples_consumed": 2,
+          "observed_low_dword": 0,
+          "display": 0
+        }
+      },
+      {
+        "capture": {
+          "completion_reads": [
+            "0x0000000000000001"
+          ],
+          "request_status": "ok"
+        },
+        "original_observation": {
+          "completion_reached": true,
+          "samples_consumed": 1,
+          "observed_low_dword": null,
+          "display": null
+        }
+      },
+      {
+        "capture": {
+          "completion_reads": [
+            "0x0000000000000001",
+            "0x0000000000000002"
+          ],
+          "returned_word": "0xdeadbeef00b00000"
+        },
+        "original_observation": {
+          "completion_reached": true,
+          "samples_consumed": 1,
+          "observed_low_dword": 11534336,
+          "display": 11
+        }
+      },
+      {
+        "capture": {
+          "completion_reads": []
+        },
+        "original_observation": {
+          "completion_reached": false,
+          "samples_consumed": 0,
+          "observed_low_dword": null,
+          "display": null
+        }
+      }
+    ],
+    "non_kmod_null_mapping": {
+      "mapping_observed": false,
+      "observed_low_dword": 0,
+      "display": 0
+    }
+  },
+  "x870e": {
+    "board": "ASUS ProArt X870E-CREATOR WIFI",
+    "BIOS": "2503",
+    "SMU": "98.84.0",
+    "source_SHA256": {
+      "producer": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+      "consumer": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "allocator": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58"
+    },
+    "SMU_SHA256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "MP5_SHA256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "row2": [
+      {
+        "case": "single-target1",
+        "hob_sha256": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+        "pm_sha256": "f1fa1725e4f68c26865c7935dc29a5fed3d5bbf23086f284b291f4fef6d0b7c1",
+        "consumer_nonzero_states": 7,
+        "row2_core7": [
+          [
+            1,
+            7,
+            7,
+            1296,
+            1113292800,
+            1
+          ]
+        ]
+      },
+      {
+        "case": "sparse-dual",
+        "hob_sha256": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+        "pm_sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+        "consumer_nonzero_states": 12,
+        "row2_core7": [
+          [
+            0,
+            7,
+            7,
+            1360,
+            1102512128,
+            2
+          ],
+          [
+            1,
+            7,
+            15,
+            1392,
+            1113292800,
+            0
+          ]
+        ]
+      }
+    ],
+    "command_indices_for_identical_dual_inputs": [
+      [
+        2
+      ],
+      [
+        34
+      ]
+    ],
+    "independent_sensor_selector_inputs": [
+      {
+        "source": "single-target1-image-selectors",
+        "native_local_core_offset_raw": [
+          [
+            0,
+            1268,
+            1112637440
+          ],
+          [
+            7,
+            1296,
+            1113980928
+          ]
+        ]
+      },
+      {
+        "source": "single-target1-swapped-selectors",
+        "native_local_core_offset_raw": [
+          [
+            0,
+            1268,
+            1113980928
+          ],
+          [
+            7,
+            1296,
+            1112637440
+          ]
+        ]
+      }
+    ],
+    "first_match_cases": [
+      {
+        "case": "first_sparse",
+        "first_match_offset": 592,
+        "native_present_mask": 2
+      },
+      {
+        "case": "first_dual",
+        "first_match_offset": 592,
+        "native_present_mask": 3
+      },
+      {
+        "case": "no_matching_guid",
+        "first_match_offset": null,
+        "native_present_mask": 0
+      },
+      {
+        "case": "empty",
+        "first_match_offset": null,
+        "native_present_mask": 0
+      }
+    ],
+    "custom_raw_word_cases": {
+      "rows": [
+        0,
+        17
+      ],
+      "target0_local7": "0x7fc01234",
+      "target1_local7": "0x80000000"
+    },
+    "same_boot_verified": false,
+    "physical_core_binding": false
+  },
+  "native_calls": {
+    "board": 65,
+    "grid": 6,
+    "z790": 9,
+    "x870e": 14,
+    "hob-list": 5
+  },
+  "reproduce": {
+    "probe": "Build analysis/tools/r3-boundary-probe.cpp against gui/core/octool_core using C++11.",
+    "command": "python analysis/tools/replay-r3-boundary.py --elf OCTOOL_ELF --probe NATIVE_PROBE --scratch .tmp-codex/r3-check --check docs/validation/r3-boundary-crosscheck.json",
+    "external_inputs": "Outside the project build directory, pass --producer --consumer --allocator --smu --smu-study --mp5 --mp5-study using the original BIOS 2503 extractions and disassemblies."
+  }
+}

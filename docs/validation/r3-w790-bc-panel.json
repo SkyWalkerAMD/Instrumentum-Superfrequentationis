@@ -1,0 +1,1027 @@
+{
+  "source": "OCPak_1506/octool-linux/octool",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "entry": "MainWindow::on_actionW790_MB_triggered 0x8f0120 takes the W790 branch on non-AMD with GLOBAL_IS_GNR_SP clear. The W790 constructor 0xa2cce0 installs vrm1528 at panel+0x38, then calls refresh at 0xa2cdde.",
+  "source_functions": {
+    "meta": {
+      "address": "0xa7c570",
+      "size": 93,
+      "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+    },
+    "refresh": {
+      "address": "0xa2c390",
+      "size": 2377,
+      "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+    },
+    "apply": {
+      "address": "0xa2da80",
+      "size": 2074,
+      "sha256": "9a391615c1e6f27dd81dd4a18d8f2e549317929956e0e01fb0258a5dfdc0afff"
+    },
+    "rd_ll": {
+      "address": "0x3b84d0",
+      "size": 152,
+      "sha256": "3b48bad3775863dc847468ab4aa0863efab6d1535cdbc2f163a7bcd2b88c5dff"
+    },
+    "rd_ll2": {
+      "address": "0x3b8570",
+      "size": 155,
+      "sha256": "b4c0adcbc0176ac8cb30f9e3d386f8321660ca84d1c2ba4893823d446ca794e2"
+    },
+    "hold_ec": {
+      "address": "0x3b82b0",
+      "size": 69,
+      "sha256": "270bf0d8176696cb299eaea9534dbd67a27f42fc8e7c7e21eac0f3cad19ecbea"
+    },
+    "restore_ec": {
+      "address": "0x3b8300",
+      "size": 72,
+      "sha256": "aae214583f5b9bcfe44c0f069ebd181c8cb9ce7afa760c7cc063146a617d0c7a"
+    },
+    "wr_ll_thunk": {
+      "address": "0x3c4bd0",
+      "size": 9,
+      "sha256": "fd473e659a2076f5877c73b6271b4e2506df6c9bbcdae4b37ce5dd583c05332e"
+    },
+    "set_ll": {
+      "address": "0x3c49a0",
+      "size": 558,
+      "sha256": "d7b8cd4b262a1982f8ab85c83255dd5e126e9235bd00244b69dc931121af53cb"
+    },
+    "wr_ll2": {
+      "address": "0x3b8610",
+      "size": 102,
+      "sha256": "76d71a969c0d9a50439563663f84eca1afdf850b10c6d71663db22521eec0b48"
+    }
+  },
+  "retranslated_widgets": {
+    "0x108": "Apply",
+    "0x1b8": "FAON LL",
+    "0x1c0": "EHV LL",
+    "0xb8": "VCore LL",
+    "0xc0": "FIVRA LL",
+    "0xc8": "VCore OCP",
+    "0xd0": "FIVRA OCP"
+  },
+  "supporting_source_objects": {
+    "W790_menu_slot": {
+      "address": "0x8f0120",
+      "size": 671,
+      "sha256": "5d3691d2b484555721a982411d547e85f9c132bb605d52a791075dc67aadebed"
+    },
+    "W790_panel_constructor": {
+      "address": "0xa2cce0",
+      "size": 417,
+      "sha256": "3a0d0a5757e3d74bb6ad0f1c10d2567e2f89449d2b15b2828f10986c867f7155"
+    },
+    "vrm1528_constructor": {
+      "address": "0x3b7e80",
+      "size": 1026,
+      "sha256": "8c7dfef0f2865ab1e01b81e9fdf7cc0f858922dcc3c1bfbdfc7df9ce8053aba1"
+    },
+    "setupUi": {
+      "address": "0xa28390",
+      "size": 16121,
+      "sha256": "2c83e63be52165fa7081313f892eadb65c04e11b26e14c86a2835eb4c8e400f6"
+    },
+    "retranslateUi": {
+      "address": "0xa27220",
+      "size": 4453,
+      "sha256": "64461ce4934b0e18e8d5e2c516bd6a40a8a6f7e7892709243f1b02838c54690d"
+    },
+    "Qt_toUInt": {
+      "address": "0x14317a0",
+      "size": 109,
+      "sha256": "596594dbe85831e76ebecff77e80b1e902252728bf8ff0ff8f43fbd63132954c"
+    },
+    "read_block": {
+      "address": "0x3a55f0",
+      "size": 375,
+      "sha256": "501df043a9c09c4281653257a614361f756db6adb44a456bfdec8d96b36ba4ae"
+    },
+    "write_block": {
+      "address": "0x3a4e80",
+      "size": 465,
+      "sha256": "cd55d131a2919168af982fd8667395eb23a8ed7536d138c072aef1c7eca4e23a"
+    },
+    "metacall_jump_table": {
+      "address": "0x168d7c8",
+      "size": 20,
+      "sha256": "e73cdf03602acaf21ecdd7ed2bdd9f6adda826521d6bf84767e1c98529425f6e"
+    },
+    "word_lookup_table": {
+      "address": "0x1625f20",
+      "size": 14,
+      "sha256": "bf741b65fe30c2511493705708128d6e503b40755643fec1647c052cc077c3a6"
+    }
+  },
+  "routes": [
+    {
+      "caption": "FAON LL",
+      "display": "label_44",
+      "ui_offset": "0x1b8",
+      "read_call": "0xa2c496",
+      "stack_offset": "0x20",
+      "int_source": "0xa2c829",
+      "setText": "0xa2c847",
+      "page": 0,
+      "input": "lineEdit_20",
+      "input_offset": "0x188",
+      "writer_call": "0xa2dd57"
+    },
+    {
+      "caption": "EHV LL",
+      "display": "label_45",
+      "ui_offset": "0x1c0",
+      "read_call": "0xa2c4a3",
+      "stack_offset": "0x24",
+      "int_source": "0xa2c873",
+      "setText": "0xa2c891",
+      "page": 1,
+      "input": "lineEdit_21",
+      "input_offset": "0x190",
+      "writer_call": "0xa2dde4"
+    }
+  ],
+  "read": "The constructor stores 0x33bc at 0x3b7e8f. Both readers use its low byte, bracket page select and word command 0x28 with EC RAM(bank 4, offset 0) values 0 and 2, then send a base-10 integer to QLabel.",
+  "thresholds_strict_greater_descending": [
+    "0xc999",
+    "0xc972",
+    "0xc932",
+    "0xc8f5",
+    "0xc8b7",
+    "0xc87a",
+    "0xc83c"
+  ],
+  "exhaustive_elf": [
+    {
+      "start": "0x3b8504",
+      "end_exclusive": "0x3b8555",
+      "instruction_bytes_sha256": "f29347b1a20116a67d9f31434ebde0520edae261e8d5012e2f82f5337fe7018d",
+      "inputs": 65536,
+      "output_sha256": "daa4241f392543cf19579f8c47c39d16a8496d93fc4df5e5a5a8e487843b0dde"
+    },
+    {
+      "start": "0x3b85a7",
+      "end_exclusive": "0x3b85f8",
+      "instruction_bytes_sha256": "f29347b1a20116a67d9f31434ebde0520edae261e8d5012e2f82f5337fe7018d",
+      "inputs": 65536,
+      "output_sha256": "daa4241f392543cf19579f8c47c39d16a8496d93fc4df5e5a5a8e487843b0dde"
+    }
+  ],
+  "refresh_cases": [
+    {
+      "words_by_page": [
+        "0xc99a",
+        "0xc83c"
+      ],
+      "label_44_45": [
+        1,
+        8
+      ]
+    },
+    {
+      "words_by_page": [
+        "0xc83c",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        8,
+        1
+      ]
+    },
+    {
+      "words_by_page": [
+        "0xc880",
+        "0xc880"
+      ],
+      "label_44_45": [
+        6,
+        6
+      ]
+    },
+    {
+      "words_by_page": [
+        "0xffff",
+        "0x0"
+      ],
+      "label_44_45": [
+        1,
+        8
+      ]
+    }
+  ],
+  "apply": "Qt method 2 reaches on_pushButton_2_clicked. Each nonempty edit is converted by the original QString::toUInt(nullptr,10). FAON selects page 0 and modifies its 20-byte F2 block at offsets 10..13 to 60 70 60 aa. EHV selects page 1. Both writers then select page 0 and write 0x28. Information Write/Applied! precedes the page 0 and page 1 refresh, even with empty input or discarded simulated writes.",
+  "word_table": [
+    "0xc99a",
+    "0xc973",
+    "0xc933",
+    "0xc8f6",
+    "0xc8b8",
+    "0xc87b",
+    "0xc83d",
+    "0xc800"
+  ],
+  "input_outside_2_to_8": "0xc99a",
+  "apply_inputs": [
+    {
+      "case": "empty",
+      "lineEdit_20_21": [
+        "",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [],
+      "readback_words_by_page": [
+        "0xc880",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        6,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_2",
+      "lineEdit_20_21": [
+        "2",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc973"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc973",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        2,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_8",
+      "lineEdit_20_21": [
+        "",
+        "8"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc800"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc800",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        8,
+        1
+      ]
+    },
+    {
+      "case": "both_in_slot_order",
+      "lineEdit_20_21": [
+        "4",
+        "7"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc8f6"
+        ],
+        [
+          0,
+          "0xc83d"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc83d",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        7,
+        1
+      ]
+    },
+    {
+      "case": "discarded_F2_and_word",
+      "lineEdit_20_21": [
+        "2",
+        ""
+      ],
+      "mock_persists_writes": false,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc973"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc880",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        6,
+        1
+      ]
+    },
+    {
+      "case": "discarded_EHV_word",
+      "lineEdit_20_21": [
+        "",
+        "8"
+      ],
+      "mock_persists_writes": false,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc800"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc880",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        6,
+        1
+      ]
+    },
+    {
+      "case": "invalid_nonempty",
+      "lineEdit_20_21": [
+        "",
+        "bad"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc99a"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc99a",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "uint_overflow",
+      "lineEdit_20_21": [
+        "",
+        "4294967296"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc99a"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc99a",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "FAON_maximum_uint",
+      "lineEdit_20_21": [
+        "4294967295",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc99a"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc99a",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_1_table",
+      "lineEdit_20_21": [
+        "1",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc99a"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc99a",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_2_table",
+      "lineEdit_20_21": [
+        "2",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc973"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc973",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        2,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_3_table",
+      "lineEdit_20_21": [
+        "3",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc933"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc933",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        3,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_4_table",
+      "lineEdit_20_21": [
+        "4",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc8f6"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc8f6",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        4,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_5_table",
+      "lineEdit_20_21": [
+        "5",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc8b8"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc8b8",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        5,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_6_table",
+      "lineEdit_20_21": [
+        "6",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc87b"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc87b",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        6,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_7_table",
+      "lineEdit_20_21": [
+        "7",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc83d"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc83d",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        7,
+        1
+      ]
+    },
+    {
+      "case": "FAON_level_8_table",
+      "lineEdit_20_21": [
+        "8",
+        ""
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc800"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc800",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        8,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_1_table",
+      "lineEdit_20_21": [
+        "",
+        "1"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc99a"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc99a",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_2_table",
+      "lineEdit_20_21": [
+        "",
+        "2"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc973"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc973",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        2,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_3_table",
+      "lineEdit_20_21": [
+        "",
+        "3"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc933"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc933",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        3,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_4_table",
+      "lineEdit_20_21": [
+        "",
+        "4"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc8f6"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc8f6",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        4,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_5_table",
+      "lineEdit_20_21": [
+        "",
+        "5"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc8b8"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc8b8",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        5,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_6_table",
+      "lineEdit_20_21": [
+        "",
+        "6"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc87b"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc87b",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        6,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_7_table",
+      "lineEdit_20_21": [
+        "",
+        "7"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc83d"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc83d",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        7,
+        1
+      ]
+    },
+    {
+      "case": "EHV_level_8_table",
+      "lineEdit_20_21": [
+        "",
+        "8"
+      ],
+      "mock_persists_writes": true,
+      "requested_word_pages_and_values": [
+        [
+          0,
+          "0xc800"
+        ]
+      ],
+      "readback_words_by_page": [
+        "0xc800",
+        "0xc99a"
+      ],
+      "label_44_45": [
+        8,
+        1
+      ]
+    }
+  ],
+  "injected_f2_vectors": [
+    {
+      "injected_vector_length": 10,
+      "first_failing_index": 10,
+      "word_write_and_information": false
+    },
+    {
+      "injected_vector_length": 11,
+      "first_failing_index": 11,
+      "word_write_and_information": false
+    },
+    {
+      "injected_vector_length": 12,
+      "first_failing_index": 12,
+      "word_write_and_information": false
+    },
+    {
+      "injected_vector_length": 13,
+      "first_failing_index": 13,
+      "word_write_and_information": false
+    },
+    {
+      "injected_vector_length": 14,
+      "first_failing_index": null,
+      "word_write_and_information": true
+    },
+    {
+      "injected_vector_length": 19,
+      "first_failing_index": null,
+      "word_write_and_information": true
+    },
+    {
+      "injected_vector_length": 20,
+      "first_failing_index": null,
+      "word_write_and_information": true
+    },
+    {
+      "injected_vector_length": 21,
+      "first_failing_index": null,
+      "word_write_and_information": true
+    }
+  ],
+  "native_f2_transport": [
+    {
+      "direction": "read",
+      "ready": true,
+      "status_polls": 1,
+      "actual_vector_bytes": 20
+    },
+    {
+      "direction": "read",
+      "ready": false,
+      "status_polls": 52,
+      "actual_vector_bytes": 20
+    },
+    {
+      "direction": "write",
+      "injected_vector_bytes": 14,
+      "declared_ec_count": 20,
+      "actual_data_bytes_issued": 14
+    },
+    {
+      "direction": "write",
+      "injected_vector_bytes": 19,
+      "declared_ec_count": 20,
+      "actual_data_bytes_issued": 19
+    },
+    {
+      "direction": "write",
+      "injected_vector_bytes": 20,
+      "declared_ec_count": 20,
+      "actual_data_bytes_issued": 20
+    },
+    {
+      "direction": "write",
+      "injected_vector_bytes": 21,
+      "declared_ec_count": 20,
+      "actual_data_bytes_issued": 21
+    }
+  ],
+  "scope": "Original instructions are executed in Unicorn. The EC state and write persistence are simulated. The complete block reader constructs 20 bytes. Other vector lengths exercise only the injected helper boundary. These levels have no assigned physical unit.",
+  "next": "FAON OCP and EHV OCP readers at 0x3b86c0 and 0x3b8710 use word 0x46 on pages 0 and 1. Their displayed values and complete Apply operation still require separate replay.",
+  "windows": {
+    "module": "Tool.exe",
+    "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "exhaustive": [
+      {
+        "start": "0x14043834d",
+        "end_exclusive": "0x1404383c3",
+        "instruction_bytes_sha256": "ef9e51254526229f928b5d6a97dda429487ddb818d00b3d5a8c9dd1455b4a84b",
+        "inputs": 65536,
+        "output_sha256": "daa4241f392543cf19579f8c47c39d16a8496d93fc4df5e5a5a8e487843b0dde"
+      },
+      {
+        "start": "0x140436c2d",
+        "end_exclusive": "0x140436ca3",
+        "instruction_bytes_sha256": "ef9e51254526229f928b5d6a97dda429487ddb818d00b3d5a8c9dd1455b4a84b",
+        "inputs": 65536,
+        "output_sha256": "daa4241f392543cf19579f8c47c39d16a8496d93fc4df5e5a5a8e487843b0dde"
+      }
+    ]
+  },
+  "rea": {
+    "server": {
+      "name": "rea",
+      "version": "6.7.0"
+    },
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "view_sha256": "322066df9d514342c9afb8fcdef9635e73c106c819e2211c9d997e8506706aa6",
+    "view_bytes": 46080,
+    "pages": [
+      {
+        "rva": "0x436000",
+        "bytes": 12288,
+        "sha256": "2d4038d6e7427a468bbf8e8f9f181bf9a8d2f276a068cfe805f74a927e0ab8a5"
+      },
+      {
+        "rva": "0x443000",
+        "bytes": 24576,
+        "sha256": "573628b27afc35420fd99a6dc14a52c9d67df4c19a50f90eb3c48544c61b479f"
+      },
+      {
+        "rva": "0xd5a000",
+        "bytes": 8192,
+        "sha256": "78f6841720a16a4541c67b935e268659a56cedd711ad9a27979a2c83e5105d0b"
+      }
+    ],
+    "procedures": {
+      "refresh": {
+        "address": "0x140d5b990",
+        "extent": [
+          {
+            "start": "0x140d5b990",
+            "end": "0x140d5beb5"
+          }
+        ],
+        "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b",
+        "instructions": 344,
+        "evidence_id": "ev_47bfc59e5a974c7376e4ae40e5d91b82325e38faa4363a8f012570b13ec54c4b"
+      },
+      "apply": {
+        "address": "0x140d5aed0",
+        "extent": [
+          {
+            "start": "0x140d5aed0",
+            "end": "0x140d5b2ee"
+          }
+        ],
+        "sha256": "1d26fe0713795235715187bcb8a3938d6e6b302fb14e703f8c1b5fb4d9fa4563",
+        "instructions": 264,
+        "evidence_id": "ev_bfc5c600d146c2591c4551f3d4e422c90b24cf6b22552fe32d8bfd911317b7cc"
+      },
+      "faon_read": {
+        "address": "0x1404382f0",
+        "extent": [
+          {
+            "start": "0x1404382f0",
+            "end": "0x140438401"
+          }
+        ],
+        "sha256": "efe6df3394460a7141d676133c4d02a5d7ff9903bee706e5e4e9301d98add08f",
+        "instructions": 74,
+        "evidence_id": "ev_21024126143cac207c5ea9450b282e2f41c9ff6a0308bbaf957e5670ef22fc25"
+      },
+      "ehv_read": {
+        "address": "0x140436bd0",
+        "extent": [
+          {
+            "start": "0x140436bd0",
+            "end": "0x140436ce1"
+          }
+        ],
+        "sha256": "d3d6a62509f2794952226a08e5ed7e6a1f7936cda389d394f5f85bd5fd569589",
+        "instructions": 74,
+        "evidence_id": "ev_7830dd9280127830384dd63bdd85afd672fde857866c8a05c878fa32a7f4a2bc"
+      },
+      "faon_write": {
+        "address": "0x140443950",
+        "extent": [
+          {
+            "start": "0x140443950",
+            "end": "0x140443b2f"
+          }
+        ],
+        "sha256": "4630c23b555abce9f14206617b9d94baf7a187149bca107fcc033d3f659f2894",
+        "instructions": 124,
+        "evidence_id": "ev_89232096b808d1559ee77b97d5763ac3843c945d5fe032aff8258838c7532f17"
+      },
+      "ehv_write": {
+        "address": "0x140446fb0",
+        "extent": [
+          {
+            "start": "0x140446fb0",
+            "end": "0x1404470c3"
+          }
+        ],
+        "sha256": "e3036406ec6135987afe0c225d56433c563319e7403efaf1856a5afdc9295903",
+        "instructions": 70,
+        "evidence_id": "ev_74dde21bce2988d7df997da503075cf25ce92aebcda50369eeed2e933f7a1194"
+      },
+      "faon_write_thunk": {
+        "address": "0x1404486e0",
+        "extent": [
+          {
+            "start": "0x1404486e0",
+            "end": "0x1404486e4"
+          }
+        ],
+        "sha256": "5307cd2a95cbefeede9d54a4a600ecbf9e11270f8bf5b00208c2f0fc70d95695",
+        "instructions": 1,
+        "evidence_id": "ev_26e9295804958cb49c7290cb58edba91bcdaf043dcb7a0fd5915704ba3d8720e"
+      }
+    },
+    "trace_call_path": {
+      "refresh-faon": {
+        "path": [
+          "0x140d5b990",
+          "0x1404382f0"
+        ],
+        "evidence_id": "ev_1d8d6634a86cd7006ff6c9de973a8f16ae27c449b436d7a971df28332667c955"
+      },
+      "refresh-ehv": {
+        "path": [
+          "0x140d5b990",
+          "0x140436bd0"
+        ],
+        "evidence_id": "ev_6c7dc333057d0a697ed2ca54b85c254aabc3b203499831fb63bce4f821c87bdb"
+      },
+      "apply-faon-thunk": {
+        "path": [
+          "0x140d5aed0",
+          "0x1404486e0"
+        ],
+        "evidence_id": "ev_1a89d512161c6f67ec614b7d07fa45d3cdbb1d2013892b56f374b023055883a6"
+      },
+      "apply-ehv": {
+        "path": [
+          "0x140d5aed0",
+          "0x140446fb0"
+        ],
+        "evidence_id": "ev_36a1038879057957249b9de31cc777a273b541136ef6da652a036bbad332f331"
+      }
+    },
+    "tail_jump": "0x1404486e0: JMP 0x140443950",
+    "apply_dossier_evidence": "ev_30a31ef67d6795c1402303104ebd14b5119452698e7e9d9f28f47f1e609e5e34"
+  }
+}

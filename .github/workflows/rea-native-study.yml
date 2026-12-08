@@ -5,6 +5,11 @@ on:
       - '.github/workflows/rea-native-study.yml'
       - 'analysis/tools/rea-native-study.py'
       - 'analysis/tools/replay-board-*.py'
+      - 'analysis/tools/replay-w790-bc-panel.py'
+      - 'analysis/tools/replay-w890-78e.py'
+      - 'analysis/tools/replay-wrx90-tmc.py'
+      - 'analysis/tools/replay-trx50-full-refresh.py'
+      - 'analysis/tools/replay-z790-kmod-tppd.py'
       - 'analysis/tools/check-z790-tppd-cli.py'
       - 'analysis/tools/replay-tr5-qt-loadline-input.py'
       - 'analysis/tools/replay-tr5-first-*.py'
@@ -104,6 +109,13 @@ jobs:
           python3 analysis/tools/replay-tr5-first-enable.py --elf "$elf" --output build/rea-evidence/tr5-first-enable.json
           python3 analysis/tools/replay-board-z790-tppd.py "$elf" --check docs/validation/six-z790-tppd.json --output build/rea-evidence/z790-tppd.json
           python3 analysis/tools/check-z790-tppd-cli.py build/board-cli/octool-cli build/rea-evidence/z790-tppd.json --scratch .tmp-codex/tmp
+          python3 analysis/tools/replay-w790-bc-panel.py --elf "$elf" --check docs/validation/r3-w790-bc-panel.json --output build/rea-evidence/w790-bc.json
+          python3 analysis/tools/replay-w890-78e.py "$elf" --check docs/validation/r3-w890-78e.json
+          python3 analysis/tools/replay-wrx90-tmc.py --elf "$elf" --output build/rea-evidence/wrx90-tmc.json
+          python3 analysis/tools/replay-trx50-full-refresh.py --elf "$elf" --output build/rea-evidence/trx50-full-refresh.json
+          python3 analysis/tools/replay-z790-kmod-tppd.py "$elf" --check docs/validation/r3-z790-kmod-tppd.json
+          cmp build/rea-evidence/wrx90-tmc.json docs/validation/r3-wrx90-tmc.json
+          cmp build/rea-evidence/trx50-full-refresh.json docs/validation/r3-trx50-full-refresh.json
       - name: Query the selected original functions
         env:
           GHIDRA_INSTALL_DIR: ${{ github.workspace }}/build/rea-tools/ghidra_12.1.4_PUBLIC

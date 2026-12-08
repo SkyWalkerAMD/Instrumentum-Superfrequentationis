@@ -1,0 +1,626 @@
+{
+  "schema": 1,
+  "study": "Granite core-status HOB consumer and per-target MP5 PM word placement",
+  "board": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu_mp5": "98.84.0",
+  "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+  "core_status_guid": "0cdfa7da-0d0b-41f0-b98b-0f6359c0857f",
+  "hardware_execution": false,
+  "same_boot_capture_verified": false,
+  "physical_core_binding_verified": false,
+  "address_conventions": "PEI addresses are RVAs. SMU/MP5 addresses are zero-based Xtensa body offsets.",
+  "inputs": {
+    "producer": {
+      "guid": "F3FDA9D8-4EE5-44D8-8E49-AFAA77B5FC51",
+      "file": "build/firmware-input/uefi-granite-core-status-producer.bin",
+      "sha256": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+      "bytes": 33584,
+      "image_base": "0x09ac6280",
+      "rva_minus_raw_offset": 400
+    },
+    "consumer": {
+      "guid": "C8F6D366-DDF1-4960-9D57-82F2655A1294",
+      "file": "build/firmware-input/uefi-granite-core-status-consumer.bin",
+      "sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "bytes": 20736,
+      "image_base": "0x09b07988",
+      "rva_minus_raw_offset": 384
+    },
+    "allocator": {
+      "guid": "52C05B14-0B98-496C-BC3B-04B50211D680",
+      "file": "build/firmware-input/uefi-granite-core-status-allocator.bin",
+      "sha256": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+      "bytes": 27840,
+      "image_base": "0x09a00164",
+      "rva_minus_raw_offset": 384
+    },
+    "smu": {
+      "file": "build/firmware-input/smu-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "listing": "build/firmware-evidence/smu/smu-study.json",
+      "listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1"
+    },
+    "mp5": {
+      "file": "build/firmware-input/mp5-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "listing": "build/firmware-evidence/mp5/smu-study.json",
+      "listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf"
+    }
+  },
+  "rea": {
+    "provider": "REA 6.7.0 / Ghidra 12.1.4 private session",
+    "original_te_sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+    "pe_wrapper_sha256": "c821f23f2ac30abfb9a4b6a93ab2920b9b15a19cab8be836e1409c77b1c635a9",
+    "selected_analysis_view_sha256": "17c841b945123eb3a6e890a2feabc4eb94097a8778b9b9ec45033679dc19024f",
+    "wrapper_derivation": "The existing PE wrapper preserves section bytes, section addresses and entry RVA. The local REA open_binary dispatcher required the PE executable characteristic. The derived analysis-only view sets offset 0x96 from 0x00 to 0x02. The sole byte difference was checked. Unicorn consumes the original TE.",
+    "original_text_section_sha256": "862f00e229830d459475c68894885aa0b9bd4c40ad7b7507e84d4dfad41e542d",
+    "functions": [
+      {
+        "rva": "0x1f7b",
+        "name": "FUN_09b09903",
+        "basic_blocks": 56
+      },
+      {
+        "rva": "0x434a",
+        "name": "FUN_09b0bcd2",
+        "basic_blocks": 1
+      },
+      {
+        "rva": "0x4317",
+        "name": "FUN_09b0bc9f",
+        "basic_blocks": 5
+      },
+      {
+        "rva": "0x42f6",
+        "name": "FUN_09b0bc7e",
+        "basic_blocks": 6
+      },
+      {
+        "rva": "0x43ca",
+        "name": "FUN_09b0bd52",
+        "basic_blocks": 6
+      }
+    ],
+    "session_file": ".tmp-codex/r3-x870-rea/evidence/rea-hob-view/study.json",
+    "session_bound_file": ".tmp-codex/r3-x870-rea/evidence/rea-hob-view/bound-session.json",
+    "export_file": ".tmp-codex/r3-x870-rea/evidence/rea-hob-view/evidence.json",
+    "export_sha256": "e79694499140459d225a8765dffd156837b0a45dcfd16b7b168d9474d6c80510",
+    "records": 12,
+    "ids": {
+      "procedure_pseudo_code file-offset:0x434a": "ev_0425915324a45e3c30a126e4f8dc903b6b991e466843961b04d5803e897df604",
+      "procedure_pseudo_code file-offset:0x4317": "ev_3fda0c91b7d8ce9ec51255b987faadac8fff7e457256ef6885581c0de591c8fc",
+      "procedure_pseudo_code file-offset:0x1f7b": "ev_4337ab759f6ef89c185e5e47ed1f0cdddb98d9271d2b984fea1774580cc71bf8",
+      "analyze_function 0x9b09903": "ev_924a62025119bdb24b24b339026a8dba998afddfdb59e68530c34af4af6de3db",
+      "procedure_pseudo_code file-offset:0x42f6": "ev_aea5fcf863c6cafb98c7d0fe8bbbceb96210694cc25a03686f1ccc708cddca12",
+      "procedure_pseudo_code file-offset:0x43ca": "ev_b63aa46df3f6f63326bf811dd3443ff8ae0fee2c1e2b3828720d6f0fc418867f"
+    }
+  },
+  "original_stages": [
+    {
+      "module": "consumer",
+      "entry": "0x1f7b",
+      "behavior": "PEI caller searches for the core-status HOB and returns EFI_NOT_FOUND if the GUID is absent.",
+      "decisive_instructions": [
+        "0x1fce  e877230000  call 0x434a",
+        "0x1fd7  750a  jne 0x1fe3",
+        "0x1fd9  b80e000080  mov eax, 0x8000000e",
+        "0x434d  e879ffffff  call 0x42cb",
+        "0x42ea  ff5130  call dword ptr [ecx + 0x30]"
+      ]
+    },
+    {
+      "module": "allocator",
+      "entry": "0x32af",
+      "behavior": "The relocated PEI services table at image RVA 0x6700, slot +0x30, resolves to 0x09a03413. The implementation returns the HOB head from the supplied service context +0x60.",
+      "decisive_instructions": [
+        "0x32b3  8b4860  mov ecx, dword ptr [eax + 0x60]",
+        "0x32ba  8908  mov dword ptr [eax], ecx",
+        "0x32bc  33c0  xor eax, eax",
+        "0x32be  c3  ret"
+      ]
+    },
+    {
+      "module": "consumer",
+      "entry": "0x42f6 / 0x4317 / 0x43ca",
+      "behavior": "Scan to type 4 by HobLength, stop at type 0xffff. Compare all 16 GUID bytes and return the first equal record.",
+      "decisive_instructions": [
+        "0x42fd  6683f804  cmp ax, 4",
+        "0x4303  0fb74202  movzx eax, word ptr [edx + 2]",
+        "0x4307  03d0  add edx, eax",
+        "0x430c  663bc1  cmp ax, cx",
+        "0x4328  e89d000000  call 0x43ca",
+        "0x432f  7511  jne 0x4342",
+        "0x4331  0fb75602  movzx edx, word ptr [esi + 2]",
+        "0x4335  03d6  add edx, esi",
+        "0x4343  8bc6  mov eax, esi",
+        "0x43e0  8b410c  mov eax, dword ptr [ecx + 0xc]"
+      ]
+    },
+    {
+      "module": "consumer",
+      "entry": "0x1f7b, observed through 0x21b4",
+      "behavior": "Test target presence, format CCD%d : with the firmware target ID, then consume local status bytes in fixed index order. Literal states 0, 1, 2 produce padded tokens x, 1, 0 respectively. Increment BL for every nonzero state. Save the running total between targets, then store it in the output byte at +8.",
+      "decisive_instructions": [
+        "0x2100  854609  test dword ptr [esi + 9], eax",
+        "0x2103  0f848c000000  je 0x2195",
+        "0x2115  57  push edi",
+        "0x2122  e8dc130000  call 0x3503",
+        "0x2131  8a5c2411  mov bl, byte ptr [esp + 0x11]",
+        "0x2144  8a3f  mov bh, byte ptr [edi]",
+        "0x214a  6808c6b009  push 0x9b0c608",
+        "0x2151  fec3  inc bl",
+        "0x2158  6818c6b009  push 0x9b0c618",
+        "0x2170  681cc6b009  push 0x9b0c61c",
+        "0x2183  47  inc edi",
+        "0x218b  75b7  jne 0x2144",
+        "0x218d  885c2411  mov byte ptr [esp + 0x11], bl",
+        "0x21ac  8a442411  mov al, byte ptr [esp + 0x11]",
+        "0x21b4  884608  mov byte ptr [esi + 8], al"
+      ]
+    },
+    {
+      "module": "smu",
+      "entry": "0x1d7ec",
+      "behavior": "Startup emits 0x70 bytes per present firmware target. Original packets identify target at +0, total storage width at +0x11, ascending presence rank at +0x18 and destination 0x15660 at +0x3c. A different ordinal governs compact commands (SMU 0x1e8ec).",
+      "decisive_instructions": [
+        "0x1d927  81fdce  l32r a8,0x0001151c",
+        "0x1d92f  89f1  s32i.n a8,a1,0x3c",
+        "0x1da02  1b22  addi.n a2,a2,0x1",
+        "0x1da2b  56cce6  bnez a12,0x0001d89b"
+      ]
+    },
+    {
+      "module": "smu",
+      "entry": "0x2d1a0",
+      "behavior": "Metadata command 5 takes width from local state +0x2a and variant from +0xc. For width 1/2 the reference variant returns 0x620105/0x620205. Variant 1 yields 0x621101/0x621201 at exactly the same lengths. The mailbox argument setters are simulated.",
+      "decisive_instructions": [
+        "0x2d1a6  921a15  l16ui a9,a10,0x2a",
+        "0x2d1a9  662911  bnei a9,0x2,0x0002d1be",
+        "0x2d1ac  920a0c  l8ui a9,a10,0xc",
+        "0x2d1b8  90c883  moveqz a12,a8,a9",
+        "0x2d1be  661911  bnei a9,0x1,0x0002d1d3",
+        "0x2d1c1  d20a0c  l8ui a13,a10,0xc",
+        "0x2d1ca  32a724  movi a3,0x724",
+        "0x2d1cd  d0cb83  moveqz a12,a11,a13",
+        "0x2d1db  253dd4  call8 0x000015ac",
+        "0x2d1e4  653cd4  call8 0x000015ac"
+      ]
+    },
+    {
+      "module": "mp5",
+      "entry": "0x2c0e3..0x2c15f",
+      "behavior": "On valid simulated sensor words, convert and select the maximum of three sensor indices per local-core record. The 0x1bc record stride preserves the local coordinate. Row 2 consumes the +0x28 value.",
+      "decisive_instructions": [
+        "0x2c107  a76a11  bbci a10,0xa,0x0002c11c",
+        "0x2c10a  a0cbb4  extui a12,a10,0xb,0xc",
+        "0x2c10d  304cda  ufloat.s f4,a12,0x3",
+        "0x2c12d  f20985  l8ui a15,a9,0x85",
+        "0x2c130  820984  l8ui a8,a9,0x84",
+        "0x2c133  b20986  l8ui a11,a9,0x86",
+        "0x2c148  70254b  olt.s b2,f5,f7",
+        "0x2c14e  60154b  olt.s b1,f5,f6",
+        "0x2c154  53490a  ssi f5,a9,0x28",
+        "0x2c15d  da99  add.n a9,a9,a13"
+      ]
+    },
+    {
+      "module": "mp5",
+      "entry": "0x2f370 / 0x2f54c",
+      "behavior": "Accumulate eight core cells, normalize and scatter 18 fixed rows of eight plus 12 per-target rows. Export reads width and ordinal from the complete SMU-produced packet at MP5-local 0x19d20 and uses its destination to address simulated memory at 0x1315660. Every word was compared with its original normalized accumulator.",
+      "decisive_instructions": [
+        "0x2f37f  a2a1bc  movi a10,0x1bc",
+        "0x2f388  0c82  movi.n a2,0x8",
+        "0x2f39a  76a2e6  loopgtz a2,0x0002f484",
+        "0x2f3b2  a3060a  lsi f10,a6,0x28",
+        "0x2f555  220511  l8ui a2,a5,0x11",
+        "0x2f55b  820518  l8ui a8,a5,0x18",
+        "0x2f5af  b04211  slli a4,a2,0x5",
+        "0x2f5c3  58f5  l32i.n a5,a5,0x3c",
+        "0x2f5c7  b09911  slli a9,a9,0x5",
+        "0x2f5dd  76a810  loopgtz a8,0x0002f5f1",
+        "0x2f5e3  780a  l32i.n a7,a10,0x0",
+        "0x2f5ea  726880  s32i a7,a8,0x200",
+        "0x2f5ed  4b99  addi.n a9,a9,0x4",
+        "0x2f5ef  4baa  addi.n a10,a10,0x4",
+        "0x2f5f8  4add  add.n a13,a13,a4",
+        "0x2f601  679fd8  bne a15,a6,0x0002f5dd"
+      ]
+    }
+  ],
+  "simulation": {
+    "replay": "python analysis/tools/firmware-granite-hob-pm-r3-consumer.py --producer build/firmware-input/uefi-granite-core-status-producer.bin --consumer build/firmware-input/uefi-granite-core-status-consumer.bin --allocator build/firmware-input/uefi-granite-core-status-allocator.bin --smu build/firmware-input/smu-62-54-body.bin --smu-study build/firmware-evidence/smu/smu-study.json --mp5 build/firmware-input/mp5-62-54-body.bin --mp5-study build/firmware-evidence/mp5/smu-study.json --examples .tmp-codex/r3-x870-rea/evidence --output .tmp-codex/r3-x870-rea/evidence/replay.json",
+    "prerequisites": "Python, Unicorn, the five pinned images, and the two byte-checked Xtensa studies. Project-configured Python packages resolve under build/firmware-tools/python. Set temporary and cache paths to the project-local .tmp-codex before execution.",
+    "native_inputs": 5,
+    "synthetic_configurations": 5,
+    "present_target_packets": 8,
+    "fixed_core_positions_checked": 64,
+    "original_scatter_word_comparisons": 1248,
+    "separate_guid_list_cases": 4,
+    "fixture_directory": ".tmp-codex/r3-x870-rea/evidence",
+    "hob_bytes": 528,
+    "pm_prefix_bytes": 1204,
+    "row2_file_offset": "0x4b4 + 4 * (2 * 8 * width + 8 * slot + local)",
+    "cases": [
+      {
+        "name": "single-target1",
+        "presence": 2,
+        "enable_masks": [
+          0,
+          128
+        ],
+        "fuse_excluded_masks": [
+          0,
+          1
+        ],
+        "hob_sha256": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+        "pm_sha256": "f1fa1725e4f68c26865c7935dc29a5fed3d5bbf23086f284b291f4fef6d0b7c1",
+        "pm_version": "0x00620105",
+        "pm_bytes": 1828,
+        "alternative_metadata_variant_version": "0x00621101",
+        "formatted_targets": [
+          "CCD1 : x  0  0  0  0  0  0  1 "
+        ],
+        "non_fuse_excluded_count": 7,
+        "checked_export_words": 156,
+        "local7": [
+          {
+            "target": 1,
+            "local_core": 7,
+            "pm_ccd_slot": 0,
+            "state": 1,
+            "row2_offset": "0x510",
+            "row2_raw": "0x425b8000",
+            "compact_first_smt_command": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sparse-dual",
+        "presence": 3,
+        "enable_masks": [
+          0,
+          129
+        ],
+        "fuse_excluded_masks": [
+          68,
+          129
+        ],
+        "hob_sha256": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+        "pm_sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+        "pm_version": "0x00620205",
+        "pm_bytes": 2452,
+        "alternative_metadata_variant_version": "0x00621201",
+        "formatted_targets": [
+          "CCD0 : 0  0  x  0  0  0  x  0 ",
+          "CCD1 : x  0  0  0  0  0  0  x "
+        ],
+        "non_fuse_excluded_count": 12,
+        "checked_export_words": 312,
+        "local7": [
+          {
+            "target": 0,
+            "local_core": 7,
+            "pm_ccd_slot": 0,
+            "state": 2,
+            "row2_offset": "0x550",
+            "row2_raw": "0x41b70000",
+            "compact_first_smt_command": []
+          },
+          {
+            "target": 1,
+            "local_core": 7,
+            "pm_ccd_slot": 1,
+            "state": 0,
+            "row2_offset": "0x570",
+            "row2_raw": "0x425b8000",
+            "compact_first_smt_command": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "name": "first-has-upper-only",
+        "presence": 3,
+        "enable_masks": [
+          256,
+          129
+        ],
+        "fuse_excluded_masks": [
+          68,
+          129
+        ],
+        "hob_sha256": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+        "pm_sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+        "pm_version": "0x00620205",
+        "pm_bytes": 2452,
+        "alternative_metadata_variant_version": "0x00621201",
+        "formatted_targets": [
+          "CCD0 : 0  0  x  0  0  0  x  0 ",
+          "CCD1 : x  0  0  0  0  0  0  x "
+        ],
+        "non_fuse_excluded_count": 12,
+        "checked_export_words": 312,
+        "local7": [
+          {
+            "target": 0,
+            "local_core": 7,
+            "pm_ccd_slot": 0,
+            "state": 2,
+            "row2_offset": "0x550",
+            "row2_raw": "0x41b70000",
+            "compact_first_smt_command": []
+          },
+          {
+            "target": 1,
+            "local_core": 7,
+            "pm_ccd_slot": 1,
+            "state": 0,
+            "row2_offset": "0x570",
+            "row2_raw": "0x425b8000",
+            "compact_first_smt_command": [
+              34
+            ]
+          }
+        ]
+      },
+      {
+        "name": "both-active",
+        "presence": 3,
+        "enable_masks": [
+          66,
+          129
+        ],
+        "fuse_excluded_masks": [
+          4,
+          16
+        ],
+        "hob_sha256": "a9baab9cbd7aaae360e20676ebead2ac9143681533e6aa8cea904b956b628562",
+        "pm_sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+        "pm_version": "0x00620205",
+        "pm_bytes": 2452,
+        "alternative_metadata_variant_version": "0x00621201",
+        "formatted_targets": [
+          "CCD0 : 0  1  x  0  0  0  1  0 ",
+          "CCD1 : 1  0  0  0  x  0  0  1 "
+        ],
+        "non_fuse_excluded_count": 14,
+        "checked_export_words": 312,
+        "local7": [
+          {
+            "target": 0,
+            "local_core": 7,
+            "pm_ccd_slot": 0,
+            "state": 2,
+            "row2_offset": "0x550",
+            "row2_raw": "0x41b70000",
+            "compact_first_smt_command": []
+          },
+          {
+            "target": 1,
+            "local_core": 7,
+            "pm_ccd_slot": 1,
+            "state": 1,
+            "row2_offset": "0x570",
+            "row2_raw": "0x425b8000",
+            "compact_first_smt_command": [
+              34
+            ]
+          }
+        ]
+      },
+      {
+        "name": "only-target0",
+        "presence": 1,
+        "enable_masks": [
+          1,
+          255
+        ],
+        "fuse_excluded_masks": [
+          0,
+          255
+        ],
+        "hob_sha256": "ae34fa8c3419670e36de26413367020b8a2cec437329acbd64eb0493749168a5",
+        "pm_sha256": "033dcb98158896eb41aba5d51043f2225c6f1e2b068fe9aa7e6c6d4a0005034e",
+        "pm_version": "0x00620105",
+        "pm_bytes": 1828,
+        "alternative_metadata_variant_version": "0x00621101",
+        "formatted_targets": [
+          "CCD0 : 1  0  0  0  0  0  0  0 "
+        ],
+        "non_fuse_excluded_count": 8,
+        "checked_export_words": 156,
+        "local7": [
+          {
+            "target": 0,
+            "local_core": 7,
+            "pm_ccd_slot": 0,
+            "state": 2,
+            "row2_offset": "0x510",
+            "row2_raw": "0x41b70000",
+            "compact_first_smt_command": []
+          }
+        ]
+      }
+    ],
+    "ordered_hob_lists": {
+      "first_sparse": {
+        "bytes": 1656,
+        "sha256": "4240d81197cc2bd4b70d77a61196c9dda186eb07e89269f49825e01177e26266",
+        "guid_compare_offsets": [
+          64,
+          592
+        ],
+        "selected_offset": 592,
+        "status": "consumed",
+        "non_fuse_excluded_count": 7
+      },
+      "first_dual": {
+        "bytes": 1656,
+        "sha256": "fecc4d1ad61b448b4069b4b35f86d8503bcae75618bbce33639ea14980913241",
+        "guid_compare_offsets": [
+          64,
+          592
+        ],
+        "selected_offset": 592,
+        "status": "consumed",
+        "non_fuse_excluded_count": 12
+      },
+      "no_matching_guid": {
+        "bytes": 600,
+        "sha256": "031d0b3877e040040da04acfe195fa3acbf6ad6bf955e20288db503f994c4c3b",
+        "guid_compare_offsets": [
+          56
+        ],
+        "selected_offset": null,
+        "status": "EFI_NOT_FOUND",
+        "non_fuse_excluded_count": null,
+        "unchanged_output_bytes": 1024
+      },
+      "empty": {
+        "bytes": 64,
+        "sha256": "205ab9f0cc577b4a6c6708a6efeb769a763cdaa82adbe7d1088524e709560fe1",
+        "guid_compare_offsets": [],
+        "selected_offset": null,
+        "status": "EFI_NOT_FOUND",
+        "non_fuse_excluded_count": null,
+        "unchanged_output_bytes": 1024
+      }
+    },
+    "sensor_selector_comparison": {
+      "source": "MP5 file stores three initial sensor indices at 0x11a18 + 0x1bc * local + 0x84. The comparison gives both runs identical HOB and SMU register fixtures, prior samples and sensor words. Only the 0/7 selector triplets are exchanged in the second run.",
+      "changed_word_offsets": [
+        "0x4f4",
+        "0x510"
+      ],
+      "compared_pm_words_per_image": 457,
+      "additional_checked_exports": 312,
+      "cases": [
+        {
+          "name": "single-target1-image-selectors",
+          "hob_sha256": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+          "pm_sha256": "19947aa490ab96657672fb57f16809aa748f0b77dd4f7a421c81fe2ee9dbe2b7",
+          "triplets": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              33,
+              34,
+              35
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              36,
+              37,
+              38
+            ],
+            [
+              7,
+              8,
+              9
+            ],
+            [
+              39,
+              40,
+              41
+            ],
+            [
+              10,
+              11,
+              12
+            ],
+            [
+              42,
+              43,
+              44
+            ]
+          ],
+          "pm_bytes": 1828,
+          "row2_local0": "0x42518000",
+          "row2_local7": "0x42660000",
+          "checked_export_words": 156
+        },
+        {
+          "name": "single-target1-swapped-selectors",
+          "hob_sha256": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+          "pm_sha256": "71b679aa3aa0c83307b37206f50b2996dda7b33f14f26ecc61f835052c60066a",
+          "triplets": [
+            [
+              42,
+              43,
+              44
+            ],
+            [
+              33,
+              34,
+              35
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              36,
+              37,
+              38
+            ],
+            [
+              7,
+              8,
+              9
+            ],
+            [
+              39,
+              40,
+              41
+            ],
+            [
+              10,
+              11,
+              12
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "pm_bytes": 1828,
+          "row2_local0": "0x42660000",
+          "row2_local7": "0x42518000",
+          "checked_export_words": 156
+        }
+      ]
+    },
+    "cases_file": ".tmp-codex/r3-x870-rea/evidence/replay.json",
+    "cases_file_sha256": "6f07e79824bd54ffb14b45658c2c7d9b4bb347ac17b6ab06d0d5b8cc48dc3ea4"
+  },
+  "discriminators": [
+    "When only target 1 is present, its only enabled local core 7 has compact first-thread rank 0. Its sensor-derived row-2 word is still at local cell 7 of storage slot 0 (0x510). Only CCD1 is formatted.",
+    "At width 2, distinct raw row-2 words at 0x550 and 0x570 differentiate target 0 and target 1 at local index 7. State 0/2 cells still receive sensor words in this simulation even when the PEI diagnostic prints x/0.",
+    "Changing target 0 enable bit 8 preserves every HOB and PM byte but moves target 1 / local 7 first-thread command from rank 2 to rank 34. The upper-only bit is outside the recorded HOB low byte.",
+    "The other one-target fixture has identical PM size, version, slot and offset for local 7. Its word and firmware target differ.",
+    "SMU metadata command 5 returns the same file size for both variants at a fixed width. Only the variant-zero layouts are joined here. A file length alone cannot select either returned version.",
+    "With the MP5 initial selector data, local 0 reads indices 1,2,3 and local 7 reads 42,43,44. Swapping those two triplets in simulated RAM exchanges precisely two PM words (0x4f4 and 0x510) across all 457 words. HOB bytes, displayed tokens and compact commands remain identical.",
+    "Both orders of valid duplicate HOBs select byte 592 and stop after comparing GUIDs at bytes 64 then 592. An unrelated GUID followed by END and a PHIT/END-only list both return EFI_NOT_FOUND."
+  ],
+  "evidentiary_limits": [
+    "HOB and PM are outputs of separate original firmware paths supplied with one synthetic configuration. The PEI consumer reads HOB state, and the MP5 consumer reads its startup packet and local sensor records. No examined instruction reads both HOB and PM together.",
+    "Sensor codes and prior accumulator samples were supplied independently for each target. The five primary cases use distinctive synthetic sensor indices. A separate pair uses the initial image indices followed by a two-cell simulated exchange. The reciprocal for two samples is exactly 0.5. The common PM prefix is zero-filled. The original scatter produced all 156 words per target.",
+    "The IDTR, PEI services context, SMU configuration registers, logical transport/address aliasing and memory backends are modeled. The native formatter stops after the count write; later firmware services and a complete boot are outside this replay.",
+    "The five pairs establish a conditional storage projection for this pinned firmware and the explicitly selected one/two-target PM layouts. Physical CCD/core, APIC, CPPC and OS identities require independent evidence. Real-board acceptance is pending."
+  ]
+}

@@ -6,6 +6,8 @@
 
 TR5 的 `first-apply` 可用 `--field lineEdit_2=1250`、`--enable on|off` 等选项改变输入。Z790 的 v2 样本同时给出邮箱和 MMIO 的 tPPD。X870E 的 `--smu-local RAM --host-config HOST` 会分别比较 15 个基线、15 个偏移和上传前缀，支持与 `--mp5-file` 并用。[第二轮示例与原指令](original-board-panels.md#第二轮逐项复验)
 
+W790 的 FAON/EHV 编辑框使用 `--faon-ll`、`--ehv-ll`。WRX90E 的 `--read-tmc-grid` 在第一枚 Apply 后读取模拟 EC 网格。TRX50 的 `inputs.full_refresh` 让同一模拟设备完成 Enable 请求后的整页刷新。Z790 的 kmod 快照保留完成状态和载荷来源。X870E 的 `amd-core-status-decode` 可用 `--hob-list` 选取首个匹配记录，配合 `--pm-version`、`--pm-file`、`--pm-row` 比较 18 行中的任意一行。[六条可运行命令和对应 GUI 入口](original-board-panels.md#第三轮逐项复验)
+
 新增 `amd-curve-shaper-read --cpu N --platform granite-ridge`：与 GUI 同步读取
 5×3 个保存的 signed8 计数偏移，保留完整 −128..127；读取失败或上下文变化时
 清空整表。它不包含 fuse 锚点、隐藏 baseline 或实际硬件效果。
