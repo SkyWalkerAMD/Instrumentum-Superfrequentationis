@@ -2,6 +2,12 @@
 
 在 **Memory / Motherboard → Original board panel → Open board capture…** 打开 JSON，或给 `octool-cli board-panel-decode --file` 传入同一文件。两个入口调用同一个核心解码器。每行保留原 Qt 控件名、字段名、原始输入、显示文本和原窗口可见性。CLI 的 `data.hardware_accessed` 为 `false`。导入失败会清除上一个文件的字段。
 
+## R1–R4 收口验证
+
+基线 `506235e` 包含 R4 实现 `2294c76` 及其增量证据。收口验证覆盖从 R1 到 R4 变更的全部 52 份样本文件。四份 Qt 压缩捕获展开后均核对原始 SHA-256，MP5 比较另配一份 60 字节模拟接收表。真实 XCB 桌面使用普通用户的 10 套空配置运行。110 次文件选择均核对了完整路径和 Open 按钮。92 次显示匹配，其中 12 次各需两个文件。另有 6 次按预期清空表格并给出拒绝原因，分别对应 W890 短回复、TR5 第一枚 Apply 原指令报告和 WRX90E 原面板指令报告。[XCB 文件选择复验方法](../analysis/tools/qt-board-file-dialog/README.md) · [原版怪癖及真机安全模式建议](legacy-quirks.md)
+
+收口测试源码为 `4c4b6b7`。Ubuntu 的 Qt 5.15.13 和 5.15.18 全量套件各通过 285 项，Linux CLI 通过既有 98 组场景、1,780 份 JSON 与六平台增量断言。X870E 各输入文件之间的同次启动状态仍为 `same_boot_verified=false`。六块主板的真机验收待进行。[完整结果](validation/r1-r4-closeout.json) · [逐项运行日志](validation/r1-r4-closeout-logs.tar.gz)
+
 ## 可直接打开的模拟样本
 
 | 板型与动作 | 原版处理函数 | 样本及预期 |

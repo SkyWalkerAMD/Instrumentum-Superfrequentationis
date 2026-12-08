@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "baseline": "506235e589cbf4fe53ec630358e94cb6f1d4e4b3",
+  "tested_source": "4c4b6b76cfd226cdcefcc50dabb9babffd658f3e",
+  "xcb_harness": "869724e549e2dc814edd516580953b9151c569c3",
+  "source_git_archive_sha256": "c14d089763b67e23e3eba78ea2859abfbf1fe762d045434a5d6960bf78038781",
+  "changed_product_files_since_baseline": [],
+  "fixes": [
+    {
+      "commit": "dd1e0c7",
+      "scope": "AMD PM test group counters and Clang -Wmisleading-indentation"
+    },
+    {
+      "commit": "c0436e6",
+      "scope": "R4 TR5 test lookup literal arguments and GCC -Wdangling-reference"
+    },
+    {
+      "commit": "4c4b6b7",
+      "scope": "pmNativeCcdMapping async GUI readiness timeout, 5 s to 30 s. Qt 5.15.18 reported that 8.1 s would have sufficed in the unsuccessful preflight. All mapping assertions were retained."
+    }
+  ],
+  "hardware": "Simulated backends and offline captures only. Hardware passthrough disabled.",
+  "guest": {
+    "base": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "compiler": "GCC 13.3.0",
+    "base_sha256": "2b055920c22630ed6bd64555fd77e1174c4eb4ac340beb617f455644b0fe893b",
+    "qemu": "q35, TCG, -nic none, kernel/initrd and temporary qcow2 overlays. Loopback was the only guest network interface.",
+    "legacy_cli_clock": "Same installed ELF and fixture emitter, single vCPU with -icount shift=0,align=off,sleep=off and original process deadlines."
+  },
+  "windows_core": {
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "disabled": 0,
+    "seconds": 543,
+    "compiler": "LLVM-MinGW Clang 23.1.7, UCRT, CMake Release, -Werror and test assertions enabled",
+    "focused_after_fixes": 4
+  },
+  "linux_core": {
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "disabled": 0,
+    "seconds": 272,
+    "focused_after_fixes": 4,
+    "cases_equal_to_windows": true
+  },
+  "qt": {
+    "5.15.13": {
+      "qt": "5.15.13",
+      "passed": 285,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 233096,
+      "qemu_cpu_model": "Nehalem",
+      "configuration": "Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04",
+      "test_elf_sha256": "78ffbbda2f295967ef23e3e36f73aa0c48f4071a0321b8b387e9ba5688c4b25b"
+    },
+    "5.15.18": {
+      "qt": "5.15.18",
+      "passed": 285,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 227524,
+      "qemu_cpu_model": "Nehalem",
+      "configuration": "Using QtTest library 5.15.18, Qt 5.15.18 (x86_64-little_endian-lp64 static release build; by GCC 8.5.0 20210514 (Red Hat 8.5.0-31)), ubuntu 24.04",
+      "test_elf_sha256": "177220fb8fdca9a469470d1a23be202e51dd769175086db1012def3a687efa95"
+    },
+    "same_passed_case_names_in_order": true,
+    "qpa": "offscreen, C.UTF-8, DejaVu Sans",
+    "sdk_artifact_id": 16070651687,
+    "full_suite_original_qemu_cpu_model": {
+      "5.15.13": {
+        "qt": "5.15.13",
+        "passed": 285,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0,
+        "milliseconds": 235153,
+        "qemu_cpu_model": "max",
+        "configuration": "Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04",
+        "test_elf_sha256": "78ffbbda2f295967ef23e3e36f73aa0c48f4071a0321b8b387e9ba5688c4b25b"
+      },
+      "5.15.18": {
+        "qt": "5.15.18",
+        "passed": 285,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0,
+        "milliseconds": 239103,
+        "qemu_cpu_model": "max",
+        "configuration": "Using QtTest library 5.15.18, Qt 5.15.18 (x86_64-little_endian-lp64 static release build; by GCC 8.5.0 20210514 (Red Hat 8.5.0-31)), ubuntu 24.04",
+        "test_elf_sha256": "177220fb8fdca9a469470d1a23be202e51dd769175086db1012def3a687efa95"
+      },
+      "same_elf_per_version": true
+    },
+    "additional_focused_check": {
+      "case": "Regression::pmNativeCcdMapping",
+      "cpu_model": "Nehalem",
+      "versions_passed": [
+        "5.15.13",
+        "5.15.18"
+      ]
+    },
+    "isolated_cold_start_diagnostic": {
+      "qt": "5.15.13",
+      "qemu_cpu": "max",
+      "qpa": "offscreen",
+      "case": "pmNativeCcdMapping",
+      "default_fusion_result": "SIGSEGV in Qt raster drawing before the first case assertion",
+      "same_elf_alternatives_passed": [
+        "QT_NO_CPU_FEATURE=avx512f avx2 avx",
+        "QT_STYLE_OVERRIDE=Windows"
+      ],
+      "full_suites_used_unchanged_qt_cpu_features_and_style": true
+    },
+    "sdk_artifact_zip_sha256": "5f926281dc43db7f5e3f26bd3579a3d39ea7f59177720c5b5c979ebe292b0963",
+    "sdk_tar_gz_sha256": "83bc2ba0b867df8944e5b27b1f23048d1694c2917a8c89c49f6712860a81f4c4",
+    "sdk_link_environment": "Static Qt 5.15.18 linked to the installed Ubuntu runtime libraries using guest-local unversioned library aliases."
+  },
+  "xcb": {
+    "product_elf_sha256": "0724297b4496a244e12222e62b86817ab13278c94155ef88fbf5484fabd5ce76",
+    "server": "Xvfb 1440x1000x24 with xcb and TCP disabled",
+    "uid": 65534,
+    "fresh_home_and_xdg_config_directories": 10,
+    "chosen_files": 110,
+    "matched_displays": 92,
+    "expected_rejections": 6,
+    "two_file_comparison_displays": 12,
+    "distinct_materialized_files": 53,
+    "tracked_fixture_files_covered": 52,
+    "additional_synthetic_file": "x870e-mp5-table.bin",
+    "expanded_qcompress": {
+      "granite-shaper-feature-mask-fresh.qz": "x870e-simulated-save-area.bin",
+      "granite-shaper-feature-mask-reversed.qz": "x870e-reversed-save-area.bin",
+      "granite-shaper-upload-host.qz": "x870e-host.bin",
+      "granite-shaper-upload-local.qz": "x870e-smu-local.bin"
+    },
+    "expected_rejected_files": [
+      "board-w890-ehv-ec-short.json",
+      "legacy-tr5-first-apply.json",
+      "legacy-wrx90e-panel.json"
+    ],
+    "suites": [
+      {
+        "suite": "round1",
+        "independent_runs": 2,
+        "selections_per_run": 6,
+        "matched_displays_per_run": 6,
+        "expected_rejections_per_run": 0
+      },
+      {
+        "suite": "round2",
+        "independent_runs": 2,
+        "selections_per_run": 7,
+        "matched_displays_per_run": 6,
+        "expected_rejections_per_run": 0
+      },
+      {
+        "suite": "round3",
+        "independent_runs": 2,
+        "selections_per_run": 7,
+        "matched_displays_per_run": 6,
+        "expected_rejections_per_run": 0
+      },
+      {
+        "suite": "round4",
+        "independent_runs": 2,
+        "selections_per_run": 16,
+        "matched_displays_per_run": 14,
+        "expected_rejections_per_run": 0
+      },
+      {
+        "suite": "earlier-samples",
+        "independent_runs": 2,
+        "selections_per_run": 19,
+        "matched_displays_per_run": 14,
+        "expected_rejections_per_run": 3
+      }
+    ]
+  },
+  "linux_cli": {
+    "installed_elf_sha256": "dbd12c432cbb26fb1d552965bd05eecfa6c5778c7c3e2e8edb24d89d7901832a",
+    "legacy_scenario_groups": 98,
+    "legacy_json_reports": 1780,
+    "umc_process_checks": "passed",
+    "six_platform_processes_rounds_1_to_3": 101,
+    "r1_original_mailbox_displays": 10,
+    "r2_original_tppd_comparisons": 19,
+    "r2_x870e_file_pairs": 9,
+    "r3_original_instruction_process_comparisons": 112,
+    "r4": {
+      "track_cases": 34,
+      "track_counts": {
+        "W790 A": 4,
+        "W790 B": 3,
+        "W890 A": 4,
+        "W890 B": 3,
+        "WRX90E A": 3,
+        "WRX90E B": 2,
+        "TRX50 A": 2,
+        "TRX50 B": 2,
+        "Z790 A": 3,
+        "Z790 B": 2,
+        "X870E A": 3,
+        "X870E B": 3
+      },
+      "tr5_clock_cases": {
+        "trx50": 23,
+        "wrx90e": 23
+      },
+      "z790_mmio_cases": 37,
+      "x870e_shaper_cases": 23,
+      "total_subprocesses": 140
+    }
+  },
+  "legacy_quirk_index": {
+    "file": "../legacy-quirks.md",
+    "original_files_checked": 10,
+    "tracks": 12,
+    "review_reports": 8,
+    "tracked_fixture_hashes": 19,
+    "track_source_witnesses": 29,
+    "additional_curve_shaper_witnesses": 1,
+    "distinct_index_rows": 29,
+    "all_indexed_witness_keys_matched": true,
+    "shared_fd_page_witness": "WRX90E B and TRX50 A",
+    "original_audit": "r4-evidence-audit.json",
+    "matches_original_audit": true
+  },
+  "commands": {
+    "windows": "cmake -S gui/core -B win-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON; ctest --test-dir win-core -C Release --output-on-failure",
+    "linux": "cmake -S cli -B build-cli -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=\"-O1 -g0\" -DBUILD_TESTING=ON; cmake --build build-cli; ctest --test-dir build-cli -E \"^cli_\" --output-on-failure",
+    "qt": "Each qmake built gui/tests/regression.pro with CONFIG+=debug CONFIG-=release and -O0 -g0. Each complete gui-regression ran without a test selector.",
+    "xcb": "analysis/tools/qt-board-file-dialog/README.md (all five fixture sets, A and B)",
+    "linux_cli": [
+      "cli_test",
+      "cli/test_process.py",
+      "cli/test_six_platforms.py",
+      "cli/test_r4_platforms.py",
+      "analysis/tools/check-z790-tppd-cli.py",
+      "analysis/tools/check-r3-platform-cli.py",
+      "analysis/tools/check-r4-trx50-clocks.py",
+      "analysis/tools/check-r4-z790-mmio-rows.py",
+      "analysis/tools/check-r4-x870e-shaper-cli.py"
+    ],
+    "rea": "python analysis/tools/check-r4-evidence.py --check docs/validation/r4-evidence-audit.json"
+  },
+  "retained_cache": {
+    "directory": ".tmp-codex",
+    "total_bytes": 600328425,
+    "existing_vm_directory": ".tmp-codex/six-integration/vm",
+    "existing_vm_bytes": 576084360,
+    "closeout_scratch_bytes_after_cleanup": 0
+  },
+  "evidence": {
+    "archive": "r1-r4-closeout-logs.tar.gz",
+    "bytes": 44790,
+    "sha256": "440d5ba85ffe649daa6670fdeff6d9ff47baac242199a547fd0c335f1a3aec1b",
+    "members": [
+      "cli/cli-groups.log",
+      "cli/cli-process.log",
+      "cli/cli-r1-mailbox.log",
+      "cli/cli-r2-tppd.log",
+      "cli/cli-r2-x870e.json",
+      "cli/cli-r3-differential.json",
+      "cli/cli-r4-clocks.log",
+      "cli/cli-r4-mmio.log",
+      "cli/cli-r4-shaper.log",
+      "cli/cli-r4.json",
+      "cli/cli-six.log",
+      "cli/six-invocations.txt",
+      "commands/verify-r1-mailbox.py",
+      "commands/verify-r2-x870e-pairs.py",
+      "diagnostics/qt-cold-fusion.log",
+      "diagnostics/qt-cold-simd.log",
+      "diagnostics/qt-cold-windows.log",
+      "diagnostics/qt13-max-cold-comparison.log",
+      "diagnostics/qt18-before-wait-fix.log",
+      "guest/corecli-serial.log",
+      "guest/desktop-serial.log",
+      "guest/legacy-serial.log",
+      "guest/qt13-serial.log",
+      "guest/qt13max-serial.log",
+      "guest/qt18-serial.log",
+      "guest/qt18max-serial.log",
+      "guest/qtcompare-serial.log",
+      "linux/core.xml",
+      "linux/focused.log",
+      "linux/registered.log",
+      "qt-5.15.13/build-identity.log",
+      "qt-5.15.13/focused.log",
+      "qt-5.15.13/full.log",
+      "qt-5.15.13/max-full.log",
+      "qt-5.15.18/build-identity.log",
+      "qt-5.15.18/focused.log",
+      "qt-5.15.18/full.log",
+      "qt-5.15.18/max-full.log",
+      "rea/original-audit.log",
+      "windows/core.xml",
+      "windows/focused.xml",
+      "xcb/desktop-ldd.log",
+      "xcb/earlier-samples-A.log",
+      "xcb/earlier-samples-B.log",
+      "xcb/round1-A.log",
+      "xcb/round1-B.log",
+      "xcb/round2-A.log",
+      "xcb/round2-B.log",
+      "xcb/round3-A.log",
+      "xcb/round3-B.log",
+      "xcb/round4-A.log",
+      "xcb/round4-B.log",
+      "xcb/stage.log",
+      "xcb/xcb-ldd.log"
+    ],
+    "portable_junit": "Windows hostname normalized in the published JUnit XML."
+  }
+}

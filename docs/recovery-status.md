@@ -1,5 +1,9 @@
 # 功能还原状态
 
+2026-12-08 完成六平台 R1–R4 本地收口。还原基线为 `506235e`，测试源码为 `4c4b6b7`。Windows 和 Linux 的共享核心各通过 59/59 项。无网 Ubuntu 上 Qt 5.15.13、5.15.18 各通过 285 项，零失败、零跳过。真实 XCB 桌面在 10 套独立空配置中覆盖全部 52 份变更样本。Linux CLI 通过既有 98 组场景和 1,780 份 JSON，另覆盖六平台 R1–R3 的 101 次公共入口调用、R3 的 112 次原指令对照和 R4 的 140 次子进程断言。输入均来自模拟后端或离线文件，六平台实板验收仍待进行。[收口结果](validation/r1-r4-closeout.json) · [逐项日志](validation/r1-r4-closeout-logs.tar.gz) · [原版怪癖索引](legacy-quirks.md) · [面板和文件选择核对](original-board-panels.md#r1r4-收口验证)
+
+两套 Qt 在 QEMU 的 `max` 和 `Nehalem` CPU 模型上使用各自相同的二进制，四次全量运行均通过。另在 `max` 上单跑 `pmNativeCcdMapping` 时，Qt 5.15.13 的 Fusion 离屏绘制收到 `SIGSEGV`。给该次单测设置 `QT_NO_CPU_FEATURE='avx512f avx2 avx'` 或 `QT_STYLE_OVERRIDE=Windows` 均可通过。全量测试使用默认样式和 Qt CPU 特性。[单测对照及调用栈](validation/r1-r4-closeout-logs.tar.gz)
+
 从 `51135ba` 继续的六平台 R4 已把 W790 的两路 OCP 与三路电压 Apply、W890 的两排 MC 控件与备用地址探测、两块 TR5 的构造器及第二枚 Apply、Z790 的两组独立时序读取接入模拟后端。WRX90E BIOS 1405 已追到 TMC 两字节的 8051 消费者、范围检查和队列，每次服务最多移动 8 个原始计数，物理单位仍待证。ProArt X870E BIOS 2503 已补 12 个逐固件目标 PM 行及首枚 APOB 描述符与独立容器的比较。Curve Shaper 的跨实例反例能得到相同的 15 项接收表，`same_boot_verified=false`。实现提交 `2294c76` 通过 59/59 个本机共享核心测试，23 份独立回放 JSON 与归档逐字节一致，140 个真实 Linux CLI 子进程均返回预期结果。六个平台的实板验收均待进行。[GUI、CLI 与模拟输入](original-board-panels.md#第四轮双线复验) · [12 条轨道的指令、验证和 R5 方向](validation/r4-platform-summary.md)
 
 从 `d85b6a9` 继续的[六平台第三轮](original-board-panels.md#第三轮逐项复验)已在共享核心、GUI、CLI 接通 W790 的 FAON/EHV 负载线、W890 的 EHV_1.8v_In、WRX90E 写 TMC 后的独立 EC 网格、TRX50 的整页刷新、Z790 的 kmod tPPD 失败状态，以及 ProArt X870E BIOS 2503 / SMU 98.84.0 的逐行 HOB/PM 对照。原指令和产品均以模拟输入复验。本轮没有板级真机测量，X870E 的同次启动问题留待新的成对采集。

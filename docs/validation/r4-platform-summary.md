@@ -72,7 +72,7 @@ Windows x86-64 对冻结的产品实现 `2294c76` 运行 59 个 CTest（既有 4
 
 从产品提交 `2294c76` 构建的 Linux CLI 通过 34 个主断言、46 个 TR5 原指令差分及 37 个 Z790 原指令差分，共 117 个主回归子进程。相同二进制另跑 Curve Shaper 23 次，其中 12 个有效输入通过、11 个非法输入按预期拒绝，合计 140 次。CLI 二进制 SHA-256 为 `8cc7123520255b2a9d0ec93533bb5f9ad8a4426195974903769fe260494339b5`。所有断言均走文件输入与模拟后端，运行环境关闭网络和设备透传。[34 个逐项 CLI 断言](r4-cli.json) · [TR5 差分脚本](../../analysis/tools/check-r4-trx50-clocks.py) · [Z790 差分脚本](../../analysis/tools/check-r4-z790-mmio-rows.py) · [Curve Shaper 的 23 个实际 CLI 结果](r4-x870e-shaper-cli.json)
 
-Qt 5.15.13 通过 `gui/platformpanels.cpp`、`gui/intelmemorypanel.cpp` 两个翻译单元的语法编译。本轮跳过 GUI 交互、无网 Ubuntu 双版本 Qt 全回归及 1,780 份全量 JSON，留待推送前执行。六个平台的实板验收均待进行。两份 X870E 文件之间的内容比较只能确认文件中的字节，同次启动关联与物理核心对应都保持未确认。
+R4 当轮用 Qt 5.15.13 验证了 `gui/platformpanels.cpp`、`gui/intelmemorypanel.cpp` 两个翻译单元的语法编译。随后的 R1–R4 收口完成了 XCB 桌面交互、无网 Ubuntu 双版本 Qt 全回归及 1,780 份全量 JSON。六个平台的实板验收均待进行。两份 X870E 文件之间的内容比较只能确认文件中的字节，同次启动关联与物理核心对应都保持未确认。[收口结果与测试源码](r1-r4-closeout.json)
 
 ## R5 优先项
 

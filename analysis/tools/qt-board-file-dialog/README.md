@@ -1,6 +1,6 @@
 # Qt desktop file-dialog regression
 
-This Qt 5 test plugin drives the shipped Linux desktop executable. It opens each of the six simulated fixtures through the application menu and its file chooser, checks the selected file and the displayed field, and exits with a process result. Each run logs the dialog title, the absolute file that was pasted, the enabled Open button and the value the panel displayed.
+This Qt 5 test plugin drives the shipped Linux desktop executable through its application menus and file choosers. The default fixture set exercises all six platforms. The additional sets below cover every fixture added or changed in rounds one through four. Each run logs the Qt platform, dialog title, entered path, whether Open is enabled, and the value or import error displayed by the panel.
 
 Build the plugin in a disposable Linux x86_64 guest with Qt 5 Widgets and Qt Test development files. Use a project-local build directory. Set `root` to the checkout and `bundle` to the extracted desktop bundle containing `octool` and the `fixtures` directory.
 
@@ -25,12 +25,12 @@ do
     chmod 700 "$state/runtime"
     LC_ALL=C.UTF-8 QT_QPA_PLATFORM=xcb QT_STYLE_OVERRIDE=SixQA \
         QT_PLUGIN_PATH="$qa/plugins" SIX_DIALOG_RUN="$run" SIX_FIXTURE_DIR="$bundle/fixtures" \
-        XDG_CONFIG_HOME="$state/config" XDG_RUNTIME_DIR="$state/runtime" \
+        HOME="$state" XDG_CONFIG_HOME="$state/config" XDG_RUNTIME_DIR="$state/runtime" \
         "$bundle/octool"
 done
 ```
 
-`DRIVER-TIMEOUT` records the chooser state before a file is returned to the panel. `PRODUCT-OUTPUT-MISMATCH` records a different displayed value after the chooser accepted a file. A complete run emits six `LOADED` lines and exits zero.
+`DRIVER-TIMEOUT` records the chooser state before a file is returned to the panel. `PRODUCT-OUTPUT-MISMATCH` records a different displayed value after the chooser accepted a file. The default set emits six `LOADED` lines and exits zero.
 
 For the third six-platform desktop bundle, set `SIX_DIALOG_SET=round3`. The four board captures cover W790 FAON/EHV Apply, the W890 EHV controller, the WRX90E EC grid and the complete TRX50 refresh with its hidden CLK0. The driver then opens the Z790 kmod timing snapshot. For X870E it selects the ordered HOB list, opens the raw PM table and selects row 2. It checks the displayed PM byte offset, unmodified word and original PEI cell text.
 
