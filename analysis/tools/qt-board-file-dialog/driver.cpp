@@ -90,11 +90,101 @@ bool choose(QPushButton *button, const QString &file, const QString &run) {
     return chooseFiles(button, {file}, run);
 }
 
+bool cellIs(QTableWidget *table, int row, int column, const QString &expected) {
+    auto *item = table ? table->item(row, column) : nullptr;
+    if (item && item->text() == expected) return true;
+    log(QString("PRODUCT-OUTPUT-MISMATCH row %1 column %2 expected [%3] observed [%4]")
+        .arg(row).arg(column).arg(expected, item ? item->text() : QString("<missing>")));
+    return false;
+}
+
+int roundFour(QTabWidget *tabs, QWidget *board, const QString &dir, const QString &run) {
+    auto *open = board->findChild<QPushButton *>("boardPanelOpen");
+    auto *fields = board->findChild<QTableWidget *>("boardPanelFields");
+    struct FieldCase { const char *file; const char *key; int column; const char *value; };
+    const FieldCase cases[] = {
+        {"board-w790-faon-ehv-ocp-apply.json", "label_46", 3, "3071"},
+        {"board-w790-faon-ehv-ocp-rejected-select.json", "label_47", 3, "1110"},
+        {"board-w790-rails-apply.json", "label_16", 3, "1040"},
+        {"board-w890-vrm-mc-refresh.json", "comboBox_19", 2, "4"},
+        {"board-w890-vrm-mc-ec-refresh.json", "lineEdit_16", 3, "500"},
+        {"board-w890-vrm-address-probe.json", "0x78d", 3, "0xb0"},
+        {"board-wrx90e-tmc-firmware-1405.json", "tmc_firmware_1405.queued", 3, "0x0180"},
+        {"board-wrx90e-constructor-probes.json", "label_45", 4, "Hidden"},
+        {"board-trx50-clocks-init-refresh.json", "d1_5", 3, "400"},
+        {"board-trx50-loadline-apply-full-refresh.json", "label_27", 3, "6"}
+    };
+    if (!fields) return 60;
+    for (const auto &c : cases) {
+        if (!choose(open, dir+c.file, run)) return 61;
+        bool matched = false;
+        for (int row = 0; row < fields->rowCount(); ++row) {
+            auto *key = fields->item(row, 0);
+            auto *value = fields->item(row, c.column);
+            if (key && value && key->text() == c.key && value->text() == c.value) matched = true;
+        }
+        if (!matched) { log("PRODUCT-OUTPUT-MISMATCH " + QString(c.file) + " | " + c.key + " | " + c.value); return 62; }
+        log("LOADED " + run + " | " + c.file + " | " + c.key + " = " + c.value);
+    }
+
+    tabs->setCurrentIndex(5);
+    auto *intelTabs = qobject_cast<QTabWidget *>(tabs->currentWidget());
+    if (!intelTabs) return 63;
+    intelTabs->setCurrentIndex(5);
+    auto *memory = intelTabs->currentWidget();
+    open = nullptr;
+    for (auto *button : memory->findChildren<QPushButton *>())
+        if (button->text().startsWith("Open snapshot")) open = button;
+    auto *timings = memory->findChild<QTableWidget *>("imcTable");
+    const QString mmio = "z790-adl-mmio-rows-simulated.json", primary = "z790-adl-primary-simulated.json";
+    if (!choose(open, dir+mmio, run) || !timings || timings->rowCount() != 4) return 64;
+    const QStringList buffered{"25", "11", "64", "57"};
+    for (int i = 0; i < buffered.size(); ++i)
+        if (!cellIs(timings, i, 1, buffered[i]) || !cellIs(timings, i, 2, QString::fromUtf8("—"))) return 65;
+    log("LOADED " + run + " | " + mmio + " | buffered 25/11/64/57, published cells empty (dash)");
+    if (!choose(open, dir+primary, run) || timings->rowCount() != 4) return 66;
+    const QStringList published{"53", "85", "57", "326"};
+    for (int i = 0; i < published.size(); ++i)
+        if (!cellIs(timings, i, 1, published[i])) return 67;
+    log("LOADED " + run + " | " + primary + " | TCL/tRCD/tRP/tRAS = 53/85/57/326");
+
+    tabs->setCurrentIndex(6);
+    auto *amdTabs = qobject_cast<QTabWidget *>(tabs->currentWidget());
+    if (!amdTabs) return 68;
+    amdTabs->setCurrentIndex(0);
+    auto *amd = amdTabs->currentWidget();
+    auto *version = amd->findChild<QComboBox *>("smuCoreStatusPmVersion");
+    auto *kind = amd->findChild<QComboBox *>("smuCoreStatusPmRowType");
+    auto *row = amd->findChild<QSpinBox *>("smuCoreStatusPmRow");
+    auto *rows = amd->findChild<QTableWidget *>("smuTable");
+    auto *status = amd->findChild<QLabel *>("smuStatus");
+    if (!kind || !row || !rows || !status || !version || version->findData(0x620205u)<0 || kind->findData(true)<0) return 69;
+    version->setCurrentIndex(version->findData(0x620205u));
+    kind->setCurrentIndex(kind->findData(true));
+    if (!chooseFiles(amd->findChild<QPushButton *>("smuCoreStatusPmFile"),
+                     {dir+"granite-hob-pm-dual.hob", dir+"granite-hob-pm-dual.pm"}, run)) return 70;
+    row->setValue(11);
+    if (rows->rowCount()!=2 || !cellIs(rows, 0, 3, "0x0000098C") || !cellIs(rows, 0, 4, "0x459BAA00") ||
+        !cellIs(rows, 1, 3, "0x00000990") || !cellIs(rows, 1, 4, "0x4631D500") ||
+        !status->text().contains("Same-boot pairing and physical CCD identity are unverified")) return 71;
+    row->setValue(4);
+    if (!status->text().contains("granite_mp5_target_row4_retains_disabled_sensor")) return 72;
+    log("LOADED " + run + " | granite-hob-pm-dual.hob + granite-hob-pm-dual.pm | target row 11 0x98c/0x990, row 4 retained sensor, same boot unverified");
+    if (!chooseFiles(amd->findChild<QPushButton *>("smuTopologyDescriptor"),
+                     {dir+"granite-apob-pair-r4.hoblist", dir+"granite-apob-pair-r4.apob"}, run)) return 73;
+    if (!cellIs(rows, 0, 1, "8") || !cellIs(rows, 1, 1, "0x80") || !cellIs(rows, 3, 1, "4294967295 / 488") ||
+        !status->text().contains("Same-boot pairing is unverified")) return 74;
+    log("LOADED " + run + " | granite-apob-pair-r4.hoblist + granite-apob-pair-r4.apob | first descriptor +8, support 0x80, 4294967295 / 488 bytes, same boot unverified");
+    return 0;
+}
+
 int runChecks() {
     const QString run = qEnvironmentVariable("SIX_DIALOG_RUN");
     const QString suite = qEnvironmentVariable("SIX_DIALOG_SET");
     const bool round2 = suite == "round2", round3 = suite == "round3";
     const QString dir = QDir(qEnvironmentVariable("SIX_FIXTURE_DIR", "/mnt/fixtures")).absolutePath() + "/";
+    log("QPA " + QGuiApplication::platformName() + " | " + run);
+    if (QGuiApplication::platformName() != "xcb") return 20;
     QMainWindow *window = nullptr;
     for (auto *w : QApplication::topLevelWidgets()) if ((window=qobject_cast<QMainWindow *>(w))) break;
     auto *tabs = window ? qobject_cast<QTabWidget *>(window->centralWidget()) : nullptr;
@@ -105,6 +195,7 @@ int runChecks() {
     if (!boardPages) return 22;
     boardPages->setCurrentIndex(1);
     QApplication::processEvents();
+    if (suite == "round4") return roundFour(tabs, board, dir, run);
     auto *open = board->findChild<QPushButton *>("boardPanelOpen");
     auto *fields = board->findChild<QTableWidget *>("boardPanelFields");
     struct BoardCase { const char *file; int row; const char *value; };
