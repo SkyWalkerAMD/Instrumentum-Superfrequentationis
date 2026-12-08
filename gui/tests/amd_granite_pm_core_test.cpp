@@ -183,7 +183,8 @@ int main() {
         }
         assert(s.fields[7].value==1.125 && s.fields.back().value==1.5);
         const auto json=amdPmJson(s);assert(amdPmJson(parseAmdPmCapture(json))==json);
-    } ++groups;
+    }
+    ++groups;
     // Every policy state is exported, including the zero-share state. Preserve
     // the already converted values, without BCLK scaling or physical IDs.
     for(unsigned width=1;width<=2;++width) {
@@ -214,7 +215,8 @@ int main() {
         }
         assert(s.fields[7].value==1.125 && s.fields.back().value==1.5);
         const auto json=amdPmJson(s);assert(amdPmJson(parseAmdPmCapture(json))==json);
-    } ++groups;
+    }
+    ++groups;
     // Preserve requests independently of channel command/telemetry values,
     // including negative zero, subnormals and invalid encodings. No conversion
     // from the already exported volt value back into a hardware VID is applied.
@@ -227,7 +229,8 @@ int main() {
         assert(!f.scaled && !f.clock && s.fields[7].value==1.125 && s.fields[8].value==1.25);
         const auto json=amdPmJson(s); assert(amdPmJson(parseAmdPmCapture(json))==json);
         assert(json.find("\"software_request_mirror\":true,\"measurement\":false")!=std::string::npos);
-    } ++groups;
+    }
+    ++groups;
     // Producer evidence never grants a unit, rescales a raw word or trusts an
     // imported producer note. Cover each new row in both exact layouts.
     for(unsigned width=1;width<=2;++width) for(unsigned group=0;group<2;++group) {
@@ -246,7 +249,8 @@ int main() {
             assert(end!=std::string::npos);forged.replace(p+key.size(),end-(p+key.size())+1,"\"measured GHz\"");
             assert(amdPmJson(parseAmdPmCapture(forged))==json);
         }
-    } ++groups;
+    }
+    ++groups;
     for(unsigned width=1;width<=2;++width) {
         auto b=granite_pm_fixture::bytes(sizes[width-1]);
         for(unsigned core=0;core<8*width;++core) {
@@ -289,7 +293,8 @@ int main() {
         if (length == sizes[n]) continue;
         const auto s = decodeAmdPm(std::vector<std::uint8_t>(length),versions[n]);
         assert(s.error == -EMSGSIZE && s.fields.empty() && s.graniteRaw.empty());
-    } ++groups;
+    }
+    ++groups;
     for (std::uint32_t v : {0x620305u,0x621201u,0x621101u,0x620204u}) assert(!amdPmTableSize(v));
     AmdPmOptions scale; scale.hasBclk = true; scale.bclkMHz = 100;
     assert(decodeAmdPm(granite_pm_fixture::bytes(),0x620205,scale).error == -ENOTSUP);
@@ -301,7 +306,8 @@ int main() {
         for(const auto &f:s.fields) if(f.offset==off) assert(f.error==-EDOM && f.raw==bits);
         for(const auto &f:s.firmwareCores) if(f.offset==off) assert(f.error==-EDOM && f.raw==bits);
         for(const auto &f:s.firmwareCcds) if(f.offset==off) assert(f.error==-EDOM && f.raw==bits);
-    } ++groups;
+    }
+    ++groups;
     for (unsigned n = 0; n < 2; ++n) {
         Test t; t.d->version = versions[n]; t.d->size = sizes[n]; t.d->bytes = granite_pm_fixture::bytes(sizes[n]);
         const auto r = t.run();
