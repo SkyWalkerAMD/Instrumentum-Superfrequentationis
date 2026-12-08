@@ -1,0 +1,601 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503",
+  "track": "B",
+  "experiment": "Bounded DXE descriptor selection on independently supplied synthetic APOB containers",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "physical_mapping_verified": false,
+  "reference_provider_selected_on_hardware": false,
+  "fixture": {
+    "hoblist_sha256": "d0c783a55602440de86c85c43a134d67c372d1adfa27fd7bd0904894af8951a4",
+    "apob_sha256": "34d688f17d803656c6c09f6278603a52102caf75039b61324ab9b578dccc6d27"
+  },
+  "providers": {
+    "a": {
+      "sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+      "record_selector_rva": "0x2bb0",
+      "executed_cases": 39,
+      "visited_instruction_addresses": 144,
+      "instruction_anchors": [
+        {
+          "rva": "0x9b8",
+          "bytes": "0fb74802",
+          "text": "movzx ecx, word ptr [rax + 2]"
+        },
+        {
+          "rva": "0x9bf",
+          "bytes": "0fb710",
+          "text": "movzx edx, word ptr [rax]"
+        },
+        {
+          "rva": "0x9cf",
+          "bytes": "488b4808",
+          "text": "mov rcx, qword ptr [rax + 8]"
+        },
+        {
+          "rva": "0x9d8",
+          "bytes": "488b4810",
+          "text": "mov rcx, qword ptr [rax + 0x10]"
+        },
+        {
+          "rva": "0x2bf1",
+          "bytes": "e8cafeffff",
+          "text": "call 0x2ac0"
+        },
+        {
+          "rva": "0x2c11",
+          "bytes": "40382f",
+          "text": "cmp byte ptr [rdi], bpl"
+        },
+        {
+          "rva": "0x2c1a",
+          "bytes": "488b7f08",
+          "text": "mov rdi, qword ptr [rdi + 8]"
+        },
+        {
+          "rva": "0x2c2a",
+          "bytes": "8b4f08",
+          "text": "mov ecx, dword ptr [rdi + 8]"
+        },
+        {
+          "rva": "0x2c43",
+          "bytes": "8b5f0c",
+          "text": "mov ebx, dword ptr [rdi + 0xc]"
+        }
+      ]
+    },
+    "b": {
+      "sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4",
+      "record_selector_rva": "0x2b20",
+      "executed_cases": 39,
+      "visited_instruction_addresses": 144,
+      "instruction_anchors": [
+        {
+          "rva": "0xa00",
+          "bytes": "0fb74802",
+          "text": "movzx ecx, word ptr [rax + 2]"
+        },
+        {
+          "rva": "0xa07",
+          "bytes": "0fb710",
+          "text": "movzx edx, word ptr [rax]"
+        },
+        {
+          "rva": "0xa17",
+          "bytes": "488b4808",
+          "text": "mov rcx, qword ptr [rax + 8]"
+        },
+        {
+          "rva": "0xa20",
+          "bytes": "488b4810",
+          "text": "mov rcx, qword ptr [rax + 0x10]"
+        },
+        {
+          "rva": "0x2b61",
+          "bytes": "e8cafeffff",
+          "text": "call 0x2a30"
+        },
+        {
+          "rva": "0x2b81",
+          "bytes": "40382f",
+          "text": "cmp byte ptr [rdi], bpl"
+        },
+        {
+          "rva": "0x2b8a",
+          "bytes": "488b7f08",
+          "text": "mov rdi, qword ptr [rdi + 8]"
+        },
+        {
+          "rva": "0x2b9a",
+          "bytes": "8b4f08",
+          "text": "mov ecx, dword ptr [rdi + 8]"
+        },
+        {
+          "rva": "0x2bb3",
+          "bytes": "8b5f0c",
+          "text": "mov ebx, dword ptr [rdi + 0xc]"
+        }
+      ]
+    }
+  },
+  "original_instruction_replays": 78,
+  "paired_provider_comparisons": 39,
+  "legacy_quirk": [
+    "x870e_apob_descriptor_size_ignored"
+  ],
+  "cases": [
+    {
+      "name": "support-00-size-0",
+      "hob_sha256": "14119f45b61333efa9a71b36b3008eb33586d1c63d9f95d120ce23600a0bd6e6",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 0,
+      "descriptor_size": 0,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-00-size-487",
+      "hob_sha256": "2dc88688319b8abd294baccada15a352c41efcfae9be742e82daa2d928368ee2",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 0,
+      "descriptor_size": 487,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-00-size-488",
+      "hob_sha256": "d37568a1c4d6dba3c5abe78d39c00ff9e0dba200facfbf123888b99b27be11f0",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 0,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-00-size-489",
+      "hob_sha256": "a12bc470132981f02ef8159091aade5b81b73e56313926aa46263d53e1313b41",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 0,
+      "descriptor_size": 489,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-00-size-4294967295",
+      "hob_sha256": "d6a45200955ab7506707c3b451f92adcd672b3591b7ad428fe657c3599b78e61",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 0,
+      "descriptor_size": 4294967295,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-01-size-0",
+      "hob_sha256": "01f9a48900689782742f4ce02a0a500615e5298099013a7627807205dbf79c2e",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 0,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-01-size-487",
+      "hob_sha256": "3019b693f189ec9bf8dc9a15bff7707355fd6e76ce0ff6da53bb0afce7b15f2e",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 487,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-01-size-488",
+      "hob_sha256": "3e19f7cba9e07960d89ba5535bec72399964190dcd88201ee97d4c1e1a59310d",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-01-size-489",
+      "hob_sha256": "c0eb8dd87db78901f4960bc60c0590b70abc9268fa02855607749e9ff8f277e6",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 489,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-01-size-4294967295",
+      "hob_sha256": "6613749a3fca6de108d356da67ee785776d1d36f0dca219dc05032317d12f440",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 4294967295,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-02-size-0",
+      "hob_sha256": "082fa0cf486e3b150a61aab5c77ab013831f33ccb743fef30e767651ce5af16b",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 2,
+      "descriptor_size": 0,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-02-size-487",
+      "hob_sha256": "6525bc36c1e88d1139b69055e67e547f3fbb5232d17eea3da04a15a10c1979f8",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 2,
+      "descriptor_size": 487,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-02-size-488",
+      "hob_sha256": "36ac25651d7751199f4ccd76f067fcd63d9aeecce2f3011f19cb8b1c8d6a0d2c",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 2,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-02-size-489",
+      "hob_sha256": "e637d6c6957b3388fba991e7df5e1a637fea80e40a9b8e60262e3daddeffb1cb",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 2,
+      "descriptor_size": 489,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-02-size-4294967295",
+      "hob_sha256": "4c5583c9d7a2fa154aca082b977f71368c24e01b96427f02fdb179e3e4ca2018",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 2,
+      "descriptor_size": 4294967295,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-80-size-0",
+      "hob_sha256": "56e3af128efa39ff31af4a5dca3bfe0a4f96235781db6682f3a4793a4b6f590e",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 128,
+      "descriptor_size": 0,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-80-size-487",
+      "hob_sha256": "170977ee3ce049e0751ac470e15385130c12b1462c950d6da47bd5807fb99c0f",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 128,
+      "descriptor_size": 487,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-80-size-488",
+      "hob_sha256": "db60881f96fbebd097b7d6c534d690c90669c385d8fb52fa9cec622b9bcafda0",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 128,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-80-size-489",
+      "hob_sha256": "1da80fe412df1029e94732745aa570dea6de88b271511562ccc1eba2a5ab4656",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 128,
+      "descriptor_size": 489,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-80-size-4294967295",
+      "hob_sha256": "de3be770a8f2110ce5fd0d1f1a51bdec5d7b1d271c8acff3e02170507c3e11a5",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 128,
+      "descriptor_size": 4294967295,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-ff-size-0",
+      "hob_sha256": "61253cdad58baca0cc2784bcbabdee15623422413dab0f48f243ab70c65ad9ee",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 255,
+      "descriptor_size": 0,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-ff-size-487",
+      "hob_sha256": "1b587a511a40788222f3e3afa4a0b8612a6e638933a37cc24ff1b54bf47bc867",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 255,
+      "descriptor_size": 487,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-ff-size-488",
+      "hob_sha256": "643707a899c64e7e5cea7b7e9746ef2ba7af617f3edafecf7757ae324de83db5",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 255,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-ff-size-489",
+      "hob_sha256": "2cf57eb0d3a7fdacb1e911d911582430b9585f1bb58d37826a1a5cefc4eb4a5e",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 255,
+      "descriptor_size": 489,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "support-ff-size-4294967295",
+      "hob_sha256": "9be33cea29f49bac9af07d9f8888aadec7a381f2a8c0553b981a03d850fe12b2",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 255,
+      "descriptor_size": 4294967295,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "same-low-dword-first",
+      "hob_sha256": "5a8d3f67093b88f480bd0113a870510767945a1922b94dea8c3744ade4659a56",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "same-low-dword-reversed",
+      "hob_sha256": "98c688c4ba9b715a77f2da8640b75c5559e49d5a8f47b983877faa3c7615b222",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 80,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "first-disabled",
+      "hob_sha256": "ff4974a9c320e230204b271571c84780ae14123e77476db853034b4c433971bd",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 0,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "second-disabled",
+      "hob_sha256": "b7abdb38d9a447b085c2497f5e2d154dc344f514cd78d837bebde4c7e8f84c36",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "first-misses-instance",
+      "hob_sha256": "5a8d3f67093b88f480bd0113a870510767945a1922b94dea8c3744ade4659a56",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x310000",
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "foreign-guid-first-half",
+      "hob_sha256": "52fc2b16a0999085d6b51012af1b5e2ac5f9b0ae06a52d1918ae8f67abc8c3d1",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 40,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 80,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "foreign-guid-last-half",
+      "hob_sha256": "3889e5ff37fafc727080d5c51ee8d5f5b75818a010c065ab2deade9546cd071f",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 40,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 80,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "end-before-descriptor",
+      "hob_sha256": "a172ea7e7f60450c5c986068d4149769ccebe54e52cdaa32d717d139b565744a",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": null,
+      "supported": null,
+      "descriptor_size": null,
+      "descriptor_address": null,
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "unrelated-and-end",
+      "hob_sha256": "1a7c2aa6f12bab50068bf2fe272852c78167d34a831176dec8739f319bdf74e2",
+      "efi_status": "0x800000000000000e",
+      "first_descriptor_offset": null,
+      "supported": null,
+      "descriptor_size": null,
+      "descriptor_address": null,
+      "selected_record_offset": null,
+      "selected_record_sha256": null,
+      "descriptor_size_read": false
+    },
+    {
+      "name": "same-hob-capture-a",
+      "hob_sha256": "7255abfcd7098406c69ef7047369a5449e79bcec5d3829f0d329b13c7a990b0f",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "same-hob-capture-b",
+      "hob_sha256": "7255abfcd7098406c69ef7047369a5449e79bcec5d3829f0d329b13c7a990b0f",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "829d95d3930f4d2c6bea1a38e8ee6738aee9c7fca9af0f482405db4057c2772e",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "pei-allocation-size",
+      "hob_sha256": "2fe6e6b90b7d8dbafcd281e23ba2a42e79e921e682bba2a11b674b8a99e3c3cd",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 8,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "unrelated-after-selected",
+      "hob_sha256": "7057eede8abaa7d717c25a3b25084f19bf2c1c224d37111dff8c80d640035c51",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 0,
+      "supported": 1,
+      "descriptor_size": 488,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "bb86d9b0ec0647de9457450cc49e10f1ad20c6d58a7af8a6352007a20aa2f89c",
+      "descriptor_size_read": false
+    },
+    {
+      "name": "committed-import",
+      "hob_sha256": "d0c783a55602440de86c85c43a134d67c372d1adfa27fd7bd0904894af8951a4",
+      "efi_status": "0x0",
+      "first_descriptor_offset": 8,
+      "supported": 128,
+      "descriptor_size": 4294967295,
+      "descriptor_address": "0x100310000",
+      "selected_record_offset": 32,
+      "selected_record_sha256": "599216e10355dd9276e6d990d2f94a819009943f28f6df2e811c6438b54ad2f6",
+      "descriptor_size_read": false
+    }
+  ],
+  "limitations": [
+    "UEFI cached HOB list, independent APOB data and service state are synthetic.",
+    "Only complete, initialized original-provider inputs are executed. Missing capture bytes are an offline import condition."
+  ]
+}

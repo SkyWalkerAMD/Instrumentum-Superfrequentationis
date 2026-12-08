@@ -1,5 +1,7 @@
 # 功能还原状态
 
+从 `51135ba` 继续的六平台 R4 已把 W790 的两路 OCP 与三路电压 Apply、W890 的两排 MC 控件与备用地址探测、两块 TR5 的构造器及第二枚 Apply、Z790 的两组独立时序读取接入模拟后端。WRX90E BIOS 1405 已追到 TMC 两字节的 8051 消费者、范围检查和队列，每次服务最多移动 8 个原始计数，物理单位仍待证。ProArt X870E BIOS 2503 已补 12 个逐固件目标 PM 行及首枚 APOB 描述符与独立容器的比较。Curve Shaper 的跨实例反例能得到相同的 15 项接收表，`same_boot_verified=false`。实现提交 `2294c76` 通过 59/59 个本机共享核心测试，23 份独立回放 JSON 与归档逐字节一致，140 个真实 Linux CLI 子进程均返回预期结果。六个平台的实板验收均待进行。[GUI、CLI 与模拟输入](original-board-panels.md#第四轮双线复验) · [12 条轨道的指令、验证和 R5 方向](validation/r4-platform-summary.md)
+
 从 `d85b6a9` 继续的[六平台第三轮](original-board-panels.md#第三轮逐项复验)已在共享核心、GUI、CLI 接通 W790 的 FAON/EHV 负载线、W890 的 EHV_1.8v_In、WRX90E 写 TMC 后的独立 EC 网格、TRX50 的整页刷新、Z790 的 kmod tPPD 失败状态，以及 ProArt X870E BIOS 2503 / SMU 98.84.0 的逐行 HOB/PM 对照。原指令和产品均以模拟输入复验。本轮没有板级真机测量，X870E 的同次启动问题留待新的成对采集。
 
 从 `c9ca1e9` 继续的[六平台第二轮](original-board-panels.md#第二轮逐项复验)已接入 W790 两路负载线、W890 双 VRM 目标、两块 TR5 的第一枚 Apply、Z790 双来源 tPPD，以及 X870E 主机配置与 SMU 文件的逐点比较。用户提供的原版 Linux ELF 与回放输入的 SHA-256 一致。X870E 的物理同次启动仍缺采集记录，六平台板级验证均使用模拟后端。

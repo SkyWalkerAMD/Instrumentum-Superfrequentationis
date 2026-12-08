@@ -1,0 +1,396 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "hardware_accessed": false,
+  "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "instruction_evidence": "docs/validation/r3-wrx90-tmc-rea.json",
+  "original_entries": {
+    "Apply": "0x9ce3e0",
+    "refresh": "0x9cd670",
+    "RW ECRAM grid": "0x698c20"
+  },
+  "write_encoding": "QString::toUInt(base 10), divide by 6.25, truncate, write BH then BL",
+  "interpretation": {
+    "grid": "two independent raw EC cells",
+    "physical_scale": null,
+    "firmware_consumer": "WRX90E 1405 MBEC-X690-0139 8051, slot 5",
+    "firmware_product": "Pro WS WRX90E-SAGE SE (exact DMI product)",
+    "host_route_boundary_pairs": 4,
+    "firmware_evidence": "docs/validation/r4-wrx90-a-rea.json",
+    "firmware_write": "0x8857, odd offset 0x6f checks both unsigned bounds inclusively",
+    "firmware_queue": "0xa722, pending slot 5 target XRAM[0xfded:0xfdee]",
+    "firmware_service": "0x2033, at most eight raw counts per explicit call",
+    "service_period": null,
+    "service_inputs": "Explicit slot5_service_calls requires an isolated slot 5 queue. Without service calls, peer pending flags are preserved.",
+    "scope": "Host case traces use the original Linux ELF and a simulated raw EC. The firmware model is opt-in and uses explicitly supplied XRAM state."
+  },
+  "legacy_quirk": [
+    "label_35 takes the immediate 0x960 even after the stored bytes change",
+    "Applied! appears even when the simulated device rejects both TMC writes",
+    "wrx90e_tmc_equal_active_keeps_pending_target: An in-range request equal to the active word leaves a previously queued different target pending."
+  ],
+  "original_instruction_cases": 14,
+  "simulated_core_cases": 50,
+  "simulated_host_cases": 14,
+  "simulated_firmware_cases": 36,
+  "core_test": "gui/tests/r4_wrx90_a_core_test.cpp",
+  "core_result": [
+    "WRX90E TMC host cases passed: 14",
+    "WRX90E TMC firmware cases passed: 36"
+  ],
+  "cases": [
+    {
+      "edit": "2399",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          true
+        ],
+        [
+          111,
+          127,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        1,
+        127
+      ],
+      "independent_grid": [
+        "0x01",
+        "0x7F"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "2400",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          true
+        ],
+        [
+          111,
+          128,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        1,
+        128
+      ],
+      "independent_grid": [
+        "0x01",
+        "0x80"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "2406",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          true
+        ],
+        [
+          111,
+          128,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        1,
+        128
+      ],
+      "independent_grid": [
+        "0x01",
+        "0x80"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "2407",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          true
+        ],
+        [
+          111,
+          129,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        1,
+        129
+      ],
+      "independent_grid": [
+        "0x01",
+        "0x81"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "409599",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          255,
+          true
+        ],
+        [
+          111,
+          255,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        255,
+        255
+      ],
+      "independent_grid": [
+        "0xFF",
+        "0xFF"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "409600",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          0,
+          true
+        ],
+        [
+          111,
+          0,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        0,
+        0
+      ],
+      "independent_grid": [
+        "0x00",
+        "0x00"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "412000",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          true
+        ],
+        [
+          111,
+          128,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        1,
+        128
+      ],
+      "independent_grid": [
+        "0x01",
+        "0x80"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "0",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          0,
+          true
+        ],
+        [
+          111,
+          0,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        0,
+        0
+      ],
+      "independent_grid": [
+        "0x00",
+        "0x00"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "invalid",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          0,
+          true
+        ],
+        [
+          111,
+          0,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        0,
+        0
+      ],
+      "independent_grid": [
+        "0x00",
+        "0x00"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "4294967296",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          0,
+          true
+        ],
+        [
+          111,
+          0,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        0,
+        0
+      ],
+      "independent_grid": [
+        "0x00",
+        "0x00"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "",
+      "write_bank": 3,
+      "ordered_writes": [],
+      "stored_bytes": [
+        165,
+        90
+      ],
+      "independent_grid": [
+        "0xA5",
+        "0x5A"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "412000",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          false
+        ],
+        [
+          111,
+          128,
+          true
+        ]
+      ],
+      "stored_bytes": [
+        165,
+        128
+      ],
+      "independent_grid": [
+        "0x80",
+        "0x01"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "412000",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          true
+        ],
+        [
+          111,
+          128,
+          false
+        ]
+      ],
+      "stored_bytes": [
+        1,
+        90
+      ],
+      "independent_grid": [
+        "0x80",
+        "0x01"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    },
+    {
+      "edit": "412000",
+      "write_bank": 3,
+      "ordered_writes": [
+        [
+          110,
+          1,
+          false
+        ],
+        [
+          111,
+          128,
+          false
+        ]
+      ],
+      "stored_bytes": [
+        165,
+        90
+      ],
+      "independent_grid": [
+        "0x80",
+        "0x01"
+      ],
+      "panel_label_35": 2400,
+      "notice": "Applied!"
+    }
+  ]
+}

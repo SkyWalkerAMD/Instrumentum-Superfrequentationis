@@ -1,0 +1,633 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "base_commit": "51135ba0100e2c89391769a1963b26ecea930096",
+  "implementation_commit": "2294c764bb834687c5eba532cf70b2152afbb937",
+  "hardware_accessed": false,
+  "windows_shared_core": {
+    "toolchain": {
+      "platform": "Windows x86-64",
+      "compiler": "LLVM MinGW 20261202 UCRT, Clang 23.1.7",
+      "cmake": "4.2.3",
+      "ninja": "1.13.0.git.kitware.jobserver-pipe-1",
+      "configuration": "Release with assertions enabled in each test executable"
+    },
+    "source": "Built the implementation commit with 12 verification-tree components in the BUILD_TESTING block. The later, single-line AMD source annotation was recompiled separately.",
+    "post_build_comment_check": {
+      "source": "gui/core/amd_pbo.cpp",
+      "line": 640,
+      "change": "Added an end-of-line legacy_quirk annotation for signed-byte forwarding",
+      "object_sha256_before_and_after": "d8e2f28de51c3b46a88d06caa6ab67e164402f06fed0483ba80fc472d941f4ba",
+      "core_archive_sha256_before_and_after": "5358cda7a83563db12e214dc450a0b6e25815ec22c3caa74950a57c987fb059d",
+      "amd_granite_shaper_core_test_exe_sha256_before_and_after": "0c881b60b44aaa66fd7067df1c4eef5ce5d34ab91927012480b7aadacfad3db0"
+    },
+    "warnings": "The existing amd_pm_core_test.cpp and amd_granite_pm_core_test.cpp translation units used -Wno-error=misleading-indentation. All production sources and R4 test translation units retained -Werror.",
+    "command": "ctest --test-dir FROZEN_BUILD -C Release -j 16 --output-on-failure --output-junit FROZEN_JUNIT",
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "new_components": 12,
+    "suite_seconds": 539.0,
+    "junit_sha256": "f967d5ff47deaeded4da5f442921791cbedc40da30a4bd8b697549e347863c8a",
+    "core_archive_sha256": "5358cda7a83563db12e214dc450a0b6e25815ec22c3caa74950a57c987fb059d",
+    "core_tree_git_oid": "ba8980c9323421938d183f109c3cd5f4ed5d23e4",
+    "test_sources_manifest_sha256": "4a1fada7238a2f00d51dfdfeaa8a7e7328f7151608001425fc270d11355afd4d",
+    "manifest_format": "Sort gui/tests/<CTestName>_test.cpp by path and concatenate one SHA-256, two spaces, path and LF per line. Source bytes are LF-normalized.",
+    "elapsed_seconds_by_test": {
+      "amd_apob_core": 0.361557,
+      "amd_curve_all_core": 46.2116,
+      "amd_curve_core": 65.761,
+      "amd_granite_controls_core": 89.8048,
+      "amd_granite_core_status_core": 0.0399581,
+      "amd_granite_curve_core": 55.5974,
+      "amd_granite_fmax_core": 147.07,
+      "amd_granite_mapping_core": 0.0776628,
+      "amd_granite_pm_core": 59.9304,
+      "amd_granite_scalar_core": 87.5958,
+      "amd_granite_shaper_core": 263.997,
+      "amd_oc_core": 123.886,
+      "amd_oc_cores_core": 102.962,
+      "amd_pbo_core": 101.578,
+      "amd_pbo_fmax_core": 105.054,
+      "amd_pbo_limits_core": 67.4277,
+      "amd_pbo_query_core": 36.4624,
+      "amd_pm_core": 5.08226,
+      "amd_pm_native_core": 539.196,
+      "amd_power_adjustment_core": 81.4033,
+      "board_trx50_core": 0.369608,
+      "board_w790_core": 0.506098,
+      "board_w890_core": 0.460865,
+      "board_wrx90e_core": 0.416592,
+      "hardware_core": 0.283945,
+      "helper_protocol_core": 0.225917,
+      "intel_avx_core": 4.71119,
+      "intel_bclk_voltage_core": 4.72476,
+      "intel_clock_core": 0.0341746,
+      "intel_energy_core": 0.322653,
+      "intel_iccmax_core": 6.44299,
+      "intel_limits_core": 0.482899,
+      "intel_memory_core": 0.128842,
+      "intel_oc_core": 10.913,
+      "intel_pl4_core": 0.20961,
+      "intel_thermal_core": 0.262828,
+      "intel_turbo_core": 0.36381,
+      "intel_tvb_core": 9.40462,
+      "intel_tvb_table_core": 6.25078,
+      "intel_tvb_table_edit_core": 6.26605,
+      "intel_uncore_core": 0.200648,
+      "intel_vf_core": 6.33745,
+      "memory_core": 50.4355,
+      "platform_core": 7.43461,
+      "pstates_core": 0.3376,
+      "r4_trx50_a_core": 0.291962,
+      "r4_trx50_b_core": 0.216731,
+      "r4_w790_a_core": 0.324369,
+      "r4_w790_b_core": 0.271998,
+      "r4_w890_a_core": 0.572573,
+      "r4_w890_b_core": 0.490183,
+      "r4_wrx90_a_core": 0.438896,
+      "r4_wrx90_b_core": 0.372331,
+      "r4_x870e_a_core": 0.442549,
+      "r4_x870e_b_core": 0.398587,
+      "r4_z790_a_core": 0.172117,
+      "r4_z790_b_core": 0.460573,
+      "spd_core": 0.857516,
+      "umc_capture_core": 0.216447
+    }
+  },
+  "replay_counts": {
+    "track_report_original_cases_A_B": {
+      "W790": [
+        55,
+        78
+      ],
+      "W890": [
+        61,
+        263
+      ],
+      "WRX90E": [
+        17,
+        270
+      ],
+      "TRX50": [
+        34,
+        16
+      ],
+      "Z790": [
+        37,
+        92
+      ],
+      "X870E": [
+        76,
+        78
+      ]
+    },
+    "track_report_total": 1077,
+    "additional_WRX90E_A_original_host_cases": 14,
+    "combined_original_cases_with_host": 1091,
+    "separate_X870E_A_direct_fixture_words": 36,
+    "workstation_boundary": {
+      "original_cases": 88,
+      "shared_core_cases": 302
+    },
+    "TR5_boundary": {
+      "original_cases": 52,
+      "shared_core_cases": 116
+    },
+    "supplementary_X870E_curve_shaper": {
+      "original_upload_rebuild_timelines": 4,
+      "original_MP5_receiver_calls": 24,
+      "cross_capture_comparisons": 4,
+      "offline_length_cases": 14
+    }
+  },
+  "replay_environment": {
+    "original_elf_member": "dist/octool-linux.zip!octool-linux/octool",
+    "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows_reference": "../octool-windows/Tool.exe",
+    "windows_reference_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "python_modules": [
+      "Unicorn 2.1.4",
+      "Capstone 5.0.9",
+      "pefile 2024.8.26"
+    ],
+    "probe_source_directory": "analysis/tools",
+    "probe_link_example": "clang++ -std=c++11 -O1 -static -Wall -Wextra -Werror -Igui/core analysis/tools/PROBE.cpp FROZEN_BUILD/liboctool_core.a -o FROZEN_BUILD/PROBE.exe",
+    "probes": [
+      "board-boundary-probe",
+      "r3-boundary-probe",
+      "r4-workstation-boundary-probe",
+      "r4-x870e-adversarial-probe"
+    ],
+    "w790_probe_output": "FRESH_W790_SIM_JSON is the companion shared-core comparison produced by the W790 adversarial invocation.",
+    "complete_reports_compared": 23,
+    "reports": [
+      {
+        "report": "docs/validation/r4-boundary-w790-w890.json",
+        "fresh_sha256": "2ecd1580d1fea38d2776c716502f7b81d194c4019801335001eb9edc22177869",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "4e6ced8dea58a258c75b8e5c202e26fbeebf3c4456eccc717832a6ce0d94480c",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-workstation-boundary.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--probe",
+          "FROZEN_BUILD/r4-workstation-boundary-probe.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-boundary-wrx90-trx50.json",
+        "fresh_sha256": "8410f0533997f00b296686b61207c9b06af5829a98369f113059c3e27381d4b6",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "6083e18fdf8501c34aab42dfd69e7f2c44c8f2a37678de5d1334399ced4d0059",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-tr5-board-boundaries.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--cap",
+          "WRX90E_1405_CAP",
+          "--probe",
+          "FROZEN_BUILD/r3-boundary-probe.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-trx50-a-rea.json",
+        "fresh_sha256": "d3b0e9c0a08c54b6d5c0ae6606ced6e4dc9901ab0ce5ab988f8a51bada84ef56",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "b92399ae14e3462b873271ee195f868041b07737ead12c7171d4d75a94bcf2c1",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-trx50-clocks.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-trx50-adversarial.json",
+        "fresh_sha256": "460f5ea73930289cdab2b55901ac32aae1d307baf53dc2f25f256da72ad98cc3",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "694030988e9ce660ce295c83bbe2b01b232d53b30e46765d1d4108820f6f0951",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-trx50-adversarial.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--probe",
+          "FROZEN_BUILD/board-boundary-probe.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-trx50-b-rea.json",
+        "fresh_sha256": "593bdee8269efdeb3b8c1cb6f584e154f918e9a0b5321e431bacbb09cb7797a4",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "d22eb09d010c7bfd4b1251a0281c3a77485bf9e864f1395d944b4bb160a70997",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-trx50-second-apply.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w790-a-rea.json",
+        "fresh_sha256": "cbc5bd5dee5747bd6640e38c517df50377b3572103e5d08502def95f5ec88602",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "b755de39dd6dce3a3344fcc46b9fbc3c26c5671f2f0e410289ae87d96f56c7da",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-w790-faon-ehv-ocp.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--windows",
+          "WINDOWS_TOOL_PE",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w790-adversarial-sim.json",
+        "fresh_sha256": "6a204bcbb0d54165956534c2b50113c7acb0a9a0419e41b5995e8976f4f6c07d",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "2551dfa65994c1c0ea68a1107aa00792d7eff562a85474bb0f68b9df6d3fb53c",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-w790-adversarial.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--windows",
+          "WINDOWS_TOOL_PE",
+          "--probe",
+          "FROZEN_BUILD/board-boundary-probe.exe",
+          "--probe-output",
+          "FRESH_W790_SIM_JSON",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w790-adversarial.json",
+        "fresh_sha256": "c18251ce8b4a3e3e316a807ce4af0747418d08d93c9355375c404a03a5ff58a1",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "2551dfa65994c1c0ea68a1107aa00792d7eff562a85474bb0f68b9df6d3fb53c",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-w790-adversarial.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--windows",
+          "WINDOWS_TOOL_PE",
+          "--probe",
+          "FROZEN_BUILD/board-boundary-probe.exe",
+          "--probe-output",
+          "FRESH_W790_SIM_JSON",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w790-b-rea.json",
+        "fresh_sha256": "9cda99b8dfe9ec7aba7de698b8eeeb2b6dd3957e39afc386707e4f1ccdc3b305",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "a4c1235f426c0ac712ff3984b4ae8981bb93aa886b4800bc3029a48db71d08f6",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-w790-rail-apply.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--windows",
+          "WINDOWS_TOOL_PE",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w890-a-rea.json",
+        "fresh_sha256": "b5cebfe91a00501bb16a8c28cc5952c943afdb285921bd82bc2b1a910047efb3",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "9beea5663da7254db288ae380c232c75b3d08bdb45e9c65df749386d9df9d0fa",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-w890-78f.py",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w890-adversarial.json",
+        "fresh_sha256": "c69ce8730cf1f83abfcdc8931a2dc42969208051ea6d394bea13608d6ab662ed",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "3572d9843cd8102f92d218cd1cd027fdbda4da95fd8555db0e7eac8256012621",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-w890-adversarial.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--probe",
+          "FROZEN_BUILD/board-boundary-probe.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-w890-b-rea.json",
+        "fresh_sha256": "6cc22f6728f5897ef290c2a15e891d58d1c9f6c1bc65bdf1c66e25d91b2f7fe5",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "236742cf689bf3de49dbedd0c72b39cb5cd46615d08fdc74b7f5dd55a0f1115e",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-w890-address-probe.py",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-wrx90-a-rea.json",
+        "fresh_sha256": "4401a950e377f023dc6220294ddb4e2ba5ae5c00447d5128393069f376b00120",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "dab8a514d0d04165c5638d53bacafe86a06a3290d57b00fa96457ef5c059ff58",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-wrx90-tmc-firmware.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--cap",
+          "WRX90E_1405_CAP",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-wrx90-a-sim.json",
+        "fresh_sha256": "acb8a561afc0e33dee81eac9540aaf2fcd63f3fa18d01adcb7c6a88ae89153e0",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "2b70c5f3b27692818b142b9c2e2e6ffe3d2aa459fed9b45e5d4e96b26cf49eb5",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tests/test_r4_wrx90_tmc_encoding.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--core-test",
+          "FROZEN_BUILD/r4_wrx90_a_core_test.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-wrx90-adversarial.json",
+        "fresh_sha256": "8d252da037ed8786267c78bde7d8515a7b557c9f8bb9de93e64694b3759fa035",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "e7f3ead9deabbcdfd61fdd06ab6dd5cf3119d1b597ff5f2f556d43b84c1c7e2f",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-wrx90-adversarial.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--capsule",
+          "WRX90E_1405_CAP",
+          "--probe",
+          "FROZEN_BUILD/r3-boundary-probe.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-wrx90-b-rea.json",
+        "fresh_sha256": "9e435b6a562f5436335a14b40292838599dbc838ae4ea34eadcc1da1539c4a66",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "63e528b68498fe51fc5de34a82ce9b95877a13c61ee194a1589159734992bd02",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-wrx90-constructor-probes.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-x870e-a-rea.json",
+        "fresh_sha256": "8588752664d134cc90b775bd5fb7881d53c2c31dc7340ab2e5d9d1b567d0cf45",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "da1c30db79a276b6d439a41d1051235b5e20f5d9b27970205b17a4db3f96730a",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/firmware-granite-r4-target-rows.py",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-x870e-adversarial.json",
+        "fresh_sha256": "7ffc9252c292cb20aa50fbd69a4bc5a84f92787e12cde666c3c115406412e495",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "aa774901ab9f3755440d768bb810fb25263fc7b22ca3e5d38a6bf33447db0d19",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-x870e-adversarial.py",
+          "--probe",
+          "FROZEN_BUILD/r4-x870e-adversarial-probe.exe",
+          "--scratch",
+          "PROJECT_SCRATCH",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-x870e-b-rea.json",
+        "fresh_sha256": "6dd9aeac787d50390e263119934dc00d3dd688a1c5b685a59b74210ef893dfb7",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "b7afe32fc61175d69c033f05f17ad03e20970204255acf021af27f5936770f7a",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-x870e-apob-pair.py",
+          "--provider-a",
+          "build/firmware-input/uefi-granite-topology-provider-a.bin",
+          "--provider-b",
+          "build/firmware-input/uefi-granite-topology-provider-b.bin",
+          "--fixtures",
+          "analysis/fixtures",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-x870e-shaper-boundary.json",
+        "fresh_sha256": "08bb9af56145e1e5dc68bdabf564cfd9d0cada4089849cb39fe89eb284a0ef3d",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "6d4dcec376be01dbec697ac90707e72bf91bd9b1ae5d91b0e7ee6de0de47ab81",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-x870e-shaper-boundary.py",
+          "--dxe",
+          "build/firmware-input/uefi-granite-register-service.bin",
+          "--smu",
+          "build/firmware-input/smu-62-54-body.bin",
+          "--smu-study",
+          "build/firmware-evidence/smu/smu-study.json",
+          "--mp5",
+          "build/firmware-input/mp5-62-54-body.bin",
+          "--mp5-study",
+          "build/firmware-evidence/mp5/smu-study.json",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-z790-a-rea.json",
+        "fresh_sha256": "719472f2c379fc7879c9c85e70505209f7b8d3a7884de33bf21dee0c36153f0a",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "10dd4d3be7d621d60cd71c8bd375f22678f4242bd3300b7ccc6616cb3ba52495",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-z790-adjacent-mmio.py",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-z790-adversarial.json",
+        "fresh_sha256": "3d8ca1fb1e3aa79070d9a345daddf3445235dd2866fcf7321eee07e34ec473a2",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "71091ec7c7b3f5ab0a4d9d917e80793d87b9f890000511e16e990be23f6a6b23",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/check-r4-z790-adversarial.py",
+          "--elf",
+          "ORIGINAL_ELF",
+          "--probe",
+          "FROZEN_BUILD/r3-boundary-probe.exe",
+          "--output",
+          "FRESH_JSON"
+        ]
+      },
+      {
+        "report": "docs/validation/r4-z790-b-rea.json",
+        "fresh_sha256": "bbb1df9fa70b2b419742ecc7cb10b5549226e2f75a955396bb204e54b765ec47",
+        "complete_json_equal": true,
+        "bytes_equal": true,
+        "producer_sha256": "af3ea03ad557e7726cca25d80b8eefb77af4693958c0b2795a7d026b1fbaacea",
+        "regenerate": [
+          "python",
+          "-B",
+          "analysis/tools/replay-r4-z790-primary.py",
+          "ORIGINAL_ELF",
+          "--output",
+          "FRESH_JSON"
+        ]
+      }
+    ]
+  },
+  "linux_cli": {
+    "binary_sha256": "8cc7123520255b2a9d0ec93533bb5f9ad8a4426195974903769fe260494339b5",
+    "hardware_accessed": false,
+    "primary_subprocesses": 34,
+    "primary_track_counts": {
+      "W790 A": 4,
+      "W790 B": 3,
+      "W890 A": 4,
+      "W890 B": 3,
+      "WRX90E A": 3,
+      "WRX90E B": 2,
+      "TRX50 A": 2,
+      "TRX50 B": 2,
+      "Z790 A": 3,
+      "Z790 B": 2,
+      "X870E A": 3,
+      "X870E B": 3
+    },
+    "primary_report": "docs/validation/r4-cli.json",
+    "primary_report_sha256": "4ea20279f2fa29a45457f2988c604ff4a60f504d63f6fe213bf2dd8b64aa0900",
+    "primary_script": "cli/test_r4_platforms.py",
+    "primary_script_sha256": "0b1b5c465031ae78c88fb981d38db563b63f3618492fcaaccc3b0eb7f20e0f8d",
+    "toolchain": "Linux x86-64 GCC, CMake Debug -O0",
+    "simulated_only": true,
+    "command": "python3 -B cli/test_r4_platforms.py OCTOOL_CLI --output PRIMARY_JSON",
+    "additional_processes": {
+      "analysis/tools/check-r4-trx50-clocks.py": {
+        "by_board": {
+          "trx50": 23,
+          "wrx90e": 23
+        },
+        "passed": 46
+      },
+      "analysis/tools/check-r4-z790-mmio-rows.py": {
+        "passed": 37
+      }
+    },
+    "primary_plus_two_differentials": 117,
+    "cli_guest_serial_sha256": "feeff6dffd0bd987a635647af2c6c1bff68c00223166e0f3a874ca862a4b2014",
+    "qt_syntax_check": "Qt 5.15.13 C++11 syntax checks of the changed panels passed in the CLI guest.",
+    "supplementary_curve_shaper": {
+      "report": "docs/validation/r4-x870e-shaper-cli.json",
+      "report_sha256": "d469364881b72b843eb833b39a76fff4a06a6940dc31f0a925b5dcd3638be869",
+      "accepted": 12,
+      "expected_rejections": 11,
+      "passed": 23
+    },
+    "total_cli_subprocesses": 140
+  },
+  "deferred_by_request": [
+    "Offline Ubuntu dual-version Qt validation",
+    "1,780-file full JSON regression"
+  ]
+}

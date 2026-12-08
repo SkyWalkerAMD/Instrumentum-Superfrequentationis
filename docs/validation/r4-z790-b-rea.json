@@ -1,0 +1,1707 @@
+{
+  "platform": "Z790",
+  "track": "B",
+  "hardware_accessed": false,
+  "module": "OCPak_1506/octool-linux/octool",
+  "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "image_base": "0x0",
+  "method": "Continuous original x86-64 instructions 0x30465b..0x3049d0, including three native helpers. MSR reads/writes, allocation and C++ stream/string library services are simulated. Each numeric operand is captured at its original ostream call. The complete window publishes later.",
+  "functions": {
+    "intel_adl_memtime::timings_adl3": {
+      "rva": "0x3043b0",
+      "bytes": 13982,
+      "sha256": "3efb87880b9323a58f804b72159dac9b33605350d81da8ba0e5b19cdc536fe8d"
+    },
+    "intel_adl_memtime::getval_frommem2": {
+      "rva": "0x23b000",
+      "bytes": 218,
+      "sha256": "b8be0513e203258a024688f46e79add8f3ee76a234069b56c47d98bc0cdfa4fa"
+    },
+    "intel_adl_memtime::make_vec": {
+      "rva": "0x28e190",
+      "bytes": 349,
+      "sha256": "c6e9ffa5c01af5b33e1aef41ff3d0669d2c81648a8349abbb702222c3f084dad"
+    },
+    "max_valuefrombits": {
+      "rva": "0x4b32c0",
+      "bytes": 19,
+      "sha256": "2578fa21f4c1dcbbd9e0293c55b1be8de96f86673af18fa094bb18ba74d5ffb3"
+    }
+  },
+  "controls": [
+    {
+      "field": "TCL",
+      "mailbox_index": "0x11",
+      "low": 16,
+      "high": 22,
+      "display_bias": 0,
+      "literal_rva": "0x164de2c",
+      "instructions": [
+        {
+          "role": "getval_call",
+          "rva": "0x30467c",
+          "bytes": "e87f69f3ff"
+        },
+        {
+          "role": "label_lea",
+          "rva": "0x3046c1",
+          "bytes": "4c8d2564973401"
+        },
+        {
+          "role": "ostream_value_call",
+          "rva": "0x3046f8",
+          "bytes": "e83385e4ff"
+        }
+      ]
+    },
+    {
+      "field": "tRCD",
+      "mailbox_index": "0x7",
+      "low": 19,
+      "high": 26,
+      "display_bias": 0,
+      "literal_rva": "0x15d26bf",
+      "instructions": [
+        {
+          "role": "getval_call",
+          "rva": "0x304762",
+          "bytes": "e89968f3ff"
+        },
+        {
+          "role": "label_lea",
+          "rva": "0x3047aa",
+          "bytes": "4c8d350edf2c01"
+        },
+        {
+          "role": "ostream_value_call",
+          "rva": "0x3047e1",
+          "bytes": "e84a84e4ff"
+        }
+      ]
+    },
+    {
+      "field": "tRP",
+      "mailbox_index": "0x6",
+      "low": 0,
+      "high": 7,
+      "display_bias": 0,
+      "literal_rva": "0x15df7e4",
+      "instructions": [
+        {
+          "role": "getval_call",
+          "rva": "0x304838",
+          "bytes": "e8c367f3ff"
+        },
+        {
+          "role": "label_lea",
+          "rva": "0x30487d",
+          "bytes": "4c8d3560af2d01"
+        },
+        {
+          "role": "ostream_value_call",
+          "rva": "0x3048b4",
+          "bytes": "e87783e4ff"
+        }
+      ]
+    },
+    {
+      "field": "tRAS",
+      "mailbox_index": "0x7",
+      "low": 10,
+      "high": 18,
+      "display_bias": 0,
+      "literal_rva": "0x15df7ef",
+      "instructions": [
+        {
+          "role": "getval_call",
+          "rva": "0x30490e",
+          "bytes": "e8ed66f3ff"
+        },
+        {
+          "role": "label_lea",
+          "rva": "0x304956",
+          "bytes": "4c8d3592ae2d01"
+        },
+        {
+          "role": "ostream_value_call",
+          "rva": "0x30498d",
+          "bytes": "e89e82e4ff"
+        }
+      ]
+    }
+  ],
+  "legacy_quirk": [
+    "z790_adl_mailbox_unconfirmed_value_printed"
+  ],
+  "quirk_evidence": {
+    "source": "getval_frommem2",
+    "trace": "101 busy replies or nonzero completion code",
+    "polling": [
+      {
+        "rva": "0x23b072",
+        "bytes": "792b"
+      },
+      {
+        "rva": "0x23b074",
+        "bytes": "bb64000000"
+      },
+      {
+        "rva": "0x23b082",
+        "bytes": "741b"
+      },
+      {
+        "rva": "0x23b09d",
+        "bytes": "78e1"
+      },
+      {
+        "rva": "0x23b09f",
+        "bytes": "4529f5"
+      },
+      {
+        "rva": "0x23b0b6",
+        "bytes": "21d8"
+      }
+    ],
+    "effect": "The original formatter receives the masked final low DWORD."
+  },
+  "case_counts": {
+    "independent_targets": 4,
+    "one_hot_and_inverted_dwords": 64,
+    "capture_and_status_cases": 24,
+    "total": 92
+  },
+  "one_hot_and_inverted_dwords": [
+    [
+      "0x1",
+      [
+        0,
+        0,
+        1,
+        0
+      ]
+    ],
+    [
+      "0xfffffffe",
+      [
+        127,
+        255,
+        254,
+        511
+      ]
+    ],
+    [
+      "0x2",
+      [
+        0,
+        0,
+        2,
+        0
+      ]
+    ],
+    [
+      "0xfffffffd",
+      [
+        127,
+        255,
+        253,
+        511
+      ]
+    ],
+    [
+      "0x4",
+      [
+        0,
+        0,
+        4,
+        0
+      ]
+    ],
+    [
+      "0xfffffffb",
+      [
+        127,
+        255,
+        251,
+        511
+      ]
+    ],
+    [
+      "0x8",
+      [
+        0,
+        0,
+        8,
+        0
+      ]
+    ],
+    [
+      "0xfffffff7",
+      [
+        127,
+        255,
+        247,
+        511
+      ]
+    ],
+    [
+      "0x10",
+      [
+        0,
+        0,
+        16,
+        0
+      ]
+    ],
+    [
+      "0xffffffef",
+      [
+        127,
+        255,
+        239,
+        511
+      ]
+    ],
+    [
+      "0x20",
+      [
+        0,
+        0,
+        32,
+        0
+      ]
+    ],
+    [
+      "0xffffffdf",
+      [
+        127,
+        255,
+        223,
+        511
+      ]
+    ],
+    [
+      "0x40",
+      [
+        0,
+        0,
+        64,
+        0
+      ]
+    ],
+    [
+      "0xffffffbf",
+      [
+        127,
+        255,
+        191,
+        511
+      ]
+    ],
+    [
+      "0x80",
+      [
+        0,
+        0,
+        128,
+        0
+      ]
+    ],
+    [
+      "0xffffff7f",
+      [
+        127,
+        255,
+        127,
+        511
+      ]
+    ],
+    [
+      "0x100",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xfffffeff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x200",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xfffffdff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x400",
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    [
+      "0xfffffbff",
+      [
+        127,
+        255,
+        255,
+        510
+      ]
+    ],
+    [
+      "0x800",
+      [
+        0,
+        0,
+        0,
+        2
+      ]
+    ],
+    [
+      "0xfffff7ff",
+      [
+        127,
+        255,
+        255,
+        509
+      ]
+    ],
+    [
+      "0x1000",
+      [
+        0,
+        0,
+        0,
+        4
+      ]
+    ],
+    [
+      "0xffffefff",
+      [
+        127,
+        255,
+        255,
+        507
+      ]
+    ],
+    [
+      "0x2000",
+      [
+        0,
+        0,
+        0,
+        8
+      ]
+    ],
+    [
+      "0xffffdfff",
+      [
+        127,
+        255,
+        255,
+        503
+      ]
+    ],
+    [
+      "0x4000",
+      [
+        0,
+        0,
+        0,
+        16
+      ]
+    ],
+    [
+      "0xffffbfff",
+      [
+        127,
+        255,
+        255,
+        495
+      ]
+    ],
+    [
+      "0x8000",
+      [
+        0,
+        0,
+        0,
+        32
+      ]
+    ],
+    [
+      "0xffff7fff",
+      [
+        127,
+        255,
+        255,
+        479
+      ]
+    ],
+    [
+      "0x10000",
+      [
+        1,
+        0,
+        0,
+        64
+      ]
+    ],
+    [
+      "0xfffeffff",
+      [
+        126,
+        255,
+        255,
+        447
+      ]
+    ],
+    [
+      "0x20000",
+      [
+        2,
+        0,
+        0,
+        128
+      ]
+    ],
+    [
+      "0xfffdffff",
+      [
+        125,
+        255,
+        255,
+        383
+      ]
+    ],
+    [
+      "0x40000",
+      [
+        4,
+        0,
+        0,
+        256
+      ]
+    ],
+    [
+      "0xfffbffff",
+      [
+        123,
+        255,
+        255,
+        255
+      ]
+    ],
+    [
+      "0x80000",
+      [
+        8,
+        1,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xfff7ffff",
+      [
+        119,
+        254,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x100000",
+      [
+        16,
+        2,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xffefffff",
+      [
+        111,
+        253,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x200000",
+      [
+        32,
+        4,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xffdfffff",
+      [
+        95,
+        251,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x400000",
+      [
+        64,
+        8,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xffbfffff",
+      [
+        63,
+        247,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x800000",
+      [
+        0,
+        16,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xff7fffff",
+      [
+        127,
+        239,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x1000000",
+      [
+        0,
+        32,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xfeffffff",
+      [
+        127,
+        223,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x2000000",
+      [
+        0,
+        64,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xfdffffff",
+      [
+        127,
+        191,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x4000000",
+      [
+        0,
+        128,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xfbffffff",
+      [
+        127,
+        127,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x8000000",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xf7ffffff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x10000000",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xefffffff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x20000000",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xdfffffff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x40000000",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0xbfffffff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ],
+    [
+      "0x80000000",
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "0x7fffffff",
+      [
+        127,
+        255,
+        255,
+        511
+      ]
+    ]
+  ],
+  "cases": [
+    {
+      "case": "independent four-row replies",
+      "target": 1,
+      "transactions": [
+        {
+          "request": "0x8001111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8001071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8001061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8001071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "independent four-row replies",
+      "target": 2,
+      "transactions": [
+        {
+          "request": "0x8002111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8002071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8002061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8002071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "independent four-row replies",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 2,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate",
+      "gui_cli_fixture": {
+        "path": "analysis/fixtures/z790-adl-primary-simulated.json",
+        "sha256": "9dfba0844c20325e12815543e695f2eaea14006e1956b58a46e32a96d6b2b377",
+        "presence_mask": 6,
+        "selected_row": 0
+      }
+    },
+    {
+      "case": "independent four-row replies",
+      "target": 4,
+      "transactions": [
+        {
+          "request": "0x8004111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8004071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8004061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8004071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "empty capture before first Rdmsr",
+      "injected_row": "TCL",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 0,
+          "last_reply": null,
+          "field": "TCL",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 0,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "partial busy prefix",
+      "injected_row": "TCL",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 2,
+          "last_reply": "0x8000000000350000",
+          "field": "TCL",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 0,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "99 busy replies followed by success",
+      "injected_row": "TCL",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 100,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "100 busy replies followed by success",
+      "injected_row": "TCL",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 101,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "final busy reply still supplies displayed data",
+      "injected_row": "TCL",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 101,
+          "last_reply": "0x8000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "nonzero completion code still supplies displayed data",
+      "injected_row": "TCL",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000005300350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "empty capture before first Rdmsr",
+      "injected_row": "tRCD",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 0,
+          "last_reply": null,
+          "field": "tRCD",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 1,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "partial busy prefix",
+      "injected_row": "tRCD",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 2,
+          "last_reply": "0x8000000002a80000",
+          "field": "tRCD",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 1,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "99 busy replies followed by success",
+      "injected_row": "tRCD",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 100,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "100 busy replies followed by success",
+      "injected_row": "tRCD",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 101,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "final busy reply still supplies displayed data",
+      "injected_row": "tRCD",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 101,
+          "last_reply": "0x8000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "nonzero completion code still supplies displayed data",
+      "injected_row": "tRCD",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000005302a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "empty capture before first Rdmsr",
+      "injected_row": "tRP",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 0,
+          "last_reply": null,
+          "field": "tRP",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 2,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "partial busy prefix",
+      "injected_row": "tRP",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 2,
+          "last_reply": "0x8000000000000039",
+          "field": "tRP",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 2,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "99 busy replies followed by success",
+      "injected_row": "tRP",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 100,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "100 busy replies followed by success",
+      "injected_row": "tRP",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 101,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "final busy reply still supplies displayed data",
+      "injected_row": "tRP",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 101,
+          "last_reply": "0x8000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "nonzero completion code still supplies displayed data",
+      "injected_row": "tRP",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000005300000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "empty capture before first Rdmsr",
+      "injected_row": "tRAS",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 0,
+          "last_reply": null,
+          "field": "tRAS",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 3,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "partial busy prefix",
+      "injected_row": "tRAS",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 2,
+          "last_reply": "0x8000000000051800",
+          "field": "tRAS",
+          "stream_value": null
+        }
+      ],
+      "completed_stream_rows": 3,
+      "stop": "capture_ended_at_Rdmsr"
+    },
+    {
+      "case": "99 busy replies followed by success",
+      "injected_row": "tRAS",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 100,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "100 busy replies followed by success",
+      "injected_row": "tRAS",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 101,
+          "last_reply": "0x0000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "final busy reply still supplies displayed data",
+      "injected_row": "tRAS",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 101,
+          "last_reply": "0x8000000000051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    },
+    {
+      "case": "nonzero completion code still supplies displayed data",
+      "injected_row": "tRAS",
+      "target": 3,
+      "transactions": [
+        {
+          "request": "0x8003111e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000350000",
+          "field": "TCL",
+          "stream_value": 53
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000002a80000",
+          "field": "tRCD",
+          "stream_value": 85
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": 1,
+          "last_reply": "0x0000000000000039",
+          "field": "tRP",
+          "stream_value": 57
+        },
+        {
+          "request": "0x8003071e00000000",
+          "reads": 1,
+          "last_reply": "0x0000005300051800",
+          "field": "tRAS",
+          "stream_value": 326
+        }
+      ],
+      "completed_stream_rows": 4,
+      "stop": "next_row_CMD_Rate"
+    }
+  ]
+}

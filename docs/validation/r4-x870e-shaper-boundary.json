@@ -1,0 +1,482 @@
+{
+  "platform": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503",
+  "smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "schema": 1,
+  "source_sha256": {
+    "dxe": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "synthetic_host_qz": "6b0f6b51b1af45e59237dcf0d83457c976f23d29cd353a5ac2fbe4e3f78d4908"
+  },
+  "instruction_anchors": {
+    "dxe_rva": "0xe91",
+    "dxe_entry_bytes": "85db0f852a040000",
+    "smu_image_pc": [
+      {
+        "pc": "0x2ab74",
+        "bytes": "366100",
+        "text": "entry a1,0x30"
+      },
+      {
+        "pc": "0x2ab9a",
+        "bytes": "00bb23",
+        "text": "sext a11,a11,7"
+      },
+      {
+        "pc": "0x2aba3",
+        "bytes": "00cc23",
+        "text": "sext a12,a12,7"
+      }
+    ],
+    "mp5_image_pc": [
+      {
+        "pc": "0x2a048",
+        "bytes": "366100",
+        "text": "entry a1,0x30"
+      },
+      {
+        "pc": "0x2a073",
+        "bytes": "00cc23",
+        "text": "sext a12,a12,7"
+      }
+    ]
+  },
+  "counts": {
+    "native_timelines": 4,
+    "native_mp5_receives": 24,
+    "cross_capture_comparisons": 4,
+    "offline_length_controls": 14
+  },
+  "legacy_quirk": [
+    "x870e_curve_shaper_forwarded_signed_byte_wrap"
+  ],
+  "timelines": [
+    {
+      "name": "upper-a",
+      "initial_two_cells": [
+        [
+          1,
+          29
+        ],
+        [
+          127,
+          1
+        ]
+      ],
+      "committed_table_sha256": "a5e3c3ac155abcfccf499ed404e741ebb0397ca89a8eee108c83b01d059e1135",
+      "upload_trace": {
+        "name": "upper-a",
+        "dxe_instruction_trace": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+        "smu_instruction_trace": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c",
+        "delivered_selectors": [
+          5,
+          16
+        ],
+        "transfers": [
+          [
+            12817867584,
+            79044,
+            1428
+          ]
+        ],
+        "upload_ack": [
+          1
+        ]
+      },
+      "native_rebuild_trace_sha256": "5effef59ca43225bb5d496406cbcbaca7244bdf5aff9604ef8d1d83d94c83948",
+      "message_words": [
+        "0x00801e00",
+        "0x00000001",
+        "0x00000002",
+        "0x00000003",
+        "0x00000004",
+        "0x00000080"
+      ],
+      "output_two_cells": [
+        30,
+        -128
+      ],
+      "mp5_before_commit_equals_after": true,
+      "commit_service_calls": [
+        "rebuild_fuse_plus_margin_model",
+        "rebuild_core_interpolations",
+        "ack"
+      ],
+      "own_host_vs_pre": [
+        15,
+        15,
+        true
+      ],
+      "own_host_vs_post": [
+        15,
+        15,
+        true
+      ],
+      "host_sha256": "dc6b58576943b81584f055dd7e7cb839d049f363a2200e5a730c44b24f3afb59",
+      "pre_sha256": "dce220323ed881d1039f61c7a8847a8d2ac6e9abe444d55500ecc08bfb98b8d4",
+      "post_sha256": "dce220323ed881d1039f61c7a8847a8d2ac6e9abe444d55500ecc08bfb98b8d4"
+    },
+    {
+      "name": "upper-b",
+      "initial_two_cells": [
+        [
+          0,
+          31
+        ],
+        [
+          -128,
+          0
+        ]
+      ],
+      "committed_table_sha256": "a5e3c3ac155abcfccf499ed404e741ebb0397ca89a8eee108c83b01d059e1135",
+      "upload_trace": {
+        "name": "upper-b",
+        "dxe_instruction_trace": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+        "smu_instruction_trace": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c",
+        "delivered_selectors": [
+          5,
+          16
+        ],
+        "transfers": [
+          [
+            12817867584,
+            79044,
+            1428
+          ]
+        ],
+        "upload_ack": [
+          1
+        ]
+      },
+      "native_rebuild_trace_sha256": "5effef59ca43225bb5d496406cbcbaca7244bdf5aff9604ef8d1d83d94c83948",
+      "message_words": [
+        "0x00801e00",
+        "0x00000001",
+        "0x00000002",
+        "0x00000003",
+        "0x00000004",
+        "0x00000080"
+      ],
+      "output_two_cells": [
+        30,
+        -128
+      ],
+      "mp5_before_commit_equals_after": true,
+      "commit_service_calls": [
+        "rebuild_fuse_plus_margin_model",
+        "rebuild_core_interpolations",
+        "ack"
+      ],
+      "own_host_vs_pre": [
+        15,
+        15,
+        true
+      ],
+      "own_host_vs_post": [
+        15,
+        14,
+        false
+      ],
+      "host_sha256": "036a92ec4cbb8863831f7829bfca626d294f02a4673bf52a8d35aab27ddf822d",
+      "pre_sha256": "e5998431e07484f541ed8877029176dbe89b6dd083f0048e3e9c8d50ca3ee757",
+      "post_sha256": "7f49534c6b6fba3e949c6e2b5b2d251bc0f1f8020bd07c0c55ecd7754aa51a9f"
+    },
+    {
+      "name": "lower-a",
+      "initial_two_cells": [
+        [
+          2,
+          -49
+        ],
+        [
+          -128,
+          -1
+        ]
+      ],
+      "committed_table_sha256": "47a960eda73014b1ed7e9e12b3ef3019c0bf2a21f83c036da35ccd1690ce6db4",
+      "upload_trace": {
+        "name": "lower-a",
+        "dxe_instruction_trace": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+        "smu_instruction_trace": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c",
+        "delivered_selectors": [
+          5,
+          16
+        ],
+        "transfers": [
+          [
+            12817867584,
+            79044,
+            1428
+          ]
+        ],
+        "upload_ack": [
+          1
+        ]
+      },
+      "native_rebuild_trace_sha256": "5effef59ca43225bb5d496406cbcbaca7244bdf5aff9604ef8d1d83d94c83948",
+      "message_words": [
+        "0x007fd100",
+        "0x00000001",
+        "0x00000002",
+        "0x00000003",
+        "0x00000004",
+        "0x00000080"
+      ],
+      "output_two_cells": [
+        -47,
+        127
+      ],
+      "mp5_before_commit_equals_after": true,
+      "commit_service_calls": [
+        "rebuild_fuse_plus_margin_model",
+        "rebuild_core_interpolations",
+        "ack"
+      ],
+      "own_host_vs_pre": [
+        15,
+        15,
+        true
+      ],
+      "own_host_vs_post": [
+        15,
+        15,
+        true
+      ],
+      "host_sha256": "67e870355c2bba0ded0d2cd2dee9ac82788b8ea9a15b377fffffdca4591629a9",
+      "pre_sha256": "353b98e07d23e02faf0d60a04a490acb8a510f39abb591c539cbd35cdaa712c5",
+      "post_sha256": "353b98e07d23e02faf0d60a04a490acb8a510f39abb591c539cbd35cdaa712c5"
+    },
+    {
+      "name": "lower-b",
+      "initial_two_cells": [
+        [
+          3,
+          -51
+        ],
+        [
+          127,
+          0
+        ]
+      ],
+      "committed_table_sha256": "47a960eda73014b1ed7e9e12b3ef3019c0bf2a21f83c036da35ccd1690ce6db4",
+      "upload_trace": {
+        "name": "lower-b",
+        "dxe_instruction_trace": "9ba24c88fab863c67c3338e7479dfe4f898378a2a0c71f3175398d656912a795",
+        "smu_instruction_trace": "a4e8b06aee8b92858eea14abc658d3838a7a8c2951f9a923962d27831689712c",
+        "delivered_selectors": [
+          5,
+          16
+        ],
+        "transfers": [
+          [
+            12817867584,
+            79044,
+            1428
+          ]
+        ],
+        "upload_ack": [
+          1
+        ]
+      },
+      "native_rebuild_trace_sha256": "5effef59ca43225bb5d496406cbcbaca7244bdf5aff9604ef8d1d83d94c83948",
+      "message_words": [
+        "0x007fd100",
+        "0x00000001",
+        "0x00000002",
+        "0x00000003",
+        "0x00000004",
+        "0x00000080"
+      ],
+      "output_two_cells": [
+        -47,
+        127
+      ],
+      "mp5_before_commit_equals_after": true,
+      "commit_service_calls": [
+        "rebuild_fuse_plus_margin_model",
+        "rebuild_core_interpolations",
+        "ack"
+      ],
+      "own_host_vs_pre": [
+        15,
+        15,
+        true
+      ],
+      "own_host_vs_post": [
+        15,
+        14,
+        false
+      ],
+      "host_sha256": "047b5fba5b7d9639325b5952afeff64ae39b1cb9769c56e4d58efc3632afdafb",
+      "pre_sha256": "81d8800d5c00bad9a0733528e6ddcca05c35ca8efb2feba1b751bcc5a4ec69e7",
+      "post_sha256": "9bbf058164cdf69650d14f1fbbd0e9963aaba416ef3b7a5373437490319caab5"
+    }
+  ],
+  "cross_capture": [
+    {
+      "family": "upper",
+      "comparison": "A-host/B-local",
+      "matching_host_baselines": 13,
+      "matching_host_saved": 13,
+      "upload_prefix_matches": false,
+      "matching_mp5_points": 15,
+      "matrix_sha256": "a5e3c3ac155abcfccf499ed404e741ebb0397ca89a8eee108c83b01d059e1135",
+      "same_emulator_instance": false,
+      "same_boot_verified": false,
+      "mp5_commit_verified": false
+    },
+    {
+      "family": "upper",
+      "comparison": "B-host/A-local",
+      "matching_host_baselines": 13,
+      "matching_host_saved": 13,
+      "upload_prefix_matches": false,
+      "matching_mp5_points": 15,
+      "matrix_sha256": "a5e3c3ac155abcfccf499ed404e741ebb0397ca89a8eee108c83b01d059e1135",
+      "same_emulator_instance": false,
+      "same_boot_verified": false,
+      "mp5_commit_verified": false
+    },
+    {
+      "family": "lower",
+      "comparison": "A-host/B-local",
+      "matching_host_baselines": 13,
+      "matching_host_saved": 13,
+      "upload_prefix_matches": false,
+      "matching_mp5_points": 15,
+      "matrix_sha256": "47a960eda73014b1ed7e9e12b3ef3019c0bf2a21f83c036da35ccd1690ce6db4",
+      "same_emulator_instance": false,
+      "same_boot_verified": false,
+      "mp5_commit_verified": false
+    },
+    {
+      "family": "lower",
+      "comparison": "B-host/A-local",
+      "matching_host_baselines": 13,
+      "matching_host_saved": 13,
+      "upload_prefix_matches": false,
+      "matching_mp5_points": 15,
+      "matrix_sha256": "47a960eda73014b1ed7e9e12b3ef3019c0bf2a21f83c036da35ccd1690ce6db4",
+      "same_emulator_instance": false,
+      "same_boot_verified": false,
+      "mp5_commit_verified": false
+    }
+  ],
+  "offline_capture_lengths": [
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 0,
+      "complete_binary32_words": 0,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 55,
+      "complete_binary32_words": 13,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 56,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 57,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 58,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 59,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "upper",
+      "mp5_capture_bytes": 60,
+      "complete_binary32_words": 15,
+      "complete_table": true,
+      "expected_cli_matching_points": 15,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 0,
+      "complete_binary32_words": 0,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 55,
+      "complete_binary32_words": 13,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 56,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 57,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 58,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 59,
+      "complete_binary32_words": 14,
+      "complete_table": false,
+      "expected_cli_matching_points": null,
+      "same_boot_verified": false
+    },
+    {
+      "family": "lower",
+      "mp5_capture_bytes": 60,
+      "complete_binary32_words": 15,
+      "complete_table": true,
+      "expected_cli_matching_points": 15,
+      "same_boot_verified": false
+    }
+  ],
+  "evidence_scope": "Original DXE register/upload sequence, SMU upload/rebuild slices and MP5 handler. Host memory, delivery and completion are simulated. The rebuild is entered explicitly; physical callback invocation, MP5 commit and capture identity cannot be inferred from files. Commit services are observed at their call boundaries. Short files are import controls."
+}

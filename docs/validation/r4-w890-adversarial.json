@@ -1,0 +1,390 @@
+{
+  "platform": "W890",
+  "hardware_accessed": false,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "method": "Original ELF slices in Unicorn contrasted with the current public decodeBoardPanelCapture through analysis/tools/board-boundary-probe.cpp. EC data, Qt access and allocation are simulated.",
+  "replay": "python -B analysis/tools/check-r4-w890-adversarial.py --elf ORIGINAL_ELF --probe BOARD_BOUNDARY_PROBE --check docs/validation/r4-w890-adversarial.json",
+  "original_scenario_count": 65,
+  "native_decoder_capture_count": 69,
+  "groups": {
+    "two_dvid_sources": 24,
+    "both_rows_at_different_lengths": 10,
+    "missing_ec_transaction": 12,
+    "first_short_block_wins_over_tail": 8,
+    "overlong_blocks_distinct_exponents": 2,
+    "both_constructors_same_heap": 7,
+    "separate_dialog_trace_source": 3,
+    "original_gate_wire_order": 2
+  },
+  "all_observations_sha256": "ffa775e066cd9b3f4d7f5e380b2318d5d8bb7d26b48f0c1963fad58b0d297e96",
+  "source_rva": {
+    "mc_rows": [
+      "0xa48362",
+      "0xa4839c"
+    ],
+    "ec_reader": "0x3d4070",
+    "board_probe": "0xa3ebbd",
+    "independent_dialog_construction": [
+      "0xa4a5a3",
+      "0xa4a623"
+    ],
+    "dialog_constructor_slice_sha256": "359569cd0b132cfdb51f9ccc084aa6215ef1e4f25bcc69d1e484c636bb3844bc"
+  },
+  "ec_gate_wire_order": {
+    "schema1": "In the historical VRM trace, bank=0 and index=4 are the first and second original arguments. The port mock observes register 0 in EC bank 4.",
+    "spans": {
+      "wrapper": {
+        "rva": "0x4b2950",
+        "size": 32,
+        "sha256": "643246a3ca377ee0d66507bc00ffd49728eb40a020af18d5956e62827723daf6"
+      },
+      "write_gate": {
+        "rva": "0xa7da50",
+        "size": 128,
+        "sha256": "e1bb545c6c5fb8fb716b76e56f1099c7f3af4fc4807d194ad40a8d96d6d561cf"
+      },
+      "wait_input_clear": {
+        "rva": "0xa7d8b0",
+        "size": 53,
+        "sha256": "c49cb125f0bcc27e7c59b01936a0655a489f51aa96e1bd5c13b0ea3688d4f77d"
+      }
+    },
+    "recorded_port_byte_pairs": [
+      [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          4
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          0
+        ],
+        [
+          98,
+          0
+        ]
+      ],
+      [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          4
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          0
+        ],
+        [
+          98,
+          2
+        ]
+      ]
+    ]
+  },
+  "same_heap_results": [
+    [
+      0,
+      15,
+      [
+        160,
+        176,
+        180,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ],
+    [
+      32,
+      6,
+      [
+        160,
+        176,
+        180,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ],
+    [
+      33,
+      6,
+      [
+        160,
+        164,
+        168,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ],
+    [
+      128,
+      15,
+      [
+        160,
+        176,
+        180,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ],
+    [
+      129,
+      0,
+      [
+        160,
+        164,
+        168,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ],
+    [
+      224,
+      9,
+      [
+        160,
+        176,
+        180,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ],
+    [
+      255,
+      15,
+      [
+        160,
+        164,
+        168,
+        172
+      ],
+      [
+        160,
+        164,
+        168,
+        172
+      ]
+    ]
+  ],
+  "witnesses": {
+    "exponents_-32": [
+      [
+        -32,
+        -1
+      ],
+      "mc-refreshed",
+      24,
+      [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          65031
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          65033
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          9
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          0
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "0"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "0"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          65042
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          65044
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "32761000"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "32760500"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ]
+      ]
+    ],
+    "exponents_-1": [
+      [
+        -1,
+        -32
+      ],
+      "mc-refreshed",
+      24,
+      [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          65031
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          65033
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          9
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          0
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "32766500"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "32766000"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          65042
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          65044
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "0"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "0"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ]
+      ]
+    ]
+  },
+  "legacy_quirk": [
+    "MC_VDD0 takes DVID nibbles from its temperature slot; MC_VDD1 uses its own DVID slot.",
+    "The first short EC block throws before the closing EC gate and both MC setter groups.",
+    "w890_b4_probe_also_routes_b0",
+    "w890_probe_uses_status_after_unchecked_writes"
+  ],
+  "r5": "Follow w890_mb::refresh on remapped B0/B4 with only B4 responding and compare with the independent VRM dialog."
+}

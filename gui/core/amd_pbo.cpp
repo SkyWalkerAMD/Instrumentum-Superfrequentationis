@@ -637,7 +637,7 @@ AmdCurveShaperPreview previewShaperConfiguration(const std::uint8_t *payload) {
             point.saved = signedByte(payload[GraniteShaperSavedOffset + cell]);
             point.normalized = std::max(-50, std::min(30, point.saved));
             const int sum = point.baseline + point.normalized;
-            point.forwarded = signedByte(unsigned(sum) & 0xffu);
+            point.forwarded = signedByte(unsigned(sum) & 0xffu); // legacy_quirk x870e_curve_shaper_forwarded_signed_byte_wrap: the firmware forwards the low byte of the sum as signed.
             point.wrapped = sum != point.forwarded;
             ++cell;
         }

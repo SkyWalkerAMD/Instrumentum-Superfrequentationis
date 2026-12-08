@@ -437,6 +437,33 @@ private slots:
         QCOMPARE(table->item(5, 3)->text(), QString("6"));
         QCOMPARE(table->item(6, 3)->text(), QString("6"));
     }
+    void w790OcpAndRailEditorsFollowTheCapture() {
+        const auto ocp = QFINDTESTDATA("../../analysis/fixtures/board-w790-faon-ehv-ocp-apply.json");
+        const auto rails = QFINDTESTDATA("../../analysis/fixtures/board-w790-rails-apply.json");
+        MemoryBoardPanel panel;
+        auto *first = panel.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *third = panel.findChild<QLineEdit *>("boardThirdEdit");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        QVERIFY(first && third && apply && table && panel.loadBoardPanelCapture(rails));
+        QVERIFY(!third->isHidden());
+        QCOMPARE(third->text(), QString("1047"));
+        third->setText("1057");
+        apply->click();
+        const auto vnn = table->findItems("label_16", Qt::MatchExactly);
+        QCOMPARE(vnn.size(), 1);
+        QCOMPARE(table->item(vnn.front()->row(), 3)->text(), QString("1050"));
+        QVERIFY(panel.loadBoardPanelCapture(ocp));
+        QVERIFY(third->isHidden());
+        first->setText("1025");
+        apply->click();
+        const auto faon = table->findItems("label_46", Qt::MatchExactly);
+        const auto ehv = table->findItems("label_47", Qt::MatchExactly);
+        QCOMPARE(faon.size(), 1);
+        QCOMPARE(ehv.size(), 1);
+        QCOMPARE(table->item(faon.front()->row(), 3)->text(), QString("1025"));
+        QCOMPARE(table->item(ehv.front()->row(), 3)->text(), QString("1073"));
+    }
     void wrx90eTmcGridObservation() {
         const QString path = QFINDTESTDATA("../../analysis/fixtures/board-wrx90e-tmc-state.json");
         MemoryBoardPanel panel;
@@ -521,8 +548,9 @@ private slots:
         auto *version = panel.findChild<QComboBox *>("smuCoreStatusPmVersion");
         auto *type = panel.findChild<QComboBox *>("smuCoreStatusInput");
         auto *row = panel.findChild<QSpinBox *>("smuCoreStatusPmRow");
+        auto *rowType = panel.findChild<QComboBox *>("smuCoreStatusPmRowType");
         auto *table = panel.findChild<QTableWidget *>("smuTable");
-        QVERIFY(!hobPath.isEmpty() && version && type && row && table);
+        QVERIFY(!hobPath.isEmpty() && version && type && row && rowType && table);
         version->setCurrentIndex(version->findData(0x620105u));
         QVERIFY(panel.loadCoreStatusRecord(hobPath, pmPath));
         QCOMPARE(table->rowCount(), 16);
@@ -530,6 +558,13 @@ private slots:
         row->setValue(2);
         QCOMPARE(table->item(15, 9)->text().toLower(), QString("0x00000510"));
         QCOMPARE(table->item(15, 10)->text().toLower(), QString("0x425b8000"));
+        rowType->setCurrentIndex(rowType->findData(true));
+        row->setValue(11);
+        QCOMPARE(table->rowCount(), 2);
+        QCOMPARE(table->item(0, 1)->text(), QString("No"));
+        QCOMPARE(table->item(1, 3)->text().toLower(), QString("0x00000720"));
+        rowType->setCurrentIndex(rowType->findData(false));
+        row->setValue(2);
         QCOMPARE(table->item(15, 11)->text(), QString(" 1 "));
         QVERIFY(!panel.loadCoreStatusRecord(fixtures.filePath("granite-hob-pm-target1.hoblist"), pmPath));
         type->setCurrentIndex(type->findData(true));

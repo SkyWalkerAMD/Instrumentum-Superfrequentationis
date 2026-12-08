@@ -166,3 +166,48 @@ python analysis/tools/check-r3-platform-cli.py --cli "$OCTOOL_CLI" --reports "$o
 ```
 
 发行程序从本地提交 `0622f9e` 构建。产品 CLI 与上述六份原报告逐例对照共 112 项，Windows 原生探针对共享核心另做了 99 次跨平台比较。两套 Qt（5.15.13、5.15.18）各通过 284 项回归。交付目录为 `dist/six-platform-panel-r3-0622f9e/`，内含 Linux 桌面程序、CLI、15 份样本、使用说明及 SHA-256 清单。[本地原指令与共享核心记录](validation/r3-platform-local.json) · [Linux 核心、CLI 与 GUI 集成记录](validation/r3-platform-integration.json)
+
+## 第四轮双线复验
+
+W790、W890、WRX90E、TRX50 的 JSON 统一从 **Memory / Motherboard → Original board panel → Open board capture…** 导入，CLI 为 `octool-cli board-panel-decode --file`。写入接收、选页、返回字和先前控件值都取自该次捕获。[12 条轨道的函数、回放数、模拟数与证据](validation/r4-platform-summary.md)
+
+| 平台 | Track A 样本及可见结果 | Track B 样本及可见结果 |
+|---|---|---|
+| W790 | FAON 的 3072 写入后显示 3071。EHV 拒绝写入 7，仍显示原字的低 12 位 1073。另一个样本让 EHV 选页失败，第二次写留在 FAON 页，回读为 456、1110。对应编辑框 `lineEdit_22/23` 与标签 `label_46/47`。[两路 OCP](../analysis/fixtures/board-w790-faon-ehv-ocp-apply.json) · [拒绝选页](../analysis/fixtures/board-w790-faon-ehv-ocp-rejected-select.json) | PCH_V082、PCH_V105、VNN Main 最终显示 820、1090、1040。首行体现 Linux 偏移回绕，第二行体现拒写后的回读。`source_build` 可选择 `linux-1506` 或 `windows-1506`。[三路电压 Apply](../analysis/fixtures/board-w790-rails-apply.json) |
+| W890 | `0x78f` 在 `0xac` 读取两页。先更新 MC_VDD0 的 7 个控件，再更新 MC_VDD1 的 7 个控件。可分别从已经解出的两行值或 24 笔 EC 事务开始。[两行值](../analysis/fixtures/board-w890-vrm-mc-refresh.json) · [EC 事务](../analysis/fixtures/board-w890-vrm-mc-ec-refresh.json) | 构造器对 B4 的状态回复为 `0xe0`，四个选择器的实际地址为 `a0/b0/b4/ac`，五个控件被隐藏。轨迹终止在首次 refresh 调用。[主板地址探测](../analysis/fixtures/board-w890-vrm-address-probe.json) |
+| WRX90E | 1405 固件样本请求槽 5 的 `0x0180`。活动值起始 `0x0170`，模拟一次服务后为 `0x0178`，队列仍为 `0x0180`，独立 EC 网格显示 `01 80`，主板标签仍为 2400。[TMC 固件队列](../analysis/fixtures/board-wrx90e-tmc-firmware-1405.json) | D2 返回 `0x81`，原窗口隐藏 `label_45` 和 `d1_6`。6C 返回 `0x00`，低五位清零，负载线设备选 `0xac/0xb0`。两笔探测有各自的返回位置。[两笔构造器探测](../analysis/fixtures/board-wrx90e-constructor-probes.json) |
+| TRX50 | 步长 C0 写入被拒，C2 写入 `0x0060`。随后 CLK1 选页被拒，沿旧页读为 400，CLK0 读为 200。两枚 Apply 对手工时钟文本的处理与步长初始化分别保留。[步长初始化与双时钟回读](../analysis/fixtures/board-trx50-clocks-init-refresh.json) | 第二枚 Apply 先尝试两路负载线写入，弹出 `Applied!` 后从同一组模拟设备整页刷新。等待中的读操作保留尚未更新的标签。[第二枚 Apply 的整页刷新](../analysis/fixtures/board-trx50-loadline-apply-full-refresh.json) |
+| Z790 | **Intel Controls → Memory timings → Open snapshot…** 与 `intel-memory-decode --file` 读出四个独立缓冲值 25、11、64、57。样本的 `set_text_observed=false`，保留整页尚未观察到发布的状态。[四笔 MMIO](../analysis/fixtures/z790-adl-mmio-rows-simulated.json) | 用同一入口导入 ADL Times 快照，目标 3 的 `TCL/tRCD/tRP/tRAS` 显示 53、85、57、326。两次索引 `0x07` 取自不同回复。[四笔邮箱请求](../analysis/fixtures/z790-adl-primary-simulated.json) |
+| X870E | **AMD tuning → SMU / curves → Compare HOB and PM table…**。选择 PM `0x620105`、**Per firmware target**、第 11 行。目标 1 落在槽 0，偏移 `0x720` 的原始字为 `0x4631d500`。[单目标 HOB](../analysis/fixtures/granite-hob-pm-target1.hob) · [匹配布局的 PM 文件](../analysis/fixtures/granite-hob-pm-target1.pm) | 在同页点击 **Compare APOB descriptor HOB…**，先打开 HOB 列表再选容器。样本中首描述符偏移 8，支持字节 `0x80`，地址 `0x0000000100310000`，声明长度 `0xffffffff`，文件实际 488 字节。配对结果的 `same_boot_verified` 为 false。[APOB 描述符 HOB 列表](../analysis/fixtures/granite-apob-pair-r4.hoblist) · [独立容器](../analysis/fixtures/granite-apob-pair-r4.apob) |
+
+W890 的 MC 捕获兼容既有 EC 参数名。例如恢复事务 `Wr_ECRAM(0,4,2)` 在原指令中的参数为寄存器 0、物理 bank 4、值 2。MC 样本沿用 `bank: 0, index: 4` 表示这两个位置。新地址探测样本使用显式 `register`、`bank` 字段，示例在物理 bank 0 写寄存器 `0x28/2/3/0`，随后读寄存器 1。[MC 样本](../analysis/fixtures/board-w890-vrm-mc-ec-refresh.json) · [地址探测样本](../analysis/fixtures/board-w890-vrm-address-probe.json)
+
+以下 CLI 示例均从源码根目录运行。X870E 的 HOB 内存地址仅用于显示，比较所用字节来自命令指定的文件。
+
+```sh
+octool-cli board-panel-decode --file analysis/fixtures/board-w790-faon-ehv-ocp-apply.json --faon-ocp 3072 --ehv-ocp 7
+octool-cli board-panel-decode --file analysis/fixtures/board-w790-rails-apply.json --pch-v082 2100
+octool-cli board-panel-decode --file analysis/fixtures/board-w890-vrm-mc-ec-refresh.json
+octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-tmc-firmware-1405.json --read-tmc-grid
+octool-cli board-panel-decode --file analysis/fixtures/board-trx50-clocks-init-refresh.json
+octool-cli board-panel-decode --file analysis/fixtures/board-trx50-loadline-apply-full-refresh.json --vcore0 2 --vcore1 7
+octool-cli intel-memory-decode --file analysis/fixtures/z790-adl-mmio-rows-simulated.json
+octool-cli intel-memory-decode --file analysis/fixtures/z790-adl-primary-simulated.json
+octool-cli amd-core-status-decode --file analysis/fixtures/granite-hob-pm-target1.hob --pm-version 0x620105 --pm-file analysis/fixtures/granite-hob-pm-target1.pm --pm-target-row 11
+octool-cli amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --descriptor-hob analysis/fixtures/granite-apob-pair-r4.hoblist
+```
+
+### 用原件重跑第四轮
+
+X870E Track B 还复核了 **AMD tuning → SMU / curves → Compare with MP5 table…** 和 **Compare with host configuration…**。CLI 使用 `amd-curve-shaper-preview --smu-local LOCAL --mp5-file TABLE --host-config HOST`。主机文件可为原上传前缀 `0x594` 或完整分配 `0x598/0x59c`，MP5 表为 60 字节。两份独立捕获可以 15 项全部吻合且主机前缀不同，结果仍保留 `same_boot_verified=false`。原始输入的解包命令见第二轮。 [第二轮逐项复验](#第二轮逐项复验) · [本轮固件反例](validation/r4-x870e-shaper-boundary.json) · [CLI 长度与错配核验](validation/r4-x870e-shaper-cli.json)
+
+各回放器的输入、输出选项可用 `--help` 查看。W790 使用两份原应用，WRX90E 的固件回放还需要原版 1405 CAP。X870E 的输入固定到 ProArt BIOS 2503 的 SMU、MP5、反汇编清单和两个 DXE。完整 Linux CLI 输入断言使用仓库内的样本。[CLI 断言脚本](../cli/test_r4_platforms.py)
+
+| 平台 | Track A 回放器 | Track B 回放器 |
+|---|---|---|
+| W790 | [0x46 两路 OCP](../analysis/tools/replay-r4-w790-faon-ehv-ocp.py) | [三路 EC 电压 Apply](../analysis/tools/replay-r4-w790-rail-apply.py) |
+| W890 | [0x78f 双行刷新](../analysis/tools/replay-r4-w890-78f.py) | [B4 探测及地址重映射](../analysis/tools/replay-r4-w890-address-probe.py) |
+| WRX90E | [主机与 8051 槽 5](../analysis/tools/replay-r4-wrx90-tmc-firmware.py) | [两笔构造器探测](../analysis/tools/replay-r4-wrx90-constructor-probes.py) |
+| TRX50 | [步长设置、两路回读和备用窗口](../analysis/tools/replay-r4-trx50-clocks.py) | [第二枚 Apply 与整页刷新](../analysis/tools/replay-r4-trx50-second-apply.py) |
+| Z790 | [四行 MMIO 读取](../analysis/tools/replay-r4-z790-adjacent-mmio.py) | [ADL Times 四笔邮箱读取](../analysis/tools/replay-r4-z790-primary.py) |
+| X870E | [每目标 12 行 PM](../analysis/tools/firmware-granite-r4-target-rows.py) | [两个 DXE 的 APOB 选择](../analysis/tools/replay-r4-x870e-apob-pair.py) |

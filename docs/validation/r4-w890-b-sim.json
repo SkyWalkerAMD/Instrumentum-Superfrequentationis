@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "track": "B",
+  "action": "vrm-address-probe",
+  "panel": "w890_mb",
+  "hardware_accessed": false,
+  "original": {
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "instruction_evidence": "docs/validation/r4-w890-b-rea.json",
+    "address_kind": "ELF RVA (image base zero)",
+    "constructor_slice_rva": "0xa3eb40",
+    "probe_rva": "0x3a3cb0",
+    "constructor_probe_call_rva": "0xa3ebbd",
+    "common_visibility_path_rva": "0xa3ebe2",
+    "refresh_call_rva": "0xa3ec4a"
+  },
+  "capture": {
+    "path": "analysis/fixtures/board-w890-vrm-address-probe.json",
+    "sha256": "1d7e12654f5561e99792c427187bff964bbbe72f0844ed3534b48512f9ceee04",
+    "status": 224,
+    "initial_addresses": [160, 164, 168, 172],
+    "selected_addresses": [160, 176, 180, 172],
+    "set_hidden_true_in_call_order": ["label_49", "d1_5", "pushButton_7", "label_48", "d1_6"],
+    "address_fields": "register is the first EC argument and bank is the second. The physical EC bank is zero throughout this probe. The four address rows show constructor state and the five visibility rows represent actual QWidget calls."
+  },
+  "simulation": {
+    "source": "gui/core/r4_w890_b.cpp",
+    "test_source": "gui/tests/r4_w890_b_core_test.cpp",
+    "toolchain": "Zig 0.15.2 C++, x86_64-windows-gnu, C++11, -O1 -UNDEBUG -Wall -Wextra -Werror",
+    "status_bytes": 256,
+    "detected_statuses": [0, 32, 64, 96, 128, 160, 192, 224],
+    "per_write_acceptance_combinations_times_two_statuses": 32,
+    "malformed_captures": 37,
+    "total": 325,
+    "exit_code": 0,
+    "stdout": "W890 B4 constructor probe: 256 status bytes, 32 write outcome cases, 37 malformed captures passed"
+  },
+  "legacy_quirk": [
+    {
+      "id": "w890_b4_probe_also_routes_b0",
+      "observed": "A status match at B4 remaps both 0x78d to B0 and 0x78e to B4. The constructor issues no B0 probe."
+    },
+    {
+      "id": "w890_probe_uses_status_after_unchecked_writes",
+      "observed": "The probe issues four writes and returns the test on the final byte. Even four simulated refusals with status 0xe0 produce the B0/B4 route."
+    }
+  ],
+  "scope": "The capture ends at the constructor's common call to w890_mb::refresh. A missing or truncated status is a capture error. A present 0xff is a completed probe with a negative result. The separate w890_vrm_module dialog owns its own controller instances."
+}

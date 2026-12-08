@@ -1,0 +1,66 @@
+{
+  "platform": "W790",
+  "track": "A",
+  "base_commit": "51135ba0100e2c89391769a1963b26ecea930096",
+  "scope": "Memory-backed vrm1528 page 0 and page 1 OCP portion of w790_mb::refresh and w790_mb::on_pushButton_2_clicked. Other controls on that button are empty in this capture.",
+  "hardware_accessed": false,
+  "source_evidence": "docs/validation/r4-w790-a-rea.json",
+  "selector_replay": "docs/validation/r4-w790-adversarial.json",
+  "selector_public_decoder_comparison": "docs/validation/r4-w790-adversarial-sim.json",
+  "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+  "word_command": "0x46",
+  "bindings": [
+    {"rail": "FAON OCP", "page": 0, "edit": "lineEdit_22", "readback": "label_46", "elf_read_rva": "0x3b86c0", "elf_write_rva": "0x3b8760"},
+    {"rail": "EHV OCP", "page": 1, "edit": "lineEdit_23", "readback": "label_47", "elf_read_rva": "0x3b8710", "elf_write_rva": "0x3b87d0"}
+  ],
+  "actions": ["faon-ehv-ocp-refresh", "faon-ehv-ocp-apply"],
+  "fixture": "analysis/fixtures/board-w790-faon-ehv-ocp-apply.json",
+  "fixture_sha256": "c6c0f75411c290602649ac151e9977e10593c4c5a3e399c666a191ae633a9963",
+  "fixture_result": {
+    "request_words": ["0x0bff", "0x0007"],
+    "accepted_by_mock": [true, false],
+    "notice_before_refresh": "Applied!",
+    "raw_readback": ["0x0bff", "0xd431"],
+    "display": ["3071", "1073"]
+  },
+  "rejected_select_fixture": {
+    "file": "analysis/fixtures/board-w790-faon-ehv-ocp-rejected-select.json",
+    "sha256": "2b86b5d38bfa24bc01e2d1a121196add887b4d02a46ea5d39b27bd400583cc2e",
+    "initial_page": 0,
+    "attempted_write_values": [123, 456],
+    "selected_write_pages": [0, 0],
+    "selected_read_pages": [0, 1],
+    "display": ["456", "1110"]
+  },
+  "ec_frames": {
+    "page_selection": "Optional device.write_page_select_accepts and device.read_page_select_accepts are Boolean pairs in FAON, EHV requested-control order. Each defaults to [true,true]. A discarded selector leaves the active page unchanged. device.initial_page is required if the first issued OCP write discards its selector. Both preceding 0x28 load-line read selections succeed in this capture and leave page 1 active before the OCP readbacks.",
+    "write_status_reads": "Optional two-element array at device.write_status_reads. Each entry is null or a complete ordered array of register 1 bytes for that page's write.",
+    "readbacks": "Optional two-element array at device.readbacks. Null uses the mock page word. An explicit read supplies status_reads and both data_bytes in register 4 (low), 5 (high) order.",
+    "truncated_capture": "An incomplete EC frame or missing data byte is rejected. The native byte-returning interface provides no basis for filling in a missing byte."
+  },
+  "legacy_quirk": {
+    "applied_after_discard": "The slot displays Write / Applied! after a rejected write or two empty inputs, then refreshes both controls.",
+    "nonempty_invalid_edit_writes_zero": "Invalid and overflowing nonempty text reaches the writer as zero.",
+    "word_timeout_uses_return_registers": "Both native word helpers return after 52 busy statuses. The reader still obtains both raw bytes. The write status alone cannot determine whether the mock page changed.",
+    "word_ready_on_poll_51_reissues": "A ready status on poll 51 resubmits the same word transfer.",
+    "mixed_ehv_loadline_page": "EHV OCP selects page 1 once. The EHV load-line writer at 0x28 selects page 1 followed by page 0.",
+    "w790_ocp_rejected_select_uses_prior_page": "After a discarded selector byte the word read or write still uses the previous physical page. Each result field identifies the requested selector and actual word source when they diverge."
+  },
+  "tests": {
+    "file": "gui/tests/r4_w790_a_core_test.cpp",
+    "compiler": "clang 23.1.7, x86_64-w64-windows-gnu, C++11, -Wall -Wextra -Werror, static link",
+    "captured_stdout": "W790 OCP simulated cases passed: 93",
+    "passed": 93,
+    "failed": 0,
+    "by_group": {
+      "refresh_apply_and_four_write_outcomes": 7,
+      "selector_outcomes_same_32_as_original": 32,
+      "skipped_write_and_refresh_selector_state": 2,
+      "qt_unsigned_conversion_and_cap": 16,
+      "read_poll_boundaries_and_busy_write_outcomes": 8,
+      "malformed_inputs_board_command_and_edit_isolation": 28
+    }
+  },
+  "r5": "Extend the same second Apply capture to simultaneous load-line and OCP edits, covering how a short FAON F2 reply can stop the slot before either OCP write."
+}

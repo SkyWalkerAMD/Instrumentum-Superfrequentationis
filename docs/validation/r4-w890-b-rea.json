@@ -1,0 +1,569 @@
+{
+  "schema": 1,
+  "module": "original OCTool Linux x86-64 ELF",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "address_convention": "ELF VAs relative to image base zero (RVA)",
+  "hardware_accessed": false,
+  "functions": [
+    {
+      "name": "parent_constructor",
+      "rva": "0x3becb0",
+      "size": 2334,
+      "span_sha256": "99ee63a919a1f5a9e0ee8456c6fd8d385f0d373f67a6f3562dea79cefa936f42"
+    },
+    {
+      "name": "controller_constructor",
+      "rva": "0x3b3dc0",
+      "size": 1028,
+      "span_sha256": "0a43285845cfc1078a19aefadb010f1a2b63ecd88921b0513e2bf571541515e0"
+    },
+    {
+      "name": "set_address",
+      "rva": "0x3acc40",
+      "size": 9,
+      "span_sha256": "32252f1012722a274e97d6d908e9c0b5762ab1b7190af08344ffde0eac0944e3"
+    },
+    {
+      "name": "stopec",
+      "rva": "0x3acd20",
+      "size": 69,
+      "span_sha256": "ba6c043aecbf847f2617e27d27c38ab633662d9b20c1ed9502801825732e4017"
+    },
+    {
+      "name": "startec",
+      "rva": "0x3acd70",
+      "size": 72,
+      "span_sha256": "c28ca06c9b9fd2bb8e985231c87748b93146f845e6cf7237263f22d240b52411"
+    },
+    {
+      "name": "derived_constructor",
+      "rva": "0x3ba1f0",
+      "size": 314,
+      "span_sha256": "7d2874cac9371b6c6bc9258fb6434c480938682ffb46d2873d28a40790e37857"
+    },
+    {
+      "name": "derived_set_address",
+      "rva": "0x3acd00",
+      "size": 12,
+      "span_sha256": "5f1cf4b4ec49a740e0e22fedc15c100cd7be32aa77bf83e0f0004db510b19ff1"
+    },
+    {
+      "name": "motherboard_construct_targets",
+      "rva": "0xa3eb40",
+      "size": 271,
+      "span_sha256": "8704920df2277fcc9dba3cb412e36400bd6be690ad64a54af8b4483dd0ac756d"
+    },
+    {
+      "name": "probe",
+      "rva": "0x3a3cb0",
+      "size": 150,
+      "span_sha256": "304e1ccb3df978a756f520af88949cb06b3b6bd1943a39e84d108577b5133185"
+    },
+    {
+      "name": "set_address_wrapper",
+      "rva": "0x3bdd60",
+      "size": 13,
+      "span_sha256": "5a281c37f58fa5a553555c8e5e9b18304ec0eb3e0fc609ac729b7759c631cb6d"
+    },
+    {
+      "name": "set_address_dispatch",
+      "rva": "0x3bda70",
+      "size": 738,
+      "span_sha256": "23b90dfaebaaa24765fce999e665fe3483fca805881b1c2294c147b5ed2c841e"
+    }
+  ],
+  "instructions": [
+    {
+      "rva": "0xa3eb4a",
+      "bytes": "be8c070000",
+      "instruction": "mov esi, 0x78c"
+    },
+    {
+      "rva": "0xa3eb68",
+      "bytes": "be8d070000",
+      "instruction": "mov esi, 0x78d"
+    },
+    {
+      "rva": "0xa3eb86",
+      "bytes": "be8e070000",
+      "instruction": "mov esi, 0x78e"
+    },
+    {
+      "rva": "0xa3eba4",
+      "bytes": "be8f070000",
+      "instruction": "mov esi, 0x78f"
+    },
+    {
+      "rva": "0xa3ebb8",
+      "bytes": "bfb4000000",
+      "instruction": "mov edi, 0xb4"
+    },
+    {
+      "rva": "0xa3ebbd",
+      "bytes": "e8ee5096ff",
+      "instruction": "call 0x3a3cb0"
+    },
+    {
+      "rva": "0xa3ebc2",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "rva": "0xa3ebc4",
+      "bytes": "741c",
+      "instruction": "je 0xa3ebe2"
+    },
+    {
+      "rva": "0xa3ebc6",
+      "bytes": "488b7d38",
+      "instruction": "mov rdi, qword ptr [rbp + 0x38]"
+    },
+    {
+      "rva": "0xa3ebca",
+      "bytes": "beb0000000",
+      "instruction": "mov esi, 0xb0"
+    },
+    {
+      "rva": "0xa3ebcf",
+      "bytes": "e88cf197ff",
+      "instruction": "call 0x3bdd60"
+    },
+    {
+      "rva": "0xa3ebd4",
+      "bytes": "488b7d40",
+      "instruction": "mov rdi, qword ptr [rbp + 0x40]"
+    },
+    {
+      "rva": "0xa3ebd8",
+      "bytes": "beb4000000",
+      "instruction": "mov esi, 0xb4"
+    },
+    {
+      "rva": "0xa3ebdd",
+      "bytes": "e87ef197ff",
+      "instruction": "call 0x3bdd60"
+    },
+    {
+      "rva": "0x3a3cdd",
+      "bytes": "e86eec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3cef",
+      "bytes": "e85cec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3d00",
+      "bytes": "e84bec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3d11",
+      "bytes": "e83aec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3d20",
+      "bytes": "e8fbeb1000",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "rva": "0x3a3d25",
+      "bytes": "a81f",
+      "instruction": "test al, 0x1f"
+    },
+    {
+      "rva": "0x3a3d27",
+      "bytes": "0f94c0",
+      "instruction": "sete al"
+    },
+    {
+      "rva": "0x3bdd68",
+      "bytes": "e903fdffff",
+      "instruction": "jmp 0x3bda70"
+    },
+    {
+      "rva": "0x3bdb95",
+      "bytes": "0f84f5000000",
+      "instruction": "je 0x3bdc90"
+    },
+    {
+      "rva": "0x3bdc98",
+      "bytes": "e963f0feff",
+      "instruction": "jmp 0x3acd00"
+    },
+    {
+      "rva": "0x3acd04",
+      "bytes": "4088b70a020000",
+      "instruction": "mov byte ptr [rdi + 0x20a], sil"
+    },
+    {
+      "rva": "0xa3ebf2",
+      "bytes": "e8d9cc2e00",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0xa3ec07",
+      "bytes": "e8c4cc2e00",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0xa3ec1c",
+      "bytes": "e8afcc2e00",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0xa3ec31",
+      "bytes": "e89acc2e00",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0xa3ec42",
+      "bytes": "e889cc2e00",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0xa3ec4a",
+      "bytes": "e831f4ffff",
+      "instruction": "call 0xa3e080"
+    }
+  ],
+  "hidden_bindings": [
+    {
+      "ui_offset": "0x288",
+      "object_name": "label_49",
+      "store_rva": "0xa3c60e",
+      "literal_lea_rva": "0xa3c61a",
+      "set_object_name_rva": "0xa3c62f"
+    },
+    {
+      "ui_offset": "0x220",
+      "object_name": "d1_5",
+      "store_rva": "0xa3befd",
+      "literal_lea_rva": "0xa3bf09",
+      "set_object_name_rva": "0xa3bf1e"
+    },
+    {
+      "ui_offset": "0x208",
+      "object_name": "pushButton_7",
+      "store_rva": "0xa3bd30",
+      "literal_lea_rva": "0xa3bd3c",
+      "set_object_name_rva": "0xa3bd51"
+    },
+    {
+      "ui_offset": "0x160",
+      "object_name": "label_48",
+      "store_rva": "0xa3b16b",
+      "literal_lea_rva": "0xa3b177",
+      "set_object_name_rva": "0xa3b18c"
+    },
+    {
+      "ui_offset": "0x0",
+      "object_name": "d1_6",
+      "store_rva": "0xa39841",
+      "literal_lea_rva": "0xa39844",
+      "set_object_name_rva": "0xa3985e"
+    }
+  ],
+  "separate_panel": {
+    "name": "w890_vrm_module",
+    "constructor_target_slice_rva": "0xa4a5a3",
+    "size": 128,
+    "span_sha256": "359569cd0b132cfdb51f9ccc084aa6215ef1e4f25bcc69d1e484c636bb3844bc",
+    "calls": [
+      "0x14c6b0",
+      "0x3becb0",
+      "0x14c6b0",
+      "0x3becb0",
+      "0x14c6b0",
+      "0x3becb0",
+      "0x14c6b0",
+      "0x3becb0",
+      "0xa479d0"
+    ],
+    "performs_alternate_probe": false
+  },
+  "probe": {
+    "target": 180,
+    "write_calls_rsi_rdx_rcx": [
+      [
+        40,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        180
+      ],
+      [
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        7
+      ]
+    ],
+    "read_calls_rsi_rdx": [
+      [
+        1,
+        0
+      ]
+    ],
+    "complete_status_byte_cases": 256,
+    "accepted_bytes": [
+      0,
+      32,
+      64,
+      96,
+      128,
+      160,
+      192,
+      224
+    ]
+  },
+  "legacy_quirk": [
+    {
+      "id": "w890_b4_probe_also_routes_b0",
+      "rva": "0xa3ebc6",
+      "observation": "A successful probe at 0xb4 routes both 0xb0 and 0xb4. No independent 0xb0 status is requested before the first refresh."
+    },
+    {
+      "id": "w890_probe_uses_status_after_unchecked_writes",
+      "rva": "0x3a3d20",
+      "observation": "The caller tests the read status byte after four writes, with no per-write acknowledgement. In the discarded-writes-zero-status case the supplied status still selects both alternate addresses."
+    }
+  ],
+  "panel_cases": [
+    {
+      "case": "default-after-low-bit-status",
+      "status_byte": 1,
+      "discarded_mock_writes": [],
+      "outcome": "motherboard-refresh-entry",
+      "effective_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "set_hidden": [
+        [
+          "label_49",
+          1
+        ],
+        [
+          "d1_5",
+          1
+        ],
+        [
+          "pushButton_7",
+          1
+        ],
+        [
+          "label_48",
+          1
+        ],
+        [
+          "d1_6",
+          1
+        ]
+      ]
+    },
+    {
+      "case": "paired-addresses",
+      "status_byte": 0,
+      "discarded_mock_writes": [],
+      "outcome": "motherboard-refresh-entry",
+      "effective_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "set_hidden": [
+        [
+          "label_49",
+          1
+        ],
+        [
+          "d1_5",
+          1
+        ],
+        [
+          "pushButton_7",
+          1
+        ],
+        [
+          "label_48",
+          1
+        ],
+        [
+          "d1_6",
+          1
+        ]
+      ]
+    },
+    {
+      "case": "high-status-bits-only",
+      "status_byte": 224,
+      "discarded_mock_writes": [],
+      "outcome": "motherboard-refresh-entry",
+      "effective_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "set_hidden": [
+        [
+          "label_49",
+          1
+        ],
+        [
+          "d1_5",
+          1
+        ],
+        [
+          "pushButton_7",
+          1
+        ],
+        [
+          "label_48",
+          1
+        ],
+        [
+          "d1_6",
+          1
+        ]
+      ]
+    },
+    {
+      "case": "all-status-bits-set",
+      "status_byte": 255,
+      "discarded_mock_writes": [],
+      "outcome": "motherboard-refresh-entry",
+      "effective_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "set_hidden": [
+        [
+          "label_49",
+          1
+        ],
+        [
+          "d1_5",
+          1
+        ],
+        [
+          "pushButton_7",
+          1
+        ],
+        [
+          "label_48",
+          1
+        ],
+        [
+          "d1_6",
+          1
+        ]
+      ]
+    },
+    {
+      "case": "discarded-writes-zero-status",
+      "status_byte": 0,
+      "discarded_mock_writes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "outcome": "motherboard-refresh-entry",
+      "effective_addresses": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "set_hidden": [
+        [
+          "label_49",
+          1
+        ],
+        [
+          "d1_5",
+          1
+        ],
+        [
+          "pushButton_7",
+          1
+        ],
+        [
+          "label_48",
+          1
+        ],
+        [
+          "d1_6",
+          1
+        ]
+      ]
+    },
+    {
+      "case": "discarded-selector-nonzero-status",
+      "status_byte": 4,
+      "discarded_mock_writes": [
+        1
+      ],
+      "outcome": "motherboard-refresh-entry",
+      "effective_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "set_hidden": [
+        [
+          "label_49",
+          1
+        ],
+        [
+          "d1_5",
+          1
+        ],
+        [
+          "pushButton_7",
+          1
+        ],
+        [
+          "label_48",
+          1
+        ],
+        [
+          "d1_6",
+          1
+        ]
+      ]
+    },
+    {
+      "case": "missing-reply",
+      "status_byte": null,
+      "discarded_mock_writes": [],
+      "outcome": "missing-simulated-status",
+      "effective_addresses": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "set_hidden": []
+    }
+  ],
+  "original_instruction_case_count": 263,
+  "scope": "The constructor slice, all four VRM_PARENT and controller constructors, address setters and is_device_ecsmb execute original instructions. Allocations, controller setup EC data, EC RAM calls and Qt setHidden are simulated. Execution stops on first w890_mb::refresh. A missing status is an emulator boundary only. Discarded writes model a bus with no effect and a separately supplied status byte. No hardware timeout behavior is inferred."
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "implementation": "TR5 second Apply and full refresh on the same simulated load-line devices",
+  "platforms": ["trx50", "wrx90e"],
+  "hardware_accessed": false,
+  "source": {
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "image_base": "0x0",
+    "function": "tr5_mb2::on_pushButton_2_clicked",
+    "function_rva": "0x9cf6d0",
+    "function_size": 907,
+    "function_sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b",
+    "write_call_rvas": ["0x9cf7ab", "0x9cf844"],
+    "modal_notice_call_rva": "0x9cf8c8",
+    "full_refresh_call_rva": "0x9cf914",
+    "full_refresh_entry_rva": "0x9cd670",
+    "instruction_replay": "docs/validation/r4-trx50-b-rea.json"
+  },
+  "capture": {
+    "path": "analysis/fixtures/board-trx50-loadline-apply-full-refresh.json",
+    "sha256": "d929248cfe93e90ca3ab133e0b9122607effc7d5c7429820a1f28eb7c18be37b",
+    "action": "loadline-apply",
+    "observations": {
+      "lineEdit_8": "0xac[0x28]=0xc8c3 accepted",
+      "lineEdit_13": "0xb0[0x28]=0xc81c rejected",
+      "pushButton_2": "Applied!",
+      "d1_5": "100",
+      "d1_6": "200 (hidden)",
+      "label_20": "2",
+      "label_27": "6",
+      "checkBox": "true"
+    },
+    "user_entry": {
+      "gui": "Board panel capture import and the existing two TR5 load-line edits",
+      "cli": "octool-cli board-panel-decode --file analysis/fixtures/board-trx50-loadline-apply-full-refresh.json --vcore0 2 --vcore1 7"
+    }
+  },
+  "legacy_quirk": {
+    "tr5_second_apply_unconditional_notice": "The original shows Write / Applied! after both empty inputs and rejected word writes, before the full refresh. Only the returned device words determine the load-line labels."
+  },
+  "mock_regression": {
+    "source": "gui/tests/r4_trx50_b_core_test.cpp",
+    "build": "Local Zig 0.15.2 / Clang 20.1.2, x86_64-windows-gnu, C++11, -O1 -Wall -Wextra -Werror -UNDEBUG",
+    "cases_passed": 45,
+    "cases_failed": 0,
+    "groups": [
+      {"cases": 14, "scenario": "Both boards, both VRM address pairs, D2 visibility, independent initial state, accepted and rejected writes, modal sequence, retained edit texts, empty edits, refresh-only and GUI/CLI edit overrides"},
+      {"cases": 18, "scenario": "Both boards, waits in FD1, FD0, EC rails, SMB 0x22, either load-line word and Enable, with exact prior-display boundaries; an unavailable downstream word matters only if the refresh reaches it"},
+      {"cases": 12, "scenario": "Both boards reject swapped DMI, Intel vendor, duplicate device or probe definitions, first-Apply-only Enable wait and a missing load-line device"},
+      {"cases": 1, "scenario": "Both writes finish before the notice without any load-line read; a subsequent wait on the second device leaves the accepted first device word in the shared simulation"}
+    ],
+    "existing_suites_rerun": [
+      {"name": "board_trx50_core", "passed": true},
+      {"name": "board_wrx90e_core", "passed": true}
+    ]
+  },
+  "coverage_limit": "Existing load-line captures without full_refresh supply only the two VRM words. The full capture replays all 17 refresh widgets, with each device's acceptance and read state supplied by the simulation. No physical rail, clock or EC endpoint was sampled."
+}

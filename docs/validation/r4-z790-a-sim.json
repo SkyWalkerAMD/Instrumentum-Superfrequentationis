@@ -1,0 +1,58 @@
+{
+  "platform": "Z790",
+  "track": "A",
+  "hardware_accessed": false,
+  "original": {
+    "module": "octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "function": "intel_memtime::timings_adl",
+    "elf_rva": "0x8aa9e0",
+    "ordered_read_call_rva": "0x8acb40",
+    "set_text_rva": "0x8afce4",
+    "instruction_report": "docs/validation/r4-z790-a-rea.json"
+  },
+  "entry": {
+    "gui": "Intel Controls > Memory timings > Open snapshot...",
+    "cli": "intel-memory-decode --file analysis/fixtures/z790-adl-mmio-rows-simulated.json",
+    "format": "octool-intel-adl-mmio-rows-v1",
+    "fixture": "analysis/fixtures/z790-adl-mmio-rows-simulated.json",
+    "fixture_sha256": "a479fe7897f504bf779a39be8af71e31038a3debbaf02ec8ec5c6a9e1064e471",
+    "row_names": ["tRPab_ext", "tPPD", "trefsbrd_A0", "trefsbrd"],
+    "low_high": [[8, 12], [20, 23], [25, 31], [24, 31]],
+    "ordered_offsets": ["0xe000", "0xe000", "0xe008", "0xe008"],
+    "buffered": [25, 11, 64, 57],
+    "confirmed": [true, true, true, true],
+    "display": [null, null, null, null],
+    "set_text_observed": false
+  },
+  "simulation": {
+    "source": "gui/tests/r4_z790_a_core_test.cpp",
+    "ctest": "r4_z790_a_core",
+    "host": "Windows x86_64, LLVM-MinGW clang++ 23.1.7",
+    "entry_points": ["parseIntelMemoryCapture", "intelMemoryJson"],
+    "cases": {
+      "rtl_presence_masks": 16,
+      "publication_order_routing_and_invalid_metadata": 7,
+      "per_field_mapping_zero_request_error_unknowns_pending_and_timeout": 36,
+      "reject_next_call_after_a_pending_poll": 3
+    },
+    "passed": 62,
+    "failed": 0,
+    "preexisting_intel_memory_scenario_groups_passed": 39
+  },
+  "differential": {
+    "script": "analysis/tools/check-r4-z790-mmio-rows.py",
+    "reference": "docs/validation/r4-z790-a-rea.json",
+    "method": "The Windows host invoked the current product parser and renderer directly for each original instruction case. The same comparison script accepts the production CLI.",
+    "compared": ["field", "offset", "buffered value", "confirmation", "completion samples consumed", "whole-window publication evidence"],
+    "passed": 37,
+    "failed": 0
+  },
+  "legacy_quirk": [
+    {"id": "null_mapping_streams_zero", "behavior": "A known null direct mapping stages zero. The field is unconfirmed even when its encoded value matches a valid zero."},
+    {"id": "unbounded_completion_poll", "behavior": "The kernel accessor has no native retry limit in the observed loop. A finite trace or an external timeout supplies neither a completion word nor a display value."},
+    {"id": "z790_adl_settext_restores_only_vertical_scroll", "behavior": "The final QTextEdit update explicitly restores only the vertical scrollbar. The group capture stores the setText observation and supplies neither scroll position."}
+  ],
+  "scope": "With a completion word of exactly one and a missing payload, later independent calls may be observed while that row's numerical value remains unknown. The four rows precede additional groups. A complete group alone supplies no final setText observation. No physical timing unit or hardware acceptance is inferred.",
+  "r5": "Recover the next descriptor group after ELF RVA 0x8acc50 and verify its call order and contribution to the final text."
+}

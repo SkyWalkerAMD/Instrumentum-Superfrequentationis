@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "source": "OCPak 1.5.06 octool-linux/octool",
+  "hardware_accessed": false,
+  "reproducer": "analysis/tools/rea-r4-panel-view.py --adl-times",
+  "view": {
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "view_sha256": "121f447dfdcffd11d416a406e9b61080617c01663ada38404dc923286a6fa562",
+    "scope": "Original ELF bytes in a sparse, static PE view at identical VAs. PE headers and exports are synthetic. Calling convention and signatures must be assessed against the original ELF.",
+    "view_image_base": "0x100000",
+    "sections": [
+      {
+        "original_va": "0x23b000",
+        "bytes": 4096,
+        "view_file_offset": "0x400",
+        "sha256": "0b6de3034ca8a4e4dbc7c7dd8f9fda30f662c07eac3033631ebf129b8fd8b68b"
+      },
+      {
+        "original_va": "0x304000",
+        "bytes": 16384,
+        "view_file_offset": "0x1400",
+        "sha256": "a4c2b0c10d092ec9cabe9a573d69f8ff86a6bcea534f7db2f4c112e74cc63091"
+      },
+      {
+        "original_va": "0x36e000",
+        "bytes": 8192,
+        "view_file_offset": "0x5400",
+        "sha256": "c110445dde3d3f8d45f80dc513a14697c6c705835a95cf087723ad308856d823"
+      },
+      {
+        "original_va": "0x3a3000",
+        "bytes": 4096,
+        "view_file_offset": "0x7400",
+        "sha256": "52d88c39beb7a16025406749a605528eac4e8ae79510b1021d6e1752bda94ba0"
+      },
+      {
+        "original_va": "0x3a5000",
+        "bytes": 4096,
+        "view_file_offset": "0x8400",
+        "sha256": "5a6bfb193d39607eae12a73f0ee287f8593a49a4ce12a6fdecc924a3ca1736e1"
+      },
+      {
+        "original_va": "0x3ac000",
+        "bytes": 4096,
+        "view_file_offset": "0x9400",
+        "sha256": "c033d93e0d7cc79609507e5d213cd3bb2b8a61d393d4ebae32247289d2dc559e"
+      },
+      {
+        "original_va": "0x3b8000",
+        "bytes": 4096,
+        "view_file_offset": "0xa400",
+        "sha256": "62369870f1260aa5bb882fdfbd79ef5cb1586ba20c5626f33ac28597c9a89ac3"
+      },
+      {
+        "original_va": "0x3d4000",
+        "bytes": 4096,
+        "view_file_offset": "0xb400",
+        "sha256": "eec431c153a736021542477314bfc85a2e2f434e8c264a84d47c8211caa2f815"
+      },
+      {
+        "original_va": "0x8aa000",
+        "bytes": 28672,
+        "view_file_offset": "0xc400",
+        "sha256": "3b112a17ce037c612d7fa03ddc28a6a34410d9fd9a494b76ca6b0528fc2ddada"
+      },
+      {
+        "original_va": "0x9c6000",
+        "bytes": 4096,
+        "view_file_offset": "0x13400",
+        "sha256": "26368bae8b1b38fe4b44b0dadfcb479a5c09c847171cbc2da879e427b73c476c"
+      },
+      {
+        "original_va": "0x9cd000",
+        "bytes": 12288,
+        "view_file_offset": "0x14400",
+        "sha256": "8f83bb435379f09b9a38d564e4230611c7f0a7978e88ef628e038357691cbd1d"
+      },
+      {
+        "original_va": "0xa2c000",
+        "bytes": 12288,
+        "view_file_offset": "0x17400",
+        "sha256": "6af8b76342257e639d3a901d65c9442375a1874170388d658a9c09a8db4ee238"
+      },
+      {
+        "original_va": "0xa3e000",
+        "bytes": 4096,
+        "view_file_offset": "0x1a400",
+        "sha256": "49e6df17e41baf1dc2bb4058cdd0b24bcf8de4b79980438a2831d78dcdcc3768"
+      },
+      {
+        "original_va": "0xa47000",
+        "bytes": 8192,
+        "view_file_offset": "0x1b400",
+        "sha256": "3353f86e09071ecee1c72dc936ffd7090ac828ecedb602796fa6029b18e660b8"
+      }
+    ],
+    "functions": {
+      "read_mmio": "0x36ef70",
+      "is_device_ecsmb": "0x3a3cb0",
+      "set_cg_fd1_stepsize": "0x3a50a0",
+      "rd_cg_bclk_fd0": "0x3a51e0",
+      "rd_cg_bclk_fd1": "0x3a52b0",
+      "vrm1929_setaddress": "0x3acd00",
+      "vrm1528_rd_ocp1": "0x3b86c0",
+      "vrm1528_rd_ocp2": "0x3b8710",
+      "vrm1528_wr_ocp1": "0x3b8760",
+      "vrm1528_wr_ocp2": "0x3b87d0",
+      "vrm1929_return_gamer_values_both": "0x3d4070",
+      "intel_memtime_timings_adl": "0x8aa9e0",
+      "tr5_mb_clock_button": "0x9c6140",
+      "tr5_mb2_refresh": "0x9cd670",
+      "tr5_mb2_constructor": "0x9ce260",
+      "tr5_mb2_first_apply": "0x9ce3e0",
+      "tr5_mb2_second_apply": "0x9cf6d0",
+      "w790_mb_refresh": "0xa2c390",
+      "w790_mb_first_apply": "0xa2d180",
+      "w790_mb_second_apply": "0xa2da80",
+      "w890_mb_constructor": "0xa3ea90",
+      "w890_vrm_module_refresh": "0xa479d0",
+      "intel_adl_memtime_getval_frommem2": "0x23b000",
+      "intel_adl_memtime_timings_adl3": "0x3043b0",
+      "anchor_adl_mailbox_poll": "0x23b080",
+      "anchor_adl_mailbox_poll_limit": "0x23b09f",
+      "anchor_adl_tcl_read": "0x30467c",
+      "anchor_adl_trcd_read": "0x304762",
+      "anchor_adl_trp_read": "0x304838",
+      "anchor_adl_tras_read": "0x30490e"
+    },
+    "interior_instruction_exports": {
+      "anchor_adl_mailbox_poll": "0x23b080",
+      "anchor_adl_mailbox_poll_limit": "0x23b09f",
+      "anchor_adl_tcl_read": "0x30467c",
+      "anchor_adl_trcd_read": "0x304762",
+      "anchor_adl_trp_read": "0x304838",
+      "anchor_adl_tras_read": "0x30490e"
+    }
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.2"
+  },
+  "rea_version": "7.0.0",
+  "address_basis": "Original ELF image base zero. The synthetic PE exports named anchor_* identify interior instruction addresses only.",
+  "scope": "REA confirmed all six byte windows. Its listing decoded the mailbox poll test and the common exit, which begins computing the field width. The per-row call operands are independently decoded and executed in the original ELF replay.",
+  "anchors": [
+    {
+      "elf_rva": "0x23b080",
+      "read_bytes_evidence": "ev_d59fdeff2aa355a8a59f29197ac8be2d4270706ef191a0748bdf77befe7aa1de",
+      "bytes": "85db741b4c89e24889eebf50",
+      "listing_evidence": "ev_76d254c8e500f0b3434b09d321af52cf7e22cd0f24d6c43f9d1bf44e525e96d1",
+      "listing_status": "decoded",
+      "listing_instruction": "TEST EBX,EBX"
+    },
+    {
+      "elf_rva": "0x23b09f",
+      "read_bytes_evidence": "ev_f19cb5922ce10a167110789513d4eae79d31e24962d0aaf21b6b45f265eaa24c",
+      "bytes": "4529f58b1c244489f1418d7d",
+      "listing_evidence": "ev_e05d26f08ca944a5b44a48cef458edd81c2fc7e536a5c61f455dce8e0417749c",
+      "listing_status": "decoded",
+      "listing_instruction": "SUB R13D,R14D"
+    },
+    {
+      "elf_rva": "0x30467c",
+      "read_bytes_evidence": "ev_85042c43449c33bfe82f56363586f2369857b24c31f741690988eb7e23379381",
+      "bytes": "e87f69f3ff89436cb9160000",
+      "listing_evidence": "ev_e74698a202db072a86208beedf699af20b91b26e9740fbbd9470b052600585cb",
+      "listing_status": "not-in-listing",
+      "listing_instruction": null
+    },
+    {
+      "elf_rva": "0x304762",
+      "read_bytes_evidence": "ev_b1a0262c38326fb39d1b414f12c37c0f954f99ba3d4eea5e6a28e389cb56f3c6",
+      "bytes": "e89968f3ff89436cb91a0000",
+      "listing_evidence": "ev_348f7ce777033731b7b793c9863fe09cc6f2ccdddc4bbec86a6cc19550bdb48e",
+      "listing_status": "not-in-listing",
+      "listing_instruction": null
+    },
+    {
+      "elf_rva": "0x304838",
+      "read_bytes_evidence": "ev_3247a9c4800beaba87322fb3174a65d50112c571b6d00245e7d98ca9265400b8",
+      "bytes": "e8c367f3ff89436cb9070000",
+      "listing_evidence": "ev_247cd16dab5a4cd79239d61a5a8d0abec4b6b2bbc33076bfbf662362d2c6237d",
+      "listing_status": "not-in-listing",
+      "listing_instruction": null
+    },
+    {
+      "elf_rva": "0x30490e",
+      "read_bytes_evidence": "ev_5c2fcd84d0d5dc737c89367721bcacc8b4fa5ccd878f5df5b4a09251baeae91f",
+      "bytes": "e8ed66f3ff89436cb9120000",
+      "listing_evidence": "ev_0752a7b68518feff7c75731ba441b439410c8c2cbf8fedbeee3f4ea41c17b98d",
+      "listing_status": "not-in-listing",
+      "listing_instruction": null
+    }
+  ]
+}

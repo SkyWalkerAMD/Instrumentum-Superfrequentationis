@@ -1,0 +1,921 @@
+{
+  "schema": 1,
+  "board_fixture": {
+    "pci_vendor": "0x1022",
+    "dmi": "Pro WS WRX90E-SAGE SE",
+    "menu": "_ZN10MainWindow27on_actionAM5_MB_2_triggeredEv",
+    "menu_rva": "0x8ee5f0",
+    "dmi_searches": [
+      "WRX90E"
+    ],
+    "call_rva": "0x8ee65e",
+    "call_bytes": "e8fdfb0d00",
+    "target": "tr5_mb2::tr5_mb2",
+    "target_rva": "0x9ce260"
+  },
+  "module": "OCPak_1506/octool-linux/octool",
+  "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "coordinates": "ELF64 ET_DYN, first PT_LOAD at zero; all RVAs here equal original link-time VAs.",
+  "rea": {
+    "provider": "REA 7.0.0 / Ghidra 12.2",
+    "view": "r4-elf-panel.dll",
+    "view_image_base": "0x100000",
+    "view_sha256": "6950074da29d5dd27ea4ff8d54bed1d7829acd6370b5c1d89db36cd23164ade0",
+    "read_bytes": [
+      {
+        "function": "is_device_ecsmb",
+        "va": "0x3a3cb0",
+        "length": 150,
+        "bytes_sha256": "304e1ccb3df978a756f520af88949cb06b3b6bd1943a39e84d108577b5133185",
+        "evidence_id": "ev_e07845bf2ad8051174f5c7affda2698b3fb4cbce6fe4795e4ccb354a34ab70b2"
+      },
+      {
+        "function": "tr5_mb2::tr5_mb2",
+        "va": "0x9ce260",
+        "length": 381,
+        "bytes_sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f",
+        "evidence_id": "ev_93850a9e444cd7253bcd9a4d22f17fb5f4fa76775ef76986b56649d607507f4e"
+      },
+      {
+        "function": "set_cg_fd1_stepsize",
+        "va": "0x3a50a0",
+        "length": 89,
+        "bytes_sha256": "e50d3a209ec61f95c0367351d1e3ba5576addc57d4ef297dae3d416257431230",
+        "evidence_id": "ev_6ac5f8a73c07d738d1818d9c745b1938e7a835aec941f7658a4184dc01053d35"
+      }
+    ],
+    "inspect_native_instruction": {
+      "status": "not-in-listing",
+      "observations": {
+        "0x3a3d25": "ev_728dd7847b04f547c17a8616b588e32e67a6fa62b4342ea2dabc43801131c6f5",
+        "0x9ce326": "ev_bb3b80912a1b27e050b0acee8d5297534d4843cf78f33765ed97b8d950543b22",
+        "0x3a50d5": "ev_ac58f677d954edbab229f02e050699eeef18f8f7445956ec6cc1712262b74280"
+      }
+    },
+    "instruction_decoder": "Capstone on original ELF bytes; REA supplied bytes at matching VAs."
+  },
+  "hidden_object_bindings": [
+    {
+      "object": "d1_6",
+      "ui_offset": "0x160",
+      "store": "0x9cb6f3",
+      "name_literal": "0x162dc7a",
+      "setObjectName": "0x9cb714"
+    },
+    {
+      "object": "label_45",
+      "ui_offset": "0x188",
+      "store": "0x9cba0a",
+      "name_literal": "0x162dc64",
+      "setObjectName": "0x9cba2b"
+    }
+  ],
+  "functions": [
+    {
+      "name": "tr5_mb2::tr5_mb2",
+      "rva": "0x9ce260",
+      "bytes": 381,
+      "sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f"
+    },
+    {
+      "name": "is_device_ecsmb",
+      "rva": "0x3a3cb0",
+      "bytes": 150,
+      "sha256": "304e1ccb3df978a756f520af88949cb06b3b6bd1943a39e84d108577b5133185"
+    },
+    {
+      "name": "set_cg_fd1_stepsize",
+      "rva": "0x3a50a0",
+      "bytes": 89,
+      "sha256": "e50d3a209ec61f95c0367351d1e3ba5576addc57d4ef297dae3d416257431230"
+    },
+    {
+      "name": "Rd_ECSMB_Word",
+      "rva": "0x3a4250",
+      "bytes": 254,
+      "sha256": "9d83cc514a2fe49e30f8d3266202b11b1410a5d2eda6cd0aa780a08870724f32"
+    },
+    {
+      "name": "comby::get_16bit",
+      "rva": "0x4b15c0",
+      "bytes": 16,
+      "sha256": "2035c82c26be1bcf692d9e91b502f079ce4a0d85400d4784cf8f1380627389df"
+    },
+    {
+      "name": "EC::Rd_ECRAM",
+      "rva": "0x4b2920",
+      "bytes": 25,
+      "sha256": "1ec8192278e7154d95a53174809862f7597ab921e87d6eabe3aa1e5332a8ef91"
+    },
+    {
+      "name": "EC::Wr_ECRAM",
+      "rva": "0x4b2950",
+      "bytes": 32,
+      "sha256": "643246a3ca377ee0d66507bc00ffd49728eb40a020af18d5956e62827723daf6"
+    },
+    {
+      "name": "EC input buffer wait",
+      "rva": "0xa7d8b0",
+      "bytes": 53,
+      "sha256": "c49cb125f0bcc27e7c59b01936a0655a489f51aa96e1bd5c13b0ea3688d4f77d"
+    },
+    {
+      "name": "banked EC read",
+      "rva": "0xa7d960",
+      "bytes": 149,
+      "sha256": "18686c90a3b3938ce4d8a4cf557912f6df51818c72ce63b83d1399bf9567d468"
+    },
+    {
+      "name": "banked EC write",
+      "rva": "0xa7da50",
+      "bytes": 128,
+      "sha256": "e1bb545c6c5fb8fb716b76e56f1099c7f3af4fc4807d194ad40a8d96d6d561cf"
+    }
+  ],
+  "instructions": [
+    {
+      "rva": "0x9ce293",
+      "bytes": "c6453000",
+      "instruction": "mov byte ptr [rbp + 0x30], 0"
+    },
+    {
+      "rva": "0x9ce2b1",
+      "bytes": "c685e900000000",
+      "instruction": "mov byte ptr [rbp + 0xe9], 0"
+    },
+    {
+      "rva": "0x9ce31d",
+      "bytes": "e88e599dff",
+      "instruction": "call 0x3a3cb0"
+    },
+    {
+      "rva": "0x9ce324",
+      "bytes": "743a",
+      "instruction": "je 0x9ce360"
+    },
+    {
+      "rva": "0x9ce326",
+      "bytes": "e8756d9dff",
+      "instruction": "call 0x3a50a0"
+    },
+    {
+      "rva": "0x9ce330",
+      "bytes": "e87b599dff",
+      "instruction": "call 0x3a3cb0"
+    },
+    {
+      "rva": "0x9ce337",
+      "bytes": "7404",
+      "instruction": "je 0x9ce33d"
+    },
+    {
+      "rva": "0x9ce339",
+      "bytes": "c6453001",
+      "instruction": "mov byte ptr [rbp + 0x30], 1"
+    },
+    {
+      "rva": "0x9ce340",
+      "bytes": "e82bf3ffff",
+      "instruction": "call 0x9cd670"
+    },
+    {
+      "rva": "0x9ce367",
+      "bytes": "c685e900000001",
+      "instruction": "mov byte ptr [rbp + 0xe9], 1"
+    },
+    {
+      "rva": "0x9ce373",
+      "bytes": "488bb888010000",
+      "instruction": "mov rdi, qword ptr [rax + 0x188]"
+    },
+    {
+      "rva": "0x9ce37a",
+      "bytes": "e851d53500",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0x9ce38b",
+      "bytes": "488bb860010000",
+      "instruction": "mov rdi, qword ptr [rax + 0x160]"
+    },
+    {
+      "rva": "0x9ce392",
+      "bytes": "e839d53500",
+      "instruction": "call 0xd2b8d0"
+    },
+    {
+      "rva": "0x3a3cdd",
+      "bytes": "e86eec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3cef",
+      "bytes": "e85cec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3d00",
+      "bytes": "e84bec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3d11",
+      "bytes": "e83aec1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a3d20",
+      "bytes": "e8fbeb1000",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "rva": "0x3a3d25",
+      "bytes": "a81f",
+      "instruction": "test al, 0x1f"
+    },
+    {
+      "rva": "0x3a3d27",
+      "bytes": "0f94c0",
+      "instruction": "sete al"
+    },
+    {
+      "rva": "0x3a50b7",
+      "bytes": "e8b4f6ffff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "rva": "0x3a50c6",
+      "bytes": "e885f1ffff",
+      "instruction": "call 0x3a4250"
+    },
+    {
+      "rva": "0x3a50d5",
+      "bytes": "660d8002",
+      "instruction": "or ax, 0x280"
+    },
+    {
+      "rva": "0x3a50dc",
+      "bytes": "e81ff8ffff",
+      "instruction": "call 0x3a4900"
+    },
+    {
+      "rva": "0x3a50f4",
+      "bytes": "e907f8ffff",
+      "instruction": "jmp 0x3a4900"
+    },
+    {
+      "rva": "0x3a42fa",
+      "bytes": "e821e61000",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "rva": "0x3a430b",
+      "bytes": "e810e61000",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "rva": "0xa7d9d3",
+      "bytes": "ec",
+      "instruction": "in al, dx"
+    },
+    {
+      "rva": "0xa7d9da",
+      "bytes": "ebd4",
+      "instruction": "jmp 0xa7d9b0"
+    }
+  ],
+  "scope": "Original constructor, is_device_ecsmb, set_cg_fd1_stepsize, word reader, banked EC wrappers and port instructions. Qt, FD page/word writes and port data are simulated. The first refresh is an observed call boundary. Eight empty OBF polls bound the test of the original back edge, not a program timeout. No hardware was accessed.",
+  "probe_writes_bank_reg_value": [
+    "00:28=00",
+    "00:02=target",
+    "00:03=00",
+    "00:00=07"
+  ],
+  "probe_read": "00:01 once per target after those writes; OBF polls are transport-level polls.",
+  "legacy_quirk": [
+    {
+      "behavior": "The probe interprets low five bits only, including a returned zero without bit 7.",
+      "rva": "0x3a3d25"
+    },
+    {
+      "behavior": "After a returned FD page/word write the constructor proceeds without verifying it. Rejected page selection sends C0/C2 to the previous page in the simulated device.",
+      "rvas": [
+        "0x3a50b7",
+        "0x3a50dc",
+        "0x3a50f4",
+        "0x9ce330"
+      ]
+    }
+  ],
+  "status_predicate": {
+    "cases_passed": 256,
+    "present_status_bytes": [
+      "0x0",
+      "0x20",
+      "0x40",
+      "0x60",
+      "0x80",
+      "0xa0",
+      "0xc0",
+      "0xe0"
+    ]
+  },
+  "constructor_cases_passed": 14,
+  "cases": [
+    {
+      "case": "both missing completion bit",
+      "probe_status_prefix": [
+        0,
+        0
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        0,
+        0
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ],
+        [
+          "read C0 high",
+          2,
+          36
+        ],
+        [
+          "write C0",
+          2,
+          9877,
+          true
+        ],
+        [
+          "write C2",
+          2,
+          96,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        1
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "D2 absent, alternate VRM present",
+      "probe_status_prefix": [
+        1,
+        128
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "hide label_45",
+        "hide d1_6",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        1,
+        128
+      ],
+      "step_smb": [],
+      "this_e9_30": [
+        1,
+        1
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "D2 present, alternate VRM absent",
+      "probe_status_prefix": [
+        128,
+        129
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        128,
+        129
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ],
+        [
+          "read C0 high",
+          2,
+          36
+        ],
+        [
+          "write C0",
+          2,
+          9877,
+          true
+        ],
+        [
+          "write C2",
+          2,
+          96,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        0
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "all ones are returned data",
+      "probe_status_prefix": [
+        255,
+        255
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "hide label_45",
+        "hide d1_6",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        255,
+        255
+      ],
+      "step_smb": [],
+      "this_e9_30": [
+        1,
+        0
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "unrelated upper bits and delayed EC delivery",
+      "probe_status_prefix": [
+        96,
+        160
+      ],
+      "obf_delay": 3,
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        96,
+        160
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ],
+        [
+          "read C0 high",
+          2,
+          36
+        ],
+        [
+          "write C0",
+          2,
+          9877,
+          true
+        ],
+        [
+          "write C2",
+          2,
+          96,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        1
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "no D2 status byte",
+      "probe_status_prefix": [],
+      "calls_and_ui": [
+        "probe_d2"
+      ],
+      "observed_statuses": [
+        null
+      ],
+      "step_smb": [],
+      "this_e9_30": [
+        0,
+        0
+      ],
+      "pending_stage_reg": [
+        "probe_d2",
+        1
+      ],
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "no second status after hiding CLK0",
+      "probe_status_prefix": [
+        1
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "hide label_45",
+        "hide d1_6",
+        "probe_6c"
+      ],
+      "observed_statuses": [
+        1,
+        null
+      ],
+      "step_smb": [],
+      "this_e9_30": [
+        1,
+        0
+      ],
+      "pending_stage_reg": [
+        "probe_6c",
+        1
+      ],
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "no second status after completing step size",
+      "probe_status_prefix": [
+        0
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c"
+      ],
+      "observed_statuses": [
+        0,
+        null
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ],
+        [
+          "read C0 high",
+          2,
+          36
+        ],
+        [
+          "write C0",
+          2,
+          9877,
+          true
+        ],
+        [
+          "write C2",
+          2,
+          96,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        0
+      ],
+      "pending_stage_reg": [
+        "probe_6c",
+        1
+      ],
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "C0 low byte missing",
+      "probe_status_prefix": [
+        128,
+        0
+      ],
+      "c0_bytes": 0,
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size"
+      ],
+      "observed_statuses": [
+        128
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        0
+      ],
+      "pending_stage_reg": [
+        "step_size",
+        4
+      ],
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "C0 high byte missing",
+      "probe_status_prefix": [
+        128,
+        0
+      ],
+      "c0_bytes": 1,
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size"
+      ],
+      "observed_statuses": [
+        128
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        0
+      ],
+      "pending_stage_reg": [
+        "step_size",
+        5
+      ],
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "rejected FD select leaves step writes on previous page",
+      "probe_status_prefix": [
+        128,
+        129
+      ],
+      "reject": [
+        253
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        128,
+        129
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          false
+        ],
+        [
+          "read C0 low",
+          1,
+          34
+        ],
+        [
+          "read C0 high",
+          1,
+          17
+        ],
+        [
+          "write C0",
+          1,
+          5026,
+          true
+        ],
+        [
+          "write C2",
+          1,
+          96,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        0
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "C0 refuses and C2 accepts",
+      "probe_status_prefix": [
+        128,
+        0
+      ],
+      "reject": [
+        192
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        128,
+        0
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ],
+        [
+          "read C0 high",
+          2,
+          36
+        ],
+        [
+          "write C0",
+          2,
+          9877,
+          false
+        ],
+        [
+          "write C2",
+          2,
+          96,
+          true
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        1
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "C0 accepts and C2 refuses",
+      "probe_status_prefix": [
+        128,
+        0
+      ],
+      "reject": [
+        194
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        128,
+        0
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          true
+        ],
+        [
+          "read C0 low",
+          2,
+          21
+        ],
+        [
+          "read C0 high",
+          2,
+          36
+        ],
+        [
+          "write C0",
+          2,
+          9877,
+          true
+        ],
+        [
+          "write C2",
+          2,
+          96,
+          false
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        1
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    },
+    {
+      "case": "all step writes refused and 6c still probed",
+      "probe_status_prefix": [
+        128,
+        0
+      ],
+      "reject": [
+        253,
+        192,
+        194
+      ],
+      "calls_and_ui": [
+        "probe_d2",
+        "step_size",
+        "probe_6c",
+        "refresh"
+      ],
+      "observed_statuses": [
+        128,
+        0
+      ],
+      "step_smb": [
+        [
+          "page request",
+          2,
+          false
+        ],
+        [
+          "read C0 low",
+          1,
+          34
+        ],
+        [
+          "read C0 high",
+          1,
+          17
+        ],
+        [
+          "write C0",
+          1,
+          5026,
+          false
+        ],
+        [
+          "write C2",
+          1,
+          96,
+          false
+        ]
+      ],
+      "this_e9_30": [
+        0,
+        1
+      ],
+      "pending_stage_reg": null,
+      "outcome": "first refresh entered"
+    }
+  ]
+}

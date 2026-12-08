@@ -1,0 +1,560 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "original": "OCTool 1.5.06 / ASUS Pro WS WRX90E-SAGE SE BIOS 1405",
+  "method": "SHA-locked original common-code instructions executed with a bounded 8051 interpreter. Host input phase and XDATA are simulated. Timing and device output measurements are unavailable.",
+  "replay_script": "analysis/tools/replay-r4-wrx90-tmc-firmware.py",
+  "host": {
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "elf_image_base": "0x0",
+    "anchors": [
+      {
+        "va": "0x9ceb5c",
+        "rva": "0x9ceb5c",
+        "file_offset": "0x9ceb5c",
+        "bytes": "f20f5e05bce5bf00",
+        "instruction_or_data": "DIVSD by 6.25 at 0x15cd120"
+      },
+      {
+        "va": "0x15cd120",
+        "rva": "0x15cd120",
+        "file_offset": "0x15cd120",
+        "bytes": "0000000000001940",
+        "instruction_or_data": "little-endian binary64 divisor"
+      },
+      {
+        "va": "0x9ceb64",
+        "rva": "0x9ceb64",
+        "file_offset": "0x9ceb64",
+        "bytes": "f20f2cd8",
+        "instruction_or_data": "CVTTSD2SI, truncate before splitting bytes"
+      },
+      {
+        "va": "0x9ceb7c",
+        "rva": "0x9ceb7c",
+        "file_offset": "0x9ceb7c",
+        "bytes": "0fb6cfe8cc3daeff",
+        "instruction_or_data": "high byte, then EC write from 0x9ceb7f"
+      },
+      {
+        "va": "0x9ceb84",
+        "rva": "0x9ceb84",
+        "file_offset": "0x9ceb84",
+        "bytes": "0fb6cb",
+        "instruction_or_data": "low byte"
+      },
+      {
+        "va": "0x9ceb94",
+        "rva": "0x9ceb94",
+        "file_offset": "0x9ceb94",
+        "bytes": "e8b73daeff",
+        "instruction_or_data": "second EC write at register 0x6f"
+      },
+      {
+        "va": "0x9cdd7f",
+        "rva": "0x9cdd7f",
+        "file_offset": "0x9cdd7f",
+        "bytes": "be60090000",
+        "instruction_or_data": "refresh uses decimal literal 2400 for label_35"
+      }
+    ],
+    "previous_rea": "docs/validation/r3-wrx90-tmc-rea.json"
+  },
+  "firmware": {
+    "capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "board": "Pro WS WRX90E-SAGE SE",
+    "version": "1405",
+    "flash_descriptor_offset": "0x1c01674",
+    "first_fd_record_offset": "0x1c01704",
+    "outer_ffs": {
+      "guid": "9E21FD93-9C72-4C15-8C4B-E77F1DB2D792",
+      "capsule_offset": "0x10ea0a0"
+    },
+    "inner_ffs": {
+      "guid": "38715E0A-ECD3-4776-8AC4-7D93510A7468",
+      "offset_in_first_lzma_output": "0x131f688"
+    },
+    "raw_section_bytes": 131072,
+    "sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "identifier": "$ecinfo$MBEC-X690-0139",
+    "common_code_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+    "address_basis": "8051 CODE VA = common-window RVA = MBEC file offset for the first 65536 bytes; all other code banks are outside the replay.",
+    "instruction_anchors": [
+      {
+        "rva": "0x811a",
+        "va": "0x811a",
+        "bytes": "814580815581",
+        "instruction_or_data": "switch entries for commands 0x80 and 0x81"
+      },
+      {
+        "rva": "0x814a",
+        "va": "0x814a",
+        "bytes": "12bfef",
+        "instruction_or_data": "LCALL read dispatcher"
+      },
+      {
+        "rva": "0x816a",
+        "va": "0x816a",
+        "bytes": "12c5a7",
+        "instruction_or_data": "LCALL write dispatcher"
+      },
+      {
+        "rva": "0xc5b1",
+        "va": "0xc5b1",
+        "bytes": "bfff18",
+        "instruction_or_data": "CJNE R7,#0xff,normal write"
+      },
+      {
+        "rva": "0xc5b7",
+        "va": "0xc5b7",
+        "bytes": "24fb5002",
+        "instruction_or_data": "bank index 0 through 4 accepted"
+      },
+      {
+        "rva": "0xc5bd",
+        "va": "0xc5bd",
+        "bytes": "90f4ffeff0",
+        "instruction_or_data": "store bank selector"
+      },
+      {
+        "rva": "0xc5f5",
+        "va": "0xc5f5",
+        "bytes": "028857",
+        "instruction_or_data": "LJMP bank-three write handler"
+      },
+      {
+        "rva": "0xc038",
+        "va": "0xc038",
+        "bytes": "12d8e0",
+        "instruction_or_data": "LCALL bank-three read handler"
+      },
+      {
+        "rva": "0xd8f6",
+        "va": "0xd8f6",
+        "bytes": "74002ff582e434f7",
+        "instruction_or_data": "form F700 + register for ordinary bank-three reads"
+      },
+      {
+        "rva": "0xd900",
+        "va": "0xd900",
+        "bytes": "e0",
+        "instruction_or_data": "MOVX A,@DPTR"
+      },
+      {
+        "rva": "0x8942",
+        "va": "0x8942",
+        "bytes": "12934e",
+        "instruction_or_data": "each write saves its byte through indexed XDATA helper"
+      },
+      {
+        "rva": "0x9356",
+        "va": "0x9356",
+        "bytes": "2400f582e434f7f583eff0",
+        "instruction_or_data": "write requested byte to F700 + register"
+      },
+      {
+        "rva": "0x8946",
+        "va": "0x8946",
+        "bytes": "20e003",
+        "instruction_or_data": "JB ACC.0: odd register alone advances to word consumer"
+      },
+      {
+        "rva": "0x894c",
+        "va": "0x894c",
+        "bytes": "249b1293a9",
+        "instruction_or_data": "subtract 0x65 and shift right one in helper: 0x6f selects slot 5"
+      },
+      {
+        "rva": "0x8951",
+        "va": "0x8951",
+        "bytes": "7af77984",
+        "instruction_or_data": "upper limit table base F784"
+      },
+      {
+        "rva": "0x8964",
+        "va": "0x8964",
+        "bytes": "d39de5f09c501f",
+        "instruction_or_data": "unsigned request > upper branches to fallback"
+      },
+      {
+        "rva": "0x896b",
+        "va": "0x896b",
+        "bytes": "7af779a4",
+        "instruction_or_data": "lower limit table base F7A4"
+      },
+      {
+        "rva": "0x8983",
+        "va": "0x8983",
+        "bytes": "c39de5f09c503f",
+        "instruction_or_data": "unsigned request >= lower branches to consumer"
+      },
+      {
+        "rva": "0x89c6",
+        "va": "0x89c6",
+        "bytes": "022d0b",
+        "instruction_or_data": "restore active word into the indexed F764 request table"
+      },
+      {
+        "rva": "0x89dd",
+        "va": "0x89dd",
+        "bytes": "02a722",
+        "instruction_or_data": "LJMP to target consumer"
+      },
+      {
+        "rva": "0xa776",
+        "va": "0xa776",
+        "bytes": "6062",
+        "instruction_or_data": "unchanged active word returns without queue mutation"
+      },
+      {
+        "rva": "0xa790",
+        "va": "0xa790",
+        "bytes": "f0a3eff0",
+        "instruction_or_data": "big-endian queued word at FDE3 + slot*2"
+      },
+      {
+        "rva": "0xa7a5",
+        "va": "0xa7a5",
+        "bytes": "90fdf3f0",
+        "instruction_or_data": "store updated channel mask"
+      },
+      {
+        "rva": "0xa7ad",
+        "va": "0xa7ad",
+        "bytes": "4410f0",
+        "instruction_or_data": "set shared service bit 4"
+      },
+      {
+        "rva": "0x2033",
+        "va": "0x2033",
+        "bytes": "90fdf3e07003",
+        "instruction_or_data": "service routine skips all writes when pending mask is empty"
+      },
+      {
+        "rva": "0x2078",
+        "va": "0x2078",
+        "bytes": "74082dfd",
+        "instruction_or_data": "step up eight counts when difference >= 8"
+      },
+      {
+        "rva": "0x20a7",
+        "va": "0x20a7",
+        "bytes": "74f82dfd",
+        "instruction_or_data": "step down eight counts when difference >= 8"
+      },
+      {
+        "rva": "0x20c3",
+        "va": "0x20c3",
+        "bytes": "b50515",
+        "instruction_or_data": "compare target and next low byte before clearing mask"
+      },
+      {
+        "rva": "0x20d7",
+        "va": "0x20d7",
+        "bytes": "90fdf3f0",
+        "instruction_or_data": "store channel-done mask"
+      },
+      {
+        "rva": "0x20e4",
+        "va": "0x20e4",
+        "bytes": "edf0",
+        "instruction_or_data": "write next active low byte"
+      },
+      {
+        "rva": "0x20fb",
+        "va": "0x20fb",
+        "bytes": "54eff0",
+        "instruction_or_data": "clear service bit 4 when no channels remain"
+      }
+    ]
+  },
+  "separate_firmware": {
+    "name": "PHCM_1701_STORM_PEAK",
+    "architecture": "ARM Thumb",
+    "offset": "0x1000",
+    "bytes": 131072,
+    "sha256": "e4cea57c9e8698226c62e2d5c194965fd83b6ce2f540f228cd6fbb33e3cc8044",
+    "payload_file_offset": "0x280",
+    "load_address": "0xb0000",
+    "anchors": [
+      {
+        "region_file_offset": "0xacb6",
+        "va": "0xbaa36",
+        "rva": "0xaa36",
+        "bytes": "312c",
+        "interpretation": "CMP r4,#0x31: plane-selection register"
+      },
+      {
+        "region_file_offset": "0xeb6",
+        "va": "0xb0c36",
+        "rva": "0xc36",
+        "bytes": "ff223e21",
+        "interpretation": "default plane 0xff with 62 entries"
+      },
+      {
+        "region_file_offset": "0xef4",
+        "va": "0xb0c74",
+        "rva": "0xc74",
+        "bytes": "0af020f8",
+        "interpretation": "register plane 0xe5 from the platform initializer"
+      }
+    ],
+    "finding": "This observed default-plane implementation selects at register 0x31. The OCTool selector 0xff and slot 5 consumer were matched to the separate MBEC image."
+  },
+  "consumers": {
+    "request": "bank 3 0x6e:0x6f -> XDATA 0xf76e:0xf76f, high byte first",
+    "trigger": "low-byte store, slot (0x6f - 0x65) >> 1 = 5",
+    "bounds": "inclusive unsigned 16-bit lower 0xf7ae:0xf7af / upper 0xf78e:0xf78f",
+    "out_of_range": "request word immediately replaced with current 0x1052:0x1053",
+    "accepted": "different value copied unchanged to 0xfded:0xfdee; FDF3 bit 5 and F4D0 bit 4 set",
+    "service": "0x2033 moves active 0x1052:0x1053 toward queued target by at most 8 raw counts per call",
+    "scaling": "The host divides the parsed edit by 6.25 and truncates. The recovered firmware preserves the raw word on the way to slot 5 and operates in raw integer counts.",
+    "physical_output_unit": null,
+    "service_period": null,
+    "live_board_verified": false,
+    "evidence_gap": "No calibration from XDATA 0x1052:0x1053 to an identified physical output or measured interval between service invocations was established."
+  },
+  "rea": {
+    "common_code_open_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+    "format": "raw-binary",
+    "architecture": "8051",
+    "mapping": "0x0000..0xffff",
+    "provider": "Windows REA Ghidra P0",
+    "instruction_status": "capability_unavailable / target_format_unsupported",
+    "local_decoder": "analysis/tools/ghidra/Wrx90MbecTmc.java",
+    "independent_decoder": "Ghidra 12.2 8051:BE:16:default SLEIGH",
+    "independent_decoded_sites": 25,
+    "normalized_sleigh_receipt_sha256": "538c669c7e7a5a7a2da381b8115926b203c024e126dadd5fac3c6193a7b08601",
+    "reproduction": "Generate --common-view in scratch. Import as BinaryLoader at CODE:0 with processor 8051:BE:16:default, -noanalysis, -scriptPath analysis/tools/ghidra, -postScript Wrx90MbecTmc.java and -scriptlog. Pass that log to --sleigh-log."
+  },
+  "legacy_quirk": [
+    "The host still supplies label_35 as literal 2400 while the firmware target and active word can differ.",
+    "wrx90e_tmc_equal_active_keeps_pending_target: An in-range request equal to the active word leaves a previously queued different target pending."
+  ],
+  "simulated_cases": 17,
+  "raw_8051_replays": [
+    {
+      "case": "whole raw range",
+      "lower": 0,
+      "upper": 65535,
+      "active": 416,
+      "request": 399,
+      "readback": 399,
+      "service_active_words": [
+        408,
+        400,
+        399
+      ],
+      "instruction_sites": 571
+    },
+    {
+      "case": "inclusive lower",
+      "lower": 384,
+      "upper": 400,
+      "active": 400,
+      "request": 384,
+      "readback": 384,
+      "service_active_words": [
+        392,
+        384
+      ],
+      "instruction_sites": 558
+    },
+    {
+      "case": "inclusive upper",
+      "lower": 384,
+      "upper": 400,
+      "active": 384,
+      "request": 400,
+      "readback": 400,
+      "service_active_words": [
+        392,
+        400
+      ],
+      "instruction_sites": 550
+    },
+    {
+      "case": "below lower",
+      "lower": 384,
+      "upper": 400,
+      "active": 390,
+      "request": 383,
+      "readback": 390,
+      "service_active_words": [],
+      "instruction_sites": 308
+    },
+    {
+      "case": "above upper",
+      "lower": 384,
+      "upper": 400,
+      "active": 390,
+      "request": 401,
+      "readback": 390,
+      "service_active_words": [],
+      "instruction_sites": 292
+    },
+    {
+      "case": "already active",
+      "lower": 0,
+      "upper": 65535,
+      "active": 61441,
+      "request": 61441,
+      "readback": 61441,
+      "service_active_words": [],
+      "instruction_sites": 366
+    },
+    {
+      "case": "equal limits",
+      "lower": 61568,
+      "upper": 61568,
+      "active": 61561,
+      "request": 61568,
+      "readback": 61568,
+      "service_active_words": [
+        61568
+      ],
+      "instruction_sites": 554
+    },
+    {
+      "case": "upper crossed by one",
+      "lower": 0,
+      "upper": 65534,
+      "active": 65526,
+      "request": 65535,
+      "readback": 65526,
+      "service_active_words": [],
+      "instruction_sites": 292
+    },
+    {
+      "case": "zero without wrap",
+      "lower": 0,
+      "upper": 144,
+      "active": 9,
+      "request": 0,
+      "readback": 0,
+      "service_active_words": [
+        1,
+        0
+      ],
+      "instruction_sites": 571
+    },
+    {
+      "case": "ffff without wrap",
+      "lower": 0,
+      "upper": 65535,
+      "active": 65526,
+      "request": 65535,
+      "readback": 65535,
+      "service_active_words": [
+        65534,
+        65535
+      ],
+      "instruction_sites": 561
+    },
+    {
+      "case": "inverted limits",
+      "lower": 512,
+      "upper": 256,
+      "active": 336,
+      "request": 384,
+      "readback": 336,
+      "service_active_words": [],
+      "instruction_sites": 292
+    }
+  ],
+  "raw_8051_boundary_replays": [
+    {
+      "case": "high byte alone",
+      "delivered": [
+        [
+          110,
+          18
+        ]
+      ],
+      "initial": 427,
+      "active": 564,
+      "pending_mask_before": 0,
+      "queued_before": 34,
+      "readback": 4779,
+      "queued_after": 34,
+      "pending_mask_after": 0
+    },
+    {
+      "case": "low byte arrives first",
+      "delivered": [
+        [
+          111,
+          52
+        ],
+        [
+          110,
+          18
+        ]
+      ],
+      "initial": 427,
+      "active": 564,
+      "pending_mask_before": 0,
+      "queued_before": 34,
+      "readback": 4660,
+      "queued_after": 308,
+      "pending_mask_after": 32
+    },
+    {
+      "case": "no delivery",
+      "delivered": [],
+      "initial": 427,
+      "active": 564,
+      "pending_mask_before": 0,
+      "queued_before": 34,
+      "readback": 427,
+      "queued_after": 34,
+      "pending_mask_after": 0
+    },
+    {
+      "case": "equals active while earlier target pending",
+      "delivered": [
+        [
+          110,
+          2
+        ],
+        [
+          111,
+          52
+        ]
+      ],
+      "initial": 375,
+      "active": 564,
+      "pending_mask_before": 32,
+      "queued_before": 375,
+      "readback": 564,
+      "queued_after": 375,
+      "pending_mask_after": 32
+    },
+    {
+      "case": "valid request with another pending channel",
+      "delivered": [
+        [
+          110,
+          1
+        ],
+        [
+          111,
+          52
+        ]
+      ],
+      "initial": 427,
+      "active": 564,
+      "pending_mask_before": 1,
+      "queued_before": 34,
+      "readback": 308,
+      "queued_after": 308,
+      "pending_mask_after": 33
+    },
+    {
+      "case": "empty queue with pre-set service flag",
+      "calls": 1,
+      "before": 17,
+      "after": 17
+    }
+  ]
+}

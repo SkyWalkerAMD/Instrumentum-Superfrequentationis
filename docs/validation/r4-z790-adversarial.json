@@ -1,0 +1,1347 @@
+{
+  "schema": 1,
+  "platform": "Z790",
+  "hardware_accessed": false,
+  "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "coordinates": "ELF ET_DYN virtual addresses / RVA",
+  "reproducer": "python -B analysis/tools/check-r4-z790-adversarial.py --elf ORIGINAL_ELF --probe R3_BOUNDARY_PROBE --check docs/validation/r4-z790-adversarial.json",
+  "probe_source": "analysis/tools/r3-boundary-probe.cpp",
+  "native_comparison_scope": "Both original formatters run against memory-backed transactions. The GUI and CLI share the tested parser/serializer. For Track A an explicit capture marker represents later publication; the row-loop and page-tail ranges are exercised separately. Track B formatted means the original ostream received the number, not that a widget was repainted.",
+  "counts": {
+    "A_row_loop_vs_cpp": 24,
+    "B_original_route_and_rows_vs_cpp": 32,
+    "A_original_publication_tail": 3,
+    "A_invalid_capture_rejected": 8,
+    "B_invalid_capture_rejected": 16
+  },
+  "legacy_quirk": {
+    "unbounded_completion_poll": "101 high-word aliases of ready (0x0000000100000001) do not end the MMIO wait.",
+    "null_mapping_streams_zero": "A valid mapped zero and a failed non-kmod mapping can display the same number in a single group with different confirmation.",
+    "z790_adl_mailbox_unconfirmed_value_printed": "Both index-7 reads separately emit their own final busy payload after 101 reads. A capture ending one busy poll earlier does not reach the formatter.",
+    "z790_adl_settext_restores_only_vertical_scroll": "The page tail explicitly saves both scroll positions, calls setText once and writes back only the vertical position. Internal Qt scrollbar behavior is outside this replay."
+  },
+  "A": [
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 0",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        27,
+        null,
+        105,
+        45
+      ],
+      "confirmed": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 0",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        0,
+        0,
+        105,
+        45
+      ],
+      "confirmed": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 1",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        null,
+        13,
+        105,
+        45
+      ],
+      "confirmed": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 1",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        0,
+        11,
+        22,
+        0
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 2",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        27,
+        13,
+        105,
+        null
+      ],
+      "confirmed": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 2",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        8,
+        0,
+        0,
+        0
+      ],
+      "confirmed": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 3",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        27,
+        13,
+        null,
+        45
+      ],
+      "confirmed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 3",
+      "bank": 0,
+      "native_row_loop_exited": true,
+      "buffered": [
+        23,
+        0,
+        0,
+        211
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 0",
+      "bank": 0,
+      "native_row_loop_exited": false,
+      "buffered": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "confirmed": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 1",
+      "bank": 0,
+      "native_row_loop_exited": false,
+      "buffered": [
+        27,
+        null,
+        null,
+        null
+      ],
+      "confirmed": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 2",
+      "bank": 0,
+      "native_row_loop_exited": false,
+      "buffered": [
+        27,
+        13,
+        null,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 3",
+      "bank": 0,
+      "native_row_loop_exited": false,
+      "buffered": [
+        27,
+        13,
+        105,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 0",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        27,
+        null,
+        105,
+        45
+      ],
+      "confirmed": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 0",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        0,
+        0,
+        105,
+        45
+      ],
+      "confirmed": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 1",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        null,
+        13,
+        105,
+        45
+      ],
+      "confirmed": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 1",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        0,
+        11,
+        22,
+        0
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 2",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        27,
+        13,
+        105,
+        null
+      ],
+      "confirmed": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 2",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        8,
+        0,
+        0,
+        0
+      ],
+      "confirmed": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "missing result beside independently failed and successful requests, rotation 3",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        27,
+        13,
+        null,
+        45
+      ],
+      "confirmed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "set_text_observed": true
+    },
+    {
+      "case": "mapped zero and null mapping in the same row group, rotation 3",
+      "bank": 1,
+      "native_row_loop_exited": true,
+      "buffered": [
+        23,
+        0,
+        0,
+        211
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 0",
+      "bank": 1,
+      "native_row_loop_exited": false,
+      "buffered": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "confirmed": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 1",
+      "bank": 1,
+      "native_row_loop_exited": false,
+      "buffered": [
+        27,
+        null,
+        null,
+        null
+      ],
+      "confirmed": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 2",
+      "bank": 1,
+      "native_row_loop_exited": false,
+      "buffered": [
+        27,
+        13,
+        null,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "set_text_observed": false
+    },
+    {
+      "case": "101 full-width nonready samples at row 3",
+      "bank": 1,
+      "native_row_loop_exited": false,
+      "buffered": [
+        27,
+        13,
+        105,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "set_text_observed": false
+    }
+  ],
+  "B": [
+    {
+      "case": "independent index-seven replies",
+      "mask": 1,
+      "row": 0,
+      "target": 1,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 1,
+      "row": 0,
+      "target": 1,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 1,
+      "row": 0,
+      "target": 1,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 1,
+      "row": 0,
+      "target": 1,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 2,
+      "row": 0,
+      "target": 3,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 2,
+      "row": 0,
+      "target": 3,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 2,
+      "row": 0,
+      "target": 3,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 2,
+      "row": 0,
+      "target": 3,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 4,
+      "row": 0,
+      "target": 2,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 4,
+      "row": 0,
+      "target": 2,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 4,
+      "row": 0,
+      "target": 2,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 4,
+      "row": 0,
+      "target": 2,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 8,
+      "row": 0,
+      "target": 4,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 8,
+      "row": 0,
+      "target": 4,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 8,
+      "row": 0,
+      "target": 4,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 8,
+      "row": 0,
+      "target": 4,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 6,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 6,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 6,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 6,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 10,
+      "row": 1,
+      "target": 4,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 10,
+      "row": 1,
+      "target": 4,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 10,
+      "row": 1,
+      "target": 4,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 10,
+      "row": 1,
+      "target": 4,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 13,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 13,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 13,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 13,
+      "row": 1,
+      "target": 2,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "independent index-seven replies",
+      "mask": 15,
+      "row": 3,
+      "target": 4,
+      "native_reads": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "non-status high bits, then error with different second index-seven payload",
+      "mask": 15,
+      "row": 3,
+      "target": 4,
+      "native_reads": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "formatted": [
+        0,
+        255,
+        0,
+        125
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "both index-seven calls reach the busy limit with different payloads",
+      "mask": 15,
+      "row": 3,
+      "target": 4,
+      "native_reads": [
+        1,
+        101,
+        1,
+        101
+      ],
+      "formatted": [
+        24,
+        58,
+        52,
+        125
+      ],
+      "confirmed": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "last allowed first index-seven reply clears busy; second remains incomplete",
+      "mask": 15,
+      "row": 3,
+      "target": 4,
+      "native_reads": [
+        1,
+        101,
+        1,
+        100
+      ],
+      "formatted": [
+        24,
+        0,
+        52,
+        null
+      ],
+      "confirmed": [
+        true,
+        true,
+        true,
+        false
+      ]
+    }
+  ],
+  "rejected": [
+    "MC0 row 0 publication while still waiting",
+    "MC0 row 1 publication while still waiting",
+    "MC0 row 2 publication while still waiting",
+    "MC0 row 3 publication while still waiting",
+    "MC1 row 0 publication while still waiting",
+    "MC1 row 1 publication while still waiting",
+    "MC1 row 2 publication while still waiting",
+    "MC1 row 3 publication while still waiting",
+    "mask 1, row 0, swapped first index seven label",
+    "mask 1, row 0, wrong mailbox target after two valid rows",
+    "mask 2, row 0, swapped first index seven label",
+    "mask 2, row 0, wrong mailbox target after two valid rows",
+    "mask 4, row 0, swapped first index seven label",
+    "mask 4, row 0, wrong mailbox target after two valid rows",
+    "mask 8, row 0, swapped first index seven label",
+    "mask 8, row 0, wrong mailbox target after two valid rows",
+    "mask 6, row 1, swapped first index seven label",
+    "mask 6, row 1, wrong mailbox target after two valid rows",
+    "mask a, row 1, swapped first index seven label",
+    "mask a, row 1, wrong mailbox target after two valid rows",
+    "mask d, row 1, swapped first index seven label",
+    "mask d, row 1, wrong mailbox target after two valid rows",
+    "mask f, row 3, swapped first index seven label",
+    "mask f, row 3, wrong mailbox target after two valid rows"
+  ],
+  "page_tail_runs": [
+    {
+      "vertical": 0,
+      "horizontal": 19,
+      "events": [
+        "get_vertical",
+        "read_vertical",
+        "get_horizontal",
+        "read_horizontal",
+        "set_text",
+        "get_vertical",
+        "restore_vertical"
+      ]
+    },
+    {
+      "vertical": 23,
+      "horizontal": 0,
+      "events": [
+        "get_vertical",
+        "read_vertical",
+        "get_horizontal",
+        "read_horizontal",
+        "set_text",
+        "get_vertical",
+        "restore_vertical"
+      ]
+    },
+    {
+      "vertical": 97,
+      "horizontal": 161,
+      "events": [
+        "get_vertical",
+        "read_vertical",
+        "get_horizontal",
+        "read_horizontal",
+        "set_text",
+        "get_vertical",
+        "restore_vertical"
+      ]
+    }
+  ],
+  "A_native_range": {
+    "row_loop": [
+      "0x8ac867",
+      "0x8acc50"
+    ],
+    "page_tail": [
+      "0x8afc9e",
+      "0x8afd00"
+    ],
+    "function_rva": "0x8aa9e0",
+    "size": 25054,
+    "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8"
+  },
+  "B_native_functions": {
+    "intel_adl_memtime::timings_adl3": {
+      "rva": "0x3043b0",
+      "size": 13982,
+      "sha256": "3efb87880b9323a58f804b72159dac9b33605350d81da8ba0e5b19cdc536fe8d"
+    },
+    "intel_adl_memtime::getval_frommem2": {
+      "rva": "0x23b000",
+      "size": 218,
+      "sha256": "b8be0513e203258a024688f46e79add8f3ee76a234069b56c47d98bc0cdfa4fa"
+    }
+  },
+  "page_tail_calls": [
+    {
+      "rva": "0x8afcb3",
+      "bytes": "e8e8975000",
+      "target": "0xdb94a0"
+    },
+    {
+      "rva": "0x8afcca",
+      "bytes": "e8f1985000",
+      "target": "0xdb95c0"
+    },
+    {
+      "rva": "0x8afce4",
+      "bytes": "e887dd5800",
+      "target": "0xe3da70"
+    },
+    {
+      "rva": "0x8afcf0",
+      "bytes": "e8ab975000",
+      "target": "0xdb94a0"
+    },
+    {
+      "rva": "0x8afcfb",
+      "bytes": "e8f0e95000",
+      "target": "0xdbe6f0"
+    }
+  ],
+  "R5": "Replay the groups between 0x8acc50 and the final text update with an independently interrupted later read, then carry the same complete string through the actual widget call."
+}

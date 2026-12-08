@@ -1,0 +1,690 @@
+{
+  "schema": 1,
+  "board": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu_version": "98.84.0",
+  "sources": {
+    "smu": {
+      "file": "smu-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1"
+    },
+    "mp5": {
+      "file": "mp5-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf"
+    },
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9"
+  },
+  "flat_image_base": "0x0",
+  "address_convention": "RVA equals file offset within the uncompressed SMU or MP5 image. Source values are addresses in each MP5 target's local RAM.",
+  "verified_ghidra_listing_ranges": [
+    {
+      "image": "smu",
+      "start": "0x1d8aa",
+      "end_exclusive": "0x1d8ce",
+      "bytes": 36,
+      "sha256": "78ba5d2859501e977fd8e2d5086709ccccaf70fb7cd68b66ba4a52b3e131ca7f"
+    },
+    {
+      "image": "smu",
+      "start": "0x1d8e7",
+      "end_exclusive": "0x1d8f9",
+      "bytes": 18,
+      "sha256": "5ae2a569ee4278c5b0744eb6be732b89b8aa965fa2f903d45167ea863f2c5db6"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2c17b",
+      "end_exclusive": "0x2c19d",
+      "bytes": 34,
+      "sha256": "8bd9a7d342a961eb6dfecc4790014f8da9a6feb94d9ee681eab4c93aabc0580d"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2f484",
+      "end_exclusive": "0x2f536",
+      "bytes": 178,
+      "sha256": "99c322e4fa7531d088048b725f01a9f19a19f4451e2b9b00f2a02ca95e6475b4"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2f538",
+      "end_exclusive": "0x2f54a",
+      "bytes": 18,
+      "sha256": "ee103a6ce52c28c0e7e2ab44163453a8030f7c51e1bfb654bab5f4cb4706fbf5"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2f54c",
+      "end_exclusive": "0x2f56b",
+      "bytes": 31,
+      "sha256": "970d8f50fdc925d93b0c180212d21f1d5cec39b52f4967df4111975943a463d2"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2f56c",
+      "end_exclusive": "0x2f581",
+      "bytes": 21,
+      "sha256": "72ed6595111d427d88e4f01752567a9f7fc3f4d15856f46b46fdddded732eec0"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2f5cc",
+      "end_exclusive": "0x2f5db",
+      "bytes": 15,
+      "sha256": "e40040227c21532e5219024b1db46bc09248c6d724f6bf76f3920dac7722ec47"
+    },
+    {
+      "image": "mp5",
+      "start": "0x2f604",
+      "end_exclusive": "0x2f65d",
+      "bytes": 89,
+      "sha256": "431997f0f8bdda30e9efdc71b396cbeb6fceca329b827b2d9d3b1757f19c3733"
+    }
+  ],
+  "r4_analysis_provenance": {
+    "method": "Byte-checked local replay of the original firmware using the existing Ghidra instruction listings and synthetic target RAM.",
+    "optional_rea_compare_artifacts": {
+      "status": "not_executed",
+      "requests_declined": 2,
+      "reason": "Automatic approval review declined transferring the firmware-derived ZIP payloads to an unverified REA destination without specific authorization. All comparisons in this report ran locally."
+    }
+  },
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "physical_core_binding_verified": false,
+  "target_row_sources": [
+    {
+      "row": 0,
+      "source": "0x12804",
+      "accumulator_offset": "0x240",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4ad",
+        "bytes": "a3086b",
+        "instruction": "lsi f10,a8,0x1ac"
+      },
+      "accumulate_store": {
+        "rva": "0x2f4f4",
+        "bytes": "734c90",
+        "instruction": "ssi f7,a12,0x240"
+      }
+    },
+    {
+      "row": 1,
+      "source": "0x12848",
+      "accumulator_offset": "0x244",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4a7",
+        "bytes": "83087c",
+        "instruction": "lsi f8,a8,0x1f0"
+      },
+      "accumulate_store": {
+        "rva": "0x2f4f1",
+        "bytes": "634c91",
+        "instruction": "ssi f6,a12,0x244"
+      }
+    },
+    {
+      "row": 2,
+      "source": "0x8030",
+      "accumulator_offset": "0x248",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4ee",
+        "bytes": "c30f7f",
+        "instruction": "lsi f12,a15,0x1fc"
+      },
+      "accumulate_store": {
+        "rva": "0x2f52d",
+        "bytes": "834c92",
+        "instruction": "ssi f8,a12,0x248"
+      }
+    },
+    {
+      "row": 3,
+      "source": "0x1280c",
+      "accumulator_offset": "0x24c",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4b3",
+        "bytes": "23086d",
+        "instruction": "lsi f2,a8,0x1b4"
+      },
+      "accumulate_store": {
+        "rva": "0x2f4fa",
+        "bytes": "f34c93",
+        "instruction": "ssi f15,a12,0x24c"
+      }
+    },
+    {
+      "row": 4,
+      "source": "0x12810",
+      "accumulator_offset": "0x250",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4b0",
+        "bytes": "43086e",
+        "instruction": "lsi f4,a8,0x1b8"
+      },
+      "accumulate_store": {
+        "rva": "0x2f4fd",
+        "bytes": "e34c94",
+        "instruction": "ssi f14,a12,0x250"
+      }
+    },
+    {
+      "row": 5,
+      "source": "0x1287c",
+      "accumulator_offset": "0x254",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4aa",
+        "bytes": "030889",
+        "instruction": "lsi f0,a8,0x224"
+      },
+      "accumulate_store": {
+        "rva": "0x2f4f7",
+        "bytes": "d34c95",
+        "instruction": "ssi f13,a12,0x254"
+      }
+    },
+    {
+      "row": 6,
+      "source": "0x128a8",
+      "accumulator_offset": "0x258",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f509",
+        "bytes": "730894",
+        "instruction": "lsi f7,a8,0x250"
+      },
+      "accumulate_store": {
+        "rva": "0x2f524",
+        "bytes": "434c96",
+        "instruction": "ssi f4,a12,0x258"
+      }
+    },
+    {
+      "row": 7,
+      "source": "0x12f30",
+      "accumulator_offset": "0x25c",
+      "input": "float32(source_u32 >> 16)",
+      "load": {
+        "rva": "0x2f4a5",
+        "bytes": "4819",
+        "instruction": "l32i.n a4,a9,0x4"
+      },
+      "accumulate_store": {
+        "rva": "0x2f527",
+        "bytes": "234c97",
+        "instruction": "ssi f2,a12,0x25c"
+      }
+    },
+    {
+      "row": 8,
+      "source": "0x12888",
+      "accumulator_offset": "0x260",
+      "input": "float32(source_f32 * f32[0x1302c]) times 1/65536 added to accumulator",
+      "load": {
+        "rva": "0x2f4d6",
+        "bytes": "b3088c",
+        "instruction": "lsi f11,a8,0x230"
+      },
+      "accumulate_store": {
+        "rva": "0x2f52a",
+        "bytes": "934c98",
+        "instruction": "ssi f9,a12,0x260"
+      }
+    },
+    {
+      "row": 9,
+      "source": "0x12894",
+      "accumulator_offset": "0x264",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f4d3",
+        "bytes": "93088f",
+        "instruction": "lsi f9,a8,0x23c"
+      },
+      "accumulate_store": {
+        "rva": "0x2f515",
+        "bytes": "334c99",
+        "instruction": "ssi f3,a12,0x264"
+      }
+    },
+    {
+      "row": 10,
+      "source": "0x11440",
+      "accumulator_offset": "0x268",
+      "input": "source_f32",
+      "load": {
+        "rva": "0x2f500",
+        "bytes": "f302c6",
+        "instruction": "lsi f15,a2,0x318"
+      },
+      "accumulate_store": {
+        "rva": "0x2f533",
+        "bytes": "734c9a",
+        "instruction": "ssi f7,a12,0x268"
+      }
+    },
+    {
+      "row": 11,
+      "source": "0x19cfc",
+      "accumulator_offset": "0x26c",
+      "input": "source_f32, normalized accumulator multiplied by 100 before scatter",
+      "load": {
+        "rva": "0x2f4e8",
+        "bytes": "a30e03",
+        "instruction": "lsi f10,a14,0xc"
+      },
+      "accumulate_store": {
+        "rva": "0x2f530",
+        "bytes": "634c9b",
+        "instruction": "ssi f6,a12,0x26c"
+      }
+    }
+  ],
+  "layout": {
+    "common_bytes": 1204,
+    "core_words_per_target": 144,
+    "target_rows": 12,
+    "offset_formula": "0x4b4 + 4*((144 + row)*width + slot)",
+    "configurations": [
+      {
+        "presence": 0,
+        "packets": []
+      },
+      {
+        "presence": 1,
+        "packets": [
+          {
+            "target": 0,
+            "slot": 0,
+            "width": 1
+          }
+        ]
+      },
+      {
+        "presence": 2,
+        "packets": [
+          {
+            "target": 1,
+            "slot": 0,
+            "width": 1
+          }
+        ]
+      },
+      {
+        "presence": 3,
+        "packets": [
+          {
+            "target": 0,
+            "slot": 0,
+            "width": 2
+          },
+          {
+            "target": 1,
+            "slot": 1,
+            "width": 2
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "smu_packet": [
+      {
+        "rva": "0x1d8aa",
+        "bytes": "224100",
+        "instruction": "s8i a2,a1,0x0"
+      },
+      {
+        "rva": "0x1d8cb",
+        "bytes": "a24118",
+        "instruction": "s8i a10,a1,0x18"
+      },
+      {
+        "rva": "0x1d8f6",
+        "bytes": "824111",
+        "instruction": "s8i a8,a1,0x11"
+      },
+      {
+        "rva": "0x1d92f",
+        "bytes": "89f1",
+        "instruction": "s32i.n a8,a1,0x3c"
+      }
+    ],
+    "mp5": [
+      {
+        "rva": "0x2c184",
+        "bytes": "034a15",
+        "instruction": "ssi f0,a10,0x54"
+      },
+      {
+        "rva": "0x2c187",
+        "bytes": "9c2c",
+        "instruction": "beqz.n a12,0x0002c19d"
+      },
+      {
+        "rva": "0x2c19a",
+        "bytes": "034a16",
+        "instruction": "ssi f0,a10,0x58"
+      },
+      {
+        "rva": "0x2f4a2",
+        "bytes": "c30940",
+        "instruction": "lsi f12,a9,0x100"
+      },
+      {
+        "rva": "0x2f4d9",
+        "bytes": "4040f5",
+        "instruction": "extui a4,a4,0x10,0x10"
+      },
+      {
+        "rva": "0x2f4df",
+        "bytes": "c00b2a",
+        "instruction": "mul.s f0,f11,f12"
+      },
+      {
+        "rva": "0x2f51b",
+        "bytes": "10904a",
+        "instruction": "madd.s f9,f0,f1"
+      },
+      {
+        "rva": "0x2f560",
+        "bytes": "8c8a",
+        "instruction": "beqz.n a10,0x0002f56c"
+      },
+      {
+        "rva": "0x2f56c",
+        "bytes": "3001fa",
+        "instruction": "const.s f0,0x1"
+      },
+      {
+        "rva": "0x2f575",
+        "bytes": "76ab08",
+        "instruction": "loopgtz a11,0x0002f581"
+      },
+      {
+        "rva": "0x2f5cf",
+        "bytes": "009a2a",
+        "instruction": "mul.s f9,f10,f0"
+      },
+      {
+        "rva": "0x2f5d8",
+        "bytes": "93489b",
+        "instruction": "ssi f9,a8,0x26c"
+      },
+      {
+        "rva": "0x2f621",
+        "bytes": "76ae10",
+        "instruction": "loopgtz a14,0x0002f635"
+      },
+      {
+        "rva": "0x2f62f",
+        "bytes": "e908",
+        "instruction": "s32i.n a14,a8,0x0"
+      },
+      {
+        "rva": "0x2f642",
+        "bytes": "76ad11",
+        "instruction": "loopgtz a13,0x0002f657"
+      },
+      {
+        "rva": "0x2f650",
+        "bytes": "d26e80",
+        "instruction": "s32i a13,a14,0x200"
+      },
+      {
+        "rva": "0x2f657",
+        "bytes": "25eeff",
+        "instruction": "call8 0x0002f538"
+      },
+      {
+        "rva": "0x2f543",
+        "bytes": "76a203",
+        "instruction": "loopgtz a2,0x0002f54a"
+      },
+      {
+        "rva": "0x2f546",
+        "bytes": "4903",
+        "instruction": "s32i.n a4,a3,0x0"
+      }
+    ]
+  },
+  "legacy_quirk": [
+    {
+      "id": "granite_mp5_target_row4_retains_disabled_sensor",
+      "effect": "MP5 skips the row-4 sensor store when byte[0x7829] is zero. The accumulator and PM export still include the retained value."
+    }
+  ],
+  "replay_case_counts": {
+    "smu_presence": 4,
+    "mp5_baselines": 4,
+    "mp5_source_perturbations": 56,
+    "mp5_sensor_gate": 8,
+    "mp5_clear_then_no_sample": 4,
+    "total": 76
+  },
+  "offline_comparisons": {
+    "existing_fixture_words": 36,
+    "source_perturbation_digest": "fa96eabbb30dc1e52fca41100a9454bf98b8ccaf9f37f96fac4df7b1e9cd6467",
+    "fixtures": [
+      {
+        "fixture": "target1",
+        "sha256": "f1fa1725e4f68c26865c7935dc29a5fed3d5bbf23086f284b291f4fef6d0b7c1",
+        "target": 1,
+        "slot": 0,
+        "rows": [
+          {
+            "row": 0,
+            "offset": "0x6f4",
+            "word": "0x42e28000"
+          },
+          {
+            "row": 1,
+            "offset": "0x6f8",
+            "word": "0x42e2a000"
+          },
+          {
+            "row": 2,
+            "offset": "0x6fc",
+            "word": "0x42e38000"
+          },
+          {
+            "row": 3,
+            "offset": "0x700",
+            "word": "0x430fd000"
+          },
+          {
+            "row": 4,
+            "offset": "0x704",
+            "word": "0x43158000"
+          },
+          {
+            "row": 5,
+            "offset": "0x708",
+            "word": "0x42e32000"
+          },
+          {
+            "row": 6,
+            "offset": "0x70c",
+            "word": "0x42e34000"
+          },
+          {
+            "row": 7,
+            "offset": "0x710",
+            "word": "0x42e6e000"
+          },
+          {
+            "row": 8,
+            "offset": "0x714",
+            "word": "0x42e30000"
+          },
+          {
+            "row": 9,
+            "offset": "0x718",
+            "word": "0x42e3a000"
+          },
+          {
+            "row": 10,
+            "offset": "0x71c",
+            "word": "0x4311a000"
+          },
+          {
+            "row": 11,
+            "offset": "0x720",
+            "word": "0x4631d500"
+          }
+        ]
+      },
+      {
+        "fixture": "dual",
+        "sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+        "target": 0,
+        "slot": 0,
+        "rows": [
+          {
+            "row": 0,
+            "offset": "0x934",
+            "word": "0x42450000"
+          },
+          {
+            "row": 1,
+            "offset": "0x93c",
+            "word": "0x42454000"
+          },
+          {
+            "row": 2,
+            "offset": "0x944",
+            "word": "0x42470000"
+          },
+          {
+            "row": 3,
+            "offset": "0x94c",
+            "word": "0x429fa000"
+          },
+          {
+            "row": 4,
+            "offset": "0x954",
+            "word": "0x42ab0000"
+          },
+          {
+            "row": 5,
+            "offset": "0x95c",
+            "word": "0x42464000"
+          },
+          {
+            "row": 6,
+            "offset": "0x964",
+            "word": "0x42468000"
+          },
+          {
+            "row": 7,
+            "offset": "0x96c",
+            "word": "0x424dc000"
+          },
+          {
+            "row": 8,
+            "offset": "0x974",
+            "word": "0x42460001"
+          },
+          {
+            "row": 9,
+            "offset": "0x97c",
+            "word": "0x42474000"
+          },
+          {
+            "row": 10,
+            "offset": "0x984",
+            "word": "0x42a34000"
+          },
+          {
+            "row": 11,
+            "offset": "0x98c",
+            "word": "0x459baa00"
+          }
+        ]
+      },
+      {
+        "fixture": "dual",
+        "sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+        "target": 1,
+        "slot": 1,
+        "rows": [
+          {
+            "row": 0,
+            "offset": "0x938",
+            "word": "0x42e28000"
+          },
+          {
+            "row": 1,
+            "offset": "0x940",
+            "word": "0x42e2a000"
+          },
+          {
+            "row": 2,
+            "offset": "0x948",
+            "word": "0x42e38000"
+          },
+          {
+            "row": 3,
+            "offset": "0x950",
+            "word": "0x430fd000"
+          },
+          {
+            "row": 4,
+            "offset": "0x958",
+            "word": "0x43158000"
+          },
+          {
+            "row": 5,
+            "offset": "0x960",
+            "word": "0x42e32000"
+          },
+          {
+            "row": 6,
+            "offset": "0x968",
+            "word": "0x42e34000"
+          },
+          {
+            "row": 7,
+            "offset": "0x970",
+            "word": "0x42e6e000"
+          },
+          {
+            "row": 8,
+            "offset": "0x978",
+            "word": "0x42e30000"
+          },
+          {
+            "row": 9,
+            "offset": "0x980",
+            "word": "0x42e3a000"
+          },
+          {
+            "row": 10,
+            "offset": "0x988",
+            "word": "0x4311a000"
+          },
+          {
+            "row": 11,
+            "offset": "0x990",
+            "word": "0x4631d500"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Target rows are stored once per present target, including a target with no enabled core.",
+    "Reciprocal accuracy is outside this replay; the fixture uses the exactly representable reciprocal of two. The final completion helper is outside the replay.",
+    "Counter identity, new physical units and physical/OS core assignment are unverified."
+  ]
+}

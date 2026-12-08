@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "platform": "w890",
+  "track": "A",
+  "simulation_only": true,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "address_basis": "Original ELF link-time virtual addresses; ELF minimum PT_LOAD vaddr is zero, so module-relative offsets equal these VAs.",
+  "action": "vrm-mc-refresh",
+  "panel": "w890_vrm_module",
+  "selector": "0x78f",
+  "controller_address": "0xac",
+  "normal_entry": "Board capture import in the GUI and octool-cli board-panel-decode --file PATH",
+  "native_test": {
+    "source": "gui/tests/r4_w890_a_core_test.cpp",
+    "toolchain": "Zig 0.15.2 / Clang 20.1.2, x86_64-windows-gnu, C++11 -O1 -UNDEBUG -Wall -Wextra -Werror",
+    "base_commit": "51135ba0100e2c89391769a1963b26ecea930096",
+    "build_scope": "Base board-panel sources with the current W890 MC implementation and fixtures. Both nominal fixtures use decodeBoardPanelCapture. Injected faults also check the absence of partial MC field writes inside the target decoder.",
+    "exit_code": 0,
+    "passed_cases": 147,
+    "counts": {
+      "fixtures": 2,
+      "matrix_shapes": 51,
+      "selectors": 6,
+      "dvid": 4,
+      "ec_boundaries": 84
+    },
+    "stdout": "MC refresh fixtures=2 matrix_shapes=51 selectors=6 dvid=4 ec_boundaries=84"
+  },
+  "ec_boundaries": {
+    "transaction_prefixes": 24,
+    "short_block_returns": {
+      "blocks": 8,
+      "reply_lengths": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "first_missing_index": 3
+    },
+    "swapped_adjacent_requests": 23,
+    "addresses_of_other_domains_or_boards": 4,
+    "trailing_transaction": 1,
+    "interpretation": "A missing transaction is an incomplete capture. A returned short block reaches the native vector range error."
+  },
+  "prior_w890_regression": {
+    "source": "gui/tests/board_w890_core_test.cpp",
+    "exit_code": 0,
+    "stdout": "W890 single and dual VRM fields, EC rails, range checks and platform boundaries passed"
+  },
+  "original_instruction_comparison": {
+    "evidence": "docs/validation/r4-w890-a-rea.json",
+    "probe_source": "analysis/tools/board-boundary-probe.cpp",
+    "scope": "Object name, row, label, setter order and value, with combo display text obtained from the original item table.",
+    "fixtures": [
+      {
+        "fixture": "analysis/fixtures/board-w890-vrm-mc-refresh.json",
+        "sha256": "59151696213293955d97345cda422c9c53c797365eb9ba7c0b4ebe202c200d1e",
+        "original_case": "normal-entry-vector-file",
+        "ordered_widget_writes_compared": 14,
+        "match": true
+      },
+      {
+        "fixture": "analysis/fixtures/board-w890-vrm-mc-ec-refresh.json",
+        "sha256": "253943a3f8008f9343ffde7f3473065665b9408ded7a2b0ed80e47d64922def3",
+        "original_case": "normal-entry-EC-file",
+        "ordered_widget_writes_compared": 14,
+        "match": true
+      }
+    ]
+  },
+  "legacy_quirk": [
+    {
+      "behavior": "MC_VDD0 derives both DVID selector requests from its temperature slot 4. Its DVID slot 5 is ignored; MC_VDD1 uses its own slot 5.",
+      "elf_vas": [
+        "0xa48362",
+        "0xa4837e",
+        "0xa4838b",
+        "0xa4839c"
+      ],
+      "cases": [
+        "distinct-sentinel-slots",
+        "row0-ignored-DVID-and-extra-rows",
+        "independent-row1-DVID"
+      ]
+    },
+    {
+      "behavior": "A short EC reply reaches the original vector range exception before the trailing Wr_ECRAM(0,4,2) call and before either MC row setter.",
+      "elf_vas": [
+        "0x3d435d",
+        "0x3d48dc",
+        "0x3d4a5f"
+      ],
+      "cases": "EC-block-*"
+    }
+  ],
+  "next_original_controls": {
+    "MC_VDD0": {
+      "function": "w890_vrm_module::on_pushButton_6_clicked",
+      "rva": "0xa4bb00",
+      "vmin_widget_load": "0xa4bb2e",
+      "parent_0x48_load": "0xa4bbae"
+    },
+    "MC_VDD1": {
+      "function": "w890_vrm_module::on_pushButton_5_clicked",
+      "rva": "0xa4c3a0",
+      "vmin_widget_load": "0xa4c3ce",
+      "parent_0x48_load": "0xa4c44e"
+    },
+    "next_check": "Trace both click handlers through simulated page writes, rejection and refresh."
+  }
+}
