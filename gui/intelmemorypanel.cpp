@@ -104,11 +104,23 @@ void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
         const auto &result = s.adlResults[3];
         const QString display = result.hasReply ? QString::number(s.values[3].encoded) : QString("—");
         QString status = "Missing read";
-        if (mmio.state == IntelAdlTimingMmio::Read) status = "Confirmed in trace";
+        QString raw = "—";
+        if (mmio.state == IntelAdlTimingMmio::Read) { status = "Confirmed in trace"; raw = hexValue(mmio.raw,4); }
         else if (mmio.state == IntelAdlTimingMmio::MappingFailed) status = "Unconfirmed · mapping failed, accessor returned zero";
         else if (mmio.state == IntelAdlTimingMmio::ReadError) status = "Read failed";
+        else if (mmio.state == IntelAdlTimingMmio::KmodResult) {
+            if (mmio.completionReads.empty()) status = "Kmod · no completion recorded";
+            else if (!mmio.kmodCompleted()) status = "Kmod · pending at " + hexValue(mmio.completionReads.back(),8);
+            else if (!result.hasReply) status = "Kmod · completed, result unknown";
+            else {
+                status = "Kmod · completed";
+                raw = hexValue(result.lastReply,4);
+            }
+            if (mmio.requestStatus == IntelAdlTimingMmio::Error) status += " · request error (unconfirmed)";
+            else if (mmio.requestStatus == IntelAdlTimingMmio::Ok) status += " · request OK";
+        }
         const QStringList columns = {"tPPD", display, display, hexValue(s.adlTppdOffset,4), "23:20", status,
-            mmio.state == IntelAdlTimingMmio::Read ? hexValue(mmio.raw,4) : QString("—"), "intel_memtime::timings_adl"};
+            raw, "intel_memtime::timings_adl"};
         for (int col = 0; col < columns.size(); ++col) table_->setItem(3, col, new QTableWidgetItem(columns[col]));
     }
     const QString target = s.adlTargetId ? QString("controller %1 / channel %2 · mailbox target %3").arg(s.target.controller).arg(s.target.channel).arg(s.adlTargetId) : QString("no mailbox target");

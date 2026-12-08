@@ -214,6 +214,76 @@ void firstApplyIndependentEnable() {
                             openCapture("first-apply", inputs + R"("enable_wait":{"phase":"refresh","reg":92}})")})
         assert(bad.error && bad.fields.empty() && bad.firstEnableReadback == -1);
 }
+
+void tmcStateAndGrid() {
+    const std::string initial = R"({"ec_selector0":[1,2,1,0,7],"enable_ec":{"58":49,"5c":255,"59":68,"5d":160},)"
+        R"("ec_tmc":[165,90],"edits":{"lineEdit_17":"46125"},"checked":true,"tmc_grid_read":true)";
+    struct Sample { const char *options; unsigned stored; bool high, low; const char *sixE, *sixF; };
+    // The original Apply issues high/low as separate byte requests. The original
+    // TR5 label loads immediate 2400; the independently opened EC grid reads two cells.
+    const Sample samples[] = {
+        {"", 0x1cd4, true, true, "0x1C", "0xD4"},
+        {R"(,"reject_tmc_writes":[110])",0xa5d4,false,true,"0xA5","0xD4"},
+        {R"(,"reject_tmc_writes":[111])",0x1c5a,true,false,"0x1C","0x5A"},
+        {R"(,"accepts_writes":false)",0xa55a,false,false,"0xA5","0x5A"},
+        {R"(,"tmc_grid_bytes":[10,240])",0x1cd4,true,true,"0x0A","0xF0"}
+    };
+    for (const auto &sample : samples) {
+        const auto r = openCapture("first-apply", initial + sample.options + "}");
+        const auto &state = r.tmcState;
+        assert(!r.error && state.available && state.requested && r.firstEdits.readTmcGrid == 1);
+        assert(state.initialWord == 0xa55a && state.requestedWord == 0x1cd4 && state.storedWord == sample.stored);
+        assert(state.highAccepted == sample.high && state.lowAccepted == sample.low);
+        assert(state.gridRead && state.gridHighText == sample.sixE && state.gridLowText == sample.sixF);
+        assert(feedback(r,"label_35").raw == "refresh constant 0x0960" && feedback(r,"label_35").display == "2400");
+    }
+    const auto pending = openCapture("first-apply", initial + R"(,"enable_wait":{"phase":"refresh","reg":93}})");
+    assert(!pending.error && pending.tmcState.storedWord == 0x1cd4 && !pending.tmcState.gridRead);
+    const auto early = openCapture("first-apply", initial + R"(,"enable_wait":{"phase":"apply","reg":88}})");
+    assert(!early.error && early.tmcState.storedWord == 0x1cd4 && !early.tmcState.gridRead);
+    for (unsigned reg : {0u,110u,111u,112u,255u}) {
+        const auto stalled = openCapture("first-apply", initial + ",\"tmc_grid_wait_at\":" + std::to_string(reg) + "}");
+        const auto &state = stalled.tmcState;
+        assert(!stalled.error && stalled.firstEnableReadback == 1 && feedback(stalled,"label_35").display == "2400");
+        assert(state.gridWaitAt == int(reg) && !state.gridRead && state.gridHighText.empty() && state.gridLowText.empty());
+    }
+    const auto empty = openCapture("first-apply",
+        R"({"ec_selector0":[1,2,1,0,7],"enable_ec":{"58":49,"5c":255,"59":68,"5d":160},)"
+        R"("ec_tmc":[10,0],"edits":{},"checked":false,"tmc_grid_read":true})");
+    assert(!empty.error && empty.tmcState.available && !empty.tmcState.requested);
+    assert(empty.tmcState.storedWord == 0x0a00 && empty.tmcState.gridLowText == "0x00");
+    const std::string capture = R"({"schema":1,"board":"wrx90e","pci_vendor":4130,"dmi_product":"WRX90E",)"
+        R"("action":"first-apply","inputs":)" + initial + "}}";
+    Tr5FirstEdits edit;
+    edit.readTmcGrid = 0;
+    edit.fields["lineEdit_17"] = "";
+    const auto disabled = simulateBoardFirstEdit(capture,edit);
+    assert(!disabled.error && !disabled.firstEdits.readTmcGrid && disabled.tmcState.available);
+    assert(!disabled.tmcState.requested && disabled.tmcState.storedWord == 0xa55a && !disabled.tmcState.gridRead);
+    edit.readTmcGrid = 1;
+    const auto enabled = simulateBoardFirstEdit(capture,edit);
+    assert(!enabled.error && enabled.tmcState.gridRead && enabled.tmcState.gridHighText == "0xA5");
+    edit.readTmcGrid = 2;
+    assert(simulateBoardFirstEdit(capture,edit).error);
+    for (const auto &bad : {openCapture("first-apply", initial + R"(,"reject_tmc_writes":[110,110]})"),
+                            openCapture("first-apply", initial + R"(,"reject_tmc_writes":[109]})"),
+                            openCapture("first-apply", initial + R"(,"tmc_grid_bytes":[1]})"),
+                            openCapture("first-apply", initial + R"(,"tmc_grid_bytes":[0,256]})")}) {
+        assert(bad.error && bad.fields.empty() && !bad.tmcState.available);
+    }
+    // Observing the independent grid adds exactly the two projected reads.
+    Tr5FirstApplyBus bus({{1,2,1,0,7}},{{49,255,68,160}});
+    bus.seedTmc(0x0e,0xba);
+    bus.readTmcGrid();
+    assert(bus.transfers.size() == 2 && !bus.transfers[0].write && !bus.transfers[1].write);
+    assert(bus.transfers[0].bank == 3 && bus.transfers[0].reg == 0x6e && bus.transfers[0].value == 14);
+    assert(bus.transfers[1].bank == 3 && bus.transfers[1].reg == 0x6f && bus.transfers[1].value == 186);
+    for (unsigned reg : {110u,111u,112u}) {
+        bus.transfers.clear();
+        bus.readTmcGrid(nullptr,static_cast<int>(reg));
+        assert(bus.transfers.size() == reg - 110 && !bus.tmcState().gridRead && bus.tmcState().gridHighText.empty());
+    }
+}
 }
 int main() {
     originalRefresh();
@@ -222,5 +292,6 @@ int main() {
     firstApplyOriginalVectors();
     firstApplyAllControls();
     firstApplyIndependentEnable();
+    tmcStateAndGrid();
     std::cout << "WRX90E tr5_mb2 clock and EC mock refresh passed\n";
 }

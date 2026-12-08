@@ -3,6 +3,7 @@
 #include "board_panel.h"
 #include "bounded_json.h"
 #include "tr5_first_apply.h"
+#include "tr5_full_refresh.h"
 #include "tr5_loadline.h"
 #include <cerrno>
 #include <iomanip>
@@ -64,6 +65,10 @@ Tr5Vcore0Result refreshTr5Vcore0(std::uint16_t pciVendor, const std::string &dmi
 void decodeTr5BoardAction(const std::string &action, const capture_json::Json &inputs,
                           BoardPanelResult &result) {
     result.panel = "tr5_mb2";
+    if (action == "full-refresh") {
+        decodeTr5FullRefresh(inputs, result);
+        return;
+    }
     if (action == "first-apply") {
         decodeTr5FirstApply(inputs, result);
         return;

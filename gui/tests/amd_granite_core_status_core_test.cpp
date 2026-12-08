@@ -165,10 +165,143 @@ void failureDoesNotReusePreviousData() {
     assert(!std::strcmp(amdGraniteCoreStateName(3),"invalid"));
     assert(!std::strcmp(amdGraniteCoreStateName(UINT32_MAX),"invalid"));
 }
+void peiDisplayAndCount() {
+    const unsigned contributions[][2] = {{7, 6}, {0, 7}, {0, 0}, {8, 0}};
+    const char *const tokens[] = {" x ", " 1 ", " 0 "};
+    for (unsigned index = 0; index < 4; ++index) {
+        const auto status = decodeAmdGraniteCoreStatus(oracle::bytes(oracle::vectors[index]));
+        assert(status.valid && status.consumerNonzeroStates == contributions[index][0] + contributions[index][1]);
+        for (const auto &target : status.targets) {
+            assert(target.consumerNonzeroStates == contributions[index][target.index]);
+            for (auto state : target.states) {
+                const char *token = amdGraniteCoreDisplayToken(target.present, state);
+                if (target.present) assert(token && !std::strcmp(token, tokens[state]));
+                else assert(!token);
+            }
+        }
+    }
+    assert(!amdGraniteCoreDisplayToken(true, 3) && !amdGraniteCoreDisplayToken(true, UINT32_MAX));
+}
+void rawPmRowComparison() {
+    for (unsigned version : {0x620105u, 0x620205u}) {
+        const bool single = version == 0x620105;
+        const unsigned width = single ? 1 : 2;
+        const auto hob = decodeAmdGraniteCoreStatus(oracle::bytes(oracle::vectors[single ? 1 : 0]));
+        std::vector<std::uint8_t> pm(single ? 1828 : 2452, 0xa5);
+        unsigned position = 0x4b4;
+        for (unsigned row = 0; row < 18; ++row) for (unsigned slot = 0; slot < 8 * width; ++slot) {
+            // Signalling-NaN markers retain every payload bit.
+            put(pm, position, 0x7f800001u + 0x100 * row + slot);
+            position += 4;
+        }
+        for (unsigned row = 0; row < 18; ++row) {
+            const auto view = compareAmdGraniteHobPmRow(hob, pm, version, row);
+            assert(!view.error && view.row == row);
+            for (unsigned target = 0; target < 2; ++target) for (unsigned core = 0; core < 8; ++core) {
+                const auto &cell = view.targets[target][core];
+                if (single && !target) {
+                    assert(cell.pmSlot == -1 && !cell.byteOffset && !cell.raw);
+                } else {
+                    const unsigned slot = single ? core : 8 * target + core;
+                    assert(cell.pmSlot == int(slot) && cell.byteOffset == 0x4b4 + 4 * (row * 8 * width + slot));
+                    assert(cell.raw == 0x7f800001u + 0x100 * row + slot);
+                }
+            }
+        }
+        // Equal, negative-zero and all-zero words are still observations in distinct slots.
+        for (auto raw : {0u, 0x80000000u, 0xffffffffu}) {
+            for (unsigned slot = 0; slot < 8 * width; ++slot) put(pm, 0x4b4 + 4 * slot, raw);
+            const auto view = compareAmdGraniteHobPmRow(hob, pm, version, 0);
+            assert(!view.error && view.targets[1][7].raw == raw && view.targets[1][6].raw == raw);
+            assert(view.targets[1][7].pmSlot != view.targets[1][6].pmSlot);
+        }
+    }
+}
+void rejectedPmComparisons() {
+    const auto single = decodeAmdGraniteCoreStatus(oracle::bytes(oracle::vectors[1]));
+    const auto dual = decodeAmdGraniteCoreStatus(oracle::bytes(oracle::vectors[0]));
+    const auto absent = decodeAmdGraniteCoreStatus(oracle::bytes(oracle::vectors[2]));
+    auto rejects = [](const AmdGraniteHobPmRow &result, int code) {
+        assert(result.error == code && result.detail[0] && !result.row);
+        for (const auto &target : result.targets) for (const auto &cell : target)
+            assert(cell.pmSlot == -1 && !cell.byteOffset && !cell.raw);
+    };
+    const std::vector<std::uint8_t> pm(1828);
+    rejects(compareAmdGraniteHobPmRow({}, pm, 0x620105, 0), -EINVAL);
+    rejects(compareAmdGraniteHobPmRow(absent, pm, 0x620105, 0), -EINVAL);
+    rejects(compareAmdGraniteHobPmRow(single, pm, 0x620205, 0), -EINVAL);
+    rejects(compareAmdGraniteHobPmRow(dual, pm, 0x620105, 0), -EINVAL);
+    for (unsigned version : {0u, 0x620305u, 0x730204u})
+        rejects(compareAmdGraniteHobPmRow(single, pm, version, 0), -ENOTSUP);
+    for (unsigned row : {18u, UINT32_MAX})
+        rejects(compareAmdGraniteHobPmRow(single, pm, 0x620105, row), -EINVAL);
+    for (unsigned size : {0u, 0x4b8u, 1827u, 1829u, 2452u})
+        rejects(compareAmdGraniteHobPmRow(single, std::vector<std::uint8_t>(size), 0x620105, 0), -EMSGSIZE);
+}
+void firstCoreStatusInList() {
+    const auto single = oracle::bytes(oracle::vectors[1]);
+    const auto dual = oracle::bytes(oracle::vectors[0]);
+    auto otherGuid = dual;
+    otherGuid[8] ^= 0xff;
+    std::vector<std::uint8_t> prefix(64);
+    put(prefix, 0, 0x00380001);
+    put(prefix, 56, 0x00080003);
+    prefix.insert(prefix.end(), otherGuid.begin(), otherGuid.end());
+    const std::vector<std::uint8_t> end{0xff,0xff,8,0,0,0,0,0};
+    for (bool reverse : {false, true}) {
+        const auto &first = reverse ? dual : single;
+        const auto &second = reverse ? single : dual;
+        auto list = prefix;
+        list.insert(list.end(), first.begin(), first.end());
+        list.insert(list.end(), second.begin(), second.end());
+        list.insert(list.end(), end.begin(), end.end());
+        const auto match = locateAmdGraniteCoreStatus(list);
+        assert(!match.error && match.recordOffset == 592 && match.status.valid);
+        assert(match.status.presenceMask == (reverse ? 3u : 2u));
+        // The original search returns before consulting the rest of the list.
+        list.resize(592 + 528 + 1);
+        assert(locateAmdGraniteCoreStatus(list).status.presenceMask == match.status.presenceMask);
+    }
+    const auto atZero = locateAmdGraniteCoreStatus(single);
+    assert(!atZero.error && atZero.status.valid && atZero.recordOffset == 0);
+    prefix.insert(prefix.end(), end.begin(), end.end());
+    prefix.insert(prefix.end(), single.begin(), single.end());
+    const auto missing = locateAmdGraniteCoreStatus(prefix);
+    assert(missing.error == -ENOENT && !missing.status.valid);
+}
+void malformedCoreStatusList() {
+    const auto good = oracle::bytes(oracle::vectors[1]);
+    auto rejects = [](const std::vector<std::uint8_t> &list, int code) {
+        const auto result = locateAmdGraniteCoreStatus(list);
+        assert(result.error == code && result.detail[0] && !result.status.valid && result.recordOffset == 0);
+    };
+    for (unsigned n = 0; n < 8; ++n) rejects(std::vector<std::uint8_t>(n), -EINVAL);
+    for (auto header : {0x00000003u, 0x00070003u, 0x00300001u, 0x00080004u, 0x0010ffffu}) {
+        std::vector<std::uint8_t> list(24);
+        put(list, 0, header);
+        rejects(list, -EINVAL);
+    }
+    auto shortFirst = good;
+    put(shortFirst, 0, 0x00180004);
+    shortFirst.resize(24);
+    shortFirst.insert(shortFirst.end(), good.begin(), good.end());
+    rejects(shortFirst, -EINVAL);
+    auto corruptFirst = good;
+    put(corruptFirst, 24, 3);
+    corruptFirst.insert(corruptFirst.end(), good.begin(), good.end());
+    rejects(corruptFirst, -EINVAL);
+    auto capped = good;
+    capped.resize(GraniteHobListMaxBytes);
+    assert(locateAmdGraniteCoreStatus(capped).status.valid);
+    capped.push_back(0);
+    rejects(capped, -EFBIG);
+}
 }
 int main() {
     originalInstructionOracles();exactLength();exactHeaderAndGuid();metadataAndIndependentFlags();
     maskWidthsAndAbsentSentinels();stateConsistencyAndPriority();unusedTargetsMustRemainZero();
     failureDoesNotReusePreviousData();
-    std::cout << "8 AMD Granite core status scenario groups passed\n";
+    peiDisplayAndCount();rawPmRowComparison();rejectedPmComparisons();
+    firstCoreStatusInList();malformedCoreStatusList();
+    std::cout << "13 AMD Granite core status scenario groups passed\n";
 }

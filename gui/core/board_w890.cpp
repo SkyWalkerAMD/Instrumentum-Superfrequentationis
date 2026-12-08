@@ -69,9 +69,13 @@ int controllerExponent(Json node) {
     return -static_cast<int>(magnitude);
 }
 
-std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, bool dual) {
+enum class VrmAddress : unsigned { Vcore = 0xa0, FaonFivra = 0xa4, Ehv = 0xa8 };
+
+std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, VrmAddress address) {
     check(capture.kind == Json::Object && capture.members.size() == 2,
           "Expected controller exponent input and transactions in ec_trace");
+    const bool dual = address == VrmAddress::FaonFivra;
+    const bool includesEcGates = address != VrmAddress::Vcore;
     std::array<int, 2> exponents{};
     if (dual) {
         const auto &list = capture.at("controller_exponents");
@@ -83,13 +87,12 @@ std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, bool dual) {
     const auto &transactions = capture.at("transactions");
     check(transactions.kind == Json::Array, "Expected VRM EC transaction array");
     std::size_t next = 0;
-    const unsigned address = dual ? 0xa4 : 0xa0;
     const auto take = [&](const char *op, unsigned command, std::size_t members) -> const Json & {
         check(next < transactions.items.size(), "Missing VRM EC transaction");
         const auto &transaction = transactions.items[next++];
         check(transaction.kind == Json::Object && transaction.members.size() == members &&
               capture_json::equals(transaction.at("op"), Json::String, op) &&
-              capture_json::uint(transaction.at("address"), 255) == address &&
+              capture_json::uint(transaction.at("address"), 255) == static_cast<unsigned>(address) &&
               capture_json::uint(transaction.at("command"), 255) == command,
               "VRM EC operation, address or command disagrees with the selected VRM read sequence");
         return transaction;
@@ -118,7 +121,7 @@ std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, bool dual) {
     };
 
     std::array<VrmValues, 2> rows;
-    if (dual) ecRam(0);
+    if (includesEcGates) ecRam(0);
     for (unsigned page = 0; page < (dual ? 2u : 1u); ++page) {
         check(capture_json::uint(take("write-byte", 0, 4).at("value"), 255) == page, "Unexpected VRM page");
         const auto minimum = capture_json::uint(take("read-word", 0x2b, 4).at("value"), 65535);
@@ -141,8 +144,8 @@ std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, bool dual) {
                             static_cast<double>(words[3])}};
         rows[page].textRaw = {{std::to_string(minimum), std::to_string(maximum), std::to_string(words[0])}};
     }
-    if (dual) ecRam(2);
-    else writeSelector(0);
+    if (!dual) writeSelector(0);
+    if (includesEcGates) ecRam(2);
     check(next == transactions.items.size(), "Unexpected trailing VRM EC transaction");
     return rows;
 }
@@ -205,10 +208,11 @@ std::array<VrmValues, 2> readDualGamerValues(const Json &matrix) {
     return {{readGamerValues(matrix.items[0]), readGamerValues(matrix.items[1])}};
 }
 
-void refreshVrm(const Json &inputs, BoardPanelResult &result, bool dual) {
+void refreshVrm(const Json &inputs, BoardPanelResult &result, VrmAddress address) {
     const bool hasTrace = inputs.has("ec_trace");
+    const bool dual = address == VrmAddress::FaonFivra;
     std::array<VrmValues, 2> rows;
-    if (hasTrace) rows = readVrmEcTrace(inputs.at("ec_trace"), dual);
+    if (hasTrace) rows = readVrmEcTrace(inputs.at("ec_trace"), address);
     else if (dual) rows = readDualGamerValues(inputs.at("gamer_values"));
     else rows[0] = readGamerValues(inputs.at("gamer_values"));
     if (dual) {
@@ -222,9 +226,12 @@ void refreshVrm(const Json &inputs, BoardPanelResult &result, bool dual) {
         result.fields.insert(result.fields.end(), fivra.begin() + 4, fivra.end());
         result.detail = "FAON_1.0v_In and FIVRA_1.8V_In (selector 0x78d). Raw combo values are requested indices.";
     } else {
-        const auto vcore = vrmFields(rows[0], {"", 1, 1, 4});
-        result.fields.assign(vcore.begin(), vcore.end());
-        result.detail = "VCore_1.8V_In (selector 0x78c). Raw combo values are requested indices.";
+        const bool ehv = address == VrmAddress::Ehv;
+        const auto fields = vrmFields(rows[0], ehv ? VrmControls{"EHV_1.8v_In", 9, 7, 4}
+                                                    : VrmControls{"", 1, 1, 4});
+        result.fields.assign(fields.begin(), fields.end());
+        result.detail = ehv ? "EHV_1.8v_In (selector 0x78e)." : "VCore_1.8V_In (selector 0x78c).";
+        result.detail += " Raw combo values are requested indices.";
     }
     if (hasTrace) result.detail += " Raw text-field values are the simulated EC words.";
 }
@@ -249,10 +256,19 @@ void refreshRails(const Json &inputs, BoardPanelResult &result) {
 
 void decodeW890BoardAction(const std::string &action, const capture_json::Json &inputs,
                            BoardPanelResult &result) {
-    check(inputs.kind == Json::Object && inputs.members.size() == 1, "Expected one W890 capture input");
-    if (action == "vrm-refresh" || action == "vrm-dual-refresh") {
+    // Single-row VCore and EHV replies have the same vector layout. The
+    // tagged EHV return identifies its source even outside the EC trace.
+    const bool tagged = action == "vrm-ehv-refresh" && inputs.has("gamer_values");
+    check(inputs.kind == Json::Object && inputs.members.size() == (tagged ? 2u : 1u),
+          "Unexpected W890 capture inputs");
+    if (tagged)
+        check(capture_json::uint(inputs.at("selector"), 65535) == 0x78e, "Expected EHV VRM selector 0x78e");
+    if (action == "vrm-refresh" || action == "vrm-dual-refresh" || action == "vrm-ehv-refresh") {
         result.panel = "w890_vrm_module";
-        refreshVrm(inputs, result, action == "vrm-dual-refresh");
+        VrmAddress address = VrmAddress::Vcore;
+        if (action == "vrm-dual-refresh") address = VrmAddress::FaonFivra;
+        else if (action == "vrm-ehv-refresh") address = VrmAddress::Ehv;
+        refreshVrm(inputs, result, address);
     } else if (action == "rails-refresh") {
         result.panel = "w890_mb";
         refreshRails(inputs, result);

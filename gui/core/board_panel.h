@@ -21,13 +21,25 @@ struct BoardPanelField {
 struct Tr5FirstEdits {
     std::map<std::string, std::string> fields; // Original QLineEdit object names.
     int checked = -1; // An override of -1 uses the checkbox recorded in the file.
+    int readTmcGrid = -1; // An independent EC grid read after the button and refresh have returned.
+};
+
+struct Tr5TmcState {
+    bool available = false, requested = false;
+    bool highAccepted = false, lowAccepted = false;
+    std::uint16_t initialWord = 0, requestedWord = 0, storedWord = 0;
+    bool gridRead = false;
+    int gridWaitAt = -1;
+    std::string gridHighText, gridLowText;
 };
 
 struct BoardPanelResult {
     int error = 0;
     std::string board, panel, action, detail, dmiProduct;
     std::string vcore0Input, vcore1Input;
+    std::map<std::string, std::string> w790LoadlineEdits;
     Tr5FirstEdits firstEdits;
+    Tr5TmcState tmcState;
     int firstEnableReadback = -1;
     std::uint16_t pciVendor = 0;
     std::vector<BoardPanelField> fields;
@@ -36,8 +48,10 @@ struct BoardPanelResult {
 BoardPanelResult decodeBoardPanelCapture(const std::string &json);
 // Each edit starts from the device state recorded in the capture.
 BoardPanelResult simulateBoardLoadlineEdit(const std::string &json, const std::string &vcore0, const std::string &vcore1);
+BoardPanelResult simulateW790LoadlineEdit(const std::string &json, const std::map<std::string, std::string> &edits);
 BoardPanelResult simulateBoardFirstEdit(const std::string &json, const Tr5FirstEdits &edits);
-void decodeW790BoardAction(const std::string &action, const capture_json::Json &inputs, BoardPanelResult &result);
+void decodeW790BoardAction(const std::string &action, const capture_json::Json &inputs, BoardPanelResult &result,
+                          const std::map<std::string, std::string> *edits = nullptr);
 void decodeW890BoardAction(const std::string &action, const capture_json::Json &inputs, BoardPanelResult &result);
 void decodeTr5BoardAction(const std::string &action, const capture_json::Json &inputs, BoardPanelResult &result);
 } }

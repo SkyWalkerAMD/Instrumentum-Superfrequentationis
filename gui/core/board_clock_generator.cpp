@@ -13,15 +13,17 @@
 namespace octool { namespace core {
 namespace {
 ClockGeneratorReading readClock(const std::vector<std::uint8_t> &replies, std::uint8_t divisorReg,
-                                bool visible, std::vector<ClockGeneratorAccess> &accesses) {
+                                bool visible, std::vector<ClockGeneratorAccess> &accesses, int pendingReg = -1) {
     ClockGeneratorReading reading;
     reading.visible = visible;
     accesses.push_back({true, 0xd2, 0xfd, 1});
     for (unsigned i = 0; i < 4; ++i) {
         const auto reg = static_cast<std::uint8_t>(0xe7 - i);
+        if (reg == pendingReg) return reading;
         accesses.push_back({false, 0xd2, reg, replies[i]});
         reading.fraction = (reading.fraction << 8) | replies[i];
     }
+    if (divisorReg == pendingReg) return reading;
     reading.divisor = replies[4];
     accesses.push_back({false, 0xd2, divisorReg, reading.divisor});
     const long double denominator = std::ldexp(static_cast<long double>(reading.fraction), -28) + reading.divisor;
@@ -29,6 +31,7 @@ ClockGeneratorReading readClock(const std::vector<std::uint8_t> &replies, std::u
     reading.value = denominator == 0 ? std::numeric_limits<double>::infinity()
                                      : static_cast<double>(10000.0L / denominator);
     reading.text = boardQtNumber(reading.value);
+    reading.complete = true;
     return reading;
 }
 
@@ -62,11 +65,25 @@ ClockGeneratorResult refreshClockGenerator(const ClockGeneratorFixture &fixture,
     return result;
 }
 
+ClockGeneratorFixture parseClockGeneratorFixture(const capture_json::Json &inputs) {
+    return {readReplies(inputs.at("fd1")), readReplies(inputs.at("fd0"))};
+}
+
+bool appendBoardClockChannel(const ClockGeneratorFixture &fixture, bool fd1, bool visible, int pendingReg,
+                             BoardPanelResult &result) {
+    const auto &bytes = fd1 ? fixture.fd1 : fixture.fd0;
+    capture_json::check(bytes.size() == 5, "Each clock channel requires five mock SMBus reply bytes");
+    std::vector<ClockGeneratorAccess> accesses;
+    const auto reading = readClock(bytes, fd1 ? 0xf0 : 0xe0, visible, accesses, pendingReg);
+    if (!reading.complete) return false;
+    result.fields.push_back(clockField(reading, fd1 ? "d1_5" : "d1_6", fd1 ? "CLK1" : "CLK0", fd1 ? "F0" : "E0"));
+    return true;
+}
+
 void decodeBoardClockGeneratorFields(const capture_json::Json &inputs, BoardPanelResult &result,
                                      bool fd0Visible) {
-    const ClockGeneratorFixture fixture{readReplies(inputs.at("fd1")), readReplies(inputs.at("fd0"))};
-    const auto clocks = refreshClockGenerator(fixture, fd0Visible);
-    result.fields.push_back(clockField(clocks.fd1, "d1_5", "CLK1", "F0"));
-    result.fields.push_back(clockField(clocks.fd0, "d1_6", "CLK0", "E0"));
+    const auto fixture = parseClockGeneratorFixture(inputs);
+    appendBoardClockChannel(fixture, true, true, -1, result);
+    appendBoardClockChannel(fixture, false, fd0Visible, -1, result);
 }
 } }

@@ -9,7 +9,7 @@
 namespace octool { namespace core {
 namespace {
 BoardPanelResult decodeCapture(const std::string &json, const std::array<std::string, 2> *loadline,
-                               const Tr5FirstEdits *first) {
+                               const Tr5FirstEdits *first, const std::map<std::string,std::string> *w790Edits = nullptr) {
     using namespace capture_json;
     BoardPanelResult result;
     try {
@@ -29,13 +29,16 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
         if (first)
             check((result.board == "wrx90e" || result.board == "trx50") && result.action == "first-apply",
                   "Editing the first Apply requires a TR5 first-apply capture");
+        if (w790Edits)
+            check(result.board == "w790" && result.action == "faon-ehv-loadline-apply",
+                  "FAON / EHV edits require a W790 faon-ehv-loadline-apply capture");
         result.pciVendor = static_cast<std::uint16_t>(uint(root.at("pci_vendor"), 65535));
         const bool amd = result.pciVendor == 0x1022 || result.pciVendor == 0x1002;
         if (result.board == "w790" || result.board == "w890") {
             const auto &gnr = root.at("gnr_sp");
             check(!amd && gnr.kind == Json::Boolean && (gnr.text == "true") == (result.board == "w890"),
                   "Board disagrees with the original PCI vendor / Granite Rapids selector");
-            if (result.board == "w790") decodeW790BoardAction(result.action, inputs, result);
+            if (result.board == "w790") decodeW790BoardAction(result.action, inputs, result, w790Edits);
             else decodeW890BoardAction(result.action, inputs, result);
         } else {
             check(result.board == "wrx90e" || result.board == "trx50", "Unsupported board capture");
@@ -57,8 +60,10 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
         result.fields.clear();
         result.vcore0Input.clear();
         result.vcore1Input.clear();
+        result.w790LoadlineEdits.clear();
         result.firstEdits = {};
         result.firstEnableReadback = -1;
+        result.tmcState = {};
     }
     return result;
 }
@@ -73,5 +78,9 @@ BoardPanelResult simulateBoardLoadlineEdit(const std::string &json, const std::s
 
 BoardPanelResult simulateBoardFirstEdit(const std::string &json, const Tr5FirstEdits &edits) {
     return decodeCapture(json, nullptr, &edits);
+}
+
+BoardPanelResult simulateW790LoadlineEdit(const std::string &json, const std::map<std::string,std::string> &edits) {
+    return decodeCapture(json, nullptr, nullptr, &edits);
 }
 } }

@@ -15,6 +15,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "analysis" / "fixtures"
 BOARDS = (
     ("w790-rails-refresh", "w790_mb", ["790", "1090", "1020"]),
     ("board-w790-loadline-refresh", "w790_mb", ["2", "1"]),
+    ("board-w790-faon-ehv-loadline-refresh", "w790_mb", ["6", "6"]),
     ("board-w890-vrm-refresh", "w890_vrm_module",
      ["50%", "", "15mV/uS", "2.5 of Up", "12", "24", "1.23457"]),
     ("board-w890-vrm-ec-refresh", "w890_vrm_module",
@@ -25,6 +26,10 @@ BOARDS = (
     ("board-w890-vrm-dual-ec-refresh", "w890_vrm_module",
      ["50%", "75%", "", "50%", "12.5mV/uS", "17.5mV/uS", "0.75 of Up", "2.75 of Up",
       "500", "1000", "1.25", "125", "750", "2.5"]),
+    ("board-w890-ehv-refresh", "w890_vrm_module",
+     ["50%", "", "12.5mV/uS", "0.75 of Up", "11", "22", "1.25"]),
+    ("board-w890-ehv-ec-refresh", "w890_vrm_module",
+     ["25%", "", "12.5mV/uS", "0.75 of Up", "281", "750", "6.25"]),
     ("board-w890-rails-refresh", "w890_mb", ["810", "1060", "-250", "3320", "1770"]),
     ("board-wrx90e-clocks-refresh", "tr5_mb2", ["100", "200"]),
     ("board-wrx90e-vcore0-refresh", "tr5_mb2", ["1535", "35"]),
@@ -69,6 +74,17 @@ def test_boards(binary, scratch):
             capture.write_text(json.dumps(original))
             assert run(binary, "board-panel-decode", "--file", capture, False)["fields"] == []
             original["inputs"]["transactions"][5]["value"] = 0
+        if original["action"] == "faon-ehv-loadline-refresh":
+            assert [(f["control"], f["label"]) for f in fields] == [("label_44", "FAON LL"), ("label_45", "EHV LL")]
+        if original["action"] == "vrm-ehv-refresh":
+            assert [f["control"] for f in fields] == ["comboBox_9", "comboBox_10", "comboBox_11", "comboBox_12",
+                                                       "lineEdit_7", "lineEdit_8", "lineEdit_9"]
+            assert all(f["label"].startswith("EHV_1.8v_In / ") for f in fields)
+            if "selector" in original["inputs"]:
+                original["inputs"]["selector"] = 0x78c
+                capture.write_text(json.dumps(original))
+                assert run(binary, "board-panel-decode", "--file", capture, False)["fields"] == []
+                original["inputs"]["selector"] = 0x78e
         if original["action"] == "vrm-dual-refresh":
             assert [(f["control"], f["raw"]) for f in fields[:8]] == [
                 ("comboBox_13", "2"), ("comboBox_5", "1"), ("comboBox_14", "52"), ("comboBox_6", "1"),
@@ -110,6 +126,7 @@ def test_boards(binary, scratch):
     clocks = run(binary, "board-panel-decode", "--file", capture)["fields"]
     assert [(f["control"], f["display"]) for f in clocks] == [("d1_5", "100.503"), ("d1_6", "99.5025")]
     assert run(binary, "board-panel-decode", "--file", capture, False, ("--vcore1", "1"))["fields"] == []
+    assert run(binary, "board-panel-decode", "--file", FIXTURES / "board-w890-ehv-ec-short.json", False)["fields"] == []
 
 
 def test_z790(binary, scratch):
@@ -305,6 +322,148 @@ def test_first_apply(binary, scratch):
         assert any(f["display"] == "Applied!" for f in waiting["fields"]) is (phase == "refresh")
 
 
+def test_w790_domain_edits(binary):
+    cmd, opt = "board-panel-decode", "--file"
+    path = FIXTURES / "board-w790-faon-ehv-loadline-apply.json"
+    fields = run(binary, cmd, opt, path)["fields"]
+    assert [(f["control"], f["display"]) for f in fields] == [
+        ("lineEdit_21", "Accepted by simulation"), ("pushButton_2", "Applied!"), ("label_44", "8"), ("label_45", "6")]
+    assert fields[0]["raw"] == "select[1,0] 0xbc/page0[0x28]=0xc800"
+    assert [f["raw"] for f in fields[-2:]] == ["0xbc/page0[0x28]=0xc800", "0xbc/page1[0x28]=0xc880"]
+    edited = run(binary, cmd, opt, path, extra=("--faon-ll", "4", "--ehv-ll", ""))["fields"]
+    assert [f["display"] for f in edited[-3:]] == ["Applied!", "4", "6"]
+    assert edited[-2]["raw"] == "0xbc/page0[0x28]=0xc8f6"
+    assert [f["display"] for f in edited[:-3]] == ["Read in simulation", "Accepted by simulation", "Accepted by simulation"]
+    assert [f["raw"] for f in edited[:2]] == ["0xbc/page0[0xf2]=000102030405060708090a0b0c0d0e0f10111213",
+                                               "0xbc/page0[0xf2]=00010203040506070809607060aa0e0f10111213"]
+    empty = run(binary, cmd, opt, path, extra=("--faon-ll", "", "--ehv-ll", ""))["fields"]
+    assert [f["display"] for f in empty] == ["Applied!", "6", "6"]
+    rejected = run(binary, cmd, opt, FIXTURES / "board-w790-faon-ehv-loadline-apply-rejected.json")["fields"]
+    assert [f["display"] for f in rejected] == ["Read in simulation"] + ["Rejected by simulation"] * 3 + ["Applied!", "6", "6"]
+    assert run(binary, cmd, opt, FIXTURES / "board-trx50-loadline-apply.json", False, ("--faon-ll", "4"))["fields"] == []
+
+
+def test_tr5_full_refresh(binary, scratch):
+    path = FIXTURES / "board-trx50-first-apply-full-refresh.json"
+    original = json.loads(path.read_text())
+    expected = ["100", "200", "1535", "0", "250", "1780", "440", "1100", "995", "2400",
+                "35", "5", "10", "327675", "3", "7", "false"]
+    controls = ["d1_5", "d1_6", "label_8", "label_9", "label_10", "label_11", "label_12", "label_14",
+                "label_25", "label_35", "label_40", "label_42", "label_47", "label_48", "label_20", "label_27", "checkBox"]
+    fields = run(binary, "board-panel-decode", "--file", path)["fields"]
+    assert len(fields) == 26 and fields[8]["display"] == "Applied!"
+    assert [(f["control"], f["display"]) for f in fields[9:]] == list(zip(controls, expected))
+    assert [f["visible"] for f in fields[9:]] == [True, False] + [True] * 15
+    path = scratch / "tr5-refresh.json"
+    original["action"] = "full-refresh"
+    del original["inputs"]["checked"], original["inputs"]["edits"]
+    path.write_text(json.dumps(original))
+    read = run(binary, "board-panel-decode", "--file", path)["fields"]
+    assert [f["display"] for f in read] == expected and read[1]["visible"] is False
+    original["inputs"]["full_refresh"]["wait"] = {"selector": 2, "reg": 8}
+    path.write_text(json.dumps(original))
+    partial = run(binary, "board-panel-decode", "--file", path)["fields"]
+    assert [f["display"] for f in partial] == ["100", "200", "Waiting for data"]
+    del original["inputs"]["full_refresh"]["wait"]
+    original["inputs"]["enable_wait"] = {"phase": "refresh", "reg": 93}
+    path.write_text(json.dumps(original))
+    late = run(binary, "board-panel-decode", "--file", path)["fields"]
+    assert [f["display"] for f in late] == expected[:-1] + ["Waiting for data"]
+    pending = run(binary, "board-panel-decode", "--file", FIXTURES / "board-trx50-full-refresh-wait.json")["fields"]
+    assert [f["display"] for f in pending] == ["100", "48", "1230", "true", "Waiting for data"]
+    assert pending[1]["visible"] is False and all(f["raw"] == "Previous display" for f in pending[1:4])
+    assert pending[-1]["raw"] == "SMB[0xd2 cmd=0xe0]"
+
+
+def test_z790_kmod(binary, scratch):
+    source = FIXTURES / "z790-kmod-tppd-simulated.json"
+    capture = json.loads(source.read_text())
+    normal = run(binary, "intel-memory-decode", "--file", source)["memory"]["fields"][3]
+    assert normal["backend"] == "kmod" and normal["completion_reached"] and normal["display"] == 11
+    assert normal["request_status"] == "error" and not normal["confirmed"] and int(normal["accessor_return"], 16) == 0xb00000
+    path = scratch / "kmod.json"
+    raw = capture["tppd_mmio"]["kmod_result"]
+    for complete, returned, expected, confirmed in [
+        ("0x0000000100000001", "0x1234567800b00000", None, False),
+        ("0x0000000000000001", None, None, False),
+        ("0x0000000000000001", "0x0000000000000000", 0, True),
+    ]:
+        raw.update(completion_reads=[complete], request_status="ok")
+        if returned is None:
+            raw.pop("returned_word", None)
+        else:
+            raw["returned_word"] = returned
+        path.write_text(json.dumps(capture))
+        observed = run(binary, "intel-memory-decode", "--file", path)["memory"]["fields"][3]
+        assert (observed["display"], observed["confirmed"], observed["completion_reached"]) == (
+            expected, confirmed, int(complete, 16) == 1)
+
+
+def test_wrx90e_tmc_grid(binary, scratch):
+    command = "board-panel-decode"
+    fixture = FIXTURES / "board-wrx90e-tmc-state.json"
+    result = run(binary, command, "--file", fixture)
+    state = result["tmc_state"]
+    assert [int(state[key], 16) for key in ("initial_word", "requested_word", "simulated_stored_word")] == [
+        0xa55a, 0x1cd4, 0xa5d4]
+    assert state["high_write_accepted"] is False and state["low_write_accepted"] is True
+    assert state["grid_requested"] and state["grid_read"] and [state["grid_6e"], state["grid_6f"]] == ["0xA5", "0xD4"]
+    assert next(f["display"] for f in result["fields"] if f["control"] == "label_35") == "2400"
+    capture = json.loads(fixture.read_text())
+    capture["inputs"]["tmc_grid_read"] = False
+    capture["inputs"]["tmc_grid_bytes"] = [10, 240]
+    path = scratch / "tmc-grid.json"
+    path.write_text(json.dumps(capture))
+    state = run(binary, command, "--file", path)["tmc_state"]
+    assert state["grid_read"] is False and state["grid_6e"] is None and state["grid_6f"] is None
+    state = run(binary, command, "--file", path, extra=("--read-tmc-grid",))["tmc_state"]
+    assert [state["grid_6e"], state["grid_6f"]] == ["0x0A", "0xF0"] and int(state["simulated_stored_word"], 16) == 0xa5d4
+    capture["inputs"]["tmc_grid_wait_at"] = 112
+    path.write_text(json.dumps(capture))
+    waiting = run(binary, command, "--file", path, extra=("--read-tmc-grid",))["tmc_state"]
+    assert waiting["grid_read"] is False and waiting["grid_wait_at"] == 112 and waiting["grid_6e"] is None
+
+
+def test_x870e_hob_pm_rows(binary, scratch):
+    cmd = "amd-core-status-decode"
+    single = FIXTURES / "granite-hob-pm-target1.hob"
+    ordered = single.with_suffix(".hoblist")
+    dual = FIXTURES / "granite-hob-pm-dual.hob"
+    for path, option, version, count in [(single, "--file", "0x620105", 7), (ordered, "--hob-list", "0x620105", 7),
+                                         (dual, "--file", "0x620205", 12)]:
+        raw_path = (single if path == ordered else path).with_suffix(".pm")
+        extra = ("--pm-file", str(raw_path), "--pm-version", version, "--pm-row", "2")
+        data = run(binary, cmd, option, path, extra=extra)
+        row = data["pm_row_comparison"]
+        assert data["consumer_nonzero_states"] == count
+        assert row["row"] == 2 and row["same_boot_verified"] is False and len(row["cells"]) == 16
+        cells = {(c["firmware_target_index"], c["core_bit"]): c for c in row["cells"]}
+        last = cells[(1, 7)]
+        assert int(last["raw_word"], 16) == 0x425b8000
+        if path == dual:
+            assert (last["hob_state"], last["pm_core_slot"], last["byte_offset"]) == (0, 15, 0x570)
+            a = cells[(0, 7)]
+            assert (a["hob_state"], a["pm_core_slot"], a["byte_offset"], int(a["raw_word"], 16)) == (2, 7, 0x550, 0x41b70000)
+        else:
+            assert (last["hob_state"], last["pei_display"], last["pm_core_slot"], last["byte_offset"]) == (1, " 1 ", 7, 0x510)
+            assert cells[(0, 7)]["raw_word"] is None
+        if path == ordered:
+            assert data["record_offset"] == 592
+    raw = bytearray(single.with_suffix(".pm").read_bytes())
+    scratch_pm = scratch / "row.pm"
+    struct.pack_into("<I", raw, 0x510, 0x7fc01234)
+    scratch_pm.write_bytes(raw)
+    extras = ("--pm-file", str(scratch_pm), "--pm-version", "0x620105", "--pm-row", "2")
+    row = run(binary, cmd, "--file", single, extra=extras)["pm_row_comparison"]
+    assert int(row["cells"][-1]["raw_word"], 16) == 0x7fc01234 and row["same_boot_verified"] is False
+    scratch_pm.write_bytes(raw[:-1])
+    assert run(binary, cmd, "--file", single, False, extras)["pm_row_comparison"] is None
+    wrong_width = ("--pm-file", str(dual.with_suffix(".pm")), "--pm-version", "0x620205")
+    assert run(binary, cmd, "--file", single, False, wrong_width)["pm_row_comparison"] is None
+    strict = ("--pm-file", str(single.with_suffix(".pm")), "--pm-version", "0x620105")
+    assert run(binary, cmd, "--file", ordered, False, strict)["pm_row_comparison"] is None
+
+
 if __name__ == "__main__":
     executable = str(Path(sys.argv[1]).resolve())
     with tempfile.TemporaryDirectory() as tmp:
@@ -315,4 +474,9 @@ if __name__ == "__main__":
         test_z790_tppd(executable, directory)
         test_x870e_upload(executable, directory)
         test_first_apply(executable, directory)
+        test_w790_domain_edits(executable)
+        test_tr5_full_refresh(executable, directory)
+        test_z790_kmod(executable, directory)
+        test_wrx90e_tmc_grid(executable, directory)
+        test_x870e_hob_pm_rows(executable, directory)
     print("Six-platform CLI process checks passed for board controls, Z790 timing captures and X870E Shaper files")

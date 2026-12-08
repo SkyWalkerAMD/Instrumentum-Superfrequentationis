@@ -4,6 +4,7 @@
 #include "board_qt_integer.h"
 #include "bounded_json.h"
 #include "tr5_first_enable.h"
+#include "tr5_full_refresh.h"
 #include <algorithm>
 #include <iomanip>
 #include <limits>
@@ -111,6 +112,34 @@ void Tr5FirstApplyBus::seedSmb(std::uint8_t command, std::uint8_t value) {
 void Tr5FirstApplyBus::seedTmc(std::uint8_t high, std::uint8_t low) {
     bank3_[0x6e] = high;
     bank3_[0x6f] = low;
+    tmcState_ = {};
+    tmcState_.available = true;
+    tmcState_.initialWord = tmcState_.storedWord = static_cast<std::uint16_t>((high << 8) | low);
+}
+void Tr5FirstApplyBus::readTmcGrid(const std::array<std::uint8_t,2> *replies, int waitingAt) {
+    capture_json::check(tmcState_.available, "TMC grid observation requires the two initial EC bytes");
+    capture_json::check(waitingAt >= -1 && waitingAt <= 255, "Invalid pending grid address");
+    // New RW ECRAM window, bank text 3. Project only cells 6e and 6f of its grid.
+    tmcState_.gridRead = false;
+    tmcState_.gridWaitAt = waitingAt;
+    tmcState_.gridHighText.clear();
+    tmcState_.gridLowText.clear();
+    std::array<std::string,2> cells;
+    for (unsigned i = 0; i < 2; ++i) {
+        const auto reg = static_cast<std::uint8_t>(0x6e + i);
+        if (waitingAt >= 0 && reg >= waitingAt) break;
+        const auto value = replies ? replies->at(i) : bank3_.at(reg);
+        transfers.push_back({false, 3, reg, value, true, false});
+        std::ostringstream cell;
+        cell.imbue(std::locale::classic());
+        cell << "0x" << std::hex << std::uppercase << std::setw(2) << std::setfill('0') << unsigned(value);
+        cells[i] = cell.str();
+    }
+    // QTextBrowser::setText is reached only after all 256 addresses complete.
+    if (waitingAt >= 0) return;
+    tmcState_.gridHighText = cells[0];
+    tmcState_.gridLowText = cells[1];
+    tmcState_.gridRead = true;
 }
 bool Tr5FirstApplyBus::hasSelector(std::uint8_t index) const { return selectors_.count(index) != 0; }
 bool Tr5FirstApplyBus::hasSmb(std::uint8_t command) const { return smb_.count(command) != 0; }
@@ -121,6 +150,7 @@ bool Tr5FirstApplyBus::hasControl(const Tr5FirstControl &control) const {
 }
 std::uint8_t Tr5FirstApplyBus::readSmb(std::uint8_t command) {
     capture_json::check(hasSmb(command), "Missing SMB read byte");
+    if (waitSmb_ == command) throw Tr5RefreshSmbPending{command};
     const auto value = smb_.at(command);
     transfers.push_back({false, 0x22, command, value, true, true});
     return value;
@@ -134,6 +164,8 @@ void Tr5FirstApplyBus::writeSmb(std::uint8_t command, std::uint8_t value) {
 std::uint8_t Tr5FirstApplyBus::read(std::uint8_t bank, std::uint8_t reg) {
     capture_json::check(bank == 2 || bank == 4, "Unavailable EC bank");
     if (bank == 2 && waitBeforeNotice == reg) throw PendingEnableRead{reg};
+    if (bank == 4 && waitSelector_ == selected_ && waitReg_ == reg)
+        throw Tr5RefreshRailPending{selected_, reg};
     const auto &registers = bank == 2 ? bank2_ : selectors_.at(selected_);
     capture_json::check(registers.count(reg) != 0, "Missing EC read byte");
     const auto value = registers.at(reg);
@@ -149,13 +181,26 @@ void Tr5FirstApplyBus::write(std::uint8_t bank, std::uint8_t reg, std::uint8_t v
         selected_ = value;
         return;
     }
-    const bool accepted = acceptsWrites_ && !(bank == 2 && rejectedEnable_[reg]);
+    const bool tmc = bank == 3 && (reg == 0x6e || reg == 0x6f);
+    const bool accepted = acceptsWrites_ && !(bank == 2 && rejectedEnable_[reg]) &&
+                          !(tmc && rejectedTmc_[reg - 0x6e]);
     transfers.push_back({true, bank, reg, value, accepted, false});
     if ((bank == 4 && reg == 3) || (bank == 0 && reg == 0x28)) return;
     capture_json::check(bank == 2 || bank == 3 || bank == 4, "Unavailable EC bank");
     auto &registers = bank == 2 ? bank2_ : bank == 3 ? bank3_ : selectors_.at(selected_);
     capture_json::check(registers.count(reg) != 0, "Missing original EC write target");
     if (accepted) registers.at(reg) = value;
+    if (tmc) {
+        tmcState_.requested = true;
+        if (reg == 0x6e) {
+            tmcState_.requestedWord = static_cast<std::uint16_t>(value << 8);
+            tmcState_.highAccepted = accepted;
+        } else {
+            tmcState_.requestedWord = static_cast<std::uint16_t>((tmcState_.requestedWord & 0xff00) | value);
+            tmcState_.lowAccepted = accepted;
+        }
+        tmcState_.storedWord = static_cast<std::uint16_t>((bank3_.at(0x6e) << 8) | bank3_.at(0x6f));
+    }
 }
 
 void Tr5FirstApplyBus::rejectEnableWrite(std::uint8_t reg) {
@@ -163,6 +208,17 @@ void Tr5FirstApplyBus::rejectEnableWrite(std::uint8_t reg) {
                         !rejectedEnable_[reg], "Expected distinct original Enable write registers");
     rejectedEnable_[reg] = true;
 }
+
+void Tr5FirstApplyBus::rejectTmcWrite(std::uint8_t reg) {
+    capture_json::check(tmcState_.available && (reg == 0x6e || reg == 0x6f) && !rejectedTmc_[reg - 0x6e],
+                        "Expected distinct TMC write registers 110 and 111 with initial EC bytes");
+    rejectedTmc_[reg - 0x6e] = true;
+}
+void Tr5FirstApplyBus::waitOnRefreshRail(std::uint8_t selector, std::uint8_t reg) {
+    waitSelector_ = selector;
+    waitReg_ = reg;
+}
+void Tr5FirstApplyBus::waitOnRefreshSmb(std::uint8_t command) { waitSmb_ = command; }
 
 namespace {
 std::int64_t signed32(std::uint32_t value) {
@@ -195,7 +251,7 @@ void writeField(Tr5FirstApplyBus &bus, const Tr5FirstControl &control, const std
 }
 
 Tr5FirstApplyResult runFields(Tr5FirstApplyBus &bus, const std::map<std::string,std::string> &edits,
-                              bool checked) {
+                              bool checked, bool partialRefresh) {
     Tr5FirstApplyResult result;
     const auto &controls = tr5FirstControls();
     const unsigned writeOrder[] = {0,1,2,4,5,3,6,7,8,9,10,11};
@@ -220,6 +276,15 @@ Tr5FirstApplyResult runFields(Tr5FirstApplyBus &bus, const std::map<std::string,
     result.noticeAfter = bus.transfers.size(); // Write / Applied! precedes the native refresh call.
     result.noticeShown = true;
     result.transferControls.resize(result.noticeAfter, "checkBox");
+    if (partialRefresh) {
+        readTr5RefreshRails(bus, result);
+        readTr5RefreshEnable(bus, result);
+    }
+    return result;
+}
+}
+
+void readTr5RefreshRails(Tr5FirstApplyBus &bus, Tr5FirstApplyResult &result) {
     for (std::uint8_t index = 0; index <= 4; ++index) {
         if (!bus.hasSelector(index)) continue;
         bus.write(4, 2, index);
@@ -237,19 +302,21 @@ Tr5FirstApplyResult runFields(Tr5FirstApplyBus &bus, const std::map<std::string,
         for (std::uint8_t command : {1,2}) if (bus.hasSmb(command)) result.smb[command] = bus.readSmb(command);
     }
     static_cast<Tr5Selector0Reading &>(result) = result.rails.at(0);
+}
+
+void readTr5RefreshEnable(Tr5FirstApplyBus &bus, Tr5FirstApplyResult &result) {
     if (bus.waitDuringRefresh == 0x5d) {
         result.waitingOn = 0x5d;
-        return result;
+        return;
     }
     if (bus.enableReadback >= 0) {
         result.enableByte = static_cast<std::uint8_t>(bus.enableReadback);
         bus.transfers.push_back({false, 2, 0x5d, result.enableByte, true, false});
     } else result.enableByte = bus.read(2, 0x5d);
     result.gotEnable = true;
-    return result;
 }
 
-BoardPanelField readbackField(const Tr5FirstControl &control, const Tr5FirstApplyResult &run) {
+BoardPanelField tr5RefreshControlField(const Tr5FirstControl &control, const Tr5FirstApplyResult &run) {
     using Source = Tr5FirstSource;
     unsigned displayed = 0;
     std::string raw;
@@ -276,15 +343,13 @@ BoardPanelField readbackField(const Tr5FirstControl &control, const Tr5FirstAppl
     }
     return {control.readbackControl, control.label, raw, std::to_string(displayed)};
 }
-}
 
 Tr5FirstApplyResult runTr5FirstApply(Tr5FirstApplyBus &bus, const std::string &vcore,
                                     const std::string &offset, bool checked) {
-    return runFields(bus, {{"lineEdit",vcore},{"lineEdit_20",offset}}, checked);
+    return runFields(bus, {{"lineEdit",vcore},{"lineEdit_20",offset}}, checked, true);
 }
 
-void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &result,
-                         const Tr5FirstEdits *overrides) {
+Tr5FirstApplyBus makeTr5RefreshBus(const capture_json::Json &inputs) {
     using namespace capture_json;
     const auto &selector = inputs.at("ec_selector0");
     check(selector.kind == Json::Array && selector.items.size() == 5, "Expected five EC selector-0 bytes");
@@ -342,10 +407,42 @@ void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &res
         check(tmc.kind == Json::Array && tmc.items.size() == 2, "Expected EC TMC register bytes 6e and 6f");
         bus.seedTmc(static_cast<std::uint8_t>(uint(tmc.items[0],255)), static_cast<std::uint8_t>(uint(tmc.items[1],255)));
     }
+    if (inputs.has("reject_enable_writes")) {
+        const auto &reject = inputs.at("reject_enable_writes");
+        check(reject.kind == Json::Array && reject.items.size() <= 4, "Expected up to four rejected Enable registers");
+        for (const auto &item : reject.items) bus.rejectEnableWrite(static_cast<std::uint8_t>(uint(item, 255)));
+    }
+    if (inputs.has("reject_tmc_writes")) {
+        const auto &reject = inputs.at("reject_tmc_writes");
+        check(reject.kind == Json::Array && reject.items.size() <= 2, "Expected at most two rejected TMC registers");
+        for (const auto &item : reject.items) bus.rejectTmcWrite(static_cast<std::uint8_t>(uint(item,255)));
+    }
+    return bus;
+}
+
+void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &result,
+                         const Tr5FirstEdits *overrides) {
+    using namespace capture_json;
+    auto bus = makeTr5RefreshBus(inputs);
     const auto &fileEdits = inputs.at("edits");
     check(fileEdits.kind == Json::Object, "Expected original QLineEdit names and text");
     Tr5FirstEdits actual;
     actual.checked = boolean(inputs.at("checked")) ? 1 : 0;
+    actual.readTmcGrid = inputs.has("tmc_grid_read") && boolean(inputs.at("tmc_grid_read")) ? 1 : 0;
+    std::array<std::uint8_t,2> gridReplies{};
+    const bool hasGridReplies = inputs.has("tmc_grid_bytes");
+    int gridWaitAt = -1;
+    if (inputs.has("tmc_grid_wait_at")) {
+        check(bus.tmcState().available, "TMC grid wait requires the two initial EC bytes");
+        gridWaitAt = static_cast<int>(uint(inputs.at("tmc_grid_wait_at"),255));
+    }
+    if (hasGridReplies) {
+        const auto &bytes = inputs.at("tmc_grid_bytes");
+        check(bus.tmcState().available && bytes.kind == Json::Array && bytes.items.size() == 2,
+              "Expected two independent grid replies for captured TMC registers");
+        for (std::size_t i = 0; i < gridReplies.size(); ++i)
+            gridReplies[i] = static_cast<std::uint8_t>(uint(bytes.items[i],255));
+    }
     for (const auto &control : tr5FirstControls())
         if (bus.hasControl(control)) actual.fields.emplace(control.control, "");
     for (const auto &entry : fileEdits.members) {
@@ -356,36 +453,44 @@ void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &res
     if (overrides) {
         check(overrides->checked >= -1 && overrides->checked <= 1, "Invalid first-Apply checkbox state");
         if (overrides->checked != -1) actual.checked = overrides->checked;
+        check(overrides->readTmcGrid >= -1 && overrides->readTmcGrid <= 1, "Invalid TMC grid request");
+        if (overrides->readTmcGrid != -1) actual.readTmcGrid = overrides->readTmcGrid;
         applyEdits(overrides->fields, actual);
     }
-    if (inputs.has("reject_enable_writes")) {
-        const auto &reject = inputs.at("reject_enable_writes");
-        check(reject.kind == Json::Array && reject.items.size() <= 4, "Expected up to four rejected Enable registers");
-        for (const auto &item : reject.items) bus.rejectEnableWrite(static_cast<std::uint8_t>(uint(item, 255)));
-    }
-    const auto run = runFields(bus, actual.fields, actual.checked != 0);
+    check(!actual.readTmcGrid || bus.tmcState().available, "TMC grid observation requires the two initial EC bytes");
+    const bool fullRefresh = inputs.has("full_refresh");
+    const auto run = runFields(bus, actual.fields, actual.checked != 0, !fullRefresh);
     result.panel = "tr5_mb2";
     result.firstEdits = actual;
+    result.tmcState = bus.tmcState();
     for (std::size_t i = 0; i < run.noticeAfter; ++i) {
         const auto &op = bus.transfers[i];
         const char *label = op.smb ? (op.write ? "SMB write" : "SMB read") : (op.write ? "EC write" : "EC read");
         result.fields.emplace_back(run.transferControls[i], label, rawTransfer(op),
             op.write ? (op.accepted ? "Accepted by simulation" : "Rejected by simulation") : std::to_string(op.value));
     }
-    if (run.noticeShown) {
-        result.fields.emplace_back("pushButton", "Write", "", "Applied!");
-        for (const auto &control : tr5FirstControls())
-            if (bus.hasControl(control)) result.fields.push_back(readbackField(control, run));
-    }
-    if (run.gotEnable) {
-        result.firstEnableReadback = (run.enableByte & 8) ? 1 : 0;
-        result.fields.emplace_back("checkBox", "Enable", rawTransfer(bus.transfers.back()),
-                                   result.firstEnableReadback ? "true" : "false");
+    if (run.noticeShown) result.fields.emplace_back("pushButton", "Write", "", "Applied!");
+    if (run.noticeShown && fullRefresh) {
+        appendTr5FullRefresh(inputs, bus, result);
     } else {
-        result.firstEnableReadback = -1;
-        result.detail = run.noticeShown ? "Waiting for Enable readback after Applied!" : "Waiting for Enable data before Applied!";
-        result.fields.emplace_back("checkBox", "Pending EC read", "EC[bank=0x02 reg=" +
-                                   hexValue(static_cast<unsigned>(run.waitingOn),2) + "]", "Waiting for data");
+        if (run.noticeShown) {
+            for (const auto &control : tr5FirstControls())
+                if (bus.hasControl(control)) result.fields.push_back(tr5RefreshControlField(control, run));
+        }
+        if (run.gotEnable) {
+            result.firstEnableReadback = (run.enableByte & 8) ? 1 : 0;
+            result.fields.emplace_back("checkBox", "Enable", rawTransfer(bus.transfers.back()),
+                                       result.firstEnableReadback ? "true" : "false");
+        } else {
+            result.firstEnableReadback = -1;
+            result.detail = run.noticeShown ? "Waiting for Enable readback after Applied!" : "Waiting for Enable data before Applied!";
+            result.fields.emplace_back("checkBox", "Pending EC read", "EC[bank=0x02 reg=" +
+                                       hexValue(static_cast<unsigned>(run.waitingOn),2) + "]", "Waiting for data");
+        }
+    }
+    if (actual.readTmcGrid && result.firstEnableReadback >= 0) {
+        bus.readTmcGrid(hasGridReplies ? &gridReplies : nullptr, gridWaitAt);
+        result.tmcState = bus.tmcState();
     }
 }
 } }

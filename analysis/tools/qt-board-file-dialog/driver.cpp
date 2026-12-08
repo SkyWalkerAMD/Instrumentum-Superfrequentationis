@@ -12,6 +12,7 @@
 #include <QMainWindow>
 #include <QPointer>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStyleFactory>
 #include <QStylePlugin>
 #include <QTableWidget>
@@ -91,7 +92,8 @@ bool choose(QPushButton *button, const QString &file, const QString &run) {
 
 int runChecks() {
     const QString run = qEnvironmentVariable("SIX_DIALOG_RUN");
-    const bool round2 = qEnvironmentVariable("SIX_DIALOG_SET") == "round2";
+    const QString suite = qEnvironmentVariable("SIX_DIALOG_SET");
+    const bool round2 = suite == "round2", round3 = suite == "round3";
     const QString dir = QDir(qEnvironmentVariable("SIX_FIXTURE_DIR", "/mnt/fixtures")).absolutePath() + "/";
     QMainWindow *window = nullptr;
     for (auto *w : QApplication::topLevelWidgets()) if ((window=qobject_cast<QMainWindow *>(w))) break;
@@ -114,7 +116,11 @@ int runChecks() {
         {"board-w790-loadline-refresh.json",1,"1"}, {"board-w890-vrm-dual-ec-refresh.json",13,"2.5"},
         {"board-wrx90e-first-apply.json",-3,"1535"}, {"board-trx50-first-apply-rejected.json",5,"Rejected by simulation"}
     };
-    const auto *cases = round2 ? secondRound : firstRound;
+    const BoardCase thirdRound[] = {
+        {"board-w790-faon-ehv-loadline-apply.json",2,"8"}, {"board-w890-ehv-ec-refresh.json",6,"6.25"},
+        {"board-wrx90e-tmc-state.json",-1,"true"}, {"board-trx50-first-apply-full-refresh.json",10,"200"}
+    };
+    const auto *cases = round3 ? thirdRound : (round2 ? secondRound : firstRound);
     for (int i=0; i<4; ++i) {
         const auto &test = cases[i];
         if (!choose(open,dir+test.file,run)) return 30+i;
@@ -135,6 +141,25 @@ int runChecks() {
             }
             log("SIMULATED-APPLY " + run + " | request off / rejected / Applied! / checkbox on");
         }
+        if (round3 && i==0) {
+            auto *faon = board->findChild<QLineEdit *>("boardVcore0Edit");
+            auto *ehv = board->findChild<QLineEdit *>("boardVcore1Edit");
+            auto *apply = board->findChild<QPushButton *>("boardLoadlineApply");
+            if (!faon || !ehv || !apply || !apply->isEnabled()) return 50;
+            faon->setText("4"); ehv->clear();
+            QTest::mouseClick(apply,Qt::LeftButton);
+            if (fields->rowCount()!=6 || fields->item(4,3)->text()!="4" || fields->item(5,3)->text()!="6") return 50;
+            log("SIMULATED-APPLY " + run + " | FAON 4 / Applied! / FAON 4 / EHV 6");
+        }
+        if (round3 && i==2) {
+            auto *status = board->findChild<QLabel *>("boardPanelStatus");
+            if (!status || !status->text().contains("6e = 0xA5") || !status->text().contains("6f = 0xD4"))
+                return 51;
+            log("TMC-GRID " + run + " | EC 6e=0xA5 / 6f=0xD4");
+        }
+        if (round3 && i==3 &&
+            (fields->rowCount()!=26 || fields->item(10,4)->text()!="Hidden" || fields->item(25,3)->text()!="false"))
+            return 52;
         log("LOADED " + run + " | " + test.file + " | " + test.value);
     }
     tabs->setCurrentIndex(5);
@@ -144,14 +169,16 @@ int runChecks() {
     QWidget *memory=intelTabs->currentWidget();
     QApplication::processEvents(); open=nullptr;
     for (auto *b:memory->findChildren<QPushButton *>()) if (b->text().startsWith("Open snapshot")) open=b;
-    const QString z790 = round2 ? "z790-tppd-sources-simulated.json" : "z790-adl-timings-simulated.json";
+    const QString z790 = round3 ? "z790-kmod-tppd-simulated.json" :
+        (round2 ? "z790-tppd-sources-simulated.json" : "z790-adl-timings-simulated.json");
     if (!choose(open,dir+z790,run)) return 34;
     auto *timings=memory->findChild<QTableWidget *>("imcTable");
-    const int first = round2 ? 2 : 0;
-    const QString expected0 = round2 ? "7" : "3", expected1 = round2 ? "11" : "18";
+    const int first = round2 || round3 ? 2 : 0;
+    const QString expected0 = first ? "7" : "3", expected1 = first ? "11" : "18";
     if (!timings || timings->rowCount()!=first+2 || timings->item(first,1)->text()!=expected0 || timings->item(first+1,1)->text()!=expected1) {
         log("PRODUCT-OUTPUT-MISMATCH " + run + " | Z790"); return 45;
     }
+    if (round3 && !timings->item(3,5)->text().contains("request error",Qt::CaseInsensitive)) return 53;
     log("LOADED " + run + " | " + z790 + " | " + expected0 + "/" + expected1);
     tabs->setCurrentIndex(6);
     auto *amdTabs=qobject_cast<QTabWidget *>(tabs->currentWidget());
@@ -159,6 +186,22 @@ int runChecks() {
     amdTabs->setCurrentIndex(0);
     QWidget *amd=amdTabs->currentWidget();
     QApplication::processEvents();
+    if (round3) {
+        auto *type = amd->findChild<QComboBox *>("smuCoreStatusInput");
+        auto *version = amd->findChild<QComboBox *>("smuCoreStatusPmVersion");
+        auto *row = amd->findChild<QSpinBox *>("smuCoreStatusPmRow");
+        auto *rows = amd->findChild<QTableWidget *>("smuTable");
+        if (!type || !version || !row || !rows || type->findData(true)<0 || version->findData(0x620105u)<0) return 54;
+        type->setCurrentIndex(type->findData(true));
+        version->setCurrentIndex(version->findData(0x620105u));
+        if (!chooseFiles(amd->findChild<QPushButton *>("smuCoreStatusPmFile"),
+                         {dir+"granite-hob-pm-target1.hoblist",dir+"granite-hob-pm-target1.pm"},run)) return 35;
+        row->setValue(2);
+        if (rows->rowCount()!=16 || rows->columnCount()!=12 || rows->item(15,9)->text().toLower()!="0x00000510" ||
+            rows->item(15,10)->text().toLower()!="0x425b8000" || rows->item(15,11)->text()!=" 1 ") return 55;
+        log("LOADED " + run + " | granite-hob-pm-target1.hoblist + granite-hob-pm-target1.pm | row 2 / target 1 / core 7 / 0x510 = 0x425b8000");
+        return 0;
+    }
     if (round2) {
         auto *format = amd->findChild<QComboBox *>("pboShaperFileFormat");
         if (!format || format->findData(true)<0) return 48;

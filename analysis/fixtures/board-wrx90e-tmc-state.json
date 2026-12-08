@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "first-apply",
+  "inputs": {
+    "ec_selector0": [1, 2, 1, 0, 7],
+    "enable_ec": {"58": 49, "5c": 255, "59": 68, "5d": 160},
+    "ec_tmc": [165, 90],
+    "edits": {"lineEdit_17": "46125"},
+    "reject_tmc_writes": [110],
+    "checked": true,
+    "tmc_grid_read": true
+  }
+}

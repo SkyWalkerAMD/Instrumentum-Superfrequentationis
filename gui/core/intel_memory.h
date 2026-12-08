@@ -37,8 +37,14 @@ struct IntelAdlTimingTransaction {
     std::string field;
 };
 struct IntelAdlTimingMmio {
-    enum State { Missing, Read, MappingFailed, ReadError } state = Missing;
+    enum State { Missing, Read, MappingFailed, ReadError, KmodResult } state = Missing;
     std::uint32_t offset = 0, raw = 0;
+    enum RequestStatus { NotRecorded, Ok, Error } requestStatus = NotRecorded;
+    std::vector<std::uint64_t> completionReads;
+    std::uint64_t returnedWord = 0;
+    bool hasReturnedWord = false;
+    std::size_t kmodSamplesConsumed() const;
+    bool kmodCompleted() const;
 };
 struct IntelAdlTimingCapture {
     // Original list order: MC0 CH0, MC0 CH1, MC1 CH0, MC1 CH1.

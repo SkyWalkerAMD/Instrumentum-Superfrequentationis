@@ -88,6 +88,21 @@ GUI 的 **Trace status** 和 CLI 的 `confirmed` 标出已取得完成码 0 的�
 
 两个原窗口都直接输出位域，没有 DDR 类型判断。现有 Raptor Lake-S 寄存器快照按 Intel 规格将 `tPPD` 限定为 DDR4。双窗口回放保留原显示，来源、目标和采样时刻分别以各自的记录为准。物理单位及真机效果仍待验收。[原指令重放与模拟边界](validation/six-z790-tppd.json)
 
+### kmod 完成记录与零值
+
+在 **Intel Controls → Memory timings → Open snapshot** 打开 `z790-kmod-tppd-simulated.json`，或运行 `octool-cli intel-memory-decode --file analysis/fixtures/z790-kmod-tppd-simulated.json`。样本记录了一次请求层错误。随后完整的 64 位完成值达到 1，且本次模拟明确给出 `0x1234567800b00000`。原访问器取低 32 位 `0x00b00000`，窗口显示 `tPPD=11`。GUI 同时显示请求错误，CLI 报告 `completion_reached=true` 和 `confirmed=false`。独立邮箱窗口仍显示 7。[模拟输入](../analysis/fixtures/z790-kmod-tppd-simulated.json)
+
+`tppd_mmio.kmod_result` 适用于 `octool-intel-adl-timings-v2`。`completion_reads` 按顺序提供完整的 64 位状态，本次读取在首个 1 处退出。`samples_consumed` 给出本次实际采用的项数，`last_completion` 保留其中最后一项。`returned_word` 只填写本次模拟读取明确提供的 64 位结果，缺失或 `null` 都表示未知。可选 `request_status` 取 `ok` 或 `error`，单独记录请求诊断。`raw` 和 `accessor_return` 表示从已完成且有明确返回字的记录取得的低 DWORD。
+
+| 离线观察 | 窗口和 CLI 的呈现 |
+| --- | --- |
+| 观察期间只有 `0x0000000100000001`、2 或其他非 1 的值 | 等待尚未结束，`display=null`。 |
+| 状态恰为 1，未记录本次返回字 | `completion_reached=true`，数值未知，`display=null`。 |
+| 状态恰为 1，本次明确返回零，请求成功 | 显示 0，`confirmed=true`。 |
+| 另一个原分支明确记录非 kmod 映射失败 | 原访问器返回 0，`raw=null`、`display=0`、`confirmed=false`。 |
+
+回放文件和包含显示字段的导出文件均沿用 64 KiB 快照上限。取值和完成判断已通过原指令回放验证，真机读取效果待验收。[kmod 回放证据](validation/r3-z790-kmod-tppd.json)
+
 ## 依据和边界
 
 依据 Intel 官方 [743846-001 桌面版手册](https://cdrdv2-public.intel.com/743846/743846-001.pdf)，

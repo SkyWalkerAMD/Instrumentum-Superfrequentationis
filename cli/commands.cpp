@@ -106,13 +106,15 @@ struct Command {
     std::string name, path, otherPath, field;
     bool editBoardLoadline = false;
     std::string vcore0Input, vcore1Input;
+    std::map<std::string, std::string> w790LoadlineEdits;
     Tr5FirstEdits boardFirst;
     unsigned cpu = 0, timeout = 10000, ccd = 0, core = 0, point = 0, group = 0;
     unsigned minimumRatio = 0, maximumRatio = 0;
     double value = 0;
     bool forEdit = false, pmMapCcds = false, pmGranite = false, topologyL3 = false, topologyAll = false;
     bool hasApobInstance = false;
-    bool coreStatusPmProjection = false;
+    bool coreStatusPmProjection = false, coreStatusHobList = false;
+    unsigned coreStatusPmRow = 0;
     std::uint32_t apobInstance = 0;
     std::uint32_t pmVersion = 0;
     unsigned pmCaptured = 0, pmFusedCcds = 0;
@@ -214,7 +216,7 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
     if (c.name == "amd-topology" || topologyOffline) keys.insert("--apob-instance");
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
-    if (coreStatusOffline) keys.insert("--pm-version");
+    if (coreStatusOffline) { keys.insert("--hob-list"); keys.insert("--pm-version"); keys.insert("--pm-file"); keys.insert("--pm-row"); }
     if (shaperOffline) { keys.insert("--save-area"); keys.insert("--smu-local"); keys.insert("--mp5-file"); keys.insert("--host-config"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
@@ -226,7 +228,8 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-pm-decode") { keys.insert("--file"); keys.insert("--version"); }
     if (umcOffline || memoryOffline || clockOffline || boardOffline) keys.insert("--file");
     if (boardOffline) {
-        for (const char *key : {"--vcore0", "--vcore1", "--vcore0-value", "--core0-offset", "--enable", "--field"})
+        for (const char *key : {"--vcore0", "--vcore1", "--vcore0-value", "--core0-offset", "--enable", "--field",
+                                "--faon-ll", "--ehv-ll", "--read-tmc-grid"})
             keys.insert(key);
     }
     if (c.name == "intel-memory-read") { keys.insert("--controller"); keys.insert("--channel"); }
@@ -246,7 +249,8 @@ Command parse(const std::vector<std::string> &args) {
             continue;
         }
         require(!options.count(key), "Duplicate option: " + key);
-        const bool flag = key == "--json" || key == "--apply" || key == "--for-edit" || key == "--map-ccd" || key == "--l3" || key == "--all-cpus";
+        const bool flag = key == "--json" || key == "--apply" || key == "--for-edit" || key == "--map-ccd" ||
+                          key == "--l3" || key == "--all-cpus" || key == "--read-tmc-grid";
         if (!flag) require(i + 1 < args.size() && args[i + 1].compare(0, 2, "--") != 0, "Missing value: " + key);
         options[key] = flag ? "true" : args[++i];
     }
@@ -531,9 +535,19 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "spd-decode") { c.path = get(options, "--file"); require(!c.path.empty(), "Empty SPD path"); }
     if (topologyOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path"); }
     if (coreStatusOffline) {
-        c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path");
+        require(options.count("--file") + options.count("--hob-list") == 1, "Choose --file or --hob-list");
+        c.coreStatusHobList = options.count("--hob-list") != 0;
+        c.path=get(options,c.coreStatusHobList ? "--hob-list" : "--file"); require(!c.path.empty(),"Empty core-status record path");
         c.coreStatusPmProjection=options.count("--pm-version")!=0;
         if(c.coreStatusPmProjection) c.pmVersion=uintOption(options,"--pm-version",UINT32_MAX);
+        if (options.count("--pm-file")) {
+            c.otherPath = get(options, "--pm-file");
+            require(c.coreStatusPmProjection && !c.otherPath.empty(), "--pm-file requires a PM path and --pm-version");
+        }
+        if (options.count("--pm-row")) {
+            require(!c.otherPath.empty(), "--pm-row requires --pm-file");
+            c.coreStatusPmRow = uintOption(options, "--pm-row", GraniteHobPmRowCount - 1);
+        }
     }
     if (shaperOffline) {
         require(options.count("--file") + options.count("--save-area") + options.count("--smu-local") == 1,
@@ -646,8 +660,12 @@ Command parse(const std::vector<std::string> &args) {
             require(value == "on" || value == "off", "--enable must be on or off");
             c.boardFirst.checked = value == "on" ? 1 : 0;
         }
-        require(!c.editBoardLoadline || (c.boardFirst.fields.empty() && c.boardFirst.checked == -1),
-                "Choose load-line edits or first Apply edits for this capture");
+        if (options.count("--read-tmc-grid")) c.boardFirst.readTmcGrid = 1;
+        if (options.count("--faon-ll")) c.w790LoadlineEdits["lineEdit_20"] = get(options, "--faon-ll");
+        if (options.count("--ehv-ll")) c.w790LoadlineEdits["lineEdit_21"] = get(options, "--ehv-ll");
+        const bool first = !c.boardFirst.fields.empty() || c.boardFirst.checked != -1 || c.boardFirst.readTmcGrid != -1;
+        require(int(first) + int(c.editBoardLoadline) + int(!c.w790LoadlineEdits.empty()) <= 1,
+                "Choose edits for a single original board action");
     }
     if (umcOffline || memoryOffline || clockOffline || boardOffline) {
         c.path = get(options, "--file"); require(!c.path.empty(), "Empty snapshot path");
@@ -1690,6 +1708,24 @@ Result pmTable(const Command &c) {
         {"atomic_snapshot_guaranteed", "false"}, {"pm", amdPmJson(snapshot)}};
     return out;
 }
+std::string hobPmComparisonJson(const AmdGraniteCoreStatus &hob, const AmdGraniteHobPmRow &row,
+                                std::uint32_t version) {
+    std::vector<std::string> cells;
+    for (const auto &target : hob.targets) {
+        for (unsigned core = 0; core < target.states.size(); ++core) {
+            const auto &cell = row.targets[target.index][core];
+            const auto token = amdGraniteCoreDisplayToken(target.present, target.states[core]);
+            const bool mapped = cell.pmSlot >= 0;
+            cells.push_back(object({{"firmware_target_index",number(target.index)}, {"core_bit",number(core)},
+                {"hob_state",target.present ? number(target.states[core]) : "null"}, {"pei_display",token ? quote(token) : "null"},
+                {"pm_core_slot",mapped ? number(cell.pmSlot) : "null"}, {"byte_offset",mapped ? number(cell.byteOffset) : "null"},
+                {"raw_word",mapped ? hex(cell.raw) : "null"}}));
+        }
+    }
+    return object({{"table_version",hex(version)}, {"row",number(row.row)}, {"cells",array(cells)},
+                   {"same_boot_verified","false"}});
+}
+
 Result execute(const Command &c, const BackendFactory &factory) {
     Result out;
     const std::uint32_t *instance = c.hasApobInstance ? &c.apobInstance : nullptr;
@@ -1860,17 +1896,36 @@ Result execute(const Command &c, const BackendFactory &factory) {
             out.data.emplace_back("mp5_commit_verified", "false");
         }
     } else if(c.name == "amd-core-status-decode") {
-        std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,528);
+        std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,c.coreStatusHobList ? GraniteHobListMaxBytes : 528);
         AmdGraniteCoreStatus r;
-        if(!out.error){r=decodeAmdGraniteCoreStatus(bytes);out.error=r.error;}
+        AmdGraniteCoreStatusLookup lookup;
+        if (!out.error && c.coreStatusHobList) {
+            lookup=locateAmdGraniteCoreStatus(bytes); r=lookup.status; out.error=lookup.error;
+        } else if (!out.error) { r=decodeAmdGraniteCoreStatus(bytes); out.error=r.error; }
         AmdGranitePmSlotLayout projection;
         if(c.coreStatusPmProjection && !out.error) {
             projection=amdGranitePmSlotLayout(c.pmVersion,r.presenceMask);
             out.error=projection.error;
         }
+        AmdGraniteHobPmRow comparison;
+        const bool hasPmFile = !c.otherPath.empty();
+        bool pmReadError = false;
+        if (hasPmFile && !out.error) {
+            std::vector<std::uint8_t> pm;
+            out.error = platform::readBoundedFile(c.otherPath, pm, GraniteHobPmMaxBytes);
+            pmReadError = out.error != 0;
+            if (!out.error) {
+                comparison = compareAmdGraniteHobPmRow(r, pm, c.pmVersion, c.coreStatusPmRow);
+                out.error = comparison.error;
+            }
+        }
         const bool valid=r.valid && !out.error;
         const char *detail="Caller-supplied 528-byte firmware status HOB, not acquired from hardware. The 524-byte allocation request is rounded to eight-byte alignment; the last four padding bytes have no decoded meaning. Two target indexes and eight core-bit positions per target. Absent targets contain ff/0/zero-state sentinel rows, not measured fuse states. For present targets, fuse-disabled takes precedence over runtime-enabled; overlapping masks are retained. Only low eight mask bits were stored, so this record cannot reconstruct the SMU mapper's low sixteen bits or establish PM, APOB, physical CCD or OS identities. The two flags are not decoded as SMT.";
-        if(projection.error) detail=projection.detail;
+        if (lookup.error) detail=lookup.detail;
+        else if (pmReadError) detail="Cannot read the complete PM table file";
+        else if (comparison.error) detail=comparison.detail;
+        else if(projection.error) detail=projection.detail;
+        else if (hasPmFile && valid) detail="Raw words from the supplied PM row at reference slots projected from the HOB. Capture origin and core identity remain unverified.";
         else if(c.coreStatusPmProjection && valid)
             detail="Reference PM storage positions derived from the HOB presence mask and the supplied table version. Same-boot applicability and physical identities remain unverified.";
         std::vector<std::string> targets;
@@ -1881,7 +1936,8 @@ Result execute(const Command &c, const BackendFactory &factory) {
                     {"state",quote(target.present?amdGraniteCoreStateName(target.states[bit]):"absent")}}));
             targets.push_back(object({{"firmware_target_index",number(target.index)},{"present",boolean(target.present)},
                 {"disabled_fuse_mask",hex(target.disabledMask)},{"runtime_enabled_mask",hex(target.enabledMask)},
-                {"overlap_mask",hex(target.overlapMask)},{"cores",array(states)}}));
+                {"overlap_mask",hex(target.overlapMask)},{"cores",array(states)},
+                {"consumer_nonzero_states",target.present ? number(target.consumerNonzeroStates) : "null"}}));
         }
         out.data={{"path",quote(c.path)},{"captured_bytes",number(bytes.size())},{"expected_bytes",number(528)},
             {"payload_bytes",number(500)},{"allocation_request_bytes",number(524)},{"alignment_padding_bytes",number(4)},
@@ -1889,11 +1945,17 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"valid",boolean(valid)},{"presence_mask",valid?hex(r.presenceMask):"null"},
             {"fuse_flag",valid?number(r.fuseFlag):"null"},{"inverse_control_flag",valid?number(r.inverseControlFlag):"null"},
             {"targets",array(targets)},{"stored_mask_bits",number(8)},
+            {"consumer_nonzero_states",valid ? number(r.consumerNonzeroStates) : "null"},
             {"offline","true"},{"hardware_accessed","false"},{"origin_verified","false"},
             {"flags_are_smt","false"},{"mapper_upper_bits_available","false"},
             {"smu_enabled_mask_equivalence_verified","false"},{"pm_slot_mapping_verified","false"},
             {"apob_binding_verified","false"},{"physical_ccd_mapping_verified","false"},{"os_cpu_mapping_verified","false"},
             {"detail",quote(detail)}};
+        if (c.coreStatusHobList) out.data.emplace_back("record_offset", r.valid ? number(lookup.recordOffset) : "null");
+        if (hasPmFile) {
+            out.data.emplace_back("pm_path", quote(c.otherPath));
+            out.data.emplace_back("pm_row_comparison", valid ? hobPmComparisonJson(r,comparison,c.pmVersion) : "null");
+        }
         if(c.coreStatusPmProjection) {
             std::string value="null";
             if(valid) {
@@ -1925,7 +1987,9 @@ Result execute(const Command &c, const BackendFactory &factory) {
             const std::string json(bytes.begin(), bytes.end());
             if (c.editBoardLoadline)
                 result = simulateBoardLoadlineEdit(json, c.vcore0Input, c.vcore1Input);
-            else if (!c.boardFirst.fields.empty() || c.boardFirst.checked != -1)
+            else if (!c.w790LoadlineEdits.empty())
+                result = simulateW790LoadlineEdit(json, c.w790LoadlineEdits);
+            else if (!c.boardFirst.fields.empty() || c.boardFirst.checked != -1 || c.boardFirst.readTmcGrid != -1)
                 result = simulateBoardFirstEdit(json, c.boardFirst);
             else
                 result = decodeBoardPanelCapture(json);
@@ -1944,6 +2008,22 @@ Result execute(const Command &c, const BackendFactory &factory) {
             out.data.emplace_back("first_apply_inputs", object(inputs));
             out.data.emplace_back("requested_enable", boolean(result.firstEdits.checked == 1));
             out.data.emplace_back("enable_readback", result.firstEnableReadback < 0 ? "null" : boolean(result.firstEnableReadback == 1));
+            const auto &tmc = result.tmcState;
+            if (tmc.available) {
+                out.data.emplace_back("tmc_state", object({
+                    {"initial_word",hex(tmc.initialWord,4)}, {"requested_word",tmc.requested ? hex(tmc.requestedWord,4) : "null"},
+                    {"high_write_accepted",tmc.requested ? boolean(tmc.highAccepted) : "null"},
+                    {"low_write_accepted",tmc.requested ? boolean(tmc.lowAccepted) : "null"},
+                    {"simulated_stored_word",hex(tmc.storedWord,4)}, {"grid_requested",boolean(result.firstEdits.readTmcGrid == 1)},
+                    {"grid_read",boolean(tmc.gridRead)}, {"grid_wait_at",tmc.gridWaitAt >= 0 ? number(tmc.gridWaitAt) : "null"},
+                    {"grid_6e",tmc.gridRead ? quote(tmc.gridHighText) : "null"},
+                    {"grid_6f",tmc.gridRead ? quote(tmc.gridLowText) : "null"}}));
+            }
+        }
+        if (!out.error && !result.w790LoadlineEdits.empty()) {
+            Fields form;
+            for (const auto &edit : result.w790LoadlineEdits) form.emplace_back(edit.first, quote(edit.second));
+            out.data.emplace_back("loadline_inputs", object(form));
         }
     } else if (c.name == "spd-decode") {
         std::vector<std::uint8_t> bytes; out.error = platform::readBoundedFile(c.path, bytes);
@@ -1979,13 +2059,15 @@ Usage: octool-cli COMMAND [OPTIONS]
   inventory                        BIOS, hwmon and bound-driver DDR4/DDR5 SPD
   spd-decode --file PATH            Decode a bounded offline SPD file
   board-panel-decode --file PATH    Replay a W790, W890, WRX90E or TRX50 panel capture offline
+      [--faon-ll TEXT] [--ehv-ll TEXT]  Override W790 second Apply inputs
+      [--read-tmc-grid]  Read TMC cells in the simulated EC grid after TR5 first Apply
       [--vcore0 TEXT] [--vcore1 TEXT]  Simulate a TR5 load-line edit starting from the capture
       [--vcore0-value TEXT] [--core0-offset TEXT] [--enable on|off]  Override TR5 first Apply inputs
       [--field CONTROL=TEXT]  Override a captured first Apply edit by its original Qt name (repeatable)
   amd-topology-decode --file PATH [--apob-instance ID]
     Decode a raw APOB record or select one record from a reference-layout container.
     Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.
-  amd-core-status-decode --file PATH [--pm-version 0x620105|0x620205]
+  amd-core-status-decode (--file HOB | --hob-list LIST) [--pm-version 0x620105|0x620205 [--pm-file PATH [--pm-row 0..17]]]
     Decode an exact 528-byte Granite reference core-status GUID HOB offline.
     Display stored fuse/runtime masks and three-state core bits. Optionally
     project reference PM storage slots from the presence mask and supplied version.

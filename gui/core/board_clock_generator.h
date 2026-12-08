@@ -22,7 +22,7 @@ struct ClockGeneratorReading {
     std::uint8_t divisor = 0;
     double value = 0;
     std::string text;
-    bool visible = false;
+    bool visible = false, complete = false;
 };
 struct ClockGeneratorResult {
     int error = 0;
@@ -31,6 +31,9 @@ struct ClockGeneratorResult {
 };
 
 ClockGeneratorResult refreshClockGenerator(const ClockGeneratorFixture &fixture, bool fd0Visible = true);
+ClockGeneratorFixture parseClockGeneratorFixture(const capture_json::Json &inputs);
+bool appendBoardClockChannel(const ClockGeneratorFixture &fixture, bool fd1, bool visible, int pendingReg,
+                             BoardPanelResult &result);
 void decodeBoardClockGeneratorFields(const capture_json::Json &inputs, BoardPanelResult &result,
                                      bool fd0Visible = true);
 } }

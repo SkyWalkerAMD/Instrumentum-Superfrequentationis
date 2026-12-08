@@ -23,14 +23,7 @@ unsigned readLevel(std::uint16_t raw) {
 }
 
 std::uint16_t requestedWord(const std::string &text) {
-    // Only 2..8 reach the switch table. All other decoded uints, including the
-    // zero returned by QString::toUInt on conversion failure, use the first word.
-    std::size_t pos = skipBoardQtSpace(text, 0);
-    if (pos < text.size() && text[pos] == '+') ++pos;
-    while (pos < text.size() && text[pos] == '0') ++pos;
-    if (pos == text.size() || text[pos] < '2' || text[pos] > '8') return levelWords[0];
-    const unsigned level = static_cast<unsigned>(text[pos++] - '0');
-    return skipBoardQtSpace(text, pos) == text.size() ? levelWords[level - 1] : levelWords[0];
+    return levelWords[boardQtLoadlineLevel(text) - 1];
 }
 
 Tr5LoadlineDevice captureDevice(const capture_json::Json &item) {
@@ -61,12 +54,16 @@ Tr5LoadlineSimulation::Tr5LoadlineSimulation(Tr5Board board, std::uint8_t probe6
 }
 
 void Tr5LoadlineSimulation::transfer(std::size_t channel, bool write, std::uint16_t value,
-                                     Tr5LoadlineResult &result) {
+                                     Tr5LoadlineResult &result, int pendingAddress) {
     auto &device = devices_[channel];
     const auto address = addresses_[channel];
     auto &log = result.transfers;
     log.push_back({Tr5LoadlineOp::StopEc, 4, 0, 0, true});
     log.push_back({Tr5LoadlineOp::SelectPage, address, 0, 0, true});
+    if (!write && address == pendingAddress) {
+        result.pendingAddress = address;
+        return;
+    }
     if (write) {
         log.push_back({Tr5LoadlineOp::WriteWord, address, 0x28, value, device.acceptsWordWrite});
         if (device.acceptsWordWrite) device.rawWord = value;
@@ -83,14 +80,17 @@ void Tr5LoadlineSimulation::transfer(std::size_t channel, bool write, std::uint1
     log.push_back({Tr5LoadlineOp::StartEc, 4, 0, 2, true});
 }
 
-void Tr5LoadlineSimulation::readBoth(Tr5LoadlineResult &result) {
-    for (std::size_t i = 0; i < devices_.size(); ++i) transfer(i, false, 0, result);
+void Tr5LoadlineSimulation::readBoth(Tr5LoadlineResult &result, int pendingAddress) {
+    for (std::size_t i = 0; i < devices_.size(); ++i) {
+        transfer(i, false, 0, result, pendingAddress);
+        if (result.pendingAddress >= 0) break;
+    }
 }
 
-Tr5LoadlineResult Tr5LoadlineSimulation::refresh() {
+Tr5LoadlineResult Tr5LoadlineSimulation::refresh(int pendingAddress) {
     Tr5LoadlineResult result;
     result.supported = board_ != Tr5Board::Unsupported;
-    if (result.supported) readBoth(result);
+    if (result.supported) readBoth(result, pendingAddress);
     return result;
 }
 
@@ -106,6 +106,20 @@ Tr5LoadlineResult Tr5LoadlineSimulation::apply(const std::string &vcore0Text,
     return result;
 }
 
+Tr5LoadlineSimulation parseTr5LoadlineSimulation(Tr5Board board, const capture_json::Json &inputs) {
+    using namespace capture_json;
+    const auto &devices = inputs.at("devices");
+    check(devices.kind == Json::Array && devices.items.size() == 2, "Expected two load-line devices");
+    const auto status = static_cast<std::uint8_t>(uint(inputs.at("probe_status"), 255));
+    return Tr5LoadlineSimulation(board, status, {{captureDevice(devices.items[0]), captureDevice(devices.items[1])}});
+}
+
+BoardPanelField tr5LoadlineField(const Tr5LoadlineReading &reading, bool first) {
+    return {first ? "label_20" : "label_27", first ? "VCore0 LL" : "VCore1 LL",
+            registerValue(reading.address, reading.rawWord, reading.available),
+            reading.available ? std::to_string(reading.level) : "Unavailable in simulation"};
+}
+
 void decodeTr5LoadlineAction(const std::string &action, const capture_json::Json &inputs,
                              BoardPanelResult &result, const std::array<std::string, 2> *edits) {
     using namespace capture_json;
@@ -114,12 +128,8 @@ void decodeTr5LoadlineAction(const std::string &action, const capture_json::Json
         result.detail = "Unknown TR5 board action";
         return;
     }
-    const auto &devices = inputs.at("devices");
-    check(devices.kind == Json::Array && devices.items.size() == 2, "Expected two load-line devices");
-    const auto status = static_cast<std::uint8_t>(uint(inputs.at("probe_status"), 255));
     const auto board = matchTr5Board(result.pciVendor, result.dmiProduct);
-    Tr5LoadlineSimulation simulation(board, status, {{captureDevice(devices.items[0]),
-                                                       captureDevice(devices.items[1])}});
+    auto simulation = parseTr5LoadlineSimulation(board, inputs);
     if (action == "loadline-apply") {
         const auto &first = inputs.at("vcore0"), &second = inputs.at("vcore1");
         check(first.kind == Json::String && second.kind == Json::String, "Expected both load-line edit texts");
@@ -147,11 +157,7 @@ void decodeTr5LoadlineAction(const std::string &action, const capture_json::Json
             op.completed ? "Accepted by simulation" : "Rejected by simulation");
     }
     if (run.appliedNotice) result.fields.emplace_back("pushButton_2", "Write", "", "Applied!");
-    for (std::size_t i = 0; i < run.readings.size(); ++i) {
-        const auto &reading = run.readings[i];
-        result.fields.emplace_back(i == 0 ? "label_20" : "label_27", i == 0 ? "VCore0 LL" : "VCore1 LL",
-            registerValue(reading.address, reading.rawWord, reading.available),
-            reading.available ? std::to_string(reading.level) : "Unavailable in simulation");
-    }
+    for (std::size_t i = 0; i < run.readings.size(); ++i)
+        result.fields.push_back(tr5LoadlineField(run.readings[i], i == 0));
 }
 } }

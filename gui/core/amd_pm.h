@@ -17,6 +17,10 @@ const std::vector<AmdPmLayout> &amdPmLayouts();
 const std::vector<AmdPmLayout> &amdGranitePmLayouts();
 bool isGranitePm(std::uint32_t version);
 std::size_t amdPmTableSize(std::uint32_t version);
+// Caller has validated the Granite layout, row and global core storage slot.
+constexpr unsigned amdGranitePmCoreWordOffset(unsigned width, unsigned row, unsigned slot) {
+    return 0x4b4 + 4 * (row * 8 * width + slot);
+}
 struct AmdPmLayoutRange {
     std::string group, label;
     unsigned first = 0, end = 0, slotCount = 0, outsideWords = 0, overlapWords = 0, publicFieldConflicts = 0;

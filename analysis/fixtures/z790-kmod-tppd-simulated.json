@@ -1,0 +1,23 @@
+{
+  "format": "octool-intel-adl-timings-v2",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": [
+    "0xff19ff1919ff19ff",
+    "0x1919191919191900",
+    "0x2219191919191919",
+    "0xffffffffffffffff"
+  ],
+  "selected_row": 0,
+  "transactions": [
+    {"field": "tPPD", "request": "0x8003061e00000000", "reads": ["0x0000000000701b00"]}
+  ],
+  "tppd_mmio": {
+    "offset": "0x0000e000",
+    "kmod_result": {
+      "request_status": "error",
+      "completion_reads": ["0x0000000100000001", "0x0000000000000001"],
+      "returned_word": "0x1234567800b00000"
+    }
+  }
+}

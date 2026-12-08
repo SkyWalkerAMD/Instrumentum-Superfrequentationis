@@ -27,4 +27,13 @@ inline std::size_t skipBoardQtSpace(const std::string &text, std::size_t pos) {
     }
     return pos;
 }
+inline unsigned boardQtLoadlineLevel(const std::string &text) {
+    // The two original switches use level one for conversion failure or values outside 2..8.
+    std::size_t pos = skipBoardQtSpace(text, 0);
+    if (pos < text.size() && text[pos] == '+') ++pos;
+    while (pos < text.size() && text[pos] == '0') ++pos;
+    if (pos == text.size() || text[pos] < '2' || text[pos] > '8') return 1;
+    const unsigned level = static_cast<unsigned>(text[pos++] - '0');
+    return skipBoardQtSpace(text, pos) == text.size() ? level : 1;
+}
 } }

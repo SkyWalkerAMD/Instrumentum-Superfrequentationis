@@ -233,9 +233,69 @@ void dualEc() {
         assert(bad.error && bad.fields.empty());
     }
 }
+
+void ehvSinglePage() {
+    const std::string prefix = "{\"schema\":1,\"board\":\"w890\",\"pci_vendor\":32902,\"gnr_sp\":true,"
+                               "\"action\":\"vrm-ehv-refresh\",\"inputs\":";
+    const std::string row = "[11.9,22.7,1.25,2.9,52.75,186]";
+    const auto vector = [&](unsigned selector, const std::string &reply) {
+        return decodeBoardPanelCapture(prefix + "{\"selector\":" + std::to_string(selector) +
+                                       ",\"gamer_values\":" + reply + "}}");
+    };
+    const auto r = vector(0x78e, row);
+    assert(!r.error && r.fields.size() == 7 && r.panel == "w890_vrm_module");
+    field(r, 0, "comboBox_9", "EHV_1.8v_In / IOut Scale", "2", "50%");
+    field(r, 1, "comboBox_10", "EHV_1.8v_In / Temp Scale", "52", "");
+    field(r, 2, "comboBox_11", "EHV_1.8v_In / DVID Slew Up", "4", "12.5mV/uS");
+    field(r, 3, "comboBox_12", "EHV_1.8v_In / DVID Slew Down", "3", "0.75 of Up");
+    field(r, 4, "lineEdit_7", "EHV_1.8v_In / VMin", "11.9", "11");
+    field(r, 5, "lineEdit_8", "EHV_1.8v_In / VMax", "22.7", "22");
+    field(r, 6, "lineEdit_9", "EHV_1.8v_In / Gamer LL Override MOhms", "1.25", "1.25");
+    const auto minimal = vector(0x78e, "[11.9,22.7,1.25,2.9,52.75]");
+    assert(!minimal.error && minimal.fields[2].raw == "4" && minimal.fields[3].raw == "3");
+    for (const auto &failure : {vector(0x78c, row), vector(0x78d, row), vector(0x78e, "[1,2,3,4]"),
+                               vector(0x78e, "[" + row + "," + row + "]"),
+                               decodeBoardPanelCapture(prefix + "{\"gamer_values\":" + row + "}}")})
+        assert(failure.error && failure.fields.empty());
+
+    const std::string body = "{\"ec_trace\":{\"controller_exponent\":-8,\"transactions\":["
+                             "{\"op\":\"write-ecram\",\"bank\":0,\"index\":4,\"value\":0},";
+    const std::array<std::string, 4> replies{{"[152,7,64,1]", "[152,1,3,0]", "[152,2,52,0]", "[152,5,186,0]"}};
+    const std::string clear = ",{\"op\":\"write-block\",\"address\":168,\"command\":205,\"length\":4,\"bytes\":[0,0,0,0]}";
+    const std::string resume = ",{\"op\":\"write-ecram\",\"bank\":0,\"index\":4,\"value\":2}]}}}";
+    const std::string ec = prefix + body + ecPage(168, 0, 72, 192, replies);
+    const auto raw = decodeBoardPanelCapture(ec + clear + resume);
+    assert(!raw.error && raw.fields.size() == 7);
+    field(raw, 4, "lineEdit_7", "EHV_1.8v_In / VMin", "72", "281");
+    field(raw, 5, "lineEdit_8", "EHV_1.8v_In / VMax", "192", "750");
+    field(raw, 6, "lineEdit_9", "EHV_1.8v_In / Gamer LL Override MOhms", "320", "6.25");
+    assert(raw.fields[0].display == "25%" && raw.fields[2].raw == "4" && raw.fields[3].raw == "3");
+    for (std::size_t i = 0; i < replies.size(); ++i) {
+        const auto cutoff = ec.find(replies[i]);
+        const auto shortRead = decodeBoardPanelCapture(ec.substr(0, cutoff) + "[152,0,1]}]}}}");
+        assert(shortRead.error && shortRead.fields.empty() && shortRead.detail.find("missing index 3") != std::string::npos);
+    }
+    for (const auto &wrong : {ec + resume, ec + clear + "]}}}",
+                             prefix + body + ecPage(160, 0, 72, 192, replies) + clear + resume,
+                             prefix + body + ecPage(164, 0, 72, 192, replies) + clear + resume,
+                             prefix + body + ecPage(168, 1, 72, 192, replies) + clear + resume}) {
+        const auto failure = decodeBoardPanelCapture(wrong);
+        assert(failure.error && failure.fields.empty());
+    }
+    for (const auto &oldAction : {"vrm-refresh", "vrm-dual-refresh"}) {
+        for (const auto &newInput : {std::string("{\"selector\":1934,\"gamer_values\":") + row + "}}",
+                                    body + ecPage(168, 0, 72, 192, replies) + clear + resume}) {
+            auto old = prefix;
+            old.replace(old.find("vrm-ehv-refresh"), std::string("vrm-ehv-refresh").size(), oldAction);
+            const auto failure = decodeBoardPanelCapture(old + newInput);
+            assert(failure.error && failure.fields.empty());
+        }
+    }
+}
 }
 
 int main() {
+    ehvSinglePage();
     dualVectors();
     dualEc();
     ecTraceProjectionAndFaults();

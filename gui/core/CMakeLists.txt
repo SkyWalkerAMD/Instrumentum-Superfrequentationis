@@ -8,7 +8,7 @@ find_package(Threads REQUIRED)
 
 add_library(octool_core STATIC amd_pstates.cpp hardware.cpp helper_protocol.cpp amd_pm_native.cpp amd_granite_mapping.cpp amd_granite_core_status.cpp
     board_panel.cpp board_clock_generator.cpp board_w790.cpp board_w890.cpp board_tr5.cpp tr5_loadline.cpp
-    tr5_first_apply.cpp tr5_first_enable.cpp
+    tr5_first_apply.cpp tr5_first_enable.cpp tr5_full_refresh.cpp
     register_update.cpp intel_controls.cpp intel_oc.cpp intel_turbo.cpp intel_uncore.cpp intel_energy.cpp intel_thermal.cpp intel_limits.cpp amd_smu.cpp amd_curve.cpp amd_pbo.cpp amd_pm.cpp amd_umc.cpp umc_capture.cpp amd_topology.cpp spd.cpp intel_memory.cpp intel_mchbar.cpp intel_clock.cpp)
 target_include_directories(octool_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(octool_core PUBLIC Threads::Threads)

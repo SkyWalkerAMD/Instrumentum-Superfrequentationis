@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "board": "trx50",
+  "action": "full-refresh",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS TRX50-SAGE WIFI",
+  "inputs": {
+    "ec_selector0": [1, 2, 1, 0, 7],
+    "ec_selectors": {
+      "1": [0, 10, 2, 0, 1],
+      "2": [0, 39, 1, 255, 255],
+      "3": [0, 1, 1, 0, 2],
+      "4": [1, 0, 3]
+    },
+    "smb_22": {"1": 129, "2": 130},
+    "enable_ec": {"58": 170, "5c": 255, "59": 187, "5d": 247},
+    "full_refresh": {
+      "responds_at_d2": false,
+      "fd1": [16, 0, 0, 0, 99],
+      "fd0": [16, 0, 0, 0, 49],
+      "probe_status": 160,
+      "devices": [{"raw": 51394}, {"raw": 51228}],
+      "wait": {"clock": "fd0", "reg": 224},
+      "prior_display": {"d1_6": "48", "label_8": "1230", "checkBox": "true"}
+    }
+  }
+}

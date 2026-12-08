@@ -197,7 +197,8 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
         out.firmwareCcdSlots = version == 0x620205 ? 2 : 1;
         const unsigned cores = out.firmwareCcdSlots*8;
         for (unsigned row = 0; row < 18; ++row) for (unsigned slot = 0; slot < cores; ++slot) {
-            field(out,out.firmwareCores,("Core row " + std::to_string(row)).c_str(),"unverified",0x4b4+4*(row*cores+slot),false,"core_storage");
+            field(out,out.firmwareCores,("Core row " + std::to_string(row)).c_str(),"unverified",
+                  amdGranitePmCoreWordOffset(out.firmwareCcdSlots,row,slot),false,"core_storage");
             auto &v = out.firmwareCores.back(); v.row = row; v.slot = slot; v.slotCount = cores;
             if(row==0 || row==4 || row==12) {
                 v.producerEvidence="granite-mp5-98.84.0-static";

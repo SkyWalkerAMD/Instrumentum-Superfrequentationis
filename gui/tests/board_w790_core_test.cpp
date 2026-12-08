@@ -63,10 +63,11 @@ void invalidReads() {
     rejected(capture("unrecognized", "{}"));
 }
 
-std::string loadlineTransaction(const std::string &word) {
+std::string loadlineTransaction(const std::string &word, unsigned address = 190, unsigned page = 0) {
     return R"({"op":"write-ec","register":0,"bank":4,"value":0},)"
-           R"({"op":"write-byte","address":190,"command":0,"value":0},)"
-           R"({"op":"read-word","address":190,"command":40,"value":)" + word +
+           R"({"op":"write-byte","address":)" + std::to_string(address) + R"(,"command":0,"value":)" +
+           std::to_string(page) + R"(},{"op":"read-word","address":)" + std::to_string(address) +
+           R"(,"command":40,"value":)" + word +
            R"(},{"op":"write-ec","register":0,"bank":4,"value":2})";
 }
 
@@ -130,6 +131,100 @@ void invalidLoadlineReads() {
     rejected(capture("loadline-refresh", valid, 0x8086, true));
 }
 
+std::string auxLoadlineReads(unsigned first, unsigned second, unsigned page0 = 0, unsigned page1 = 1) {
+    return "{\"transactions\":[" + loadlineTransaction(std::to_string(first), 188, page0) + "," +
+           loadlineTransaction(std::to_string(second), 188, page1) + "]}";
+}
+
+void faonEhvReadbacks() {
+    const char *action = "faon-ehv-loadline-refresh";
+    const auto read = decodeBoardPanelCapture(capture(action, auxLoadlineReads(0xc880, 0xc880)));
+    assert(!read.error && read.fields.size() == 2);
+    label(read.fields[0], "label_44", "FAON LL", "0xbc/page0[0x28]=0xc880", "6");
+    label(read.fields[1], "label_45", "EHV LL", "0xbc/page1[0x28]=0xc880", "6");
+    const unsigned bounds[] = {0xc999, 0xc972, 0xc932, 0xc8f5, 0xc8b7, 0xc87a, 0xc83c};
+    for (unsigned i = 0; i < 7; ++i) {
+        const auto boundary = decodeBoardPanelCapture(capture(action, auxLoadlineReads(bounds[i], bounds[i] + 1)));
+        assert(!boundary.error && boundary.fields.size() == 2);
+        assert(boundary.fields[0].display == std::to_string(i + 2));
+        assert(boundary.fields[1].display == std::to_string(i + 1));
+    }
+    const auto full = decodeBoardPanelCapture(capture(action, auxLoadlineReads(65535, 0)));
+    assert(!full.error && full.fields.size() == 2);
+    assert(full.fields[0].display == "1" && full.fields[1].display == "8");
+    rejected(capture(action, loadlineInputs("51328", "51328")));
+    rejected(capture("loadline-refresh", auxLoadlineReads(0xc880, 0xc880)));
+    rejected(capture(action, auxLoadlineReads(0, 0, 1, 0)));
+    rejected(capture(action, auxLoadlineReads(0, 0, 0, 0)));
+    rejected(capture(action, auxLoadlineReads(0, 0), 0x8086, true));
+}
+
+const std::string f2Bytes = R"(,"f2":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19])";
+
+std::string auxApply(const std::string &faon, const std::string &ehv, const std::string &deviceExtra) {
+    return capture("faon-ehv-loadline-apply", R"({"edits":{"lineEdit_20":")" + faon +
+        R"(","lineEdit_21":")" + ehv + R"("},"device":{"address":188,"page_words":[51328,51328])" + deviceExtra + "}}");
+}
+
+void faonEhvApply() {
+    // EHV's helper selects 1 and then 0. The confirmation precedes independent
+    // page readbacks. No F2 data is accessed unless the FAON edit is nonempty.
+    const auto read = decodeBoardPanelCapture(auxApply("", "8", ""));
+    assert(!read.error && read.fields.size() == 4 && read.w790LoadlineEdits.at("lineEdit_21") == "8");
+    label(read.fields[0], "lineEdit_21", "EHV LL write", "select[1,0] 0xbc/page0[0x28]=0xc800", "Accepted by simulation");
+    label(read.fields[1], "pushButton_2", "Write", "", "Applied!");
+    label(read.fields[2], "label_44", "FAON LL", "0xbc/page0[0x28]=0xc800", "8");
+    label(read.fields[3], "label_45", "EHV LL", "0xbc/page1[0x28]=0xc880", "6");
+
+    const auto base = auxApply("", "8", f2Bytes);
+    const auto faonOnly = simulateW790LoadlineEdit(base, {{"lineEdit_20","4"}, {"lineEdit_21",""}});
+    assert(!faonOnly.error && faonOnly.fields.size() == 6 && faonOnly.w790LoadlineEdits.at("lineEdit_21").empty());
+    label(faonOnly.fields[0], "lineEdit_20", "FAON LL F2 block read",
+          "0xbc/page0[0xf2]=000102030405060708090a0b0c0d0e0f10111213", "Read in simulation");
+    label(faonOnly.fields[1], "lineEdit_20", "FAON LL F2 block write",
+          "0xbc/page0[0xf2]=00010203040506070809607060aa0e0f10111213", "Accepted by simulation");
+    label(faonOnly.fields[2], "lineEdit_20", "FAON LL write", "select[0,0] 0xbc/page0[0x28]=0xc8f6", "Accepted by simulation");
+    assert(faonOnly.fields[3].display == "Applied!" && faonOnly.fields[4].display == "4" && faonOnly.fields[5].display == "6");
+
+    const auto both = simulateW790LoadlineEdit(base, {{"lineEdit_20","2"}});
+    assert(!both.error && both.fields.size() == 7 && both.w790LoadlineEdits.at("lineEdit_21") == "8");
+    assert(both.fields[2].raw == "select[0,0] 0xbc/page0[0x28]=0xc973");
+    assert(both.fields[3].raw == "select[1,0] 0xbc/page0[0x28]=0xc800");
+    assert(both.fields[4].display == "Applied!" && both.fields[5].display == "8" && both.fields[6].display == "6");
+    const auto cleared = simulateW790LoadlineEdit(base, {{"lineEdit_21",""}});
+    assert(!cleared.error && cleared.fields.size() == 3);
+    assert(cleared.fields[0].display == "Applied!" && cleared.fields[1].display == "6" && cleared.fields[2].display == "6");
+
+    const auto denied = decodeBoardPanelCapture(auxApply("2", "8", f2Bytes +
+        R"(,"accepts_faon_block":false,"accepts_faon_word":false,"accepts_ehv_word":false)"));
+    assert(!denied.error && denied.fields.size() == 7);
+    for (unsigned i = 1; i <= 3; ++i) assert(denied.fields[i].display == "Rejected by simulation");
+    assert(denied.fields[4].display == "Applied!" && denied.fields[5].display == "6" && denied.fields[6].display == "6");
+    const auto onlyFaonWord = decodeBoardPanelCapture(auxApply("2", "8", f2Bytes +
+        R"(,"accepts_faon_block":false,"accepts_ehv_word":false)"));
+    assert(!onlyFaonWord.error && onlyFaonWord.fields.size() == 7);
+    assert(onlyFaonWord.fields[1].display == "Rejected by simulation" && onlyFaonWord.fields[5].display == "2");
+    assert(onlyFaonWord.fields[6].display == "6");
+
+    const unsigned expected[] = {0xc99a, 0xc973, 0xc933, 0xc8f6, 0xc8b8, 0xc87b, 0xc83d, 0xc800};
+    for (unsigned i = 0; i < 8; ++i) {
+        const auto shot = decodeBoardPanelCapture(auxApply("", std::to_string(i+1), ""));
+        assert(!shot.error && shot.fields.size() == 4);
+        assert(std::stoul(shot.fields[2].raw.substr(shot.fields[2].raw.find('=') + 1), nullptr, 16) == expected[i]);
+        assert(shot.fields[2].display == std::to_string(i + 1) && shot.fields[3].display == "6");
+    }
+    const auto invalidText = decodeBoardPanelCapture(auxApply("", "4294967297", ""));
+    assert(!invalidText.error && invalidText.fields[2].raw == "0xbc/page0[0x28]=0xc99a");
+    const auto qtNumber = decodeBoardPanelCapture(auxApply("", " +0007 ", ""));
+    assert(!qtNumber.error && qtNumber.fields[2].display == "7");
+    rejected(auxApply("4", "", ""));
+    rejected(auxApply("4", "", R"(,"f2":[0,1,2,3,4,5,6,7,8,9,10,11,12,13])"));
+    rejected(auxApply("4", "", f2Bytes.substr(0, f2Bytes.size()-1) + ",20]"));
+    rejected(auxApply("", "8", R"(,"accepts_ehv_word":3)"));
+    assert(simulateW790LoadlineEdit(base, {{"lineEdit_22","1"}}).error);
+    assert(simulateW790LoadlineEdit(capture("faon-ehv-loadline-refresh", auxLoadlineReads(1,0)), {{"lineEdit_20","1"}}).error);
+}
+
 void separateClockReads() {
     const std::string mixed = R"({"fd1":[8,0,0,0,99],"fd0":[8,0,0,0,100]})";
     const auto clocks = decodeBoardPanelCapture(capture("clocks-refresh", mixed));
@@ -157,6 +252,8 @@ int main() {
     invalidReads();
     loadlineLevels();
     invalidLoadlineReads();
+    faonEhvReadbacks();
+    faonEhvApply();
     separateClockReads();
     std::cout << "W790 simulated panel refresh tests passed\n";
 }

@@ -4,6 +4,7 @@
 #include "core/intel_controls.h"
 #include "core/amd_curve.h"
 #include "core/amd_pbo.h"
+#include "core/amd_granite_core_status.h"
 #include <QWidget>
 #include <map>
 #include <string>
@@ -13,6 +14,7 @@ class QLineEdit;
 class QTableWidget;
 class QTabWidget;
 class QComboBox;
+class QSpinBox;
 namespace octool { namespace core { struct BoardPanelResult; } }
 
 class IntelControlsPanel : public QWidget {
@@ -38,7 +40,7 @@ public:
     AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *parent = nullptr, unsigned cpu = 0);
     ~AmdTuningPanel() override;
     bool loadTopologyRecord(const QString &path);
-    bool loadCoreStatusRecord(const QString &path);
+    bool loadCoreStatusRecord(const QString &path, const QString &pmPath = QString());
     bool loadShaperConfiguration(const QString &path, const QString &mp5Path = QString(),
                                  const QString &hostPath = QString());
 private:
@@ -91,6 +93,12 @@ private:
     std::vector<std::uint8_t> topologyRecord_;
     std::uint32_t topologyRecordInstance_ = 0;
     QComboBox *coreStatusPmVersion_;
+    QComboBox *coreStatusInput_;
+    QSpinBox *coreStatusPmRow_;
+    octool::core::AmdGraniteCoreStatus coreStatusRecord_;
+    std::vector<std::uint8_t> coreStatusPmBytes_;
+    int coreStatusRecordOffset_ = -1;
+    bool showCoreStatusRecord();
     QString coreStatusSummary_;
     unsigned curveRevision_ = 0;
     QComboBox *profile_, *command_;
@@ -114,8 +122,10 @@ private:
     QLabel *boardStatus_;
     QWidget *boardLoadlineEditor_;
     QLineEdit *boardVcore0_, *boardVcore1_;
+    QLabel *boardLoadlineLabels_[2];
+    bool editingW790Loadline_ = false;
     QWidget *boardFirstEditor_;
-    QCheckBox *boardFirstEnable_;
+    QCheckBox *boardFirstEnable_, *boardReadTmcGrid_;
     std::map<std::string, QLineEdit *> boardFirstFields_;
     std::string boardCapture_;
 };
