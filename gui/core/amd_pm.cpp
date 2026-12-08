@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm.h"
+#include "r7_x870e_b.h"
 #include "bounded_json.h"
 #include "r4_x870e_a.h"
 #include "r6_x870e_a.h"
@@ -27,7 +28,8 @@ std::string number(double value) {
 std::string quote(const std::string &s) {
     std::string out = "\"";
     const char *hex = "0123456789abcdef";
-    for (unsigned char c : s) {
+    for (char byte : s) {
+        const auto c = static_cast<unsigned char>(byte);
         if (c == '"' || c == '\\') { out += '\\'; out += char(c); }
         else if (c < 32) { out += "\\u00"; out += hex[c >> 4]; out += hex[c & 15]; }
         else out += char(c);
@@ -84,8 +86,8 @@ AmdPmLayoutAudit auditLegacyAmdPmLayout(std::uint32_t version, std::size_t captu
     default: out.ccdSlots = 2; out.constructorFallback = true; break;
     }
     out.coreSlots = out.ccdSlots * 8;
-    const unsigned coreStart = (version < 0x730404 ? 0x5f4 : 0x634) + (fused <= 2 ? 0x40 : 0);
-    const unsigned ccdStart = (version < 0x730404 ? 0x1f74 : 0x2134) + (fused <= 2 ? 0x40 : 0);
+    const unsigned coreStart = (version < 0x730404 ? 0x5f4u : 0x634u) + (fused <= 2 ? 0x40u : 0u);
+    const unsigned ccdStart = (version < 0x730404 ? 0x1f74u : 0x2134u) + (fused <= 2 ? 0x40u : 0u);
     const unsigned coreEnd = coreStart + 15 * out.coreSlots * 4, ccdEnd = ccdStart + 11 * out.ccdSlots * 4;
     const char *cores[] = {"Power", "Voltage", "Temp", "Freq Ghz", "Eff Freq", "C0 Residency", "CC1 Residency", "CC6 Residency",
         "OS PState", "CPPC Max Freq", "CPPC Min Freq", "EDC CAC", "UOPs", "Mem Band", "Core Bound"};
@@ -278,6 +280,7 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
             field(out, out.graniteRaw, ("Word " + std::to_string(index)).c_str(), count ? "count" : "unverified",
                   offset, false, "granite_storage", count);
         }
+        appendGranitePmPolicyPublications(out);
         out.detail = out.error ? "Some Granite Ridge stored words are non-finite; raw bits and other values are retained" :
             "Granite Ridge storage decoded using the 98.84.0 reference. DPM states contain software clock/voltage policies and sampling shares, not measured frequency/voltage or elapsed-time residency. Clock policies use nominal 100 MHz reference arithmetic; physical clock identities remain candidates. Command mirrors are averaged software values, not voltage measurements or setting readback. SVI telemetry can retain old values after failed reads; current scale mode 0 produces zero and validity flags are absent here. Channel numbers do not identify physical rails. Core model voltage is not measured rail voltage. GHz fields describe frequency models or policies, not measured clocks or setting readback. Disabled core models can retain old values. Request policy A/B use the GHz Fmax scale; both-zero requests retain old values, and B can exceed A. Conditional sensors and counters may retain old values; CCD counter percentage retains its old value on a zero denominator and can exceed 100. Code and counter meanings and freshness are unverified; averaged codes may be fractional. Stored values are not rescaled or clamped. CCD/core slots describe storage only. The checked core-command path uses a separate sparse remap based on active-target/core ranks; command indexes cannot be inferred from PM slots or OS CPU IDs. Other units, physical CCD/OS CPU mapping and capture provenance remain unverified.";
         return out;
@@ -406,13 +409,15 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             ",\"scale_error\":" + std::to_string(v.scaleError) + ",\"scaled_clock_mhz\":" +
             (v.scaled ? number(v.scaledValue) : "null");
         if (!v.group.empty()) out += ",\"group\":" + quote(v.group);
-        if (!v.unitEvidence.empty()) out += ",\"unit_evidence\":" + quote(v.unitEvidence) + ",\"capture_firmware_verified\":false";
+        if (!v.unitEvidence.empty()) out += ",\"unit_evidence\":" + quote(v.unitEvidence) +
+            (v.producerEvidence.empty() ? ",\"capture_firmware_verified\":false" : "");
         if (!v.producerEvidence.empty()) out += ",\"producer_evidence\":" + quote(v.producerEvidence) +
             ",\"producer_kind\":" + quote(v.producerKind) + ",\"producer_note\":" + quote(v.producerNote) +
             ",\"physical_unit_verified\":false,\"physical_measurement_verified\":false,\"capture_firmware_verified\":false," +
             "\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (v.producerSourceAddress) {
-            const bool smu=v.group=="granite_target_config" || v.group=="granite_local_config";
+            const bool smu = v.group == "granite_target_config" || v.group == "granite_local_config" ||
+                             v.group == GranitePmPolicyPublicationGroup;
             out += ",\"reference_address_space\":"+quote(smu?"smu_local":"mp5_local")+",\"producer_source_address\":"+word(v.producerSourceAddress)+
                 ",\"counter_source_addresses\":[";
             for(std::size_t i=0;i<v.counterSourceAddresses.size();++i) {
@@ -430,6 +435,7 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             "\"changed_code_can_retain_previous_value\":true,\"local_write_completion_polled\":false,"
             "\"local_write_returns_device_payload\":false,\"raw_read_host_route_verified\":false,"
             "\"independent_rail_addressing\":false,\"device_readback\":false,\"runtime_write_enabled\":false}";
+        if (v.group == GranitePmPolicyPublicationGroup) out += granitePmPolicyPublicationMetadataJson(v);
         if (v.group == "granite_svi" || v.group == "granite_command_mirror") out += ",\"firmware_channel\":" + std::to_string(v.firmwareChannel) +
             ",\"physical_rail_verified\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (v.group == "granite_command_mirror") out += ",\"software_command_mirror\":true,\"measurement\":false"
@@ -512,6 +518,9 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
         if (!s.row8Comparison.inputJson.empty())
             out += ",\"granite_row8_input\":" + s.row8Comparison.inputJson +
                 ",\"granite_row8_comparison\":" + s.row8Comparison.resultJson;
+        if (!s.counterRatesComparison.inputJson.empty())
+            out += ",\"granite_counter_rates_input\":" + s.counterRatesComparison.inputJson +
+                ",\"granite_counter_rates_comparison\":" + s.counterRatesComparison.resultJson;
         if (!s.powerTagComparison.inputJson.empty())
             out += ",\"granite_power_tag_input\":" + s.powerTagComparison.inputJson +
                 ",\"granite_power_tag_comparison\":" + s.powerTagComparison.resultJson;
@@ -575,7 +584,8 @@ AmdPmSnapshot parseAmdPmCapture(const std::string &input) {
                 out.detail += " " + out.contextModelComparison.summary;
             }
         }
-        if (record->has("granite_row8_input") || record->has("granite_power_tag_input")) {
+        if (record->has("granite_row8_input") || record->has("granite_power_tag_input") ||
+            record->has("granite_counter_rates_input")) {
             check(out.graniteRidge, "The supplied producer inputs require a Granite PM table");
             // Unrelated non-finite PM words retain their original per-field
             // error. Their contents do not prevent an independent comparison.
@@ -584,6 +594,10 @@ AmdPmSnapshot parseAmdPmCapture(const std::string &input) {
                 out.row8Comparison = compareGranitePmRow8(record->at("granite_row8_input"), version, bytes);
             if (record->has("granite_power_tag_input"))
                 out.powerTagComparison = compareGranitePmPowerTag(record->at("granite_power_tag_input"), out.commonPowerTag);
+            if (record->has("granite_counter_rates_input")) {
+                out.counterRatesComparison = compareGranitePmCounterRates(record->at("granite_counter_rates_input"), version, bytes);
+                out.detail += " " + out.counterRatesComparison.summary;
+            }
             if (!out.row8Comparison.summary.empty()) out.detail += " " + out.row8Comparison.summary;
             if (!out.powerTagComparison.summary.empty()) out.detail += " " + out.powerTagComparison.summary;
         }

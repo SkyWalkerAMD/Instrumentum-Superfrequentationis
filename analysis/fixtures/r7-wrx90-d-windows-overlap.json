@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "ecram-viewer-lifecycle",
+  "inputs": {
+    "original_os": "windows",
+    "view_window": 2,
+    "events": [
+      {"op": "open"},
+      {"op": "other-timer", "window": 1},
+      {"op": "advance", "to_ms": 2000},
+      {"op": "edit", "window": 1, "fields": {"lineEdit_3": "2", "lineEdit": "10", "lineEdit_2": "9A"}},
+      {"op": "advance", "to_ms": 2750},
+      {"op": "open"},
+      {"op": "advance", "to_ms": 4750},
+      {"op": "close", "window": 1},
+      {"op": "delete", "window": 1},
+      {"op": "advance", "to_ms": 6750}
+    ]
+  }
+}

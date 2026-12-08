@@ -13,6 +13,7 @@
 class QCheckBox;
 class QLabel;
 class QLineEdit;
+class QPlainTextEdit;
 class QTableWidget;
 class QTabWidget;
 class QComboBox;
@@ -102,6 +103,7 @@ private:
     int coreStatusRecordOffset_ = -1;
     bool showCoreStatusRecord();
     QString coreStatusSummary_;
+    QString coreStatusLookupSummary_;
     unsigned curveRevision_ = 0;
     QComboBox *profile_, *command_;
     QLabel *status_;
@@ -122,13 +124,16 @@ private:
     QLabel *status_;
     QTabWidget *pages_;
     QTableWidget *boardFields_;
+    QPlainTextEdit *boardBankGrid_;
     QLabel *boardStatus_;
     QWidget *boardLoadlineEditor_;
-    std::array<QLineEdit *, 8> boardInputs_;
-    std::array<QLabel *, 8> boardInputLabels_;
+    static constexpr std::size_t BoardTextEditorCount = 16;
+    std::array<QLineEdit *, BoardTextEditorCount> boardInputs_;
+    std::array<QLabel *, BoardTextEditorCount> boardInputLabels_;
     std::string boardW790Action_;
     std::vector<std::string> boardPanelControls_;
     QWidget *boardMcSelectors_;
+    QCheckBox *boardPanelEnableCheck_;
     std::array<QComboBox *, 4> boardMcCombos_;
     std::array<QLabel *, 4> boardChoiceLabels_;
     std::vector<std::string> boardChoiceControls_;

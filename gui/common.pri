@@ -40,6 +40,22 @@ SOURCES += $$PWD/core/r6_wrx90_a.cpp $$PWD/core/r6_wrx90_b.cpp $$PWD/core/r6_w79
 HEADERS += $$PWD/core/r6_wrx90_a.h $$PWD/core/r6_wrx90_b.h $$PWD/core/r6_w790_a.h $$PWD/core/r6_w790_b.h \
            $$PWD/core/r6_w890_a.h $$PWD/core/r6_w890_b.h $$PWD/core/r6_trx50_a.h $$PWD/core/r6_trx50_b.h \
            $$PWD/core/r6_z790_a.h $$PWD/core/r6_z790_b.h $$PWD/core/r6_x870e_a.h $$PWD/core/r6_x870e_b.h
+SOURCES += $$PWD/core/r7_wrx90_a.cpp $$PWD/core/r7_wrx90_b.cpp $$PWD/core/r7_wrx90_c.cpp $$PWD/core/r7_wrx90_d.cpp \
+           $$PWD/core/r7_w790_a.cpp $$PWD/core/r7_w790_b.cpp $$PWD/core/r7_w790_c.cpp $$PWD/core/r7_w790_d.cpp \
+           $$PWD/core/r7_w890_a.cpp $$PWD/core/r7_w890_b.cpp $$PWD/core/r7_w890_c.cpp $$PWD/core/r7_w890_d.cpp \
+           $$PWD/core/r7_trx50_a.cpp $$PWD/core/r7_trx50_b.cpp $$PWD/core/r7_trx50_c.cpp $$PWD/core/r7_trx50_d.cpp \
+           $$PWD/core/r7_z790_a.cpp $$PWD/core/r7_z790_b.cpp $$PWD/core/r7_z790_c.cpp $$PWD/core/r7_z790_d.cpp \
+           $$PWD/core/r7_x870e_a.cpp $$PWD/core/r7_x870e_b.cpp $$PWD/core/r7_x870e_c.cpp $$PWD/core/r7_x870e_d.cpp \
+           $$PWD/core/r7_global_host.cpp $$PWD/core/r7_global_bus.cpp $$PWD/core/r7_global_route.cpp $$PWD/core/r7_global_profiles.cpp \
+           $$PWD/core/r7_w790_platform.cpp
+HEADERS += $$PWD/core/r7_wrx90_a.h $$PWD/core/r7_wrx90_b.h $$PWD/core/r7_wrx90_c.h $$PWD/core/r7_wrx90_d.h \
+           $$PWD/core/r7_w790_a.h $$PWD/core/r7_w790_b.h $$PWD/core/r7_w790_c.h $$PWD/core/r7_w790_d.h \
+           $$PWD/core/r7_w890_a.h $$PWD/core/r7_w890_b.h $$PWD/core/r7_w890_c.h $$PWD/core/r7_w890_d.h \
+           $$PWD/core/r7_trx50_a.h $$PWD/core/r7_trx50_b.h $$PWD/core/r7_trx50_c.h $$PWD/core/r7_trx50_d.h \
+           $$PWD/core/r7_z790_a.h $$PWD/core/r7_z790_b.h $$PWD/core/r7_z790_c.h $$PWD/core/r7_z790_d.h \
+           $$PWD/core/r7_x870e_a.h $$PWD/core/r7_x870e_b.h $$PWD/core/r7_x870e_c.h $$PWD/core/r7_x870e_d.h \
+           $$PWD/core/r7_global_host.h $$PWD/core/r7_global_bus.h $$PWD/core/r7_global_route.h $$PWD/core/r7_global_profiles.h \
+           $$PWD/core/r7_w790_platform.h
 SOURCES += $$PWD/core/amd_umc.cpp $$PWD/umcpanel.cpp
 HEADERS += $$PWD/core/amd_umc.h $$PWD/umcpanel.h
 SOURCES += $$PWD/core/umc_capture.cpp

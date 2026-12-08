@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "vcore-fivra-voltage-refresh",
+  "inputs": {
+    "source_build": "windows-1506",
+    "readbacks": {"vcore": [165, 90, 131, 80], "fivra": [90, 165, 130, 160]}
+  }
+}

@@ -4,6 +4,7 @@
 #include "core/r4_z790_b.h"
 #include "core/r5_z790_a.h"
 #include "core/r6_z790_a.h"
+#include "core/r7_z790_a.h"
 #include "platform/linux_inventory_native.h"
 #include <QApplication>
 #include <QClipboard>
@@ -154,6 +155,8 @@ void IntelMemoryPanel::presentAdlMmioRows(const IntelMemorySnapshot &s) {
             hexValue(s.adlTppdOffset - 0xe000 + field.offset,4),QString("%1:%2").arg(field.high).arg(field.low),
             r.hasReply ? hexValue(r.lastReply,4) : QString("—"),state};
         for (int col = 0; col < cells.size(); ++col) table_->setItem(int(i),col,new QTableWidgetItem(cells[col]));
+        if (s.version == adl_self_refresh::Version && r.originalDisplayReached && r.hasReply)
+            table_->item(int(i), 2)->setToolTip(QString::fromStdString(adl_self_refresh::originalLine(field, s.values[i].encoded)));
     }
     QString context = QString("intel_memtime::timings_adl · controller %1 / channel 0 · %2 of %3 MMIO calls recorded")
         .arg(s.adlTppdOffset == 0xe000 ? 0 : 1).arg(unsigned(s.adl.mmioRows.size())).arg(unsigned(fields.size()));

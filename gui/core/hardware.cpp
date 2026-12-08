@@ -21,7 +21,7 @@ ValidationError validateRequest(const Request &r)
     if (r.space == Space::Msr && (r.width != 8 || r.address > UINT32_MAX))
         return ValidationError::InvalidMsr;
     if (r.space == Space::Pci && (r.width > 4 || r.bus > 255 || r.device > 31 ||
-        r.function > 7 || r.address > 255 || r.address + r.width > 256))
+        r.function > 7 || r.address > 255 || r.address + static_cast<std::uint64_t>(r.width) > 256))
         return ValidationError::InvalidPci;
     if (r.space != Space::Msr && r.address % std::uint64_t(r.width))
         return ValidationError::UnalignedAddress;

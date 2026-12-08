@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 4130,
+  "action": "ccx-profile-session",
+  "inputs": {"steps": []}
+}

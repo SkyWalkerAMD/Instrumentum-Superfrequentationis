@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "vf-points-refresh",
+  "inputs": {
+    "cpu": "intel-06_b7",
+    "pci_device": 42752,
+    "source_build": "windows-1506",
+    "domain": "ring",
+    "previous_rows": 15,
+    "list": {
+      "points": [
+        {"busy": 0, "ready": "0x00002a08", "after_ready": "0x00003509"},
+        {"busy": 1, "ready": "0x00202a0c", "after_ready": "0x0020350d"},
+        {"busy": 2, "ready": "0xffe02a10", "after_ready": "0xffe03511"},
+        {"busy": 0, "ready": "0x00402a14", "after_ready": "0x00403515"},
+        {"busy": 1, "ready": "0xffc02a18", "after_ready": "0xffc03519"},
+        {"busy": 2, "ready": "0x01202a1c", "after_ready": "0x0120351d"},
+        {"busy": 0, "ready": "0xfee02a20", "after_ready": "0xfee03521"},
+        {"busy": 1, "ready": "0x04002a24", "after_ready": "0x04003525"},
+        {"busy": 2, "ready": "0xfc002a28", "after_ready": "0xfc003529"},
+        {"busy": 0, "ready": "0x06602a2c", "after_ready": "0x0660352d"},
+        {"busy": 1, "ready": "0xf9a02a2e", "after_ready": "0xf9a0352f"},
+        {"busy": 2, "ready": "0x08002a30", "after_ready": "0x08003531"},
+        {"busy": 0, "ready": "0xf8002a32", "after_ready": "0xf8003533"},
+        {"busy": 1, "ready": "0x10002a32", "after_ready": "0x10003533"},
+        {"busy": 2, "ready": "0xf0002a34", "after_ready": "0xf0003535"}
+      ]
+    }
+  }
+}

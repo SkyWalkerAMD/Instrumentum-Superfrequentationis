@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "board": "tr5",
+  "action": "fallback-first-apply",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS trx50-SAGE WIFI",
+  "inputs": {
+    "source": "linux",
+    "tr5_bdf": 262,
+    "shimada": false,
+    "probe_6c": true,
+    "responds_at_d2": false,
+    "opening": {
+      "fd1": [0, 0, 0, 0, 100],
+      "fd0": [0, 0, 0, 0, 100],
+      "voltage_mv": {"vcore0": 750, "vsoc": 751, "vcore1": 1020, "vddio": 1100, "mc": 1000},
+      "offset_mv": {"core0": 0, "soc": 20, "core1": -10, "misc": 30},
+      "rail_bytes": {"c1v0": 1, "pll": 1},
+      "enable_byte": 32
+    },
+    "before_apply": {
+      "rail_bytes": {"c1v0": 131, "pll": 2},
+      "tmc_word": 384,
+      "enable_ec": {"58": 81, "5c": 39, "59": 68, "5d": 60}
+    },
+    "edits": {"lineEdit_4": "1789", "lineEdit_12": "994", "lineEdit_17": "2475", "lineEdit_22": "+15"},
+    "checked": true,
+    "readback": {
+      "fd1": [0, 0, 0, 0, 100],
+      "fd0": [0, 0, 0, 0, 80],
+      "voltage_mv": {"vcore0": 2300, "vsoc": 750, "vcore1": 975, "vddio": 1300, "mc": 1000},
+      "offset_mv": {"core0": -5, "soc": 15, "core1": -15, "misc": 25},
+      "enable_byte": 160
+    }
+  }
+}

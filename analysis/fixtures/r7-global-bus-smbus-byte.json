@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "smbus-telemetry",
+  "inputs": {
+    "source_build": "linux-1506",
+    "profile": "w890-pch-v105",
+    "prior_labels": {"label_14": "prior"},
+    "reads": [
+      {"control": "label_14", "status": [191], "available_data": [130]}
+    ]
+  }
+}

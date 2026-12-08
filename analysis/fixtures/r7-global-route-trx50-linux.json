@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 4130,
+  "action": "menu-route",
+  "inputs": {
+    "edition": "linux",
+    "smbios_type2": {
+      "manufacturer_index": 2,
+      "product_index": 1,
+      "strings": [
+        "Pro WS TRX50-SAGE WIFI",
+        "ASUSTeK COMPUTER INC."
+      ]
+    },
+    "probes": {
+      "vrm_code": 1
+    },
+    "selected_action": "actionAM5_MB_2",
+    "invocation": "menu"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "intel-profile-picker",
+  "inputs": {"response": "cancel-then-acknowledge"}
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 4130,
+  "action": "menu-route",
+  "inputs": {
+    "edition": "linux",
+    "smbios_type2": {
+      "manufacturer_index": 2,
+      "product_index": 1,
+      "strings": [
+        "ProArt X870E-CREATOR WIFI",
+        "ASUSTeK COMPUTER INC."
+      ]
+    },
+    "probes": {
+      "vrm_code": 1,
+      "nvl": false,
+      "linux_tr5_found": false,
+      "linux_shimada": false
+    },
+    "selected_action": "actionVRM",
+    "invocation": "menu"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "vrm-voltage-startup",
+  "inputs": {
+    "source_build": "linux-1506",
+    "devices": {
+      "vrm152c": {"initial_page": 1, "select_zero_accepted": true, "busy_before_ready": 0, "vout_mode_by_page": [24, 22]},
+      "vrm1528": {"initial_page": 1, "select_zero_accepted": true, "busy_before_ready": 0, "vout_mode_by_page": [23, 25]}
+    },
+    "first_refresh_words": {
+      "vcore": {"vmin": 256, "vmax": 384},
+      "fivra": {"vmin": 273, "vmax": 461},
+      "faon": {"vmin": 500, "vmax": 777},
+      "ehv": {"vmin": 701, "vmax": 812}
+    }
+  }
+}

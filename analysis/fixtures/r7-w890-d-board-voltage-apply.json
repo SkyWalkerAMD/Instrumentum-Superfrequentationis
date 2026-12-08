@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "board-voltage-apply",
+  "inputs": {
+    "source_build": "linux-1506",
+    "edits": {
+      "lineEdit": "1765", "lineEdit_2": "1775", "lineEdit_3": "995",
+      "lineEdit_4": "1815", "lineEdit_5": "1090", "lineEdit_9": "1120"
+    },
+    "prior_labels": {
+      "label_8": "old-label_8", "label_9": "old-label_9", "label_10": "old-label_10",
+      "label_11": "old-label_11", "label_12": "old-label_12", "label_18": "old-label_18"
+    },
+    "readback_mv": {
+      "label_8": 1699, "label_9": 1837, "label_10": 1007,
+      "label_11": 1763, "label_12": 1151, "label_18": 1093
+    }
+  }
+}

@@ -9,6 +9,7 @@
 #include "core/amd_granite_core_status.h"
 #include "core/r4_x870e_a.h"
 #include "core/r4_x870e_b.h"
+#include "core/r7_x870e_d.h"
 #include "core/amd_pstates.h"
 #include "core/amd_smu.h"
 #include "core/amd_topology.h"
@@ -1751,6 +1752,11 @@ std::string hobPmComparisonJson(const AmdGraniteCoreStatus &hob, const AmdGranit
                    {"same_boot_verified","false"}});
 }
 
+void appendHobGuidLookups(Fields &data, const std::vector<std::uint8_t> &list) {
+    const auto lookups = inspectGraniteHobLookups(list);
+    if (!lookups.error) data.emplace_back("hob_guid_lookups", graniteHobLookupsJson(lookups));
+}
+
 std::string hobPmTargetRowJson(const AmdGraniteHobPmTargetRow &row, std::uint32_t version) {
     std::vector<std::string> cells;
     for (unsigned index = 0; index < row.targets.size(); ++index) {
@@ -1903,9 +1909,9 @@ Result execute(const Command &c, const BackendFactory &factory) {
             }
         }
         const bool localImage = c.shaperInput == ShaperInput::SmuLocal;
-        out.data = {{"path", quote(c.path)}, {"captured_bytes", number(bytes.size())},
+        out.data = {{"path", quote(c.path)}, {"captured_bytes", std::to_string(bytes.size())},
             {localImage ? "minimum_image_bytes" : "expected_bytes",
-                number(localImage ? GraniteShaperLocalMinimumBytes : GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
+                std::to_string(localImage ? GraniteShaperLocalMinimumBytes : GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
             {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
             {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
             {"detail", quote(detail)}, {"baseline_reference", quote(graniteShaperBaselineReference())}};
@@ -1948,7 +1954,8 @@ Result execute(const Command &c, const BackendFactory &factory) {
         std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,c.coreStatusHobList ? GraniteHobListMaxBytes : 528);
         AmdGraniteCoreStatus r;
         AmdGraniteCoreStatusLookup lookup;
-        if (!out.error && c.coreStatusHobList) {
+        const bool readHobList = !out.error && c.coreStatusHobList;
+        if (readHobList) {
             lookup=locateAmdGraniteCoreStatus(bytes); r=lookup.status; out.error=lookup.error;
         } else if (!out.error) { r=decodeAmdGraniteCoreStatus(bytes); out.error=r.error; }
         AmdGranitePmSlotLayout projection;
@@ -1993,7 +2000,7 @@ Result execute(const Command &c, const BackendFactory &factory) {
                 {"overlap_mask",hex(target.overlapMask)},{"cores",array(states)},
                 {"consumer_nonzero_states",target.present ? number(target.consumerNonzeroStates) : "null"}}));
         }
-        out.data={{"path",quote(c.path)},{"captured_bytes",number(bytes.size())},{"expected_bytes",number(528)},
+        out.data={{"path",quote(c.path)},{"captured_bytes",std::to_string(bytes.size())},{"expected_bytes",number(528)},
             {"payload_bytes",number(500)},{"allocation_request_bytes",number(524)},{"alignment_padding_bytes",number(4)},
             {"format",quote("Granite reference GUID HOB")},{"reference_guid",quote("0cdfa7da-0d0b-41f0-b98b-0f6359c0857f")},
             {"valid",boolean(valid)},{"presence_mask",valid?hex(r.presenceMask):"null"},
@@ -2005,7 +2012,8 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"smu_enabled_mask_equivalence_verified","false"},{"pm_slot_mapping_verified","false"},
             {"apob_binding_verified","false"},{"physical_ccd_mapping_verified","false"},{"os_cpu_mapping_verified","false"},
             {"detail",quote(detail)}};
-        if (c.coreStatusHobList) out.data.emplace_back("record_offset", r.valid ? number(lookup.recordOffset) : "null");
+        if (c.coreStatusHobList) out.data.emplace_back("record_offset", r.valid ? std::to_string(lookup.recordOffset) : "null");
+        if (readHobList) appendHobGuidLookups(out.data, bytes);
         if (hasPmFile) {
             out.data.emplace_back("pm_path", quote(c.otherPath));
             if (c.coreStatusTargetRow) {
@@ -2034,8 +2042,8 @@ Result execute(const Command &c, const BackendFactory &factory) {
         AmdApobTopology topology;
         AmdGraniteApobPair pair;
         bool compared = false;
+        std::vector<std::uint8_t> list;
         if (!out.error && !c.otherPath.empty()) {
-            std::vector<std::uint8_t> list;
             out.error = platform::readBoundedFile(c.otherPath, list, GraniteHobListMaxBytes);
             if (!out.error) {
                 compared = true;
@@ -2055,6 +2063,7 @@ Result execute(const Command &c, const BackendFactory &factory) {
             out.data.emplace_back("descriptor_hob",quote(c.otherPath));
             out.data.emplace_back("apob_pair",compared ? amdGraniteApobPairJson(pair) : "null");
             out.data.emplace_back("same_boot_verified","false");
+            if (compared) appendHobGuidLookups(out.data, list);
         }
     } else if (c.name == "board-panel-decode") {
         std::vector<std::uint8_t> bytes;
@@ -2082,6 +2091,10 @@ Result execute(const Command &c, const BackendFactory &factory) {
         out.data = {{"offline", "true"}, {"hardware_accessed", "false"}, {"path", quote(c.path)},
             {"board", quote(result.board)}, {"panel", quote(result.panel)}, {"action", quote(result.action)},
             {"detail", quote(result.detail)}, {"fields", array(fields)}};
+        if (!out.error && result.board == "x870e") {
+            out.data.emplace_back("same_boot_verified", "false");
+            out.data.emplace_back("mp5_commit_verified", "false");
+        }
         if (!out.error && result.action == "first-apply") {
             Fields inputs;
             for (const auto &field : result.firstEdits.fields) inputs.emplace_back(field.first, quote(field.second));
@@ -2153,11 +2166,11 @@ Usage: octool-cli COMMAND [OPTIONS]
   diagnose                         OS/CPU affinity/driver presence, no device open
   inventory                        BIOS, hwmon and bound-driver DDR4/DDR5 SPD
   spd-decode --file PATH            Decode a bounded offline SPD file
-  board-panel-decode --file PATH    Replay a W790, W890, WRX90E, TRX50 or Z790 panel capture offline
+  board-panel-decode --file PATH    Replay W790, W890, WRX90E, TRX50, Z790, X870E or shared panel captures offline
       [--faon-ll TEXT] [--ehv-ll TEXT]  Override W790 second Apply inputs
       [--faon-ocp TEXT] [--ehv-ocp TEXT]  Override W790 FAON/EHV OCP inputs
       [--vcore-ocp TEXT] [--fivra-ocp TEXT]  Override W790 VCore/FIVRA OCP inputs
-      [--panel-edit CONTROL=VALUE]  Override a W790/W890, TR5 clock or Z790 TVB control (repeatable)
+      [--panel-edit CONTROL=VALUE]  Override a control exposed by an editable panel (repeatable)
       [--pch-v082 TEXT] [--pch-v105 TEXT] [--vnn-main TEXT]  Override W790 voltage rail inputs
       [--read-tmc-grid]  Read TMC cells in the simulated EC grid after TR5 first Apply
       [--vcore0 TEXT] [--vcore1 TEXT]  Simulate a TR5 load-line edit starting from the capture
@@ -2166,10 +2179,12 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-topology-decode --file PATH [--apob-instance ID] [--descriptor-hob HOB_LIST]
     Decode a raw APOB record or select one record from a reference-layout container.
     Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.
+    Complete descriptor HOB lists also report the first core-status and descriptor GUID matches.
   amd-core-status-decode (--file HOB | --hob-list LIST) [--pm-version 0x620105|0x620205 [--pm-file PATH [--pm-row 0..17 | --pm-target-row 0..11]]]
     Decode an exact 528-byte Granite reference core-status GUID HOB offline.
     Display stored fuse/runtime masks and three-state core bits. Optionally
     project reference PM storage slots from the presence mask and supplied version.
+    Complete HOB lists include both GUID lookup traces and their selected records.
   cpu --cpu N                      CPU identity
   register-read --space msr --cpu N --address A
   register-read --space mmio --address A --width 1|2|4|8

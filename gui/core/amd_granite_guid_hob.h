@@ -24,7 +24,7 @@ inline GraniteGuidHob findGraniteGuidHob(const std::vector<std::uint8_t> &list,
         const unsigned type = list[at] | (unsigned(list[at + 1]) << 8);
         const unsigned length = list[at + 2] | (unsigned(list[at + 3]) << 8);
         const auto captured = std::min<std::size_t>(length, list.size() - at);
-        if (type == 4 && captured >= 24 && std::equal(guid.begin(), guid.end(), list.begin() + at + 8))
+        if (type == 4 && captured >= 24 && std::equal(guid.begin(), guid.end(), list.data() + at + 8))
             return {captured == length ? 0 : -EINVAL, at, length, captured};
         if (length < 8 || captured < length || (type == 4 && length < 24)) break;
         if (type == 0xffff) return {length == 8 ? -ENOENT : -EINVAL, 0, 0, 0};

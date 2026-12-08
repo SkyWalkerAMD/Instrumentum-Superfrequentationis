@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "board-loadline-apply",
+  "inputs": {
+    "source_build": "windows-1506",
+    "controller_gnr": false,
+    "b4_probe_status": 64,
+    "edits": {"lineEdit_12": "1", "lineEdit_13": "2", "lineEdit_20": "3", "lineEdit_21": "4"},
+    "second_edits": {"lineEdit_12": "  +08 ", "lineEdit_13": "07", "lineEdit_20": "+6", "lineEdit_21": "00005"},
+    "prior_labels": {"label_24": "prior-label_24", "label_25": "prior-label_25", "label_44": "prior-label_44", "label_45": "prior-label_45"},
+    "readbacks": {
+      "vcore": {"cd_reply": [49, 119, 10, 0], "word28": 51261},
+      "fivra": {"cd_reply": [3, 21, 75, 0]},
+      "faon": {"cd_reply": [36, 187, 52, 0]},
+      "ehv": {"cd_reply": [1, 230, 36, 0]}
+    }
+  }
+}

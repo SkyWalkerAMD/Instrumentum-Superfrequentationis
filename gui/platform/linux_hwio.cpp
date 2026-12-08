@@ -31,12 +31,17 @@ public:
             result.error = r.write ? hwio_mem_write(handle_, r.address, r.width, r.value) :
                 hwio_mem_read(handle_, r.address, r.width, &value);
             break;
-        case core::Space::Pci:
-            result.error = r.write ? hwio_pci_write(handle_, r.bus, r.device, r.function,
-                                                  r.address, r.width, std::uint32_t(r.value)) :
-                hwio_pci_read(handle_, r.bus, r.device, r.function, r.address, r.width, &pci);
+        case core::Space::Pci: {
+            const auto bus = static_cast<std::uint8_t>(r.bus);
+            const auto device = static_cast<std::uint8_t>(r.device);
+            const auto function = static_cast<std::uint8_t>(r.function);
+            const auto offset = static_cast<std::uint16_t>(r.address);
+            result.error = r.write ? hwio_pci_write(handle_, bus, device, function, offset,
+                                                    r.width, std::uint32_t(r.value)) :
+                hwio_pci_read(handle_, bus, device, function, offset, r.width, &pci);
             value = pci;
             break;
+        }
         }
         if (!result.error) result.value = r.write ? r.value : value;
         return result;

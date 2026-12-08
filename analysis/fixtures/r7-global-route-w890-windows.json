@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "menu-route",
+  "inputs": {
+    "edition": "windows",
+    "smbios_type2": {
+      "manufacturer_index": 2,
+      "product_index": 1,
+      "strings": [
+        "Pro WS W890E-SAGE SE",
+        "ASUSTeK COMPUTER INC."
+      ]
+    },
+    "probes": {
+      "windows_admission_block": false,
+      "windows_admission_nvl": false,
+      "vrm_code": 1,
+      "gnr": true
+    },
+    "selected_action": "actionW790_MB",
+    "invocation": "menu"
+  }
+}

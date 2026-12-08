@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 4130,
+  "action": "ccx-profile-session",
+  "inputs": {
+    "edits": {"cx0": "4400", "cx1": "4200", "cx3": "4100", "cx15": "-6"},
+    "files": {"incoming.sav": "0\r\n  +0042 \r\n\u22128\r\ninvalid\r\n"},
+    "steps": [
+      {"operation": "load", "selection": "incoming.sav"},
+      {"operation": "save", "selection": "profile.sav"}
+    ]
+  }
+}

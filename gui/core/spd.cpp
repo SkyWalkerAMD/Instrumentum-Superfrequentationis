@@ -180,8 +180,11 @@ SpdXmp decodeXmp3(const std::vector<std::uint8_t> &b) {
         SpdXmpProfile p;
         p.index = i + 1; p.offset = 896 + 64 * i; p.enableKnown = false;
         p.blockedByExpo = i == 0 && out.expoPresent;
-        if (b.size() > p.offset)
-            p.raw.assign(b.begin() + p.offset, b.begin() + std::min(b.size(), std::size_t(p.offset + 64)));
+        if (b.size() > p.offset) {
+            const auto *start = b.data() + p.offset;
+            const auto count = std::min<std::size_t>(64, b.size() - p.offset);
+            p.raw.assign(start, start + count);
+        }
         if (p.blockedByExpo) p.storageState = "overlap_expo";
         else if (p.raw.empty()) p.storageState = "not_captured";
         else if (p.raw.size() != 64) p.storageState = "incomplete";
@@ -363,12 +366,12 @@ SpdSnapshot decodeSpd(const std::vector<std::uint8_t> &b) {
             timing("SPD tCK minimum (ps)",b[18],125); timing("SPD tCK maximum (ps)",b[19],124);
             timing("SPD tAA minimum (ps)",b[24],123); timing("SPD tRCD minimum (ps)",b[25],122);
             timing("SPD tRP minimum (ps)",b[26],121);
-            timing("SPD tRAS minimum (ps)",((b[27]&15)<<8)|b[28],0);
+            timing("SPD tRAS minimum (ps)",((b[27] & 15u) << 8) | b[28],0);
             timing("SPD tRC minimum (ps)",(unsigned(b[27]>>4)<<8)|b[29],120);
             timing("SPD tRFC1 minimum (ps)",unsigned(b[30])|(unsigned(b[31])<<8),0);
             timing("SPD tRFC2 minimum (ps)",unsigned(b[32])|(unsigned(b[33])<<8),0);
             timing("SPD tRFC4 minimum (ps)",unsigned(b[34])|(unsigned(b[35])<<8),0);
-            timing("SPD tFAW minimum (ps)",((b[36]&15)<<8)|b[37],0);
+            timing("SPD tFAW minimum (ps)",((b[36] & 15u) << 8) | b[37],0);
             timing("SPD tRRD_S minimum (ps)",b[38],119); timing("SPD tRRD_L minimum (ps)",b[39],118);
             timing("SPD tCCD_L minimum (ps)",b[40],117);
             // These three timings have 12-bit MTB counts and no fine offset.

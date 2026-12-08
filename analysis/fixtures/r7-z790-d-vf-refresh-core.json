@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "vf-points-refresh",
+  "inputs": {
+    "cpu": "intel-06_b7",
+    "pci_device": 42752,
+    "source_build": "linux-1506",
+    "domain": "core",
+    "previous_rows": 15,
+    "list": {
+      "points": [
+        {"busy": 0, "ready": "0x00002a0a"},
+        {"busy": 1, "ready": "0x00202a0e"},
+        {"busy": 2, "ready": "0xffe02a12"},
+        {"busy": 0, "ready": "0x00402a16"},
+        {"busy": 1, "ready": "0xffc02a1a"},
+        {"busy": 2, "ready": "0x01202a1e"},
+        {"busy": 0, "ready": "0xfee02a22"},
+        {"busy": 1, "ready": "0x04002a26"},
+        {"busy": 2, "ready": "0xfc002a2a"},
+        {"busy": 0, "ready": "0x06602a2e"},
+        {"busy": 1, "ready": "0xf9a02a30"},
+        {"busy": 2, "ready": "0x08002a32"},
+        {"busy": 0, "ready": "0xf8002a34"},
+        {"busy": 1, "ready": "0x10002a34"},
+        {"busy": 2, "ready": "0xf0002a36"}
+      ]
+    }
+  }
+}

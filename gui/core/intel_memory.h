@@ -92,7 +92,7 @@ struct IntelMemorySnapshot {
     bool adlMailbox = false, adlMmioGroup = false;
     IntelAdlTimingCapture adl;
     unsigned adlPresenceMask = 0, adlTargetId = 0;
-    std::array<IntelAdlTimingResult, 13> adlResults{};
+    std::array<IntelAdlTimingResult, 26> adlResults{};
     std::uint32_t adlTppdOffset = 0;
     bool adlTppdPreviousRowIncomplete = false;
 };

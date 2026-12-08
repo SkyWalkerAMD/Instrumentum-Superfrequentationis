@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "board": "trx50",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS TRX50-SAGE WIFI",
+  "action": "mb2-named-publication",
+  "inputs": {
+    "original_os": "windows",
+    "readings": {
+      "label_8": 1045, "label_9": 1010, "label_10": 1150, "label_11": 1830,
+      "label_12": 1080, "label_14": 1113, "label_25": 975, "label_35": 2400,
+      "label_40": 35, "label_42": 40, "label_47": 50, "label_48": 45,
+      "label_20": 2, "label_27": 3
+    },
+    "completed_events": 7
+  }
+}

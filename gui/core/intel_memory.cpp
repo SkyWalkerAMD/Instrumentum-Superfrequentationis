@@ -4,6 +4,7 @@
 #include "r4_z790_b.h"
 #include "r5_z790_a.h"
 #include "r6_z790_a.h"
+#include "r7_z790_a.h"
 #include "intel_mchbar.h"
 #include "bounded_json.h"
 #include <cerrno>
@@ -38,7 +39,7 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
     using capture_json::check;
     IntelMemorySnapshot out;
     out.adlMmioGroup = capture.version == adl_mmio::GroupVersion || capture.version == adl_reset::Version ||
-                       capture.version == adl_refresh::Version;
+                       capture.version == adl_refresh::Version || capture.version == adl_self_refresh::Version;
     out.adlMailbox = !out.adlMmioGroup;
     out.version = capture.version;
     check(out.version == 1 || out.version == 2 || out.adlMmioGroup || out.version == adl_primary::Version,
@@ -126,9 +127,11 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data, unsigned ver
     const auto &rtl = data.at("rtl");
     check(rtl.kind == Json::Array && rtl.items.size() == capture.rtl.size(), "Expected four original RTL words");
     for (unsigned i = 0; i < capture.rtl.size(); ++i) capture.rtl[i] = word64(rtl.items[i]);
-    if (version == adl_mmio::GroupVersion || version == adl_reset::Version || version == adl_refresh::Version) {
+    if (version == adl_mmio::GroupVersion || version == adl_reset::Version ||
+        version == adl_refresh::Version || version == adl_self_refresh::Version) {
         capture.hasSelection = false;
         adl_mmio::parseGroup(data,capture);
+        if (version == adl_self_refresh::Version) adl_self_refresh::validate(data, capture);
         if (version == adl_reset::Version || version == adl_refresh::Version) adl_reset::parse(data,capture);
         return decodeAdlTimings(capture);
     }
@@ -532,12 +535,14 @@ IntelMemorySnapshot parseIntelMemoryCapture(const std::string &json) {
         const bool adlV2 = equals(data->at("format"), Json::String, adlTimingFormatV2);
         const bool reset = equals(data->at("format"), Json::String, adl_reset::Format);
         const bool refresh = equals(data->at("format"), Json::String, adl_refresh::Format);
-        const bool mmioGroup = reset || refresh || equals(data->at("format"), Json::String, adl_mmio::GroupFormat);
+        const bool selfRefresh = equals(data->at("format"), Json::String, adl_self_refresh::Format);
+        const bool mmioGroup = reset || refresh || selfRefresh || equals(data->at("format"), Json::String, adl_mmio::GroupFormat);
         const bool primary = equals(data->at("format"), Json::String, adl_primary::Format);
         if (primary || mmioGroup || adlV2 || equals(data->at("format"), Json::String, adlTimingFormat)) {
             check(!root.has("schema_version") || equals(root.at("command"), Json::String, "intel-memory-decode"),
                   "Original timing captures require an offline report");
-            const unsigned version = primary ? adl_primary::Version : refresh ? adl_refresh::Version : reset ? adl_reset::Version :
+            const unsigned version = primary ? adl_primary::Version : selfRefresh ? adl_self_refresh::Version :
+                                     refresh ? adl_refresh::Version : reset ? adl_reset::Version :
                                      mmioGroup ? adl_mmio::GroupVersion : adlV2 ? 2 : 1;
             out = parseAdlTimings(*data, version);
             // Saved traces include derived fields. Keep them importable by

@@ -2,6 +2,7 @@
 #include "r4_z790_a.h"
 #include "r5_z790_a.h"
 #include "r6_z790_a.h"
+#include "r7_z790_a.h"
 #include <cerrno>
 #include <iomanip>
 #include <locale>
@@ -80,6 +81,7 @@ std::string observationJson(const IntelAdlTimingMmio &mmio, const char *field) {
 const char GroupFormat[] = "octool-intel-adl-mmio-rows-v1";
 
 const std::vector<Field> &fields(unsigned version) {
+    if (version == adl_self_refresh::Version) return adl_self_refresh::fields();
     if (version == adl_refresh::Version) return adl_refresh::fields();
     if (version == adl_reset::Version) return adl_reset::fields();
     // intel_memtime::timings_adl builds these descriptors at ELF 0x8ac9c8..0x8aca4b.
@@ -199,7 +201,8 @@ const char *rowStatus(const IntelMemorySnapshot &s, unsigned row) {
         const bool refresh = s.version == adl_refresh::Version;
         const bool extended = refresh || s.version == adl_reset::Version;
         const bool earlierStopped = extended && adl_reset::stops(refresh ? s.adl.trefiMmio : s.adl.trefsbrdMmio);
-        const bool groupStopped = !reads.empty() && (extended ? adl_reset::stops(reads.back()) : pending(reads.back()));
+        const bool stopOnMapping = extended || s.version == adl_self_refresh::Version;
+        const bool groupStopped = !reads.empty() && (stopOnMapping ? adl_reset::stops(reads.back()) : pending(reads.back()));
         return earlierStopped || groupStopped ? "not_reached_in_trace" : "unobserved";
     }
     const auto &read = reads[row];
@@ -221,7 +224,8 @@ std::string groupJson(const IntelMemorySnapshot &s) {
     const bool reset = c.version == adl_reset::Version;
     const bool refresh = c.version == adl_refresh::Version;
     const auto &layout = fields(c.version);
-    const char *format = refresh ? adl_refresh::Format : reset ? adl_reset::Format : GroupFormat;
+    const char *format = c.version == adl_self_refresh::Version ? adl_self_refresh::Format :
+                         refresh ? adl_refresh::Format : reset ? adl_reset::Format : GroupFormat;
     std::string out = std::string("{\"format\":\"") + format + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
     for (unsigned i = 0; i < c.rtl.size(); ++i) {
         if (i) out += ',';
@@ -248,6 +252,9 @@ std::string groupJson(const IntelMemorySnapshot &s) {
             ",\"status\":\"" + rowStatus(s,i) + "\",\"accessor_return\":" + (r.hasReply ? hex(r.lastReply, 8) : "null") +
             ",\"buffered\":" + buffered + ",\"display\":" + (c.mmioSetTextObserved ? buffered : "null") +
             ",\"confirmed\":" + (v.error ? "false" : "true") + ",\"error\":" + std::to_string(v.error);
+        if (c.version == adl_self_refresh::Version)
+            out += ",\"original_line\":" + (c.mmioSetTextObserved && r.hasReply ?
+                '"' + adl_self_refresh::originalLine(f, v.encoded) + "\\n\"" : "null");
         if (i < c.mmioRows.size() && c.mmioRows[i].state == IntelAdlTimingMmio::KmodResult) {
             const auto &read = c.mmioRows[i];
             const auto consumed = read.kmodSamplesConsumed();

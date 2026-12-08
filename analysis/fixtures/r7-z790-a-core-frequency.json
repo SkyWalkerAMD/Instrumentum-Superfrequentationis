@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "core-frequency-report",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "type_codes": [
+      64,
+      32,
+      32,
+      64
+    ],
+    "group_by_ordinal": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "target_by_ordinal": [
+      7,
+      2,
+      9,
+      4
+    ],
+    "group_count": 2,
+    "arl": false,
+    "first_config_word": 1,
+    "bclk_mhz": 99.75,
+    "reads": [
+      {
+        "command": "0x198",
+        "ordinal": 0,
+        "target": 7,
+        "ready_low": "0xab0029a3"
+      },
+      {
+        "command": "0x198",
+        "ordinal": 1,
+        "target": 2,
+        "ready_low": "0xab002aa3"
+      },
+      {
+        "command": "0x198",
+        "ordinal": 2,
+        "target": 9,
+        "ready_low": "0xab002ba3"
+      },
+      {
+        "command": "0x198",
+        "ordinal": 3,
+        "target": 4,
+        "ready_low": "0xab002ca3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "ocmb-ring-atom-read",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "source_build": "linux-1506",
+    "view": "ring-vector",
+    "limit_word": "0x123400005678c028"
+  }
+}

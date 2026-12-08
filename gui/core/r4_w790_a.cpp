@@ -45,11 +45,12 @@ std::array<bool, 2> pageSelectOutcomes(const Json &device, const char *name) {
     return accepted;
 }
 
-void selectPage(unsigned requested, bool accepted, int &active) {
+unsigned selectPage(unsigned requested, bool accepted, int &active) {
     // legacy_quirk w790_ocp_rejected_select_uses_prior_page: the four original
     // helpers still issue their word transfer if the page-select byte is discarded.
     if (accepted) active = static_cast<int>(requested);
     check(active >= 0, "A rejected first OCP page select requires the initial active page");
+    return static_cast<unsigned>(active);
 }
 
 std::map<std::string, std::string> ocpEdits(
@@ -140,13 +141,13 @@ std::map<std::string, std::string> decodeW790OcpAction(
         // QString conversion status. Both writers cap the resulting uint at 3071.
         const auto value = static_cast<unsigned>(boardQtEditNumber(edits.at(channel.edit), false));
         const unsigned word = std::min(value, 3071u);
-        selectPage(page, writeSelect[page], active);
+        const unsigned selected = selectPage(page, writeSelect[page], active);
         if (polls) pollWordTransfer(*polls, channel, true, result.detail);
         const bool accepted = !outcome || outcome->text == "true";
-        if (accepted) words[active] = word;
+        if (accepted) words[selected] = word;
         // Unlike the 0x28 legacy_quirk mixed_ehv_loadline_page, EHV OCP selects page 1 only.
         result.fields.emplace_back(channel.edit, std::string(channel.caption) + " write",
-            "select[" + std::to_string(page) + (writeSelect[page] ? "] " : " rejected] ") + rawWord(active, word),
+            "select[" + std::to_string(page) + (writeSelect[page] ? "] " : " rejected] ") + rawWord(selected, word),
             accepted ? "Accepted by simulation" : "Rejected by simulation");
     }
     // legacy_quirk applied_after_discard: the button displays Applied! even when
@@ -157,11 +158,11 @@ std::map<std::string, std::string> decodeW790OcpAction(
     active = 1;
     for (unsigned page = 0; page < words.size(); ++page) {
         const auto &channel = channels[page];
-        selectPage(page, readSelect[page], active);
+        const unsigned selected = selectPage(page, readSelect[page], active);
         const unsigned word = reads && reads->items[page].kind != Json::Null
-            ? readTransfer(reads->items[page], channel, result.detail) : words[active];
-        const auto source = readSelect[page] ? rawWord(active, word) :
-            "select[" + std::to_string(page) + " rejected] " + rawWord(active, word);
+            ? readTransfer(reads->items[page], channel, result.detail) : words[selected];
+        const auto source = readSelect[page] ? rawWord(selected, word) :
+            "select[" + std::to_string(page) + " rejected] " + rawWord(selected, word);
         result.fields.emplace_back(channel.label, channel.caption, source, std::to_string(word & 0xfff));
     }
     return edits;

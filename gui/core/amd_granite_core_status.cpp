@@ -80,8 +80,10 @@ AmdGraniteCoreStatusLookup locateAmdGraniteCoreStatus(const std::vector<std::uin
     else if (hob.error == -ENOENT) result.detail = "The HOB list ended before the core-status GUID was found";
     else if (hob.error) result.detail = "A HOB header or declared record is incomplete or malformed before a match";
     else {
-        if (hob.length == 528)
-            result.status = decodeAmdGraniteCoreStatus({bytes.begin() + hob.offset, bytes.begin() + hob.offset + hob.length});
+        if (hob.length == 528) {
+            const auto *record = bytes.data() + hob.offset;
+            result.status = decodeAmdGraniteCoreStatus({record, record + hob.length});
+        }
         if (result.status.valid) result.recordOffset = hob.offset;
         else {
             result.error = -EINVAL;

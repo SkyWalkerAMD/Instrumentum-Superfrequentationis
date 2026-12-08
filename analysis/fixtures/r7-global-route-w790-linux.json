@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "menu-route",
+  "inputs": {
+    "edition": "linux",
+    "smbios_type2": {
+      "manufacturer_index": 2,
+      "product_index": 1,
+      "strings": [
+        "Pro WS W790-ACE",
+        "ASUSTeK COMPUTER INC."
+      ]
+    },
+    "probes": {
+      "vrm_code": 1,
+      "gnr": false
+    },
+    "selected_action": "actionW790_MB",
+    "invocation": "menu"
+  }
+}

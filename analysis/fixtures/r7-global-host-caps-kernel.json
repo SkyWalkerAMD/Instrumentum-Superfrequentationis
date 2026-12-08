@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 0,
+  "action": "linux-port-caps-v1",
+  "inputs": {
+    "edition": "project-port",
+    "layer": "kernel",
+    "query": "caps-v1",
+    "kernel_status": 0,
+    "captured_le": "3254434f010020003f0000000000000000000000000000000000000000000000"
+  }
+}

@@ -23,6 +23,32 @@
 #include "r6_trx50_a.h"
 #include "r6_trx50_b.h"
 #include "r6_z790_b.h"
+#include "r7_wrx90_a.h"
+#include "r7_wrx90_b.h"
+#include "r7_wrx90_c.h"
+#include "r7_wrx90_d.h"
+#include "r7_w790_a.h"
+#include "r7_w790_b.h"
+#include "r7_w790_c.h"
+#include "r7_w790_d.h"
+#include "r7_w790_platform.h"
+#include "r7_w890_a.h"
+#include "r7_w890_b.h"
+#include "r7_w890_c.h"
+#include "r7_w890_d.h"
+#include "r7_trx50_a.h"
+#include "r7_trx50_b.h"
+#include "r7_trx50_c.h"
+#include "r7_trx50_d.h"
+#include "r7_z790_a.h"
+#include "r7_z790_b.h"
+#include "r7_z790_c.h"
+#include "r7_z790_d.h"
+#include "r7_x870e_a.h"
+#include "r7_global_host.h"
+#include "r7_global_bus.h"
+#include "r7_global_route.h"
+#include "r7_global_profiles.h"
 #include "tr5_first_apply.h"
 #include "tr5_loadline.h"
 #include <cerrno>
@@ -60,7 +86,58 @@ const PanelAction *findPanelAction(const std::string &board, const std::string &
         {"z790", "tvb-write", true, decodeR5Z790B},
         {"z790", "tvb-report", false, decodeR5Z790B},
         {"z790", "ocmb-ratio-write", true, decodeR6Z790B},
-        {"z790", "ocmb-ratio-read", false, decodeR6Z790B}
+        {"z790", "ocmb-ratio-read", false, decodeR6Z790B},
+        {"wrx90e", "tmc-startup-1405", false, decodeR7Wrx90A},
+        {"wrx90e", "tmc-slot5-service-1405", false, decodeR7Wrx90A},
+        {"wrx90e", "tmc-slot5-apply-1405", true, decodeR7Wrx90A},
+        {"wrx90e", "ecram-bank-view", true, decodeR7Wrx90B},
+        {"wrx90e", "mb2-named-refresh", true, decodeR7Wrx90C},
+        {"trx50", "mb2-named-refresh", true, decodeR7Wrx90C},
+        {"wrx90e", "ecram-viewer-lifecycle", true, decodeR7Wrx90D},
+        {"w790", "faon-ehv-voltage-apply", true, decodeR7W790A},
+        {"w790", "faon-ehv-voltage-refresh", false, decodeR7W790A},
+        {"w790", "vcore-fivra-voltage-apply", true, decodeR7W790B},
+        {"w790", "vcore-fivra-voltage-refresh", false, decodeR7W790B},
+        {"w790", "vrm-voltage-startup", false, decodeR7W790C},
+        {"w790", "mb-bclk-apply", true, decodeR7W790D},
+        {"w790", "mb-bclk-refresh", false, decodeR7W790D},
+        {"w790", "mb-voltage-apply", true, decodeR7W790Platform},
+        {"w890", "board-vcore1-refresh", false, decodeR7W890A},
+        {"w890", "vrm-rail-refresh", false, decodeR7W890A},
+        {"w890", "board-ec-rails-refresh", false, decodeR7W890B},
+        {"w890", "board-loadline-apply", true, decodeR7W890C},
+        {"w890", "board-loadline-refresh", false, decodeR7W890C},
+        {"w890", "board-voltage-apply", true, decodeR7W890D},
+        {"tr5", "fallback-rail-apply", true, decodeR7Trx50A},
+        {"tr5", "fallback-rail-refresh", false, decodeR7Trx50A},
+        {"tr5", "fallback-first-apply", true, decodeR7Trx50B},
+        {"tr5", "fallback-vrm-feedback", true, decodeR7Trx50C},
+        {"tr5", "fallback-vrm-refresh", false, decodeR7Trx50C},
+        {"trx50", "mb2-named-publication", false, decodeR7Trx50D},
+        {"wrx90e", "mb2-named-publication", false, decodeR7Trx50D},
+        {"z790", "core-ratio-report", false, decodeR7Z790A},
+        {"z790", "core-frequency-report", false, decodeR7Z790A},
+        {"z790", "ocmb-ring-atom-read", false, decodeR7Z790B},
+        {"z790", "ocmb-ring-atom-apply", true, decodeR7Z790B},
+        {"z790", "adl-times-channel-report", false, decodeR7Z790C},
+        {"z790", "vf-points-list", false, decodeR7Z790D},
+        {"z790", "vf-points-refresh", false, decodeR7Z790D},
+        {"x870e", "smu-pm-reply", false, decodeR7X870eA},
+        {"x870e", "mp5-cold-calibration", false, decodeR7X870eA},
+        {"global", "linux-module-version", false, decodeR7GlobalHost},
+        {"global", "linux-token-first-read", false, decodeR7GlobalHost},
+        {"global", "linux-port-caps-v1", false, decodeR7GlobalHost},
+        {"global", "host-bridge-identity", false, decodeR7GlobalHost},
+        {"global", "adl-timing-reads", false, decodeR7GlobalHost},
+        {"global", "default-tcc-target", false, decodeR7GlobalHost},
+        {"global", "ec-rail-telemetry", false, decodeR7GlobalBus},
+        {"global", "smbus-telemetry", false, decodeR7GlobalBus},
+        {"global", "startup-menu", false, decodeR7GlobalRoute},
+        {"global", "menu-route", false, decodeR7GlobalRoute},
+        {"global", "ccx-profile-session", true, decodeR7GlobalProfiles},
+        {"global", "board-apply-notice", false, decodeR7GlobalProfiles},
+        {"global", "intel-profile-picker", false, decodeR7GlobalProfiles},
+        {"global", "intel-xoc-window", false, decodeR7GlobalProfiles}
     };
     for (const auto &entry : actions)
         if (board == entry.board && name == entry.name) return &entry;
@@ -125,8 +202,17 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
                 else decodeW790BoardAction(result.action, inputs, result, w790Edits);
             } else if (result.action == "vrm-address-probe") decodeW890AddressProbe(inputs, result);
             else decodeW890BoardAction(result.action, inputs, result);
+        } else if (result.board == "global") {
+            check(panelAction, "Unknown shared capture action");
+            panelAction->decode(inputs, result, panelEdits);
+        } else if (result.board == "x870e") {
+            const auto &dmi = root.at("dmi_product");
+            check(result.pciVendor == 0x1022 && equals(dmi, Json::String, "ProArt X870E-CREATOR WIFI") && panelAction,
+                  "Expected an AMD ProArt X870E-CREATOR WIFI capture");
+            result.dmiProduct = dmi.text;
+            panelAction->decode(inputs, result, panelEdits);
         } else if (result.board == "z790") {
-            check(result.pciVendor == 0x8086 && panelAction, "Expected an Intel Z790 TVB capture");
+            check(result.pciVendor == 0x8086 && panelAction, "Expected an Intel Z790 panel capture");
             panelAction->decode(inputs, result, panelEdits);
         } else {
             check(result.board == "wrx90e" || result.board == "trx50" || result.board == "tr5", "Unsupported board capture");
@@ -134,7 +220,7 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
             check(dmi.kind == Json::String, "Expected DMI product string");
             result.dmiProduct = dmi.text;
             if (result.board == "tr5") {
-                check(panelAction, "Expected the alternate tr5_mb clock action");
+                check(panelAction, "Expected a registered alternate tr5_mb panel action");
                 panelAction->decode(inputs, result, panelEdits);
             } else {
                 const auto expected = result.board == "wrx90e" ? Tr5Board::Wrx90e : Tr5Board::Trx50;

@@ -45,6 +45,8 @@ install(FILES ../gui/LICENSE DESTINATION share/licenses/octool-cli)
 install(FILES ../docs/original-board-panels.md DESTINATION share/doc/octool-cli)
 install(DIRECTORY ../analysis/fixtures/ DESTINATION share/doc/octool-cli/examples
     FILES_MATCHING PATTERN "board-*.json" PATTERN "w790-rails-refresh.json" PATTERN "r6-*.json"
+    PATTERN "r7-*.json" PATTERN "r7-*-oracle.json" EXCLUDE
+    PATTERN "r7-x870e-b-policy-late-rise.bin" PATTERN "r7-x870e-d-*.hoblist"
     PATTERN "z790-adl-timings-simulated.json" PATTERN "z790-tppd-sources-simulated.json" PATTERN "z790-kmod-tppd-simulated.json"
     PATTERN "z790-adl-mmio-rows-simulated.json" PATTERN "z790-adl-primary-simulated.json"
     PATTERN "z790-adl-reset-rows*-simulated.json" PATTERN "z790-tvb-*.json"

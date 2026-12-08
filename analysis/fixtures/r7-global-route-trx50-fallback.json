@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 4130,
+  "action": "menu-route",
+  "inputs": {
+    "edition": "windows",
+    "smbios_type2": {
+      "manufacturer_index": 2,
+      "product_index": 1,
+      "strings": [
+        "Pro WS trx50",
+        "ASUSTeK COMPUTER INC."
+      ]
+    },
+    "probes": {
+      "windows_admission_block": false,
+      "windows_admission_nvl": false,
+      "vrm_code": 1,
+      "pci_device": 0,
+      "windows_tr5_flag": true
+    },
+    "selected_action": "actionAM5_MB_2",
+    "invocation": "menu"
+  }
+}

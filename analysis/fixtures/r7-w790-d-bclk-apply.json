@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "mb-bclk-apply",
+  "inputs": {
+    "source_build": "linux-1506",
+    "fd1": [0, 0, 0, 0, 100],
+    "fd0": [0, 0, 0, 0, 100],
+    "edits": {"d1_5": "100.2", "d1_6": "100.2"}
+  }
+}

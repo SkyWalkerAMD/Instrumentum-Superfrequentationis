@@ -140,10 +140,10 @@ struct Writer {
     }
 };
 
-Json mode(const Json &byte) {
+Json mode(unsigned byte) {
     Json out;
     out.kind = Json::Number;
-    out.text = std::to_string(static_cast<int>(uint(byte, 255) & 31u) - 32);
+    out.text = std::to_string(static_cast<int>(byte & 31u) - 32);
     return out;
 }
 
@@ -174,7 +174,7 @@ std::string refresh(const Json &input, const Json &vcoreExponent, BoardPanelResu
     check(events.kind == Json::Array && events.items.size() <= 76, "Expected a prefix of the 76 W890 EC transfers");
     check(modes.kind == Json::Array && modes.items.size() == 5, "Expected A4 p0/p1, A8 p0 and AC p0/p1 VOUT_MODE");
     std::array<Json, 5> exponents;
-    for (std::size_t i = 0; i < exponents.size(); ++i) exponents[i] = mode(modes.items[i]);
+    for (std::size_t i = 0; i < exponents.size(); ++i) exponents[i] = mode(uint(modes.items[i], 255));
     constexpr std::array<std::size_t, 4> lengths{{14, 24, 14, 24}};
     static const char *const actions[] = {"vrm-refresh", "vrm-dual-refresh", "vrm-ehv-refresh", "vrm-mc-refresh"};
     auto first = events.items.begin();
@@ -236,7 +236,7 @@ std::string refresh(const Json &input, const Json &vcoreExponent, BoardPanelResu
     return "refreshed";
 }
 
-void retain(const Json &input, const Form &form, BoardPanelResult &r) {
+void retain(const Json &input, const Edits &edits, BoardPanelResult &r) {
     Edits visible;
     if (input.has("prior_controls")) {
         const auto &before = input.at("prior_controls");
@@ -249,10 +249,17 @@ void retain(const Json &input, const Form &form, BoardPanelResult &r) {
             visible[item.first] = item.second.text;
         }
     }
-    for (const auto &item : form.visible) visible[item.first] = item.second;
+    for (const auto &item : edits) visible[item.first] = item.second;
     for (const auto &row : r.fields) visible.erase(row.control);
     for (const auto &item : visible) field(r, item.first, "Retained control", item.second);
 }
+}
+
+std::string refreshW890RailWindow(const Json &inputs, unsigned vcoreMode, BoardPanelResult &r,
+                                  unsigned &gate, std::size_t &published, const Edits &edits) {
+    const auto outcome = refresh(inputs, mode(vcoreMode), r, gate, published);
+    retain(inputs, edits, r);
+    return outcome;
 }
 
 void decodeR6W890B(const Json &inputs, BoardPanelResult &r, const Edits *overrides) {
@@ -271,16 +278,13 @@ void decodeR6W890B(const Json &inputs, BoardPanelResult &r, const Edits *overrid
     const auto replies = constructorModes(inputs);
     const std::size_t constructor = rail->readAddress == 0xa0 ? 0u : rail->readAddress == 0xa4 ? 1u : 2u;
     const int exponent = static_cast<int>(replies[constructor] & 31u) - 32;
-    Json vcoreExponent;
-    vcoreExponent.kind = Json::Number;
-    vcoreExponent.text = std::to_string(static_cast<int>(replies[0] & 31u) - 32);
     field(r, "rail_write_address", "Base writer address", std::to_string(rail->writeAddress));
     field(r, "rail_read_address", "Refresh address", std::to_string(rail->readAddress));
     field(r, "rail_base_exponent", "VOUT_MODE exponent from 0x80", std::to_string(exponent));
     field(r, "rail_constructor_modes", "0x80 replies for VCore, FAON/FIVRA, EHV and MC",
           std::to_string(replies[0]) + "," + std::to_string(replies[1]) + "," +
           std::to_string(replies[2]) + "," + std::to_string(replies[3]));
-    field(r, "rail_vcore_read_exponent", "VCore refresh exponent", vcoreExponent.text);
+    field(r, "rail_vcore_read_exponent", "VCore refresh exponent", mode(replies[0]).text);
     for (std::size_t i = 0; i < form.edits.size(); ++i) {
         if (!form.edits[i].empty())
             w.write(*rail, i, i == 2 ? w890GamerLoadlineWord(form.edits[i]) :
@@ -297,8 +301,7 @@ void decodeR6W890B(const Json &inputs, BoardPanelResult &r, const Edits *overrid
     field(r, "rail_registers", "Simulated written registers", w.state());
     r.fields.emplace_back(rail->button, "Write", "", "Applied!");
     std::size_t published = 0;
-    const auto outcome = refresh(inputs, vcoreExponent, r, w.gate, published);
-    retain(inputs, form, r);
+    const auto outcome = refreshW890RailWindow(inputs, replies[0], r, w.gate, published, form.visible);
     field(r, "rail_refresh_transfers", "Observed refresh transfers", std::to_string(inputs.at("refresh_trace").items.size()));
     field(r, "rail_published", "Refresh setters reached", std::to_string(published));
     field(r, "rail_gate_after_refresh", "EC gate at end of captured refresh", std::to_string(w.gate));

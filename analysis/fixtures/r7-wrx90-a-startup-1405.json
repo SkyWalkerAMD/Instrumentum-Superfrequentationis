@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "tmc-startup-1405",
+  "inputs": {
+    "firmware": "MBEC-X690-0139",
+    "route": "checked-entry",
+    "mode": 0,
+    "page0": [59, 90, 121, 152, 183, 214, 245, 20],
+    "page1": [51, 82, 113, 144, 175],
+    "active_word": 369,
+    "timer_before": {"tcon": 160, "tmod": 206, "ie": 196, "sfr86": 80, "counter": 17767}
+  }
+}

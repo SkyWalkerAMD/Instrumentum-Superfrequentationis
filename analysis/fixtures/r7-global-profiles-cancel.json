@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 4130,
+  "action": "ccx-profile-session",
+  "inputs": {
+    "elf_visible_ccx": 2,
+    "edits": {"cx0": "+0023", "cx15": "-15"},
+    "steps": [
+      {"operation": "save", "selection": "kept.sav"},
+      {"operation": "load", "selection": ""},
+      {"operation": "save", "selection": ""},
+      {"operation": "load", "selection": "kept.sav"}
+    ]
+  }
+}

@@ -11,7 +11,8 @@ std::string jsonString(const std::string &value) {
     std::ostringstream s;
     s.imbue(std::locale::classic());
     s << '"';
-    for(unsigned char c:value) {
+    for (char byte : value) {
+        const auto c = static_cast<unsigned char>(byte);
         if(c=='"' || c=='\\') s << '\\' << char(c);
         else if(c<32) s << "\\u" << std::hex << std::setw(4) << std::setfill('0') << unsigned(c) << std::dec;
         else s << char(c);

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "vf-points-list",
+  "inputs": {
+    "cpu": "intel-06_b7",
+    "pci_device": 42752,
+    "source_build": "linux-1506",
+    "core": {
+      "menu": {
+        "points": [
+          {"busy": 1, "ready": "0x00002a08"},
+          {"busy": 2, "ready": "0x00202a0c"},
+          {"busy": 0, "ready": "0xffe02a10"},
+          {"busy": 1, "ready": "0x00402a14"},
+          {"busy": 2, "ready": "0xffc02a18"},
+          {"busy": 0, "ready": "0x01202a1c"},
+          {"busy": 1, "ready": "0xfee02a20"},
+          {"busy": 2, "ready": "0x04002a24"},
+          {"busy": 0, "ready": "0xfc002a28"},
+          {"busy": 1, "ready": "0x06602a2c"},
+          {"busy": 2, "ready": "0xf9a02a2e"},
+          {"busy": 0, "ready": "0x08002a30"},
+          {"busy": 1, "ready": "0xf8002a32"},
+          {"busy": 2, "ready": "0x10002a32"},
+          {"busy": 0, "ready": "0xf0002a34"}
+        ]
+      },
+      "list": {
+        "points": [
+          {"busy": 2, "ready": "0x00002a09"},
+          {"busy": 0, "ready": "0x00202a0d"},
+          {"busy": 1, "ready": "0xffe02a11"},
+          {"busy": 2, "ready": "0x00402a15"},
+          {"busy": 0, "ready": "0xffc02a19"},
+          {"busy": 1, "ready": "0x01202a1d"},
+          {"busy": 2, "ready": "0xfee02a21"},
+          {"busy": 0, "ready": "0x04002a25"},
+          {"busy": 1, "ready": "0xfc002a29"},
+          {"busy": 2, "ready": "0x06602a2d"},
+          {"busy": 0, "ready": "0xf9a02a2f"},
+          {"busy": 1, "ready": "0x08002a31"},
+          {"busy": 2, "ready": "0xf8002a33"},
+          {"busy": 0, "ready": "0x10002a33"},
+          {"busy": 1, "ready": "0xf0002a35"}
+        ]
+      }
+    },
+    "ring": {
+      "menu": {
+        "points": [
+          {"busy": 1, "ready": "0x00002a06", "after_ready": "0x00003507"},
+          {"busy": 2, "ready": "0x00202a0a", "after_ready": "0x0020350b"},
+          {"busy": 0, "ready": "0xffe02a0e", "after_ready": "0xffe0350f"},
+          {"busy": 1, "ready": "0x00402a12", "after_ready": "0x00403513"},
+          {"busy": 2, "ready": "0xffc02a16", "after_ready": "0xffc03517"},
+          {"busy": 0, "ready": "0x01202a1a", "after_ready": "0x0120351b"},
+          {"busy": 1, "ready": "0xfee02a1e", "after_ready": "0xfee0351f"},
+          {"busy": 2, "ready": "0x04002a22", "after_ready": "0x04003523"},
+          {"busy": 0, "ready": "0xfc002a26", "after_ready": "0xfc003527"},
+          {"busy": 1, "ready": "0x06602a2a", "after_ready": "0x0660352b"},
+          {"busy": 2, "ready": "0xf9a02a2c", "after_ready": "0xf9a0352d"},
+          {"busy": 0, "ready": "0x08002a2e", "after_ready": "0x0800352f"},
+          {"busy": 1, "ready": "0xf8002a30", "after_ready": "0xf8003531"},
+          {"busy": 2, "ready": "0x10002a30", "after_ready": "0x10003531"},
+          {"busy": 0, "ready": "0xf0002a32", "after_ready": "0xf0003533"}
+        ]
+      },
+      "list": {
+        "points": [
+          {"busy": 2, "ready": "0x00002a07", "after_ready": "0x00003508"},
+          {"busy": 0, "ready": "0x00202a0b", "after_ready": "0x0020350c"},
+          {"busy": 1, "ready": "0xffe02a0f", "after_ready": "0xffe03510"},
+          {"busy": 2, "ready": "0x00402a13", "after_ready": "0x00403514"},
+          {"busy": 0, "ready": "0xffc02a17", "after_ready": "0xffc03518"},
+          {"busy": 1, "ready": "0x01202a1b", "after_ready": "0x0120351c"},
+          {"busy": 2, "ready": "0xfee02a1f", "after_ready": "0xfee03520"},
+          {"busy": 0, "ready": "0x04002a23", "after_ready": "0x04003524"},
+          {"busy": 1, "ready": "0xfc002a27", "after_ready": "0xfc003528"},
+          {"busy": 2, "ready": "0x06602a2b", "after_ready": "0x0660352c"},
+          {"busy": 0, "ready": "0xf9a02a2d", "after_ready": "0xf9a0352e"},
+          {"busy": 1, "ready": "0x08002a2f", "after_ready": "0x08003530"},
+          {"busy": 2, "ready": "0xf8002a31", "after_ready": "0xf8003532"},
+          {"busy": 0, "ready": "0x10002a31", "after_ready": "0x10003532"},
+          {"busy": 1, "ready": "0xf0002a33", "after_ready": "0xf0003534"}
+        ]
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
 #pragma once
 #include "r5_x870e_a.h"
 #include "r6_x870e_b.h"
+#include "r7_x870e_c.h"
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -98,6 +99,7 @@ struct AmdPmSnapshot {
     GranitePmPowerTag commonPowerTag;
     GranitePmCommonWords commonServiceWords;
     GranitePmProducerComparison row8Comparison, powerTagComparison, commonServiceComparison, contextModelComparison;
+    GranitePmCounterRatesComparison counterRatesComparison;
 };
 // Exact version and length; no prefix fallback or inferred CPU/core identity.
 // IEEE binary32 little endian. Invalid fields retain their bits, not a fake 0.

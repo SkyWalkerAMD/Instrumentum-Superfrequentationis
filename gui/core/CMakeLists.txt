@@ -16,6 +16,14 @@ add_library(octool_core STATIC amd_pstates.cpp hardware.cpp helper_protocol.cpp 
     r5_trx50_a.cpp r5_z790_a.cpp r5_z790_b.cpp r5_x870e_a.cpp
     r6_wrx90_a.cpp r6_wrx90_b.cpp r6_w790_a.cpp r6_w790_b.cpp r6_w890_a.cpp r6_w890_b.cpp
     r6_trx50_a.cpp r6_trx50_b.cpp r6_z790_a.cpp r6_z790_b.cpp r6_x870e_a.cpp r6_x870e_b.cpp
+    r7_wrx90_a.cpp r7_wrx90_b.cpp r7_wrx90_c.cpp r7_wrx90_d.cpp
+    r7_w790_a.cpp r7_w790_b.cpp r7_w790_c.cpp r7_w790_d.cpp
+    r7_w890_a.cpp r7_w890_b.cpp r7_w890_c.cpp r7_w890_d.cpp
+    r7_trx50_a.cpp r7_trx50_b.cpp r7_trx50_c.cpp r7_trx50_d.cpp
+    r7_z790_a.cpp r7_z790_b.cpp r7_z790_c.cpp r7_z790_d.cpp
+    r7_x870e_a.cpp r7_x870e_b.cpp r7_x870e_c.cpp r7_x870e_d.cpp
+    r7_global_host.cpp r7_global_bus.cpp r7_global_route.cpp r7_global_profiles.cpp
+    r7_w790_platform.cpp
     register_update.cpp intel_controls.cpp intel_oc.cpp intel_turbo.cpp intel_uncore.cpp intel_energy.cpp intel_thermal.cpp intel_limits.cpp amd_smu.cpp amd_curve.cpp amd_pbo.cpp amd_pm.cpp amd_umc.cpp umc_capture.cpp amd_topology.cpp spd.cpp intel_memory.cpp intel_mchbar.cpp intel_clock.cpp)
 target_include_directories(octool_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(octool_core PUBLIC Threads::Threads)

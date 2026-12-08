@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "board": "tr5",
+  "action": "fallback-vrm-feedback",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS trx50-SAGE WIFI",
+  "inputs": {
+    "source": "linux",
+    "tr5_bdf": 262,
+    "shimada": false,
+    "probe_6c": false,
+    "responds_at_d2": false,
+    "edits": {
+      "lineEdit_8": "2",
+      "lineEdit_9": "3",
+      "lineEdit_10": "110",
+      "lineEdit_11": "120",
+      "lineEdit_13": "7",
+      "lineEdit_14": "130",
+      "lineEdit_15": "5",
+      "lineEdit_18": "140"
+    },
+    "readbacks": {
+      "local-A.ll1": 2,
+      "local-A.ll2": 3,
+      "local-B.ll1": 7,
+      "local-B.ll2": 4,
+      "primary.ocp1": 211,
+      "primary.ocp2": 222,
+      "secondary.ocp1": 233,
+      "secondary.ocp2": 244,
+      "secondary.ll2": 6,
+      "auxiliary.ll2": 5,
+      "auxiliary.ocp2": 255,
+      "third.ll": 8,
+      "third.ocp1": 266
+    },
+    "clock_readbacks": [
+      101.5,
+      99.25
+    ],
+    "upper_display_mv": {
+      "vcore0": 1000,
+      "vsoc": 1000,
+      "vddio": 1000,
+      "pll": 1800,
+      "vcore1": 1000,
+      "mc": 1000,
+      "c1v0": 1000,
+      "core0_offset": 0,
+      "soc_offset": 0,
+      "secondary_offset2": 15,
+      "third_offset2": 25,
+      "secondary_offset": 35
+    },
+    "checkpoint": "before-publish:label_23",
+    "prior_display": {
+      "d1_5": "100",
+      "d1_6": "100",
+      "label_20": "1",
+      "label_21": "2",
+      "label_22": "101",
+      "label_23": "102",
+      "label_27": "3",
+      "label_30": "103",
+      "label_32": "5",
+      "label_37": "104",
+      "checkBox": false
+    }
+  }
+}

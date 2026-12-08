@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "ocmb-ring-atom-apply",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "source_build": "windows-1506",
+    "option": 9,
+    "ratio": 26,
+    "core_text": "1",
+    "core_masks": [1, 4, 16],
+    "ring_limits": {"max": 48, "min": 28}
+  }
+}

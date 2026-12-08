@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "core-ratio-report",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "type_codes": [
+      64,
+      32,
+      32,
+      64
+    ],
+    "group_by_ordinal": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "target_by_ordinal": [
+      7,
+      2,
+      9,
+      4
+    ],
+    "ccp_support": true,
+    "reads": [
+      {
+        "command": "0x1c",
+        "ordinal": 0,
+        "target": 7,
+        "ready_low": "0x7654003c"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 0,
+        "target": 7,
+        "ready_low": "0x00000302"
+      },
+      {
+        "command": "0x1c",
+        "ordinal": 1,
+        "target": 2,
+        "ready_low": "0x6543003c"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 1,
+        "target": 2,
+        "ready_low": "0x00000302"
+      },
+      {
+        "command": "0x1c",
+        "ordinal": 2,
+        "target": 9,
+        "ready_low": "0x54320031"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 2,
+        "target": 9,
+        "ready_low": "0x00000706"
+      },
+      {
+        "command": "0x1c",
+        "ordinal": 3,
+        "target": 4,
+        "ready_low": "0x43210038"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 3,
+        "target": 4,
+        "ready_low": "0x00000203"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 0,
+        "target": 7,
+        "ready_low": "0x00000104"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 1,
+        "target": 2,
+        "ready_low": "0x00000502"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 2,
+        "target": 9,
+        "ready_low": "0x00000403"
+      },
+      {
+        "command": "0x26",
+        "ordinal": 3,
+        "target": 4,
+        "ready_low": "0x00000702"
+      }
+    ]
+  }
+}

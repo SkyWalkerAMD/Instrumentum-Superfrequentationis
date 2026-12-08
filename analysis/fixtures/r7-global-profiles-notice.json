@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "board-apply-notice",
+  "inputs": {"source": "w890-apply", "response": "hold-then-acknowledge"}
+}

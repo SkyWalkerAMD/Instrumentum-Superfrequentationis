@@ -63,6 +63,7 @@ int hwio_is_locked_down(void)
 struct mod_ctx {
 	int fd;
 	volatile uint64_t *mbox;	/* mmap'd page */
+	size_t mbox_length;
 	uint64_t id;
 };
 
@@ -109,7 +110,7 @@ static void mod_close(void *vctx)
 	struct mod_ctx *c = vctx;
 
 	if (c->mbox && c->mbox != MAP_FAILED)
-		munmap((void *)c->mbox, sysconf(_SC_PAGESIZE));
+		munmap((void *)c->mbox, c->mbox_length);
 	if (c->fd >= 0)
 		close(c->fd);
 	free(c);
@@ -124,6 +125,8 @@ static int module_transport(const char *dev_path, struct hwio_transport *t,
 	long pg = sysconf(_SC_PAGESIZE);
 	ssize_t n;
 
+	if (pg <= 0)
+		return -EINVAL;
 	if (!dev_path) {
 		snprintf(path, sizeof(path), "/dev/%s", OCTOOL_HWIO_DEV);
 		dev_path = path;
@@ -151,7 +154,8 @@ static int module_transport(const char *dev_path, struct hwio_transport *t,
 		}
 		*features = caps.features;
 	}
-	c->mbox = mmap(NULL, pg, PROT_READ | PROT_WRITE, MAP_SHARED, c->fd, 0);
+	c->mbox_length = (size_t)pg;
+	c->mbox = mmap(NULL, c->mbox_length, PROT_READ | PROT_WRITE, MAP_SHARED, c->fd, 0);
 	if (c->mbox == MAP_FAILED) {
 		int rc = -errno;
 		mod_close(c);
@@ -221,10 +225,14 @@ static int direct_wrmsr(unsigned cpu, uint32_t reg, uint64_t val)
 static int direct_mem(hwio_t *h, uint64_t phys, int width, uint64_t *val, int write_op)
 {
 	long pg = sysconf(_SC_PAGESIZE);
-	off_t base = (off_t)(phys & ~(uint64_t)(pg - 1));
-	unsigned off = (unsigned)(phys & (pg - 1));
-	size_t length = (size_t)off + (size_t)width;
 	void *map;
+
+	if (pg <= 0)
+		return -EINVAL;
+	const uint64_t page_mask = (uint64_t)pg - 1;
+	off_t base = (off_t)(phys & ~page_mask);
+	size_t off = (size_t)(phys & page_mask);
+	size_t length = off + (size_t)width;
 
 	if (h->mem_fd < 0) {
 		h->mem_fd = open("/dev/mem", O_RDWR | O_SYNC | O_CLOEXEC);
@@ -271,7 +279,7 @@ static int direct_pci_read(uint8_t bus, uint8_t dev, uint8_t fn,
 	fd = open(p, O_RDONLY | O_CLOEXEC);
 	if (fd < 0)
 		return -errno;
-	n = pread(fd, &v, width, off);
+	n = pread(fd, &v, (size_t)width, off);
 	if (n != width) {
 		int rc = n < 0 ? -errno : -EIO;
 		close(fd);
@@ -294,7 +302,7 @@ static int direct_pci_write(uint8_t bus, uint8_t dev, uint8_t fn,
 	fd = open(p, O_WRONLY | O_CLOEXEC);
 	if (fd < 0)
 		return -errno;
-	n = pwrite(fd, &val, width, off);
+	n = pwrite(fd, &val, (size_t)width, off);
 	if (n != width)
 		rc = n < 0 ? -errno : -EIO;
 	close(fd);
@@ -544,7 +552,7 @@ int hwio_pci_read(hwio_t *h, uint8_t bus, uint8_t dev, uint8_t fn,
 	if (h->be[HWIO_FAM_PCI] == HWIO_BE_MODULE) {
 		struct octool_hwio_req r; uint64_t m[WORDS]; int rc;
 		req_init(&r, OCTOOL_OP_PCI_RD);
-		r.data0 = bus; r.data1 = dev; r.data2 = fn; r.data3 = off; r.data4 = width;
+		r.data0 = bus; r.data1 = dev; r.data2 = fn; r.data3 = off; r.data4 = (uint64_t)width;
 		rc = via_module(h, &r, m, WORDS);
 		if (!rc) *val = (uint32_t)m[OCTOOL_MBOX_RESULT];
 		return rc;
@@ -562,7 +570,7 @@ int hwio_pci_write(hwio_t *h, uint8_t bus, uint8_t dev, uint8_t fn,
 		struct octool_hwio_req r; uint64_t m[WORDS];
 		req_init(&r, OCTOOL_OP_PCI_WR);
 		r.data0 = bus; r.data1 = dev; r.data2 = fn; r.data3 = off;
-		r.data4 = width; r.data5 = val;
+		r.data4 = (uint64_t)width; r.data5 = val;
 		return via_module(h, &r, m, WORDS);
 	}
 	if (h->be[HWIO_FAM_PCI] == HWIO_BE_DIRECT)

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "board-loadline-refresh",
+  "inputs": {
+    "source_build": "windows-1506",
+    "controller_gnr": false,
+    "b4_probe_status": 225,
+    "after_qt_setters": 8,
+    "prior_labels": {"label_24": "6", "label_25": "7", "label_44": "5", "label_45": "1"},
+    "readbacks": {
+      "vcore": {"cd_reply": [49, 119, 55, 0]},
+      "fivra": {"cd_reply": [3, 21, 1, 0]},
+      "faon": {"cd_reply": [36, 187, 89, 0]},
+      "ehv": {"cd_reply": [1, 230, 255, 255]}
+    }
+  }
+}
