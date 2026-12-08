@@ -69,6 +69,7 @@
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QTemporaryDir>
+#include <QtEndian>
 #include <QFile>
 #include <QFileDialog>
 #include <QDir>
@@ -188,6 +189,43 @@ static QString boardCell(const QTableWidget &table, const QString &control, int 
         if (table.item(row, 0)->text() == control) return table.item(row, column)->text();
     }
     return {};
+}
+
+static void verifyGranitePolicyRows(const QTableWidget &table, const std::vector<std::uint8_t> &bytes) {
+    // Word indices, labels, units and publication kinds from r7-x870e-b-rea.json.
+    struct Publication { unsigned word; const char *name, *unit, *status; };
+    const char *direct = "Direct firmware policy";
+    const char *mean = "Consumer subrecord sample mean";
+    const char *maximum = "Sample maximum from zero";
+    const Publication expected[] = {
+        {2, "PPT scaled consumer limit", "Unverified", direct},
+        {3, "PPT consumer subrecord (sample mean)", "Unverified", mean},
+        {4, "Slow PPT scaled consumer limit", "Unverified", direct},
+        {5, "Slow PPT consumer subrecord (sample mean)", "Unverified", mean},
+        {6, "Slow PPT APU-only scaled consumer limit", "Unverified", direct},
+        {7, "Slow PPT APU-only consumer subrecord (sample mean)", "Unverified", mean},
+        {8, "TDC stored policy limit", "Unverified", direct},
+        {9, "TDC consumer subrecord (sample mean)", "Unverified", mean},
+        {10, "TjMax stored policy limit", "Unverified", direct},
+        {11, "TjMax consumer subrecord (sample mean)", "Unverified", mean},
+        {63, "EDC stored policy limit", "Unverified", direct},
+        {64, "SVI channel 0 current (sample maximum)", "A", maximum},
+        {270, "SMU 0xa3b4 sample maximum", "Unverified", maximum},
+        {271, "Shared voltage request mirror (sample maximum)", "V", maximum},
+        {272, "SMU 0xaedc sample maximum", "Unverified", maximum}
+    };
+    int row = 41;
+    for (const auto &publication : expected) {
+        const unsigned offset = 4 * publication.word;
+        QVERIFY(offset + sizeof(quint32) <= bytes.size());
+        const quint32 raw = qFromLittleEndian<quint32>(bytes.data() + offset);
+        QCOMPARE(table.item(row, 0)->text(), QString::fromLatin1(publication.name));
+        QCOMPARE(table.item(row, 2)->text(), QString::fromLatin1(publication.unit));
+        QCOMPARE(table.item(row, 4)->text(), QString("0x%1").arg(raw, 8, 16, QChar('0')));
+        QCOMPARE(table.item(row, 5)->text(), QString("0x%1").arg(offset, 8, 16, QChar('0')));
+        QCOMPARE(table.item(row, 6)->text(), QString::fromLatin1(publication.status));
+        ++row;
+    }
 }
 
 static bool openTestFile(QPushButton &button, const QString &path) {
@@ -2018,7 +2056,9 @@ private slots:
             auto *table = panel.findChild<QTableWidget *>("pmTable");
             auto *view = panel.findChild<QComboBox *>("pmView");
             read->click(); QTRY_VERIFY(read->isEnabled());
-            QCOMPARE(table->rowCount(),41); QCOMPARE(table->item(0,1)->text(),QString("2000"));
+            QCOMPARE(table->rowCount(),56);
+            verifyGranitePolicyRows(*table, device->bytes);
+            QCOMPARE(table->item(0,1)->text(),QString("2000"));
             QCOMPARE(table->item(40,1)->text(),QString("1.5"));
             QCOMPARE(table->item(40,2)->text(),QString("V"));
             QCOMPARE(table->item(40,6)->text(),QString("Shared request mirror; not readback"));
@@ -2253,7 +2293,8 @@ private slots:
             QTemporaryDir dir; QFile file(dir.path()+"/old.bin"); QVERIFY(file.open(QIODevice::WriteOnly));
             file.write(reinterpret_cast<const char *>(device->bytes.data()),qint64(device->bytes.size())); file.close();
             QVERIFY(panel.loadRawFile(file.fileName(),0x620205));
-            auto *table = panel.findChild<QTableWidget *>("pmTable"); QCOMPARE(table->rowCount(),41);
+            auto *table = panel.findChild<QTableWidget *>("pmTable"); QCOMPARE(table->rowCount(),56);
+            verifyGranitePolicyRows(*table, device->bytes);
             auto *read = panel.findChild<QPushButton *>("pmNativeRead"); read->click();
             QCOMPARE(table->rowCount(),0); QTRY_VERIFY(read->isEnabled()); QCOMPARE(table->rowCount(),0);
             panel.findChild<QPushButton *>("pmCopy")->click();
