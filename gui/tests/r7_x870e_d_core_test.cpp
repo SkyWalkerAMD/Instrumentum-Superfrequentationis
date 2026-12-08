@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+#include "binary_fixture.h"
 #include "bounded_json.h"
 #include "r7_x870e_d.h"
 #include <algorithm>
@@ -24,8 +25,7 @@ std::string file(const std::string &relative) {
 }
 
 Bytes fixture(const std::string &name) {
-    const auto bytes = file(fixtureDir + name);
-    return {bytes.begin(), bytes.end()};
+    return binary_fixture::bytes(file(fixtureDir + name));
 }
 
 Json parse(const std::string &text) {

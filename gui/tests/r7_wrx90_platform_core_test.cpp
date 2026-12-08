@@ -64,7 +64,7 @@ const BoardPanelField &field(const BoardPanelResult &result, const std::string &
     return *it;
 }
 
-void value(const BoardPanelResult &result, const char *id, const char *raw, const char *display) {
+void value(const BoardPanelResult &result, const std::string &id, const char *raw, const char *display) {
     const auto &f = field(result, id);
     expect(f.raw == raw && f.display == display, result.action + " " + id + " = " + f.raw + " / " + f.display);
 }
@@ -186,9 +186,10 @@ void switchCaptures() {
     const auto completeBank = open(wrx("b-linux-full"));
     value(pendingBank, "grid_published", "false", "false");
     value(pendingBank, "lineEdit_2", "Previous edit", "7E");
-    const auto &prior = field(pendingBank, "textBrowser");
-    expect(prior.raw == "Previous display" && prior.display == field(completeBank, "textBrowser").display &&
-           prior.display != field(bank, "textBrowser").display, "Linux prefix retains its own earlier full grid");
+    const std::string browser = "textBrowser";
+    const auto &prior = field(pendingBank, browser);
+    expect(prior.raw == "Previous display" && prior.display == field(completeBank, browser).display &&
+           prior.display != field(bank, browser).display, "Linux prefix retains its own earlier full grid");
     grid(prior.display, 256, 0x11, 0x11);
     const auto fresh = edit(wrx("d-linux-opening"), {{"lineEdit_3", "03"}, {"lineEdit_2", "9A"}});
     const auto firstByte = edit(wrx("b-linux-full"), {{"lineEdit_3", field(fresh, "lineEdit_3").display},

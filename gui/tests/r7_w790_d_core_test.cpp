@@ -134,7 +134,8 @@ void missingReplies() {
                 expect(field(r, "d1_5").display == (!apply && (mask & 1u) ? "100.251" : "100.125"), "CLK1 prefix");
                 expect(field(r, "d1_6").display == (!apply && mask == 3 ? "99.6101" : "99.875"), "CLK0 prefix");
                 expect(r.panelTextEdits.size() == (apply ? 2u : 0u), "Editability of clock action");
-                const auto &state = field(r, "capture_state");
+                const std::string stateControl = "capture_state";
+                const auto &state = field(r, stateControl);
                 if (mask != 3) {
                     const char *pending = mask & 1u ? "CLK0" : "CLK1";
                     expect(state.display == "awaiting_capture" && state.raw == pending, "Missing clock endpoint");

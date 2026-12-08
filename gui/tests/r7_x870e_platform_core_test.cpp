@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm.h"
+#include "binary_fixture.h"
 #include "board_panel.h"
 #include "bounded_json.h"
 #include "r4_x870e_a.h"
@@ -32,8 +33,7 @@ std::string fixture(const std::string &name) {
 }
 
 Bytes binary(const std::string &name) {
-    const auto data = fixture(name);
-    return {data.begin(), data.end()};
+    return binary_fixture::bytes(fixture(name));
 }
 
 Json parse(const std::string &s) { return capture_json::Parser(s, amdPmCaptureMaximumBytes, 65536).parse(); }

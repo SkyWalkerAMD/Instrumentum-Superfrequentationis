@@ -138,7 +138,8 @@ void domains(Json input, bool windows) {
         const auto result = run(input);
         for (std::size_t i = 0; i < rows.size(); ++i) {
             const int raw = static_cast<int>(bytes[i]);
-            const auto &label = field(result, controls[i]);
+            const std::string labelControl = controls[i];
+            const auto &label = field(result, labelControl);
             assert(label.raw == std::to_string(raw));
             assert(label.display == std::to_string(bases[i] + 10 * (raw < 128 ? raw : 128 - raw)));
         }

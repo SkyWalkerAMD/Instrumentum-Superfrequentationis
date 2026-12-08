@@ -191,7 +191,8 @@ void compareOriginal(const Json &record) {
     if (stimulus.at("stop_before_read").text != "-1") in.members["refresh_words_returned"] = stimulus.at("stop_before_read");
     const auto result = run(in);
     for (unsigned p = 0; p < 2; ++p) {
-        const auto &field = get(result, "simulated_page_" + std::to_string(p));
+        const std::string pageControl = "simulated_page_" + std::to_string(p);
+        const auto &field = get(result, pageControl);
         const auto l = capture_json::uint(record.at("loadline_words").items.at(p), 65535);
         const auto o = capture_json::uint(record.at("ocp_words").items.at(p), 65535);
         expect(field.raw == "0x28=0x" + hex(l, 4) + " 0x46=0x" + hex(o, 4) +
@@ -305,7 +306,8 @@ void eightLabels(const BoardPanelResult &r, bool preserved) {
     const unsigned ids[] = {24,25,26,27,44,45,46,47};
     const std::array<unsigned, 8> nominal{{7,6,127,490,2,8,701,802}};
     for (unsigned i = 0; i < nominal.size(); ++i) {
-        const auto &f = get(r, "label_" + std::to_string(ids[i]));
+        const std::string label = "label_" + std::to_string(ids[i]);
+        const auto &f = get(r, label);
         expect(f.display == (preserved ? "old-" + std::to_string(ids[i]) : std::to_string(nominal[i])),
                "Eight-edit labels disagree with the original slot");
     }

@@ -83,12 +83,14 @@ void combinations() {
                 if (source) assert(source->raw == "lineEdit_" + controls[i == 6 && !sixC ? 4 : i]);
             }
             if (mask & 64u) {
-                const auto &word = field(out, sixC ? "word_ec-smb_6c_0_28" : "word_ec-smb_a0_1_28");
+                const std::string control = sixC ? "word_ec-smb_6c_0_28" : "word_ec-smb_a0_1_28";
+                const auto &word = field(out, control);
                 assert(word.raw == (sixC ? "0xc802" : (mask & 16u) ? "0xc835" : "0xc8e1"));
             }
             if (mask & 8u) {
-                const auto &word = field(out, sixC ? "word_amd-smb_40_1_46" :
-                                         (probes & 2u) ? "word_ec-smb_88_1_46" : "word_ec-smb_84_1_46");
+                const std::string control = sixC ? "word_amd-smb_40_1_46" :
+                                            (probes & 2u) ? "word_ec-smb_88_1_46" : "word_ec-smb_84_1_46";
+                const auto &word = field(out, control);
                 assert(word.raw == (sixC ? "0x0000" : "0xffff"));
             }
         }
@@ -106,8 +108,9 @@ void partial() {
             config.options = ",\"wait_before\":" + std::to_string(n);
             const auto interrupted = decode(config);
             assert(!find(interrupted, "messageBox") && field(interrupted, "refresh_dispatch").raw == "0");
-            const auto &next = field(all, "transfer_" + std::to_string(n));
-            assert(field(interrupted, "wait").label == next.label && !find(interrupted, "transfer_" + std::to_string(n)));
+            const std::string transfer = "transfer_" + std::to_string(n);
+            const auto &next = field(all, transfer);
+            assert(field(interrupted, "wait").label == next.label && !find(interrupted, transfer));
             for (unsigned j = 0; j < n; ++j) {
                 const auto key = "transfer_" + std::to_string(j);
                 assert(field(interrupted, key).raw == field(all, key).raw);

@@ -45,9 +45,9 @@ const BoardPanelField &field(const BoardPanelResult &r, const std::string &contr
     expect(item != nullptr, "Missing " + control);
     return *item;
 }
-void number(const BoardPanelResult &r, const char *control, const std::string &value) {
+void number(const BoardPanelResult &r, const std::string &control, const std::string &value) {
     const auto &f = field(r, control);
-    expect(f.raw == value && f.display == value && f.visible, std::string(control) + " value, display or visibility");
+    expect(f.raw == value && f.display == value && f.visible, control + " value, display or visibility");
 }
 void complete(const BoardPanelResult &r) {
     expect(!r.error && field(r, "capture_state").display == "complete", "Incomplete decode: " + r.detail);
@@ -125,7 +125,8 @@ void originalControls(const Json &edition, bool windows) {
                 number(r, i ? "ring_limit_max" : "ring_limit_before_max", std::to_string(word & 255u));
                 number(r, i ? "ring_limit_min" : "ring_limit_before_min", std::to_string((word >> 8) & 255u));
                 if (windows) {
-                    const auto &mask = field(r, i ? "limit_apply_mask" : "limit_read_mask");
+                    const std::string maskControl = i ? "limit_apply_mask" : "limit_read_mask";
+                    const auto &mask = field(r, maskControl);
                     expect(mask.raw == lookups.at(i).text && mask.display == event.at(1).text, "Independent PE mask lookup");
                 } else expect(event.at(1).kind == Json::Null, "Original ELF ring limit target");
             }
@@ -153,7 +154,8 @@ void readCount(const BoardPanelResult &r, const Json &events, const std::string 
     unsigned count = 0;
     for (const auto &event : events.items)
         if (event.items.at(0).text == name && event.items.at(1).text == "read") ++count;
-    const auto &f = field(r, name + "_reads_used");
+    const std::string readControl = name + "_reads_used";
+    const auto &f = field(r, readControl);
     expect(f.raw == std::to_string(count) && !f.visible, "Original read count");
 }
 void originalReads(const Json &edition, const Json &pe, bool windows) {
@@ -180,11 +182,12 @@ void originalReads(const Json &edition, const Json &pe, bool windows) {
         complete(pair);
         expect(pair.panel == "intel_report" && pair.panelTextEdits.empty(), "Report owner/editing");
         const auto &rows = report.at("rows").items;
-        const auto &first = field(pair, "Rd_150max_ring_ratio"), &second = field(pair, "Rd_150max_atom_ratio");
+        const std::string ringControl = "Rd_150max_ring_ratio", atomControl = "Rd_150max_atom_ratio";
+        const auto &first = field(pair, ringControl), &second = field(pair, atomControl);
         expect(&first < &second && first.label == rows.at(0).items.at(0).text && second.label == rows.at(1).items.at(0).text,
                "Two original row labels or order");
-        number(pair, "Rd_150max_ring_ratio", rows.at(0).items.at(1).text);
-        number(pair, "Rd_150max_atom_ratio", rows.at(1).items.at(1).text);
+        number(pair, ringControl, rows.at(0).items.at(1).text);
+        number(pair, atomControl, rows.at(1).items.at(1).text);
         readCount(pair, report.at("events"), "ring");
         readCount(pair, report.at("events"), "atom");
         ++reports;

@@ -165,7 +165,8 @@ unsigned cutsAndPolling() {
             counter.items[row].text = std::to_string(busy);
             input.members["busy_polls"] = counter;
             const auto r = run(boardRefresh, input);
-            const auto &f = get(r, "ocp_poll_" + std::to_string(row));
+            const std::string pollControl = "ocp_poll_" + std::to_string(row);
+            const auto &f = get(r, pollControl);
             assert(f.raw == (busy == 50 ? "2" : "1"));
             assert(f.display == std::to_string(busy < 50 ? busy + 1 : 52));
             expectLabels(r, {{"291","62004","837","1110"}});

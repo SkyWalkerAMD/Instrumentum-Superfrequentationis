@@ -163,7 +163,8 @@ void nativeReportCases(const Json &evidence, const Json &ratioSample, const Json
             const auto &rows = run.members.at(list).items;
             for (std::size_t i = 0; i < rows.size(); ++i) {
                 const auto &r = rows[i].items;
-                const auto &actual = field(report, section + std::string("_") + std::to_string(i));
+                const std::string key = section + std::string("_") + std::to_string(i);
+                const auto &actual = field(report, key);
                 assert(actual.label + ' ' == r[0].text + r[1].text + r[2].text);
                 assert(actual.display == formatted(std::stod(r[3].text)));
             }

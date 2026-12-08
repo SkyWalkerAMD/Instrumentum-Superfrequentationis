@@ -265,7 +265,8 @@ void compareOriginal(const char *path) {
                             seen.at("pre_transport_grid_indices").at(rail.c_str()).text);
                     ++grid;
                 } else if (op == "notice") {
-                    const auto &notice = at(r, cursor++, "pushButton");
+                    const std::string button = "pushButton";
+                    const auto &notice = at(r, cursor++, button);
                     expect(notice.label == args.at(1).text && notice.display == args.at(2).text, "Original notice differs");
                 } else if (op == "refresh") {
                     at(r, cursor++, "refresh");

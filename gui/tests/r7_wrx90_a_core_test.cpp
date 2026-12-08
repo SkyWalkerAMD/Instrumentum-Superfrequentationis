@@ -152,7 +152,8 @@ unsigned bootTests() {
                 unsigned expected = tables && i != 3 && i != 9 ? values[i] : old;
                 if (fallback && i == 0) expected |= 32u;
                 const unsigned address = i < 8 ? 4u + i * 16u : 260u + (i - 8u) * 16u;
-                const auto &field = get(r, "tmc_gpio_" + hex(address, 4).substr(2));
+                const std::string key = "tmc_gpio_" + hex(address, 4).substr(2);
+                const auto &field = get(r, key);
                 assert(field.raw == hex(old, 2) && field.display == hex(expected, 2));
             }
             if (fallback) {

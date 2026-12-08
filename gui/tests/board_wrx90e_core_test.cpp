@@ -186,9 +186,12 @@ void firstApplyAllControls() {
         assert(!r.error && feedback(r,"label_11").display == std::to_string(c.pll));
         assert(feedback(r,"label_14").display == std::to_string(c.mc) && feedback(r,"label_25").display == std::to_string(c.c1v0));
         assert(feedback(r,"label_35").display == "2400");
-        unsigned word = 0, writes = 0;
+        unsigned long word = 0;
+        unsigned writes = 0;
         for (const auto &row : r.fields) if (row.control == "lineEdit_17") {
-            word = (word << 8) | std::stoul(row.raw.substr(row.raw.rfind('=')+1), nullptr, 16);
+            const auto byte = std::stoul(row.raw.substr(row.raw.rfind('=') + 1), nullptr, 16);
+            assert(byte <= 0xff);
+            word = (word << 8) | byte;
             ++writes;
         }
         assert(writes == 2 && word == c.tmcWord);

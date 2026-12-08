@@ -12,6 +12,7 @@
 namespace {
 using namespace octool::core;
 using Edits = std::map<std::string, std::string>;
+const std::string captureState = "capture_state";
 struct Row {
     const char *key, *editor, *grid, *label, *edit, *index, *bytes, *hex, *shown, *prior;
 };
@@ -76,7 +77,8 @@ void original(const char *path) {
                 require(next(r, pos, editor).display == event.at(2).text, "Different original voltage argument");
                 next(r, pos, it->grid);
             } else if (op == "notice") {
-                const auto &f = next(r, pos, "pushButton");
+                const std::string button = "pushButton";
+                const auto &f = next(r, pos, button);
                 require(f.label == event.at(1).text && f.display == event.at(2).text, "Different Apply dialog");
             } else if (op == "refresh") next(r, pos, "refresh");
             else if (op == "read") require(next(r, pos, event.at(1).text + "_reply").raw == event.at(2).text, "Different rail reply");
@@ -126,10 +128,11 @@ void stateCases(const std::string &capture) {
         for (std::size_t i = 0; i < firstMissing; ++i) require(next(p, pos, std::string(rows[i].key) + "_reply").raw == rows[i].hex, "Lost received reply");
         const bool complete = firstMissing == rows.size();
         for (const auto &row : rows) {
-            const auto &label = next(p, pos, row.label);
+            const std::string labelControl = row.label;
+            const auto &label = next(p, pos, labelControl);
             require(label.display == (complete ? row.shown : row.prior) && (complete || label.raw == "Previous display"), "Early label publication");
         }
-        const auto &state = next(p, pos, "capture_state");
+        const auto &state = next(p, pos, captureState);
         require(state.display == (complete ? "returned" : "awaiting_capture") &&
                 state.raw == (complete ? "w790_mb::refresh" : rows[firstMissing].key) && pos == p.fields.size(), "Wrong read boundary");
     }
@@ -145,7 +148,7 @@ void callerBoundaries(const std::string &capture, bool windows) {
         for (std::size_t i = 0; i < cut; ++i) { next(r, pos, rows[i].editor); next(r, pos, rows[i].grid); }
         require(next(r, pos, row.editor).display == (windows ? (cut == 2 ? "1800" : "2800") : input), "Wrong edition caller argument");
         for (const auto &old : rows) require(next(r, pos, old.label).display == old.prior, "Caller handoff changed a label");
-        const auto &state = next(r, pos, "capture_state");
+        const auto &state = next(r, pos, captureState);
         require(state.raw == row.editor && state.display == "caller_handoff" && pos == r.fields.size(), "Unobserved later request or dialog");
     }
     const Edits lastCaller{{"lineEdit_4", "2801"}};
@@ -154,7 +157,7 @@ void callerBoundaries(const std::string &capture, bool windows) {
     for (std::size_t i = 0; i < 3; ++i) { next(overlap, pos, rows[i].editor); next(overlap, pos, rows[i].grid); }
     next(overlap, pos, "lineEdit_4");
     for (const auto &row : rows) next(overlap, pos, row.label);
-    const auto &boundary = next(overlap, pos, "capture_state");
+    const auto &boundary = next(overlap, pos, captureState);
     require(boundary.raw == "lineEdit_4" && boundary.display == "caller_handoff" && pos == overlap.fields.size(),
             "A missing first read overtook the fourth setter");
 }
@@ -171,7 +174,7 @@ void pendingFixture() {
     next(pending, pos, "refresh");
     for (std::size_t i = 0; i < 3; ++i) next(pending, pos, std::string(rows[i].key) + "_reply");
     for (const auto &row : rows) require(next(pending, pos, row.label).display == row.prior, "Lost a previous display");
-    const auto &state = next(pending, pos, "capture_state");
+    const auto &state = next(pending, pos, captureState);
     require(state.raw == "ehv" && state.display == "awaiting_capture" && pos == pending.fields.size(), "Wrong pending fixture boundary");
     const auto sparse = decode(replace(capture, "\"label_10\": \"965\", ", ""));
     pos = sparse.fields.size() - 3;

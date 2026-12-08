@@ -82,7 +82,7 @@ void complete(const BoardPanelResult &r) {
     expect(!r.error && r.panelTextEdits.empty() && field(r, "capture_state").display == "complete", r.detail);
 }
 
-const Json &sourceScan(const Json &original, const std::string &stage, const std::string &domain, const std::string &origin) {
+const Json &sourceScan(const Json &original, const std::string &stage, const std::string &domain, const char *origin) {
     for (const auto &s : original.at("enumerations").items)
         if (s.at("stage").text == stage && s.at("domain").text == domain && s.at("origin").text == origin) return s;
     throw std::runtime_error("Missing original " + stage + "/" + domain + "/" + origin);
@@ -178,7 +178,8 @@ void gateMatrix(const Json &input, const Json &original) {
 void verifyUnavailable(const Json &in, const std::string &key, const std::string &state) {
     const auto r = decode(in, refreshAction);
     const auto domain = in.at("domain").text;
-    const auto &status = field(r, "capture_state");
+    const std::string stateControl = "capture_state";
+    const auto &status = field(r, stateControl);
     expect(status.display == state && status.raw == domain + ".list " + key &&
            field(r, domain + ".cleared_rows").raw == "15" && missing(r, domain + ".selected_row") &&
            missing(r, domain + ".listWidget.1"), "An unfinished scan published a partial list or selection");

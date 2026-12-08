@@ -201,7 +201,8 @@ void compareOriginal(const std::string &path) {
         }
         const auto &writes = e.at("mmio_writes").items;
         for (std::size_t i = 0; i < writes.size(); ++i) {
-            const auto &op = field(r, "fch_write_" + std::to_string(i));
+            const std::string key = "fch_write_" + std::to_string(i);
+            const auto &op = field(r, key);
             const auto &row = writes[i].items;
             assert(std::stoul(op.label.substr(4), nullptr, 16) == capture_json::uint(row[0], 255));
             assert(std::stoul(op.raw, nullptr, 16) == capture_json::uint(row[1], UINT32_MAX));

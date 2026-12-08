@@ -204,7 +204,8 @@ void compareOriginal(const std::string &path) {
         }
         for (const auto &op : test.at("writes").items) {
             const bool set = op.at("command").text == "SET";
-            const auto &actual = get(result, "bit" + std::to_string(bit) + (set ? "_set" : "_get"));
+            const std::string key = "bit" + std::to_string(bit) + (set ? "_set" : "_get");
+            const auto &actual = get(result, key);
             assert(actual.raw == op.at("word").text);
             if (set) {
                 assert(actual.display == (op.at("simulated_set_accepted").text == "true" ? "accepted" : "rejected"));
@@ -225,7 +226,8 @@ void compareOriginal(const std::string &path) {
         const auto result = run("tvb-report", input);
         unsigned bit = 1;
         for (const auto &row : test.at("rows").items) {
-            const auto &actual = get(result, "report_bit" + std::to_string(bit++));
+            const std::string key = "report_bit" + std::to_string(bit++);
+            const auto &actual = get(result, key);
             assert(actual.label == row.items.at(0).text && actual.raw == (row.items.at(1).text == "true" ? "1" : "0"));
         }
         assert(!field(result, "report_bit" + std::to_string(bit)));

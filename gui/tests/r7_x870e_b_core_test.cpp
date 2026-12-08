@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm.h"
+#include "binary_fixture.h"
 #include "bounded_json.h"
 #include "r7_x870e_b.h"
 #include <algorithm>
@@ -27,6 +28,10 @@ std::string file(const std::string &path) {
     assert(stream.good());
     return std::string(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
 }
+Bytes policyFixture() {
+    return binary_fixture::bytes(file("analysis/fixtures/r7-x870e-b-policy-late-rise.bin"));
+}
+
 Json parse(const std::string &s) { return capture_json::Parser(s, amdPmCaptureMaximumBytes, 65536).parse(); }
 unsigned integer(const Json &value) { return capture_json::uint(value, UINT32_MAX); }
 
@@ -142,8 +147,7 @@ unsigned oracleCases() {
             if (profile == "capped_half" && sequence == "late_rise") {
                 assert(fields.at(2)->value == 20 && fields.at(3)->value == 16);
                 if (mask == 1) {
-                    const auto binary = file("analysis/fixtures/r7-x870e-b-policy-late-rise.bin");
-                    assert(bytes == Bytes(binary.begin(), binary.end()));
+                    assert(bytes == policyFixture());
                 }
             }
         }
@@ -196,8 +200,7 @@ unsigned captureBoundaries() {
     }
     const auto shimada = decodeAmdPm(Bytes(2844), 0x730204);
     assert(!shimada.error && std::none_of(shimada.fields.begin(), shimada.fields.end(), [](const AmdPmField &f) { return f.group == GranitePmPolicyPublicationGroup; }));
-    const auto binary = file("analysis/fixtures/r7-x870e-b-policy-late-rise.bin");
-    const auto good = amdPmJson(decodeAmdPm(Bytes(binary.begin(), binary.end()), versions[0]));
+    const auto good = amdPmJson(decodeAmdPm(policyFixture(), versions[0]));
     auto forged = good;
     const auto start = forged.find("\"group\":\"granite_policy_publication\"");
     assert(start != std::string::npos);

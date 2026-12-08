@@ -137,7 +137,8 @@ void compare(const BoardPanelResult &r, const Json &c, const Json &observed, con
             (v.at(2).text == "1" ? first : second)[v.at(1).text] = v.at(3).text;
         } else if (op == "parse") {
             const auto &id = v.at(1).text;
-            const auto &f = field(r, id + "_parsed");
+            const std::string parsedControl = id + "_parsed";
+            const auto &f = field(r, parsedControl);
             expect(f.raw == second.at(id) && f.display == v.at(2).text, "Original Qt toUInt for " + id);
             ordered(f.control);
             ++originalParses;
@@ -151,7 +152,8 @@ void compare(const BoardPanelResult &r, const Json &c, const Json &observed, con
             ordered(id);
             ++originalRequests;
         } else if (op == "notice") {
-            const auto &f = field(r, "pushButton");
+            const std::string button = "pushButton";
+            const auto &f = field(r, button);
             expect(f.label == v.at(1).text && f.display == v.at(2).text, "Original Write information dialog");
             ordered(f.control);
             notice = true;
@@ -160,7 +162,8 @@ void compare(const BoardPanelResult &r, const Json &c, const Json &observed, con
         } else if (op == "getter") {
             if (getter < returned && getter < rows.items.size()) {
                 const auto &row = rows.items[getter];
-                const auto &f = field(r, row.at("display").text + "_readback");
+                const std::string readbackControl = row.at("display").text + "_readback";
+                const auto &f = field(r, readbackControl);
                 expect(f.raw == c.at("readback").items.at(getter).text && f.display == f.raw &&
                        f.label.find(" / " + v.at(1).text + " / parent " + v.at(2).text) != std::string::npos,
                        "Independent typed getter " + f.control);

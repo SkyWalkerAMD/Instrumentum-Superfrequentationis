@@ -118,7 +118,8 @@ void compareOriginal(const Json &in, const Json &observation, const char *build)
     const auto &displayed = observation.at("displayed").items;
     std::string staged;
     for (std::size_t i = 0; i < names.size(); ++i) {
-        const auto &label = field(result, labels[i]);
+        const std::string labelControl = labels[i];
+        const auto &label = field(result, labelControl);
         const auto &primary = (i == 0 && gnr) ? in.at("word28") : in.at("raw").items.at(i);
         const bool published = setters[i] <= uint(observation.at("setters"), 19);
         expect(label.raw == (published ? primary.text : "") && label.display == displayed.at(i).text, "Original " + label.control);
@@ -142,7 +143,8 @@ void compareOriginal(const Json &in, const Json &observation, const char *build)
         const auto i = uint(request.items.at(0), 3);
         requested[i] = true;
         const auto &raw = in.has("second_edits") ? in.at("second_edits") : in.at("edits");
-        const auto &edit = field(result, editors[i]);
+        const std::string editor = editors[i];
+        const auto &edit = field(result, editor);
         expect(edit.raw == raw.items.at(i).text && edit.display == request.items.at(1).text, "Original parsed edit");
     }
     for (std::size_t i = 0; i < names.size(); ++i)
@@ -200,7 +202,8 @@ void compareOriginal(const Json &in, const Json &observation, const char *build)
                       "A0 getter's gate at return");
     for (const auto &scaled : observation.at("scaled").items) {
         const auto i = uint(scaled.items.at(0), 3);
-        const auto &f = field(result, std::string(names[i]) + "_cd_slope");
+        const std::string slopeControl = std::string(names[i]) + "_cd_slope";
+        const auto &f = field(result, slopeControl);
         expect(f.raw == in.at("raw").items.at(i).text && std::stod(f.display) == std::stod(scaled.items.at(1).text),
                "Original binary64 CD slope");
         ++scaledValues;
@@ -383,7 +386,8 @@ int main(int argc, char **argv) {
                 compareOriginal(record.at("input"), record.at("observed"), record.at("build").text.c_str());
                 ++observed;
             }
-            expect(observed == 2 * uint(report.at("counts").at("distinct_scenario_inputs"), 1000),
+            const auto scenarios = octool::core::capture_json::uint(report.at("counts").at("distinct_scenario_inputs"), 1000);
+            expect(observed == 2 * scenarios,
                    "Incomplete ELF/PE observation stream");
         } else expect(argc == 1, "Unexpected W890 C test arguments");
         std::cout << "source_cases=" << sourceRows << " label_checks=" << labelChecks << " source_read_values=" << getterValues
