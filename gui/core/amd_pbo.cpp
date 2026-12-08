@@ -739,9 +739,17 @@ AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &prev
             std::memcpy(&encodedBits, &encoded, sizeof(encodedBits));
             if (encodedBits != bits) return invalid;
             result.mp5Counts[tier][point] = count;
-            if (count == preview.tiers[tier][point].forwarded) ++result.matchingPoints;
+            if (count == preview.tiers[tier][point].forwarded) {
+                ++result.matchingPoints;
+                result.tierMatchMasks[tier] |= 1u << point;
+            }
         }
+        if (result.maxCompletedPrefix == tier && result.tierMatchMasks[tier] == 7u)
+            ++result.maxCompletedPrefix;
     }
+    // legacy_quirk x870e_mp5_shaper_commit_ignores_tier_history: the MP5
+    // receiver calls both rebuilds on bit 7 alone (0x2a052..0x2a058).
+    // Equal cells therefore provide no evidence that a commit occurred.
     return result;
 }
 AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {

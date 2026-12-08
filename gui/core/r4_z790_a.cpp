@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r4_z790_a.h"
+#include "r5_z790_a.h"
 #include <cerrno>
 #include <iomanip>
 #include <locale>
@@ -69,6 +70,7 @@ std::string observationJson(const IntelAdlTimingMmio &mmio, const char *field) {
         out += '}';
     }
     else if (mmio.state == IntelAdlTimingMmio::MappingUnobserved) out += ",\"mapping_unobserved\":true";
+    else if (mmio.state == IntelAdlTimingMmio::MappedWordMissing) out += ",\"mapped_word_missing\":true";
     else out += mmio.state == IntelAdlTimingMmio::MappingFailed ? ",\"mapping_failed\":true" : ",\"read_error\":true";
     out += '}';
     return out;
@@ -76,12 +78,13 @@ std::string observationJson(const IntelAdlTimingMmio &mmio, const char *field) {
 
 const char GroupFormat[] = "octool-intel-adl-mmio-rows-v1";
 
-const std::array<Field, 4> &fields() {
+const std::vector<Field> &fields(unsigned version) {
+    if (version == adl_reset::Version) return adl_reset::fields();
     // intel_memtime::timings_adl builds these descriptors at ELF 0x8ac9c8..0x8aca4b.
-    static const std::array<Field, 4> definitions{{
+    static const std::vector<Field> definitions{
         {"tRPab_ext", 0xe000, 8, 12}, {"tPPD", 0xe000, 20, 23},
         {"trefsbrd_A0", 0xe008, 25, 31}, {"trefsbrd", 0xe008, 24, 31}
-    }};
+    };
     return definitions;
 }
 
@@ -103,7 +106,8 @@ void decodeAccessor(const IntelAdlTimingMmio &read, unsigned low, unsigned high,
     v = {};
     r = {};
     v.error = -ENODATA;
-    if (read.state == IntelAdlTimingMmio::Missing || read.state == IntelAdlTimingMmio::MappingUnobserved) return;
+    if (read.state == IntelAdlTimingMmio::Missing || read.state == IntelAdlTimingMmio::MappingUnobserved ||
+        read.state == IntelAdlTimingMmio::MappedWordMissing) return;
     if (read.state == IntelAdlTimingMmio::KmodResult) {
         // legacy_quirk: unbounded_completion_poll. Only the observer may time out.
         if (!read.kmodCompleted()) {
@@ -126,22 +130,29 @@ void decodeAccessor(const IntelAdlTimingMmio &read, unsigned low, unsigned high,
     v.encoded = (std::uint32_t(r.lastReply) >> low) & ((1u << (high - low + 1)) - 1);
 }
 
+IntelAdlTimingMmio parseRowObservation(const capture_json::Json &item, bool named) {
+    using namespace capture_json;
+    const bool mapped = item.has("mapped_word_missing");
+    if (!mapped && !item.has("mapping_unobserved")) return parseObservation(item);
+    check(item.members.size() == (named ? 3u : 2u) &&
+          equals(item.at(mapped ? "mapped_word_missing" : "mapping_unobserved"), Json::Boolean, "true"),
+          "A missing mapping observation has no recorded outcome");
+    IntelAdlTimingMmio observation;
+    observation.offset = word(item.at("offset"));
+    observation.state = mapped ? IntelAdlTimingMmio::MappedWordMissing : IntelAdlTimingMmio::MappingUnobserved;
+    return observation;
+}
+
 void parseGroup(const capture_json::Json &data, IntelAdlTimingCapture &capture) {
     using namespace capture_json;
     check(!data.has("transactions") && !data.has("tppd_mmio"), "Expected a single MMIO window capture");
     const auto &reads = data.at("mmio_reads");
-    check(reads.kind == Json::Array && reads.items.size() <= fields().size(), "Expected up to four ordered MMIO calls");
+    const auto &layout = fields(capture.version);
+    check(reads.kind == Json::Array && reads.items.size() <= layout.size(), "Too many MMIO calls for this timing group");
     for (const auto &read : reads.items) {
         const auto index = capture.mmioRows.size();
-        check(equals(read.at("field"), Json::String, fields()[index].name), "MMIO call does not match the original field order");
-        if (read.has("mapping_unobserved")) {
-            check(read.members.size() == 3 && equals(read.at("mapping_unobserved"), Json::Boolean, "true"),
-                  "A missing mapping observation has no recorded outcome");
-            IntelAdlTimingMmio observation;
-            observation.offset = word(read.at("offset"));
-            observation.state = IntelAdlTimingMmio::MappingUnobserved;
-            capture.mmioRows.push_back(observation);
-        } else capture.mmioRows.push_back(parseObservation(read));
+        check(equals(read.at("field"), Json::String, layout[index].name), "MMIO call does not match the original field order");
+        capture.mmioRows.push_back(parseRowObservation(read,true));
     }
     // legacy_quirk: z790_adl_settext_restores_only_vertical_scroll. After setText
     // at 0x8afce4 the original explicitly restores only the vertical scrollbar.
@@ -154,7 +165,8 @@ void decodeGroup(IntelMemorySnapshot &s) {
     using capture_json::check;
     const auto &capture = s.adl;
     const auto &reads = capture.mmioRows;
-    const auto count = fields().size();
+    const auto &layout = fields(capture.version);
+    const auto count = layout.size();
     check(reads.size() <= count, "Too many MMIO calls");
     // Both E000 reads and both E008 reads go through Read_MMIO separately.
     s.adlTppdOffset = (s.adlPresenceMask & 3u) ? 0xe000u : 0x1e000u;
@@ -163,7 +175,7 @@ void decodeGroup(IntelMemorySnapshot &s) {
     for (auto &v : s.values) v.error = -ENODATA;
     for (unsigned i = 0; i < reads.size(); ++i) {
         const auto &read = reads[i];
-        const auto &f = fields()[i];
+        const auto &f = layout[i];
         auto &v = s.values[i];
         auto &r = s.adlResults[i];
         check(read.offset == bank + f.offset, "MMIO call offset does not match the field and RTL bank");
@@ -173,17 +185,24 @@ void decodeGroup(IntelMemorySnapshot &s) {
         r.originalDisplayReached = capture.mmioSetTextObserved;
     }
     check(!capture.mmioSetTextObserved || reads.size() == count, "Final setText requires a complete ordered call group");
-    check(!capture.mmioCaptureTimedOut || (!reads.empty() && pending(reads.back())),
+    if (capture.version == adl_reset::Version) adl_reset::decode(s);
+    check(!capture.mmioCaptureTimedOut || (!reads.empty() && pending(reads.back())) ||
+          pending(capture.followingMmio) || pending(capture.trefsbrdMmio),
           "Capture timeout requires a final pending kmod observation");
 }
 
 const char *rowStatus(const IntelMemorySnapshot &s, unsigned row) {
     const auto &reads = s.adl.mmioRows;
-    if (row >= reads.size())
-        return !reads.empty() && pending(reads.back()) ? "not_reached_in_trace" : "unobserved";
+    if (row >= reads.size()) {
+        const bool reset = s.version == adl_reset::Version;
+        const bool earlierStopped = reset && adl_reset::stops(s.adl.trefsbrdMmio);
+        const bool groupStopped = !reads.empty() && (reset ? adl_reset::stops(reads.back()) : pending(reads.back()));
+        return earlierStopped || groupStopped ? "not_reached_in_trace" : "unobserved";
+    }
     const auto &read = reads[row];
     if (read.state == IntelAdlTimingMmio::MappingFailed) return "null_mapping_streams_zero";
     if (read.state == IntelAdlTimingMmio::MappingUnobserved) return "mapping_unobserved";
+    if (read.state == IntelAdlTimingMmio::MappedWordMissing) return "mapped_word_missing";
     if (read.state == IntelAdlTimingMmio::ReadError) return "read_error_value_unknown";
     if (read.state == IntelAdlTimingMmio::KmodResult) {
         if (!read.kmodCompleted()) return s.adl.mmioCaptureTimedOut ? "capture_timeout" :
@@ -196,7 +215,9 @@ const char *rowStatus(const IntelMemorySnapshot &s, unsigned row) {
 
 std::string groupJson(const IntelMemorySnapshot &s) {
     const auto &c = s.adl;
-    std::string out = std::string("{\"format\":\"") + GroupFormat + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
+    const bool reset = c.version == adl_reset::Version;
+    const auto &layout = fields(c.version);
+    std::string out = std::string("{\"format\":\"") + (reset ? adl_reset::Format : GroupFormat) + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
     for (unsigned i = 0; i < c.rtl.size(); ++i) {
         if (i) out += ',';
         out += hex(c.rtl[i], 16);
@@ -204,15 +225,16 @@ std::string groupJson(const IntelMemorySnapshot &s) {
     out += "],\"mmio_reads\":[";
     for (unsigned i = 0; i < c.mmioRows.size(); ++i) {
         if (i) out += ',';
-        out += observationJson(c.mmioRows[i], fields()[i].name);
+        out += observationJson(c.mmioRows[i], layout[i].name);
     }
     out += std::string("],\"capture_timeout\":") + (c.mmioCaptureTimedOut ? "true" : "false") +
         ",\"set_text_observed\":" + (c.mmioSetTextObserved ? "true" : "false") +
+        (reset ? adl_reset::captureJson(c) : "") +
         ",\"source\":\"intel_memtime::timings_adl\",\"offline\":true,\"origin_verified\":false,\"presence_mask\":" +
         std::to_string(s.adlPresenceMask) + ",\"controller\":" + (s.adlTppdOffset == 0xe000 ? "0" : "1") + ",\"channel\":0,\"fields\":[";
-    for (unsigned i = 0; i < fields().size(); ++i) {
+    for (unsigned i = 0; i < layout.size(); ++i) {
         if (i) out += ',';
-        const auto &f = fields()[i];
+        const auto &f = layout[i];
         const auto &v = s.values[i];
         const auto &r = s.adlResults[i];
         const auto buffered = r.hasReply ? std::to_string(v.encoded) : "null";
@@ -230,6 +252,8 @@ std::string groupJson(const IntelMemorySnapshot &s) {
         }
         out += '}';
     }
+    if (reset && c.hasTrefsbrdSources)
+        return out + adl_reset::fieldsJson(s) + "],\"trefsbrd_comparison\":\"" + adl_reset::comparison(s) + "\"}";
     return out + "]}";
 }
 } } }

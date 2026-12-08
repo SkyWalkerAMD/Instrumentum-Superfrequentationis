@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 
+#include "board_qt_integer.h"
 #include <cmath>
 #include <cstdint>
 #include <iomanip>
@@ -45,5 +46,36 @@ inline std::string boardQtNumber(double value) {
     out.imbue(std::locale::classic());
     out << std::setprecision(6) << value;
     return out.str();
+}
+
+// Original QString::toDouble(nullptr) used by the captured board controls.
+inline double boardQtToDouble(const std::string &text) {
+    std::string number;
+    for (std::size_t pos = skipBoardQtSpace(text, 0); pos < text.size();) {
+        const auto end = skipBoardQtSpace(text, pos);
+        if (end != pos) {
+            if (end != text.size()) return 0;
+            break;
+        }
+        if (text.compare(pos, 3, "\xe2\x88\x92") == 0) {
+            number += '-';
+            pos += 3;
+        } else {
+            const char c = text[pos++];
+            number += c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+        }
+    }
+    const double infinity = std::numeric_limits<double>::infinity();
+    if (number == "inf" || number == "+inf") return infinity;
+    if (number == "-inf") return -infinity;
+    if (number == "nan") return std::numeric_limits<double>::quiet_NaN();
+    if (number.empty() || number.find_first_not_of("0123456789+-.e") != std::string::npos) return 0;
+    std::istringstream in(number);
+    in.imbue(std::locale::classic());
+    double value = 0;
+    in >> value;
+    if (in.rdbuf()->sgetc() != std::char_traits<char>::eof()) return 0;
+    if (in.fail()) return std::abs(value) >= std::numeric_limits<double>::max() ? std::copysign(infinity, value) : 0;
+    return value;
 }
 } }

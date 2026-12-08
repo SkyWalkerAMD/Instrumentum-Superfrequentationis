@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "board-ocp-apply",
+  "inputs": {
+    "b4_probe_status": 0,
+    "devices": [
+      {"address": 160, "selected_page": 0, "words": [61731, 0]},
+      {"address": 176, "selected_page": 0, "words": [62277, 62004]},
+      {"address": 180, "selected_page": 0, "words": [62550, 0]}
+    ],
+    "prior_labels": [
+      "prior-label_26",
+      "prior-label_27",
+      "prior-label_46",
+      "prior-label_47"
+    ],
+    "edits": {
+      "lineEdit_14": "8193",
+      "lineEdit_15": "8194",
+      "lineEdit_22": "8195",
+      "lineEdit_23": "8196"
+    },
+    "write_accepted": [
+      true,
+      false,
+      true,
+      true
+    ]
+  }
+}

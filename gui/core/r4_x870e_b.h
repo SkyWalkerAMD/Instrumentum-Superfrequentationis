@@ -7,6 +7,17 @@
 #include <vector>
 
 namespace octool { namespace core {
+struct AmdGraniteApobDescriptorPrefix {
+    std::size_t offset = 0, hobLength = 0, capturedBytes = 0;
+    std::uint8_t support = 0;
+    std::uint32_t declaredBytes = 0;
+    std::uint64_t pointer = 0;
+    bool hasSupport() const { return capturedBytes >= 25; }
+    bool hasDeclaredBytes() const { return capturedBytes >= 32; }
+    bool hasPointer() const { return capturedBytes >= 40; }
+    const char *providerSupportGate() const;
+};
+
 struct AmdGraniteApobPair {
     int error = 0;
     std::string detail;
@@ -18,6 +29,8 @@ struct AmdGraniteApobPair {
     std::size_t capturedBytes = 0;
     bool sameBootVerified = false;
     AmdApobTopology topology;
+    // Populated only when a complete matching GUID precedes a short descriptor.
+    AmdGraniteApobDescriptorPrefix descriptorPrefix;
 };
 
 // Independently supplied HOB list and full APOB container, reference BIOS 2503.

@@ -299,8 +299,15 @@ void AmdPmPanel::present(const AmdPmSnapshot &s, const QString &source) {
     const QSignalBlocker a(version_), b(scale_), c(bclk_);
     const int index = version_->findData(s.version); version_->setCurrentIndex(index < 0 ? 0 : index);
     scale_->setChecked(s.options.hasBclk); bclk_->setText(s.options.hasBclk ? QString::number(s.options.bclkMHz, 'g', 17) : QString());
-    metadata_->setText(QString("Table %1 | captured %2 / expected %3 bytes | no table checksum")
-        .arg(hex(s.version)).arg(qulonglong(s.capturedBytes)).arg(qulonglong(s.expectedBytes)));
+    QString metadata = QString("Table %1 | captured %2 / expected %3 bytes | no table checksum")
+        .arg(hex(s.version)).arg(qulonglong(s.capturedBytes)).arg(qulonglong(s.expectedBytes));
+    if (s.graniteRidge && s.commonPowerTag.byteCount) {
+        const auto &tag = s.commonPowerTag;
+        metadata += QString(" | PM word 295 %1 | firmware label %2")
+            .arg(QString::fromStdString(tag.bytesHex),
+                 tag.label.empty() ? QString("unknown") : QString("'%1'").arg(QString::fromStdString(tag.label)));
+    }
+    metadata_->setText(metadata);
     showFields(); copy_->setEnabled(!s.fields.empty());
     QString status = source;
     if (s.error) status += "\n" + QString::fromStdString(s.detail) + " (" + QString::fromLocal8Bit(std::strerror(-s.error)) + ")";

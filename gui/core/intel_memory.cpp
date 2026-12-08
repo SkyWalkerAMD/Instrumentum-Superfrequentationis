@@ -2,6 +2,7 @@
 #include "intel_memory.h"
 #include "r4_z790_a.h"
 #include "r4_z790_b.h"
+#include "r5_z790_a.h"
 #include "intel_mchbar.h"
 #include "bounded_json.h"
 #include <cerrno>
@@ -17,33 +18,45 @@ const char adlTimingFormat[] = "octool-intel-adl-timings-v1";
 const char adlTimingFormatV2[] = "octool-intel-adl-timings-v2";
 const unsigned adlReadLimit = 101; // One initial Rdmsr followed by at most 100 busy polls.
 
+unsigned adlPresenceMask(const std::array<std::uint64_t,4> &rtlWords) {
+    unsigned mask = 0;
+    // Zero is a present RTL byte. Only 0x19 and 0xff are absence markers.
+    for (unsigned slot = 0; slot < rtlWords.size(); ++slot) {
+        auto rtl = rtlWords[slot];
+        for (unsigned byte = 0; byte < 8; ++byte, rtl >>= 8) {
+            const unsigned value = unsigned(rtl & 0xff);
+            if (value == 0x19 || value == 0xff) continue;
+            mask |= 1u << slot;
+            break;
+        }
+    }
+    return mask;
+}
+
 IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
     using capture_json::check;
     IntelMemorySnapshot out;
-    out.adlMmioGroup = capture.version == adl_mmio::GroupVersion;
+    out.adlMmioGroup = capture.version == adl_mmio::GroupVersion || capture.version == adl_reset::Version;
     out.adlMailbox = !out.adlMmioGroup;
     out.version = capture.version;
     check(out.version == 1 || out.version == 2 || out.adlMmioGroup || out.version == adl_primary::Version,
           "Unsupported original timing capture version");
     out.adl = capture;
-    // adl_channel_prescence treats a channel as present if any of its eight
-    // RTL bytes differs from both sentinel bytes. Zero is a present byte.
+    out.adlPresenceMask = adlPresenceMask(capture.rtl);
+    // The two original windows can inspect different RTL snapshots.
+    const auto selectionMask = capture.version == adl_reset::Version ?
+                               adlPresenceMask(capture.trefsbrdMailboxRtl) : out.adlPresenceMask;
     const unsigned targets[] = {1, 3, 2, 4};
     unsigned rows = 0;
     for (unsigned slot = 0; slot < capture.rtl.size(); ++slot) {
-        auto rtl = capture.rtl[slot];
-        for (unsigned byte = 0; byte < 8; ++byte, rtl >>= 8) {
-            const unsigned value = unsigned(rtl & 0xff);
-            if (value == 0x19 || value == 0xff) continue;
-            out.adlPresenceMask |= 1u << slot;
-            if (capture.hasSelection && rows == capture.selectedRow) {
-                out.adlTargetId = targets[slot];
-                out.target.controller = slot / 2;
-                out.target.channel = slot % 2;
-            }
-            ++rows;
+        if (!(selectionMask & (1u << slot))) continue;
+        if (capture.hasSelection && rows == capture.selectedRow) {
+            out.adlTargetId = targets[slot];
+            out.target.controller = slot / 2;
+            out.target.channel = slot % 2;
             break;
         }
+        ++rows;
     }
     if (out.adlMmioGroup) {
         adl_mmio::decodeGroup(out);
@@ -70,27 +83,7 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
         check(field < fields.size(), "Mailbox request does not match this row and timing field");
         check(!seen[field], "Duplicate timing mailbox request");
         seen[field] = true;
-        check(tx.reads.size() <= adlReadLimit && !(tx.readError && tx.reads.size() == adlReadLimit),
-              "Timing trace exceeds original poll limit");
-        auto &v = out.values[field];
-        auto &result = out.adlResults[field];
-        const auto &f = fields[field];
-        for (std::size_t i = 0; i < tx.reads.size(); ++i) {
-            const auto reply = tx.reads[i];
-            result.hasReply = true;
-            result.lastReply = reply;
-            v.encoded = (std::uint32_t(reply) >> f.low) & ((1u << (f.high - f.low + 1)) - 1);
-            if (reply >> 63) continue;
-            check(i + 1 == tx.reads.size() && !tx.readError, "Timing trace continues after a completed read");
-            result.originalDisplayReached = true;
-            v.error = ((reply >> 32) & 0xff) ? -EIO : 0;
-        }
-        if (tx.readError) v.error = -EIO;
-        else if (!result.originalDisplayReached && tx.reads.size() == adlReadLimit) {
-            // The original still formats the last low dword when the poll limit expires.
-            result.originalDisplayReached = true;
-            v.error = -ETIMEDOUT;
-        }
+        decodeIntelAdlTimingReply(tx,fields[field],out.values[field],out.adlResults[field]);
     }
     if (out.version == 2) {
         if (seen[1] && seen[2] && !out.adlResults[1].originalDisplayReached) {
@@ -130,9 +123,10 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data, unsigned ver
     const auto &rtl = data.at("rtl");
     check(rtl.kind == Json::Array && rtl.items.size() == capture.rtl.size(), "Expected four original RTL words");
     for (unsigned i = 0; i < capture.rtl.size(); ++i) capture.rtl[i] = word64(rtl.items[i]);
-    if (version == adl_mmio::GroupVersion) {
+    if (version == adl_mmio::GroupVersion || version == adl_reset::Version) {
         capture.hasSelection = false;
         adl_mmio::parseGroup(data,capture);
+        if (version == adl_reset::Version) adl_reset::parse(data,capture);
         return decodeAdlTimings(capture);
     }
     capture.hasSelection = version == 1 || (data.has("selected_row") && data.at("selected_row").kind != Json::Null);
@@ -238,6 +232,32 @@ std::string adlTimingJson(const IntelMemorySnapshot &s) {
     }
     return out + "]}";
 }
+}
+void decodeIntelAdlTimingReply(const IntelAdlTimingTransaction &tx, const IntelAdlTimingField &f,
+                               IntelMemoryValue &v, IntelAdlTimingResult &result) {
+    using capture_json::check;
+    check(tx.reads.size() <= adlReadLimit && !(tx.readError && tx.reads.size() == adlReadLimit),
+          "Timing trace exceeds original poll limit");
+    v = {};
+    v.error = -ENODATA;
+    result = {};
+    for (std::size_t i = 0; i < tx.reads.size(); ++i) {
+        const auto reply = tx.reads[i];
+        result.hasReply = true;
+        result.lastReply = reply;
+        v.encoded = (std::uint32_t(reply) >> f.low) & ((1u << (f.high - f.low + 1)) - 1);
+        if (reply >> 63) continue;
+        check(i + 1 == tx.reads.size() && !tx.readError, "Timing trace continues after a completed read");
+        result.originalDisplayReached = true;
+        v.error = ((reply >> 32) & 0xff) ? -EIO : 0;
+    }
+    if (tx.readError) v.error = -EIO;
+    else if (!result.originalDisplayReached && tx.reads.size() == adlReadLimit) {
+        // legacy_quirk: z790_adl_mailbox_unconfirmed_value_printed. The original
+        // formats the final payload on the 101st busy reply.
+        result.originalDisplayReached = true;
+        v.error = -ETIMEDOUT;
+    }
 }
 std::size_t IntelAdlTimingMmio::kmodSamplesConsumed() const {
     for (std::size_t i = 0; i < completionReads.size(); ++i) {
@@ -507,12 +527,14 @@ IntelMemorySnapshot parseIntelMemoryCapture(const std::string &json) {
             data = &root.at("data").at("memory");
         }
         const bool adlV2 = equals(data->at("format"), Json::String, adlTimingFormatV2);
-        const bool mmioGroup = equals(data->at("format"), Json::String, adl_mmio::GroupFormat);
+        const bool reset = equals(data->at("format"), Json::String, adl_reset::Format);
+        const bool mmioGroup = reset || equals(data->at("format"), Json::String, adl_mmio::GroupFormat);
         const bool primary = equals(data->at("format"), Json::String, adl_primary::Format);
         if (primary || mmioGroup || adlV2 || equals(data->at("format"), Json::String, adlTimingFormat)) {
             check(!root.has("schema_version") || equals(root.at("command"), Json::String, "intel-memory-decode"),
                   "Original timing captures require an offline report");
-            const unsigned version = primary ? adl_primary::Version : mmioGroup ? adl_mmio::GroupVersion : adlV2 ? 2 : 1;
+            const unsigned version = primary ? adl_primary::Version : reset ? adl_reset::Version :
+                                     mmioGroup ? adl_mmio::GroupVersion : adlV2 ? 2 : 1;
             out = parseAdlTimings(*data, version);
             // Saved traces include derived fields. Keep them importable by
             // both 64 KiB file readers even for long pending observations.

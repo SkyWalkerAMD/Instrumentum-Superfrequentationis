@@ -2,7 +2,7 @@
 #include "board_panel.h"
 #include "board_clock_generator.h"
 #include "board_ec.h"
-#include "board_qt_integer.h"
+#include "w790_vrm152c.h"
 
 #include <algorithm>
 #include <array>
@@ -42,17 +42,13 @@ struct LoadlineField {
     const std::array<unsigned, 7> &thresholds;
 };
 
-// Each original reader uses unsigned strict JA. Equality advances one level.
-const std::array<unsigned, 7> vcoreBounds{{0xc88b, 0xc86b, 0xc85d, 0xc84c, 0xc83f, 0xc829, 0xc814}};
-const std::array<unsigned, 7> fivraBounds{{0xc87f, 0xc858, 0xc849, 0xc83a, 0xc82a, 0xc81b, 0xc80c}};
-const std::array<unsigned, 7> faonEhvBounds{{0xc999, 0xc972, 0xc932, 0xc8f5, 0xc8b7, 0xc87a, 0xc83c}};
 const std::array<LoadlineField, 2> vcoreFivra{{
-    {"label_24", "VCore LL", 0, "0xbe[0x28]", vcoreBounds},
-    {"label_25", "FIVRA LL", 0, "0xbe[0x28]", fivraBounds}
+    {"label_24", "VCore LL", 0, "0xbe[0x28]", w790VcoreFivraThresholds(0)},
+    {"label_25", "FIVRA LL", 0, "0xbe[0x28]", w790VcoreFivraThresholds(1)}
 }};
 const std::array<LoadlineField, 2> faonEhv{{
-    {"label_44", "FAON LL", 0, "0xbc/page0[0x28]", faonEhvBounds},
-    {"label_45", "EHV LL", 1, "0xbc/page1[0x28]", faonEhvBounds}
+    {"label_44", "FAON LL", 0, "0xbc/page0[0x28]", w790FaonEhvThresholds()},
+    {"label_45", "EHV LL", 1, "0xbc/page1[0x28]", w790FaonEhvThresholds()}
 }};
 
 std::string rawWord(const LoadlineField &field, unsigned word) {
@@ -63,12 +59,8 @@ std::string rawWord(const LoadlineField &field, unsigned word) {
 }
 
 void addLoadlineField(const LoadlineField &field, unsigned word, BoardPanelResult &result) {
-    unsigned level = 1;
-    for (unsigned bound : field.thresholds) {
-        if (word > bound) break;
-        ++level;
-    }
-    result.fields.emplace_back(field.control, field.name, rawWord(field, word), std::to_string(level));
+    result.fields.emplace_back(field.control, field.name, rawWord(field, word),
+                               std::to_string(w790LoadlineLevel(word, field.thresholds)));
 }
 
 void decodeLoadlineRefresh(const Json &inputs, unsigned device, const std::array<LoadlineField, 2> &fields,
@@ -124,8 +116,7 @@ class Vrm1528Loadline {
         for (std::size_t i = 0; i < block.size(); ++i)
             block[i] = capture_json::uint(reply.items[i], 255);
         result.fields.emplace_back(loadlineEdits[0], "FAON LL F2 block read", rawF2(block), "Read in simulation");
-        const unsigned patch[] = {0x60, 0x70, 0x60, 0xaa};
-        std::copy(patch, patch + 4, block.begin() + 10);
+        w790PatchFaonF2(block);
         result.fields.emplace_back(loadlineEdits[0], "FAON LL F2 block write", rawF2(block),
             accepts("accepts_faon_block") ? "Accepted by simulation" : "Rejected by simulation");
     }
@@ -148,8 +139,7 @@ public:
         // wr_ll2 initially selects page 1, then explicitly selects page 0
         // again immediately before issuing the 0x28 word write.
         selectPage(0);
-        static const unsigned levelWords[] = {0xc99a, 0xc973, 0xc933, 0xc8f6, 0xc8b8, 0xc87b, 0xc83d, 0xc800};
-        const auto word = levelWords[boardQtLoadlineLevel(text) - 1];
+        const auto word = w790FaonEhvLoadlineWord(text);
         const bool accepted = accepts(channel == 0 ? "accepts_faon_word" : "accepts_ehv_word");
         if (accepted) words[page] = word;
         result.fields.emplace_back(loadlineEdits[channel], std::string(faonEhv[channel].name) + " write",

@@ -12,10 +12,11 @@ struct Field {
 
 extern const char GroupFormat[];
 constexpr unsigned GroupVersion = 3;
-const std::array<Field, 4> &fields();
+const std::vector<Field> &fields(unsigned version = GroupVersion);
 std::string hex(std::uint64_t value, unsigned width);
 std::uint64_t word64(const capture_json::Json &item);
 IntelAdlTimingMmio parseObservation(const capture_json::Json &item);
+IntelAdlTimingMmio parseRowObservation(const capture_json::Json &item, bool named);
 std::string observationJson(const IntelAdlTimingMmio &observation, const char *field = nullptr);
 void decodeAccessor(const IntelAdlTimingMmio &read, unsigned low, unsigned high,
                     IntelMemoryValue &value, IntelAdlTimingResult &result);

@@ -100,6 +100,25 @@ void appendRetainedFields(const capture_json::Json &full, unsigned clocksDone, b
 }
 }
 
+void appendTr5BeforeRefreshDisplay(const capture_json::Json &inputs, BoardPanelResult &result) {
+    using namespace capture_json;
+    if (inputs.has("full_refresh")) {
+        const auto &full = inputs.at("full_refresh");
+        check(full.kind == Json::Object, "Expected TR5 full_refresh inputs");
+        checkPriorDisplay(full);
+        if (full.has("prior_display")) {
+            const bool hasClock0 = full.at("prior_display").has("d1_6");
+            bool visible = true;
+            if (hasClock0 || full.has("responds_at_d2")) {
+                const auto &probe = full.at("responds_at_d2");
+                check(probe.kind == Json::Boolean, "Expected the D2 probe response");
+                visible = probe.text == "true";
+            }
+            appendRetainedFields(full, 0, false, visible, result);
+        }
+    }
+}
+
 void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bus,
                           Tr5LoadlineSimulation &loadlines, BoardPanelResult &result) {
     using namespace capture_json;

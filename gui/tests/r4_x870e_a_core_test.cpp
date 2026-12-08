@@ -37,7 +37,8 @@ void verifySources(const AmdGraniteHobPmTargetRow &view, unsigned row) {
     if (row == 7) assert(std::strstr(view.sourceOperation, "16 bits"));
     else if (row == 8) assert(std::strstr(view.sourceOperation, "0x1302c"));
     else assert(!std::strcmp(view.sourceOperation, "binary32"));
-    assert(!std::strcmp(view.legacyQuirk, row == 4 ? "granite_mp5_target_row4_retains_disabled_sensor" : ""));
+    assert(!std::strcmp(view.legacyQuirk, row == 4 ? "granite_mp5_target_row4_retains_disabled_sensor" :
+        row == 8 ? "granite_mp5_target_row8_retains_gated_counter" : ""));
 }
 
 void verifyOriginalFixtures() {

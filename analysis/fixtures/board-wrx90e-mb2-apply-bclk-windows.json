@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "mb2-apply-bclk",
+  "inputs": {
+    "original_os": "windows",
+    "responds_at_d2": true,
+    "edits": {"d1_5": "", "d1_6": " 96.5 "},
+    "clock_replies": {"before_clk1": 77.0, "clk1": 102.10005, "clk0": 93.75},
+    "scratch0": "0x4d43ffff",
+    "scratch1": "0x42430001",
+    "selector": 1,
+    "accepts": {"clk1": false, "clk0": true}
+  }
+}

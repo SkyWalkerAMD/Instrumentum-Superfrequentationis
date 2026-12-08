@@ -2,6 +2,7 @@
 #include "intelmemorypanel.h"
 #include "core/r4_z790_a.h"
 #include "core/r4_z790_b.h"
+#include "core/r5_z790_a.h"
 #include "platform/linux_inventory_native.h"
 #include <QApplication>
 #include <QClipboard>
@@ -137,8 +138,9 @@ void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
 void IntelMemoryPanel::presentAdlMmioRows(const IntelMemorySnapshot &s) {
     table_->setColumnCount(7);
     table_->setHorizontalHeaderLabels({"Field","Buffered value","Published value","Offset","Bits","Accessor return","Trace status"});
-    const auto &fields = adl_mmio::fields();
-    table_->setRowCount(int(fields.size()));
+    const auto &fields = adl_mmio::fields(s.version);
+    const bool paired = s.version == adl_reset::Version && s.adl.hasTrefsbrdSources;
+    table_->setRowCount(int(fields.size()) + (paired ? 2 : 0));
     for (unsigned i = 0; i < fields.size(); ++i) {
         const auto &field = fields[i];
         const auto &r = s.adlResults[i];
@@ -149,9 +151,26 @@ void IntelMemoryPanel::presentAdlMmioRows(const IntelMemorySnapshot &s) {
             r.hasReply ? hexValue(r.lastReply,4) : QString("—"),state};
         for (int col = 0; col < cells.size(); ++col) table_->setItem(int(i),col,new QTableWidgetItem(cells[col]));
     }
-    context_->setText(QString("intel_memtime::timings_adl · controller %1 / channel 0 · %2 of 4 MMIO calls recorded")
-        .arg(s.adlTppdOffset == 0xe000 ? 0 : 1).arg(unsigned(s.adl.mmioRows.size())));
+    QString context = QString("intel_memtime::timings_adl · controller %1 / channel 0 · %2 of %3 MMIO calls recorded")
+        .arg(s.adlTppdOffset == 0xe000 ? 0 : 1).arg(unsigned(s.adl.mmioRows.size())).arg(unsigned(fields.size()));
+    if (paired) {
+        for (unsigned source = 0; source < 2; ++source) {
+            const auto i = fields.size() + source;
+            const auto &r = s.adlResults[i];
+            const auto &decoded = s.values[i];
+            const QString value = adl_reset::trefsbrdBuffered(r, source == 1) ? QString::number(decoded.encoded) : QString("—");
+            const QStringList cells{source ? "trefsbrd (ADL Times)" : "trefsbrd (MMIO)", value,
+                r.originalDisplayReached ? value : QString("—"), source ? QString("Mailbox 0x08") : hexValue(s.adlTppdOffset + 8, 4),
+                "31:24", r.hasReply ? hexValue(r.lastReply, source ? 8 : 4) : QString("—"),
+                !r.hasReply ? "No payload" : decoded.error ? "Unconfirmed reply" : "Confirmed reply"};
+            for (int col = 0; col < cells.size(); ++col) table_->setItem(int(i), col, new QTableWidgetItem(cells[col]));
+        }
+        context += " · trefsbrd comparison " + QString::fromLatin1(adl_reset::comparison(s)).replace('_', ' ');
+    }
+    context_->setText(context);
     status_->setText(s.adl.mmioSetTextObserved ? "The capture records the final text update." :
+        s.version == adl_reset::Version && s.adl.followingMmio.state != IntelAdlTimingMmio::Missing
+            ? "The sixth MMIO read is recorded. The final text update is unobserved." :
         s.adl.mmioCaptureTimedOut ? "The capture timed out in the completion poll. Earlier buffered values are shown." :
         "The final text update is unobserved. The buffer column shows values from the captured calls.");
 }

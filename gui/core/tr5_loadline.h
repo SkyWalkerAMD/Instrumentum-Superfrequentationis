@@ -19,6 +19,16 @@ struct Tr5LoadlineDevice {
 };
 
 enum class Tr5LoadlineOp { StopEc, SelectPage, WriteWord, ReadWord, StartEc };
+// Each position is before the named EC frame or its first completion-status read.
+enum class Tr5LoadlineWritePhase { None, Stop, Page, PageStatus, Word, WordStatus, Restore };
+struct Tr5LoadlineWriteWait {
+    std::size_t channel = 0;
+    Tr5LoadlineWritePhase phase = Tr5LoadlineWritePhase::None;
+};
+struct Tr5LoadlineWritePoll {
+    unsigned submissions = 1;
+    bool returned = true;
+};
 struct Tr5LoadlineTransfer {
     Tr5LoadlineOp kind;
     std::uint8_t address, reg; // SMBus address/command or EC bank/register.
@@ -34,6 +44,7 @@ struct Tr5LoadlineReading {
 struct Tr5LoadlineResult {
     bool supported = false, appliedNotice = false;
     int pendingAddress = -1;
+    Tr5LoadlineWriteWait pendingWrite;
     std::array<Tr5LoadlineReading, 2> readings;
     std::vector<Tr5LoadlineTransfer> transfers;
 };
@@ -47,15 +58,20 @@ public:
     Tr5LoadlineResult refresh(int pendingAddress = -1);
     bool hasAddress(unsigned address) const { return address == addresses_[0] || address == addresses_[1]; }
     std::uint8_t address(std::size_t channel) const { return addresses_.at(channel); }
+    std::uint16_t storedWord(std::size_t channel) const { return devices_.at(channel).rawWord; }
+    void setWriteStatuses(const capture_json::Json &statuses);
     // Stop at the dialog. The caller then runs the appropriate refresh on this device state.
-    Tr5LoadlineResult writeEdits(const std::string &vcore0Text, const std::string &vcore1Text);
+    Tr5LoadlineResult writeEdits(const std::string &vcore0Text, const std::string &vcore1Text,
+                                 Tr5LoadlineWriteWait wait = {});
     Tr5LoadlineResult apply(const std::string &vcore0Text, const std::string &vcore1Text);
 private:
     Tr5Board board_;
     std::array<std::uint8_t, 2> addresses_;
     std::array<Tr5LoadlineDevice, 2> devices_;
+    // First index is the VCore channel, second is the page command or the word command.
+    std::array<std::array<Tr5LoadlineWritePoll, 2>, 2> writePolls_{};
     void transfer(std::size_t channel, bool write, std::uint16_t value, Tr5LoadlineResult &result,
-                  int pendingAddress = -1);
+                  int pendingAddress = -1, Tr5LoadlineWritePhase wait = Tr5LoadlineWritePhase::None);
     void readBoth(Tr5LoadlineResult &result, int pendingAddress = -1);
 };
 

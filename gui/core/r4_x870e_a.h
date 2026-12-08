@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "amd_granite_core_status.h"
+#include "r5_x870e_a.h"
 
 namespace octool { namespace core {
 constexpr unsigned GraniteHobPmTargetRowCount = 12;
@@ -18,6 +19,7 @@ struct AmdGraniteHobPmTargetRow {
     unsigned mp5SourceAddress = 0, accumulatorOffset = 0, postAverageMultiplier = 0;
     const char *sourceOperation = "";
     const char *legacyQuirk = "";
+    GranitePmPowerTag commonPowerTag;
     std::array<AmdGraniteHobPmCell, 2> targets{};
 };
 

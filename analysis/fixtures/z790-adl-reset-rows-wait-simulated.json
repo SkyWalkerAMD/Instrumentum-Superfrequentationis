@@ -1,0 +1,16 @@
+{
+  "format": "octool-intel-adl-reset-rows-v1",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": ["0xffffffffffffffff", "0xffffffffffffffff", "0x1919191919191900", "0xffffffffffffffff"],
+  "mmio_reads": [
+    {"field":"reset_on_command","offset":"0x0001e0bc","raw":"0xffffffeb"},
+    {"field":"reset_delay","offset":"0x0001e0bc","raw":"0xffffff5f"},
+    {"field":"tCAL","offset":"0x0001e088","raw":"0xffd7ffff"},
+    {"field":"tXPDLL","offset":"0x0001e050","raw":"0xffd8bfff"},
+    {"field":"tXP","offset":"0x0001e050","raw":"0xffffcfff"}
+  ],
+  "following_read": {"offset":"0x0001e074","kmod_result":{"completion_reads":["0x0000000000000000","0x0000000100000001"]}},
+  "capture_timeout": true,
+  "set_text_observed": false
+}

@@ -38,12 +38,19 @@ struct W790EditControl {
 };
 const std::vector<W790EditControl> &w790EditControls();
 
+struct BoardPanelTextEdit {
+    std::string control, label, value;
+};
+
 struct BoardPanelResult {
     int error = 0;
     std::string board, panel, action, detail, dmiProduct;
     std::string vcore0Input, vcore1Input;
     std::map<std::string, std::string> w790LoadlineEdits;
     std::map<std::string, std::string> w790PanelEdits;
+    int w890McRow = -1;
+    std::map<std::string, std::string> w890McEdits;
+    std::vector<BoardPanelTextEdit> panelTextEdits;
     const std::map<std::string, std::string> &w790EditValues() const {
         return action == "faon-ehv-loadline-apply" ? w790LoadlineEdits : w790PanelEdits;
     }
@@ -60,6 +67,7 @@ BoardPanelResult simulateBoardLoadlineEdit(const std::string &json, const std::s
 BoardPanelResult simulateW790LoadlineEdit(const std::string &json, const std::map<std::string, std::string> &edits);
 BoardPanelResult simulateW790PanelEdit(const std::string &json, const std::string &action,
                                        const std::map<std::string, std::string> &edits);
+BoardPanelResult simulateBoardPanelEdit(const std::string &json, const std::map<std::string, std::string> &edits);
 BoardPanelResult simulateBoardFirstEdit(const std::string &json, const Tr5FirstEdits &edits);
 void decodeW790BoardAction(const std::string &action, const capture_json::Json &inputs, BoardPanelResult &result,
                           const std::map<std::string, std::string> *edits = nullptr);

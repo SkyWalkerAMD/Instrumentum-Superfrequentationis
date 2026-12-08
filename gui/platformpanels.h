@@ -123,10 +123,14 @@ private:
     QTableWidget *boardFields_;
     QLabel *boardStatus_;
     QWidget *boardLoadlineEditor_;
-    std::array<QLineEdit *, 3> boardInputs_;
-    std::array<QLabel *, 3> boardInputLabels_;
+    std::array<QLineEdit *, 8> boardInputs_;
+    std::array<QLabel *, 8> boardInputLabels_;
     std::string boardW790Action_;
-    std::vector<std::string> boardW790Controls_;
+    std::vector<std::string> boardPanelControls_;
+    QWidget *boardMcSelectors_;
+    std::array<QComboBox *, 4> boardMcCombos_;
+    int boardMcRow_ = -1;
+    std::map<std::string, std::string> boardMcOriginal_;
     QWidget *boardFirstEditor_;
     QCheckBox *boardFirstEnable_, *boardReadTmcGrid_;
     std::map<std::string, QLineEdit *> boardFirstFields_;

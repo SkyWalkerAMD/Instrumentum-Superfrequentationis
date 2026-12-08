@@ -2,6 +2,7 @@
 #pragma once
 #include "board_panel.h"
 #include "board_tr5.h"
+#include "tr5_first_enable.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -40,6 +41,8 @@ public:
     std::uint8_t read(std::uint8_t bank, std::uint8_t reg);
     void write(std::uint8_t bank, std::uint8_t reg, std::uint8_t value);
     void rejectEnableWrite(std::uint8_t reg);
+    std::uint8_t storedEnable(std::uint8_t reg) const { return bank2_.at(reg); }
+    Tr5EnableWriteObservation enableWrite;
     void rejectTmcWrite(std::uint8_t reg);
     void waitOnRefreshRail(std::uint8_t selector, std::uint8_t reg);
     void waitOnRefreshSmb(std::uint8_t command);

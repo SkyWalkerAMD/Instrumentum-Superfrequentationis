@@ -295,6 +295,11 @@ struct AmdCurveShaperComparison {
     int error = 0;
     unsigned matchingPoints = 0;
     std::array<std::array<int, 3>, 5> mp5Counts{};
+    // Bit p records a point that equals the SMU preview in this MP5 tier.
+    std::array<unsigned, 5> tierMatchMasks{};
+    // With an unknown initial table and one in-order SMU send, any prefix
+    // length from zero through this bound can produce the captured table.
+    unsigned maxCompletedPrefix = 0;
 };
 AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &preview,
                                                const std::vector<std::uint8_t> &table);

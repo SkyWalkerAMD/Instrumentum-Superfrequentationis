@@ -18,6 +18,12 @@ std::uint32_t le32(const std::vector<std::uint8_t> &bytes, std::size_t at) {
 }
 }
 
+const char *AmdGraniteApobDescriptorPrefix::providerSupportGate() const {
+    if (!hasSupport()) return "not_observed";
+    if (!support) return "disabled";
+    return hasPointer() ? "pointer_available" : "pointer_missing";
+}
+
 AmdGraniteApobPair compareAmdGraniteApobDescriptor(const std::vector<std::uint8_t> &hobList,
                                                    const std::vector<std::uint8_t> &apobContainer,
                                                    const std::uint32_t *instance) {
@@ -32,15 +38,28 @@ AmdGraniteApobPair compareAmdGraniteApobDescriptor(const std::vector<std::uint8_
     const auto hob = findGraniteGuidHob(hobList, apobDescriptorGuid);
     if (hob.error == -EFBIG) return fail(hob.error, "The HOB list exceeds the 1 MiB import limit.");
     if (hob.error == -ENOENT) return fail(hob.error, "No APOB descriptor before the end HOB.");
-    if (hob.error || hob.length < 40)
+    if (!hob.capturedLength)
         return fail(-EINVAL, "Incomplete HOB list or truncated first matching APOB descriptor.");
 
+    AmdGraniteApobDescriptorPrefix descriptor;
+    descriptor.offset = hob.offset;
+    descriptor.hobLength = hob.length;
+    descriptor.capturedBytes = hob.capturedLength;
+    if (descriptor.hasSupport()) descriptor.support = hobList[hob.offset + 24];
+    if (descriptor.hasDeclaredBytes()) descriptor.declaredBytes = le32(hobList, hob.offset + 28);
+    if (descriptor.hasPointer()) descriptor.pointer = le32(hobList, hob.offset + 32) |
+        (std::uint64_t(le32(hobList, hob.offset + 36)) << 32);
+    if (hob.error || hob.length < 40) {
+        // DXE A 0x2c11/0x2c1a and B 0x2b81/0x2b8a read support first;
+        // only a nonzero support byte leads to a single 64-bit pointer read.
+        pair.descriptorPrefix = descriptor;
+        return fail(-EINVAL, "Incomplete HOB list or truncated first matching APOB descriptor.");
+    }
     pair.descriptorFound = true;
     pair.descriptorOffset = hob.offset;
-    const std::size_t payload = hob.offset + 24;
-    pair.support = hobList[payload];
-    pair.declaredBytes = le32(hobList, payload + 4);
-    pair.pointer = le32(hobList, payload + 8) | (std::uint64_t(le32(hobList, payload + 12)) << 32);
+    pair.support = descriptor.support;
+    pair.declaredBytes = descriptor.declaredBytes;
+    pair.pointer = descriptor.pointer;
     // Both DXE providers return EFI_NOT_FOUND for support byte zero.
     if (!pair.support) return fail(-ENOENT, "The first APOB descriptor has a zero support byte.");
     if (!pair.pointer) return fail(-EINVAL, "The descriptor contains a null APOB pointer.");
@@ -68,6 +87,18 @@ std::string amdGraniteApobPairJson(const AmdGraniteApobPair &pair) {
             << ",\"support_byte\":" << unsigned(pair.support) << ",\"declared_bytes\":" << pair.declaredBytes
             << ",\"size_matches\":" << (pair.declaredBytes == pair.capturedBytes ? "true" : "false")
             << ",\"pointer\":\"0x" << std::hex << std::setw(16) << std::setfill('0') << pair.pointer << '"';
+    } else if (pair.descriptorPrefix.capturedBytes) {
+        const auto &prefix = pair.descriptorPrefix;
+        out << ",\"descriptor_prefix\":{\"offset\":" << prefix.offset
+            << ",\"hob_length\":" << prefix.hobLength << ",\"captured_bytes\":" << prefix.capturedBytes
+            << ",\"guid\":\"30b174f3-7712-4cca-bd13-d0b8a8801997\""
+            << ",\"support_byte\":" << (prefix.hasSupport() ? std::to_string(prefix.support) : "null")
+            << ",\"declared_bytes\":" << (prefix.hasDeclaredBytes() ? std::to_string(prefix.declaredBytes) : "null")
+            << ",\"pointer\":";
+        if (prefix.hasPointer())
+            out << "\"0x" << std::hex << std::setw(16) << std::setfill('0') << prefix.pointer << '"';
+        else out << "null";
+        out << ",\"provider_support_gate\":\"" << prefix.providerSupportGate() << "\"}";
     }
     out << '}';
     return out.str();

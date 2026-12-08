@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
+#include "r5_x870e_a.h"
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -93,6 +94,8 @@ struct AmdPmSnapshot {
     // Complete Granite Ridge table inspector. Words are storage positions;
     // labels, units, live core identities and physical rail identities are not certified.
     std::vector<AmdPmField> graniteRaw;
+    GranitePmPowerTag commonPowerTag;
+    GranitePmProducerComparison row8Comparison, powerTagComparison;
 };
 // Exact version and length; no prefix fallback or inferred CPU/core identity.
 // IEEE binary32 little endian. Invalid fields retain their bits, not a fake 0.

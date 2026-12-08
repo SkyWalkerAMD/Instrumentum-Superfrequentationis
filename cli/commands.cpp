@@ -32,6 +32,7 @@
 #include "platform/linux_inventory_native.h"
 #include "platform/linux_amd_pm.h"
 #include "platform/system_info.h"
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -108,8 +109,8 @@ struct Command {
     std::string name, path, otherPath, field;
     bool editBoardLoadline = false;
     std::string vcore0Input, vcore1Input;
-    std::string w790Action;
     std::map<std::string, std::string> w790Edits;
+    std::map<std::string, std::string> panelEdits;
     Tr5FirstEdits boardFirst;
     unsigned cpu = 0, timeout = 10000, ccd = 0, core = 0, point = 0, group = 0;
     unsigned minimumRatio = 0, maximumRatio = 0;
@@ -236,6 +237,7 @@ Command parse(const std::vector<std::string> &args) {
                                 "--read-tmc-grid"})
             keys.insert(key);
         for (const auto &control : w790EditControls()) keys.insert(control.option);
+        keys.insert("--panel-edit");
     }
     if (c.name == "intel-memory-read") { keys.insert("--controller"); keys.insert("--channel"); }
     if (c.name == "amd-umc-diff") keys.insert("--compare");
@@ -243,14 +245,15 @@ Command parse(const std::vector<std::string> &args) {
     for (std::size_t i = 1; i < args.size(); ++i) {
         const auto key = args[i];
         require(keys.count(key) != 0, "Unknown option for " + c.name + ": " + key);
-        if (boardOffline && key == "--field") {
-            require(i + 1 < args.size(), "--field requires CONTROL=TEXT");
+        if (boardOffline && (key == "--field" || key == "--panel-edit")) {
+            require(i + 1 < args.size(), key + " requires CONTROL=TEXT");
             const auto &entry = args[++i];
             const auto equals = entry.find('=');
             require(equals != std::string::npos && equals > 0 && entry.compare(0, 2, "--") != 0,
-                    "--field requires CONTROL=TEXT");
-            require(c.boardFirst.fields.emplace(entry.substr(0, equals), entry.substr(equals + 1)).second,
-                    "Duplicate first Apply control");
+                    key + " requires CONTROL=TEXT");
+            auto &fields = key == "--field" ? c.boardFirst.fields : c.panelEdits;
+            require(fields.emplace(entry.substr(0, equals), entry.substr(equals + 1)).second,
+                    key == "--field" ? "Duplicate first Apply control" : "Duplicate panel control");
             continue;
         }
         require(!options.count(key), "Duplicate option: " + key);
@@ -676,14 +679,17 @@ Command parse(const std::vector<std::string> &args) {
             c.boardFirst.checked = value == "on" ? 1 : 0;
         }
         if (options.count("--read-tmc-grid")) c.boardFirst.readTmcGrid = 1;
+        std::map<std::string, std::size_t> matchedByAction;
         for (const auto &control : w790EditControls()) {
             if (!options.count(control.option)) continue;
-            require(c.w790Action.empty() || c.w790Action == control.action, "Choose edits for a single W790 capture");
-            c.w790Action = control.action;
+            ++matchedByAction[control.action];
             c.w790Edits.emplace(control.control, get(options, control.option));
         }
+        require(c.w790Edits.empty() || std::any_of(matchedByAction.begin(), matchedByAction.end(),
+                [&](const std::pair<const std::string, std::size_t> &entry) { return entry.second == c.w790Edits.size(); }),
+                "Choose edits for a single W790 capture");
         const bool first = !c.boardFirst.fields.empty() || c.boardFirst.checked != -1 || c.boardFirst.readTmcGrid != -1;
-        require(int(first) + int(c.editBoardLoadline) + int(!c.w790Edits.empty()) <= 1,
+        require(int(first) + int(c.editBoardLoadline) + int(!c.w790Edits.empty()) + int(!c.panelEdits.empty()) <= 1,
                 "Choose edits for a single original board action");
     }
     if (umcOffline || memoryOffline || clockOffline || boardOffline) {
@@ -1756,6 +1762,10 @@ std::string hobPmTargetRowJson(const AmdGraniteHobPmTargetRow &row, std::uint32_
     return object({{"table_version", hex(version)}, {"row", number(row.row)}, {"cells", array(cells)},
         {"mp5_source_address", hex(row.mp5SourceAddress)}, {"accumulator_offset", number(row.accumulatorOffset)},
         {"source_operation", quote(row.sourceOperation)}, {"post_average_multiplier", number(row.postAverageMultiplier)},
+        {"common_word_295", object({{"byte_offset", number(GranitePmPowerTagOffset)}, {"byte_count", number(row.commonPowerTag.byteCount)},
+            {"raw_bytes", quote(row.commonPowerTag.bytesHex)},
+            {"firmware_label", row.commonPowerTag.label.empty() ? "null" : quote(row.commonPowerTag.label)},
+            {"physical_power_source_verified", "false"}})},
         {"legacy_quirk", *row.legacyQuirk ? quote(row.legacyQuirk) : "null"}, {"same_boot_verified", "false"}});
 }
 
@@ -1920,11 +1930,16 @@ Result execute(const Command &c, const BackendFactory &factory) {
             out.data.emplace_back("host_matching_baselines", out.error ? "null" : number(hostComparison.matchingBaselines));
             out.data.emplace_back("host_matching_saved_offsets", out.error ? "null" : number(hostComparison.matchingSavedOffsets));
             out.data.emplace_back("upload_prefix_matches", out.error ? "null" : boolean(hostComparison.uploadPrefixMatches));
-            out.data.emplace_back("same_boot_verified", "false");
         }
+        if (compareHost || compare) out.data.emplace_back("same_boot_verified", "false");
         if (compare) {
+            std::vector<std::string> masks;
+            for (const auto mask : comparison.tierMatchMasks) masks.push_back(number(mask));
             out.data.emplace_back("mp5_file", quote(c.otherPath));
             out.data.emplace_back("mp5_matched_points", out.error ? "null" : number(comparison.matchingPoints));
+            out.data.emplace_back("mp5_tier_match_masks", out.error ? "null" : array(masks));
+            out.data.emplace_back("mp5_max_possible_completed_tiers", out.error ? "null" : number(comparison.maxCompletedPrefix));
+            out.data.emplace_back("mp5_prefix_assumption", quote("One in-order send with an unknown initial table and no intervening writes."));
             out.data.emplace_back("mp5_capture_identity_verified", "false");
             out.data.emplace_back("mp5_commit_verified", "false");
         }
@@ -2048,7 +2063,9 @@ Result execute(const Command &c, const BackendFactory &factory) {
             if (c.editBoardLoadline)
                 result = simulateBoardLoadlineEdit(json, c.vcore0Input, c.vcore1Input);
             else if (!c.w790Edits.empty())
-                result = simulateW790PanelEdit(json, c.w790Action, c.w790Edits);
+                result = simulateW790PanelEdit(json, {}, c.w790Edits);
+            else if (!c.panelEdits.empty())
+                result = simulateBoardPanelEdit(json, c.panelEdits);
             else if (!c.boardFirst.fields.empty() || c.boardFirst.checked != -1 || c.boardFirst.readTmcGrid != -1)
                 result = simulateBoardFirstEdit(json, c.boardFirst);
             else
@@ -2083,9 +2100,22 @@ Result execute(const Command &c, const BackendFactory &factory) {
         if (!out.error && !result.w790EditValues().empty()) {
             Fields form;
             for (const auto &edit : result.w790EditValues()) form.emplace_back(edit.first, quote(edit.second));
-            const char *key = result.action == "rails-apply" ? "rail_inputs" :
-                              result.action == "faon-ehv-ocp-apply" ? "ocp_inputs" : "loadline_inputs";
+            const char *key = result.action == "faon-ehv-combined-apply" ? "combined_inputs" :
+                              result.action == "rails-apply" ? "rail_inputs" :
+                              result.action == "faon-ehv-ocp-apply" || result.action == "vcore-fivra-ocp-apply"
+                              ? "ocp_inputs" : "loadline_inputs";
             out.data.emplace_back(key, object(form));
+        }
+        if (!out.error && result.w890McRow >= 0) {
+            Fields form;
+            for (const auto &edit : result.w890McEdits) form.emplace_back(edit.first, quote(edit.second));
+            out.data.emplace_back("mc_row", number(result.w890McRow));
+            out.data.emplace_back("mc_inputs", object(form));
+        }
+        if (!out.error && !result.panelTextEdits.empty()) {
+            Fields form;
+            for (const auto &edit : result.panelTextEdits) form.emplace_back(edit.control, quote(edit.value));
+            out.data.emplace_back("panel_inputs", object(form));
         }
     } else if (c.name == "spd-decode") {
         std::vector<std::uint8_t> bytes; out.error = platform::readBoundedFile(c.path, bytes);
@@ -2120,9 +2150,11 @@ Usage: octool-cli COMMAND [OPTIONS]
   diagnose                         OS/CPU affinity/driver presence, no device open
   inventory                        BIOS, hwmon and bound-driver DDR4/DDR5 SPD
   spd-decode --file PATH            Decode a bounded offline SPD file
-  board-panel-decode --file PATH    Replay a W790, W890, WRX90E or TRX50 panel capture offline
+  board-panel-decode --file PATH    Replay a W790, W890, WRX90E, TRX50 or Z790 panel capture offline
       [--faon-ll TEXT] [--ehv-ll TEXT]  Override W790 second Apply inputs
       [--faon-ocp TEXT] [--ehv-ocp TEXT]  Override W790 FAON/EHV OCP inputs
+      [--vcore-ocp TEXT] [--fivra-ocp TEXT]  Override W790 VCore/FIVRA OCP inputs
+      [--panel-edit CONTROL=VALUE]  Override a W790/W890, TR5 clock or Z790 TVB control (repeatable)
       [--pch-v082 TEXT] [--pch-v105 TEXT] [--vnn-main TEXT]  Override W790 voltage rail inputs
       [--read-tmc-grid]  Read TMC cells in the simulated EC grid after TR5 first Apply
       [--vcore0 TEXT] [--vcore1 TEXT]  Simulate a TR5 load-line edit starting from the capture

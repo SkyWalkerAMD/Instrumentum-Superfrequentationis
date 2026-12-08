@@ -14,7 +14,7 @@ namespace octool { namespace core {
 namespace {
 constexpr std::uint8_t selectorRegs[] = {7, 8, 5, 9, 10};
 constexpr std::uint8_t enableRegs[] = {0x58, 0x5c, 0x59, 0x5d};
-struct PendingEnableRead { std::uint8_t reg; };
+struct PendingEnable { std::uint8_t reg; };
 
 void writeSelectorWord(Tr5FirstApplyBus &bus, std::uint8_t selector, std::uint8_t firstReg, std::uint16_t value,
                        std::uint8_t command) {
@@ -141,7 +141,7 @@ void Tr5FirstApplyBus::writeSmb(std::uint8_t command, std::uint8_t value) {
 
 std::uint8_t Tr5FirstApplyBus::read(std::uint8_t bank, std::uint8_t reg) {
     capture_json::check(bank == 2 || bank == 4, "Unavailable EC bank");
-    if (bank == 2 && waitBeforeNotice == reg) throw PendingEnableRead{reg};
+    if (bank == 2 && waitBeforeNotice == reg) throw PendingEnable{reg};
     if (bank == 4 && waitSelector_ == selected_ && waitReg_ == reg)
         throw Tr5RefreshRailPending{selected_, reg};
     const auto &registers = bank == 2 ? bank2_ : selectors_.at(selected_);
@@ -152,6 +152,12 @@ std::uint8_t Tr5FirstApplyBus::read(std::uint8_t bank, std::uint8_t reg) {
 }
 
 void Tr5FirstApplyBus::write(std::uint8_t bank, std::uint8_t reg, std::uint8_t value) {
+    if (bank == 2 && reg == enableWrite.reg) {
+        enableWrite.reached = true;
+        enableWrite.value = value;
+        enableWrite.transferIndex = transfers.size();
+        if (enableWrite.readyStatus < 0) throw PendingEnable{reg};
+    }
     if (bank == 4 && reg == 2) {
         // The capture models a working address selector even if device data writes are refused.
         capture_json::check(hasSelector(value), "Missing selected EC register set");
@@ -245,7 +251,7 @@ Tr5FirstApplyResult runFields(Tr5FirstApplyBus &bus, const std::map<std::string,
     result.editEnd = bus.transfers.size();
     try {
         applyTr5FirstEnable(bus, checked);
-    } catch (const PendingEnableRead &pending) {
+    } catch (const PendingEnable &pending) {
         result.waitingOn = pending.reg;
         result.noticeAfter = bus.transfers.size();
         result.transferControls.resize(result.noticeAfter, "checkBox");
@@ -405,10 +411,19 @@ void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &res
                          const Tr5FirstEdits *overrides) {
     using namespace capture_json;
     auto bus = makeTr5RefreshBus(inputs);
+    if (inputs.has("enable_write_capture"))
+        bus.enableWrite.configure(inputs.at("enable_write_capture"));
     const auto &fileEdits = inputs.at("edits");
     check(fileEdits.kind == Json::Object, "Expected original QLineEdit names and text");
     Tr5FirstEdits actual;
     actual.checked = boolean(inputs.at("checked")) ? 1 : 0;
+    if (bus.enableWrite.reg >= 0) {
+        check(actual.checked || (bus.enableWrite.reg != 0x58 && bus.enableWrite.reg != 0x5c),
+              "Unchecked first Apply does not attempt this captured Enable write");
+        check(bus.waitBeforeNotice < 0, "An incomplete Enable read precedes every captured Enable write");
+        check(bus.enableWrite.readyStatus >= 0 || bus.waitDuringRefresh < 0,
+              "A pending Enable write cannot reach an observed refresh wait");
+    }
     actual.readTmcGrid = inputs.has("tmc_grid_read") && boolean(inputs.at("tmc_grid_read")) ? 1 : 0;
     std::array<std::uint8_t,2> gridReplies{};
     const bool hasGridReplies = inputs.has("tmc_grid_bytes");
@@ -445,10 +460,23 @@ void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &res
     result.firstEdits = actual;
     result.tmcState = bus.tmcState();
     for (std::size_t i = 0; i < run.noticeAfter; ++i) {
+        if (bus.enableWrite.reached && bus.enableWrite.transferIndex == i)
+            bus.enableWrite.appendWire(result);
         const auto &op = bus.transfers[i];
         const char *label = op.smb ? (op.write ? "SMB write" : "SMB read") : (op.write ? "EC write" : "EC read");
         result.fields.emplace_back(run.transferControls[i], label, rawTransfer(op),
             op.write ? (op.accepted ? "Accepted by simulation" : "Rejected by simulation") : std::to_string(op.value));
+    }
+    const bool writePending = bus.enableWrite.reached && bus.enableWrite.readyStatus < 0;
+    if (writePending) bus.enableWrite.appendWire(result);
+    if (bus.enableWrite.reg >= 0) {
+        if (!bus.enableWrite.reached)
+            result.fields.emplace_back("checkBox", "Enable write capture inactive",
+                                       hexValue(static_cast<unsigned>(bus.enableWrite.reg), 2),
+                                       "Edited checkbox skips this register");
+        for (const auto reg : enableRegs)
+            result.fields.emplace_back("enable_bank2_" + hexValue(reg, 2).substr(2), "Stored Enable byte",
+                                       hexValue(reg, 2), std::to_string(bus.storedEnable(reg)));
     }
     if (run.noticeShown) result.fields.emplace_back("pushButton", "Write", "", "Applied!");
     if (run.noticeShown && fullRefresh) {
@@ -462,6 +490,10 @@ void decodeTr5FirstApply(const capture_json::Json &inputs, BoardPanelResult &res
             result.firstEnableReadback = (run.enableByte & 8) ? 1 : 0;
             result.fields.emplace_back("checkBox", "Enable", rawTransfer(bus.transfers.back()),
                                        result.firstEnableReadback ? "true" : "false");
+        } else if (writePending) {
+            result.firstEnableReadback = -1;
+            result.detail = "Waiting for the Enable write input buffer before Applied!";
+            if (fullRefresh) appendTr5BeforeRefreshDisplay(inputs, result);
         } else {
             result.firstEnableReadback = -1;
             result.detail = run.noticeShown ? "Waiting for Enable readback after Applied!" : "Waiting for Enable data before Applied!";

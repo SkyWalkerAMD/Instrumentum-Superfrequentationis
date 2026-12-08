@@ -42,10 +42,16 @@ AmdGraniteHobPmTargetRow compareAmdGraniteHobPmTargetRow(const AmdGraniteCoreSta
     result.postAverageMultiplier = row == 11 ? 100u : 1u;
     result.sourceOperation = "binary32";
     if (row == 7) result.sourceOperation = "upper unsigned 16 bits converted to binary32";
-    if (row == 8) result.sourceOperation = "binary32 multiplied by binary32[0x1302c], then by 1/65536 during accumulation";
+    if (row == 8) {
+        result.sourceOperation = "binary32 multiplied by binary32[0x1302c], then by 1/65536 during accumulation. "
+            "Only a nonzero byte[0x7820] and nonzero elapsed counter update word[0x12884] and source[0x12888]. "
+            "Both state blocks use configuration index 0; each target samples its first local block.";
+        result.legacyQuirk = GranitePmRow8RetentionQuirk;
+    }
     // legacy_quirk: when byte[0x7829] is zero the sensor update retains the
     // previous local word at 0x12810; the collector still includes that word.
     if (row == 4) result.legacyQuirk = "granite_mp5_target_row4_retains_disabled_sensor";
+    result.commonPowerTag = decodeGranitePmPowerTag(pm);
 
     for (std::size_t target = 0; target < layout.targetSlots.size(); ++target) {
         const int slot = layout.targetSlots[target];

@@ -133,6 +133,7 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
     out.graniteRidge = isGranitePm(version);
     out.capturedBytes = bytes.size(); out.expectedBytes = amdPmTableSize(version);
     if (bytes.size() <= maximumBytes) out.raw = bytes;
+    if (out.graniteRidge) out.commonPowerTag = decodeGranitePmPowerTag(bytes);
     if (!validOptions(options)) { out.error = -EINVAL; out.detail = "Supplied BCLK must be positive and finite"; return out; }
     if (!out.expectedBytes) { out.error = -ENOTSUP; out.detail = "Unsupported exact PM table version"; return out; }
     if (bytes.size() != out.expectedBytes) { out.error = -EMSGSIZE; out.detail = "PM table length does not match its version"; return out; }
@@ -254,7 +255,7 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
                     "Firmware exponential model plus activity polynomial and a nonnegative correction. Disabled CCD state can retain the old value. Model coefficients and physical units remain unverified.":row==2?
                     "Two alternative inputs are broadcast to every present firmware target. Each target selects the second only above its local threshold; equality selects the first. A zero second input reuses the first. Initialization decodes an 8-bit code; later commands use different quantization. The normal update copies the selected input only when its code changes. An alternate firmware branch can retain the old float even after the code changes. Local writes use fixed delays without polling applied values. The host acknowledgement accepts any nonzero target completion and does not prove application. These are not two independently addressed rails or device readback; physical unit unverified.":row==6?
                     "Unsigned 32-bit counter delta times 0.1 / elapsed before averaging. Absolute timer rate and counter event are unverified.":
-                    "Reconstructed counter delta times a shared reciprocal scale and 100 / elapsed. Firmware then multiplies by the shared parameter times 0.05 / 65536 before accumulation. Preserve operation order; physical unit remains unverified.";
+                    "Reconstructed counter delta times a shared reciprocal scale and 100 / elapsed. A disabled producer or zero elapsed time retains the previous count and source. Each independent sample multiplies the source by the current first-block coefficient (index 0 parameter times 0.05) and by 1/65536 before accumulation. The counter event and physical unit remain unverified.";
             }
             if(row==3) { v.name="CCD sensor maximum A (averaged)"; v.unit="deg C"; }
             if(row==4) { v.name="CCD sensor maximum B (conditional, averaged)"; v.unit="deg C"; }
@@ -461,6 +462,8 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             ",\"request_policy_value\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (s.graniteRidge && ((v.group=="core_storage" && v.row==3) || (v.group=="ccd_storage" && v.row==5))) out +=
             ",\"frequency_model\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
+        if (s.graniteRidge && v.group=="ccd_storage" && v.row==8)
+            out += ",\"legacy_quirk\":" + quote(GranitePmRow8RetentionQuirk);
         if (s.graniteRidge && v.group=="ccd_storage" && v.row==10) out +=
             ",\"fused_frequency_policy\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (s.graniteRidge && v.group=="core_storage") out +=
@@ -490,6 +493,19 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
     out += "],\"firmware_ccd_arrays\":[";
     appendFields(s.firmwareCcds);
     out += "],\"platform\":" + quote(s.graniteRidge ? "granite-ridge" : "shimada");
+    if (s.graniteRidge) {
+        const auto &tag = s.commonPowerTag;
+        out += ",\"common_word_295\":{\"byte_offset\":" + std::to_string(GranitePmPowerTagOffset) +
+            ",\"byte_count\":" + std::to_string(tag.byteCount) + ",\"raw_bytes\":" + quote(tag.bytesHex) +
+            ",\"firmware_label\":" + (tag.label.empty() ? "null" : quote(tag.label)) +
+            ",\"physical_power_source_verified\":false}";
+        if (!s.row8Comparison.inputJson.empty())
+            out += ",\"granite_row8_input\":" + s.row8Comparison.inputJson +
+                ",\"granite_row8_comparison\":" + s.row8Comparison.resultJson;
+        if (!s.powerTagComparison.inputJson.empty())
+            out += ",\"granite_power_tag_input\":" + s.powerTagComparison.inputJson +
+                ",\"granite_power_tag_comparison\":" + s.powerTagComparison.resultJson;
+    }
     if(s.graniteRidge) out += ",\"core_command_mapping\":{\"evidence\":\"granite-smu-98.84.0-static\","
         "\"smt_target_stride\":32,\"non_smt_target_stride\":16,\"enabled_core_ranks_compacted\":true,"
         "\"runtime_masks_required\":true,\"command_indexes_are_pm_slots\":false,\"command_indexes_are_os_cpu_ids\":false,"
@@ -530,7 +546,19 @@ AmdPmSnapshot parseAmdPmCapture(const std::string &input) {
             check(bool(n >> options.bclkMHz) && n.eof() && validOptions(options), "BCLK must be positive and finite");
         }
         out = decodeAmdPm(bytes, version, options);
-    } catch (const std::invalid_argument &e) { out.error = -EINVAL; out.detail = e.what(); }
+        if (record->has("granite_row8_input") || record->has("granite_power_tag_input")) {
+            check(out.graniteRidge, "The supplied producer inputs require a Granite PM table");
+            // Unrelated non-finite PM words retain their original per-field
+            // error. Their contents do not prevent an independent comparison.
+            if (out.error && out.error != -EDOM) return out;
+            if (record->has("granite_row8_input"))
+                out.row8Comparison = compareGranitePmRow8(record->at("granite_row8_input"), version, bytes);
+            if (record->has("granite_power_tag_input"))
+                out.powerTagComparison = compareGranitePmPowerTag(record->at("granite_power_tag_input"), out.commonPowerTag);
+            if (!out.row8Comparison.summary.empty()) out.detail += " " + out.row8Comparison.summary;
+            if (!out.powerTagComparison.summary.empty()) out.detail += " " + out.powerTagComparison.summary;
+        }
+    } catch (const std::invalid_argument &e) { out = AmdPmSnapshot{}; out.error = -EINVAL; out.detail = e.what(); }
     return out;
 }
 AmdPmDriverRead readAmdPmDriver(const AmdPmReader &reader, const AmdPmOptions &options) {

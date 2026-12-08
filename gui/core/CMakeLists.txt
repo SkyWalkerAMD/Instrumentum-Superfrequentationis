@@ -12,6 +12,8 @@ add_library(octool_core STATIC amd_pstates.cpp hardware.cpp helper_protocol.cpp 
     r4_w790_a.cpp r4_w790_b.cpp r4_w890_a.cpp r4_w890_b.cpp
     r4_wrx90_a.cpp r4_wrx90_b.cpp r4_trx50_a.cpp r4_trx50_b.cpp
     r4_z790_a.cpp r4_z790_b.cpp r4_x870e_a.cpp r4_x870e_b.cpp
+    r5_w790_a.cpp r5_w790_b.cpp r5_w890_a.cpp r5_w890_b.cpp r5_wrx90_b.cpp
+    r5_trx50_a.cpp r5_z790_a.cpp r5_z790_b.cpp r5_x870e_a.cpp
     register_update.cpp intel_controls.cpp intel_oc.cpp intel_turbo.cpp intel_uncore.cpp intel_energy.cpp intel_thermal.cpp intel_limits.cpp amd_smu.cpp amd_curve.cpp amd_pbo.cpp amd_pm.cpp amd_umc.cpp umc_capture.cpp amd_topology.cpp spd.cpp intel_memory.cpp intel_mchbar.cpp intel_clock.cpp)
 target_include_directories(octool_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(octool_core PUBLIC Threads::Threads)
@@ -26,6 +28,8 @@ if(BUILD_TESTING)
     foreach(component board_w790 board_w890 board_wrx90e board_trx50
             r4_w790_a r4_w790_b r4_w890_a r4_w890_b r4_wrx90_a r4_wrx90_b r4_trx50_a r4_trx50_b
             r4_z790_a r4_z790_b r4_x870e_a r4_x870e_b
+            r5_w790_a r5_w790_b r5_w890_a r5_w890_b r5_wrx90_a r5_wrx90_b r5_trx50_a r5_trx50_b
+            r5_z790_a r5_z790_b r5_x870e_a r5_x870e_b
             pstates hardware helper_protocol platform memory amd_apob intel_oc intel_turbo intel_uncore intel_energy intel_thermal intel_limits intel_avx intel_bclk_voltage intel_iccmax intel_pl4 intel_vf intel_tvb intel_tvb_table intel_tvb_table_edit amd_curve amd_curve_all amd_pbo amd_pbo_query amd_power_adjustment amd_pbo_fmax amd_granite_fmax amd_granite_scalar amd_granite_mapping amd_granite_core_status amd_granite_controls amd_granite_curve amd_granite_shaper amd_pbo_limits amd_oc amd_oc_cores amd_pm amd_pm_native amd_granite_pm umc_capture spd intel_memory intel_clock)
         add_executable(${component}_core_test ../tests/${component}_core_test.cpp)
         target_link_libraries(${component}_core_test PRIVATE octool_core)

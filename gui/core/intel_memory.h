@@ -37,7 +37,7 @@ struct IntelAdlTimingTransaction {
     std::string field;
 };
 struct IntelAdlTimingMmio {
-    enum State { Missing, Read, MappingFailed, ReadError, KmodResult, MappingUnobserved } state = Missing;
+    enum State { Missing, Read, MappingFailed, ReadError, KmodResult, MappingUnobserved, MappedWordMissing } state = Missing;
     std::uint32_t offset = 0, raw = 0;
     enum RequestStatus { NotRecorded, Ok, Error } requestStatus = NotRecorded;
     std::vector<std::uint64_t> completionReads;
@@ -54,9 +54,13 @@ struct IntelAdlTimingCapture {
     std::vector<IntelAdlTimingTransaction> transactions;
     unsigned version = 1;
     IntelAdlTimingMmio tppdMmio;
-    // Contiguous observations from the four adjacent rows of the MMIO window.
+    // Contiguous observations from the selected MMIO timing group.
     std::vector<IntelAdlTimingMmio> mmioRows;
     bool mmioCaptureTimedOut = false, mmioSetTextObserved = false;
+    IntelAdlTimingMmio followingMmio;
+    bool hasTrefsbrdSources = false;
+    IntelAdlTimingMmio trefsbrdMmio;
+    std::array<std::uint64_t, 4> trefsbrdMailboxRtl{};
 };
 struct IntelAdlTimingField {
     const char *name;
@@ -84,12 +88,14 @@ struct IntelMemorySnapshot {
     bool adlMailbox = false, adlMmioGroup = false;
     IntelAdlTimingCapture adl;
     unsigned adlPresenceMask = 0, adlTargetId = 0;
-    std::array<IntelAdlTimingResult, 4> adlResults{};
+    std::array<IntelAdlTimingResult, 7> adlResults{};
     std::uint32_t adlTppdOffset = 0;
     bool adlTppdPreviousRowIncomplete = false;
 };
 // Compares captured display numbers and their read status across the two windows.
 const char *intelAdlTppdComparison(const IntelMemorySnapshot &snapshot);
+void decodeIntelAdlTimingReply(const IntelAdlTimingTransaction &transaction, const IntelAdlTimingField &field,
+                               IntelMemoryValue &value, IntelAdlTimingResult &result);
 // V1: 12 registers / 30 fields. V2: 14 / 43 adds RTL and power-down.
 // V3: 18 / 57 adds refresh policy, self-refresh and ZQ calibration.
 // V4: 19 / 68 adds DDRIO low-power timing and indication configuration.

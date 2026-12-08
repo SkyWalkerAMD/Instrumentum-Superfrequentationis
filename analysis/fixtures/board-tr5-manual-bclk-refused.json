@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "tr5",
+  "pci_vendor": 4130,
+  "dmi_product": "TrX50",
+  "action": "manual-bclk-apply",
+  "inputs": {
+    "source": "windows",
+    "root_device_id": 5284,
+    "tr5_menu_flag": false,
+    "d2_status": 0,
+    "edits": {"d1_5": "125", "d1_6": "160"},
+    "strap": 1,
+    "scratch": ["0x4d430001", "0x42430002"],
+    "pages": [{"page": 1, "fd1": 99, "fd0": 49, "fraction": 268435456}],
+    "refused": ["write-fd1/block", "write-fd0/block"],
+    "refresh_after_apply": false
+  }
+}

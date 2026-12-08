@@ -8,6 +8,7 @@
 #include "core/r4_x870e_a.h"
 #include "core/r4_x870e_b.h"
 #include "core/board_panel.h"
+#include "core/r5_w890_a.h"
 #include "core/tr5_first_apply.h"
 #include "core/spd.h"
 #include "platform/linux_inventory.h"
@@ -672,6 +673,14 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
         QString("Offline preview in counts. The file supplies the baseline and saved offsets. "
             "File origin, active settings and device application are unverified.");
     shaperSummary_ = source + detail + "\n" + QString::fromLatin1(graniteShaperBaselineReference());
+    if (compare) {
+        QStringList masks;
+        for (const auto mask : comparison.tierMatchMasks) masks << QString::number(mask);
+        shaperSummary_ += QString("\nMatched temperature columns (bits 0–2, tiers 0–4): %1. "
+            "With one in-order send, unknown initial values and no intervening writes, "
+            "0 to %2 complete tiers are consistent with this table.")
+            .arg(masks.join(", ")).arg(comparison.maxCompletedPrefix);
+    }
     if (compareHost)
         shaperSummary_ += QString("\nHost and SMU files: %1/15 baselines and %2/15 saved offsets match. "
             "The 0x594-byte upload prefix %3. Same-boot origin is unverified.")
@@ -1525,6 +1534,10 @@ bool AmdTuningPanel::showCoreStatusRecord() {
         coreStatusSummary_ = QString("PM target row %1 · MP5 source %2 · accumulator offset %3 · %4 · post-average multiplier %5")
             .arg(targetRow.row).arg(hexValue(targetRow.mp5SourceAddress, 4)).arg(hexValue(targetRow.accumulatorOffset, 2))
             .arg(QString::fromLatin1(targetRow.sourceOperation)).arg(targetRow.postAverageMultiplier);
+        const auto &tag = targetRow.commonPowerTag;
+        coreStatusSummary_ += QString("\nPM word 295 at byte 1180: %1 · firmware label %2. Physical power source unverified.")
+            .arg(QString::fromStdString(tag.bytesHex),
+                 tag.label.empty() ? QString("unknown") : QString("'%1'").arg(QString::fromStdString(tag.label)));
         if (*targetRow.legacyQuirk) coreStatusSummary_ += "\nlegacy_quirk: " + QString::fromLatin1(targetRow.legacyQuirk);
         if (coreStatusRecordOffset_ >= 0)
             coreStatusSummary_ += QString("\nFirst matching HOB at byte offset %1.").arg(coreStatusRecordOffset_);
@@ -1604,6 +1617,15 @@ bool AmdTuningPanel::loadTopologyRecord(const QString &path, const QString &desc
             append(table_, {"Descriptor support byte", hexValue(pair.support, 1)});
             append(table_, {"Descriptor address", hexValue(pair.pointer, 8)});
             append(table_, {"Declared / captured bytes", QString("%1 / %2").arg(pair.declaredBytes).arg(qulonglong(pair.capturedBytes))});
+        } else if (pair.descriptorPrefix.capturedBytes) {
+            const auto &prefix = pair.descriptorPrefix;
+            append(table_, {"Descriptor HOB offset", QString::number(qulonglong(prefix.offset))});
+            append(table_, {"Captured / declared HOB bytes",
+                QString("%1 / %2").arg(qulonglong(prefix.capturedBytes)).arg(qulonglong(prefix.hobLength))});
+            if (prefix.hasSupport()) append(table_, {"Descriptor support byte", hexValue(prefix.support, 1)});
+            if (prefix.hasDeclaredBytes()) append(table_, {"Declared APOB bytes", QString::number(prefix.declaredBytes)});
+            append(table_, {"Descriptor address", prefix.hasPointer() ? hexValue(prefix.pointer, 8) : QString("Incomplete")});
+            append(table_, {"Firmware support gate", QString::fromLatin1(prefix.providerSupportGate())});
         }
         if (pair.error) { status_->setText(QString::fromStdString(pair.detail)); return false; }
         t = pair.topology;
@@ -1850,20 +1872,36 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     boardLoadlineEditor_ = new QWidget(board);
     auto *editorLayout = new QVBoxLayout(boardLoadlineEditor_);
     editorLayout->setContentsMargins(0, 0, 0, 0);
-    auto *inputRow = new QHBoxLayout;
-    editorLayout->addLayout(inputRow);
-    const char *const inputIds[] = {"boardVcore0Edit", "boardVcore1Edit", "boardThirdEdit"};
+    auto *inputGrid = new QGridLayout;
+    editorLayout->addLayout(inputGrid);
+    const char *const inputIds[] = {"boardVcore0Edit", "boardVcore1Edit", "boardThirdEdit", "boardFourthEdit",
+                                    "boardPanelEdit5", "boardPanelEdit6", "boardPanelEdit7", "boardPanelEdit8"};
     for (std::size_t i = 0; i < boardInputs_.size(); ++i) {
         boardInputs_[i] = edit(inputIds[i], {}, boardLoadlineEditor_);
         boardInputLabels_[i] = new QLabel(boardLoadlineEditor_);
         boardInputLabels_[i]->setBuddy(boardInputs_[i]);
-        inputRow->addWidget(boardInputLabels_[i]);
-        inputRow->addWidget(boardInputs_[i]);
+        const int row = static_cast<int>(i / 4), col = 2 * static_cast<int>(i % 4);
+        inputGrid->addWidget(boardInputLabels_[i], row, col);
+        inputGrid->addWidget(boardInputs_[i], row, col + 1);
     }
     auto *applyLoadline = new QPushButton("Simulate Apply", boardLoadlineEditor_);
     applyLoadline->setObjectName("boardLoadlineApply");
-    inputRow->addWidget(applyLoadline);
-    description("Each run starts from the captured device values. Leave a field empty to skip its write.",
+    boardMcSelectors_ = new QWidget(boardLoadlineEditor_);
+    auto *mcLayout = new QHBoxLayout(boardMcSelectors_);
+    mcLayout->setContentsMargins(0, 0, 0, 0);
+    const char *const mcLabels[] = {"IOut", "Temperature", "DVID up", "DVID down"};
+    for (std::size_t i = 0; i < boardMcCombos_.size(); ++i) {
+        auto *combo = new QComboBox(boardMcSelectors_);
+        combo->setObjectName("boardMcCombo" + QString::number(static_cast<unsigned>(i)));
+        auto *label = new QLabel(QString::fromLatin1(mcLabels[i]), boardMcSelectors_);
+        label->setBuddy(combo);
+        mcLayout->addWidget(label);
+        mcLayout->addWidget(combo);
+        boardMcCombos_[i] = combo;
+    }
+    editorLayout->addWidget(boardMcSelectors_);
+    editorLayout->addWidget(applyLoadline, 0, Qt::AlignLeft);
+    description("Each Apply replays the selected action from the captured device values.",
                 editorLayout, boardLoadlineEditor_);
     boardLayout->addWidget(boardLoadlineEditor_);
     boardFirstEditor_ = new QWidget(board);
@@ -1899,7 +1937,7 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     clearBoardEditors();
     boardFields_ = table({"Control", "Field", "Raw input", "Display", "Original visibility"}, board, boardLayout);
     boardFields_->setObjectName("boardPanelFields");
-    boardStatus_ = description("Open a simulated W790, W890, WRX90E or TRX50 panel capture.", boardLayout, board);
+    boardStatus_ = description("Open a simulated W790, W890, WRX90E, TRX50 or Z790 panel capture.", boardLayout, board);
     boardStatus_->setObjectName("boardPanelStatus");
     connect(openBoard, &QPushButton::clicked, this, [this] {
         const auto path = QFileDialog::getOpenFileName(this, "Open board capture", {}, "JSON capture (*.json);;All files (*)");
@@ -1907,11 +1945,21 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     });
     connect(applyLoadline, &QPushButton::clicked, this, [this] {
         if (boardCapture_.empty()) return;
-        if (!boardW790Action_.empty()) {
+        if (boardMcRow_ >= 0) {
+            const auto names = octool::core::w890McControlNames(static_cast<unsigned>(boardMcRow_));
             std::map<std::string, std::string> edits;
-            for (std::size_t i = 0; i < boardW790Controls_.size(); ++i)
-                edits.emplace(boardW790Controls_[i], boardInputs_[i]->text().toStdString());
-            showBoardPanelResult(octool::core::simulateW790PanelEdit(boardCapture_, boardW790Action_, edits));
+            for (std::size_t i = 0; i < names.size(); ++i) {
+                const auto value = i < 3 ? boardInputs_[i]->text().toStdString()
+                    : boardMcCombos_[i - 3]->currentData().toString().toStdString();
+                if (value != boardMcOriginal_.at(names[i])) edits.emplace(names[i], value);
+            }
+            showBoardPanelResult(octool::core::simulateBoardPanelEdit(boardCapture_, edits));
+        } else if (!boardPanelControls_.empty()) {
+            std::map<std::string, std::string> edits;
+            for (std::size_t i = 0; i < boardPanelControls_.size(); ++i)
+                edits.emplace(boardPanelControls_[i], boardInputs_[i]->text().toStdString());
+            showBoardPanelResult(boardW790Action_.empty() ? octool::core::simulateBoardPanelEdit(boardCapture_, edits)
+                : octool::core::simulateW790PanelEdit(boardCapture_, boardW790Action_, edits));
         } else {
             showBoardPanelResult(octool::core::simulateBoardLoadlineEdit(boardCapture_,
                 boardInputs_[0]->text().toStdString(), boardInputs_[1]->text().toStdString()));
@@ -1934,12 +1982,18 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
 void MemoryBoardPanel::clearBoardEditors() {
     boardCapture_.clear();
     boardW790Action_.clear();
-    boardW790Controls_.clear();
+    boardPanelControls_.clear();
+    boardMcRow_ = -1;
+    boardMcOriginal_.clear();
+    boardMcSelectors_->hide();
     boardReadTmcGrid_->setChecked(false);
     boardReadTmcGrid_->hide();
-    for (auto *input : boardInputs_) input->clear();
-    boardInputs_[2]->hide();
-    boardInputLabels_[2]->hide();
+    for (std::size_t i = 0; i < boardInputs_.size(); ++i) {
+        boardInputs_[i]->clear();
+        boardInputs_[i]->setToolTip({});
+        boardInputs_[i]->hide();
+        boardInputLabels_[i]->hide();
+    }
     boardLoadlineEditor_->setEnabled(false);
     boardLoadlineEditor_->hide();
     for (const auto &field : boardFirstFields_) field.second->clear();
@@ -1962,25 +2016,53 @@ bool MemoryBoardPanel::loadBoardPanelCapture(const QString &path) {
     const auto result = decodeBoardPanelCapture(capture);
     showBoardPanelResult(result);
     if (result.error) return false;
-    if (!result.w790EditValues().empty() || (result.panel == "tr5_mb2" &&
+    if (result.w890McRow >= 0 || !result.panelTextEdits.empty() || !result.w790EditValues().empty() || (result.panel == "tr5_mb2" &&
                                (result.action == "loadline-apply" || result.action == "loadline-refresh"))) {
         boardCapture_ = std::move(capture);
-        if (!result.w790EditValues().empty()) {
-            boardW790Action_ = result.action;
-            for (const auto &control : w790EditControls()) {
-                if (boardW790Action_ != control.action) continue;
-                const auto i = boardW790Controls_.size();
-                boardW790Controls_.emplace_back(control.control);
-                boardInputLabels_.at(i)->setText(QString::fromLatin1(control.label));
-                boardInputLabels_[i]->show();
-                boardInputs_[i]->setText(QString::fromStdString(result.w790EditValues().at(control.control)));
-                boardInputs_[i]->show();
+        const auto showInput = [this](std::size_t i, const QString &caption, const std::string &value,
+                                      const std::string &control) {
+            boardInputLabels_.at(i)->setText(caption);
+            boardInputLabels_[i]->show();
+            boardInputs_[i]->setText(QString::fromStdString(value));
+            boardInputs_[i]->setToolTip(QString::fromStdString(control));
+            boardInputs_[i]->show();
+        };
+        if (result.w890McRow >= 0) {
+            boardMcRow_ = result.w890McRow;
+            boardMcOriginal_ = result.w890McEdits;
+            const auto names = w890McControlNames(static_cast<unsigned>(boardMcRow_));
+            const char *const textLabels[] = {"VMin (mV)", "VMax (mV)", "LL (mΩ)"};
+            for (std::size_t i = 0; i < 3; ++i) {
+                showInput(i, QString::fromUtf8(textLabels[i]), boardMcOriginal_.at(names[i]), names[i]);
+            }
+            for (std::size_t i = 0; i < boardMcCombos_.size(); ++i) {
+                auto *combo = boardMcCombos_[i];
+                combo->clear();
+                combo->addItem("No selection", "-1");
+                for (int index = 0; index <= W890McMaximumIndices[i]; ++index)
+                    combo->addItem(QString::number(index), QString::number(index));
+                const auto recorded = QString::fromStdString(boardMcOriginal_.at(names[i + 3]));
+                if (combo->findData(recorded) < 0)
+                    combo->addItem("Captured index " + recorded, recorded);
+                combo->setCurrentIndex(combo->findData(recorded));
+                combo->setToolTip(QString::fromStdString(names[i + 3]));
+            }
+            boardMcSelectors_->show();
+        } else if (!result.panelTextEdits.empty() || !result.w790EditValues().empty()) {
+            auto textFields = result.panelTextEdits;
+            if (textFields.empty()) {
+                boardW790Action_ = result.action;
+                for (const auto &control : w790EditControls())
+                    if (result.action == control.action)
+                        textFields.push_back({control.control, control.label, result.w790EditValues().at(control.control)});
+            }
+            for (const auto &field : textFields) {
+                showInput(boardPanelControls_.size(), QString::fromStdString(field.label), field.value, field.control);
+                boardPanelControls_.push_back(field.control);
             }
         } else {
-            boardInputLabels_[0]->setText("VCore0 LL");
-            boardInputLabels_[1]->setText("VCore1 LL");
-            boardInputs_[0]->setText(QString::fromStdString(result.vcore0Input));
-            boardInputs_[1]->setText(QString::fromStdString(result.vcore1Input));
+            showInput(0, "VCore0 LL", result.vcore0Input, {});
+            showInput(1, "VCore1 LL", result.vcore1Input, {});
         }
         boardLoadlineEditor_->setEnabled(true);
         boardLoadlineEditor_->show();
