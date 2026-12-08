@@ -37,7 +37,9 @@
 #include <algorithm>
 #include <cassert>
 #include <cerrno>
+#include <cstdint>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <sstream>
 #include <fstream>
@@ -773,7 +775,7 @@ void rawRegisters() {
         assert(device.requests.back().write && device.requests.back().value == UINT64_MAX);
         assert(result.find("\"submitted\":\"0xffffffffffffffff\"") != std::string::npos);
     }
-    for (unsigned width : {1,2,4,8}) {
+    for (unsigned width : {1u,2u,4u,8u}) {
         const auto count = device.requests.size();
         const auto w = std::to_string(width);
         const auto address = std::to_string(UINT64_MAX - width + 1);
@@ -782,7 +784,7 @@ void rawRegisters() {
         assert(device.requests.size() == count + 2 && device.requests.back().address == UINT64_MAX - width + 1);
         assert(device.requests.back().space == Space::Memory && device.requests.back().width == int(width));
     }
-    for (unsigned width : {1,2,4}) {
+    for (unsigned width : {1u,2u,4u}) {
         const auto w = std::to_string(width), address = std::to_string(256 - width);
         command(device, {"register-read", "--space", "pci", "--bus", "255", "--device", "31", "--function", "7", "--address", address, "--width", w}, 0);
         command(device, {"register-write", "--space", "pci", "--bus", "255", "--device", "31", "--function", "7", "--address", address, "--width", w, "--value", "0", "--apply"}, 0);
@@ -843,7 +845,7 @@ void energyCommands() {
         assert(!d.writes && d.reads == 1 && !d.wrongCpu);
     }
     for (const char *field : {"efficient-turbo", "race-to-halt"})
-        for (auto raw : {UINT64_C(0), UINT64_MAX, UINT64_C(0xa5c3211098600243)}) for (unsigned enabled : {0,1}) {
+        for (auto raw : {UINT64_C(0), UINT64_MAX, UINT64_C(0xa5c3211098600243)}) for (unsigned enabled : {0u,1u}) {
             IntelEnergyFixture d; d.regs[0x1fc] = raw;
             const auto mask = UINT64_C(1) << (std::string(field) == "efficient-turbo" ? 19 : 20);
             const auto expected = enabled ? raw & ~mask : raw | mask;
@@ -885,7 +887,7 @@ void energyCommands() {
 }
 void uncoreCommands() {
     const std::vector<std::string> args = {"intel-uncore-set", "--cpu", "130", "--minimum-ratio", "12", "--maximum-ratio", "42", "--apply"};
-    for (unsigned model : {0xb7, 0x8f}) {
+    for (unsigned model : {0xb7u, 0x8fu}) {
         IntelUncoreFixture d; d.model = model; const auto original = d.regs[0x620];
         command(d, {"intel-uncore-read", "--cpu", "130"}, 0);
         assert(!d.writes && !d.wrongCpu);
@@ -1129,6 +1131,10 @@ void offlineUmcDoesNotCreateBackend() {
     assert(octool::platform::readBoundedFile(std::string(path) + '\0' + "suffix", buffer, 65536) == -EINVAL);
     assert(!opens);
 }
+void writeFixtureBytes(std::ostream &out, const std::vector<std::uint8_t> &bytes) {
+    assert(bytes.size() <= static_cast<std::uintmax_t>(std::numeric_limits<std::streamsize>::max()));
+    out.write(reinterpret_cast<const char *>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+}
 void offlineTopologyDoesNotCreateBackend() {
     char path[]="/tmp/octool-apob-XXXXXX"; const int fd=mkstemp(path); assert(fd>=0); close(fd);
     struct Remove { const char *path; ~Remove() { unlink(path); } } cleanup{path};
@@ -1143,7 +1149,7 @@ void offlineTopologyDoesNotCreateBackend() {
         if(mode>=8) b=amd_apob_fixture::container(mode==10);
         if(mode==9) amd_apob_fixture::word(b,548,0); // Malformed tail after valid record.
         if(mode==11) amd_apob_fixture::word(b,84,4); // No topology record.
-        { std::ofstream file(path,std::ios::binary); file.write(reinterpret_cast<const char*>(b.data()),b.size()); }
+        { std::ofstream file(path,std::ios::binary); writeFixtureBytes(file, b); }
         std::vector<std::string> args={"amd-topology-decode","--file",path};
         if(mode==5) args.back()=std::string(path)+".missing";
         if(mode==6) args.resize(1);
@@ -1179,7 +1185,7 @@ void offlineTopologyDoesNotCreateBackend() {
     for (const auto &scenario : selectors) {
         {
             std::ofstream file(path, std::ios::binary);
-            file.write(reinterpret_cast<const char *>(scenario.bytes.data()), scenario.bytes.size());
+            writeFixtureBytes(file, scenario.bytes);
         }
         std::ostringstream out;
         assert(run({"amd-topology-decode", "--file", path, "--apob-instance", scenario.instance},
@@ -1208,7 +1214,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         bytes.resize(1428 + mode);
         if (mode == 1) bytes.resize(1427);
         std::ofstream file(path, std::ios::binary);
-        file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+        writeFixtureBytes(file, bytes);
         file.close();
         std::ostringstream out;
         assert(run({"amd-curve-shaper-preview", "--file", path}, out, factory) == (mode ? 3 : 0));
@@ -1222,7 +1228,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
     bytes.resize(1428);
     {
         std::ofstream file(path, std::ios::binary);
-        file.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+        writeFixtureBytes(file, bytes);
     }
     std::vector<std::uint8_t> validTable(60);
     granite_shaper_fixture::putWord(validTable, 0, 0xc2c60000u); // Tier 0, point 0: -99.
@@ -1243,7 +1249,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         if (mode == 8) setWord(14, 0x00000001u); // Subnormal payload.
         if (mode != 9) {
             std::ofstream file(mp5Path, std::ios::binary);
-            file.write(reinterpret_cast<const char *>(table.data()), table.size());
+            writeFixtureBytes(file, table);
         }
         std::ostringstream reply;
         const auto input = mode == 9 ? mp5Path + ".missing" : mp5Path;
@@ -1255,7 +1261,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
     assert(run({"amd-curve-shaper-preview", "--save-area", ""}, out, factory) == 2);
     {
         std::ofstream file(mp5Path, std::ios::binary);
-        file.write(reinterpret_cast<const char *>(validTable.data()), validTable.size());
+        writeFixtureBytes(file, validTable);
     }
     const auto captured = granite_shaper_fixture::saveArea(bytes);
     for (unsigned mode = 0; mode < 7; ++mode) {
@@ -1268,7 +1274,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
         if (mode == 6) area.resize(cursor + 3);
         {
             std::ofstream file(path, std::ios::binary);
-            file.write(reinterpret_cast<const char *>(area.data()), area.size());
+            writeFixtureBytes(file, area);
         }
         std::vector<std::string> args{"amd-curve-shaper-preview", "--save-area", path};
         if (mode == 1) args.insert(args.end(), {"--mp5-file", mp5Path});
@@ -1280,7 +1286,7 @@ void offlineShaperPreviewDoesNotCreateBackend() {
     std::copy(bytes.begin(), bytes.end(), localImage.begin() + 0x134c4);
     {
         std::ofstream file(path, std::ios::binary);
-        file.write(reinterpret_cast<const char *>(localImage.data()), localImage.size());
+        writeFixtureBytes(file, localImage);
     }
     assert(run({"amd-curve-shaper-preview", "--smu-local", path, "--mp5-file", mp5Path}, out, factory) == 0);
     assert(run({"amd-curve-shaper-preview", "--smu-local", path, "--file", path}, out, factory) == 2);
@@ -1311,7 +1317,7 @@ void offlineCoreStatusDoesNotCreateBackend() {
         if(mode==16) { bytes=granite_core_status_fixture::bytes(granite_core_status_fixture::vectors[2]); bytes[24+8]=1; }
         if(mode==17) { bytes.resize(524);bytes[2]=0x0c; } // Reject former unaligned synthetic envelope.
         if(mode==18) bytes[2]=0x0c; // Header length must describe the complete aligned record.
-        { std::ofstream file(path,std::ios::binary); file.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()); }
+        { std::ofstream file(path,std::ios::binary); writeFixtureBytes(file, bytes); }
         std::ostringstream out;
         assert(run({"amd-core-status-decode","--file",mode==14?std::string(path)+".missing":path},out,factory)==(mode<4?0:3));
         const auto json=out.str();
@@ -1344,7 +1350,7 @@ void offlineCoreStatusDoesNotCreateBackend() {
     for(const auto &scenario:projections) {
         auto bytes=granite_core_status_fixture::bytes(granite_core_status_fixture::vectors[scenario.fixture]);
         if(scenario.malformed) bytes[8]^=1;
-        { std::ofstream file(path,std::ios::binary); file.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()); }
+        { std::ofstream file(path,std::ios::binary); writeFixtureBytes(file, bytes); }
         std::ostringstream out;
         assert(run({"amd-core-status-decode","--file",path,"--pm-version",scenario.version},out,factory)==(scenario.error?3:0));
         const auto json=out.str();
@@ -1402,7 +1408,7 @@ void apobComparisonCommands() {
                 if (mode != 16) amd_apob_fixture::word(container, 80 + 8, 1);
                 bytes = std::move(container);
             }
-            { std::ofstream f(path,std::ios::binary); f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size()); }
+            { std::ofstream f(path,std::ios::binary); writeFixtureBytes(f, bytes); }
             amd_topology_fixture::CatalogDevice d(cpus); amd_apob_comparison_fixture::configure(d,cpus);
             auto &cpu=d.devices.at(cpus[0]);
             if(mode==7) cpu.package=1u<<28;
@@ -1538,7 +1544,7 @@ void offlineSpdDoesNotCreateBackend() {
         if (scenario == 52) { bytes[17] = 1; octool::test::spdSeal(bytes,0,126); }
         if (scenario == 53) { bytes[41] ^= 1; expected = 3; }
         if (scenario >= 54) bytes = octool::test::spdProfileGeometryFixture(false);
-        if (scenario == 55) bytes[386] &= ~1u;
+        if (scenario == 55) bytes[386] &= 0xfeu;
         if (scenario == 56) { bytes[388] = 1; expected = 3; }
         if (scenario == 57) { bytes.resize(440); expected = 3; }
         if (scenario >= 58) bytes = octool::test::spdProfileGeometryFixture(true);
@@ -1576,7 +1582,7 @@ void offlineSpdDoesNotCreateBackend() {
             if (scenario == 85) bytes[10] = 0xe0;
             if (scenario == 86) bytes[192] = 0x20;
             if (scenario == 89) { bytes[234] = 0x48; std::swap(bytes[4],bytes[8]); std::swap(bytes[6],bytes[10]); }
-            if (scenario == 90) { bytes[234] &= ~0x40; bytes[8] = 255; bytes[10] = 255; }
+            if (scenario == 90) { bytes[234] &= 0xbfu; bytes[8] = 255; bytes[10] = 255; }
             octool::test::spdSeal(bytes,0,510);
             if (scenario == 87) { bytes[10] ^= 1; expected = 3; }
             if (scenario == 88) bytes.resize(236);
@@ -1588,14 +1594,14 @@ void offlineSpdDoesNotCreateBackend() {
             if (scenario == 94) bytes[10] = 0x9d;
             if (scenario == 95) { bytes[10] = 0xe6; bytes[12] = 0x49; }
             if (scenario == 99) bytes[1] = 0x20;
-            if (scenario == 100) { bytes[12] &= ~0x40; bytes[10] = 255; }
+            if (scenario == 100) { bytes[12] &= 0xbfu; bytes[10] = 255; }
             octool::test::spdSeal(bytes,0,126);
             if (scenario == 96) { bytes[10] ^= 1; expected = 3; }
             if (scenario == 97) bytes.resize(128);
             if (scenario == 98) { bytes.resize(127); expected = 3; }
         }
         std::ofstream file(path,std::ios::binary);
-        file.write(reinterpret_cast<const char *>(bytes.data()), std::streamsize(bytes.size())); file.close(); assert(file);
+        writeFixtureBytes(file, bytes); file.close(); assert(file);
         std::ostringstream out; assert(run({"spd-decode", "--file", path},out,factory) == expected);
         if (emit) std::cout << out.str();
         if (!scenario) assert(out.str().find("\"name\":\"Performance\"") != std::string::npos);
@@ -2095,7 +2101,7 @@ void hwpContextCommands() {
     // four source failures and the disabled/failed HWP enable guard.
     for (unsigned mode=0;mode<18;++mode) {
         IntelControlsFixture d; d.expectedCpu=130; d.enableHwpContext();
-        if (mode==1 || mode==2) for (unsigned msr : {0x772,0x775,0x776,0x773,0x777}) d.regs[msr]=mode==1?0:UINT64_MAX;
+        if (mode==1 || mode==2) for (unsigned msr : {0x772u,0x775u,0x776u,0x773u,0x777u}) d.regs[msr]=mode==1?0:UINT64_MAX;
         if (mode==3) d.packageRequest=false;
         if (mode==4) d.peci=false;
         if (mode==5) d.control=false;
@@ -2180,7 +2186,7 @@ void hwpHistoryCommands() {
     }
 }
 void telemetryCommands() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned exponent : {0u,14u,16u,31u}) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned exponent : {0u,14u,16u,31u}) {
         IntelControlsFixture d; d.model=model; d.expectedCpu=130;
         d.regs[0x606]=(d.regs[0x606]&~UINT64_C(0x1f00))|(std::uint64_t(exponent)<<8);
         command(d,{"intel-read","--cpu","130"},0); assert(!d.writes && !d.wrongCpu);
@@ -2198,23 +2204,23 @@ void telemetryCommands() {
     }
 }
 void thermalEventCommands() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned bits : {0u,0xfffu,0xaaau,0x555u}) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned bits : {0u,0xfffu,0xaaau,0x555u}) {
         IntelPackageThermalFixture d; d.model=model; d.regs[0x1b1]|=bits;
         command(d,{"intel-read","--cpu","130"},0); assert(!d.writes && !d.wrongCpu);
     }
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (bool targetFailed : {false,true}) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (bool targetFailed : {false,true}) {
         IntelPackageThermalFixture d; d.model=model; d.regs[0x1b1]|=0xfff;
         d.failRead=targetFailed?2:4;
         command(d,{"intel-read","--cpu","130"},3); assert(!d.writes && !d.wrongCpu);
     }
 }
 void nonTurboRatioCommands() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned ratio : {1u,42u,255u}) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned ratio : {1u,42u,255u}) {
         IntelControlsFixture d; d.model=model; d.expectedCpu=130;
         d.regs[0xce]=UINT64_C(0x876543214000005a) | (std::uint64_t(ratio)<<8);
         command(d,{"intel-read","--cpu","130"},0); assert(!d.writes && !d.wrongCpu);
     }
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (bool denied : {false,true}) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (bool denied : {false,true}) {
         IntelControlsFixture d; d.model=model; d.expectedCpu=130;
         if (denied) d.failRead=5; else d.regs[0xce]&=~UINT64_C(0xff00);
         command(d,{"intel-read","--cpu","130"},3); assert(!d.writes);
@@ -2256,7 +2262,7 @@ void limitsCommands() {
     }
 }
 void thermalCommands() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) {
         IntelThermalFixture d; d.model=model; command(d,{"intel-thermal-read","--cpu","130"},0); assert(!d.writes);
     }
     for (unsigned degrees : {0u,1u,7u,63u}) {
@@ -2815,11 +2821,16 @@ void ocSelectedCoreFailures() {
         assert(d.settings==position+(fault==0?1u:0u) && !d.wrongCpu);
     }
 }
+void eraseOptionPair(std::vector<std::string> &args, std::size_t index) {
+    assert(index < args.size() && args.size() - index >= 2);
+    const auto first = args.begin() + static_cast<std::vector<std::string>::difference_type>(index);
+    args.erase(first, first + 2);
+}
 void ocSelectedCoreInvalidBeforeOpen() {
     const std::vector<std::string> base={"amd-oc-frequency-set","--cpu","130","--scope","cores","--ccd","15","--cores","0,2,7","--mhz","5000","--expect-caps","0x10007","--apply"};
     std::vector<std::vector<std::string>> invalid;
     auto args=base;args.pop_back();invalid.push_back(args);
-    for(std::size_t i=1;i+1<base.size();i+=2){args=base;args.erase(args.begin()+i,args.begin()+i+2);invalid.push_back(args);}
+    for(std::size_t i=1;i+1<base.size();i+=2){args=base;eraseOptionPair(args, i);invalid.push_back(args);}
     for(const char *cores:{"","0,0","2,0","0,8","0,","0,,2"," 0","0, 2","00","0-7","all","0x1","-1","0,2,7,"}) {
         args=base;args[8]=cores;invalid.push_back(args);
     }
@@ -2843,7 +2854,7 @@ void ocInvalidBeforeOpen() {
     for(const auto &base:{mode,freq}) {
         auto args=base;args.pop_back();invalid.push_back(args);
         for(std::size_t i=1;i+1<base.size();i+=2) {
-            args=base;args.erase(args.begin()+i,args.begin()+i+2);invalid.push_back(args);
+            args=base;eraseOptionPair(args, i);invalid.push_back(args);
         }
     }
     for(const char *v:{"true","2","-1","0x1","","1.0"}){auto a=mode;a[4]=v;invalid.push_back(a);}
@@ -2939,7 +2950,7 @@ void graniteControlsInvalidBeforeOpen() {
         auto args=base;args.pop_back();invalid.push_back(args);
         // --platform has a default, whereas explicit CPU and expected state do not.
         for(std::size_t i=1;i+1<base.size();i+=2)if(base[i]!="--platform") {
-            args=base;args.erase(args.begin()+i,args.begin()+i+2);invalid.push_back(args);
+            args=base;eraseOptionPair(args, i);invalid.push_back(args);
         }
         args=base;args[4]="unknown";invalid.push_back(args);
         args=base;args.insert(args.end(),{"--platform","granite-ridge"});invalid.push_back(args);
@@ -2983,7 +2994,7 @@ void graniteMappingCommands() {
 void graniteMappingInvalidBeforeOpen() {
     const std::vector<std::string> base={"amd-granite-map","--version","0x620205","--presence-mask","3","--core-mask0","255","--core-mask1","255","--smt","on"};
     std::vector<std::vector<std::string>> invalid;
-    for(std::size_t i=1;i<base.size();i+=2) {auto a=base;a.erase(a.begin()+i,a.begin()+i+2);invalid.push_back(a);}
+    for(std::size_t i=1;i<base.size();i+=2) {auto a=base;eraseOptionPair(a, i);invalid.push_back(a);}
     for(const char *v:{"true","1","On",""}) {auto a=base;a[10]=v;invalid.push_back(a);}
     for(const char *v:{"-1","0x100000000","2.5","255junk"}) {auto a=base;a[6]=v;invalid.push_back(a);}
     for(const char *v:{"--cpu","--apply","--hardware"}) {auto a=base;a.push_back(v);invalid.push_back(a);}
