@@ -699,7 +699,7 @@
           "w890"
         ],
         "status": "recovered",
-        "measured_outcome_or_gap": "Selected row has seven controls. Normal row edit, returned vector and publication in the covered paths are measured independently of electrical acceptance.",
+        "measured_outcome_or_gap": "The selected row has seven input controls and one Apply button. Normal row edit, returned vector and publication in the covered paths are measured independently of electrical acceptance.",
         "evidence": [
           "docs/validation/r7-w890-inventory.json",
           "docs/validation/r6-w890-b-rea.json",
@@ -713,7 +713,7 @@
           "w890"
         ],
         "status": "recovered",
-        "measured_outcome_or_gap": "Selected row has seven controls. Normal row edit, returned vector and publication in the covered paths are measured independently of electrical acceptance.",
+        "measured_outcome_or_gap": "The selected row has seven input controls and one Apply button. Normal row edit, returned vector and publication in the covered paths are measured independently of electrical acceptance.",
         "evidence": [
           "docs/validation/r7-w890-inventory.json",
           "docs/validation/r5-w890-a-rea.json",

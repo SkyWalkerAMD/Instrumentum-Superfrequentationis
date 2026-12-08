@@ -1005,7 +1005,7 @@
       "platform": "z790",
       "role": "state",
       "source": "r7-z790-state.json",
-      "sha256_lf": "ac2bf6526c47d6c41040c2d35fcc781fa0d08c45f5c670ab0386f5df314fd575",
+      "sha256_lf": "58ccbe34ca23813044393c9844207116442b5ca40e0a5812a1003393c8a09948",
       "review": "Successful and incomplete pages, retained rows, a two-pass empty list and file-size rejections exercise the offline importer."
     },
     {

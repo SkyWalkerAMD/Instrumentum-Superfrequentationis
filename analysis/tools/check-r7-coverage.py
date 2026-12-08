@@ -185,8 +185,9 @@ def intel_board_controls(ledger, inventories, controls):
         group = "w890-vrm-" + ("mc" if mc else "rail")
         if group not in ledger.groups:
             refs = track(w, "a", 5) if mc else track(w, "b", 6)
-            ledger.group(group, w, R, "Selected row has seven controls. Normal row edit, returned vector and "
-                         "publication in the covered paths are measured independently of electrical acceptance.",
+            ledger.group(group, w, R, "The selected row has seven input controls and one Apply button. "
+                         "Normal row edit, returned vector and publication in the covered paths are measured "
+                         "independently of electrical acceptance.",
                          [inv, *refs, *track(w, "a")])
         for ident in row["inputs"] + [row["button"]]:
             ledger.add("w890_vrm_module/" + ident, row["domain"] + " / " + ident, group)
