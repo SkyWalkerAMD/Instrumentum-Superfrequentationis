@@ -20,9 +20,9 @@ const char baseConfig[] = R"({
 
 Json parse(const std::string &text) { return capture_json::Parser(text).parse(); }
 
-const BoardPanelField &named(const BoardPanelResult &result, const std::string &label) {
+const BoardPanelField &named(const BoardPanelResult &result, const char *label) {
     for (const auto &field : result.fields) if (field.label == label) return field;
-    throw std::runtime_error("Missing test field " + label);
+    throw std::runtime_error(std::string("Missing test field ") + label);
 }
 
 unsigned rejectionMatrix() {

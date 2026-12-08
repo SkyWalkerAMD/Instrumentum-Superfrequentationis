@@ -25,7 +25,7 @@ BoardPanelResult apply(const char *edit, const std::string &extra = "") {
     return result;
 }
 
-const BoardPanelField &field(const BoardPanelResult &result, const std::string &name) {
+const BoardPanelField &field(const BoardPanelResult &result, const char *name) {
     const auto found = std::find_if(result.fields.begin(), result.fields.end(),
         [&](const BoardPanelField &value) { return value.control == name; });
     assert(found != result.fields.end());
