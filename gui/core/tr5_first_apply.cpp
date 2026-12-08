@@ -277,7 +277,10 @@ void readTr5RefreshRails(Tr5FirstApplyBus &bus, Tr5FirstApplyResult &result) {
     }
     if (bus.hasSmb(1) || bus.hasSmb(2)) {
         bus.write(0, 0x28, 0);
-        for (std::uint8_t command : {1,2}) if (bus.hasSmb(command)) result.smb[command] = bus.readSmb(command);
+        constexpr std::uint8_t commands[] = {1, 2};
+        for (const auto command : commands) {
+            if (bus.hasSmb(command)) result.smb[command] = bus.readSmb(command);
+        }
     }
     static_cast<Tr5Selector0Reading &>(result) = result.rails.at(0);
 }

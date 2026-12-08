@@ -524,7 +524,7 @@ void offlineSavedFeatureMask() {
         area[layout.config + 0x4c0] = 127;
         area[layout.config + 0x4cf] = 31;
         // Non-mask words in the saved descriptor must not change the two mask words.
-        std::fill_n(area.begin() + layout.feature + 8, featureBytes - 8, 0xff);
+        std::fill_n(area.begin() + layout.feature + 8, featureBytes - 8, std::uint8_t{0xff});
         auto checkMask = [&](std::uint64_t expected) {
             const auto preview = previewAmdCurveShaperSaveArea(area);
             assert(!preview.error && preview.saveAreaOffset == layout.config);
@@ -544,7 +544,7 @@ void offlineSavedFeatureMask() {
             area[0x82fd] = std::uint8_t(gate);
             checkMask(UINT64_C(0x4321000faaa55181));
         }
-        std::fill_n(area.begin() + layout.feature, 8, 0xff);
+        std::fill_n(area.begin() + layout.feature, 8, std::uint8_t{0xff});
         checkMask(UINT64_MAX);
     }
 

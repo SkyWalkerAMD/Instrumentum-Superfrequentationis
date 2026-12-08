@@ -40,8 +40,8 @@ void probeAndRead() {
     for (unsigned status = 0; status < 256; ++status) {
         for (const char *dmi : {trx50Dmi, wrx90eDmi}) {
             const auto r = simulate(static_cast<std::uint8_t>(status), devices, dmi).refresh();
-            const auto a = (status % 32 == 0) ? 0xac : 0x88;
-            const auto b = (status % 32 == 0) ? 0xb0 : 0xa0;
+            const std::uint8_t a = (status % 32 == 0) ? 0xac : 0x88;
+            const std::uint8_t b = (status % 32 == 0) ? 0xb0 : 0xa0;
             assert(r.supported && !r.appliedNotice && r.transfers.size() == 8);
             checkTransfer(r, 0, Tr5LoadlineOp::ReadWord, a, 0xc88c);
             checkTransfer(r, 4, Tr5LoadlineOp::ReadWord, b, 0xc835);
