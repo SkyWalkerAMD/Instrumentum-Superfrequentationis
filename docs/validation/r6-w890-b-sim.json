@@ -1,0 +1,60 @@
+{
+  "schema": "octool.r6.w890-rail-apply.sim.v1",
+  "platform": "W890",
+  "track": "B",
+  "hardware_accessed": false,
+  "original_report": "docs/validation/r6-w890-b-rea.json",
+  "original_report_sha256": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf",
+  "original_replays": 965,
+  "independent_simulated_cases": 1053,
+  "distinct_input_set_sha256": "fb897d8f65a949f611faa28e622c5fd7a41b544bf8c42150583bf9e9ffd9e538",
+  "core_unit": {
+    "calls": 992,
+    "distinct_inputs": 986,
+    "expected_invalid": 25,
+    "inputs_also_in_matrix": 820
+  },
+  "original_comparisons": {
+    "cases": 884,
+    "mixed_constructor_cases": 4,
+    "evaluated_captures": 888,
+    "distinct_inputs": 887,
+    "returned_fields_sha256": "b7dca7a84b33044a7c116a1707d292af095700b97c05a45fa750ca24906c16a1",
+    "mixed_returned_fields_sha256": "f727996fbfc5b5b0b07f5ab2fa47b143464cf6a7153925c9d7272b89d061bed7"
+  },
+  "windows_writer_comparisons_in_elf_matrix": 72,
+  "paired_device_sequences": 4,
+  "fixtures": {
+    "analysis/fixtures/r6-w890-rail-apply.json": "b641b9c735c7ea626420f390e9381113fe8896d65b0bcdfab4ebc056f7df700d",
+    "analysis/fixtures/r6-w890-rail-short.json": "d3863abd325de1b5e848351754b9556e8f3ea57d67be3fe5c97efb23fd42704d",
+    "analysis/fixtures/r6-w890-rail-modes.json": "3b5dbd9ecda74afa2f6fadd427c6fcb11c4bba6b4e15bcbead136f914222a37a"
+  },
+  "entry": "board-panel-decode / vrm-rail-apply; simulated independent w890_vrm_module",
+  "publication": {
+    "ordered_devices": [
+      "0xa0",
+      "0xa4",
+      "0xa8",
+      "0xac"
+    ],
+    "completed_transfers": [
+      14,
+      38,
+      52,
+      76
+    ],
+    "cumulative_setters": [
+      7,
+      21,
+      28,
+      42
+    ]
+  },
+  "legacy_quirk": [
+    "w890_faon_ehv_apply_alias_base_page_zero",
+    "w890_vcore_apply_uses_mode_probed_at_0x80",
+    "w890_dialog_vmin_uses_base_address_80"
+  ],
+  "scope": "EC return data are independently supplied. Captures stop at their last observed event. A short returned block raises at index 3. An earlier complete group keeps its new edits. The complete refresh differential uses the original Linux ELF. Windows PE executes the four original button and writer paths through refresh entry.",
+  "r7": "Follow the Windows refresh beyond the four reader calls through MSVC bounds exceptions and Qt setters."
+}

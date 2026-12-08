@@ -1,5 +1,7 @@
 # 原版主板面板的离线回放
 
+R6 可在原面板查看 WRX90E 的两个槽 5 请求源、W790 独立 VRM 与 MC_VCCD、W890 四个电源行与 B0 电压、TRX50 备用窗口的供电和八框 Apply。Z790 新增时序与逐核倍频，X870E 的 PM 快照可呈现两次模型重建和三个公共字。[第六轮双线复验](#第六轮双线复验) · [十二轨原件与验证](validation/r6-platform-summary.md)
+
 R5 的可导入样本覆盖两种原版 TR5 窗口、W790 两台控制器的八框 Apply、W890 双地址写入与刷新、Z790 两套时序入口和 X870E 固件文件比较。[第五轮双线复验](#第五轮双线复验) · [R5 原函数和验证结果](validation/r5-platform-summary.md)
 
 在 **Memory / Motherboard → Original board panel → Open board capture…** 打开 JSON，或给 `octool-cli board-panel-decode --file` 传入同一文件。两个入口调用同一个核心解码器。每行保留原 Qt 控件名、字段名、原始输入、显示文本和原窗口可见性。CLI 的 `data.hardware_accessed` 为 `false`。导入失败会清除上一个文件的字段。
@@ -282,4 +284,57 @@ python analysis/tools/replay-r5-trx50-a.py --elf "$ORIGINAL_ELF" --pe "$ORIGINAL
 
 ```powershell
 python analysis/tools/check-r5-w790-adversarial.py --elf $env:ORIGINAL_ELF --qt-core $env:ORIGINAL_QT5CORE_DLL
+```
+
+## 第六轮双线复验
+
+在 **Memory / Motherboard → Original board panel → Open board capture…** 选择主板 JSON。CLI 对应 `octool-cli board-panel-decode --file FILE`，可用 `--panel-edit 控件名=值` 代入另一组编辑值或下拉索引。Z790 时序使用 **Intel Controls → Memory timings → Open snapshot…** 或 `intel-memory-decode --file`。X870E 使用 **AMD tuning → PM telemetry → Open PM snapshot...** 或 `amd-pm-decode --file`。以下数值均来自对应的模拟输入。[新增 CLI 断言](../cli/test_r6_platforms.py) · [R6 原件与回放计数](validation/r6-platform-summary.md)
+
+冻结版在无网 Ubuntu 以普通用户和空 XDG 配置运行 Qt 5.15.13/XCB。六个平台各经一次真实 Qt 文件选择器打开样本，并核对加载后的控件、编辑或 Apply 状态。终端路径另由 4,036 个 R6 子进程复验。[六平台 GUI 选择与显示](validation/r6-gui-integration.json) · [CLI 的 42 个普通用例与 3,994 次差分](validation/r6-cli.json)
+
+| 平台 | Track A 的操作与可见值 | Track B 的操作与可见值 |
+|---|---|---|
+| WRX90E | 在 `first-apply` 的 `tmc_peripherals_1405` 样本中，第 2 页索引为 `0x24`，缓存为 `0x0325`，已排队目标仍为 `0x0151`，活动字为 `0x0150`。调度器样本另走 `F8A5.bit4`。[第 2 页读写](../analysis/fixtures/r6-wrx90-indexed-writes-1405.json) · [独立调度请求](../analysis/fixtures/r6-wrx90-scheduled-index-1405.json) | `mb2-apply-bclk` 的两次 FCH 读数给出索引 5 和分数 3，CLK1 显示 97.1875，隐藏的 CLK0 保留 87.25。普通刷新样本显示 100.938 并清除门控。分数读仍在等待时，旧 CLK1 保留 144.125。[Apply](../analysis/fixtures/r6-wrx90-b-fch-apply.json) · [首次刷新](../analysis/fixtures/r6-wrx90-b-fch-refresh.json) · [第二读中断](../analysis/fixtures/r6-wrx90-b-fch-pending.json) |
+| W790 | 在独立 VRM 窗口的 FIVRA 编辑框 `lineEdit_6` 输入 `1.25` 后 Apply，FIVRA 与 EHV `lineEdit_9` 都显示 1.25。如果后组短读，FAON 和 EHV 保留旧编辑值。[独立窗口 Apply](../analysis/fixtures/r6-w790-vrm-loadline-apply.json) · [后组读数不足](../analysis/fixtures/r6-w790-vrm-loadline-short.json) | `mc-vccd-apply` 样本的 `label_12` 为 1220。将 `lineEdit_5` 改为 1189，步进写入后的实际回读为 1180。另可单独刷新得到 1200，或观察提示后的短读保留 `old MC_VCCD`。[正常步进](../analysis/fixtures/r6-w790-mc-vccd-apply.json) · [只刷新](../analysis/fixtures/r6-w790-mc-vccd-refresh.json) · [缺高字节](../analysis/fixtures/r6-w790-mc-vccd-short.json) |
+| W890 | `board-vcore2-refresh` 正常样本的 `label_9/18` 为 3400、250，共 19 次 Qt setter。随后 AC 短块可使 B0 的 3400 仅留在已返回值中，两个标签仍为 `prior B0`、`prior AC`，更新次数为 0。[完整刷新](../analysis/fixtures/r6-w890-vcore2-refresh.json) · [AC 短块](../analysis/fixtures/r6-w890-vcore2-ac-short.json) | `vrm-rail-apply` 的 FAON 行从 `lineEdit_10` 取 500，向 `0x80` 写 VMin 字 256，从 A4 读回。将编辑改为 750，写出的字为 384。EHV 短回复样本在 `Applied!` 后停于 21 个已更新控件。[FAON 七项控制](../analysis/fixtures/r6-w890-rail-apply.json) · [EHV 短回复](../analysis/fixtures/r6-w890-rail-short.json) |
+| TRX50 | 备用窗口 `fallback-power-refresh` 的首路 Vcore、偏移为 870、0，三个负载线标签为 1、8、7。供电读取缺字节时，时钟框已更新为 102，Vcore 仍为旧值。正常 DMI 的另一个窗口可查看拒选页后的第二枚 Apply。[备用供电刷新](../analysis/fixtures/r6-trx50-fallback-power.json) · [供电短读](../analysis/fixtures/r6-trx50-fallback-power-short.json) · [主窗独立两页](../analysis/fixtures/r6-trx50-mb2-paged-apply.json) | 在 `fallback-vrm-apply` 把 `lineEdit_13` 改为 2。界面能看到 `lineEdit_15` 实际从前者取值，`0xa0` 页 1 的 `0x28` 字变为 51395。等待样本中 AMD 路已写出零，EC 模式仍为 0，尚未分派刷新。[八框与原文本来源](../analysis/fixtures/r6-trx50-fallback-vrm-apply.json) · [等待中的部分写入](../analysis/fixtures/r6-trx50-fallback-vrm-wait.json) |
+| Z790 | 时序窗口的六个新增 MMIO 项从 tAONPD 到 tREFIx9，样本依次显示 11、1365、130、6、11、57。独立的 tREFi 两行显示 214375、69664。读 tXSDLL 挂起时，已有数值保留在缓冲区，界面仍待更新。[时序与双源](../analysis/fixtures/r6-z790-refresh-rows.json) · [第十二读等待](../analysis/fixtures/r6-z790-refresh-wait.json) | 在原主板面板的 `ocmb-ratio-write` 中切换索引 5、6，可观察第二编辑框的显隐。逐核样本拒写后有 `Applied!`。选核样本的非法文字选中核心 0。独立 `ocmb-ratio-read` 报告样本显示 41.75。[逐核](../analysis/fixtures/r6-z790-ocmb-bulk.json) · [选核](../analysis/fixtures/r6-z790-ocmb-selected.json) · [单独报告](../analysis/fixtures/r6-z790-ocmb-report.json) · [短系统读取](../analysis/fixtures/r6-z790-ocmb-short.json) |
+| X870E | PM 窗口的模型样本显示两个重建阶段及 9 个排序坐标。恢复等待样本中，目标 0 已恢复，目标 1 的目录槽 `0x26` 停住。`same_boot_verified` 与 `mp5_commit_verified` 均为 false。[模型矩阵](../analysis/fixtures/r6-x870e-context-model.json) · [保存目录等待](../analysis/fixtures/r6-x870e-context-wait.json) | 完整样本的公共字 288、289、294 原始整数依次为 0、16777217、0，第 294 字对应的三个内部浮点镜像均为 42。短表保留第 294 字已捕获的 `cd ab` 两字节，完整字为 null，同时报告整表截断。[公共字与固件生产者](../analysis/fixtures/r6-x870e-common-services.json) · [截断前缀](../analysis/fixtures/r6-x870e-common-prefix.json) |
+
+两份 WRX90E 补充样本可在同一入口分别看启动 GPIO 和 Timer0。正常初始化样本的 `gpio_04/34/64` 为 `0x20/0x43/0xDF`，其中 `0x43` 是输入原值。借用 Timer0 样本的输入重载给出 65,536 次计数，注入溢出时的余数为 7。物理引脚、单位及毫秒周期仍待证。[GPIO 配置](../analysis/fixtures/r6-wrx90-startup-gpio-1405.json) · [Timer0 借用](../analysis/fixtures/r6-wrx90-timer-borrow-1405.json)
+
+W890 的四目标构造样本为每个对象提供各自从 `0x80` 获得的模式。FAON 写出的 VMin 字仍为 256，随后刷新可在 VCore 的两个编辑框分别读到 500、1000。[四个独立模式的完整输入](../analysis/fixtures/r6-w890-rail-modes.json)
+
+备用 TRX50 窗口另有两份 AMD SMBus 状态寄存器输入。两者都在 `0x6c` 存在时操作 `lineEdit_11`。原代码在 done 位域 `[4:1]` 等于 1 后再读一次，若就绪状态消失便重发传输。25 次重查失败可导致 26 次实际发起。完整输入分别指定选页和写字的 busy、done 状态字节及被拒绝的发起次数。另一份输入只给出等待前缀，可逐笔观察哪些写入已发出、何时还在等下一次状态。[AMD 逐次状态](../analysis/fixtures/r6-trx50-fallback-amd-status.json) · [AMD 状态截断](../analysis/fixtures/r6-trx50-fallback-amd-pending.json)
+
+给 X870E 导入独立 HOB 和原始 PM 字节时，在 **AMD tuning → SMU / curves** 选择 PM 版本、**Per firmware target** 和目标行，再用 **Compare HOB and PM table…** 依次打开两个文件。下列样本的三个公共字均为零，`same_boot_verified` 仍为 false。[目标 1 的 HOB](../analysis/fixtures/granite-hob-pm-target1.hob) · [对应布局的原始 PM 字节](../analysis/fixtures/granite-hob-pm-target1.pm)
+
+在源码根目录可运行以下示例。
+
+```sh
+octool-cli board-panel-decode --file analysis/fixtures/r6-wrx90-indexed-writes-1405.json
+octool-cli board-panel-decode --file analysis/fixtures/r6-w790-vrm-loadline-apply.json --panel-edit lineEdit_6=1.25
+octool-cli board-panel-decode --file analysis/fixtures/r6-w890-rail-apply.json --panel-edit lineEdit_10=750
+octool-cli board-panel-decode --file analysis/fixtures/r6-trx50-fallback-vrm-apply.json --panel-edit lineEdit_13=2
+octool-cli intel-memory-decode --file analysis/fixtures/r6-z790-refresh-rows.json
+octool-cli amd-pm-decode --file analysis/fixtures/r6-x870e-context-model.json
+octool-cli amd-core-status-decode --file analysis/fixtures/granite-hob-pm-target1.hob --pm-file analysis/fixtures/granite-hob-pm-target1.pm --pm-version 0x620105 --pm-target-row 8
+```
+
+### 用原件重跑第六轮
+
+| 平台 | Track A 回放器 | Track B 回放器 |
+|---|---|---|
+| WRX90E | [8051 银行、启动和计时器](../analysis/tools/replay-r6-wrx90-a.py) · [独立 Ghidra 解码](../analysis/tools/check-r6-wrx90-sleigh.py) | [Windows 两次 FCH 读取](../analysis/tools/replay-r6-wrx90-b.py) |
+| W790 | [两版独立窗口](../analysis/tools/replay-r6-w790-a.py) | [两版 MC_VCCD 电压步进](../analysis/tools/replay-r6-w790-b.py) |
+| W890 | [B0/A4 与 AC 刷新](../analysis/tools/replay-r6-w890-a.py) | [四枚按钮与读回](../analysis/tools/replay-r6-w890-b.py) |
+| TRX50 | [两个窗口与独立页状态](../analysis/tools/replay-r6-trx50-a.py) | [备用窗口第二枚按钮](../analysis/tools/replay-r6-trx50-b.py) |
+| Z790 | [六个 MMIO 字段与邮箱清单](../analysis/tools/replay-r6-z790-a.py) | [OCMB 两个索引和报告](../analysis/tools/replay-r6-z790-b.py) |
+| X870E | [SMU 保存目录与 MP5 模型](../analysis/tools/replay-r6-x870e-a.py) | [三个公共字与文件前缀](../analysis/tools/replay-r6-x870e-b.py) |
+
+以下命令分别需要 WRX90E 1405 的原始 CAP 和 OCTool 1.5.06 的原应用。R6 归档另给出各原件的 SHA-256、地址空间和回放的输入范围。[共享应用指令证据](validation/r6-shared-rea.json) · [1405 双视图解码](validation/r6-wrx90-sleigh.json)
+
+```sh
+python analysis/tools/replay-r6-wrx90-a.py --cap "$WRX90E_1405_CAP" --check docs/validation/r6-wrx90-a-rea.json
+python analysis/tools/replay-r6-w890-b.py "$ORIGINAL_ELF" --pe "$ORIGINAL_WINDOWS_TOOL" --check docs/validation/r6-w890-b-rea.json
 ```

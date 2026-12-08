@@ -1,0 +1,149 @@
+{
+  "schema": "octool.r6.x870e-a.sim.v1",
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "A",
+  "round": "R6",
+  "bios": "2503",
+  "reference_smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "instruction_evidence": "docs/validation/r6-x870e-a-rea.json",
+  "original_report_sha256": "bec49b5f66703aecdc5bde0cedb998f4b4fd1f779543d7566bffb4e4ba5bf413",
+  "original_sources": {
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+  },
+  "original_instruction_replays": 202,
+  "implementation": "gui/core/r6_x870e_a.cpp",
+  "core_test": "gui/tests/r6_x870e_a_core_test.cpp",
+  "gui": "AMD tuning / PM telemetry / Open PM snapshot",
+  "cli": "amd-pm-decode --file FILE",
+  "input_object": "granite_context_model_input",
+  "result_object": "granite_context_model",
+  "simulated_core_cases": 463,
+  "simulated_by_category": {
+    "context_mask_and_stop": 416,
+    "context_unavailable_and_nonfinite": 1,
+    "context_invalid": 7,
+    "combined_fixture": 1,
+    "model_complete": 1,
+    "model_temperature_selectors": 4,
+    "model_fuse_prefix_capture": 4,
+    "model_missing_slot_inputs": 8,
+    "model_invalid_reciprocals": 7,
+    "model_unknown_and_captured_nondyadic_reciprocal": 2,
+    "model_invalid_shape": 8,
+    "invalid_root": 4
+  },
+  "differential": {
+    "producer": "analysis/tools/check-r6-x870e-model.py",
+    "reference_scenarios": 187,
+    "invocations": 188,
+    "scenarios": {
+      "context": 111,
+      "full_models": 56,
+      "terminating_fuse_prefix": 19,
+      "two_generation_shrink": 1
+    },
+    "compared": [
+      "context broadcast sequence and stop slot",
+      "exact two restored K words and subsequent initialization factors",
+      "three rows of five common binary32 values and slopes",
+      "all eight slot records, five output columns of 17 words each, including retained tails",
+      "separate same_boot_verified and mp5_commit_verified flags"
+    ],
+    "command": "python analysis/tools/check-r6-x870e-model.py --cli OCTOOL_CLI --scratch PROJECT_LOCAL_SCRATCH"
+  },
+  "local_verification": {
+    "MSVC 19.44 /W4 /WX": {
+      "core_inputs_passed": 463,
+      "differential_scenarios_passed": 187
+    },
+    "LLVM-MinGW Clang 23.1.7 -Wall -Wextra -Werror": {
+      "core_inputs_passed": 463,
+      "differential_scenarios_passed": 187
+    }
+  },
+  "counting": "Core-test inputs are counted once across both compilers. Original comparisons reuse evidence inputs and are counted separately; the ordered scenario takes two calls. The wait fixture repeats an existing mask matrix case.",
+  "legacy_quirk": [
+    "x870e_smu_restore_zero_offset_spins",
+    "x870e_mp5_short_fuse_prefix_uses_preceding_anchor",
+    "x870e_mp5_temperature_selector_three_reads_reciprocal"
+  ],
+  "temperature_selector_review": {
+    "evidence": "docs/validation/r6-x870e-adversarial.json",
+    "producer": "analysis/tools/check-r6-x870e-adversarial.py",
+    "source": "MP5 0x29b63..0x29b7d reads two u2 selectors. Index 3 at 0x29b74/0x29b77 fetches the adjacent first reciprocal at 0x19aec and stores it at 0x19acc or 0x19ad0.",
+    "examples": [
+      {"n": 0, "variant": 1, "selectors": [3, 1], "selected_temperature_words": [1031798784, 0]},
+      {"n": 2, "variant": 2, "selectors": [1, 3], "selected_temperature_words": [0, 1031798784]},
+      {"n": 1, "variant": 3, "selectors": [3, 3], "selected_temperature_words": [1031798784, 1031798784]}
+    ],
+    "independent_original_models": 13,
+    "checked": "Both Windows compilers matched the common model, two selected words and all 680 words in eight output slots for each original model. The platform review includes repeated and descending coordinates, signed zero, non-flat input curves and short fuse prefixes.",
+    "counting": "These models belong to the platform adversarial review. The main track still counts 202 original executions. Four targeted core inputs exercise the selector combinations under finite independent inputs.",
+    "hardware_fuse_usage_verified": false
+  },
+  "fixtures": {
+    "analysis/fixtures/r6-x870e-context-model.json": {
+      "sha256": "7605b2c32d7f9d974fe011abec11d4b54236260208740289d17f7250674360cf",
+      "context": {
+        "stopped_slot": null,
+        "restored_targets": [
+          0,
+          1
+        ],
+        "target_words": [
+          1312417850,
+          1107820544
+        ],
+        "factor_words_if_reinitialized": [
+          1276426696,
+          1071225242
+        ],
+        "broadcasts": [
+          146,
+          120
+        ],
+        "legacy_quirk": []
+      },
+      "model": {
+        "point_count": 9,
+        "first_active_word": 1091567616,
+        "slot0_first_t0_word": 1093664768,
+        "slot7_first_t0_word": 1099956224,
+        "unobserved_slot0_trailing_coordinate": null
+      }
+    },
+    "analysis/fixtures/r6-x870e-context-wait.json": {
+      "sha256": "6f6477549e9b7f4adf08c68517d3968a9e2bf88dece925b20caae65eb597bcea",
+      "context": {
+        "stopped_slot": 38,
+        "restored_targets": [
+          0
+        ],
+        "target_words": [
+          1312417850,
+          3255959552
+        ],
+        "factor_words_if_reinitialized": [
+          1276426696,
+          3219757466
+        ],
+        "broadcasts": [
+          146
+        ],
+        "legacy_quirk": [
+          "x870e_smu_restore_zero_offset_spins"
+        ]
+      }
+    }
+  },
+  "boundaries": [
+    "Directory validity and the configuration word of each target are separate supplied observations. The caller's masks select the save/restore copies. The post-restore initialization factor is conditional on subsequently running MP5 0x2d8b1.",
+    "The first stage rebuilds the common margin matrix. The second stage uses independent slot RAM at 0xebf8+0x520*slot. Captures may omit predecessor words and old output tails, which are then reported as null.",
+    "MP5 0x327b0 uses a capture for non-dyadic reciprocal replies. Non-finite coefficients or missing input words keep dependent model words unknown. A firmware output is independent of physical units, the actual cold-boot calibration word, and pairing of the supplied captures."
+  ],
+  "r7": "Trace cold-boot overrides to MP5 0x7cac, six preceding per-slot base-curve words, and reciprocal helper returns beyond exact dyadics."
+}

@@ -1,0 +1,790 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "R6 B",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+  "sources": {
+    "smu": {
+      "file": "smu-62-54-body.bin",
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "ghidra_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+      "windows": [
+        {
+          "rva": "0x3117c",
+          "end_exclusive": "0x31188",
+          "bytes": "364100313f8282030d56c807",
+          "sha256": "0bf0facbba731ba23ed174cfe0d92c8c54d1fbc454da4d9d50ca505a2e780c13"
+        },
+        {
+          "rva": "0x311bb",
+          "end_exclusive": "0x311d6",
+          "bytes": "c02000a11a850c2bf80422223d5c1ee24f04202074a555fd661230",
+          "sha256": "2cce9975dcdeb624774478b11d94371cbfde432513c8b06a3afff9895a2c0a3a"
+        },
+        {
+          "rva": "0x31207",
+          "end_exclusive": "0x31242",
+          "bytes": "56c20421c780b2021b8cdba10685d8040c2b5c2cc24d04e550fde223241beee26324e5eefea588fff2021b8ccf91ff8488290c0aa2421b1b888929",
+          "sha256": "4824c2d600aabb10b090831783a0b8c9481c901e31c6097c0fbff13cb309fa56"
+        },
+        {
+          "rva": "0x3d0f2",
+          "end_exclusive": "0x3d0fa",
+          "bytes": "c10d510c1bb24c1b",
+          "sha256": "419d3bb6434888d0fb91fc3bca50f6c3fc518bc5a57db1df9934205d48abba6f"
+        },
+        {
+          "rva": "0x1f35b",
+          "end_exclusive": "0x1f36c",
+          "bytes": "ad020c1be518e29203198c1925a11d1df0",
+          "sha256": "9404ca9c4289e6cc2721860caa9f51865dfa0abb6ad23249dd14d1a91251134b"
+        },
+        {
+          "rva": "0x3cdb4",
+          "end_exclusive": "0x3cdcf",
+          "bytes": "219251c02000d2224796ed00a1dc51a515c6c02000e22247d60eff",
+          "sha256": "64556b96d0e90502fd58bed6179dfdf8fd2bffde88a47bdbda30c595a4abc0ff"
+        },
+        {
+          "rva": "0x3ce0b",
+          "end_exclusive": "0x3ce2e",
+          "bytes": "a11652919952c02000822a4d908810808c418cd8c02000b22a4d90bb10b0bc41560bff",
+          "sha256": "a67d1ec137bfa7db06708fa8fe6219f4f7f7db85b56391b4c93a44546b164492"
+        },
+        {
+          "rva": "0x3ce4d",
+          "end_exclusive": "0x3ce7d",
+          "bytes": "91e051a1ac51d1f755f1b4510c180c0ee24f19824d02824a18e24921824973c02000e24f15c81da127580c3b1bccc91d",
+          "sha256": "5becbfde5303da01f7d7015c4ce516f6d67766914146ab2e31282e6f0315fa72"
+        },
+        {
+          "rva": "0x37dc7",
+          "end_exclusive": "0x37df7",
+          "bytes": "213d683000fa9202000c243140666619080342010342028615006629149202023011fa0c3e1609050ba9a24202061000",
+          "sha256": "75f6390248d4d9406bed5289a92d3737413878266c062dc29a8252a3002a03d9"
+        },
+        {
+          "rva": "0x37df9",
+          "end_exclusive": "0x37e38",
+          "bytes": "66393bad014bb1cbc1251f00661a159801b81190a0f4b0b405168b0b700ada034201462d00921207263a0ec1f06a424200130c001342011342021bd9d25207",
+          "sha256": "d3962659320383bbf50d95674f4cd2cbe1726c81fbbbbc396d46bb2641bc7975"
+        },
+        {
+          "rva": "0x37ece",
+          "end_exclusive": "0x37f26",
+          "bytes": "80aadaa34201814c6590a07500cada50d8fad0bc2a424200909875a1bf6ab34202dc89c1a06ab20c2bcabbb20b6cc1ba6a000bdae30c00e34a66860300d16a6500f9da500dfa000f2a034a66e1f065034311034e1b034e2b",
+          "sha256": "75388e9031e51eeea943a2b0c24e45750bb26318e2e0cca3aaec0e2db1f4e7e5"
+        },
+        {
+          "rva": "0x2d113",
+          "end_exclusive": "0x2d14e",
+          "bytes": "c16794d2a12d4c184c4e4c3af16a9491f890b2a020b24f7e9209f4b24f7fa24f7d90e883e24f7c91649476ad0dd8094b998c4de30d00e34c004bcc",
+          "sha256": "a4319dafebb0b34cc9f6931835a2b7ec1723b2aef386738c0a27ad57600e1667"
+        },
+        {
+          "rva": "0x2d15a",
+          "end_exclusive": "0x2d18a",
+          "bytes": "319b91ad03e5540e4d0a8c9ab15294ad03c2a4b4a5260ead03b2c110c2a4b465540e8ca4b1e790a2c110c2a4e025250e",
+          "sha256": "9609bf0777df082df76c0d43bb1df34da0449f4836924d8cefc31cfca96f4818"
+        },
+        {
+          "rva": "0x2d1a0",
+          "end_exclusive": "0x2d1ee",
+          "bytes": "364100a1d790921a15662911920a0c814894c1489431489490c883060600661911d20a0cb14694c1469432a724d0cb83c600000c0c0c03ad020c0b253dd4cd03ad020c1b653cd4ad020c1b2530d4",
+          "sha256": "8838720cbfdf11e5bcd9d28c63cabe0ac799282352eb30d669bb0c54d48181fa"
+        }
+      ],
+      "literal_words": [
+        {
+          "rva": "0x122b0",
+          "bytes": "405b0100",
+          "value": "0x15b40"
+        },
+        {
+          "rva": "0x122cc",
+          "bytes": "40b30000",
+          "value": "0xb340"
+        },
+        {
+          "rva": "0x12630",
+          "bytes": "6cd70000",
+          "value": "0xd76c"
+        },
+        {
+          "rva": "0x129e8",
+          "bytes": "405e0100",
+          "value": "0x15e40"
+        },
+        {
+          "rva": "0x129e4",
+          "bytes": "cc120100",
+          "value": "0x112cc"
+        },
+        {
+          "rva": "0x112cc",
+          "bytes": "00000000",
+          "value": "0x0"
+        },
+        {
+          "rva": "0x114b4",
+          "bytes": "cdcccc3d",
+          "value": "0x3dcccccd"
+        },
+        {
+          "rva": "0xb7c0",
+          "bytes": "74d70000",
+          "value": "0xd774"
+        },
+        {
+          "rva": "0xb7c4",
+          "bytes": "70d70000",
+          "value": "0xd770"
+        },
+        {
+          "rva": "0xb7d8",
+          "bytes": "00000000",
+          "value": "0x0"
+        }
+      ]
+    }
+  },
+  "rva_convention": "Flat, pinned SMU firmware offsets. MMIO coordinates are inputs to a synthetic read stream.",
+  "instructions_emulated": true,
+  "physical_units_verified": false,
+  "atomic_snapshot_verified": false,
+  "fields": {
+    "288": {
+      "byte_offset": "0x480",
+      "storage": "u32",
+      "source": "0xd774",
+      "callback": "0x3117c",
+      "arm": "0x3d0f2..0x3d0fa sets byte[0x82ff] to one",
+      "service": "byte[0xc175] == 0 and the low byte of word[0x03010af4] == 0 enter the zero-status branch. After 0x30118 and 0x30ab8 only the second read of byte[0x82ff] determines whether it clears and the u32 wraps upward.",
+      "interpretation": "Count of this software store. The initiating physical event is unverified."
+    },
+    "289": {
+      "byte_offset": "0x484",
+      "storage": "u32",
+      "source": "0xd770",
+      "caller": "0x1f2f8",
+      "worker": "0x3cd78",
+      "service": "Caller 0x1f35f submits response 1 before checking byte[0x82fd]. Worker waits for bit 31 of word[0xf8a1071c] and for bits 13:12 of word[0xf8b05334] to clear. At 0x3ce5d/0x3ce7b it clears the caller flag and increments modulo 2^32.",
+      "interpretation": "Count of the worker reaching this point. A prior response alone does not establish the increment."
+    },
+    "294": {
+      "byte_offset": "0x498",
+      "storage": "binary32_bits",
+      "destination": "0x15fd8",
+      "producer": "0x37db8",
+      "gate": "State byte[0xd1c0] == 3 and 0x37ff4 returns exactly 1.",
+      "nonzero_msb": "The upper byte of the first reply word times binary32 literal 0x3dcccccd goes to the common PM word and all three mirrors.",
+      "zero_msb": "The PM word gets the image's +0.0 literal at 0x112cc. Mirrors use unsigned byte[0xd24c+byte[0xd20b]] converted to binary32.",
+      "mirrors": [
+        "0xd11c",
+        "0x9e84",
+        "0x9ec4"
+      ],
+      "pointer_copy_source": null,
+      "unknowns": "The physical meaning and the hardware validity of a nonzero table index remain unverified."
+    }
+  },
+  "publication": "0x2d13a walks all 301 pointers at 0xb340 and preserves raw 32-bit words. A null entry skips the destination store. Common words keep their offsets with either supported nonempty presence mask size.",
+  "legacy_quirk": [
+    {
+      "id": "granite_smu_common_294_zero_reply_hides_fallback",
+      "rva": "0x37f05",
+      "effect": "The zero reply high byte publishes the zero literal in PM word 294 even when the selected fallback byte gives a positive value in the three firmware-local mirrors."
+    }
+  ],
+  "replay_case_counts": {
+    "common_288_service": 180,
+    "common_288_sequences": 18,
+    "common_289_service": 90,
+    "common_294_state": 560,
+    "presence_metadata_and_transfer": 16,
+    "total": 864
+  },
+  "original_cases": {
+    "common_288_service": {
+      "cases": 180,
+      "results_sha256": "e6479ce74566d235a86b1b7eb639c14fbd0a13d9a7ecb0420577340edfcc43e4",
+      "witnesses": [
+        {
+          "gate": 0,
+          "status": 0,
+          "before": 0,
+          "latch": 0,
+          "injected_second_latch": null,
+          "assert_branch_prefix": false,
+          "published": 0,
+          "remaining_latch": 0
+        },
+        {
+          "gate": 0,
+          "status": 0,
+          "before": 0,
+          "latch": 0,
+          "injected_second_latch": 0,
+          "assert_branch_prefix": false,
+          "published": 0,
+          "remaining_latch": 0
+        },
+        {
+          "gate": 0,
+          "status": 0,
+          "before": 0,
+          "latch": 1,
+          "injected_second_latch": 0,
+          "assert_branch_prefix": false,
+          "published": 0,
+          "remaining_latch": 0
+        },
+        {
+          "gate": 0,
+          "status": 0,
+          "before": 4294967295,
+          "latch": 0,
+          "injected_second_latch": null,
+          "assert_branch_prefix": false,
+          "published": 4294967295,
+          "remaining_latch": 0
+        },
+        {
+          "gate": 0,
+          "status": 0,
+          "before": 4294967295,
+          "latch": 255,
+          "injected_second_latch": 128,
+          "assert_branch_prefix": false,
+          "published": 0,
+          "remaining_latch": 0
+        },
+        {
+          "gate": 0,
+          "status": 305419776,
+          "before": 0,
+          "latch": 255,
+          "injected_second_latch": 0,
+          "assert_branch_prefix": false,
+          "published": 0,
+          "remaining_latch": 0
+        },
+        {
+          "gate": 128,
+          "status": 255,
+          "before": 4294967295,
+          "latch": 255,
+          "injected_second_latch": null,
+          "assert_branch_prefix": false,
+          "published": 4294967295,
+          "remaining_latch": 255
+        }
+      ]
+    },
+    "common_288_sequences": {
+      "cases": 18,
+      "results_sha256": "d5ee9dd566b7278eac6808dd9bea13848eb3149a0d850fa6003417356942afbf",
+      "witnesses": [
+        {
+          "old": 0,
+          "sequence": "ss00",
+          "latch_counter_after_each": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "old": 0,
+          "sequence": "s0s0",
+          "latch_counter_after_each": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "old": 4294967294,
+          "sequence": "ss00",
+          "latch_counter_after_each": [
+            [
+              1,
+              4294967294
+            ],
+            [
+              1,
+              4294967294
+            ],
+            [
+              0,
+              4294967295
+            ],
+            [
+              0,
+              4294967295
+            ]
+          ]
+        },
+        {
+          "old": 4294967295,
+          "sequence": "ss00",
+          "latch_counter_after_each": [
+            [
+              1,
+              4294967295
+            ],
+            [
+              1,
+              4294967295
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "old": 4294967295,
+          "sequence": "0s5",
+          "latch_counter_after_each": [
+            [
+              0,
+              4294967295
+            ],
+            [
+              1,
+              4294967295
+            ],
+            [
+              1,
+              4294967295
+            ]
+          ]
+        }
+      ]
+    },
+    "common_289_service": {
+      "cases": 90,
+      "results_sha256": "e58a7ed1f549ce38a968e772e25f2824fe8c64cb7e78b00ac5276584ae71df03",
+      "witnesses": [
+        {
+          "before": 0,
+          "caller_flag": 0,
+          "ready": [
+            0
+          ],
+          "busy": [],
+          "ack_seen": true,
+          "pending_read_rva": null,
+          "published": 0,
+          "remaining_caller_flag": 0,
+          "consumed_register_replies": 0
+        },
+        {
+          "before": 0,
+          "caller_flag": 1,
+          "ready": [],
+          "busy": [],
+          "ack_seen": true,
+          "pending_read_rva": "0x3cdba",
+          "published": 0,
+          "remaining_caller_flag": 1,
+          "consumed_register_replies": 0
+        },
+        {
+          "before": 0,
+          "caller_flag": 1,
+          "ready": [
+            0
+          ],
+          "busy": [],
+          "ack_seen": true,
+          "pending_read_rva": "0x3cdc9",
+          "published": 0,
+          "remaining_caller_flag": 1,
+          "consumed_register_replies": 1
+        },
+        {
+          "before": 0,
+          "caller_flag": 1,
+          "ready": [
+            4294967295
+          ],
+          "busy": [
+            4096
+          ],
+          "ack_seen": true,
+          "pending_read_rva": "0x3ce22",
+          "published": 0,
+          "remaining_caller_flag": 1,
+          "consumed_register_replies": 2
+        },
+        {
+          "before": 0,
+          "caller_flag": 1,
+          "ready": [
+            2147483648
+          ],
+          "busy": [
+            0
+          ],
+          "ack_seen": true,
+          "pending_read_rva": null,
+          "published": 1,
+          "remaining_caller_flag": 0,
+          "consumed_register_replies": 2
+        },
+        {
+          "before": 0,
+          "caller_flag": 1,
+          "ready": [
+            0,
+            0,
+            4294967295
+          ],
+          "busy": [
+            4096,
+            8192,
+            12288,
+            0
+          ],
+          "ack_seen": true,
+          "pending_read_rva": null,
+          "published": 1,
+          "remaining_caller_flag": 0,
+          "consumed_register_replies": 7
+        },
+        {
+          "before": 4294967295,
+          "caller_flag": 128,
+          "ready": [],
+          "busy": [],
+          "ack_seen": true,
+          "pending_read_rva": "0x3cdba",
+          "published": 4294967295,
+          "remaining_caller_flag": 128,
+          "consumed_register_replies": 0
+        },
+        {
+          "before": 4294967295,
+          "caller_flag": 128,
+          "ready": [
+            305419896,
+            4294967295
+          ],
+          "busy": [
+            12288,
+            4294955007
+          ],
+          "ack_seen": true,
+          "pending_read_rva": null,
+          "published": 0,
+          "remaining_caller_flag": 0,
+          "consumed_register_replies": 4
+        }
+      ]
+    },
+    "common_294_state": {
+      "cases": 560,
+      "results_sha256": "9c38a39673c0af0405d87a4524b03ac06c3907e277e7c249ee2ecd0415bcd3f9",
+      "witnesses": [
+        {
+          "state": 3,
+          "status": 1,
+          "payload_msb": 0,
+          "fallback_index": 13,
+          "fallback_byte": 165,
+          "old_pm_bits": "0x7f800001",
+          "published_bits": "0x0",
+          "mirror_bits": [
+            "0x43250000",
+            "0x43250000",
+            "0x43250000"
+          ]
+        },
+        {
+          "state": 3,
+          "status": 1,
+          "payload_msb": 1,
+          "fallback_index": 50,
+          "fallback_byte": 164,
+          "old_pm_bits": "0x80000000",
+          "published_bits": "0x3dcccccd",
+          "mirror_bits": [
+            "0x3dcccccd",
+            "0x3dcccccd",
+            "0x3dcccccd"
+          ]
+        },
+        {
+          "state": 3,
+          "status": 1,
+          "payload_msb": 117,
+          "fallback_index": 246,
+          "fallback_byte": 208,
+          "old_pm_bits": "0x80000000",
+          "published_bits": "0x413b3333",
+          "mirror_bits": [
+            "0x413b3333",
+            "0x413b3333",
+            "0x413b3333"
+          ]
+        },
+        {
+          "state": 3,
+          "status": 1,
+          "payload_msb": 255,
+          "fallback_index": 232,
+          "fallback_byte": 90,
+          "old_pm_bits": "0xbf800000",
+          "published_bits": "0x41cc0000",
+          "mirror_bits": [
+            "0x41cc0000",
+            "0x41cc0000",
+            "0x41cc0000"
+          ]
+        },
+        {
+          "state": 3,
+          "status": 1,
+          "payload_msb": 0,
+          "fallback_index": 0,
+          "fallback_byte": 0,
+          "old_pm_bits": "0x7f800001",
+          "published_bits": "0x0",
+          "mirror_bits": [
+            "0x0",
+            "0x0",
+            "0x0"
+          ]
+        },
+        {
+          "state": 3,
+          "status": 1,
+          "payload_msb": 0,
+          "fallback_index": 255,
+          "fallback_byte": 195,
+          "old_pm_bits": "0xbf800000",
+          "published_bits": "0x0",
+          "mirror_bits": [
+            "0x43430000",
+            "0x43430000",
+            "0x43430000"
+          ]
+        },
+        {
+          "state": 255,
+          "status": 255,
+          "payload_msb": 117,
+          "fallback_index": 193,
+          "fallback_byte": 241,
+          "old_pm_bits": "0xbf800000",
+          "published_bits": "0xbf800000",
+          "mirror_bits": [
+            "0x40400000",
+            "0x40800000",
+            "0x40a00000"
+          ]
+        }
+      ]
+    },
+    "presence_metadata_and_transfer": {
+      "cases": 16,
+      "results_sha256": "f8567f45ce1d779158e1f7393f2943968932a9d48d971039530a1c0f7a6d0a6c",
+      "witnesses": [
+        {
+          "presence": 0,
+          "firmware_targets": [],
+          "alternate_format": 0,
+          "transfer_hook": 0,
+          "table_version": "0x0",
+          "table_bytes": 0,
+          "observed_copy_arguments": []
+        },
+        {
+          "presence": 1,
+          "firmware_targets": [
+            0
+          ],
+          "alternate_format": 0,
+          "transfer_hook": 1,
+          "table_version": "0x620105",
+          "table_bytes": 1828,
+          "observed_copy_arguments": [
+            [
+              32736,
+              88896,
+              1204
+            ],
+            [
+              331792,
+              87648,
+              1248
+            ]
+          ]
+        },
+        {
+          "presence": 2,
+          "firmware_targets": [
+            1
+          ],
+          "alternate_format": 0,
+          "transfer_hook": 1,
+          "table_version": "0x620105",
+          "table_bytes": 1828,
+          "observed_copy_arguments": [
+            [
+              32736,
+              88896,
+              1204
+            ],
+            [
+              331792,
+              87648,
+              1248
+            ]
+          ]
+        },
+        {
+          "presence": 3,
+          "firmware_targets": [
+            0,
+            1
+          ],
+          "alternate_format": 0,
+          "transfer_hook": 1,
+          "table_version": "0x620205",
+          "table_bytes": 2452,
+          "observed_copy_arguments": [
+            [
+              32736,
+              88896,
+              1204
+            ],
+            [
+              331792,
+              87648,
+              1248
+            ]
+          ]
+        },
+        {
+          "presence": 3,
+          "firmware_targets": [
+            0,
+            1
+          ],
+          "alternate_format": 1,
+          "transfer_hook": 1,
+          "table_version": "0x621201",
+          "table_bytes": 2452,
+          "observed_copy_arguments": [
+            [
+              32736,
+              88896,
+              1204
+            ],
+            [
+              331792,
+              87648,
+              1248
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "offline_prefix_checks": {
+    "cases": 48,
+    "results_sha256": "aad231045067ccb699f4b39d985661a74911b913949616b7b9f48e5c3ae74029",
+    "witnesses": [
+      {
+        "presence": 1,
+        "file_length": 1152,
+        "visible_u32": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "presence": 1,
+        "file_length": 1155,
+        "visible_u32": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "presence": 1,
+        "file_length": 1157,
+        "visible_u32": [
+          2139095041,
+          null,
+          null
+        ]
+      },
+      {
+        "presence": 1,
+        "file_length": 1177,
+        "visible_u32": [
+          2139095041,
+          16777217,
+          null
+        ]
+      },
+      {
+        "presence": 3,
+        "file_length": 1204,
+        "visible_u32": [
+          2139095041,
+          16777217,
+          2147483648
+        ]
+      }
+    ]
+  },
+  "scope": [
+    "External calls other than the two observed producer bodies are isolated. Byte changes injected between latch reads and all MMIO responses are independent fixtures.",
+    "Unknown event statuses stop at the diagnostic branch 0x31289. An exhausted poll stream stops before the missing load; it is not a firmware timeout.",
+    "The final transfer helper is intercepted at its actual call arguments. Host file prefixes are a separate check. A production decoder can require a complete PM table.",
+    "No elapsed time, measured hardware quantity, physical target identity, same-boot linkage or MP5 commit is inferred from these words."
+  ],
+  "r7": "Trace the status-zero event source before 0x3117c and the 0x37ff4 reply producer to identify the packed source and the initialization/valid indices of 0xd24c."
+}

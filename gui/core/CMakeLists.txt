@@ -32,12 +32,15 @@ if(BUILD_TESTING)
             r4_z790_a r4_z790_b r4_x870e_a r4_x870e_b
             r5_w790_a r5_w790_b r5_w890_a r5_w890_b r5_wrx90_a r5_wrx90_b r5_trx50_a r5_trx50_b
             r5_z790_a r5_z790_b r5_x870e_a r5_x870e_b
+            r6_wrx90_a r6_wrx90_b r6_w790_a r6_w790_b r6_w890_a r6_w890_b
+            r6_trx50_a r6_trx50_b r6_z790_a r6_z790_b r6_x870e_a r6_x870e_b
             pstates hardware helper_protocol platform memory amd_apob intel_oc intel_turbo intel_uncore intel_energy intel_thermal intel_limits intel_avx intel_bclk_voltage intel_iccmax intel_pl4 intel_vf intel_tvb intel_tvb_table intel_tvb_table_edit amd_curve amd_curve_all amd_pbo amd_pbo_query amd_power_adjustment amd_pbo_fmax amd_granite_fmax amd_granite_scalar amd_granite_mapping amd_granite_core_status amd_granite_controls amd_granite_curve amd_granite_shaper amd_pbo_limits amd_oc amd_oc_cores amd_pm amd_pm_native amd_granite_pm umc_capture spd intel_memory intel_clock)
         add_executable(${component}_core_test ../tests/${component}_core_test.cpp)
         target_link_libraries(${component}_core_test PRIVATE octool_core)
         # These regressions use assertions. Release builds must test too.
         if(MSVC)
-            target_compile_options(${component}_core_test PRIVATE /W4 /WX /UNDEBUG)
+            target_compile_options(${component}_core_test PRIVATE /W4 /WX
+                "/FI${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_assertions.h")
         else()
             target_compile_options(${component}_core_test PRIVATE -Wall -Wextra -Werror -UNDEBUG)
         endif()

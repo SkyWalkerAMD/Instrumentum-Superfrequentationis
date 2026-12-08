@@ -1,6 +1,6 @@
-# R1–R5 原版行为与真机安全模式建议
+# R1–R6 原版行为与真机安全模式建议
 
-前六平台表记录截至 `506235e` 的 R1–R4 行为。R4 的 12 条轨道有 29 个 `legacy_quirk` 源码见证项，Curve Shaper 专项另有 1 项。其中两块 TR5 的 FD 选页拒绝共用同一段指令，下表合列。R5 从 `33c1619` 继续，新增见证按原版窗口和固件地址列于文末。右栏供未来真机模式设计，现有回放均使用模拟输入。[R4 审计](validation/r4-evidence-audit.json) · [R5 审计](validation/r5-evidence-audit.json) · [原版面板与复验入口](original-board-panels.md)
+前六平台表记录截至 `506235e` 的 R1–R4 行为。R4 的 12 条轨道有 29 个 `legacy_quirk` 源码见证项，Curve Shaper 专项另有 1 项。其中两块 TR5 的 FD 选页拒绝共用同一段指令，下表合列。R5 从 `33c1619` 继续，R6 从 `a21e034` 继续。两轮新增见证按窗口和固件地址分别列出。右栏供未来真机模式设计，现有回放均使用模拟输入。[R4 审计](validation/r4-evidence-audit.json) · [R5 审计](validation/r5-evidence-audit.json) · [R6 审计](validation/r6-evidence-audit.json) · [原版面板与复验入口](original-board-panels.md)
 
 未标模块的地址是 OCTool Linux ELF RVA（最低加载地址为零）。Windows 地址标为 PE RVA。8051、SMU 和 MP5 使用各自固件镜像的代码地址，DXE 使用模块 RVA。
 
@@ -115,3 +115,72 @@
 |---|---|---|
 | `granite_mp5_target_row8_retains_gated_counter` | 2503 MP5 行 8 的生产者（`0x2cae8`）关闭或经过计数为零时保留旧计数与源 `0x12888`。PM 采样仍使用当次 `0x1302c` 系数累计，存在的目标继续按紧凑序号输出。 | 分开记录采样门、计数是否推进与乘数，给沿用的值标记上一次来源。[双固件生产与导出](validation/r5-x870e-a-rea.json) |
 | `x870e_mp5_shaper_commit_ignores_tier_history` | MP5 接收器在 `0x2a052` 测提交位，置位便在 `0x2a055/0x2a058` 调用两次重建。原序列中的五档未全部写入时也能触发。同一 60 字节表可来自不同发送历史。 | 除逐点吻合程度外，独立保留发送时序。只比较离线文件时维持 `same_boot_verified=false`、`mp5_commit_verified=false`。[逐存储快照与六个提交时点](validation/r5-x870e-b-rea.json) |
+
+## R6 新增见证
+
+R6 从 `a21e034` 接续，新增 35 个独立标记，并复现 17 个已有标记。下表给出每个新增标记的原件、入口和可复验输入。两条 TR5 轨道观察到的固定负载线地址共用同一个标记。最后一栏供未来真机模式设计。[逐轨证据审计](validation/r6-evidence-audit.json) · [六平台复验与计数](validation/r6-platform-summary.md)
+
+### WRX90E
+
+| 平台 | 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|---|
+| WRX90E 1405 MBEC | `wrx90e_tmc_index24_cached_without_acceptance` | 银行 7 的 `CODE 0x5c20` 在索引 `0x24` 下经 `0x5cb5` 调公共函数 `0xa722`。输入越界时，槽 5 的请求字和活动字保留原值，第 2 页仍从 `F84A:F84B` 读回本次输入并报告成功。 | 记录第 2 页缓存、第 3 页请求、活动字与待处理位，区分回显、排队和生效。[正常宿主路径与调度](validation/r6-wrx90-a-rea.json) |
+| WRX90E 1405 MBEC | `wrx90e_tmc_timer_borrow_leaves_counter` | `CODE 0xd01d` 借用 Timer0，用 `0xd047` 等待 TF0。返回时恢复 TCON、TMOD、IE，计数器仍在借用后的值，`SFR 0x86.bit1` 保持置位。该函数的正常运行调用者仍待证。 | 转换实际时间前须确认调用者、时钟源、分频和剩余计数，保留原始计数。[寄存器回放](validation/r6-wrx90-a-rea.json) · [独立 8051 解码](validation/r6-wrx90-sleigh.json) |
+| Windows TR5 主窗口 | `tr5_mb2_fch_clk1_read_mixes_samples` | `tr5_mb2` 的 CLK1 读取器（PE `0x1e2db0`）在 `0x1e2de1` 和 `0x1e2e12` 分别读同一 FCH 字，分次取整数索引和分数。两次之间改变字即可生成混合读数。 | 同时保留两份原始采样、各自的返回状态及采样顺序，必要时用一致的采样重新确认。[原 Windows 读取器](validation/r6-wrx90-b-rea.json) |
+| Windows TR5 主窗口 | `tr5_mb2_fch_clk1_ignores_read_status` | PE `0x1e2db0` 在每次调用前清零输出字，返回后直接取位。错误状态带回的数据仍可参与换算。已返回且未写输出的调用会用零，尚未返回则保留旧显示。 | 区分失败返回、缺少输出与回调仍在等待，并保留旧标签的来源。[回调与窗口发布](validation/r6-wrx90-b-rea.json) |
+
+### W790
+
+| 平台 | 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|---|
+| W790 独立 VRM 窗口 | `w790_dialog_negative_loadline_wraps_to_u16` | `w790_vrm_module` 四个按钮调用的 Gamer LL 写函数（如 `0x3c5dc0`）对较大正值封顶，负值乘以 256/5 并截断到低 16 位。`-1` 可编码为 `0xffcd`。 | 显示请求值、编码字及解码值，按已确认的范围拒绝回绕输入。[ELF、PE 原按钮](validation/r6-w790-a-rea.json) |
+| W790 独立 VRM 窗口 | `w790_dialog_bc_rows_display_be` | `w790_vrm_module::refresh`（`0xa34860`）先读取、发布 `0xbe` 的两行，再读取 `0xbc`。第二设备全部返回后，FAON、EHV 两行各七个控件却再次使用第一设备的值。 | 每行保留实际读设备和页，将原界面值与对应设备的原始回复分别显示。[四路独立输入](validation/r6-w790-a-rea.json) |
+| W790 独立 VRM 窗口 | `w790_dialog_page0_dvid_uses_temp_word` | 同一刷新（`0xa34860`）在页 0 发布 DVID 上、下调索引时，从温度项的回字拆取两个半字节。页 1 使用斜率项的回字。 | 记录寄存器项目和两份原始块，显示每个下拉框实际采用的来源。[温度与 DVID 分离样本](validation/r6-w790-a-rea.json) |
+| W790 独立 VRM 窗口 | `w790_dialog_unselected_scale_writes_ffff` | 四个行按钮（`0xa37160`、`0xa375c0`、`0xa37a10`、`0xa37e80`）将 IOut、Temp 控件无选项的 `-1` 作为 `0xffff` 写入 `0xcd` 块的项目 1、2。 | 要求两个下拉各有有效索引，记录实际发送的四字节。[负索引写入](validation/r6-w790-a-rea.json) |
+| W790 主板 | `w790_mc_vccd_open_loop_steps_cross_target` | 首枚 Apply（ELF `0xa2d180`、PE `0xd5b490`）从首次 MC_VCCD 读数以 10 为步长递增或递减，直到达到或越过目标。随后各步沿已算值推进，即使中间拒写亦然。 | 显示每个步骤的接收状态与独立读回，显式处理目标不在步长格点的输入。[完整双版本按钮](validation/r6-w790-b-rea.json) |
+| W790 主板 | `w790_mc_vccd_linux_signed_target_windows_clamps_1800` | 同一 Apply 的 Windows 路径（PE `0xd5b69c`）把无符号目标封顶为 1800，Linux 按有符号 32 位目标比较。从 1200 输入 1801，两版分别走到 1800 与 1810。 | 保留程序版本、原始文本、转换后的目标和计划步数，并检查板型范围。[输入边界](validation/r6-w790-b-rea.json) |
+| W790 主板 | `w790_mc_vccd_below_base_wraps_encoded_word` | `vrm1310::wr_vcore`（ELF `0x3b98e0`、PE `0x44e640`）对从基数 1100 得到的负步数取低 10 位。模拟由 1100 向 1099 移动时先写 1090，原读函数随后显示 2370。 | 写前验算低十位与往返数值，回绕时中止。[编码与独立回字](validation/r6-w790-b-rea.json) |
+
+### W890
+
+| 平台 | 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|---|
+| W890 主板 | `w890_vcore2_short_block_skips_clear_and_ec_restore` | `vrm1929::rd_vcore2`（`0x3cc0e0`）收到少于 4 字节的返回向量时，在 `0x3cc3ef` 进入越界路径。随后清 `0xcd`、恢复 EC 和整窗发布均被跳过。 | 保留失败处的页、长度及 EC 状态，单独确认恢复结果后再采样。[短块与未返回对照](validation/r6-w890-a-rea.json) |
+| W890 主板 | `w890_cd_block_ready_ignores_status_code` | `Rd_ECSMB_Block`（`0x3a55f0`）在 `0x3a56a1` 只按 ready 位决定退出。低位错误码可与 ready 并存，四个数据字节仍被读取。 | 同时报告状态码、ready 位和原始数据，并按协议检查错误码。[状态矩阵](validation/r6-w890-a-rea.json) |
+| W890 主板 | `w890_cd_block_ready_on_poll_51_reissues` | 同一块读取器在第 51 个回复首次就绪时仍经过 `0x3a56a5` 的重发分支。 | 记录每次请求及就绪的轮询位置，核对重发后的回复与请求对应关系。[临界轮询与重发](validation/r6-w890-a-rea.json) |
+| W890 主板 | `w890_cd_block_timeout_reads_four` | 块读取器 `0x3a55f0` 在 52 次均未就绪后仍到数据路径，依次访问 EC 数据寄存器 4 至 7。旧寄存器字节可组成完整电压字。 | 标出超时和各字节采集状态，禁止把状态未确认的返回发布为新采样。[超时后四次读取](validation/r6-w890-a-rea.json) |
+| W890 独立 VRM 窗口 | `w890_faon_ehv_apply_alias_base_page_zero` | FAON、EHV 的两个按钮（`0xa4b240/0xa4b6a0`）对同一基类地址 `0x80` 页 0 写相同六个项目，连续 Apply 可互相覆盖。两条刷新路径各从 A4、A8 获取数据。 | 对每条操作核对写设备、写页和独立读回设备，并标出共享写目标。[连续两次 Apply](validation/r6-w890-b-rea.json) |
+| W890 独立 VRM 窗口 | `w890_vcore_apply_uses_mode_probed_at_0x80` | VCore 按钮（`0xa4ade0`、PE `0xd6d280`）在 A0 上写 VMin/VMax，却使用构造时从 `0x80` 页 0 读到的 VOUT_MODE 指数。四个对象分四次取样并各自保留结果。同一输入 500 可写出 256 或 64。 | 记录四次探测各自的顺序和回复，确认本按钮使用的指数与实际写目标。[构造、原 writer 与换算](validation/r6-w890-b-rea.json) · [四次独立取样](validation/r6-w890-adversarial.json) |
+
+### TRX50 与两板共用的 TR5 路径
+
+| 平台 | 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|---|
+| TR5 备用窗口 | `tr5_fallback_loadline_uses_fixed_88_a0` | `tr5_mb::refresh`（`0x9c63d0`）和第二枚 Apply（`0x9c8480`）对部分负载线操作固定使用 `0x88/0xa0`。同一窗口的电压及 OCP 控制器可以分别探测回落到 `0x84/0x90`。 | 分项显示实际访问地址、探测地址及页，确认每类操作的设备身份。[原读取](validation/r6-trx50-a-rea.json) · [原八框 Apply](validation/r6-trx50-b-rea.json) |
+| TR5 备用窗口 | `tr5_fallback_zero_offset_displays_out_of_range_vcore` | 从 `0x9c64b3` 进入的第一对读数中，offset 等于 0 时仍发布原换算的 Vcore，即使数值超出 751–2299 的检查范围。 | 对发布的电压独立作范围检查，保留 offset 原始值。[两控件反例](validation/r6-trx50-a-rea.json) |
+| TR5 主窗口 | `tr5_loadline_refused_page_writes_old_page` | `tr5_mb2` 第二枚 Apply（`0x9cf6d0`）经 `vrm192c::wr_ll_tr5`（`0x3ad6f0`）选页遭拒仍写 `0x28`。原选择页 1 可因此被修改，随后的刷新重新选页 0 并显示该页旧字。 | 记录确认的选页、被写入的实际页及读回页，对每页分别核对。[写入后两页读回](validation/r6-trx50-a-rea.json) |
+| TR5 备用窗口 | `tr5_fallback_ll2_reads_other_edit` | `tr5_mb::on_pushButton_2_clicked` 在 `0x9c888e` 检查 `lineEdit_15` 非空。缺少设备 `0x6c` 时，`0x9c88e2` 却从 `lineEdit_13` 取写入 `0xa0` 页 1 的数值。 | 提交前列出每路输入控件来源和实际目标，并对两个不同输入作独立回读。[单框与错框反例](validation/r6-trx50-b-rea.json) |
+| TR5 备用窗口 | `tr5_fallback_amd_ocp_overflow_writes_zero` | `0x6c` 存在时，`lineEdit_11` 路径在 `0x9c8725` 将无符号值转为浮点，AMD 写函数 `0x235aa6` 再转为有符号 32 位并保留低 16 位。输入 `4294967295` 可写 0。 | 转换前校验目标寄存器范围，并比较两条控制器路径最终编码。[原 AMD 与 EC 编码](validation/r6-trx50-b-rea.json) |
+| TR5 备用窗口 | `tr5_fallback_amd_status_recheck_reissues_transfer` | 普通 AMD SMBus 模式下，选页 `0x232c70` 和写字 `0x232ad0` 首次得到完成结果后立即再读状态。若第二次状态的位 4…1 已不等于 1，`0x232d81/0x232d8d` 或 `0x232c01/0x232c0d` 会重发。同一次 Apply 因此可多次提交相同传输。 | 保存两笔不同的原始状态字节与实际传输次数，先确认上一次写入是否生效，再决定能否重发。[普通 AMD 控制器状态与重发](validation/r6-trx50-adversarial.json) |
+
+### Z790
+
+| 平台 | 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|---|
+| Z790 内存时序 | `z790_adl_zqcs_label_ignores_dram_type` | `intel_memtime::timings_adl` 在 `0x8acd0f` 对 `E448[20:10]` 固定显示 `tZQCS`。原件回放中改变模拟的 DRAM 类型不改变标签，寄存器资料对 DDR5 的这个位域使用 tZQLAT 名称。 | 根据内存代际核实位域语义，保留原界面标题和原始值。[两种 DRAM 上下文](validation/r6-z790-a-rea.json) |
+| Z790 内存时序 | `z790_adl_times_omits_three_stored_labels` | `intel_adl_memtime::timings_adl3`（`0x3043b0`）在四个目标中均输出 44 行并保存 44 个描述符，却只保存 41 个成员名称。缺项为 tRPab_ext、tPPD、trefsbrd。 | 将描述符与显示名称按独立身份核对，记录无对应名称的行。[四份完整原清单](validation/r6-z790-a-rea.json) |
+| Z790 B7 | `z790_ratio_max_per_core_ignores_core_editor` | 原选择槽 `0x8478a0` 只在索引 5 显示第二编辑框。索引 6 的 Max Per Core Ratio 在 `0x852500` 隐藏并忽略该框，按拓扑逐核提交。 | 提交前显示所有实际目标核与目标值，核对选中行对应的动作。[两个选项和原槽](validation/r6-z790-b-rea.json) |
+| Z790 B7 | `z790_ratio_override_precedes_core_bounds` | 索引 5 在 `0x8523a7` 先更改 override，再按向量检查核心序号。越界异常可在 override 已更改、倍频仍未写入时出现。 | 先检查两份拓扑向量和核心序号，再更改 override。异常时重新读取已有状态。[分阶段异常](validation/r6-z790-b-rea.json) |
+| Z790 B7 | `z790_ratio_bad_core_text_converts_to_zero` | 索引 5 的 Core 框非空时经 `0x852390/0x8523a7` 启用 override。原 Qt 转换失败的文字、负数及溢出值可转换为序号 0。零长度输入走全局分支。 | 分别检查空值、转换成功标志和有效核心编号。[原文本转换和路由](validation/r6-z790-b-rea.json) |
+| Z790 B7 | `z790_ratio_bulk_second_get_supplies_payload` | `wrratio_masked`（`0x37b620`）逐核发两次 `0x1c` GET，`0x37b93e` 等处使用第二次回复的高 24 位构造 `0x1d` SET，即使先前已收到不同的就绪字。 | 保留两个回复和完成码，验证参与 SET 的原字，再进行提交。[两次 GET 的独立回复](validation/r6-z790-b-rea.json) |
+| Z790 B7 | `z790_ratio_bulk_rejected_or_empty_still_applied` | 索引 6 的循环返回后到 `0x8522c3` 显示 `Applied!`。拓扑为空或 SET 被拒仍可显示，索引 5 的正常完成路径则直接返回。 | 显示目标核计数、每核发出和接受状态，以及独立读回结果。[空拓扑和拒写](validation/r6-z790-b-rea.json) |
+| Z790 Linux B7 | `z790_ratio_short_read_copies_stack_suffix` | `Rdmsr/RdmsrTx` 在 `0x36f83c/0x36f8ec` 读完后直接复制八个栈字节。系统调用出错或仅返回部分字节时，余下字节来源于旧栈内容。后续写入仍可显式置位 override。 | 确认传输长度，分别标明已返回、强制置位以及仍取决于旧栈的位。仅在输入给出了原始栈字节时重建缺失部分。[模拟系统调用边界](validation/r6-z790-b-rea.json) · [未确认位与强制位](validation/r6-z790-adversarial.json) |
+
+### X870E
+
+| 平台 | 标记 | 原版函数与行为 | 未来真机安全模式建议 |
+|---|---|---|---|
+| ProArt X870E 2503 SMU | `x870e_smu_restore_zero_offset_spins` | `0x3d940` 通过 `0x35384` 恢复活动目标。在 `0x353aa` 读到目录偏移零时，执行停在 `0x353c6` 自环。前一目标的 K 字可能已恢复，末尾的 `0x78` 还未发送。 | 按活动目标核对目录偏移、已恢复的字及末尾命令，设定等待截止，并保留部分完成状态。[两个目标的恢复序列](validation/r6-x870e-a-rea.json) |
+| ProArt X870E 2503 MP5 | `x870e_mp5_short_fuse_prefix_uses_preceding_anchor` | 第二次重建 `0x29f9c` 调用 `0x297a0` 时，若有效熔丝对前缀只有 0 或 1 组，原插值按带符号下标 `n-2` 读各槽锚值数组起点之前的字。不同旧字能改变输出。 | 记录有效前缀和依赖的前置字，缺少前置字时保留模型输出的未知状态。[重建及旧字对照](validation/r6-x870e-a-rea.json) |
+| ProArt X870E 2503 SMU | `granite_smu_common_294_zero_reply_hides_fallback` | `0x37db8` 状态 3 的成功回复若最高字节为零，`0x37f05` 路径使公共 PM 字 294 发布 `+0.0`，三个固件内部镜像却可按后备索引取到非零值。 | 分别保留公共字、回复字节、后备索引和内部镜像。跨文件保持各自的采样身份。[原 SMU 发布与回退](validation/r6-x870e-b-rea.json) |
+| ProArt X870E 2503 MP5 | `x870e_mp5_temperature_selector_three_reads_reciprocal` | 第一次模型重建 `0x29b14` 接受两位温度选择器。模拟熔丝给出值 3 时，`0x29b74/0x29b77` 的索引越过三个温点，读取相邻 `0x19aec` 的温差倒数，并把它写进目标槽的温点字段。该值在实板上是否出现仍待证。 | 核对选择器范围和实际来源，保留索引 3 与相邻字的原始位型，并区分固件模型输入与板级采样。[选择器与邻接字反例](validation/r6-x870e-adversarial.json) |

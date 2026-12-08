@@ -63,10 +63,13 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QTemporaryDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -177,6 +180,48 @@ static std::shared_ptr<HardwareAccess> intelMemoryAccess(const std::shared_ptr<i
         octool::core::Backend backend(Space s) const override { return d->backend(s); }
     };
     return std::make_shared<HardwareAccess>(std::unique_ptr<octool::core::HardwareBackend>(new Adapter(device)));
+}
+
+static QString boardCell(const QTableWidget &table, const QString &control, int column = 3) {
+    for (int row = 0; row < table.rowCount(); ++row) {
+        if (table.item(row, 0)->text() == control) return table.item(row, column)->text();
+    }
+    return {};
+}
+
+static bool openTestFile(QPushButton &button, const QString &path) {
+    if (!QFileInfo::exists(path)) return false;
+    const bool previous = QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
+    bool selected = false;
+    QTimer poll;
+    QElapsedTimer elapsed;
+    elapsed.start();
+    QObject::connect(&poll, &QTimer::timeout, [&] {
+        auto *dialog = qobject_cast<QFileDialog *>(QApplication::activeModalWidget());
+        if (elapsed.elapsed() > 5000) {
+            if (auto *modal = QApplication::activeModalWidget()) modal->close();
+            return;
+        }
+        if (dialog) {
+            dialog->selectFile(path);
+            static_cast<QDialog *>(dialog)->accept();
+            selected = dialog->result() == QDialog::Accepted;
+        }
+    });
+    poll.start(25);
+    button.click();
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, previous);
+    return selected;
+}
+
+static bool openBoardTestFile(MemoryBoardPanel &panel, const QString &path) {
+    auto *open = panel.findChild<QPushButton *>("boardPanelOpen");
+    auto *tabs = panel.findChild<QTabWidget *>();
+    if (!open || !tabs) return false;
+    tabs->setCurrentWidget(open->parentWidget());
+    panel.show();
+    return openTestFile(*open, path);
 }
 
 class Regression : public QObject {
@@ -436,6 +481,246 @@ private slots:
         QCOMPARE(table->item(4, 3)->text(), QString("Applied!"));
         QCOMPARE(table->item(5, 3)->text(), QString("6"));
         QCOMPARE(table->item(6, 3)->text(), QString("6"));
+    }
+    void r6Wrx90e() {
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/r6-wrx90-b-fch-apply.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        MemoryBoardPanel panel;
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        auto *clock = panel.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *second = panel.findChild<QLineEdit *>("boardVcore1Edit");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        QVERIFY(table && clock && second && apply && openBoardTestFile(panel, path));
+        QCOMPARE(boardCell(*table, "fch_read_index"), QString("5"));
+        QCOMPARE(boardCell(*table, "fch_read_fraction"), QString("3"));
+        QCOMPARE(boardCell(*table, "d1_5"), QString("97.1875"));
+        QCOMPARE(boardCell(*table, "d1_6", 4), QString("Hidden"));
+        QVERIFY(second->isHidden());
+        clock->setText("150.5");
+        apply->click();
+        QCOMPARE(boardCell(*table, "clk1_setter", 2), QString("150.5"));
+        QCOMPARE(boardCell(*table, "d1_5"), QString("97.1875"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-wrx90-b-fch-refresh.json")));
+        QCOMPARE(boardCell(*table, "d1_5"), QString("100.938"));
+        QCOMPARE(boardCell(*table, "refresh_clock_gate_after"), QString("0"));
+        QVERIFY(clock->isHidden());
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-wrx90-b-fch-pending.json")));
+        QCOMPARE(boardCell(*table, "d1_5"), QString("144.125"));
+        QCOMPARE(boardCell(*table, "fch_read_fraction"), QString("Awaiting reply"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-wrx90-indexed-writes-1405.json")));
+        QCOMPARE(boardCell(*table, "tmc_peripherals_1405.index_cache"), QString("0x0325"));
+        QCOMPARE(boardCell(*table, "tmc_peripherals_1405.queued_word"), QString("0x0151"));
+        QCOMPARE(boardCell(*table, "tmc_peripherals_1405.active_word"), QString("0x0150"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-wrx90-timer-borrow-1405.json")));
+        QCOMPARE(boardCell(*table, "tmc_peripherals_1405.increments"), QString("65536"));
+        QCOMPARE(boardCell(*table, "tmc_peripherals_1405.counter"), QString("0x0007"));
+    }
+    void r6W790() {
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/r6-w790-vrm-loadline-apply.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        MemoryBoardPanel panel;
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        auto *first = panel.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *loadline = panel.findChild<QLineEdit *>("boardThirdEdit");
+        auto *last = panel.findChild<QComboBox *>("boardMcCombo3");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        QVERIFY(table && first && loadline && last && apply && openBoardTestFile(panel, path));
+        QCOMPARE(loadline->toolTip(), QString("lineEdit_6"));
+        QCOMPARE(last->toolTip(), QString("comboBox_8"));
+        QCOMPARE(last->count(), 16);
+        QCOMPARE(last->currentIndex(), 7);
+        QCOMPARE(last->currentText(), QString("1.75 of Up"));
+        QCOMPARE(last->itemText(0), QString("Same as Up"));
+        QCOMPARE(boardCell(*table, "lineEdit_6"), QString("19.98"));
+        QCOMPARE(boardCell(*table, "lineEdit_9"), QString("19.98"));
+        loadline->setText("1.25");
+        apply->click();
+        QCOMPARE(boardCell(*table, "lineEdit_6"), QString("1.25"));
+        QCOMPARE(boardCell(*table, "lineEdit_9"), QString("1.25"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-w790-mc-vccd-apply.json")));
+        QCOMPARE(first->toolTip(), QString("lineEdit_5"));
+        QCOMPARE(boardCell(*table, "label_12"), QString("1220"));
+        QVERIFY(last->isHidden());
+        first->setText("1189");
+        apply->click();
+        QCOMPARE(boardCell(*table, "label_12"), QString("1180"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-w790-mc-vccd-short.json")));
+        QCOMPARE(boardCell(*table, "pushButton"), QString("Applied!"));
+        QCOMPARE(boardCell(*table, "label_12"), QString("old MC_VCCD"));
+    }
+    void r6W890() {
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/r6-w890-vcore2-refresh.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        MemoryBoardPanel panel;
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        QVERIFY(table && apply && openBoardTestFile(panel, path));
+        QCOMPARE(boardCell(*table, "label_9"), QString("3400"));
+        QCOMPARE(boardCell(*table, "label_18"), QString("250"));
+        QCOMPARE(boardCell(*table, "qt_setters"), QString("19"));
+        QVERIFY(!apply->isEnabled());
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-w890-vcore2-ac-short.json")));
+        QCOMPARE(boardCell(*table, "label_9"), QString("prior B0"));
+        QCOMPARE(boardCell(*table, "label_18"), QString("prior AC"));
+        QCOMPARE(boardCell(*table, "outcome"), QString("vector-range-error"));
+        QCOMPARE(boardCell(*table, "qt_setters"), QString("0"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-w890-rail-apply.json")));
+        auto *vmin = panel.findChild<QLineEdit *>("boardVcore0Edit");
+        auto *up = panel.findChild<QComboBox *>("boardMcCombo2");
+        auto *iout = panel.findChild<QComboBox *>("boardMcCombo0");
+        QVERIFY(vmin && up && iout && !up->isHidden());
+        QCOMPARE(up->toolTip(), QString("comboBox_15"));
+        QCOMPARE(up->count(), 16);
+        QCOMPARE(up->currentIndex(), 4);
+        QCOMPARE(up->currentText(), QString("12.5mV/uS"));
+        QCOMPARE(iout->count(), 4);
+        QCOMPARE(iout->currentIndex(), 2);
+        QCOMPARE(iout->currentText(), QString("50%"));
+        QCOMPARE(boardCell(*table, "rail_write_address"), QString("128"));
+        QCOMPARE(boardCell(*table, "rail_read_address"), QString("164"));
+        QCOMPARE(boardCell(*table, "rail_write_vmin"), QString("256"));
+        up->setCurrentIndex(up->findData(QString("1")));
+        iout->setCurrentIndex(-1);
+        QVERIFY(iout->currentText().isEmpty());
+        vmin->setText("750");
+        apply->click();
+        QCOMPARE(boardCell(*table, "rail_write_vmin"), QString("384"));
+        QCOMPARE(boardCell(*table, "rail_write_dvid"), QString("209"));
+        QCOMPARE(boardCell(*table, "rail_write_iout"), QString("65535"));
+        QCOMPARE(boardCell(*table, "lineEdit_10"), QString("500"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-w890-rail-short.json")));
+        QCOMPARE(boardCell(*table, "rail_published"), QString("21"));
+        QCOMPARE(boardCell(*table, "rail_outcome"), QString("vector-range-error"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-w890-rail-modes.json")));
+        QCOMPARE(boardCell(*table, "rail_write_vmin"), QString("256"));
+        QCOMPARE(boardCell(*table, "lineEdit"), QString("500"));
+        QCOMPARE(boardCell(*table, "lineEdit_2"), QString("1000"));
+    }
+    void r6Trx50() {
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/r6-trx50-fallback-vrm-apply.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        MemoryBoardPanel panel;
+        auto *table = panel.findChild<QTableWidget *>("boardPanelFields");
+        auto *edit = panel.findChild<QLineEdit *>("boardPanelEdit5");
+        auto *apply = panel.findChild<QPushButton *>("boardLoadlineApply");
+        QVERIFY(table && edit && apply && openBoardTestFile(panel, path));
+        QCOMPARE(edit->toolTip(), QString("lineEdit_13"));
+        QCOMPARE(boardCell(*table, "value_lineEdit_15", 2), QString("lineEdit_13"));
+        QCOMPARE(boardCell(*table, "word_ec-smb_a0_1_28"), QString("51253"));
+        edit->setText("2");
+        apply->click();
+        QCOMPARE(boardCell(*table, "word_ec-smb_a0_1_28"), QString("51395"));
+        QCOMPARE(boardCell(*table, "messageBox"), QString("Applied!"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-trx50-fallback-vrm-wait.json")));
+        QCOMPARE(boardCell(*table, "refresh_dispatch", 2), QString("0"));
+        QCOMPARE(boardCell(*table, "ec_mode"), QString("0"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-trx50-fallback-amd-status.json")));
+        QCOMPARE(boardCell(*table, "amd_lineEdit_11_page_launches"), QString("3"));
+        QCOMPARE(boardCell(*table, "amd_lineEdit_11_word_state"), QString("timeout"));
+        QCOMPARE(boardCell(*table, "refresh_dispatch", 2), QString("1"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-trx50-fallback-amd-pending.json")));
+        QCOMPARE(boardCell(*table, "amd_lineEdit_11_word_state"), QString("pending-recheck"));
+        QCOMPARE(boardCell(*table, "word_amd-smb_40_1_46"), QString("4464"));
+        QCOMPARE(boardCell(*table, "refresh_dispatch", 2), QString("0"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-trx50-fallback-power.json")));
+        QCOMPARE(boardCell(*table, "label_8"), QString("870"));
+        QCOMPARE(boardCell(*table, "label_27"), QString("7"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-trx50-fallback-power-short.json")));
+        QCOMPARE(boardCell(*table, "label_8"), QString("previous Vcore"));
+        QCOMPARE(boardCell(*table, "d1_5"), QString("102"));
+        QVERIFY(panel.loadBoardPanelCapture(fixtures.filePath("r6-trx50-mb2-paged-apply.json")));
+        QCOMPARE(boardCell(*table, "label_20"), QString("1"));
+        QCOMPARE(boardCell(*table, "label_27"), QString("8"));
+        QVERIFY(edit->isHidden());
+    }
+    void r6Z790() {
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/r6-z790-refresh-rows.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        Reference reference;
+        IntelMemoryPanel timings(reference.access());
+        auto *open = timings.findChild<QPushButton *>("imcOpen");
+        auto *rows = timings.findChild<QTableWidget *>("imcTable");
+        auto *status = timings.findChild<QLabel *>("imcStatus");
+        timings.show();
+        QVERIFY(open && rows && status && openTestFile(*open, path));
+        QCOMPARE(rows->rowCount(), 13);
+        QCOMPARE(rows->item(5, 0)->text(), QString("tAONPD"));
+        QCOMPARE(rows->item(6, 2)->text(), QString("1365"));
+        QCOMPARE(rows->item(11, 2)->text(), QString("214375"));
+        QCOMPARE(rows->item(12, 2)->text(), QString("69664"));
+        QFile pending(fixtures.filePath("r6-z790-refresh-wait.json"));
+        QVERIFY(pending.open(QIODevice::ReadOnly) && timings.loadCapture(pending.readAll()));
+        QCOMPARE(rows->item(10, 2)->text(), QString("—"));
+        QVERIFY(status->text().contains("E440"));
+
+        MemoryBoardPanel ratio;
+        auto *table = ratio.findChild<QTableWidget *>("boardPanelFields");
+        auto *domain = ratio.findChild<QComboBox *>("boardMcCombo0");
+        auto *core = ratio.findChild<QLineEdit *>("boardVcore1Edit");
+        QVERIFY(table && domain && core && ratio.loadBoardPanelCapture(fixtures.filePath("r6-z790-ocmb-bulk.json")));
+        QCOMPARE(domain->count(), 19);
+        QCOMPARE(domain->currentIndex(), 6);
+        QCOMPARE(domain->currentText(), QString("OCMB Max Per Core Ratio"));
+        QCOMPARE(domain->currentData().toString(), QString("6"));
+        QCOMPARE(domain->itemText(18), QString("Disable TVB Vmax Stress"));
+        for (int i = 0; i < domain->count(); ++i) {
+            const auto flags = domain->model()->flags(domain->model()->index(i, 0));
+            QCOMPARE(flags.testFlag(Qt::ItemIsEnabled), i == 5 || i == 6);
+        }
+        QCOMPARE(boardCell(*table, "set_0", 2), QString("0x8000001d12345623"));
+        QCOMPARE(boardCell(*table, "set_0"), QString("rejected"));
+        QVERIFY(core->isHidden());
+        domain->setCurrentIndex(domain->findData(QString("5")));
+        QCOMPARE(domain->currentIndex(), 5);
+        QCOMPARE(domain->currentText(), QString("OCMB Final VF Ratio"));
+        QVERIFY(!core->isHidden());
+        domain->setCurrentIndex(domain->findData(QString("6")));
+        QVERIFY(core->isHidden());
+        QVERIFY(ratio.loadBoardPanelCapture(fixtures.filePath("r6-z790-ocmb-selected.json")));
+        QCOMPARE(boardCell(*table, "selected_core"), QString("0"));
+        QVERIFY(ratio.loadBoardPanelCapture(fixtures.filePath("r6-z790-ocmb-report.json")));
+        QCOMPARE(boardCell(*table, "ratio"), QString("41.75"));
+        QCOMPARE(reference.calls.load(), 0);
+    }
+    void r6X870e() {
+        const auto path = QFINDTESTDATA("../../analysis/fixtures/r6-x870e-common-services.json");
+        const QDir fixtures = QFileInfo(path).absoluteDir();
+        Reference reference;
+        AmdPmPanel pm(nullptr, {}, reference.access());
+        auto *open = pm.findChild<QPushButton *>("pmOpen");
+        auto *metadata = pm.findChild<QLabel *>("pmMetadata");
+        auto *status = pm.findChild<QLabel *>("pmStatus");
+        pm.show();
+        QVERIFY(open && metadata && status && openTestFile(*open, path));
+        QVERIFY(metadata->text().contains("word 289 count 16777217"));
+        QVERIFY(status->text().contains("1109917696 / 1109917696 / 1109917696"));
+        QVERIFY(!pm.loadSnapshotFile(fixtures.filePath("r6-x870e-common-prefix.json")));
+        QVERIFY(metadata->text().contains("cdab (2 of 4 bytes)"));
+        QVERIFY(pm.loadSnapshotFile(fixtures.filePath("r6-x870e-context-model.json")));
+        QVERIFY(status->text().contains("MP5 context"));
+        QVERIFY(status->text().contains("MP5 Curve Shaper rebuilt 9 requested points in each of 8 slots"));
+        QVERIFY(pm.loadSnapshotFile(fixtures.filePath("r6-x870e-context-wait.json")));
+        QVERIFY(status->text().contains("MP5 context waiting at directory slot 38"));
+
+        QTemporaryDir temporary;
+        const auto rawPath = temporary.filePath("prefix.pm");
+        QFile prefix(fixtures.filePath("r6-x870e-common-prefix.json"));
+        QVERIFY(temporary.isValid() && prefix.open(QIODevice::ReadOnly));
+        const auto raw = QByteArray::fromHex(QJsonDocument::fromJson(prefix.readAll()).object()
+                                             .value("raw_hex").toString().toLatin1());
+        QFile rawFile(rawPath);
+        QVERIFY(rawFile.open(QIODevice::WriteOnly) && rawFile.write(raw) == raw.size());
+        rawFile.close();
+        AmdTuningPanel hob(reference.access());
+        auto *version = hob.findChild<QComboBox *>("smuCoreStatusPmVersion");
+        auto *type = hob.findChild<QComboBox *>("smuCoreStatusPmRowType");
+        auto *hobStatus = hob.findChild<QLabel *>("smuStatus");
+        QVERIFY(version && type && hobStatus);
+        version->setCurrentIndex(version->findData(0x620105u));
+        type->setCurrentIndex(type->findData(true));
+        QVERIFY(!hob.loadCoreStatusRecord(fixtures.filePath("granite-hob-pm-target1.hob"), rawPath));
+        QVERIFY(hobStatus->text().contains("cdab (2 of 4 bytes)"));
+        QCOMPARE(reference.calls.load(), 0);
     }
     void r5W790AndW890PanelEditors() {
         const auto firstPath = QFINDTESTDATA("../../analysis/fixtures/board-w790-faon-ehv-combined-apply.json");
@@ -1673,7 +1958,7 @@ private slots:
         copy->click();const auto root=QJsonDocument::fromJson(QApplication::clipboard()->text().toUtf8()).object();
         QCOMPARE(root["active_command_targets"].toInt(),2);QCOMPARE(root["enabled_core_slots"].toInt(),1);
         QCOMPARE(root["inputs"].toObject()["core_masks"].toArray()[0].toString(),QString("0xffff0100"));
-        for(const QString bad:{QString(""),QString("-1"),QString("100000000"),QString("gg"),QString("1.5")}) {
+        for(const QString &bad:{QString(""),QString("-1"),QString("100000000"),QString("gg"),QString("1.5")}) {
             first->setText(bad);calculate->click();QCOMPARE(table->rowCount(),0);QVERIFY(!copy->isEnabled());
         }
         first->setText("0");presence->setText("2");calculate->click();
@@ -4896,7 +5181,7 @@ private slots:
         panel.findChild<QLineEdit *>("smuBus")->setText("01"); read->click(); QCOMPARE(device->calls,0u);
         panel.findChild<QLineEdit *>("smuBus")->setText("00");
         read->click(); QTRY_VERIFY(panel.isEnabled()); const auto calls=device->calls;
-        for (const QString text : {QString(""),QString("0"),QString("11"),QString("-1"),QString("1.5"),QString("1e0")}) {
+        for (const QString &text : {QString(""),QString("0"),QString("11"),QString("-1"),QString("1.5"),QString("1e0")}) {
             value->setText(text); apply->click(); QCOMPARE(device->calls,calls);
         }
         value->setText("5");
@@ -5109,7 +5394,7 @@ private slots:
         apply->click();QCOMPARE(d->calls,0u);read->click();QTRY_VERIFY(panel.isEnabled());
         auto calls=d->calls;apply->click();QCOMPARE(d->calls,calls);QVERIFY(status->text().contains("Select a firmware frequency tier"));
         tier->setCurrentIndex(tier->findData(2));
-        for(const QString value:{QString(),QString("31"),QString("-51"),QString("1.5"),QString("nan")}) {
+        for(const QString &value:{QString(),QString("31"),QString("-51"),QString("1.5"),QString("nan")}) {
             c0->setText(value);apply->click();QCOMPARE(d->calls,calls);
         }
         c0->setText("-5");d->shaperWords[4]=0x1f04;read->click();QTRY_VERIFY(panel.isEnabled());
@@ -5509,7 +5794,7 @@ private slots:
         auto *read=panel.findChild<QPushButton *>("pboFmaxRead"), *apply=panel.findChild<QPushButton *>("pboFmaxApply");
         auto *input=panel.findChild<QLineEdit *>("pboFmax");
         read->click(); QTRY_VERIFY(panel.isEnabled()); const auto calls=device->calls;
-        for (const QString text : {QString(""),QString("0"),QString("1048576"),QString("-1"),QString("5000.5")}) {
+        for (const QString &text : {QString(""),QString("0"),QString("1048576"),QString("-1"),QString("5000.5")}) {
             input->setText(text); apply->click(); QCOMPARE(device->calls,calls);
         }
         input->setText("5000");
@@ -5651,7 +5936,7 @@ private slots:
         panel.resize(1400,1250); panel.show(); QApplication::processEvents();
         auto *kind=panel.findChild<QComboBox *>("pboQuery"); auto *index=panel.findChild<QLineEdit *>("pboQueryIndex");
         auto *read=panel.findChild<QPushButton *>("pboQueryRead"); kind->setCurrentIndex(1);
-        for (const QString value : {QString(""),QString("-1"),QString("128"),QString("1.5")}) {
+        for (const QString &value : {QString(""),QString("-1"),QString("128"),QString("1.5")}) {
             index->setText(value); read->click(); QCOMPARE(d->calls,0u);
         }
         kind->setCurrentIndex(0); d->completion=0xfe;
@@ -5713,7 +5998,7 @@ private slots:
         auto *read=panel.findChild<QPushButton *>("powerAdjustmentRead"); auto *apply=panel.findChild<QPushButton *>("powerAdjustmentApply");
         auto *input=panel.findChild<QLineEdit *>("powerAdjustmentCounts");
         read->click(); QTRY_VERIFY(panel.isEnabled()); const auto calls=d->calls;
-        for(const QString value : {QString(""),QString("-11"),QString("6"),QString("+1"),QString("1.5"),QString(" 1")}) {
+        for(const QString &value : {QString(""),QString("-11"),QString("6"),QString("+1"),QString("1.5"),QString(" 1")}) {
             input->setText(value); apply->click(); QCOMPARE(d->calls,calls);
         }
         input->setText("-1");
@@ -5777,7 +6062,7 @@ private slots:
         auto *read=panel.findChild<QPushButton *>("allCurveCapsRead"), *apply=panel.findChild<QPushButton *>("allCurveApply");
         auto *input=panel.findChild<QLineEdit *>("allCurveMargin");
         read->click(); QTRY_VERIFY(panel.isEnabled()); const auto calls=device->calls;
-        for (const QString text : {QString(""),QString("-51"),QString("51"),QString("-1.5"),QString("0x10")}) {
+        for (const QString &text : {QString(""),QString("-51"),QString("51"),QString("-1.5"),QString("0x10")}) {
             input->setText(text); apply->click(); QCOMPARE(device->calls,calls);
         }
         for (unsigned mode=0; mode<3; ++mode) {
@@ -5872,7 +6157,7 @@ private slots:
         auto *read=panel.findChild<QPushButton *>("allCurveCapsRead"), *apply=panel.findChild<QPushButton *>("allCurveApply");
         auto *input=panel.findChild<QLineEdit *>("allCurveMargin"); auto *cpu=panel.findChild<QLineEdit *>("smuCpu");
         read->click(); QTRY_VERIFY(panel.isEnabled()); const auto calls=d->calls;
-        for(const QString bad:{QString(""),QString("31"),QString("50"),QString("-51"),QString("-1.5"),QString("0x10"),QString("2147483648")}) {
+        for(const QString &bad:{QString(""),QString("31"),QString("50"),QString("-51"),QString("-1.5"),QString("0x10"),QString("2147483648")}) {
             input->setText(bad); apply->click(); QCOMPARE(d->calls,calls);
             QVERIFY(panel.findChild<QLabel *>("smuStatus")->text().contains("-50..30"));
         }
@@ -5960,7 +6245,7 @@ private slots:
         auto *read=panel.findChild<QPushButton *>("pboCapsRead"), *apply=panel.findChild<QPushButton *>("pboLimitApply");
         auto *input=panel.findChild<QLineEdit *>("pboLimitValue");
         read->click(); QTRY_VERIFY(panel.isEnabled()); const auto calls=device->calls;
-        for (const QString text : {QString(""),QString("0"),QString("2001"),QString("-1"),QString("350.5"),QString("0x15e")}) {
+        for (const QString &text : {QString(""),QString("0"),QString("2001"),QString("-1"),QString("350.5"),QString("0x15e")}) {
             input->setText(text); apply->click(); QCOMPARE(device->calls,calls);
         }
         panel.findChild<QComboBox *>("pboLimit")->setCurrentIndex(3); input->setText("101"); apply->click(); QCOMPARE(device->calls,calls);
@@ -6045,7 +6330,7 @@ private slots:
         auto *read=panel.findChild<QPushButton *>("pboCapsRead"),*apply=panel.findChild<QPushButton *>("pboLimitApply");
         auto *value=panel.findChild<QLineEdit *>("pboLimitValue");auto *kind=panel.findChild<QComboBox *>("pboLimit");
         read->click();QTRY_VERIFY(panel.isEnabled());auto calls=d->calls;
-        for(const QString bad:{QString(""),QString("0"),QString("-1"),QString("2001"),QString("350.5"),QString("1e0")}) {
+        for(const QString &bad:{QString(""),QString("0"),QString("-1"),QString("2001"),QString("350.5"),QString("1e0")}) {
             value->setText(bad);apply->click();QCOMPARE(d->calls,calls);
         }
         kind->setCurrentIndex(3);value->setText("101");apply->click();QCOMPARE(d->calls,calls);
@@ -6216,7 +6501,7 @@ private slots:
         QVERIFY(cores->text().isEmpty() && cores->placeholderText().contains("0,2,7"));
         panel.findChild<QLineEdit *>("ocCcd")->setText("15");panel.findChild<QLineEdit *>("ocMHz")->setText("5000");
         auto *apply=panel.findChild<QPushButton *>("ocFrequencyApply");auto *read=panel.findChild<QPushButton *>("ocCapsRead");
-        for(const QString selected:{QString("0,2,7"),QString("0,1,2,3,4,5,6,7")}) {
+        for(const QString &selected:{QString("0,2,7"),QString("0,1,2,3,4,5,6,7")}) {
             cores->setText(selected);read->click();QTRY_VERIFY(panel.isEnabled());
             QTimer::singleShot(0,[selected]{auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());if(box){QVERIFY(box->text().contains(selected));box->button(QMessageBox::Yes)->click();}});
             apply->click();QTRY_VERIFY(panel.isEnabled());
@@ -6265,14 +6550,16 @@ private slots:
         ccd->setText("15");panel.findChild<QLineEdit *>("ocMHz")->setText("5000");
         auto *read=panel.findChild<QPushButton *>("ocCapsRead"),*apply=panel.findChild<QPushButton *>("ocFrequencyApply");
         read->click();QTRY_VERIFY(panel.isEnabled());const auto calls=device->calls;
-        for(const QString text:{QString(""),QString("0,0"),QString("2,0"),QString("0,8"),QString("0-7"),QString("0, 2"),QString("0,"),QString("0,,2")}) {
+        for(const QString &text:{QString(""),QString("0,0"),QString("2,0"),QString("0,8"),QString("0-7"),QString("0, 2"),QString("0,"),QString("0,,2")}) {
             cores->setText(text);apply->click();QCOMPARE(device->calls,calls);
         }
         for(unsigned mode=0;mode<4;++mode) {
             scope->setCurrentIndex(2);cores->setText("0,2,7");ccd->setText("15");
             read->click();QTRY_VERIFY(panel.isEnabled());const auto before=device->calls;
             QTimer::singleShot(0,[&]{auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());if(!box)return;
-                if(mode==0)cores->setText("0,7");if(mode==1)scope->setCurrentIndex(1);if(mode==2)ccd->setText("14");
+                if(mode==0)cores->setText("0,7");
+                if(mode==1)scope->setCurrentIndex(1);
+                if(mode==2)ccd->setText("14");
                 box->button(mode==3?QMessageBox::Cancel:QMessageBox::Yes)->click();});
             apply->click();QCOMPARE(device->calls,before);QCOMPARE(device->settings,0u);
         }
@@ -6296,7 +6583,7 @@ private slots:
         auto *scope=panel.findChild<QComboBox *>("ocFrequencyScope"),*mode=panel.findChild<QComboBox *>("ocMode");
         auto *ccd=panel.findChild<QLineEdit *>("ocCcd"),*core=panel.findChild<QLineEdit *>("ocCore"),*mhz=panel.findChild<QLineEdit *>("ocMHz"),*cpu=panel.findChild<QLineEdit *>("smuCpu");
         read->click();QTRY_VERIFY(panel.isEnabled());const auto calls=device->calls;
-        for(const QString text:{QString(""),QString("0"),QString("-1"),QString("1048576"),QString("5000.5"),QString("0x1388")}) {
+        for(const QString &text:{QString(""),QString("0"),QString("-1"),QString("1048576"),QString("5000.5"),QString("0x1388")}) {
             ccd->setText("0");core->setText("0");mhz->setText(text);frequency->click();QCOMPARE(device->calls,calls);
         }
         mhz->setText("5000");ccd->setText("16");frequency->click();QCOMPARE(device->calls,calls);
@@ -6410,7 +6697,7 @@ private slots:
         panel.findChild<QLineEdit *>("curveCcd")->setText("3"); panel.findChild<QLineEdit *>("curveCore")->setText("0");
         panel.findChild<QPushButton *>("curveRead")->click(); QTRY_VERIFY(panel.isEnabled()); const unsigned calls = device->calls;
         auto *margin = panel.findChild<QLineEdit *>("curveMargin"); auto *apply = panel.findChild<QPushButton *>("curveApply");
-        for (const QString value : {QString(""),QString("-51"),QString("51"),QString("1.5"),QString("1e1")}) {
+        for (const QString &value : {QString(""),QString("-51"),QString("51"),QString("1.5"),QString("1e1")}) {
             margin->setText(value); apply->click(); QCOMPARE(device->calls, calls);
         }
         margin->setText("-25"); device->margins[24] = 0;
@@ -7317,8 +7604,8 @@ private slots:
         quint64 value = 0;
         QVERIFY(parseNumber("0xFEDCBA9876543210", 16, UINT64_MAX, value));
         QCOMPARE(value, quint64(0xfedcba9876543210ULL));
-        for (const QString &bad : {"", "-1", "+1", "1.5", "10000000000000000", "0x", "0x1 2"})
-            QVERIFY2(!parseNumber(bad, 16, UINT64_MAX, value), qPrintable(bad));
+        for (const char *bad : {"", "-1", "+1", "1.5", "10000000000000000", "0x", "0x1 2"})
+            QVERIFY2(!parseNumber(bad, 16, UINT64_MAX, value), bad);
         QVERIFY(!parseNumber("100", 16, 255, value));
         QVERIFY(!parseNumber("0x10", 10, 100, value));
     }

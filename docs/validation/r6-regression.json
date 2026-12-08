@@ -1,0 +1,1597 @@
+{
+  "schema": 1,
+  "base_commit": "a21e03495347afd0dd85bfb2403a5a41a5436249",
+  "implementation_commit": "17a64a61a0d532d0acebdb0a360f41c55d9fe4fe",
+  "tree": "8ab412a571bf69adf9d2fc4d1b4d6ee8804a0cf3",
+  "validation_date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "hardware_accessed": false,
+  "source_build": "Implementation commit with separately hashed CMake test registrations, assertions header and tests.",
+  "windows_msvc": {
+    "toolchain": "msvc",
+    "configured_tests": 83,
+    "library_translation_units": 67,
+    "warnings": 0,
+    "warning_suppressions": 0,
+    "strict_compile_options": [
+      "/W4",
+      "/WX"
+    ],
+    "release_assertions_checked": true,
+    "probe_source_sha256": "2fb69cf387bf8a90792aa083e9594d722d0800e9066b413ed4a1a1198ae16c70",
+    "probe_exe_sha256": "70c6bee953937fb9cc7aaf835e239cfe988153586cba54b97ea382fd510ff0b4",
+    "source_warnings": 0,
+    "command_line_warnings": 0,
+    "build_logs": {
+      "msvc-final-config.log": "ca39bf069f6f33b8773a9069ed999ab2d3811927c6c021209a6a5538398aa8cc",
+      "msvc-final-build.log": "78c61ca97b2f2520b725ae1d7295f811c964342409c9137d24741f246173ddd1"
+    },
+    "core_library_sha256": "7db644baba6b228d64db35767cd076b0b931f6d8eaebfb0e84bfac6a89a693c2",
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0,
+    "disabled": 0,
+    "seconds": 677.0,
+    "cases": {
+      "board_w790_core": 0.690478,
+      "board_w890_core": 0.626271,
+      "board_wrx90e_core": 0.544666,
+      "board_trx50_core": 1.77692,
+      "r4_w790_a_core": 1.79975,
+      "r4_w790_b_core": 1.57473,
+      "r4_w890_a_core": 1.28991,
+      "r4_w890_b_core": 1.23136,
+      "r4_wrx90_a_core": 1.08515,
+      "r4_wrx90_b_core": 0.868422,
+      "r4_trx50_a_core": 1.35408,
+      "r4_trx50_b_core": 1.07357,
+      "r4_z790_a_core": 0.812982,
+      "r4_z790_b_core": 0.501211,
+      "r4_x870e_a_core": 0.443511,
+      "r4_x870e_b_core": 0.389272,
+      "r5_w790_a_core": 1.93819,
+      "r5_w790_b_core": 0.821272,
+      "r5_w890_a_core": 1.25813,
+      "r5_w890_b_core": 1.87012,
+      "r5_wrx90_a_core": 1.53822,
+      "r5_wrx90_b_core": 2.13035,
+      "r5_trx50_a_core": 1.20603,
+      "r5_trx50_b_core": 1.54076,
+      "r5_z790_a_core": 1.03888,
+      "r5_z790_b_core": 1.14727,
+      "r5_x870e_a_core": 0.751941,
+      "r5_x870e_b_core": 1.21931,
+      "r6_wrx90_a_core": 1.13765,
+      "r6_wrx90_b_core": 1.91049,
+      "r6_w790_a_core": 1.5991,
+      "r6_w790_b_core": 1.81154,
+      "r6_w890_a_core": 2.09822,
+      "r6_w890_b_core": 1.16325,
+      "r6_trx50_a_core": 0.794915,
+      "r6_trx50_b_core": 1.51257,
+      "r6_z790_a_core": 1.32596,
+      "r6_z790_b_core": 1.82883,
+      "r6_x870e_a_core": 0.738335,
+      "r6_x870e_b_core": 1.03212,
+      "pstates_core": 0.151861,
+      "hardware_core": 1.0006,
+      "helper_protocol_core": 1.05581,
+      "platform_core": 7.34349,
+      "memory_core": 50.203,
+      "amd_apob_core": 0.808555,
+      "intel_oc_core": 10.8616,
+      "intel_turbo_core": 0.483204,
+      "intel_uncore_core": 0.727461,
+      "intel_energy_core": 0.761505,
+      "intel_thermal_core": 0.644312,
+      "intel_limits_core": 0.381725,
+      "intel_avx_core": 4.79341,
+      "intel_bclk_voltage_core": 4.79071,
+      "intel_iccmax_core": 6.44923,
+      "intel_pl4_core": 0.52806,
+      "intel_vf_core": 6.43821,
+      "intel_tvb_core": 9.48859,
+      "intel_tvb_table_core": 6.31261,
+      "intel_tvb_table_edit_core": 6.52538,
+      "amd_curve_core": 65.7343,
+      "amd_curve_all_core": 46.0346,
+      "amd_pbo_core": 101.437,
+      "amd_pbo_query_core": 36.2494,
+      "amd_power_adjustment_core": 81.3042,
+      "amd_pbo_fmax_core": 105.235,
+      "amd_granite_fmax_core": 147.197,
+      "amd_granite_scalar_core": 87.7957,
+      "amd_granite_mapping_core": 0.259843,
+      "amd_granite_core_status_core": 0.0998689,
+      "amd_granite_controls_core": 90.0304,
+      "amd_granite_curve_core": 55.7522,
+      "amd_granite_shaper_core": 265.196,
+      "amd_pbo_limits_core": 67.722,
+      "amd_oc_core": 124.329,
+      "amd_oc_cores_core": 103.345,
+      "amd_pm_core": 7.72895,
+      "amd_pm_native_core": 543.337,
+      "amd_granite_pm_core": 61.5138,
+      "umc_capture_core": 0.459477,
+      "spd_core": 1.31149,
+      "intel_memory_core": 0.390453,
+      "intel_clock_core": 0.350568
+    },
+    "junit_sha256": "277434cf30eb301821da0f52b0876672eb9887f1a825f66c0dd9513a0ef1443d",
+    "compile_commands_sha256": "90e02f39d30bcc820d9b0dd4b54ff6dd66403db050c2f72c8366b858eace6338",
+    "compiler": "Microsoft Visual C++ 19.44.35230.0 for x64, SDK 10.0.26100.8249",
+    "configuration": "Release, /O2 /Ob2 /DNDEBUG /MT, tests force-include test_assertions.h",
+    "compiler_authenticode": "Microsoft Corporation, Valid",
+    "cl_sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+    "link_sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+  },
+  "windows_clang": {
+    "toolchain": "clang",
+    "configured_tests": 83,
+    "library_translation_units": 67,
+    "warnings": 0,
+    "warning_suppressions": 0,
+    "strict_compile_options": [
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "release_assertions_checked": true,
+    "probe_source_sha256": "2fb69cf387bf8a90792aa083e9594d722d0800e9066b413ed4a1a1198ae16c70",
+    "probe_exe_sha256": "56d3d3950d6e655ca9aa33e1d233c3b7334edd79f0b9c26d127a15915558c67c",
+    "source_warnings": 0,
+    "command_line_warnings": 0,
+    "build_logs": {
+      "clang-final-config.log": "2d38668ef50e2fd80b7ee948fbe2a85664d6b616678aee12a3bbedbd77a27cc7",
+      "clang-final-build.log": "728cec071b5295b280bc8295f4c5e7c41527fb84da85ffa845e91168c8f0a114"
+    },
+    "core_library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+    "implicit_conversion_check": {
+      "flags": [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wimplicit-int-conversion",
+        "-Wshorten-64-to-32",
+        "-Wfloat-conversion"
+      ],
+      "diagnostics": 0,
+      "new_units": 12,
+      "existing_updated_units": 10,
+      "translation_units": [
+        "gui/core/amd_pm.cpp",
+        "gui/core/board_panel.cpp",
+        "gui/core/intel_memory.cpp",
+        "gui/core/r4_x870e_a.cpp",
+        "gui/core/r4_z790_a.cpp",
+        "gui/core/r5_trx50_a.cpp",
+        "gui/core/r5_w890_a.cpp",
+        "gui/core/r5_wrx90_b.cpp",
+        "gui/core/r5_z790_a.cpp",
+        "gui/core/r6_trx50_a.cpp",
+        "gui/core/r6_trx50_b.cpp",
+        "gui/core/r6_w790_a.cpp",
+        "gui/core/r6_w790_b.cpp",
+        "gui/core/r6_w890_a.cpp",
+        "gui/core/r6_w890_b.cpp",
+        "gui/core/r6_wrx90_a.cpp",
+        "gui/core/r6_wrx90_b.cpp",
+        "gui/core/r6_x870e_a.cpp",
+        "gui/core/r6_x870e_b.cpp",
+        "gui/core/r6_z790_a.cpp",
+        "gui/core/r6_z790_b.cpp",
+        "gui/core/tr5_loadline.cpp"
+      ]
+    },
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0,
+    "disabled": 0,
+    "seconds": 664.0,
+    "cases": {
+      "board_w790_core": 0.426155,
+      "board_w890_core": 0.406737,
+      "board_wrx90e_core": 0.360734,
+      "board_trx50_core": 0.314653,
+      "r4_w790_a_core": 0.269572,
+      "r4_w790_b_core": 0.210122,
+      "r4_w890_a_core": 0.147954,
+      "r4_w890_b_core": 0.38773,
+      "r4_wrx90_a_core": 0.392823,
+      "r4_wrx90_b_core": 0.35189,
+      "r4_trx50_a_core": 0.308585,
+      "r4_trx50_b_core": 0.250541,
+      "r4_z790_a_core": 0.194383,
+      "r4_z790_b_core": 0.150016,
+      "r4_x870e_a_core": 0.393167,
+      "r4_x870e_b_core": 0.408539,
+      "r5_w790_a_core": 0.176886,
+      "r5_w790_b_core": 0.228848,
+      "r5_w890_a_core": 0.0876826,
+      "r5_w890_b_core": 0.230699,
+      "r5_wrx90_a_core": 0.164698,
+      "r5_wrx90_b_core": 0.139597,
+      "r5_trx50_a_core": 0.114217,
+      "r5_trx50_b_core": 0.203976,
+      "r5_z790_a_core": 0.14393,
+      "r5_z790_b_core": 0.109833,
+      "r5_x870e_a_core": 0.232521,
+      "r5_x870e_b_core": 0.175843,
+      "r6_wrx90_a_core": 0.202632,
+      "r6_wrx90_b_core": 0.229674,
+      "r6_w790_a_core": 0.198888,
+      "r6_w790_b_core": 0.235181,
+      "r6_w890_a_core": 0.141173,
+      "r6_w890_b_core": 0.273214,
+      "r6_trx50_a_core": 0.166461,
+      "r6_trx50_b_core": 0.252594,
+      "r6_z790_a_core": 0.250849,
+      "r6_z790_b_core": 0.193736,
+      "r6_x870e_a_core": 0.137486,
+      "r6_x870e_b_core": 0.224425,
+      "pstates_core": 0.344036,
+      "hardware_core": 0.290426,
+      "helper_protocol_core": 0.236194,
+      "platform_core": 7.20846,
+      "memory_core": 50.0569,
+      "amd_apob_core": 0.316212,
+      "intel_oc_core": 10.7518,
+      "intel_turbo_core": 0.273428,
+      "intel_uncore_core": 0.228871,
+      "intel_energy_core": 0.291337,
+      "intel_thermal_core": 0.234168,
+      "intel_limits_core": 0.292388,
+      "intel_avx_core": 4.64152,
+      "intel_bclk_voltage_core": 4.66098,
+      "intel_iccmax_core": 6.15955,
+      "intel_pl4_core": 0.130792,
+      "intel_vf_core": 6.16404,
+      "intel_tvb_core": 9.2324,
+      "intel_tvb_table_core": 6.1712,
+      "intel_tvb_table_edit_core": 6.26408,
+      "amd_curve_core": 65.4424,
+      "amd_curve_all_core": 45.958,
+      "amd_pbo_core": 101.282,
+      "amd_pbo_query_core": 36.3001,
+      "amd_power_adjustment_core": 81.1687,
+      "amd_pbo_fmax_core": 104.765,
+      "amd_granite_fmax_core": 146.912,
+      "amd_granite_scalar_core": 87.5076,
+      "amd_granite_mapping_core": 0.0415641,
+      "amd_granite_core_status_core": 0.0377479,
+      "amd_granite_controls_core": 89.6875,
+      "amd_granite_curve_core": 55.5867,
+      "amd_granite_shaper_core": 264.99,
+      "amd_pbo_limits_core": 67.5247,
+      "amd_oc_core": 124.122,
+      "amd_oc_cores_core": 103.124,
+      "amd_pm_core": 3.7558,
+      "amd_pm_native_core": 542.563,
+      "amd_granite_pm_core": 59.2704,
+      "umc_capture_core": 0.143658,
+      "spd_core": 0.705062,
+      "intel_memory_core": 0.105094,
+      "intel_clock_core": 0.0415891
+    },
+    "junit_sha256": "b3b2e44fe90405c8c0b77e7f44df9c24710cce68d886858cdf0767767a2eb942",
+    "compile_commands_sha256": "05463558ca8cfb572413ebda9e2daa4f3f9cb57a66ab8fb8080ff7c3768514e4",
+    "compiler": "LLVM-MinGW Clang 23.1.7 x86_64 UCRT",
+    "configuration": "Release, -O2 -DNDEBUG, each test adds -UNDEBUG"
+  },
+  "toolchain_archives": [
+    {
+      "filename": "Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix",
+      "sha256": "852382a9aa73502b7849c1bcadfb603ba7175c4e8b60e6aba03c7de711d4ece5",
+      "bytes": 2116223,
+      "integrity": "Microsoft-signed OPC VSIX plus manifest SHA-256"
+    },
+    {
+      "filename": "Microsoft.VC.14.44.17.14.CRT.x64.Desktop.base.vsix",
+      "sha256": "f01f701a7bcd9587a340898c851424f6a52bb913a70c185ff0d5bf0288c5831a",
+      "bytes": 50776097,
+      "integrity": "Microsoft-signed OPC VSIX plus manifest SHA-256"
+    },
+    {
+      "filename": "Microsoft.VC.14.44.17.14.CRT.x64.Store.base.vsix",
+      "sha256": "9135b03c0df53c7a0aa9bef7230a1c2ff4263a0ee7baa7e419d034f484f6bb56",
+      "bytes": 27596908,
+      "integrity": "Microsoft-signed OPC VSIX plus manifest SHA-256"
+    },
+    {
+      "filename": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix",
+      "sha256": "fb0eb9097fcac86ae264917fa543aecb6ab88c6656f29d912de56bfde802c541",
+      "bytes": 26606933,
+      "integrity": "Microsoft-signed OPC VSIX plus manifest SHA-256"
+    },
+    {
+      "filename": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.Res.base.enu.vsix",
+      "sha256": "aa79883c5534acad5f506f66a6e4f40c0a1f89b6867c3733d82583c34d7f0b30",
+      "bytes": 231727,
+      "integrity": "Microsoft-signed OPC VSIX plus manifest SHA-256"
+    },
+    {
+      "filename": "microsoft.windows.sdk.cpp.10.0.26100.8249.nupkg",
+      "sha256": "f8787b2f6678164ae789bdca6247e696c2a0f529a39ceb969d6ef3d69a987131",
+      "bytes": 160432822,
+      "integrity": "Matched the NuGet package endpoint x-ms-meta-sha512 digest."
+    },
+    {
+      "filename": "microsoft.windows.sdk.cpp.x64.10.0.26100.8249.nupkg",
+      "sha256": "dba411916afdd47c99fecdf7d5558df7679d291dc338746590ae9adf5fd0511b",
+      "bytes": 52951912,
+      "integrity": "Matched the NuGet package endpoint x-ms-meta-sha512 digest."
+    }
+  ],
+  "validation_inputs": {
+    "gui/core/CMakeLists.txt": "73b8bd6ac01525ea8939e5de41e8170dc134ed443f94eda8b33b317054bc5065",
+    "cli/CMakeLists.txt": "7410dc9be0e529a7188fa8b6df4dd5c4dd89b1991361c23b467aaed9dfc3c124",
+    "gui/tests/test_assertions.h": "1b22bc28b5ee66cc70bfca5b33c41a03fc3b7696ed970c1d5a21c5f0bee920c7",
+    "cli/test_r6_platforms.py": "5dc506ab12b893df52403db67458870a44b38fbff055d038b8c5976715f95e81",
+    "cli/test_r5_platforms.py": "8cb042eeb443a8ccbf905f4cb1d39d4979f790e6f78770648be8d1c3843a3211",
+    "cli/test_r4_platforms.py": "0b1b5c465031ae78c88fb981d38db563b63f3618492fcaaccc3b0eb7f20e0f8d",
+    "cli/test_six_platforms.py": "aa9dcf8579aff249a59118b91111b064e59fc4dcea401e9b5589ae8af80e8aed",
+    "gui/tests/regression.cpp": "0b3e800e017184e7834b27287ca6e7a53bedc05bd54cdc5a9d51975d858142c2",
+    "gui/tests/r6_trx50_a_core_test.cpp": "9ffc9f598d1b31401cc7da571b8a13a28a7c2228731755155c412a016f2193b5",
+    "gui/tests/r6_trx50_b_core_test.cpp": "c23a3fa5de3520dad3a5bc172a50b4fb30251bdff9d1a2fe7fec30052af06e6c",
+    "gui/tests/r6_w790_a_core_test.cpp": "39dc19710f09c1fbb41a7c7ca51197fe5346a22abe0f40dc588a694f1c9813a8",
+    "gui/tests/r6_w790_b_core_test.cpp": "ea2484669be80a0228e52b0ece0d59f9d3e12e75e78b91c235891492c20d6733",
+    "gui/tests/r6_w890_a_core_test.cpp": "5ab8bc118f1f85d737d1cbc11fe2b45b70e6c0bab44a2cf2d1ec963f5373ebbb",
+    "gui/tests/r6_w890_b_core_test.cpp": "da205d8d0020237b83cb6f359b1cf9bed1f6ec2182b1ca97731e57d210f760db",
+    "gui/tests/r6_wrx90_a_core_test.cpp": "e0b00252dba363564e72eb086971dfae7729292ed759ded5c5d7b54c90b96c65",
+    "gui/tests/r6_wrx90_b_core_test.cpp": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f",
+    "gui/tests/r6_x870e_a_core_test.cpp": "a1888ae1798abbd06f88021bcb76e37e0cec1f7a1e70cd2f3d6a6b99818458d3",
+    "gui/tests/r6_x870e_b_core_test.cpp": "6e31b73bd7cbd06691f94973a060999292d6ae367e92894e483e8da0098a38c2",
+    "gui/tests/r6_z790_a_core_test.cpp": "b702b6c5ca28aa18194daa934e2f5f780a8a620d484727a4badebd924e60fab6",
+    "gui/tests/r6_z790_b_core_test.cpp": "d947cfa61b7b14c5bfb3d26def4e1c7559843e16d53354a7886f13800364a254"
+  },
+  "original_reports": [
+    {
+      "name": "audit",
+      "producer": "analysis/tools/check-r6-evidence.py",
+      "producer_sha256": "f4d3aad25f02eedc9e640b8d6a0caf8d95b732781d05d2f8b8537f3fae92ab6e",
+      "report": "docs/validation/r6-evidence-audit.json",
+      "archive_sha256": "caebe9e03f2288bd5f2684d7ab5fd9317877c52911a3ed3da07367394226af26",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "caebe9e03f2288bd5f2684d7ab5fd9317877c52911a3ed3da07367394226af26",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 0.969
+    },
+    {
+      "name": "boundary-tr5",
+      "producer": "analysis/tools/check-r6-tr5-board-boundaries.py",
+      "producer_sha256": "ff30f57097f338cddcdde58acb43732bf49efb86d9df6dd14321cbdf68d03077",
+      "report": "docs/validation/r6-boundary-wrx90-trx50.json",
+      "archive_sha256": "a2af08b43b1d414afe38637cf36bab31c04d35ffa655e9a011ae64d64f2b3904",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--cap",
+        "CAP",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "a2af08b43b1d414afe38637cf36bab31c04d35ffa655e9a011ae64d64f2b3904",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 13.782
+    },
+    {
+      "name": "boundary-workstations",
+      "producer": "analysis/tools/check-r6-workstation-boundaries.py",
+      "producer_sha256": "0f817f316d5ff68d153b7192666349c4c099913d7af7d53c412d3ac598a1d30c",
+      "report": "docs/validation/r6-boundary-w790-w890.json",
+      "archive_sha256": "e5974588bcb91b45d76f8aad1f6382a18e6827ac75cf1ca5e5af2511c12de046",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "e5974588bcb91b45d76f8aad1f6382a18e6827ac75cf1ca5e5af2511c12de046",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 12.172
+    },
+    {
+      "name": "shared-rea",
+      "producer": "analysis/tools/rea-r6-panel-view.py",
+      "producer_sha256": "e4662e31975de1ba03ac500d105826c8d9b9128f5243bc095ee3dc5c02ad25cf",
+      "report": "docs/validation/r6-shared-rea.json",
+      "archive_sha256": "23febb4ccb561bce7480443c2691625f68b6de18ffe25983b5f56a3867e9768e",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--check",
+        "ARCHIVE"
+      ],
+      "regenerated_sha256": null,
+      "bytes_equal": null,
+      "passed": true,
+      "seconds": 0.343
+    },
+    {
+      "name": "trx50-a",
+      "producer": "analysis/tools/replay-r6-trx50-a.py",
+      "producer_sha256": "c84b3491955bca6e4e572827229777946d4763c4f919a2b6cd208ec64888aeeb",
+      "report": "docs/validation/r6-trx50-a-rea.json",
+      "archive_sha256": "fb8abc88407472099588a8e31bf35a1780521740402bbc5b0118839d48749005",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "fb8abc88407472099588a8e31bf35a1780521740402bbc5b0118839d48749005",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 16.516
+    },
+    {
+      "name": "trx50-adversarial",
+      "producer": "analysis/tools/check-r6-trx50-adversarial.py",
+      "producer_sha256": "25da0de0286714fad3844023d74d55640e66d3b38dc39c05621f255600dabee3",
+      "report": "docs/validation/r6-trx50-adversarial.json",
+      "archive_sha256": "c873e3ca635774c8d02aecdc5169a98832066086c47c446b1b184dec382ed508",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "c873e3ca635774c8d02aecdc5169a98832066086c47c446b1b184dec382ed508",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 6.937
+    },
+    {
+      "name": "trx50-b",
+      "producer": "analysis/tools/replay-r6-trx50-b.py",
+      "producer_sha256": "7e93f4f6c2f61f90335547568496a18d22dbcedb30bbce83516c7e175e7cdd27",
+      "report": "docs/validation/r6-trx50-b-rea.json",
+      "archive_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+      "arguments": [
+        "ELF",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 1.422
+    },
+    {
+      "name": "w790-a",
+      "producer": "analysis/tools/replay-r6-w790-a.py",
+      "producer_sha256": "2d55765e4d9ae83b39b61b2db7a43625caad33b142714fbe066e564e09ffd07a",
+      "report": "docs/validation/r6-w790-a-rea.json",
+      "archive_sha256": "5ca78b4ed6febb1218c2f5e60af3458209a9ca063be33f4fa0cd6c6a79ba7c5b",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "5ca78b4ed6febb1218c2f5e60af3458209a9ca063be33f4fa0cd6c6a79ba7c5b",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 4.828
+    },
+    {
+      "name": "w790-adversarial",
+      "producer": "analysis/tools/check-r6-w790-adversarial.py",
+      "producer_sha256": "d6bc08a9cb7d196a9619465a67d13c91fa5c7cd151586562ce7812fa94dd708c",
+      "report": "docs/validation/r6-w790-adversarial.json",
+      "archive_sha256": "55a3b4d153d33ad5744f8c1828e8097067db8f7f641738482896a77b534a976a",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "55a3b4d153d33ad5744f8c1828e8097067db8f7f641738482896a77b534a976a",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 1.531
+    },
+    {
+      "name": "w790-b",
+      "producer": "analysis/tools/replay-r6-w790-b.py",
+      "producer_sha256": "9b7800a59e72914f2a382a185f067d5e8afaa2f99d6244556ef8e26d71403d44",
+      "report": "docs/validation/r6-w790-b-rea.json",
+      "archive_sha256": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+      "arguments": [
+        "ELF",
+        "--windows",
+        "PE",
+        "--verify-qt-core",
+        "QT",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 3.844
+    },
+    {
+      "name": "w890-a",
+      "producer": "analysis/tools/replay-r6-w890-a.py",
+      "producer_sha256": "f065aab157f6a3672911d387fb997414f6a73a6817ca739bb1c724d91ef43879",
+      "report": "docs/validation/r6-w890-a-rea.json",
+      "archive_sha256": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+      "arguments": [
+        "ELF",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 11.297
+    },
+    {
+      "name": "w890-adversarial",
+      "producer": "analysis/tools/check-r6-w890-adversarial.py",
+      "producer_sha256": "13a953fa70fcfd44ff494df825c30757af3f93d84c5bb4b17a3406eb8ca804a1",
+      "report": "docs/validation/r6-w890-adversarial.json",
+      "archive_sha256": "d4f1207675c3d11676f5a45c4b52df9f8beb8d2f0f66c3a627b76a06d8aae8d8",
+      "arguments": [
+        "ELF",
+        "--pe",
+        "PE",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "d4f1207675c3d11676f5a45c4b52df9f8beb8d2f0f66c3a627b76a06d8aae8d8",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 6.032
+    },
+    {
+      "name": "w890-b",
+      "producer": "analysis/tools/replay-r6-w890-b.py",
+      "producer_sha256": "3f5ebaf95f41de95d14874ec652e97ffa2c3f1f1765bf8e4e65dabaa5dd400ab",
+      "report": "docs/validation/r6-w890-b-rea.json",
+      "archive_sha256": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf",
+      "arguments": [
+        "ELF",
+        "--pe",
+        "PE",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 66.89
+    },
+    {
+      "name": "wrx90-a",
+      "producer": "analysis/tools/replay-r6-wrx90-a.py",
+      "producer_sha256": "de7493b5ca184d8bf2da1473564821b2fa05886a1592bff876c21f7b9dbeddfb",
+      "report": "docs/validation/r6-wrx90-a-rea.json",
+      "archive_sha256": "fe9d035047c1f2eafe007e14990959195fa828ce9357b23c90b425fcc3128102",
+      "arguments": [
+        "--cap",
+        "CAP",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "fe9d035047c1f2eafe007e14990959195fa828ce9357b23c90b425fcc3128102",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 1.921
+    },
+    {
+      "name": "wrx90-adversarial",
+      "producer": "analysis/tools/check-r6-wrx90-adversarial.py",
+      "producer_sha256": "36e09a3bcc49f8a222eeb87a0aed4a722b680111473bfed00587db9e6f177da9",
+      "report": "docs/validation/r6-wrx90-adversarial.json",
+      "archive_sha256": "d6b5019acb682ab19178d67f36f044621a334b270915e5322a3ab28cd2cdc2fb",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--cap",
+        "CAP",
+        "--probe",
+        "R4_STREAM",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "d6b5019acb682ab19178d67f36f044621a334b270915e5322a3ab28cd2cdc2fb",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 0.969
+    },
+    {
+      "name": "wrx90-b",
+      "producer": "analysis/tools/replay-r6-wrx90-b.py",
+      "producer_sha256": "44a40a3301b86721342aece5561b8f1536f864060b56d69602af21cbdf1b4164",
+      "report": "docs/validation/r6-wrx90-b-rea.json",
+      "archive_sha256": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--windows",
+        "PE",
+        "--qt-core",
+        "QT",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 2.391
+    },
+    {
+      "name": "wrx90-sleigh",
+      "producer": "analysis/tools/check-r6-wrx90-sleigh.py",
+      "producer_sha256": "c11c32449dbbe383b519ee5f1ab9bdf94ec287d5c633e5d614448837f8d32293",
+      "report": "docs/validation/r6-wrx90-sleigh.json",
+      "archive_sha256": "b2bef01005478c343d04aa05f6cef50d52ae3cc7cde5aa65f818003c68365dee",
+      "arguments": [
+        "--cap",
+        "CAP",
+        "--common-log",
+        "COMMON_LOG",
+        "--bank7-log",
+        "BANK_LOG",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "b2bef01005478c343d04aa05f6cef50d52ae3cc7cde5aa65f818003c68365dee",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 0.485
+    },
+    {
+      "name": "x870e-a",
+      "producer": "analysis/tools/replay-r6-x870e-a.py",
+      "producer_sha256": "e043bce4855d3c2b5cb8f3a3eadc717e08050c7eb17ad2b2ad7e0a301ee0e5cf",
+      "report": "docs/validation/r6-x870e-a-rea.json",
+      "archive_sha256": "bec49b5f66703aecdc5bde0cedb998f4b4fd1f779543d7566bffb4e4ba5bf413",
+      "arguments": [
+        "--smu",
+        "SMU",
+        "--smu-study",
+        "SMU_STUDY",
+        "--mp5",
+        "MP5",
+        "--mp5-study",
+        "MP5_STUDY",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "bec49b5f66703aecdc5bde0cedb998f4b4fd1f779543d7566bffb4e4ba5bf413",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 6.765
+    },
+    {
+      "name": "x870e-adversarial",
+      "producer": "analysis/tools/check-r6-x870e-adversarial.py",
+      "producer_sha256": "7d0428c0e90f3afe83856a0a351cc7f43224821cd9895e9580a80f87f84a2307",
+      "report": "docs/validation/r6-x870e-adversarial.json",
+      "archive_sha256": "0adbea9cfd13076699b10f2f53b8f75bffd45793de5fd621f927733aecffaa83",
+      "arguments": [
+        "--probe",
+        "XPM",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "0adbea9cfd13076699b10f2f53b8f75bffd45793de5fd621f927733aecffaa83",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 2.468
+    },
+    {
+      "name": "x870e-b",
+      "producer": "analysis/tools/replay-r6-x870e-b.py",
+      "producer_sha256": "d62b05d3aa6dcedcbb1bec0defa2a50718c0c9ac8ed58c440b7f26c87557fe9b",
+      "report": "docs/validation/r6-x870e-b-rea.json",
+      "archive_sha256": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+      "arguments": [
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 4.391
+    },
+    {
+      "name": "z790-a",
+      "producer": "analysis/tools/replay-r6-z790-a.py",
+      "producer_sha256": "865c4c906abd03c28d6322485a1ff27789dde2f5a8aa88bc1c051d00bd2b199f",
+      "report": "docs/validation/r6-z790-a-rea.json",
+      "archive_sha256": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+      "arguments": [
+        "ELF",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 8.484
+    },
+    {
+      "name": "z790-adversarial",
+      "producer": "analysis/tools/check-r6-z790-adversarial.py",
+      "producer_sha256": "740fcfa5f6664548595cdd8c43f0432df1b2bab0e045d84735c7d9bff5b10b27",
+      "report": "docs/validation/r6-z790-adversarial.json",
+      "archive_sha256": "06e0ed776430d8dfed634c86ef32202f884ef7767742ba97c5ae97e0c9c3df58",
+      "arguments": [
+        "--elf",
+        "ELF",
+        "--probe",
+        "R3",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "06e0ed776430d8dfed634c86ef32202f884ef7767742ba97c5ae97e0c9c3df58",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 10.797
+    },
+    {
+      "name": "z790-b",
+      "producer": "analysis/tools/replay-r6-z790-b.py",
+      "producer_sha256": "4f26afebfb0807e68ad7d563e1d1302429ea279b13ab950cc109da2cd99d5e32",
+      "report": "docs/validation/r6-z790-b-rea.json",
+      "archive_sha256": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c",
+      "arguments": [
+        "ELF",
+        "--output",
+        "OUT"
+      ],
+      "regenerated_sha256": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c",
+      "bytes_equal": true,
+      "passed": true,
+      "seconds": 1.047
+    }
+  ],
+  "original_argument_inputs": {
+    "BANK_LOG": {
+      "filename": "decode.log",
+      "sha256": "f27b32b20f19ccdf47f5f6fd9128de199d6ee6c6019b41fd5aedf9ad60a67121"
+    },
+    "CAP": {
+      "filename": "Pro-WS-WRX90E-SAGE-SE-ASUS-1405.CAP",
+      "sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db"
+    },
+    "COMMON_LOG": {
+      "filename": "decode.log",
+      "sha256": "0cdf926c8b231b3a4b08135360aec877cac5ddb4ecdee923a923e8b750be564c"
+    },
+    "ELF": {
+      "filename": "octool.elf",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "MP5": {
+      "filename": "mp5-62-54-body.bin",
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+    },
+    "MP5_STUDY": {
+      "filename": "smu-study.json",
+      "sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf"
+    },
+    "PE": {
+      "filename": "Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "QT": {
+      "filename": "Qt5Core.dll",
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+    },
+    "R3": {
+      "filename": "r3-boundary-probe.exe",
+      "sha256": "9458793157b9a09b24f071a91f2250d39d4298a7e57bb1d1a865ce26d9e141ee"
+    },
+    "R4_STREAM": {
+      "filename": "r4-workstation-boundary-probe.exe",
+      "sha256": "a6ae7654b64348b8da07682cb9b4008bc29fba6d55f5a550bc945a87f80fc977"
+    },
+    "SMU": {
+      "filename": "smu-62-54-body.bin",
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+    },
+    "SMU_STUDY": {
+      "filename": "smu-study.json",
+      "sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1"
+    },
+    "STREAM": {
+      "filename": "r6-workstation-boundary-probe.exe",
+      "sha256": "5c9f0899866cca6e8938b68c0d5264be422d8a1220d4c93fe4dd96e9b2a5d4cb"
+    },
+    "XPM": {
+      "filename": "r6-x870e-adversarial-probe.exe",
+      "sha256": "31d92214f061b08034511306b4917842e02bb608f442861a62c687177fd7220c"
+    }
+  },
+  "original_argument_outputs": {
+    "OUT": "Freshly generated JSON output per tool.",
+    "ARCHIVE": "The tracked report in the matching record.",
+    "SCRATCH": "An empty per-driver temporary folder."
+  },
+  "original_totals": {
+    "reports": 23,
+    "byte_identical_regenerations": 22,
+    "shared_REA_check_with_provider_evidence_ids": 1
+  },
+  "native_differentials": [
+    {
+      "compiler": "clang",
+      "track": "trx50-a",
+      "driver": "analysis/tools/check-r6-trx50-power.py",
+      "driver_sha256": "9d606d63df1f98b8dd78b4bdb0bb5469bf34d62c2f9b3f7e6042e00bdf029f18",
+      "simulation": "docs/validation/r6-trx50-a-sim.json",
+      "simulation_sha256": "07f97fe505b09d154ddc4e5c74c0c674a07fed66eab3e440900e3daa71544544",
+      "original": "docs/validation/r6-trx50-a-rea.json",
+      "original_sha256": "fb8abc88407472099588a8e31bf35a1780521740402bbc5b0118839d48749005",
+      "test_executable_sha256": "ef9b47d5ed58dc934c7d37df51881a83983322cacb3a84540899a757284f1810",
+      "arguments": [
+        "--core-test",
+        "TEST",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 397,
+      "passed": true,
+      "seconds": 0.203,
+      "fresh_sha256": "07f97fe505b09d154ddc4e5c74c0c674a07fed66eab3e440900e3daa71544544",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "trx50-b",
+      "driver": "analysis/tools/check-r6-trx50-fallback-vrm.py",
+      "driver_sha256": "3bb492943409b3c94588a826622bb24f85c2654debce23580b0a5ee8529fbbce",
+      "simulation": "docs/validation/r6-trx50-b-sim.json",
+      "simulation_sha256": "f8446bafbb7b79b0d86c01d40f0d405308eb529dc5a98dd8b6aefaf5ee62e16c",
+      "original": "docs/validation/r6-trx50-b-rea.json",
+      "original_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+      "test_executable_sha256": "73055853674e9a96bdf506da104bcff301cfb8aa36badcf9109fc0710edd09d3",
+      "arguments": [
+        "--core",
+        "TEST",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "All original_comparisons fields reproduced.",
+      "cases": 246,
+      "passed": true,
+      "seconds": 0.187,
+      "fresh_sha256": "acc5512986c9444220d17d64160e75b8c29ee849eacf62bb066a74ae6c5090ba"
+    },
+    {
+      "compiler": "clang",
+      "track": "w790-a",
+      "driver": "analysis/tools/check-r6-w790-dialog.py",
+      "driver_sha256": "60686b348f76d7a079a3014491e552745ecbc671e7f69e49ec63743bd5eb9336",
+      "simulation": "docs/validation/r6-w790-a-sim.json",
+      "simulation_sha256": "4f223c9865258ebd04302fbbdd338fff2fcf0480d51508ba63502067a4bd3970",
+      "original": "docs/validation/r6-w790-a-rea.json",
+      "original_sha256": "5ca78b4ed6febb1218c2f5e60af3458209a9ca063be33f4fa0cd6c6a79ba7c5b",
+      "test_executable_sha256": "771abce9c00ff3cb3494306a3a0d2aa7c9af7a78ed0524c99baa177c283c1bae",
+      "arguments": [
+        "--core-test",
+        "TEST",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 794,
+      "passed": true,
+      "seconds": 0.375,
+      "fresh_sha256": "4f223c9865258ebd04302fbbdd338fff2fcf0480d51508ba63502067a4bd3970",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "w790-b",
+      "driver": "analysis/tools/check-r6-w790-mc-vccd.py",
+      "driver_sha256": "02dd47979b7898275a49159fd445ea45b61e6000062585750e194789ce5b014d",
+      "simulation": "docs/validation/r6-w790-b-sim.json",
+      "simulation_sha256": "10c8824711f24da1cecbaaf776e49092bf7ec322a3ab668e1cb9b03b51e02fa2",
+      "original": "docs/validation/r6-w790-b-rea.json",
+      "original_sha256": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+      "test_executable_sha256": "d512019546993b068c2289711c91bbeec97daa0aadcc9e4fde04dfdfa2c2700c",
+      "arguments": [
+        "--runner",
+        "TEST",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 262,
+      "passed": true,
+      "seconds": 3.125,
+      "fresh_sha256": "10c8824711f24da1cecbaaf776e49092bf7ec322a3ab668e1cb9b03b51e02fa2",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "w890-a",
+      "driver": "analysis/tools/check-r6-w890-vcore2.py",
+      "driver_sha256": "081e56a0cbcf2ea5b4534ddd58386e145b303f24a0df43f54b55fc6ca378a9cf",
+      "simulation": "docs/validation/r6-w890-a-sim.json",
+      "simulation_sha256": "4ad7b05b9e4831a7517e7ec7379ba671ace5981e7f290b1d532e8376a7663c48",
+      "original": "docs/validation/r6-w890-a-rea.json",
+      "original_sha256": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+      "test_executable_sha256": "45fb7ddc42f479b2e269cd13ed68703d58961bd11dd7367dc894375069db8ff0",
+      "arguments": [
+        "--core-test",
+        "TEST",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 188,
+      "passed": true,
+      "seconds": 0.219,
+      "fresh_sha256": "4ad7b05b9e4831a7517e7ec7379ba671ace5981e7f290b1d532e8376a7663c48",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "w890-b",
+      "driver": "analysis/tools/check-r6-w890-rail-apply.py",
+      "driver_sha256": "bc4bcc058aa34e758ea51fc09745c5836437fdf4f88219dfaa95d8dd327be68f",
+      "simulation": "docs/validation/r6-w890-b-sim.json",
+      "simulation_sha256": "482bb0a8f9fd92fee00f02733eb7fae72f4f4b6502c2a3d253084e1bf07bbdee",
+      "original": "docs/validation/r6-w890-b-rea.json",
+      "original_sha256": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf",
+      "test_executable_sha256": "0cc8ddc07586de201af36247a013d55b0f0f7975649804ff998de774b8fb37d3",
+      "arguments": [
+        "--core",
+        "TEST",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 888,
+      "passed": true,
+      "seconds": 1.188,
+      "fresh_sha256": "482bb0a8f9fd92fee00f02733eb7fae72f4f4b6502c2a3d253084e1bf07bbdee",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "wrx90-a",
+      "driver": "analysis/tools/check-r6-wrx90-a-sim.py",
+      "driver_sha256": "c91d90d64b1f86e43cee98f2179a5d56e10496a07b33d9e6b519551c89848e2e",
+      "simulation": "docs/validation/r6-wrx90-a-sim.json",
+      "simulation_sha256": "0dc6f39e2918b7dbe2f5779883c19052c9515efd46fe5eeb4aecc9ff531201e1",
+      "original": "docs/validation/r6-wrx90-a-rea.json",
+      "original_sha256": "fe9d035047c1f2eafe007e14990959195fa828ce9357b23c90b425fcc3128102",
+      "test_executable_sha256": "2c38cb5cf78a459ce9f17ec8e81a6daa4d269575bdfc6c2b8c64155184120729",
+      "arguments": [
+        "--tester",
+        "TEST",
+        "--sim-output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 728,
+      "passed": true,
+      "seconds": 0.25,
+      "fresh_sha256": "0dc6f39e2918b7dbe2f5779883c19052c9515efd46fe5eeb4aecc9ff531201e1",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "wrx90-b",
+      "driver": "gui/tests/r6_wrx90_b_core_test.cpp",
+      "driver_sha256": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f",
+      "simulation": "docs/validation/r6-wrx90-b-sim.json",
+      "simulation_sha256": "aceda57c92ac390d04f3e58c99849a1eaf4c18700b02a6a6a51f5f4ff12fa0d6",
+      "original": "docs/validation/r6-wrx90-b-rea.json",
+      "original_sha256": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+      "test_executable_sha256": "560da2357524ade8a6b31970b5ae5b48def9ef35ba52c4e11737ef0cae7f4932",
+      "arguments": [
+        "ORIG",
+        "MATRIX"
+      ],
+      "scope": "All 317 original panel calls and 8192 separate FCH getters, with the complete 131072-byte matrix digest.",
+      "cases": 317,
+      "passed": true,
+      "seconds": 0.125,
+      "matrix_sha256": "45221442c6e5d81164cca70d7aa5c0514e0f228510e8788d9c150396338ec64d"
+    },
+    {
+      "compiler": "clang",
+      "track": "x870e-a",
+      "driver": "analysis/tools/check-r6-x870e-model.py",
+      "driver_sha256": "6b03f0b030cda3d8382c601df37fa9ca0d755e1cb18150704fa069834b8c6b4d",
+      "simulation": "docs/validation/r6-x870e-a-sim.json",
+      "simulation_sha256": "c6a2d362aa1f52184ffb9776fd386c42bfc910928c8f3c99d88b8bdeced17125",
+      "original": "docs/validation/r6-x870e-a-rea.json",
+      "original_sha256": "bec49b5f66703aecdc5bde0cedb998f4b4fd1f779543d7566bffb4e4ba5bf413",
+      "test_executable_sha256": "761e9fcd40980a838502b72f02ba4824003bae8ac2e9aeb1dfa430bba39d0398",
+      "arguments": [
+        "--core",
+        "TEST",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "scope": "111 context restores, 56 model rebuilds, 19 fuse prefixes and an ordered two-generation scenario.",
+      "cases": 188,
+      "passed": true,
+      "seconds": 1.937
+    },
+    {
+      "compiler": "clang",
+      "track": "x870e-b",
+      "driver": "analysis/tools/check-r6-x870e-common-services.py",
+      "driver_sha256": "185a4ce0157f2fae757f35523d2e19d7a98757c02749d906191476a6e6d72a76",
+      "simulation": "docs/validation/r6-x870e-b-sim.json",
+      "simulation_sha256": "64b8ac1041a07250a31fa9e38ae9052fe8b80881b0b70bd0b0a94433605811f7",
+      "original": "docs/validation/r6-x870e-b-rea.json",
+      "original_sha256": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+      "test_executable_sha256": "bf944fe79aa1e02406fe207a917f504da549f5b4fa6a289241d3bbcfdc329425",
+      "arguments": [
+        "--test",
+        "TEST",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 896,
+      "passed": true,
+      "seconds": 0.187,
+      "fresh_sha256": "64b8ac1041a07250a31fa9e38ae9052fe8b80881b0b70bd0b0a94433605811f7",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "clang",
+      "track": "z790-a",
+      "driver": "analysis/tools/check-r6-z790-refresh.py",
+      "driver_sha256": "542d12cf7117d8a97c56d0b54d499f86bef1161cb3d5dc8ad492d72fdf0f3ff8",
+      "simulation": "docs/validation/r6-z790-a-sim.json",
+      "simulation_sha256": "ece735a0bd0af759dae66e14b1aa08e21f329daa79e50f596eec9752049572a1",
+      "original": "docs/validation/r6-z790-a-rea.json",
+      "original_sha256": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+      "test_executable_sha256": "67a3e6b5ee813f2377b702a0ac9d573da50bf6350bbca3f04e6e1fda37c04c62",
+      "arguments": [
+        "TEST",
+        "ORIG",
+        "--core-test",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "All MMIO and mailbox groups and four original target layouts.",
+      "cases": 158,
+      "passed": true,
+      "seconds": 1.828,
+      "fresh_sha256": "e584d263c387b227879bdd0eccf681305cc74de09a1aab62458f5218fe68472b"
+    },
+    {
+      "compiler": "clang",
+      "track": "z790-b",
+      "driver": "analysis/tools/check-r6-z790-ratio.py",
+      "driver_sha256": "d36995713b3c22a4f700161dea34b01d39d71d453d35c78237d759d03918394b",
+      "simulation": "docs/validation/r6-z790-b-sim.json",
+      "simulation_sha256": "0c51f28acc4da57e37672f36cead566aca80370082a704f5868ed10cbd15a913",
+      "original": "docs/validation/r6-z790-b-rea.json",
+      "original_sha256": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c",
+      "test_executable_sha256": "fc0ed26bc6ea5b975b3ebbe2d0159cabc257ba0ad54092319594acd02da76d8c",
+      "arguments": [
+        "--probe",
+        "TEST"
+      ],
+      "scope": "All original write, readback and partial-return groups.",
+      "cases": 255,
+      "passed": true,
+      "seconds": 0.203
+    },
+    {
+      "compiler": "msvc",
+      "track": "trx50-a",
+      "driver": "analysis/tools/check-r6-trx50-power.py",
+      "driver_sha256": "9d606d63df1f98b8dd78b4bdb0bb5469bf34d62c2f9b3f7e6042e00bdf029f18",
+      "simulation": "docs/validation/r6-trx50-a-sim.json",
+      "simulation_sha256": "07f97fe505b09d154ddc4e5c74c0c674a07fed66eab3e440900e3daa71544544",
+      "original": "docs/validation/r6-trx50-a-rea.json",
+      "original_sha256": "fb8abc88407472099588a8e31bf35a1780521740402bbc5b0118839d48749005",
+      "test_executable_sha256": "ef2bfddb040142d7b4f92afdfe00ba2b86fd6f1048721fb05bbb7cb62a463c1e",
+      "arguments": [
+        "--core-test",
+        "TEST",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 397,
+      "passed": true,
+      "seconds": 0.172,
+      "fresh_sha256": "07f97fe505b09d154ddc4e5c74c0c674a07fed66eab3e440900e3daa71544544",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "trx50-b",
+      "driver": "analysis/tools/check-r6-trx50-fallback-vrm.py",
+      "driver_sha256": "3bb492943409b3c94588a826622bb24f85c2654debce23580b0a5ee8529fbbce",
+      "simulation": "docs/validation/r6-trx50-b-sim.json",
+      "simulation_sha256": "f8446bafbb7b79b0d86c01d40f0d405308eb529dc5a98dd8b6aefaf5ee62e16c",
+      "original": "docs/validation/r6-trx50-b-rea.json",
+      "original_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+      "test_executable_sha256": "a90b9b6f4797906d07aec9be617f4d3c31b48358e689d90a3848430b4287abda",
+      "arguments": [
+        "--core",
+        "TEST",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "All original_comparisons fields reproduced.",
+      "cases": 246,
+      "passed": true,
+      "seconds": 0.187,
+      "fresh_sha256": "acc5512986c9444220d17d64160e75b8c29ee849eacf62bb066a74ae6c5090ba"
+    },
+    {
+      "compiler": "msvc",
+      "track": "w790-a",
+      "driver": "analysis/tools/check-r6-w790-dialog.py",
+      "driver_sha256": "60686b348f76d7a079a3014491e552745ecbc671e7f69e49ec63743bd5eb9336",
+      "simulation": "docs/validation/r6-w790-a-sim.json",
+      "simulation_sha256": "4f223c9865258ebd04302fbbdd338fff2fcf0480d51508ba63502067a4bd3970",
+      "original": "docs/validation/r6-w790-a-rea.json",
+      "original_sha256": "5ca78b4ed6febb1218c2f5e60af3458209a9ca063be33f4fa0cd6c6a79ba7c5b",
+      "test_executable_sha256": "518844067e7b36c2157afdf9ff480d0ef9ae1a2bc5029dd453eb43b03d4a5460",
+      "arguments": [
+        "--core-test",
+        "TEST",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 794,
+      "passed": true,
+      "seconds": 0.344,
+      "fresh_sha256": "4f223c9865258ebd04302fbbdd338fff2fcf0480d51508ba63502067a4bd3970",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "w790-b",
+      "driver": "analysis/tools/check-r6-w790-mc-vccd.py",
+      "driver_sha256": "02dd47979b7898275a49159fd445ea45b61e6000062585750e194789ce5b014d",
+      "simulation": "docs/validation/r6-w790-b-sim.json",
+      "simulation_sha256": "10c8824711f24da1cecbaaf776e49092bf7ec322a3ab668e1cb9b03b51e02fa2",
+      "original": "docs/validation/r6-w790-b-rea.json",
+      "original_sha256": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+      "test_executable_sha256": "bafc5414e7badf377694c8942773c9a0b7a99d5fccd3acd151995c1e73389496",
+      "arguments": [
+        "--runner",
+        "TEST",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 262,
+      "passed": true,
+      "seconds": 3.078,
+      "fresh_sha256": "10c8824711f24da1cecbaaf776e49092bf7ec322a3ab668e1cb9b03b51e02fa2",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "w890-a",
+      "driver": "analysis/tools/check-r6-w890-vcore2.py",
+      "driver_sha256": "081e56a0cbcf2ea5b4534ddd58386e145b303f24a0df43f54b55fc6ca378a9cf",
+      "simulation": "docs/validation/r6-w890-a-sim.json",
+      "simulation_sha256": "4ad7b05b9e4831a7517e7ec7379ba671ace5981e7f290b1d532e8376a7663c48",
+      "original": "docs/validation/r6-w890-a-rea.json",
+      "original_sha256": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+      "test_executable_sha256": "81da7a470fef12b9e5726f6e7ba59b67d3813c665c277b9e1c7795aa1aa9ab21",
+      "arguments": [
+        "--core-test",
+        "TEST",
+        "--probe",
+        "STREAM",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 188,
+      "passed": true,
+      "seconds": 0.187,
+      "fresh_sha256": "4ad7b05b9e4831a7517e7ec7379ba671ace5981e7f290b1d532e8376a7663c48",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "w890-b",
+      "driver": "analysis/tools/check-r6-w890-rail-apply.py",
+      "driver_sha256": "bc4bcc058aa34e758ea51fc09745c5836437fdf4f88219dfaa95d8dd327be68f",
+      "simulation": "docs/validation/r6-w890-b-sim.json",
+      "simulation_sha256": "482bb0a8f9fd92fee00f02733eb7fae72f4f4b6502c2a3d253084e1bf07bbdee",
+      "original": "docs/validation/r6-w890-b-rea.json",
+      "original_sha256": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf",
+      "test_executable_sha256": "a9fd5e3707d2cbb446f72ce654e02e4b57e7ce9904911943c5b622bcb7c0e17a",
+      "arguments": [
+        "--core",
+        "TEST",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 888,
+      "passed": true,
+      "seconds": 1.031,
+      "fresh_sha256": "482bb0a8f9fd92fee00f02733eb7fae72f4f4b6502c2a3d253084e1bf07bbdee",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "wrx90-a",
+      "driver": "analysis/tools/check-r6-wrx90-a-sim.py",
+      "driver_sha256": "c91d90d64b1f86e43cee98f2179a5d56e10496a07b33d9e6b519551c89848e2e",
+      "simulation": "docs/validation/r6-wrx90-a-sim.json",
+      "simulation_sha256": "0dc6f39e2918b7dbe2f5779883c19052c9515efd46fe5eeb4aecc9ff531201e1",
+      "original": "docs/validation/r6-wrx90-a-rea.json",
+      "original_sha256": "fe9d035047c1f2eafe007e14990959195fa828ce9357b23c90b425fcc3128102",
+      "test_executable_sha256": "6c5729a57e22225d62e653939fd0caf18eb54a7dbe40578489d0c7611f18b7b5",
+      "arguments": [
+        "--tester",
+        "TEST",
+        "--sim-output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 728,
+      "passed": true,
+      "seconds": 0.25,
+      "fresh_sha256": "0dc6f39e2918b7dbe2f5779883c19052c9515efd46fe5eeb4aecc9ff531201e1",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "wrx90-b",
+      "driver": "gui/tests/r6_wrx90_b_core_test.cpp",
+      "driver_sha256": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f",
+      "simulation": "docs/validation/r6-wrx90-b-sim.json",
+      "simulation_sha256": "aceda57c92ac390d04f3e58c99849a1eaf4c18700b02a6a6a51f5f4ff12fa0d6",
+      "original": "docs/validation/r6-wrx90-b-rea.json",
+      "original_sha256": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+      "test_executable_sha256": "5b49db26cec33e4cd3de3d23f336e7fb7cd6ec0c707f38b0a25f58417d78718a",
+      "arguments": [
+        "ORIG",
+        "MATRIX"
+      ],
+      "scope": "All 317 original panel calls and 8192 separate FCH getters, with the complete 131072-byte matrix digest.",
+      "cases": 317,
+      "passed": true,
+      "seconds": 0.219,
+      "matrix_sha256": "45221442c6e5d81164cca70d7aa5c0514e0f228510e8788d9c150396338ec64d"
+    },
+    {
+      "compiler": "msvc",
+      "track": "x870e-a",
+      "driver": "analysis/tools/check-r6-x870e-model.py",
+      "driver_sha256": "6b03f0b030cda3d8382c601df37fa9ca0d755e1cb18150704fa069834b8c6b4d",
+      "simulation": "docs/validation/r6-x870e-a-sim.json",
+      "simulation_sha256": "c6a2d362aa1f52184ffb9776fd386c42bfc910928c8f3c99d88b8bdeced17125",
+      "original": "docs/validation/r6-x870e-a-rea.json",
+      "original_sha256": "bec49b5f66703aecdc5bde0cedb998f4b4fd1f779543d7566bffb4e4ba5bf413",
+      "test_executable_sha256": "13946a4d4a72bbcf3c4644a106681cbbf5560d5e3d05030cf6bb91915da4eb9f",
+      "arguments": [
+        "--core",
+        "TEST",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "scope": "111 context restores, 56 model rebuilds, 19 fuse prefixes and an ordered two-generation scenario.",
+      "cases": 188,
+      "passed": true,
+      "seconds": 1.984
+    },
+    {
+      "compiler": "msvc",
+      "track": "x870e-b",
+      "driver": "analysis/tools/check-r6-x870e-common-services.py",
+      "driver_sha256": "185a4ce0157f2fae757f35523d2e19d7a98757c02749d906191476a6e6d72a76",
+      "simulation": "docs/validation/r6-x870e-b-sim.json",
+      "simulation_sha256": "64b8ac1041a07250a31fa9e38ae9052fe8b80881b0b70bd0b0a94433605811f7",
+      "original": "docs/validation/r6-x870e-b-rea.json",
+      "original_sha256": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+      "test_executable_sha256": "97f6e9a77807e6c5d76fc4efe216ff52db7e8af676b76683af0a4ac07b105166",
+      "arguments": [
+        "--test",
+        "TEST",
+        "--output",
+        "OUT"
+      ],
+      "scope": "Full simulation report, byte-for-byte.",
+      "cases": 896,
+      "passed": true,
+      "seconds": 0.172,
+      "fresh_sha256": "64b8ac1041a07250a31fa9e38ae9052fe8b80881b0b70bd0b0a94433605811f7",
+      "bytes_equal": true
+    },
+    {
+      "compiler": "msvc",
+      "track": "z790-a",
+      "driver": "analysis/tools/check-r6-z790-refresh.py",
+      "driver_sha256": "542d12cf7117d8a97c56d0b54d499f86bef1161cb3d5dc8ad492d72fdf0f3ff8",
+      "simulation": "docs/validation/r6-z790-a-sim.json",
+      "simulation_sha256": "ece735a0bd0af759dae66e14b1aa08e21f329daa79e50f596eec9752049572a1",
+      "original": "docs/validation/r6-z790-a-rea.json",
+      "original_sha256": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+      "test_executable_sha256": "4f33ffcb5ddbe5e92277b7485677e5e4b88a06694e6f169965219cdbf1a97567",
+      "arguments": [
+        "TEST",
+        "ORIG",
+        "--core-test",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "scope": "All MMIO and mailbox groups and four original target layouts.",
+      "cases": 158,
+      "passed": true,
+      "seconds": 1.906,
+      "fresh_sha256": "e584d263c387b227879bdd0eccf681305cc74de09a1aab62458f5218fe68472b"
+    },
+    {
+      "compiler": "msvc",
+      "track": "z790-b",
+      "driver": "analysis/tools/check-r6-z790-ratio.py",
+      "driver_sha256": "d36995713b3c22a4f700161dea34b01d39d71d453d35c78237d759d03918394b",
+      "simulation": "docs/validation/r6-z790-b-sim.json",
+      "simulation_sha256": "0c51f28acc4da57e37672f36cead566aca80370082a704f5868ed10cbd15a913",
+      "original": "docs/validation/r6-z790-b-rea.json",
+      "original_sha256": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c",
+      "test_executable_sha256": "dd064614e61b4baccb1d38d3b5bdd889ab5edc6fa3c91ce9a8b646130ca823a7",
+      "arguments": [
+        "--probe",
+        "TEST"
+      ],
+      "scope": "All original write, readback and partial-return groups.",
+      "cases": 255,
+      "passed": true,
+      "seconds": 0.172
+    }
+  ],
+  "native_differential_counts_per_compiler": {
+    "msvc": 5317,
+    "clang": 5317
+  },
+  "tr5_boundary_second_toolchain": {
+    "compiler": "MSVC",
+    "probe_sha256": "3b2057c1c1570ddca8dd182aafa40bde2197db25810c075002a8473516e859c3",
+    "library_sha256": "7db644baba6b228d64db35767cd076b0b931f6d8eaebfb0e84bfac6a89a693c2",
+    "mixed_output_sequence_sha256": "0e73d51528d318e4578f98061fc7aa1b8722df2fec4d83defff4bb2b28ba5dbe"
+  },
+  "native_probe_inputs": [
+    {
+      "probe": "r4-workstation-boundary-probe",
+      "inputs": {
+        "analysis/tools/r4-workstation-boundary-probe.cpp": "5ed568f4555bcce10b5e38b86087ce0c74d64db3f5cda39827d7f04face56b3b"
+      },
+      "library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+      "executable_sha256": "a6ae7654b64348b8da07682cb9b4008bc29fba6d55f5a550bc945a87f80fc977"
+    },
+    {
+      "probe": "r6-workstation-boundary-probe",
+      "inputs": {
+        "analysis/tools/r6-workstation-boundary-probe.cpp": "704e749b77d6aa234aa8c87d70a14f967b8d0404157fa19e1d6a16d1aefee797",
+        "cli/json.cpp": "c672ed56cdb35108fae875bcaf9e5bb6b0c9d7507da0a6fd2d57face06f87330"
+      },
+      "library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+      "executable_sha256": "5c9f0899866cca6e8938b68c0d5264be422d8a1220d4c93fe4dd96e9b2a5d4cb"
+    },
+    {
+      "probe": "r3-boundary-probe",
+      "inputs": {
+        "analysis/tools/r3-boundary-probe.cpp": "37e60d596cdcb2ff9839f078b2cf4633ac2165916d5662393c6270c0e691b259"
+      },
+      "library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+      "executable_sha256": "9458793157b9a09b24f071a91f2250d39d4298a7e57bb1d1a865ce26d9e141ee"
+    },
+    {
+      "probe": "r4-x870e-adversarial-probe",
+      "inputs": {
+        "analysis/tools/r4-x870e-adversarial-probe.cpp": "c5e57017bee7633abecb7447ab3ba3a8b063f0f828d9fab9e7058cd7e992cda0"
+      },
+      "library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+      "executable_sha256": "d0c3eb6d4f4e26e33872bda93cf249519241d5c53d3ed65e85d7941daaede3a4"
+    },
+    {
+      "probe": "board-boundary-probe",
+      "inputs": {
+        "analysis/tools/board-boundary-probe.cpp": "843d75cbeeca4fde50b4dccd6d32ed6beeb3ff0e159f72725af594ad8829a4ee"
+      },
+      "library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+      "executable_sha256": "e91a902e2a19810da6d440d5966cef85b0b04dd9eaf37971d84f8eb955c1c41d"
+    },
+    {
+      "probe": "r6-x870e-adversarial-probe",
+      "inputs": {
+        "analysis/tools/r6-x870e-adversarial-probe.cpp": "f3138f3a6163a8c68a594bcb70dc4c91a747a446ef8b9bf86f58af45ddca6d94"
+      },
+      "library_sha256": "0cf6dc79a5c649f9ca89106a74e7da582de54b771618b996f0173a04c754c47e",
+      "executable_sha256": "31d92214f061b08034511306b4917842e02bb608f442861a62c687177fd7220c"
+    },
+    {
+      "probe": "r4-workstation-boundary-probe-msvc",
+      "inputs": {
+        "analysis/tools/r4-workstation-boundary-probe.cpp": "5ed568f4555bcce10b5e38b86087ce0c74d64db3f5cda39827d7f04face56b3b"
+      },
+      "library_sha256": "7db644baba6b228d64db35767cd076b0b931f6d8eaebfb0e84bfac6a89a693c2",
+      "executable_sha256": "2bab69d6515fbc42297f5651a7d7c2e5f3b5fd0d9e6eb3d868e6bd90dbe5fdab"
+    }
+  ],
+  "linux_cli": {
+    "path": "docs/validation/r6-cli.json",
+    "sha256": "e1d2b9e1a52db08bb6025274aa38c6e30e29669913fc56e9478f39a5d7c24587",
+    "counts": {
+      "r6_ordinary": 42,
+      "r6_differentials": {
+        "trx50-a": 397,
+        "trx50-b": 246,
+        "w790-a": 397,
+        "w790-b": 262,
+        "w790-w890": 24,
+        "w890-a": 188,
+        "w890-b": 888,
+        "wrx90-a": 728,
+        "x870e-a": 188,
+        "x870e-b": 32,
+        "x870e-review": 92,
+        "z790-a": 158,
+        "z790-b": 255,
+        "z790-review": 139
+      },
+      "r6_subprocesses": 4036,
+      "r5_subprocesses": 44,
+      "r4_subprocesses": 34,
+      "total_subprocesses": 4114
+    }
+  },
+  "gui_targeted": {
+    "path": "docs/validation/r6-gui-integration.json",
+    "sha256": "98d64a87561d2e658fe7ec27f008e033cd345aa23d86ef14236d184a738e31aa",
+    "qtest": {
+      "cases": 6,
+      "init_and_cleanup": 2,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0
+    },
+    "r5_compatibility": {
+      "cases": [
+        "r5W790AndW890PanelEditors",
+        "r5Tr5ClockWindowSwitch",
+        "r5Z790TimingWindows",
+        "r5GranitePmAndDescriptorPrefix"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0
+    },
+    "strict_translation_units": 108,
+    "warnings": 0,
+    "verified_product_files": 593,
+    "qpa": "xcb"
+  },
+  "shared_rea": {
+    "path": "docs/validation/r6-shared-rea.json",
+    "sha256": "23febb4ccb561bce7480443c2691625f68b6de18ffe25983b5f56a3867e9768e"
+  },
+  "sleigh": {
+    "path": "docs/validation/r6-wrx90-sleigh.json",
+    "sha256": "b2bef01005478c343d04aa05f6cef50d52ae3cc7cde5aa65f818003c68365dee"
+  },
+  "evidence_audit": {
+    "path": "docs/validation/r6-evidence-audit.json",
+    "sha256": "caebe9e03f2288bd5f2684d7ab5fd9317877c52911a3ed3da07367394226af26",
+    "rechecked_with_fresh_original_tracks": 12,
+    "rechecked_with_independent_sleigh_logs": 2,
+    "extra_arguments": [
+      "--sleigh-logs",
+      "SLEIGH_LOG_DIRECTORY",
+      "--replayed-originals",
+      "NEW_TRACK_REPORT_DIRECTORY"
+    ],
+    "fresh_sha256": "caebe9e03f2288bd5f2684d7ab5fd9317877c52911a3ed3da07367394226af26",
+    "totals": {
+      "original_track_replays": 13638,
+      "independent_simulated_cases": 21862,
+      "independent_review_originals": 1460,
+      "independent_review_public_captures": 2408,
+      "checked_windows": {
+        "tracks": {
+          "byte_windows": 682,
+          "span_digests": 259,
+          "embedded_instruction_windows": 359
+        },
+        "reviews": {
+          "byte_windows": 200,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "unique_fixture_paths": 41,
+      "round_fixture_paths": 34,
+      "new_legacy_quirks": 35,
+      "reaffirmed_legacy_quirks": 17,
+      "active_legacy_quirks": 52
+    }
+  },
+  "shared_vm_read_only": {
+    "relative_path": ".tmp-codex/six-integration/vm",
+    "files": {
+      "boot-kernel/initrd.img": {
+        "bytes": 15106048,
+        "sha256": "85548ac86ecc5dbd1b587062d765e298a074ac972d88d0e6a0c918d7ffbf145b"
+      },
+      "boot-kernel/vmlinuz": {
+        "bytes": 15128968,
+        "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+      },
+      "ubuntu-noble-qt5.qcow2": {
+        "bytes": 545849344,
+        "sha256": "2b055920c22630ed6bd64555fd77e1174c4eb4ac340beb617f455644b0fe893b"
+      }
+    },
+    "retained_bytes": 576084360
+  },
+  "scope_deferred": [
+    "Full dual Qt 5.15.13 / Qt 5.15.18 suites",
+    "Existing full 1780 CLI JSON campaign"
+  ]
+}

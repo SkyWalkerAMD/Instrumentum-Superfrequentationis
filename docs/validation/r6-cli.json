@@ -1,0 +1,478 @@
+{
+  "schema": 1,
+  "implementation_commit": "17a64a61a0d532d0acebdb0a360f41c55d9fe4fe",
+  "implementation_tree": "8ab412a571bf69adf9d2fc4d1b4d6ee8804a0cf3",
+  "hardware_accessed": false,
+  "guest": {
+    "kernel": "6.8.0-151-generic",
+    "network_interfaces": [
+      "lo"
+    ],
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake": "cmake version 3.28.3"
+  },
+  "build": {
+    "compiler_options": [
+      "-Wall",
+      "-Werror",
+      "-Wextra"
+    ],
+    "strict_translation_units": 75,
+    "source_warnings": 0,
+    "executable_format": "Linux x86_64 ELF64",
+    "binary_sha256": "ec72dbaba453fd9c656db368e2ae775acce7720c503f1f35462f080a60d420a1",
+    "type": "Debug -O1 -g0"
+  },
+  "total_subprocesses": 4114,
+  "seconds": 33.94,
+  "network": "QEMU -nic none, TCG x86_64, no device passthrough; Ubuntu reported lo only.",
+  "launch_count_method": "A Python audit hook counted each subprocess.Popen of the real octool-cli ELF, independently of the test drivers.",
+  "counts": {
+    "r6_ordinary": 42,
+    "r6_differentials": {
+      "trx50-a": 397,
+      "trx50-b": 246,
+      "w790-a": 397,
+      "w790-b": 262,
+      "w790-w890": 24,
+      "w890-a": 188,
+      "w890-b": 888,
+      "wrx90-a": 728,
+      "x870e-a": 188,
+      "x870e-b": 32,
+      "x870e-review": 92,
+      "z790-a": 158,
+      "z790-b": 255,
+      "z790-review": 139
+    },
+    "r6_subprocesses": 4036,
+    "r5_subprocesses": 44,
+    "r4_subprocesses": 34,
+    "total_subprocesses": 4114
+  },
+  "simulated_scenarios": {
+    "r4-ordinary": {
+      "W790 A": [
+        "OCP writes and subsequent page reads",
+        "blank FAON and independent EHV override",
+        "reject load-line command in OCP path",
+        "refused EHV page selection leaves FAON active"
+      ],
+      "W790 B": [
+        "Linux offset wraps and second rail rejects",
+        "Windows caps the first rail at 1800",
+        "override blank first and unsigned invalid third"
+      ],
+      "W890 A": [
+        "two MC groups with separate DVID selection",
+        "MC0 ignores slot 5 while MC1 consumes it",
+        "EC trace runs both pages",
+        "short first block withholds both MC groups"
+      ],
+      "W890 B": [
+        "B4 response remaps two motherboard controllers",
+        "fault status keeps two default addresses",
+        "missing probe status"
+      ],
+      "WRX90E A": [
+        "host TMC write queues firmware slot 5",
+        "out-of-range pair restores active word in EC grid",
+        "board-specific firmware rejected on TRX50"
+      ],
+      "WRX90E B": [
+        "D2 absent, 6c returns zero",
+        "second probe lacks its EC byte"
+      ],
+      "TRX50 A": [
+        "step word and later page write rejected independently",
+        "failed D2 hides CLK0 yet performs both reads"
+      ],
+      "TRX50 B": [
+        "second Apply updates all labels after modal",
+        "empty edits still show modal and full refresh"
+      ],
+      "Z790 A": [
+        "four independent reads before final text publication",
+        "missing return word does not erase subsequent observed rows",
+        "full-width completion pending at capture timeout"
+      ],
+      "Z790 B": [
+        "sample independent mailbox index 7 operations",
+        "101 busy words still supply a display value"
+      ],
+      "X870E A": [
+        "target row 11 in target1 PM layout",
+        "target row 11 in dual PM layout",
+        "row 4 identifies retained sensor data"
+      ],
+      "X870E B": [
+        "descriptor and independent APOB file",
+        "disabled first GUID wins over enabled second GUID",
+        "descriptor cannot supply missing external APOB bytes"
+      ]
+    },
+    "r5-ordinary": {
+      "W790 A": [
+        "Windows mixes EC banks across an OCP word",
+        "Linux reselects bank zero before the high OCP byte",
+        "Windows missing high byte leaves both labels intact after Apply"
+      ],
+      "W790 B": [
+        "rejected first selector separates F2 and loadline word pages",
+        "short block aborts slot before OCP and notification",
+        "blank first edit bypasses the short block",
+        "one Apply processes eight edits across both VRM controllers",
+        "ordinary edit option overrides the eighth edit",
+        "board-w790-vrm-second-short-f2",
+        "board-w790-vrm-second-refresh-wait"
+      ],
+      "WRX90E A": [
+        "timer coalescing, phase gates and explicit slot adjustment",
+        "four pending interrupts produce one phase-zero dispatch",
+        "1405 runtime rejects TRX50 at the normal file entry",
+        "slot initialization copies its six-byte output block"
+      ],
+      "WRX90E B": [
+        "Windows BCLK applies partial edits then independently reads both rows",
+        "Windows setter uses the edited text before readback",
+        "same meta-call closes the Linux window",
+        "input buffer waits after the first Enable transfer"
+      ],
+      "TRX50 B": [
+        "trx50 retains partial writes while second status reply is pending",
+        "wrx90e retains partial writes while second status reply is pending"
+      ],
+      "TRX50 A": [
+        "alternate tr5_mb window explicitly refreshes both written clock blocks",
+        "the manual Apply alone leaves the edited texts visible",
+        "normal upper-case TRX50 DMI cannot open the alternate window"
+      ],
+      "W890 A": [
+        "write and refresh target different MC controllers",
+        "accepted up-DVID edit is independent of the refresh source",
+        "MC row zero rejects row one's widget",
+        "short refresh preserves completed MC writes"
+      ],
+      "W890 B": [
+        "board OCP applies despite a rejected second page write",
+        "rejected B0 voltage page still issues the request after Apply",
+        "short second OCP word retains all prior UI labels",
+        "standalone Vmin refresh retains its own controller"
+      ],
+      "Z790 A": [
+        "five reset and power-down rows from independent MMIO reads",
+        "sixth MMIO wait preserves formatter values before publication",
+        "in-flight MMIO capture cannot assert the final GUI publication"
+      ],
+      "Z790 B": [
+        "two TVB bit edits use independent replies and acceptance",
+        "TVB report displays bit four from the unconfirmed final reply",
+        "first TVB edit survives truncation before second operand",
+        "malformed unsigned edit follows the original QString conversion"
+      ],
+      "X870E B": [
+        "seven MP5 cell matches admit a prefix of at most two tiers",
+        "missing last MP5 float rejects the offline comparison",
+        "descriptor prefix with half a pointer cannot identify an APOB buffer"
+      ],
+      "X870E A": [
+        "replayed sensor producer and power tag match independent PM bytes",
+        "two independently corrupted PM words disagree",
+        "row eight on a single surviving target occupies PM slot zero"
+      ]
+    },
+    "r6-ordinary": {
+      "WRX90E A": [
+        "r6-wrx90-indexed-writes-1405",
+        "r6-wrx90-timer-borrow-1405",
+        "r6-wrx90-startup-gpio-1405",
+        "r6-wrx90-scheduled-index-1405",
+        "1405 peripheral capture rejects TRX50"
+      ],
+      "WRX90E B": [
+        "two independent FCH reads after partial writes",
+        "Apply uses edited CLK1 but publishes separate replies",
+        "first refresh has no setter and clears its gate at the tail",
+        "missing second FCH read retains prior text"
+      ],
+      "W790 A": [
+        "standalone FIVRA and EHV both read the updated line",
+        "second value replaces the signed edit before readback",
+        "short BC block preserves both BC loadline texts"
+      ],
+      "W790 B": [
+        "fifth edit writes the MC VCCD rail",
+        "1189 is read back in ten-millivolt increments",
+        "PE readback stops after one byte",
+        "refresh without edits"
+      ],
+      "W890 A": [
+        "B0 and AC values publish at the end of refresh",
+        "AC short block retains both labels after B0 returned"
+      ],
+      "W890 B": [
+        "FAON writes base 0x80 and refreshes controller A4",
+        "CLI edit uses the selected FAON row",
+        "partial EHV refresh retains three published rows",
+        "four constructor modes independently scale the refresh groups"
+      ],
+      "TRX50 A": [
+        "fallback window reads voltage and loadline fields",
+        "clock edit publishes before an incomplete supply read",
+        "primary window applies the two loadline pages",
+        "editing the accepted second page changes label_27"
+      ],
+      "TRX50 B": [
+        "fallback window sources last loadline edit from lineEdit_13",
+        "editing lineEdit_13 changes page-one output",
+        "EC remains stopped after the AMD words",
+        "AMD status recheck launches a third page transfer",
+        "capture ends during the second AMD status recheck"
+      ],
+      "Z790 A": [
+        "six adjacent fields and two independently returned tREFi values",
+        "twelfth MMIO request stops window publication"
+      ],
+      "Z790 B": [
+        "bulk ratio sends a mailbox word even if rejected",
+        "invalid selector text targets core zero",
+        "independent ratio report retains the fractional part",
+        "one received byte cannot confirm the mailbox busy flag"
+      ],
+      "X870E A": [
+        "two model rebuild stages after context load",
+        "partial context restore stops before next target"
+      ],
+      "X870E B": [
+        "SMU common words and three producer mirrors",
+        "two bytes of the last common word",
+        "HOB target-row lookup keeps common prefix on a short PM file"
+      ]
+    }
+  },
+  "drivers": {
+    "r4-ordinary": {
+      "file": "cli/test_r4_platforms.py",
+      "sha256": "0b1b5c465031ae78c88fb981d38db563b63f3618492fcaaccc3b0eb7f20e0f8d",
+      "arguments": [
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "seconds": 1.379,
+      "log_sha256": "a2994e90f6557b947e6d5b69b5deb9a4a338b461fa7dfe922586db5511decefe"
+    },
+    "r5-ordinary": {
+      "file": "cli/test_r5_platforms.py",
+      "sha256": "8cb042eeb443a8ccbf905f4cb1d39d4979f790e6f78770648be8d1c3843a3211",
+      "arguments": [
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "seconds": 1.684,
+      "log_sha256": "4df56741b4e96e8f99d150089aded632210de38cf65dd7a8fedf7e068e65c3be"
+    },
+    "r6-ordinary": {
+      "file": "cli/test_r6_platforms.py",
+      "sha256": "5dc506ab12b893df52403db67458870a44b38fbff055d038b8c5976715f95e81",
+      "arguments": [
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--output",
+        "OUT"
+      ],
+      "seconds": 1.823,
+      "log_sha256": "19cc3925395637214f263313f8c1e05040846a76b4e10ee6a8cd79479b948f6c"
+    },
+    "trx50-a": {
+      "file": "analysis/tools/check-r6-trx50-power.py",
+      "sha256": "9d606d63df1f98b8dd78b4bdb0bb5469bf34d62c2f9b3f7e6042e00bdf029f18",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--check",
+        "docs/validation/r6-trx50-a-sim.json"
+      ],
+      "seconds": 7.715,
+      "log_sha256": "efa052e414b2ab42f8d6fdb7761d55bcab019bead299085cd16eefc4a1e7f134"
+    },
+    "trx50-b": {
+      "file": "analysis/tools/check-r6-trx50-fallback-vrm.py",
+      "sha256": "3bb492943409b3c94588a826622bb24f85c2654debce23580b0a5ee8529fbbce",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 5.213,
+      "log_sha256": "0b32ac75f359b52e9e2470aaf25888e470de62509c6160bdb748baf8d12c7ac8"
+    },
+    "w790-a": {
+      "file": "analysis/tools/check-r6-w790-dialog.py",
+      "sha256": "60686b348f76d7a079a3014491e552745ecbc671e7f69e49ec63743bd5eb9336",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 8.828,
+      "log_sha256": "52dda721c3f21117dc633bacb2e44b0eb2ab56a4cac2f0497789441831d42e61"
+    },
+    "w790-b": {
+      "file": "analysis/tools/check-r6-w790-mc-vccd.py",
+      "sha256": "02dd47979b7898275a49159fd445ea45b61e6000062585750e194789ce5b014d",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 5.544,
+      "log_sha256": "28bc08bb726fd4cd95f0b54856137228f3bc882304e9cab2e9585ea0de4a580e"
+    },
+    "w790-w890": {
+      "file": "analysis/tools/check-r6-workstation-boundaries.py",
+      "sha256": "0f817f316d5ff68d153b7192666349c4c099913d7af7d53c412d3ac598a1d30c",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--check",
+        "docs/validation/r6-boundary-w790-w890.json"
+      ],
+      "seconds": 1.062,
+      "log_sha256": "4396b5ef7d031968d1d00992df797695235deac9293a620a7bf103bfa637c469"
+    },
+    "w890-a": {
+      "file": "analysis/tools/check-r6-w890-vcore2.py",
+      "sha256": "081e56a0cbcf2ea5b4534ddd58386e145b303f24a0df43f54b55fc6ca378a9cf",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 3.804,
+      "log_sha256": "3a3bd1068338dba22fc1ab1f6f1d4d4c3933070028b4deb3bde10a1e39e3add6"
+    },
+    "w890-b": {
+      "file": "analysis/tools/check-r6-w890-rail-apply.py",
+      "sha256": "bc4bcc058aa34e758ea51fc09745c5836437fdf4f88219dfaa95d8dd327be68f",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--check",
+        "docs/validation/r6-w890-b-sim.json"
+      ],
+      "seconds": 28.187,
+      "log_sha256": "1b9c5cd58aa0f5688cf65ccf7793fc947427e861d90e22e9dae83000c2f3887f"
+    },
+    "wrx90-a": {
+      "file": "analysis/tools/check-r6-wrx90-a-sim.py",
+      "sha256": "c91d90d64b1f86e43cee98f2179a5d56e10496a07b33d9e6b519551c89848e2e",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--check",
+        "docs/validation/r6-wrx90-a-sim.json"
+      ],
+      "seconds": 13.472,
+      "log_sha256": "5854a29b674db1cc2834ae01b9049a6a6b89e1b5395c13df416db1a27bfb5127"
+    },
+    "x870e-a": {
+      "file": "analysis/tools/check-r6-x870e-model.py",
+      "sha256": "6b03f0b030cda3d8382c601df37fa9ca0d755e1cb18150704fa069834b8c6b4d",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 16.26,
+      "log_sha256": "9e8e983ce51caeec2028f10a0dedb2f704409ad338fede410da77703c2725c54"
+    },
+    "x870e-b": {
+      "file": "analysis/tools/check-r6-x870e-common-services.py",
+      "sha256": "185a4ce0157f2fae757f35523d2e19d7a98757c02749d906191476a6e6d72a76",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 2.748,
+      "log_sha256": "0b24e481122b7bc313628a65fe540fad424c52145eb7d4345ab2419da72110f6"
+    },
+    "x870e-review": {
+      "file": "analysis/tools/check-r6-x870e-adversarial.py",
+      "sha256": "7d0428c0e90f3afe83856a0a351cc7f43224821cd9895e9580a80f87f84a2307",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--from-archive",
+        "docs/validation/r6-x870e-adversarial.json"
+      ],
+      "seconds": 6.044,
+      "log_sha256": "7d062d001f5c8046d7fe4a67dbea7df7ebbb88ba01e5d8bda5bf30c3fe8a8ff1"
+    },
+    "z790-a": {
+      "file": "analysis/tools/check-r6-z790-refresh.py",
+      "sha256": "542d12cf7117d8a97c56d0b54d499f86bef1161cb3d5dc8ad492d72fdf0f3ff8",
+      "arguments": [
+        "CLI",
+        "docs/validation/r6-z790-a-rea.json",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 3.261,
+      "log_sha256": "a86b47412591c85f29efcc9bb59812a50573b63f8ee26ec8cd107a05947080ba"
+    },
+    "z790-b": {
+      "file": "analysis/tools/check-r6-z790-ratio.py",
+      "sha256": "d36995713b3c22a4f700161dea34b01d39d71d453d35c78237d759d03918394b",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH"
+      ],
+      "seconds": 4.675,
+      "log_sha256": "a0c4119054fa44600c1085792ec51a442699fe2ac178d6ae5939f4dd1165383f"
+    },
+    "z790-review": {
+      "file": "analysis/tools/check-r6-z790-adversarial.py",
+      "sha256": "740fcfa5f6664548595cdd8c43f0432df1b2bab0e045d84735c7d9bff5b10b27",
+      "arguments": [
+        "--cli",
+        "CLI",
+        "--scratch",
+        "SCRATCH",
+        "--check",
+        "docs/validation/r6-z790-adversarial.json"
+      ],
+      "seconds": 3.181,
+      "log_sha256": "d992e1fa04c7859776be02a8a5d4e3d2c950ddc32f66e55d10ef4e7a10fba2ba"
+    }
+  },
+  "guest_input_manifest_sha256": "f3df6d1622fc4712697ea820cb3e0eb36ce62075baf611b0c2fdbda7c67a3ff8",
+  "product_source_and_fixture_files_verified": 325,
+  "raw_guest_log_sha256": "7e9068ab93ecf9dfbba4121d312484bec99e92f741806e8bef2701e3fb355824",
+  "gcc_build_log_sha256": "e0e8b06efe818ddad4970a596148fbdcb1a2ea166d131db991377292a447631c"
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "octool.r6.wrx90.sleigh.v1",
+  "hardware_accessed": false,
+  "provider": "Ghidra 12.2, 8051:BE:16:default, BinaryLoader at CODE:0",
+  "capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+  "mbec_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+  "views": {
+    "common": {
+      "view_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+      "rows": [
+        {
+          "code": "0x99f7",
+          "mbec_offset": "0x99f7",
+          "bytes": "901801",
+          "instruction": "MOV DPTR,#0x1801"
+        },
+        {
+          "code": "0x9a21",
+          "mbec_offset": "0x9a21",
+          "bytes": "12e034",
+          "instruction": "LCALL 0xe034"
+        },
+        {
+          "code": "0xe034",
+          "mbec_offset": "0xe034",
+          "bytes": "7a00",
+          "instruction": "MOV R2,#0x0"
+        },
+        {
+          "code": "0xae5b",
+          "mbec_offset": "0xae5b",
+          "bytes": "122b9e",
+          "instruction": "LCALL 0x2b9e"
+        },
+        {
+          "code": "0xd01d",
+          "mbec_offset": "0xd01d",
+          "bytes": "ad07",
+          "instruction": "MOV R5,0x07"
+        },
+        {
+          "code": "0xd047",
+          "mbec_offset": "0xd047",
+          "bytes": "308dfd",
+          "instruction": "JNB 0x8d,0xd047"
+        },
+        {
+          "code": "0xd04f",
+          "mbec_offset": "0xd04f",
+          "bytes": "8f88",
+          "instruction": "MOV 0x88,R7"
+        },
+        {
+          "code": "0xa7a8",
+          "mbec_offset": "0xa7a8",
+          "bytes": "f0",
+          "instruction": "MOVX @DPTR,A"
+        }
+      ]
+    },
+    "bank7": {
+      "view_sha256": "f41e036be2d07be9616960278db605cd97b1e499db8f1bfcdb26c9bb4a6572ee",
+      "rows": [
+        {
+          "code": "0x69b3",
+          "mbec_offset": "0x1e9b3",
+          "bytes": "ef",
+          "instruction": "MOV A,R7"
+        },
+        {
+          "code": "0x69b7",
+          "mbec_offset": "0x1e9b7",
+          "bytes": "5005",
+          "instruction": "JNC 0x69be"
+        },
+        {
+          "code": "0x668f",
+          "mbec_offset": "0x1e68f",
+          "bytes": "125cea",
+          "instruction": "LCALL 0x5cea"
+        },
+        {
+          "code": "0x66b7",
+          "mbec_offset": "0x1e6b7",
+          "bytes": "125c20",
+          "instruction": "LCALL 0x5c20"
+        },
+        {
+          "code": "0x5ca8",
+          "mbec_offset": "0x1dca8",
+          "bytes": "b42413",
+          "instruction": "CJNE A,#0x24,0x5cbe"
+        },
+        {
+          "code": "0x5cb1",
+          "mbec_offset": "0x1dcb1",
+          "bytes": "7b01",
+          "instruction": "MOV R3,#0x1"
+        },
+        {
+          "code": "0x5cb5",
+          "mbec_offset": "0x1dcb5",
+          "bytes": "12a722",
+          "instruction": "LCALL 0xa722"
+        },
+        {
+          "code": "0x5cd5",
+          "mbec_offset": "0x1dcd5",
+          "bytes": "f0",
+          "instruction": "MOVX @DPTR,A"
+        }
+      ]
+    }
+  },
+  "scope": "Each window uses unchanged original CODE bytes. In bank 7, CODE 0x4000..0x7fff maps to MBEC file 0x1c000..0x1ffff. SFR and XDATA peripheral semantics are outside the decoder."
+}

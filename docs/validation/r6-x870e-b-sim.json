@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "platform": "ProArt X870E-CREATOR WIFI",
+  "track": "R6 B",
+  "reference_bios": "2503",
+  "reference_smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "original_evidence": {
+    "path": "docs/validation/r6-x870e-b-rea.json",
+    "sha256": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+    "original_replays": 864,
+    "offline_file_prefixes": 48,
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+  },
+  "source_sha256": {
+    "gui/core/r6_x870e_b.h": "bfe1720dab985d614a8fc0c7a19f196de689f95d79aa0977abf0190e47ae0809",
+    "gui/core/r6_x870e_b.cpp": "5d8824d3091d0deae87c2fe591777c9c6379a5f976ec815c5f1ae8b02c01a2f4",
+    "gui/core/r4_x870e_a.h": "c5d3fb1888292231aee5c10c9ef4e504f49700b05721fcdff8fe3706ffc72acc",
+    "gui/core/r4_x870e_a.cpp": "2b21979299c29a22aa2b9f38cea4b35dcb9635d819aef58c32f4e5120acdefb1",
+    "gui/tests/r6_x870e_b_core_test.cpp": "6e31b73bd7cbd06691f94973a060999292d6ae367e92894e483e8da0098a38c2",
+    "analysis/tools/check-r6-x870e-common-services.py": "185a4ce0157f2fae757f35523d2e19d7a98757c02749d906191476a6e6d72a76"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r6-x870e-common-services.json": "1569ab4280b913961e89efe8a23d3f9e040675cf1804a75e58b8c7eb11a3d0bd",
+    "analysis/fixtures/r6-x870e-common-prefix.json": "3441daf0a204897e593d0306cca6cb8faf1ef4e013607c86550bdb2dac8e3f71"
+  },
+  "entries": {
+    "pm_cli": "amd-pm-decode --file FILE",
+    "pm_gui": "AMD tuning / PM telemetry / Open PM snapshot",
+    "hob_cli": "amd-core-status-decode --file HOB --pm-file RAW --pm-version VER --pm-target-row ROW",
+    "hob_gui": "AMD tuning / SMU / curves / Compare HOB and PM table\u2026"
+  },
+  "independent_simulated_cases": 908,
+  "independent_groups": {
+    "common_288_single_service": 180,
+    "common_288_event_sequences": 18,
+    "common_288_missing_status": 1,
+    "common_289_wait_streams": 90,
+    "common_294_publisher_and_mirrors": 560,
+    "hob_or_pm_observable_prefixes": 48,
+    "full_table_presence_masks": 3,
+    "fixture_import_export": 2,
+    "malformed_inputs": 6
+  },
+  "original_comparisons": {
+    "common_288_service": {
+      "cases": 180,
+      "normalized_results_sha256": "e6479ce74566d235a86b1b7eb639c14fbd0a13d9a7ecb0420577340edfcc43e4"
+    },
+    "common_288_sequences": {
+      "cases": 18,
+      "normalized_results_sha256": "d5ee9dd566b7278eac6808dd9bea13848eb3149a0d850fa6003417356942afbf"
+    },
+    "common_289_service": {
+      "cases": 90,
+      "normalized_results_sha256": "e58a7ed1f549ce38a968e772e25f2824fe8c64cb7e78b00ac5276584ae71df03"
+    },
+    "common_294_state": {
+      "cases": 560,
+      "normalized_results_sha256": "9c38a39673c0af0405d87a4524b03ac06c3907e277e7c249ee2ecd0415bcd3f9"
+    }
+  },
+  "prefix_comparison": {
+    "cases": 48,
+    "normalized_results_sha256": "aad231045067ccb699f4b39d985661a74911b913949616b7b9f48e5c3ae74029"
+  },
+  "legacy_quirk": [
+    "granite_smu_common_294_zero_reply_hides_fallback"
+  ],
+  "case_witnesses": [
+    "PM 288 re-reads the latch on zero status. Repeated arm events coalesce and an injected change between the two reads controls the unsigned increment.",
+    "PM 289 retains the flag and counter when a finite register stream stops before ready or idle. The original caller has already acknowledged. A completed worker clears its flag and increments modulo 2^32.",
+    "PM 294 stores +0.0 after an accepted reply with a zero high byte. In the same capture three firmware-local destinations receive the binary32 encoding of fallback byte 42, 0x42280000.",
+    "Some valid counter bit patterns would encode a signalling NaN as a float. Both common counters and their stored-word inspector entries retain the unsigned value.",
+    "The existing undersized-table error and unparsed target rows coexist with the independently observable leading bytes of all three common fields."
+  ],
+  "scope": "The optional service input models observed firmware values and explicit callback or register replies. Raw captured PM bytes stay independent. Counter event meaning, physical units, live target identity and acquisition timing remain unverified.",
+  "r7": "Identify the status source before 0x3117c and the producer of the 0x37ff4 packed reply; trace the runtime initialization and tested range of the fallback lookup at 0xd24c."
+}

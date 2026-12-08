@@ -1,0 +1,2830 @@
+{
+  "schema": "octool.r6.wrx90.adversarial.v1",
+  "platform": "WRX90E",
+  "hardware_accessed": false,
+  "capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+  "sources": {
+    "mbec": {
+      "sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+      "windows": [
+        {
+          "rva": "0x1e9b3",
+          "bytes": "efc39425500590f8"
+        },
+        {
+          "rva": "0x1e696",
+          "bytes": "b4012690f801e025"
+        },
+        {
+          "rva": "0x1ea08",
+          "bytes": "125cea125d14e0ff"
+        },
+        {
+          "rva": "0x1ea1a",
+          "bytes": "90f801e0ff22e490"
+        },
+        {
+          "rva": "0x1dca8",
+          "bytes": "b42413a3e0fca3e0"
+        },
+        {
+          "rva": "0x1dcb5",
+          "bytes": "12a72290fb6d7401"
+        },
+        {
+          "rva": "0xa776",
+          "bytes": "606290fb71e0b401"
+        },
+        {
+          "rva": "0xa7a5",
+          "bytes": "90fdf3f090f4d0e0"
+        },
+        {
+          "rva": "0x2033",
+          "bytes": "90fdf3e070030220"
+        },
+        {
+          "rva": "0x8603",
+          "bytes": "90f4d2e030e70a12"
+        },
+        {
+          "rva": "0x9a21",
+          "bytes": "12e03412e04212dc"
+        },
+        {
+          "rva": "0x39f",
+          "bytes": "740193ff7d01120d"
+        },
+        {
+          "rva": "0xd047",
+          "bytes": "308dfd5388efaf01"
+        },
+        {
+          "rva": "0xd04d",
+          "bytes": "af018f88af038f89"
+        }
+      ]
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "windows": [
+        {
+          "rva": "0xce67c6",
+          "bytes": "80b945010000000f"
+        },
+        {
+          "rva": "0xce6813",
+          "bytes": "ff1577322a0090e9"
+        },
+        {
+          "rva": "0xce68c2",
+          "bytes": "ff15d0312a00488b"
+        },
+        {
+          "rva": "0xce68d4",
+          "bytes": "4438bf4501000075"
+        },
+        {
+          "rva": "0xce690b",
+          "bytes": "e8d00c7fff41b004"
+        },
+        {
+          "rva": "0x4d7614",
+          "bytes": "f645f002741a660f"
+        },
+        {
+          "rva": "0x4d7632",
+          "bytes": "75ecb966000000b2"
+        },
+        {
+          "rva": "0x4d76f2",
+          "bytes": "75ecb966000000b2"
+        },
+        {
+          "rva": "0xce691c",
+          "bytes": "e84fc47eff0fb6c0"
+        },
+        {
+          "rva": "0xce744a",
+          "bytes": "e821b97eff488b8f"
+        },
+        {
+          "rva": "0xce7467",
+          "bytes": "ff1523222a00c687"
+        },
+        {
+          "rva": "0xce746d",
+          "bytes": "c687450100000048"
+        },
+        {
+          "rva": "0x1e2de1",
+          "bytes": "ff5758488b5c2430"
+        },
+        {
+          "rva": "0x1e2e12",
+          "bytes": "ff5758488b5c2430"
+        }
+      ]
+    },
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "windows": [
+        {
+          "rva": "0x14318f0",
+          "bytes": "f30f1efa41544989"
+        },
+        {
+          "rva": "0x1431e90",
+          "bytes": "f30f1efa41564189"
+        }
+      ]
+    }
+  },
+  "reproducer": "analysis/tools/check-r6-wrx90-adversarial.py --elf ORIGINAL_ELF --windows Tool.exe --cap WRX90E_1405_CAP --probe R4_WORKSTATION_BOUNDARY_PROBE",
+  "counts": {
+    "original_observations": 151,
+    "public_captures": 155,
+    "per_category": {
+      "explicit_timer_borrow": 40,
+      "host_prefix": 48,
+      "scheduled_prefix": 12,
+      "startup_after_fallback": 5,
+      "gpio_before_start": 5,
+      "input_rejection": 4,
+      "pe_refresh": 18,
+      "pe_apply": 8,
+      "service_prefix": 12,
+      "pe_next_refresh": 3
+    },
+    "compared_fields": 1122
+  },
+  "scope": "One live MBEC per mixed host sequence, followed by its scheduled writes and direct service. Each startup follows the fallback observed GPIO writes. The timer borrower is entered explicitly. Each Windows refresh reaches the native FCH getter and Qt setter or bypasses them via the original gate. Downstream traces run the original first banked writer with simulated IBF status, or enter the independent last checkbox boundary with a supplied reply. Original ELF QString::toDouble and QString::number supply Qt conversion in the PE slot. Initial 0xa4 is an injected out-of-domain selector, not a successful host selection. Intervening refresh fields and physical wiring, elapsed time and generation of the supplied external timer overflow are unobserved.",
+  "legacy_quirk": [
+    "wrx90e_tmc_index24_cached_without_acceptance",
+    "wrx90e_tmc_timer_borrow_leaves_counter",
+    "tr5_mb2_fch_clk1_read_mixes_samples",
+    "tr5_mb2_fch_clk1_ignores_read_status",
+    "wrx90e_tmc_init_equal_active_retains_request"
+  ],
+  "rows": [
+    {
+      "case": "timer-129-0-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "d0db316d91b5771e8b6d9ce5dda3ffad14e678d671a510307972732d405e7158",
+      "original": {
+        "counts": 0,
+        "returned": true,
+        "counter": 9047
+      }
+    },
+    {
+      "case": "host-24-15",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "aaff951e63544f9c0090ee255d3cd0103f06917bfb5558cc623d04123f26db4f",
+      "original": {
+        "offset": 84,
+        "byte": 72,
+        "index": 36,
+        "page2_word": 328,
+        "page3_request": 328
+      }
+    },
+    {
+      "case": "scheduler-24-0",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "f5778ebdb1453da7182195ee57cb5f649021199d7c38471692f74277d1a67063",
+      "original": {
+        "source": 336,
+        "queued": 328,
+        "active": 336
+      }
+    },
+    {
+      "case": "timer-129-1-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "524a4c7159f263112874d353804267e00fd7c80df7c61a6d77018132bfd6e34b",
+      "original": {
+        "counts": 1,
+        "returned": false
+      }
+    },
+    {
+      "case": "host-22-12",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "90552842e18a08f98a3bfb6a190052244a3f23ba9a44cbb2be66c34cab6b5360",
+      "original": {
+        "offset": 80,
+        "byte": 164,
+        "index": 34,
+        "page2_word": 521,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-130-2-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "dabf57f4dd5f5e53789c46182c126dda830db9e481dae5676a1c32e17a28138e",
+      "original": {
+        "counts": 65535,
+        "returned": false
+      }
+    },
+    {
+      "case": "host-22-7",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "4f2b2b168606e47265a21339625eadf703547ad6314b904e2e3cdb0b465c259c",
+      "original": {
+        "offset": 83,
+        "byte": 1,
+        "index": 36,
+        "page2_word": 510,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "gpio-0-startup",
+      "category": "startup_after_fallback",
+      "expected_rejection": false,
+      "fields_checked": 16,
+      "input_sha256": "2661f1699e098c1dc6eb5e49d0020ba3b27946f53775d5ba92f247e015fa0ad0",
+      "original": {
+        "group": [
+          32,
+          0,
+          0,
+          105,
+          0,
+          0,
+          223,
+          0
+        ],
+        "mode_after": 0
+      }
+    },
+    {
+      "case": "gpio-0-fallback",
+      "category": "gpio_before_start",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "db0b86585725a8dc0fd8f2cd74ffd11c5e7684b106fec94ca413293c9dc5d984",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ]
+      }
+    },
+    {
+      "case": "host-24-0",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "ecbe65142f2495f5eea75aab9ccdf79ccef8731a8d9f2167a6856908a393dddb",
+      "original": {
+        "offset": 80,
+        "byte": 254,
+        "index": 36,
+        "page2_word": 300,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "exact-board-1",
+      "category": "input_rejection",
+      "expected_rejection": true,
+      "fields_checked": 0,
+      "input_sha256": "f0aabac74c9dd41b5fadfacd973caa4ef7eb6a93473398f409c687467a27ff71",
+      "original": {}
+    },
+    {
+      "case": "host-24-3",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "89c6734ced56b45f5fbecbd94b8763f0e3fb9db0e6812ba8d96d9437e04e1078",
+      "original": {
+        "offset": 80,
+        "byte": 36,
+        "index": 36,
+        "page2_word": 359,
+        "page3_request": 359
+      }
+    },
+    {
+      "case": "host-22-10",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "ebffa8e5f36e42b638f5b32cb61400183239079ad491b237e68796428ddb526d",
+      "original": {
+        "offset": 83,
+        "byte": 2,
+        "index": 34,
+        "page2_word": 615,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-24-8",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "b80de810b481737724a97e2d6c3dc4efdca729db4518e1d996b41be8d0910943",
+      "original": {
+        "offset": 84,
+        "byte": 80,
+        "index": 36,
+        "page2_word": 336,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-1-2-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "84a712b691fe80ffe54c3038e7ce4e08f40fdbed426b8639643479b573b6ace0",
+      "original": {
+        "counts": 65535,
+        "returned": false
+      }
+    },
+    {
+      "case": "timer-128-2-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "08fafbe236f3d527f9a54b7c0c304759998542f387e2a05930395c0076d43eda",
+      "original": {
+        "counts": 65535,
+        "returned": true,
+        "counter": 27141
+      }
+    },
+    {
+      "case": "pe-clock-7",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "6161a060a8ef18c3d7aefeaf3c29d9849b0dd69d82b9eef1278add4b5696e886",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 0,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [],
+        "gate_after_observation": 136,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 0,
+            "word": 436208465
+          },
+          {
+            "status": 1
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "timer-1-3-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7f2220396a406aa6f925058bdbd017ae45a6a104385b773c23ad1267c21d372b",
+      "original": {
+        "counts": 2501,
+        "returned": true,
+        "counter": 36188
+      }
+    },
+    {
+      "case": "scheduler-22-2",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "f4f39ba5939060a22e611a0148019f92af8b09c7c77c55655043caf0bd5ff8b0",
+      "original": {
+        "source": 65534,
+        "queued": 328,
+        "active": 328
+      }
+    },
+    {
+      "case": "timer-1-1-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "524a4c7159f263112874d353804267e00fd7c80df7c61a6d77018132bfd6e34b",
+      "original": {
+        "counts": 1,
+        "returned": false
+      }
+    },
+    {
+      "case": "pe-apply-after-3",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 14,
+      "input_sha256": "34d30fe11243ff69d217ba71934a8ce5aa1b135ff0d92c547c5517d2af78c7ab",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            false
+          ],
+          [
+            16,
+            436208465,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            849,
+            false
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ]
+        ],
+        "pending": 0,
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "host-24-4",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "90eb9bc19397b989b47d938db1df759680015d034994cf17868efc8ac38d4a4e",
+      "original": {
+        "offset": 84,
+        "byte": 105,
+        "index": 36,
+        "page2_word": 361,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "service-24-0",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "deee3c97dd196addedc2889e21afc9b5790985479d7e837c23a2d9efb5c47dae",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "timer-1-2-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "08fafbe236f3d527f9a54b7c0c304759998542f387e2a05930395c0076d43eda",
+      "original": {
+        "counts": 65535,
+        "returned": true,
+        "counter": 27141
+      }
+    },
+    {
+      "case": "host-a4-6",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "ceaaa627de17d7975cc2491942ce7894f0f1f0149698631f540cdd1d456bf02c",
+      "original": {
+        "offset": 84,
+        "byte": 254,
+        "index": 36,
+        "page2_word": 65534,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-a4-11",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "24536bd8562a73dc7ef6f911d7cc87bae854ee31e8933e7b6ec6df0c5232e4b3",
+      "original": {
+        "offset": 84,
+        "byte": 9,
+        "index": 34,
+        "page2_word": 521,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-clock-3",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "861b13e9cdebb4019c90b0c4f12ea9b70c3301ff311291a5b326ebac736b69b7",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 3,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            4
+          ]
+        ],
+        "gate_after_observation": 132,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 0,
+            "word": 436208465
+          },
+          {
+            "status": 1
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "pe-clock-5",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "72038132382e791630d8989b1da0149b66a6d6be00e9715e34ade19e97b35587",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 5,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            4
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            2
+          ]
+        ],
+        "gate_after_observation": 134,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 0
+          },
+          {
+            "status": 2147483648,
+            "word": 402653184
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "scheduler-a4-0",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "f5778ebdb1453da7182195ee57cb5f649021199d7c38471692f74277d1a67063",
+      "original": {
+        "source": 336,
+        "queued": 328,
+        "active": 336
+      }
+    },
+    {
+      "case": "pe-apply-after-1",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 15,
+      "input_sha256": "af3e232d2f7025be62a3cf0f53c75ba9ba239b0860a8b9181d126465a98c72c6",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            false
+          ],
+          [
+            64,
+            33554603,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            436207617,
+            false
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            402654033,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ]
+        ],
+        "pending": 1,
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "pe-clock-11",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "31da4290ebdff40180b575ae81c08f4ea44e2ff6cc2327f27f0f8fc4fc26384b",
+      "original": {
+        "final_reg_5d": 8,
+        "widget_returned": true,
+        "gate_at_final_widget": 140,
+        "gate_after_observation": 0,
+        "actual_sample_returns": [
+          {
+            "status": 0,
+            "word": 436208465
+          },
+          {
+            "status": 1
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "pe-apply-after-5",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 15,
+      "input_sha256": "24754b74b4af04a949ec4dde6be3d036d04c888979dabc8e88028b896a3d663f",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            false
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            436207617,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            false
+          ],
+          [
+            16,
+            402653185,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ]
+        ],
+        "pending": null,
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "timer-128-1-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "876b66bff6ba1b7be3a866efea0de874b8dc4150111f95182da3c75ca7945944",
+      "original": {
+        "counts": 1,
+        "returned": true,
+        "counter": 18094
+      }
+    },
+    {
+      "case": "host-24-13",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "19e948fb56dc3985204f65786724358782e815f996d833281efcbf83e09550cf",
+      "original": {
+        "offset": 84,
+        "byte": 25,
+        "index": 34,
+        "page2_word": 537,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "service-24-1",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "120ef427f6d0bffe2fb8314917b0b50491f7422b012d158b2fe15b0d971d6e46",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "pe-clock-8",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "6e425d6be61071f1e0003712d229eb5483a1ca9d01f120689e8d2c734fd7997c",
+      "original": {
+        "final_reg_5d": 0,
+        "widget_returned": false,
+        "gate_at_final_widget": 137,
+        "gate_after_observation": 137,
+        "actual_sample_returns": [
+          {
+            "status": 2147483653,
+            "word": 469762864
+          },
+          {
+            "status": 0,
+            "word": 100664208
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "host-24-5",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "2b2a9b81aa9e4e95e5a01e678aa4f1125db29324054a19c5b7b75fd5b93dea3d",
+      "original": {
+        "offset": 83,
+        "byte": 255,
+        "index": 36,
+        "page2_word": 65385,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-128-2-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "84a712b691fe80ffe54c3038e7ce4e08f40fdbed426b8639643479b573b6ace0",
+      "original": {
+        "counts": 65535,
+        "returned": false
+      }
+    },
+    {
+      "case": "pe-second-refresh-11",
+      "category": "pe_next_refresh",
+      "expected_rejection": false,
+      "fields_checked": 5,
+      "input_sha256": "a917790f7b97d9c1178245163c6bcdbc6d7b6e0a9ee689f3ae66d6aaae1a7a1d",
+      "original": {
+        "input_gate": 0,
+        "sample_reads": 0
+      }
+    },
+    {
+      "case": "timer-129-2-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "84a712b691fe80ffe54c3038e7ce4e08f40fdbed426b8639643479b573b6ace0",
+      "original": {
+        "counts": 65535,
+        "returned": false
+      }
+    },
+    {
+      "case": "scheduler-22-3",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "c42ce5eaa4ad41f047acdf163a035547cbce42f075d96ea440aebd7b50806039",
+      "original": {
+        "source": 294,
+        "queued": 294,
+        "active": 328
+      }
+    },
+    {
+      "case": "pe-apply-after-0",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 14,
+      "input_sha256": "a22e3ef8b66bfdd75d446527e71870e370d5284c05191a22b282bf0f020a9b68",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            false
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            false
+          ],
+          [
+            16,
+            436208433,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            100664113,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ]
+        ],
+        "pending": 0,
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "gpio-130-startup",
+      "category": "startup_after_fallback",
+      "expected_rejection": false,
+      "fields_checked": 16,
+      "input_sha256": "fc809a11f1d5200b9be1ee78c15d983548cb88b82f0fc6fea039c0bf1e226b1d",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ],
+        "mode_after": 130
+      }
+    },
+    {
+      "case": "timer-129-0-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "3bbb3b5d3bede143878838ccec9d00aecf1120d0e25870e1d4f031e4dc77c685",
+      "original": {
+        "counts": 0,
+        "returned": false
+      }
+    },
+    {
+      "case": "host-22-14",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "b07705139c8b72ba7a4bc42bf754dbdaca807e36b12732b33b9d2e676d449947",
+      "original": {
+        "offset": 80,
+        "byte": 36,
+        "index": 36,
+        "page2_word": 336,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-a4-10",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "3a269701fc2446f2829959fd43f30061b41474178b3e4ebc815db67d077d0db1",
+      "original": {
+        "offset": 83,
+        "byte": 2,
+        "index": 34,
+        "page2_word": 634,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-a4-9",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "2e816971a934a7224b023d329e8adba5c1ea1001a9cceed185f710063722271b",
+      "original": {
+        "offset": 80,
+        "byte": 34,
+        "index": 34,
+        "page2_word": 378,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-22-9",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "312e4ab311d621093208a114f5384a76e71054be96407ce6a5b2253c9dccbe4f",
+      "original": {
+        "offset": 80,
+        "byte": 34,
+        "index": 34,
+        "page2_word": 359,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-clock-4",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "23cf8537a8c193f96bb3dca917b27b93d84b7a84377214b0ca59294320b423d1",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 4,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            4
+          ],
+          [
+            102,
+            129
+          ]
+        ],
+        "gate_after_observation": 133,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 2147483653,
+            "word": 469762864
+          },
+          {
+            "status": 0,
+            "word": 100664208
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "timer-128-0-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "d0db316d91b5771e8b6d9ce5dda3ffad14e678d671a510307972732d405e7158",
+      "original": {
+        "counts": 0,
+        "returned": true,
+        "counter": 9047
+      }
+    },
+    {
+      "case": "service-22-0",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "deee3c97dd196addedc2889e21afc9b5790985479d7e837c23a2d9efb5c47dae",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "gpio-129-startup",
+      "category": "startup_after_fallback",
+      "expected_rejection": false,
+      "fields_checked": 16,
+      "input_sha256": "2a78b30e72527cdf7a5a88c8fd8056417c05486466a4cdff4eeda1fbb4f59085",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ],
+        "mode_after": 0
+      }
+    },
+    {
+      "case": "gpio-128-fallback",
+      "category": "gpio_before_start",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "db0b86585725a8dc0fd8f2cd74ffd11c5e7684b106fec94ca413293c9dc5d984",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ]
+      }
+    },
+    {
+      "case": "timer-1-0-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "3bbb3b5d3bede143878838ccec9d00aecf1120d0e25870e1d4f031e4dc77c685",
+      "original": {
+        "counts": 0,
+        "returned": false
+      }
+    },
+    {
+      "case": "scheduler-24-3",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "c42ce5eaa4ad41f047acdf163a035547cbce42f075d96ea440aebd7b50806039",
+      "original": {
+        "source": 294,
+        "queued": 294,
+        "active": 328
+      }
+    },
+    {
+      "case": "pe-second-refresh-13",
+      "category": "pe_next_refresh",
+      "expected_rejection": false,
+      "fields_checked": 5,
+      "input_sha256": "6e6fd93b8bf30903e9c0f4bb5adf8db260a9edc459578388102ada99ed06e959",
+      "original": {
+        "input_gate": 0,
+        "sample_reads": 0
+      }
+    },
+    {
+      "case": "timer-1-3-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "c320e938fcc4e8085094d52151389e47f7a85e89dca19de7b1940488b903e74a",
+      "original": {
+        "counts": 2501,
+        "returned": false
+      }
+    },
+    {
+      "case": "timer-0-1-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "dd7bf6133c44f8534c17d48375eeb1c68ff0bfdb6b6386020cbe2824544ac72a",
+      "original": {
+        "counts": 1,
+        "returned": true,
+        "counter": 18094
+      }
+    },
+    {
+      "case": "host-a4-1",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "bf22673b0ee52f18dcf7d97bd0d3cfc3e8f7266bf68fa9e74db3a9cce9193722",
+      "original": {
+        "offset": 83,
+        "byte": 1,
+        "index": 164,
+        "page2_word": 300,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "host-22-4",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "69f21cbed9115473e2fbf2cfa8cd36dd1ee1f75372db2025d2b9370acd178dc9",
+      "original": {
+        "offset": 84,
+        "byte": 105,
+        "index": 36,
+        "page2_word": 361,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-apply-after-4",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 15,
+      "input_sha256": "c90b90f9a1178a0d9f431c101008c262fa902d7717878eb0c9bda9017ea31fb2",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            436208433,
+            false
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            100664145,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            false
+          ]
+        ],
+        "pending": 1,
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "gpio-128-startup",
+      "category": "startup_after_fallback",
+      "expected_rejection": false,
+      "fields_checked": 16,
+      "input_sha256": "cdfd9599e1227643f353a63dab58d42fd0d2e6b0add69593547927bbc053e5e8",
+      "original": {
+        "group": [
+          32,
+          0,
+          0,
+          105,
+          0,
+          0,
+          223,
+          0
+        ],
+        "mode_after": 128
+      }
+    },
+    {
+      "case": "pe-clock-10",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "f62d40df72a794a1c92b9d153f306da459ebf38da263b5c6790d1a8e0dc359ce",
+      "original": {
+        "final_reg_5d": 8,
+        "widget_returned": false,
+        "gate_at_final_widget": 139,
+        "gate_after_observation": 139,
+        "actual_sample_returns": [
+          {
+            "status": 1,
+            "word": 880
+          },
+          {
+            "status": 0,
+            "word": 436208465
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "host-24-2",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "997ad2951eb35f4aead3969e29e1f818d80ac2d3d44dd47459ca8949a679c438",
+      "original": {
+        "offset": 84,
+        "byte": 103,
+        "index": 36,
+        "page2_word": 359,
+        "page3_request": 359
+      }
+    },
+    {
+      "case": "host-a4-14",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "d30cbf596977155ec7833d9cbd8370159e57b30c4d9e7579d425554015569a7c",
+      "original": {
+        "offset": 80,
+        "byte": 36,
+        "index": 36,
+        "page2_word": 336,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-clock-12",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "2472c9d1b595bcffb6f3569affd93e5885f362c463325760845795f54a834d67",
+      "original": {
+        "final_reg_5d": 0,
+        "widget_returned": false,
+        "gate_at_final_widget": 141,
+        "gate_after_observation": 141,
+        "actual_sample_returns": [
+          {
+            "status": 2147483653,
+            "word": 469762864
+          },
+          {
+            "status": 0,
+            "word": 100664208
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "pe-apply-after-6",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 14,
+      "input_sha256": "4fe0ce6b9fe716ebbbe8890a7461ac407709477a06b1fd5368a1f15b51fb4636",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            false
+          ],
+          [
+            64,
+            33554603,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            436208497,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ],
+          [
+            16,
+            436208497,
+            false
+          ],
+          [
+            64,
+            1107296427,
+            true
+          ]
+        ],
+        "pending": 0,
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "service-22-3",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "abd699f23a3fe05278497c366b19109e0c91db913c5b57b3d9d01dd21c7c12a1",
+      "original": {
+        "active": 320,
+        "request": 294
+      }
+    },
+    {
+      "case": "gpio-1-startup",
+      "category": "startup_after_fallback",
+      "expected_rejection": false,
+      "fields_checked": 16,
+      "input_sha256": "73cba7bf2a4daa6b1db6c1c04365289b68a35536af5100005732aec6d3c82eef",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ],
+        "mode_after": 0
+      }
+    },
+    {
+      "case": "service-22-2",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "120ef427f6d0bffe2fb8314917b0b50491f7422b012d158b2fe15b0d971d6e46",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "timer-128-0-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "3bbb3b5d3bede143878838ccec9d00aecf1120d0e25870e1d4f031e4dc77c685",
+      "original": {
+        "counts": 0,
+        "returned": false
+      }
+    },
+    {
+      "case": "service-22-1",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "120ef427f6d0bffe2fb8314917b0b50491f7422b012d158b2fe15b0d971d6e46",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "timer-0-0-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "c7b1a3a7e1fd1a0dbadd20edebc36b64bda25da798a5e373fcd3b020bb405871",
+      "original": {
+        "counts": 0,
+        "returned": false
+      }
+    },
+    {
+      "case": "service-a4-3",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "abd699f23a3fe05278497c366b19109e0c91db913c5b57b3d9d01dd21c7c12a1",
+      "original": {
+        "active": 320,
+        "request": 294
+      }
+    },
+    {
+      "case": "host-a4-13",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "b2edd0fe654b2de433bf1ab0be633262daf0ea4a5a36690055307e5816a3470b",
+      "original": {
+        "offset": 84,
+        "byte": 25,
+        "index": 34,
+        "page2_word": 537,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-clock-1",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "5fcf7501ed0be8156f8825c0f7078adde30098434e667fbff110f5d18401394b",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 1,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ]
+        ],
+        "gate_after_observation": 130,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 0
+          },
+          {
+            "status": 2147483648,
+            "word": 402653184
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "host-22-3",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "17ee19f1ab198f74ae2fd53cf0b3696cdd48850d1a7a678821cb595ed2797672",
+      "original": {
+        "offset": 80,
+        "byte": 36,
+        "index": 36,
+        "page2_word": 300,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "service-24-3",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "abd699f23a3fe05278497c366b19109e0c91db913c5b57b3d9d01dd21c7c12a1",
+      "original": {
+        "active": 320,
+        "request": 294
+      }
+    },
+    {
+      "case": "timer-130-3-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "ec7dd1194bc8bed961c4b0ea9497f865943f7d25f0b78524b5867f0dea99d577",
+      "original": {
+        "counts": 2501,
+        "returned": false
+      }
+    },
+    {
+      "case": "host-24-10",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "734846a37e5179e91ac1f923ca88b83926ed36bac32c15a57970605066953bca",
+      "original": {
+        "offset": 83,
+        "byte": 2,
+        "index": 34,
+        "page2_word": 634,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-24-1",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "baea6a7913ec18f62fca56ef45037861129e791d9e87a3590f97d0ccb99e6704",
+      "original": {
+        "offset": 83,
+        "byte": 1,
+        "index": 36,
+        "page2_word": 300,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "timer-0-3-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "c276b7eb3904b87756517fc12926432a0fc19d30f9fd09c0d53b2b07376ddaf7",
+      "original": {
+        "counts": 2501,
+        "returned": true,
+        "counter": 36188
+      }
+    },
+    {
+      "case": "host-a4-4",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "3bd02cd7831376d56cfd8b29f78ca10c5b8a76665c5c24ec9a23f83f87e7d972",
+      "original": {
+        "offset": 84,
+        "byte": 105,
+        "index": 36,
+        "page2_word": 361,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-129-3-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "c320e938fcc4e8085094d52151389e47f7a85e89dca19de7b1940488b903e74a",
+      "original": {
+        "counts": 2501,
+        "returned": false
+      }
+    },
+    {
+      "case": "service-24-2",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "120ef427f6d0bffe2fb8314917b0b50491f7422b012d158b2fe15b0d971d6e46",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "timer-130-0-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "736873090ba9776d303ce585f816a64fe70602a088f1310260758a6d597e1305",
+      "original": {
+        "counts": 0,
+        "returned": false
+      }
+    },
+    {
+      "case": "host-a4-7",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "21c6e57e21b9ed25eab439c634c93cbd41441d1068a234f27c5435bf525385a7",
+      "original": {
+        "offset": 83,
+        "byte": 1,
+        "index": 36,
+        "page2_word": 510,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-clock-6",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "3d5eefacb8d99813c3dd0a98823c991fcb6e8cadcfa1323e2c82017ca214b772",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 6,
+        "input_buffer_busy_polls": 0,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            4
+          ],
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            2
+          ],
+          [
+            98,
+            0
+          ]
+        ],
+        "gate_after_observation": 135,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 1,
+            "word": 880
+          },
+          {
+            "status": 0,
+            "word": 436208465
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "pe-apply-after-2",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 15,
+      "input_sha256": "184b9576cee8d82c1adacf4d82cb18447f3593ebee1bac1fdc5e28c1b5374542",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            false
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            16,
+            436208497,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            false
+          ],
+          [
+            16,
+            436208497,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ]
+        ],
+        "pending": null,
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "timer-1-0-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "d0db316d91b5771e8b6d9ce5dda3ffad14e678d671a510307972732d405e7158",
+      "original": {
+        "counts": 0,
+        "returned": true,
+        "counter": 9047
+      }
+    },
+    {
+      "case": "host-a4-3",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "fb3a3f099342e51fbc60b08c205ac6a0edbe9d0aba4745f3486a3ff62159160f",
+      "original": {
+        "offset": 80,
+        "byte": 36,
+        "index": 36,
+        "page2_word": 359,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "timer-128-3-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7f2220396a406aa6f925058bdbd017ae45a6a104385b773c23ad1267c21d372b",
+      "original": {
+        "counts": 2501,
+        "returned": true,
+        "counter": 36188
+      }
+    },
+    {
+      "case": "timer-0-3-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7037d008ceec5bcfdea47219ea146d4a51a1de409304e4830c2b754e6309974c",
+      "original": {
+        "counts": 2501,
+        "returned": false
+      }
+    },
+    {
+      "case": "exact-board-2",
+      "category": "input_rejection",
+      "expected_rejection": true,
+      "fields_checked": 0,
+      "input_sha256": "f3b1ef90de8bcec3ad2c031e097e078ccd2009b0b3e25b4ceac132e55b0b18dc",
+      "original": {}
+    },
+    {
+      "case": "pe-second-refresh-9",
+      "category": "pe_next_refresh",
+      "expected_rejection": false,
+      "fields_checked": 5,
+      "input_sha256": "2df11f4573126ba3936fd1c248ce87db406a2065c80840c62ea81759bbb131a5",
+      "original": {
+        "input_gate": 0,
+        "sample_reads": 0
+      }
+    },
+    {
+      "case": "timer-0-1-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "18f0e227caf731dfcd776d666988d5d74771bc79d6c76cfcc960ca8ef68c2bbf",
+      "original": {
+        "counts": 1,
+        "returned": false
+      }
+    },
+    {
+      "case": "scheduler-22-0",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "f5778ebdb1453da7182195ee57cb5f649021199d7c38471692f74277d1a67063",
+      "original": {
+        "source": 336,
+        "queued": 328,
+        "active": 336
+      }
+    },
+    {
+      "case": "scheduler-24-1",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "aed4a1ed0ddd8800036a2bbba3c4ae88d73cc1633103dca93b08369234cd0830",
+      "original": {
+        "source": 290,
+        "queued": 328,
+        "active": 328
+      }
+    },
+    {
+      "case": "host-22-13",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "e188ff5b0c5930a5308658df06e53cf121542d16e2d9ba252a6d041069848408",
+      "original": {
+        "offset": 84,
+        "byte": 25,
+        "index": 34,
+        "page2_word": 537,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-129-3-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7f2220396a406aa6f925058bdbd017ae45a6a104385b773c23ad1267c21d372b",
+      "original": {
+        "counts": 2501,
+        "returned": true,
+        "counter": 36188
+      }
+    },
+    {
+      "case": "host-22-15",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "d53a472543b85ec5c1d4af49f3fc2d1120ccde71cc13e83f19bfebdd4a011328",
+      "original": {
+        "offset": 84,
+        "byte": 72,
+        "index": 36,
+        "page2_word": 328,
+        "page3_request": 328
+      }
+    },
+    {
+      "case": "pe-clock-14",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "60b64565e5bdf1128b05f9bb5d01c575818162081b715d6f2a1de5afaa4122b4",
+      "original": {
+        "final_reg_5d": 8,
+        "widget_returned": false,
+        "gate_at_final_widget": 143,
+        "gate_after_observation": 143,
+        "actual_sample_returns": [
+          {
+            "status": 1,
+            "word": 880
+          },
+          {
+            "status": 0,
+            "word": 436208465
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "host-22-6",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "caa223b91dd9b899b0bd33228e306bc68d06a03d6889b5eb236ab4d8efe3b969",
+      "original": {
+        "offset": 84,
+        "byte": 254,
+        "index": 36,
+        "page2_word": 65534,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-24-11",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "57e5e1ffd01f0be2723152444a82cfa5c9925ee66604d9edbb76ad109a24f36d",
+      "original": {
+        "offset": 84,
+        "byte": 9,
+        "index": 34,
+        "page2_word": 521,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "ambiguous-fch-source",
+      "category": "input_rejection",
+      "expected_rejection": true,
+      "fields_checked": 0,
+      "input_sha256": "21d5affc4ef7d0cb327fdade905df29e0d31b4ebedfde3212f406d3ca2b1fc32",
+      "original": {}
+    },
+    {
+      "case": "exact-board-0",
+      "category": "input_rejection",
+      "expected_rejection": true,
+      "fields_checked": 0,
+      "input_sha256": "5a15d55634927f5cf2985dad470f89653a72b14c0b109e74bb18d4e00d3fb048",
+      "original": {}
+    },
+    {
+      "case": "host-24-12",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "c23d6831fd082d55ae71ffdf70e475c7dbcd96b818d80f85d2bcde6300516b6f",
+      "original": {
+        "offset": 80,
+        "byte": 164,
+        "index": 34,
+        "page2_word": 521,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-0-2-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "e8e1a97451ca2d26d7e7436e91ed88c08ebe1e2c36b4ef9316faddc0f4d55532",
+      "original": {
+        "counts": 65535,
+        "returned": false
+      }
+    },
+    {
+      "case": "gpio-129-fallback",
+      "category": "gpio_before_start",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "db0b86585725a8dc0fd8f2cd74ffd11c5e7684b106fec94ca413293c9dc5d984",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ]
+      }
+    },
+    {
+      "case": "pe-clock-2",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "9127aaf34105b0d9b6c30e9026d3218c1d33037862a4af155b0bcf3dd1a3e0aa",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 2,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ]
+        ],
+        "gate_after_observation": 131,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 1,
+            "word": 880
+          },
+          {
+            "status": 0,
+            "word": 436208465
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "timer-0-0-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "25b93a76e19d12734bccbc50620704ec36e7af6dcbb30ec5596b88eea4b43d67",
+      "original": {
+        "counts": 0,
+        "returned": true,
+        "counter": 9047
+      }
+    },
+    {
+      "case": "host-24-6",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "fae8d1bd0aab8edb658904a8d623355785a0ea351bb5e90aee5b18298a53453c",
+      "original": {
+        "offset": 84,
+        "byte": 254,
+        "index": 36,
+        "page2_word": 65534,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-130-1-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "e302594c14f0c56896bd2acf834f8a577524125deab610f55a81db9e6f86603e",
+      "original": {
+        "counts": 1,
+        "returned": true,
+        "counter": 18094
+      }
+    },
+    {
+      "case": "host-22-0",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "949f21dc54ed2e82f0bf507cf206851148dd67b7487b87d5624a9ec2f9f2f3fb",
+      "original": {
+        "offset": 80,
+        "byte": 254,
+        "index": 34,
+        "page2_word": 378,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "scheduler-22-1",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "aed4a1ed0ddd8800036a2bbba3c4ae88d73cc1633103dca93b08369234cd0830",
+      "original": {
+        "source": 290,
+        "queued": 328,
+        "active": 328
+      }
+    },
+    {
+      "case": "gpio-130-fallback",
+      "category": "gpio_before_start",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "db0b86585725a8dc0fd8f2cd74ffd11c5e7684b106fec94ca413293c9dc5d984",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ]
+      }
+    },
+    {
+      "case": "host-a4-8",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "43ba42b7729711012c40eac1836df0f4482d2aac6c64aee4f4a40f9b48497cce",
+      "original": {
+        "offset": 84,
+        "byte": 80,
+        "index": 36,
+        "page2_word": 336,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-130-3-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "d5a93ceca700f970cf814744885c42a06b3fcd0522a743ed13e43dea51debeb7",
+      "original": {
+        "counts": 2501,
+        "returned": true,
+        "counter": 36188
+      }
+    },
+    {
+      "case": "pe-clock-9",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7e4932af84c048ababec1ffc67733598d8926d658081612640210b3fddd3b248",
+      "original": {
+        "final_reg_5d": 0,
+        "widget_returned": true,
+        "gate_at_final_widget": 138,
+        "gate_after_observation": 0,
+        "actual_sample_returns": [
+          {
+            "status": 0
+          },
+          {
+            "status": 2147483648,
+            "word": 402653184
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "service-a4-2",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "120ef427f6d0bffe2fb8314917b0b50491f7422b012d158b2fe15b0d971d6e46",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "pe-clock-16",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "8d2a18a733e09db999c0c8e19a19a83eeaacfc64b6db64dd8828242233524ca7",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 2,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ]
+        ],
+        "gate_after_observation": 0,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [],
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "timer-128-1-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "524a4c7159f263112874d353804267e00fd7c80df7c61a6d77018132bfd6e34b",
+      "original": {
+        "counts": 1,
+        "returned": false
+      }
+    },
+    {
+      "case": "host-22-1",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "0897f40a9b04a32f50c31ed42dd0912235580c0e5ae7cca1c21b6426b095f615",
+      "original": {
+        "offset": 83,
+        "byte": 1,
+        "index": 34,
+        "page2_word": 378,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "host-22-5",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "ea6ea88af0c0bee665a67bcbd36c12119173f0254ffc482d7a3f7a00a5f257b2",
+      "original": {
+        "offset": 83,
+        "byte": 255,
+        "index": 36,
+        "page2_word": 65385,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-130-2-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7d1fac7dc0696ab1c6c69b09717a618625e26f1cd59f727e89e13ad729588dd1",
+      "original": {
+        "counts": 65535,
+        "returned": true,
+        "counter": 27141
+      }
+    },
+    {
+      "case": "timer-0-2-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "6d0e39fb1dd0e7a08281c34df2bdf5e30af90c17148854003e1c23bfe59745a2",
+      "original": {
+        "counts": 65535,
+        "returned": true,
+        "counter": 27141
+      }
+    },
+    {
+      "case": "host-24-9",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "90ddc81c8d145fd52475e1ee71dfb1e32d2d944c6a8b783bf46aa82c14a22392",
+      "original": {
+        "offset": 80,
+        "byte": 34,
+        "index": 34,
+        "page2_word": 378,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-22-8",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "7010ee2335c3a8667935779e90fa3d8c403ed38ec3a63f6d8c3b6f49dce4a086",
+      "original": {
+        "offset": 84,
+        "byte": 80,
+        "index": 36,
+        "page2_word": 336,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-a4-15",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "d3c89cc35c81ff8ed0639eed9dd2e91fa87c4845fd862c825f0707e0d84230f2",
+      "original": {
+        "offset": 84,
+        "byte": 72,
+        "index": 36,
+        "page2_word": 328,
+        "page3_request": 328
+      }
+    },
+    {
+      "case": "timer-130-1-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "236564b32bf030f049b169eb0f8c7c641f0e2d545a051e3f0e5d76f9d3b90f1e",
+      "original": {
+        "counts": 1,
+        "returned": false
+      }
+    },
+    {
+      "case": "pe-clock-0",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "e2cd44ec3a6677577a9ae523c93f464107e62bf57492adedc20cb9022b81e360",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 0,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [],
+        "gate_after_observation": 129,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [
+          {
+            "status": 2147483653,
+            "word": 469762864
+          },
+          {
+            "status": 0,
+            "word": 100664208
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "service-a4-1",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "120ef427f6d0bffe2fb8314917b0b50491f7422b012d158b2fe15b0d971d6e46",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "scheduler-a4-2",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "f4f39ba5939060a22e611a0148019f92af8b09c7c77c55655043caf0bd5ff8b0",
+      "original": {
+        "source": 65534,
+        "queued": 328,
+        "active": 328
+      }
+    },
+    {
+      "case": "host-a4-0",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "dc80e0b4ef58ba49664116f51d82640c3fc4ada0a191eae8b5bd70bdf05e24a7",
+      "original": {
+        "offset": 80,
+        "byte": 254,
+        "index": 164,
+        "page2_word": 300,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "pe-apply-after-7",
+      "category": "pe_apply",
+      "expected_rejection": false,
+      "fields_checked": 15,
+      "input_sha256": "4d94026d62d8baf407265d0ff7e6cf957050791eae9d94702c0495f0af559035",
+      "original": {
+        "writes": [
+          [
+            8,
+            24,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            64,
+            1107296427,
+            false
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            16,
+            436208465,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            true
+          ],
+          [
+            16,
+            849,
+            true
+          ],
+          [
+            64,
+            1073741995,
+            false
+          ]
+        ],
+        "pending": 1,
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "timer-1-1-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "876b66bff6ba1b7be3a866efea0de874b8dc4150111f95182da3c75ca7945944",
+      "original": {
+        "counts": 1,
+        "returned": true,
+        "counter": 18094
+      }
+    },
+    {
+      "case": "scheduler-a4-3",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "c42ce5eaa4ad41f047acdf163a035547cbce42f075d96ea440aebd7b50806039",
+      "original": {
+        "source": 294,
+        "queued": 294,
+        "active": 328
+      }
+    },
+    {
+      "case": "pe-clock-17",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "75ca56bd8ce8ad310f305cb48b81c92323bbdab05e91d51c0b3bbf5a38a3a5c0",
+      "original": {
+        "ui_f8_text": "prior voltage",
+        "held_phase": 3,
+        "input_buffer_busy_polls": 4,
+        "ec_port_prefix": [
+          [
+            102,
+            129
+          ],
+          [
+            98,
+            255
+          ],
+          [
+            98,
+            4
+          ]
+        ],
+        "gate_after_observation": 0,
+        "skip_first_ec_register": false,
+        "actual_sample_returns": [],
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "host-22-2",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "e6dfa35cc133246635bad354438e22472a2b53c6243fb0dbf1e0f84ce7f30b54",
+      "original": {
+        "offset": 84,
+        "byte": 103,
+        "index": 34,
+        "page2_word": 359,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "timer-129-2-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "08fafbe236f3d527f9a54b7c0c304759998542f387e2a05930395c0076d43eda",
+      "original": {
+        "counts": 65535,
+        "returned": true,
+        "counter": 27141
+      }
+    },
+    {
+      "case": "scheduler-a4-1",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "aed4a1ed0ddd8800036a2bbba3c4ae88d73cc1633103dca93b08369234cd0830",
+      "original": {
+        "source": 290,
+        "queued": 328,
+        "active": 328
+      }
+    },
+    {
+      "case": "scheduler-24-2",
+      "category": "scheduled_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "f4f39ba5939060a22e611a0148019f92af8b09c7c77c55655043caf0bd5ff8b0",
+      "original": {
+        "source": 65534,
+        "queued": 328,
+        "active": 328
+      }
+    },
+    {
+      "case": "timer-130-0-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "7b93efbf43d81b824f9ecdf862dec341c715bc77e5f70e5405bec388e8d6fffb",
+      "original": {
+        "counts": 0,
+        "returned": true,
+        "counter": 9047
+      }
+    },
+    {
+      "case": "host-24-14",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "0c33b1e3ff4506bdaab5ac0375790146c061bbaac87f54254707f090d697ec4b",
+      "original": {
+        "offset": 80,
+        "byte": 36,
+        "index": 36,
+        "page2_word": 336,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "timer-128-3-pending",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "c320e938fcc4e8085094d52151389e47f7a85e89dca19de7b1940488b903e74a",
+      "original": {
+        "counts": 2501,
+        "returned": false
+      }
+    },
+    {
+      "case": "service-a4-0",
+      "category": "service_prefix",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "deee3c97dd196addedc2889e21afc9b5790985479d7e837c23a2d9efb5c47dae",
+      "original": {
+        "active": 328,
+        "request": 328
+      }
+    },
+    {
+      "case": "pe-clock-15",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 4,
+      "input_sha256": "d952fd23a2a189376d367fe13a44ea75ebf16b595695379509d3e113ee444ae1",
+      "original": {
+        "ui_f8_text": "",
+        "held_phase": 1,
+        "input_buffer_busy_polls": 0,
+        "ec_port_prefix": [],
+        "gate_after_observation": 0,
+        "skip_first_ec_register": true,
+        "actual_sample_returns": [],
+        "qt_setters": []
+      }
+    },
+    {
+      "case": "host-a4-12",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "38372508075a13ba9d1d46fe332739c194e816eba8888e02960c47179fe680bb",
+      "original": {
+        "offset": 80,
+        "byte": 164,
+        "index": 34,
+        "page2_word": 521,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "gpio-1-fallback",
+      "category": "gpio_before_start",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "db0b86585725a8dc0fd8f2cd74ffd11c5e7684b106fec94ca413293c9dc5d984",
+      "original": {
+        "group": [
+          122,
+          75,
+          120,
+          105,
+          30,
+          15,
+          60,
+          45
+        ]
+      }
+    },
+    {
+      "case": "host-a4-2",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "50ef304ea5a92846e298225eb3669589518ccc91a28c404009fc5a7a7876c169",
+      "original": {
+        "offset": 84,
+        "byte": 103,
+        "index": 164,
+        "page2_word": 359,
+        "page3_request": 405
+      }
+    },
+    {
+      "case": "host-22-11",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "031cc50a36df3285e3aebd34316978495dbb1317fe7c411c017e21f43297a4d9",
+      "original": {
+        "offset": 84,
+        "byte": 9,
+        "index": 34,
+        "page2_word": 521,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "pe-clock-13",
+      "category": "pe_refresh",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "91fcc8aa89481d1054b66d580f63e04822dc9f85a94bf31925aa8844729f6c5b",
+      "original": {
+        "final_reg_5d": 0,
+        "widget_returned": true,
+        "gate_at_final_widget": 142,
+        "gate_after_observation": 0,
+        "actual_sample_returns": [
+          {
+            "status": 0
+          },
+          {
+            "status": 2147483648,
+            "word": 402653184
+          }
+        ],
+        "qt_setters": [
+          "d1_5"
+        ]
+      }
+    },
+    {
+      "case": "timer-129-1-returned",
+      "category": "explicit_timer_borrow",
+      "expected_rejection": false,
+      "fields_checked": 6,
+      "input_sha256": "876b66bff6ba1b7be3a866efea0de874b8dc4150111f95182da3c75ca7945944",
+      "original": {
+        "counts": 1,
+        "returned": true,
+        "counter": 18094
+      }
+    },
+    {
+      "case": "host-24-7",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "d42ef2a4d9ebf0f430832cda5d8fc953e6b2764d2555cc976fdd580d48e4d958",
+      "original": {
+        "offset": 83,
+        "byte": 1,
+        "index": 36,
+        "page2_word": 510,
+        "page3_request": 361
+      }
+    },
+    {
+      "case": "host-a4-5",
+      "category": "host_prefix",
+      "expected_rejection": false,
+      "fields_checked": 8,
+      "input_sha256": "9da3df02b69813197521396dd7a84738ee02272b3c2839545956b5b3691d6d27",
+      "original": {
+        "offset": 83,
+        "byte": 255,
+        "index": 36,
+        "page2_word": 65385,
+        "page3_request": 361
+      }
+    }
+  ],
+  "r7": "Follow PE 0xce691c and later refresh stages through the remaining EC reads. Identify a normal firmware caller of CODE 0xd01d and a documented slot-5 pin before assigning time or units."
+}

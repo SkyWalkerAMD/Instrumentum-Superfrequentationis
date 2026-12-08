@@ -1,0 +1,656 @@
+{
+  "schema": "octool.r6.shared-rea.v1",
+  "hardware_accessed": false,
+  "source": "OCTool 1.5.06 original Linux ELF and Windows PE",
+  "reproducer": "analysis/tools/rea-r6-panel-view.py",
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.2"
+  },
+  "rea_version": "7.0.0",
+  "scope": "Ghidra read the byte-preserving source pages in separate immutable sessions. ELF uses a sparse listing container at the original virtual addresses. PE uses the original image base and source section content. Only instructions actually listed by the provider have instruction text. The separate per-track original-byte executions describe the caller ABI and observable behavior.",
+  "elf": {
+    "view": {
+      "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "view_sha256": "31fb3693d43af7403e644cc87d16c8f92d6de965f3acdb5b7a7c8feaefa83d27",
+      "scope": "Original ELF bytes in a sparse, static PE view at identical VAs. PE headers and exports are synthetic. Calling convention and signatures must be assessed against the original ELF.",
+      "view_image_base": "0x100000",
+      "sections": [
+        {
+          "original_va": "0x305000",
+          "bytes": 4096,
+          "view_file_offset": "0x400",
+          "sha256": "ce12d2e2c9e1b95990f7d670f22e4fa89ecc93569f70d805e31c833e5a75c3e3"
+        },
+        {
+          "original_va": "0x37b000",
+          "bytes": 4096,
+          "view_file_offset": "0x1400",
+          "sha256": "2d9777d88cfdbdea0771def6df6e29790df410eae35c1bd13f5ba1632b2707c4"
+        },
+        {
+          "original_va": "0x3b9000",
+          "bytes": 4096,
+          "view_file_offset": "0x2400",
+          "sha256": "24f1ac789b6771d0046658532ab70aa692ce382f36646a1cebf01f14a2a2ba84"
+        },
+        {
+          "original_va": "0x3cc000",
+          "bytes": 4096,
+          "view_file_offset": "0x3400",
+          "sha256": "10b91418242f52fc63c67848406d2ebc577261fd4f5e8f9497428f93f037a172"
+        },
+        {
+          "original_va": "0x847000",
+          "bytes": 4096,
+          "view_file_offset": "0x4400",
+          "sha256": "0523d56104adf444b60b3dfd6a6a98d977c9336550720e988702f9a3ec3b3c4c"
+        },
+        {
+          "original_va": "0x852000",
+          "bytes": 4096,
+          "view_file_offset": "0x5400",
+          "sha256": "9aea83d49350f577974192b57b3c790df0003d92402298115fcfab8719ee1cdb"
+        },
+        {
+          "original_va": "0x8ad000",
+          "bytes": 4096,
+          "view_file_offset": "0x6400",
+          "sha256": "a1aa537bd3e63a99a29adeaf2fd4dbbb89e78746c3a9017048d40ee95b2fae78"
+        },
+        {
+          "original_va": "0x9c6000",
+          "bytes": 4096,
+          "view_file_offset": "0x7400",
+          "sha256": "26368bae8b1b38fe4b44b0dadfcb479a5c09c847171cbc2da879e427b73c476c"
+        },
+        {
+          "original_va": "0x9c8000",
+          "bytes": 4096,
+          "view_file_offset": "0x8400",
+          "sha256": "68fc042990eeff259cc18cafadc70df113a99a225917f5ee1c6e3eec2a79ffad"
+        },
+        {
+          "original_va": "0x9cd000",
+          "bytes": 4096,
+          "view_file_offset": "0x9400",
+          "sha256": "92110f741fbe8880f4cde322b535068fdacadc1a8b1a6ad39e53795ea3b88c65"
+        },
+        {
+          "original_va": "0xa2d000",
+          "bytes": 4096,
+          "view_file_offset": "0xa400",
+          "sha256": "a1d13cde4871c5931366593038934f58e3b54c29d6b3c03d38fcb7a044cc8170"
+        },
+        {
+          "original_va": "0xa37000",
+          "bytes": 4096,
+          "view_file_offset": "0xb400",
+          "sha256": "1ebd640129e0170ad14a5f1360292b98e5536ef7ec9dca8910bdf9dc7e3c7d5c"
+        },
+        {
+          "original_va": "0xa3e000",
+          "bytes": 4096,
+          "view_file_offset": "0xc400",
+          "sha256": "49e6df17e41baf1dc2bb4058cdd0b24bcf8de4b79980438a2831d78dcdcc3768"
+        },
+        {
+          "original_va": "0xa4a000",
+          "bytes": 8192,
+          "view_file_offset": "0xd400",
+          "sha256": "2aa5d535b824c6fa8048ab40099bceb96594d89d3b61d3acf024d90ca5268370"
+        }
+      ],
+      "functions": {
+        "tr5_mb2_refresh": "0x9cd670",
+        "w790_dialog_vcore_apply": "0xa37160",
+        "w790_dialog_fivra_apply": "0xa375c0",
+        "w790_board_first_apply": "0xa2d180",
+        "w790_mc_vccd_read": "0x3b9440",
+        "w890_board_vcore2_call": "0xa3e192",
+        "w890_b0_vcore2": "0x3cc0e0",
+        "w890_b0_throw_short": "0x3cc3ef",
+        "w890_dialog_vcore_apply": "0xa4ade0",
+        "w890_dialog_fivra_apply": "0xa4bf60",
+        "tr5_fallback_first_power": "0x9c64b3",
+        "tr5_fallback_ll2_check": "0x9c888e",
+        "tr5_fallback_ll2_source": "0x9c88e2",
+        "z790_timing_pair_offsets": "0x8ad348",
+        "z790_refresh_interval_adl3": "0x3050ab",
+        "z790_ocmb_select": "0x8478a0",
+        "z790_ocmb_ratio_per_core": "0x852500",
+        "z790_ocmb_masked_writer": "0x37b620"
+      }
+    },
+    "anchors": [
+      {
+        "name": "w790_dialog_vcore_apply",
+        "rva": "0xa37160",
+        "va": "0xa37160",
+        "bytes": "f30f1efa415641554154554889fd4883",
+        "read_evidence": "ev_71c96acd4003a02ed47b872a33b478ff643e2b2026b2d20d4b3ccfc3b24fd39e",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_06e944cc044a91cbd6b116f053ca58a5fba5ec97c4b71c0bff8ab03b2cedf34f",
+        "instruction": null
+      },
+      {
+        "name": "w790_dialog_fivra_apply",
+        "rva": "0xa375c0",
+        "va": "0xa375c0",
+        "bytes": "f30f1efa415641554154554889fd4883",
+        "read_evidence": "ev_46fe0af4955e2fad2b0660e1b988801b8c231a88ca1ede6124dafde6c9a94689",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_35135fa28594c8158e07f87734be91fcdc58860e0fe26a4f1948f8b451b5c0d2",
+        "instruction": null
+      },
+      {
+        "name": "w790_board_first_apply",
+        "rva": "0xa2d180",
+        "va": "0xa2d180",
+        "bytes": "f30f1efa415641554154554889fd5348",
+        "read_evidence": "ev_65be2cf228beb2708480734ebd3532717b0f8ffd86b7030be0b6633b002d6a0b",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_ce1f2abe1162fa61e046ad4d4a183092de836dd83d708b69af8b9bf88d1eb23e",
+        "instruction": null
+      },
+      {
+        "name": "w790_mc_vccd_read",
+        "rva": "0x3b9440",
+        "va": "0x3b9440",
+        "bytes": "f30f1efa554889fd4883ec10e84fffff",
+        "read_evidence": "ev_6f0a60d6d486c9ad84869047879bec7acb483c22a9626814374c623fa286856c",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_c796a1594a7c0ef41a003a23f5008f9f65f0d2ad059e0975dc964d10e89f278e",
+        "instruction": {
+          "bytes": "f30f1efa",
+          "text": "ENDBR64",
+          "evidence": "ev_c796a1594a7c0ef41a003a23f5008f9f65f0d2ad059e0975dc964d10e89f278e"
+        }
+      },
+      {
+        "name": "w890_board_vcore2_call",
+        "rva": "0xa3e192",
+        "va": "0xa3e192",
+        "bytes": "e889e298ff488b7b384189c7e8fd0199",
+        "read_evidence": "ev_3f124f7730c71c9721371661db84db0f61abc85e4da98c9b069047d36d63faa3",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_6dca19cc5b8247c6ea91d22d13f0223e941d6a7d920db980752a7d74a0e22631",
+        "instruction": null
+      },
+      {
+        "name": "w890_b0_vcore2",
+        "rva": "0x3cc0e0",
+        "va": "0x3cc0e0",
+        "bytes": "f30f1efa4156488d15330cfeff415541",
+        "read_evidence": "ev_5e41d6f247579566c1b452a3f389d73e0dafb0e6cfadc1f6fc9c9f95030b21d8",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_9b19b1ebd44456bd8f699439f70aa8daa2d6877116a70bc3c81127f780ffc147",
+        "instruction": null
+      },
+      {
+        "name": "w890_b0_throw_short",
+        "rva": "0x3cc3ef",
+        "va": "0x3cc3ef",
+        "bytes": "be03000000488d3d1515200131c0e85e",
+        "read_evidence": "ev_92c657ffa93c36eb9c7b1086ebf4f03ef01040817e5cef759e89bd200f589e63",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_1164306c3b6d5f4183dd7f39ac40e799168069308231a4c934078701772d6b45",
+        "instruction": null
+      },
+      {
+        "name": "w890_dialog_vcore_apply",
+        "rva": "0xa4ade0",
+        "va": "0xa4ade0",
+        "bytes": "f30f1efa415641554154554889fd4883",
+        "read_evidence": "ev_b611fc08314fb3b2156e01aa5f63b745ab1ebd7f9814840aa950ca7e4008c1ba",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_711b50cd790a095bebf25995832568816acade60b9ef886222f65b61dd85fe90",
+        "instruction": null
+      },
+      {
+        "name": "w890_dialog_fivra_apply",
+        "rva": "0xa4bf60",
+        "va": "0xa4bf60",
+        "bytes": "f30f1efa415641554154554889fd4883",
+        "read_evidence": "ev_f5af4e94568a81b5395cc4b07d1a5d4e25162d7c3884e300f715ed2acef16baa",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_07e85e807c4116daa5ea311bc1ca1b0dea38cb3785d5a9d40ef3894dd4003f3d",
+        "instruction": null
+      },
+      {
+        "name": "tr5_fallback_first_power",
+        "rva": "0x9c64b3",
+        "va": "0x9c64b3",
+        "bytes": "e8e87ea0ff488b7b304189c6e87c6da0",
+        "read_evidence": "ev_6443f947f85faa9a10df961cb384f1f394bca393978e6c87fba60d070a2ac305",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_30df8db6abb88ef72e6bc3e64ec5d544dba51dc3d13de8d2ea92559d15895540",
+        "instruction": null
+      },
+      {
+        "name": "tr5_fallback_ll2_check",
+        "rva": "0x9c888e",
+        "va": "0x9c888e",
+        "bytes": "488bb0800200004889dfe8333e410048",
+        "read_evidence": "ev_b2bde0c2ebe67c67256c74e3f10576acac8f3b9c5a6a76fb3ca3b41d6812e4ab",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_b7638402e145c03e9c3b0356a86c392744e8807f0e94b6db0b9e675126d4dff3",
+        "instruction": null
+      },
+      {
+        "name": "tr5_fallback_ll2_source",
+        "rva": "0x9c88e2",
+        "va": "0x9c88e2",
+        "bytes": "488bb0700200004c89e7e8df3d4100ba",
+        "read_evidence": "ev_527abe3ea46036aea4803f4520766d60fa826f12790a2f493cfea69adf8e78ed",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_9415dde2eb68b90ca2d01fb3f4935e69ed54c0ece530f5f0be182a2025894352",
+        "instruction": null
+      },
+      {
+        "name": "z790_timing_pair_offsets",
+        "rva": "0x8ad348",
+        "va": "0x8ad348",
+        "bytes": "48b848e4000038e40000488985d8fbff",
+        "read_evidence": "ev_8f9201026dab93059cdee05b6c076bb85764ce2038e1f3d1700a85c813fb5f38",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_af366efe2d93c3dd2e4d2d89f2531252ecffd35518d6201b43089e83b903c2ef",
+        "instruction": null
+      },
+      {
+        "name": "z790_refresh_interval_adl3",
+        "rva": "0x3050ab",
+        "va": "0x3050ab",
+        "bytes": "e8505ff3ff89436c498b16498b460848",
+        "read_evidence": "ev_9bfd88aa002864875ebb4d6977f8d6061a3614f5e00cd158e9f5ee4d842f2629",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_240327f4e0918d02c47eacbfdfb36ed694bd5ebf15a0ff947bb8652e5e6d9e35",
+        "instruction": null
+      },
+      {
+        "name": "z790_ocmb_select",
+        "rva": "0x8478a0",
+        "va": "0x8478a0",
+        "bytes": "f30f1efa53488b87000300004889fb48",
+        "read_evidence": "ev_5aee121da9806a02c7f5de690709706aab920372a509802dbbb699f8a6045e31",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_cfc1dc048bf9a5ba45959a197e8487d01d8e97b0179af54ba4e86625d2fabece",
+        "instruction": null
+      },
+      {
+        "name": "z790_ocmb_ratio_per_core",
+        "rva": "0x852500",
+        "va": "0x852500",
+        "bytes": "488b85f00000004c8db5a80000004531",
+        "read_evidence": "ev_0e4c7da8de3ebce5559ed011883f363d43f6c899e9834fda5ed0102a1ddd39c6",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_407d4b0d23118a9efd71a9e08e1d665b442896373a47b87ba28db86cd95a73b0",
+        "instruction": null
+      },
+      {
+        "name": "z790_ocmb_masked_writer",
+        "rva": "0x37b620",
+        "va": "0x37b620",
+        "bytes": "f30f1efa415741564189d641554989fd",
+        "read_evidence": "ev_92be0f75e1f1659d67363278543978bc57d07ec08bf21a6312e5bc76c33b0002",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_b29e55dd53774c9868d1803b42c0f361417aeb51f312f7d09646ab9847d5737b",
+        "instruction": null
+      }
+    ],
+    "procedure": {
+      "name": "w790_mc_vccd_read",
+      "rva": "0x3b9440",
+      "va": "0x3b9440",
+      "bytes": "f30f1efa554889fd4883ec10e84fffffff0fb67d04ba2000000031f6e80fb3feff0fb67d04be4c000000e8e1adfeff660fefc04889ef66c1e8060fb7c0f20f2ac0f20f5905af3c2101f20f11442408e85cfffffff20f10442408f20f5805a6cc26014883c4105df20f2cc0c3",
+      "read_evidence": "ev_10cd4887413f4ec4b4960d57237a2ab340543d3970a25f52f158e2eb7145be08",
+      "listing_evidence": "ev_277149ea28606cccf411b81066344377b6adbfad50c58f465551458c42aa39e1",
+      "disassembly": [
+        "0x3b9440: ENDBR64",
+        "0x3b9444: PUSH RBP",
+        "0x3b9445: MOV RBP, RDI",
+        "0x3b9448: SUB RSP, 0x10",
+        "0x3b944c: CALL 0x003b93a0",
+        "0x3b9451: MOVZX EDI, byte ptr [RBP + 0x4]",
+        "0x3b9455: MOV EDX, 0x20",
+        "0x3b945a: XOR ESI, ESI",
+        "0x3b945c: CALL 0x003a4770",
+        "0x3b9461: MOVZX EDI, byte ptr [RBP + 0x4]",
+        "0x3b9465: MOV ESI, 0x4c",
+        "0x3b946a: CALL 0x003a4250",
+        "0x3b946f: PXOR XMM0, XMM0",
+        "0x3b9473: MOV RDI, RBP",
+        "0x3b9476: SHR AX, 0x6",
+        "0x3b947a: MOVZX EAX, AX",
+        "0x3b947d: CVTSI2SD XMM0, EAX",
+        "0x3b9481: MULSD XMM0, qword ptr [0x015cd138]",
+        "0x3b9489: MOVSD qword ptr [RSP + 0x8], XMM0",
+        "0x3b948f: CALL 0x003b93f0",
+        "0x3b9494: MOVSD XMM0, qword ptr [RSP + 0x8]",
+        "0x3b949a: ADDSD XMM0, qword ptr [0x01626148]",
+        "0x3b94a2: ADD RSP, 0x10",
+        "0x3b94a6: POP RBP",
+        "0x3b94a7: CVTTSD2SI EAX, XMM0",
+        "0x3b94ab: RET"
+      ]
+    }
+  },
+  "windows": {
+    "view": {
+      "source_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "view_sha256": "1bbae25284af7d45e395d7bf9e640df4b9240e8e4c0256a6b6fef142a2ad7733",
+      "image_base": "0x140000000",
+      "sections": [
+        {
+          "pe_rva": "0x1e2000",
+          "view_file_offset": "0x400",
+          "bytes": 4096,
+          "sha256": "81b4e7cb950073d67bbf889c58a80d81ca171e1a9f7e4d58c20165cea65a71ed"
+        },
+        {
+          "pe_rva": "0x43d000",
+          "view_file_offset": "0x1400",
+          "bytes": 4096,
+          "sha256": "9ce098670ad45de4ad3f8bccee246c003ccef0010c52b947dffbf925a39dbe6f"
+        },
+        {
+          "pe_rva": "0x44e000",
+          "view_file_offset": "0x2400",
+          "bytes": 4096,
+          "sha256": "536310bb3ad36fa46eaf133e617c216b09a4579b5c1441eb3d1dbfac5cebbf35"
+        },
+        {
+          "pe_rva": "0xce5000",
+          "view_file_offset": "0x3400",
+          "bytes": 4096,
+          "sha256": "4294983fb39f534c1d53b15b3c59f5e6c0f413061706c85c4365d9361cd8d20b"
+        },
+        {
+          "pe_rva": "0xce6000",
+          "view_file_offset": "0x4400",
+          "bytes": 4096,
+          "sha256": "99c4e08dc8050be214d1bbdd14e3df12245d15548218ba0d45dd290409a90744"
+        },
+        {
+          "pe_rva": "0xd5b000",
+          "view_file_offset": "0x5400",
+          "bytes": 4096,
+          "sha256": "69db91ca9de3b41caac5c4713faf07a8d75506d4508039a692a6e4160ce79044"
+        },
+        {
+          "pe_rva": "0xd60000",
+          "view_file_offset": "0x6400",
+          "bytes": 4096,
+          "sha256": "d44d4a787755b84abbba98017fddac8d33105a5d0d4d938c38cf562fd3624b16"
+        },
+        {
+          "pe_rva": "0xd6c000",
+          "view_file_offset": "0x7400",
+          "bytes": 4096,
+          "sha256": "5c8fc36e1409b2299dfe01dda352b81cef62621d57fd76f2c86ad18bf3587bf7"
+        },
+        {
+          "pe_rva": "0xd6d000",
+          "view_file_offset": "0x8400",
+          "bytes": 4096,
+          "sha256": "f32be5034f674aad0d582c747ac43c3e972432a7d2538964a8c77a24b7f202c1"
+        }
+      ]
+    },
+    "anchors": [
+      {
+        "name": "tr5_mb2_apply_bclk",
+        "rva": "0xce5a30",
+        "va": "0x140ce5a30",
+        "bytes": "4c8bdc49895b1049897318574881ec20",
+        "read_evidence": "ev_9fda4ecd7a493b29188e3bbf103781295eee2356407d76d8a80e39ad4cf31d6c",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_3f5ce793b677b78a5b29f8b9ed07fe72c438318baafe4dd32335c2e39408b8cf",
+        "instruction": {
+          "bytes": "4c8bdc",
+          "text": "MOV R11,RSP",
+          "evidence": "ev_3f5ce793b677b78a5b29f8b9ed07fe72c438318baafe4dd32335c2e39408b8cf"
+        }
+      },
+      {
+        "name": "tr5_mb2_clk1_fch_reader",
+        "rva": "0x1e2db0",
+        "va": "0x1401e2db0",
+        "bytes": "48895c241048896c2418488974242057",
+        "read_evidence": "ev_a724908698d3a3eba3103e33b53963e9b538e7582607c99032bb738253345472",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_4c7ba7800027cae4e144dcf85fdf4ec7064fdb3bf888b7a60d51a3e52d8c73c0",
+        "instruction": {
+          "bytes": "48895c2410",
+          "text": "MOV qword ptr [RSP + 0x10],RBX",
+          "evidence": "ev_4c7ba7800027cae4e144dcf85fdf4ec7064fdb3bf888b7a60d51a3e52d8c73c0"
+        }
+      },
+      {
+        "name": "tr5_mb2_clk1_fch_index",
+        "rva": "0x1e2de1",
+        "va": "0x1401e2de1",
+        "bytes": "ff5758488b5c24308d4e09e89f603000",
+        "read_evidence": "ev_602c018e4a6cba8f1e6da50140641b9a203cab58eaf8cc9bf2f6628dc9f280ea",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_64ac4ca2cd70871e3abfa59578f496aa1cbbcbecf84ec8a5c35cb1ff20159731",
+        "instruction": {
+          "bytes": "ff5758",
+          "text": "CALL qword ptr [RDI + 0x58]",
+          "evidence": "ev_64ac4ca2cd70871e3abfa59578f496aa1cbbcbecf84ec8a5c35cb1ff20159731"
+        }
+      },
+      {
+        "name": "tr5_mb2_clk1_fch_fraction",
+        "rva": "0x1e2e12",
+        "va": "0x1401e2e12",
+        "bytes": "ff5758488b5c24308d4e04e86e603000",
+        "read_evidence": "ev_3c6608144472e1d69eb1b202612b1200ddb630a21261fffd4f7b17c45a5dd3dd",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_3445a719424aefdd561fb8ca01adf9cb5aada0bfd25c808f58f5b6d629d3eeaf",
+        "instruction": {
+          "bytes": "ff5758",
+          "text": "CALL qword ptr [RDI + 0x58]",
+          "evidence": "ev_3445a719424aefdd561fb8ca01adf9cb5aada0bfd25c808f58f5b6d629d3eeaf"
+        }
+      },
+      {
+        "name": "tr5_mb2_first_clock_refresh",
+        "rva": "0xce67ee",
+        "va": "0x140ce67ee",
+        "bytes": "e8bdc54fff0f28c841b90600000041b0",
+        "read_evidence": "ev_cb1f86044dd8ed29fb0a039c8c2a28a5bf3a942cc5ad226a6dad543c2ba1c08f",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_b6670d3e8d636db0ffd679e75ddcc32fe59f2abe6f609c3fd731e0712c77d414",
+        "instruction": {
+          "bytes": "e8bdc54fff",
+          "text": "CALL 0x1401e2db0",
+          "evidence": "ev_b6670d3e8d636db0ffd679e75ddcc32fe59f2abe6f609c3fd731e0712c77d414"
+        }
+      },
+      {
+        "name": "w790_board_first_apply",
+        "rva": "0xd5b490",
+        "va": "0x140d5b490",
+        "bytes": "48895c2418488974242055574156488b",
+        "read_evidence": "ev_bd72012fb4221ee82078a8a32bbe64514098ff0e9fd65ba80d334df44555491b",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_bfac40ad3c11cbd5d6960254444ef7c178b2be0f5748f632871fa5cf857e1514",
+        "instruction": {
+          "bytes": "48895c2418",
+          "text": "MOV qword ptr [RSP + 0x18],RBX",
+          "evidence": "ev_bfac40ad3c11cbd5d6960254444ef7c178b2be0f5748f632871fa5cf857e1514"
+        }
+      },
+      {
+        "name": "w790_mc_vccd_read",
+        "rva": "0x43da90",
+        "va": "0x14043da90",
+        "bytes": "48895c241055488bec4883ec500f2974",
+        "read_evidence": "ev_7ccf979af7fd9b6a4f9db58855a17f24a3ed846479c7ff5963e48a2149b2e002",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_257c918a02751f7b58a60b837a1342126d7ea3420a35f811147bb7276933cbdd",
+        "instruction": {
+          "bytes": "48895c2410",
+          "text": "MOV qword ptr [RSP + 0x10],RBX",
+          "evidence": "ev_257c918a02751f7b58a60b837a1342126d7ea3420a35f811147bb7276933cbdd"
+        }
+      },
+      {
+        "name": "w790_mc_vccd_write",
+        "rva": "0x44e640",
+        "va": "0x14044e640",
+        "bytes": "48895c241848897c242055488bec4883",
+        "read_evidence": "ev_1b7a6801f5e9929e26b8b761f441adf2afaf4da30d48aac4ce710cc4c1c6ca3e",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_f8979366b79f8afefb233031d9e9afd88ed0bfc03efa0522e435a99a16ea0612",
+        "instruction": {
+          "bytes": "48895c2418",
+          "text": "MOV qword ptr [RSP + 0x18],RBX",
+          "evidence": "ev_f8979366b79f8afefb233031d9e9afd88ed0bfc03efa0522e435a99a16ea0612"
+        }
+      },
+      {
+        "name": "w790_mc_vccd_step",
+        "rva": "0xd5b69c",
+        "va": "0x140d5b69c",
+        "bytes": "410f47f6488b4f40e8e7236eff8bd83b",
+        "read_evidence": "ev_484c28270d21463114cce110c67e39df821c927f1443f552f34c1119fd00c448",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_a63b610e6cc34b76219dde2350545b26d4ea16c6e1316c8e4ca119bbcc4cea8a",
+        "instruction": {
+          "bytes": "410f47f6",
+          "text": "CMOVA ESI,R14D",
+          "evidence": "ev_a63b610e6cc34b76219dde2350545b26d4ea16c6e1316c8e4ca119bbcc4cea8a"
+        }
+      },
+      {
+        "name": "w790_mc_vccd_encode",
+        "rva": "0x44e707",
+        "va": "0x14044e707",
+        "bytes": "f2440f2cc06641c1e006e8ba02e4ff41",
+        "read_evidence": "ev_4119813d9e3e7e2978030029f99e6607c4b1b77e48ef6e2d1ac4c4e085836924",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_f4e0c411b8c11dd80cbfdcacc88c90c060a54e77cc875034f9cbd9524875d7ed",
+        "instruction": {
+          "bytes": "f2440f2cc0",
+          "text": "CVTTSD2SI R8D,XMM0",
+          "evidence": "ev_f4e0c411b8c11dd80cbfdcacc88c90c060a54e77cc875034f9cbd9524875d7ed"
+        }
+      },
+      {
+        "name": "w790_dialog_fivra_apply",
+        "rva": "0xd60520",
+        "va": "0x140d60520",
+        "bytes": "48895c24184889742420574883ec700f",
+        "read_evidence": "ev_080fa837541b748ef87e9b9407e832f15f35e7a24334343d1afd695f50495526",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_49c56f9ba55d211528d829bd4a105c48b2442e1a908aa0f60f7e863eafdf8725",
+        "instruction": {
+          "bytes": "48895c2418",
+          "text": "MOV qword ptr [RSP + 0x18],RBX",
+          "evidence": "ev_49c56f9ba55d211528d829bd4a105c48b2442e1a908aa0f60f7e863eafdf8725"
+        }
+      },
+      {
+        "name": "w890_dialog_vcore_apply",
+        "rva": "0xd6d280",
+        "va": "0x140d6d280",
+        "bytes": "48895c2418574883ec700f2974246048",
+        "read_evidence": "ev_168238aa8364e4bc3e08ddff335dcb964e34c655b143ab08f1256e644095d770",
+        "listing_status": "not-in-listing",
+        "listing_evidence": "ev_52fe8e5bdfc763cbbce58ff417b91f2e57019c1dfcd5017d8918b4394ac0fc7c",
+        "instruction": null
+      },
+      {
+        "name": "w890_dialog_ehv_apply",
+        "rva": "0xd6c6c0",
+        "va": "0x140d6c6c0",
+        "bytes": "48895c2418574883ec700f2974246048",
+        "read_evidence": "ev_86786d07b919c670b2b05e8fbaea03700d5320228f256dfd511b273f16e8f91e",
+        "listing_status": "decoded",
+        "listing_evidence": "ev_10c7f25c50af4cdc3f338dc6a5b4a6cfafe3f3e997e466809b1fc7f5e5b7ef0e",
+        "instruction": {
+          "bytes": "48895c2418",
+          "text": "MOV qword ptr [RSP + 0x18],RBX",
+          "evidence": "ev_10c7f25c50af4cdc3f338dc6a5b4a6cfafe3f3e997e466809b1fc7f5e5b7ef0e"
+        }
+      }
+    ],
+    "procedure": {
+      "name": "tr5_mb2_clk1_fch_reader",
+      "rva": "0x1e2db0",
+      "va": "0x1401e2db0",
+      "bytes": "48895c241048896c24184889742420574883ec20488bf9488d5424308b899400000033f6488974243048894f704883c110ff5758488b5c24308d4e09e89f6030008b8f94000000488d54243048894f70488be848c1eb044883c11023eb4889742430ff5758488b5c24308d4e04e86e603000488b57780f57c9488b8f8000000048c1eb19482bca23c348c1f902f2480f2ac88bc5f20f590d9c68de00483bc1720df20f580d0f6bde000f28c1eb284885c9740e3bee740affc64863c6483bc172f24863c6483bc87622660f6e0482f30fe6c0f20f58c1488b5c2438488b6c2440488b7424484883c4205fc3e8608de7ff",
+      "read_evidence": "ev_bd1deea701c2db5cdf313a86b5de54a64236e264d73ac6c319326747a42e5e16",
+      "listing_evidence": "ev_5ca193a98d147732be4825d9d9f9968bcb577a40523b82a0ac3df8524e8ef594",
+      "disassembly": [
+        "0x1401e2db0: MOV qword ptr [RSP + 0x10], RBX",
+        "0x1401e2db5: MOV qword ptr [RSP + 0x18], RBP",
+        "0x1401e2dba: MOV qword ptr [RSP + 0x20], RSI",
+        "0x1401e2dbf: PUSH RDI",
+        "0x1401e2dc0: SUB RSP, 0x20",
+        "0x1401e2dc4: MOV RDI, RCX",
+        "0x1401e2dc7: LEA RDX, [RSP + 0x30]",
+        "0x1401e2dcc: MOV ECX, dword ptr [RCX + 0x94]",
+        "0x1401e2dd2: XOR ESI, ESI",
+        "0x1401e2dd4: MOV qword ptr [RSP + 0x30], RSI",
+        "0x1401e2dd9: MOV qword ptr [RDI + 0x70], RCX",
+        "0x1401e2ddd: ADD RCX, 0x10",
+        "0x1401e2de1: CALL qword ptr [RDI + 0x58]",
+        "0x1401e2de4: MOV RBX, qword ptr [RSP + 0x30]",
+        "0x1401e2de9: LEA ECX, [RSI + 0x9]",
+        "0x1401e2dec: CALL 0x1404e8e90",
+        "0x1401e2df1: MOV ECX, dword ptr [RDI + 0x94]",
+        "0x1401e2df7: LEA RDX, [RSP + 0x30]",
+        "0x1401e2dfc: MOV qword ptr [RDI + 0x70], RCX",
+        "0x1401e2e00: MOV RBP, RAX",
+        "0x1401e2e03: SHR RBX, 0x4",
+        "0x1401e2e07: ADD RCX, 0x10",
+        "0x1401e2e0b: AND EBP, EBX",
+        "0x1401e2e0d: MOV qword ptr [RSP + 0x30], RSI",
+        "0x1401e2e12: CALL qword ptr [RDI + 0x58]",
+        "0x1401e2e15: MOV RBX, qword ptr [RSP + 0x30]",
+        "0x1401e2e1a: LEA ECX, [RSI + 0x4]",
+        "0x1401e2e1d: CALL 0x1404e8e90",
+        "0x1401e2e22: MOV RDX, qword ptr [RDI + 0x78]",
+        "0x1401e2e26: XORPS XMM1, XMM1",
+        "0x1401e2e29: MOV RCX, qword ptr [RDI + 0x80]",
+        "0x1401e2e30: SHR RBX, 0x19",
+        "0x1401e2e34: SUB RCX, RDX",
+        "0x1401e2e37: AND EAX, EBX",
+        "0x1401e2e39: SAR RCX, 0x2",
+        "0x1401e2e3d: CVTSI2SD XMM1, RAX",
+        "0x1401e2e42: MOV EAX, EBP",
+        "0x1401e2e44: MULSD XMM1, qword ptr [0x140fc96e8]",
+        "0x1401e2e4c: CMP RAX, RCX",
+        "0x1401e2e4f: JC 0x1401e2e5e",
+        "0x1401e2e51: ADDSD XMM1, qword ptr [0x140fc9968]",
+        "0x1401e2e59: MOVAPS XMM0, XMM1",
+        "0x1401e2e5c: JMP 0x1401e2e86",
+        "0x1401e2e5e: TEST RCX, RCX",
+        "0x1401e2e61: JZ 0x1401e2e71",
+        "0x1401e2e63: CMP EBP, ESI",
+        "0x1401e2e65: JZ 0x1401e2e71",
+        "0x1401e2e67: INC ESI",
+        "0x1401e2e69: MOVSXD RAX, ESI",
+        "0x1401e2e6c: CMP RAX, RCX",
+        "0x1401e2e6f: JC 0x1401e2e63",
+        "0x1401e2e71: MOVSXD RAX, ESI",
+        "0x1401e2e74: CMP RCX, RAX",
+        "0x1401e2e77: JBE 0x1401e2e9b",
+        "0x1401e2e79: MOVD XMM0, dword ptr [RDX + RAX*0x4]",
+        "0x1401e2e7e: CVTDQ2PD XMM0, XMM0",
+        "0x1401e2e82: ADDSD XMM0, XMM1",
+        "0x1401e2e86: MOV RBX, qword ptr [RSP + 0x38]",
+        "0x1401e2e8b: MOV RBP, qword ptr [RSP + 0x40]",
+        "0x1401e2e90: MOV RSI, qword ptr [RSP + 0x48]",
+        "0x1401e2e95: ADD RSP, 0x20",
+        "0x1401e2e99: POP RDI",
+        "0x1401e2e9a: RET",
+        "0x1401e2e9b: CALL 0x14005bc00"
+      ]
+    }
+  }
+}

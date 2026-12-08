@@ -1,0 +1,42 @@
+{
+  "platform": "W790",
+  "track": "R6 B",
+  "base_commit": "a21e03495347afd0dd85bfb2403a5a41a5436249",
+  "hardware_accessed": false,
+  "panel": "w790_mb",
+  "actions": [
+    "mc-vccd-apply",
+    "mc-vccd-refresh"
+  ],
+  "controls": {
+    "edit": "lineEdit_5",
+    "display": "label_12",
+    "caption": "MC_VCCD"
+  },
+  "cli": "octool-cli board-panel-decode --file FILE [--panel-edit lineEdit_5=TEXT]",
+  "original_report": "docs/validation/r6-w790-b-rea.json",
+  "original_report_sha256": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+  "source_sha256": {
+    "gui/core/r6_w790_b.cpp": "00921fbc807c666535c25a719b03fad56d51f442114d24f0ed617ffe21920782",
+    "gui/core/r6_w790_b.h": "42cae44c9173689dc8cede00bc6460bc2ab2e73b86d303308e9e7b8eac7e71e2",
+    "gui/tests/r6_w790_b_core_test.cpp": "ea2484669be80a0228e52b0ece0d59f9d3e12e75e78b91c235891492c20d6733"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r6-w790-mc-vccd-apply.json": "9a36e6784845fa257bfddfe83847423e099b880cf78d053bf105d8e1ce8fbfbe",
+    "analysis/fixtures/r6-w790-mc-vccd-short.json": "cd468096e524dd7d7af15abd3637ee8c43a2d0324f3ec23ea2ee85b4f0c22d92",
+    "analysis/fixtures/r6-w790-mc-vccd-refresh.json": "c20e8b39d05e7c05439223adb864969fa161e2bc5e569d3902fdda112ce818ff"
+  },
+  "legacy_quirk": [
+    "w790_mc_vccd_open_loop_steps_cross_target",
+    "w790_mc_vccd_linux_signed_target_windows_clamps_1800",
+    "w790_mc_vccd_below_base_wraps_encoded_word"
+  ],
+  "standalone_valid_captures": 2156,
+  "standalone_invalid_captures_rejected": 16,
+  "independent_simulated_cases": 2172,
+  "paired_original_panel_runs": 244,
+  "paired_original_word_prefixes": 18,
+  "ordered_original_panel_events_compared": 33716,
+  "capture": "Device 0xc4 has independent pages 0x20 and 0x2f; each array supplies words 0x48,0x4c,0x50. Rejected page and word indices count requests in encounter order. short_at selects one word read; prefix_bytes 0 or 1 leaves the EC gate closed. include_trace observes the ordered requests and the single-ready-status EC word sequence. step_limit records an open-loop prefix (default 256, maximum 4096); exhaustion leaves the next writer uncalled and the GUI unpublished.",
+  "reproduce": "python analysis/tools/check-r6-w790-mc-vccd.py --runner R6_W790_B_CORE_TEST --scratch SCRATCH --check docs/validation/r6-w790-b-sim.json"
+}

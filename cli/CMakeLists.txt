@@ -36,6 +36,8 @@ if(BUILD_TESTING)
         "$<TARGET_FILE:octool-cli>" --scratch "${CMAKE_CURRENT_BINARY_DIR}")
     add_test(NAME cli_r5_platforms COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_r5_platforms.py"
         "$<TARGET_FILE:octool-cli>" --scratch "${CMAKE_CURRENT_BINARY_DIR}")
+    add_test(NAME cli_r6_platforms COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_r6_platforms.py"
+        "$<TARGET_FILE:octool-cli>" --scratch "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
 install(TARGETS octool-cli RUNTIME DESTINATION bin)
 install(FILES ../docs/headless-cli.md ../docs/umc-offline.md ../docs/intel-uncore-recovery.md ../docs/ddr5-xmp-recovery.md ../docs/ddr5-expo-recovery.md ../docs/ddr4-xmp-recovery.md ../docs/spd-cas-recovery.md ../docs/spd-base-timings.md ../docs/spd-profile-geometry.md ../docs/spd-user-enhanced.md ../docs/amd-pm-recovery.md ../docs/amd-granite-pm.md DESTINATION share/doc/octool-cli)

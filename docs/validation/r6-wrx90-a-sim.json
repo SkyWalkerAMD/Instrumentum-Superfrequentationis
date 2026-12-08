@@ -1,0 +1,109 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "round": "R6",
+  "hardware_accessed": false,
+  "instruction_evidence": "docs/validation/r6-wrx90-a-rea.json",
+  "source_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+  "implementation": "gui/core/r6_wrx90_a.cpp",
+  "core_test": "gui/tests/r6_wrx90_a_core_test.cpp",
+  "simulated_core_cases": 538,
+  "simulated_by_category": {
+    "startup": 257,
+    "timer": 50,
+    "gpio": 20,
+    "index": 91,
+    "host": 8,
+    "scheduled": 84,
+    "rejected": 28
+  },
+  "core_output": "WRX90E 1405 simulated captures: startup=257 timer=50 gpio=20 index=91 host=8 scheduled=84 rejected=28 total=538",
+  "gui": "Original board panel / first-apply; exact Pro WS WRX90E-SAGE SE DMI and captured ec_tmc",
+  "cli": "octool-cli board-panel-decode --file FILE",
+  "fixtures": {
+    "analysis/fixtures/r6-wrx90-timer-borrow-1405.json": {
+      "sha256": "b0d69cda74f9b6f05584c82c8c4d418203b50f324295e7c77e3ca45451da060d",
+      "fields": {
+        "timer_poll": "Returned",
+        "increments": "65536",
+        "preload": "0x0000",
+        "counter": "0x0007",
+        "sfr86": "0x82",
+        "tcon": "0xB7",
+        "tmod": "0xA7",
+        "ie": "0x83"
+      }
+    },
+    "analysis/fixtures/r6-wrx90-startup-gpio-1405.json": {
+      "sha256": "1b9cb5175e4edfdc064d1fc0c360abe73055336628c6b6ce968e6cbdb3a0b9ef",
+      "fields": {
+        "startup_timer": "Called",
+        "startup_slot": "Called",
+        "startup_active": "0x0150",
+        "startup_request": "0x0150",
+        "gpio_04": "0x20",
+        "gpio_34": "0x43",
+        "gpio_64": "0xDF"
+      }
+    },
+    "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": {
+      "sha256": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9",
+      "fields": {
+        "index": "0x24",
+        "index_cache": "0x0325",
+        "request_word": "0x0151",
+        "active_word": "0x0150",
+        "queued_word": "0x0151",
+        "index_status": "0x01",
+        "index_decision": "Outside raw bounds",
+        "index_calls": "2",
+        "queue_writes": "1"
+      }
+    },
+    "analysis/fixtures/r6-wrx90-scheduled-index-1405.json": {
+      "sha256": "3efd88fa46c3ba71f9e55f58b56e6950144a1e261cdaf789592b5ae5e3fd7f3c",
+      "fields": {
+        "schedule_flags": "0x20",
+        "dirty_slot_byte": "0xA0",
+        "dirty_peer_byte": "0x10",
+        "index_cache": "0x0150",
+        "queued_word": "0x01B5",
+        "request_word": "0xA55A",
+        "index_decision": "Matches active word",
+        "index_calls": "1"
+      }
+    }
+  },
+  "original_differential": {
+    "original_scenarios": 712,
+    "public_comparisons": 728,
+    "extra_host_prefixes": 16,
+    "by_category": {
+      "startup": 256,
+      "gpio_init": 20,
+      "timer_borrow": 90,
+      "indexed_request": 295,
+      "host_writes": 27,
+      "scheduled_index24": 40
+    },
+    "field_comparisons": 5774,
+    "compared_fields_sha256": "8de88d16ff06553b81e60c34541548e77bc1c862d9439bf1371b1881dd2627b9"
+  },
+  "legacy_quirk": [
+    "wrx90e_tmc_index24_cached_without_acceptance",
+    "wrx90e_tmc_timer_borrow_leaves_counter"
+  ],
+  "scope": {
+    "startup": "Observe 0x99e9..0x9ac0 and the GPIO writes made by the 100-record table. Unrelated startup callees return at their ABI in the original replay.",
+    "timer": "TMOD selects the internal timer and mode 1. D01D is an explicitly invoked routine. A missing overflow stops at the first TF0 poll before injected increments; a captured overflow supplies the residual TH0:TL0. No real interval is assigned.",
+    "host": "Page 2 0x50 selects an index below 0x25. Page 2 0x53 stages the high byte and 0x54 stages the low byte and invokes the indexed writer. Page 2 0x53/54 and page 3 0x6e/6f provide independent original readbacks.",
+    "raw_selector": "0xa4 is a forced initial F801 value; the normal page-2 selector rejects it.",
+    "scheduler": "State FE38=1, F4D2.7 and F8A5.4 select F8EE:F8EF. F8A2.4 is separate. The observed peer callbacks use the actual F4D1.6 early return.",
+    "physical_pin": null,
+    "pwm_or_dac": null,
+    "raw_to_physical_units": null,
+    "actual_timer_input_hz": null,
+    "elapsed_service_time": null
+  },
+  "r7": "Identify the board net, pad mux and chip-specific clock/divider map. Trace callers of the immediate adjustment bodies separately from the two demonstrated queued-writer routes."
+}

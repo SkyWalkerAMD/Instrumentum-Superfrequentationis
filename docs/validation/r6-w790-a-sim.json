@@ -1,0 +1,44 @@
+{
+  "schema": "octool.r6.w790-a.sim.v1",
+  "platform": "W790",
+  "hardware_accessed": false,
+  "original_report": "docs/validation/r6-w790-a-rea.json",
+  "panel": "w790_vrm_module",
+  "public_actions": [
+    "vrm-loadline-apply",
+    "vrm-loadline-refresh"
+  ],
+  "independent_simulated_cases": 238,
+  "accepted_cases": 213,
+  "rejected_cases": 25,
+  "paired_build_cases": 794,
+  "distinct_original_inputs": 397,
+  "ordered_events": 61274,
+  "compared_fields": [
+    "all 28 requested Qt setters or retained controls",
+    "original option text",
+    "actual words for all four load lines",
+    "EC gate",
+    "CD reply count",
+    "modal",
+    "byte prefix and full ordered event digest"
+  ],
+  "legacy_quirk": [
+    "w790_dialog_negative_loadline_wraps_to_u16",
+    "w790_dialog_bc_rows_display_be",
+    "w790_dialog_page0_dvid_uses_temp_word",
+    "w790_dialog_unselected_scale_writes_ffff",
+    "nonempty_invalid_edit_writes_zero",
+    "applied_after_discard"
+  ],
+  "fixtures": {
+    "analysis/fixtures/r6-w790-vrm-loadline-apply.json": "0fb18ce73e72ed6e9c3de1525b11a965d4c9dd388c18ae0124a9278ae19126a2",
+    "analysis/fixtures/r6-w790-vrm-loadline-short.json": "a661d2f55c5e7dbd19c8b2f665e0566f8c049d50270a17ad9fe8250090545abc"
+  },
+  "limits": [
+    "The independent read/write selectors stop at the simulated EC helper boundary.",
+    "A missing word retains the pre-return state. A returned short vector reaches the original bounds check.",
+    "A captured controller exponent is a signed member; deliberately injected values can exceed constructor values."
+  ],
+  "test_source": "gui/tests/r6_w790_a_core_test.cpp"
+}

@@ -1,0 +1,178 @@
+{
+  "schema": "octool.r6.z790-b.sim.v1",
+  "platform": "Z790",
+  "track": "B",
+  "hardware_accessed": false,
+  "source": {
+    "module": "OCTool 1.5.06 original Linux ELF",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_instruction_report": "docs/validation/r6-z790-b-rea.json",
+    "original_instruction_report_sha256": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c"
+  },
+  "entry": {
+    "gui": "Memory / Motherboard → Original board panel. The domain_2 combo in ocmb-ratio-write exposes the two reconstructed options. Its Core editor and label are visible at index 5 and hidden at index 6.",
+    "cli": "octool-cli board-panel-decode --file FILE [--panel-edit domain_2=5|6] [--panel-edit lineEdit_2=TEXT] [--panel-edit lineEdit_75=TEXT]",
+    "actions": [
+      "ocmb-ratio-write",
+      "ocmb-ratio-read"
+    ],
+    "readback_views": [
+      "panel",
+      "report",
+      "global-refresh",
+      "global-report"
+    ],
+    "route": "Intel 8086:A700 with hedt_bdf=-1. Write and each subsequent readback are independent captures."
+  },
+  "bindings": {
+    "change_domain": "intel_ctl::on_domain_2_currentIndexChanged 0x8478a0",
+    "write": "intel_ctl::on_pushButton_4_clicked 0x851f80",
+    "row5": [
+      "percoreoverride_en 0x3741c0",
+      "percoreoverride_dis 0x374290",
+      "Wr_150maxratio 0x375c40",
+      "Wr_150maxratio_masked 0x376010"
+    ],
+    "row6": "wrratio_masked 0x37b620",
+    "readback": [
+      "Rd_PC_Ratio_masked 0x3791f0",
+      "Rd_150maxratio 0x375a80"
+    ],
+    "wrappers": [
+      "Rdmsr 0x36f7d0",
+      "RdmsrTx 0x36f880"
+    ]
+  },
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/r6-z790-ocmb-bulk.json",
+      "sha256": "6d401cb16963e7d9480d12681839703e4cd2329e5d089213b963c738ffaf54de"
+    },
+    {
+      "path": "analysis/fixtures/r6-z790-ocmb-report.json",
+      "sha256": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64"
+    },
+    {
+      "path": "analysis/fixtures/r6-z790-ocmb-selected.json",
+      "sha256": "fa99e88c33badb495544244f1d5f916aaa6ad97bb94ece798a77030a25b63f13"
+    },
+    {
+      "path": "analysis/fixtures/r6-z790-ocmb-short.json",
+      "sha256": "903583fb2bcf44ae28a9e4f515b921c877c5190732551ac27db0812390869dff"
+    }
+  ],
+  "legacy_quirk": [
+    "z790_ratio_max_per_core_ignores_core_editor",
+    "z790_ratio_override_precedes_core_bounds",
+    "z790_ratio_bad_core_text_converts_to_zero",
+    "z790_ratio_bulk_second_get_supplies_payload",
+    "z790_ratio_bulk_rejected_or_empty_still_applied",
+    "z790_ratio_short_read_copies_stack_suffix"
+  ],
+  "quirk_evidence": {
+    "z790_ratio_max_per_core_ignores_core_editor": {
+      "rvas": [
+        "0x8478b6",
+        "0x852014",
+        "0x852500",
+        "0x85254a"
+      ],
+      "witness": "Only index 5 (Final VF Ratio) uses the Core editor. Index 6 (Max Per Core Ratio) hides and ignores it, submitting for every byte in the topology vector."
+    },
+    "z790_ratio_override_precedes_core_bounds": {
+      "rvas": [
+        "0x8523a7",
+        "0x8523b2",
+        "0x8523bf",
+        "0x4b14c9",
+        "0x4b157f"
+      ],
+      "witness": "A nonempty Core value allows the override SET and its poll to finish before group or target bounds can throw. Neither ratio SET nor a dialog follows the throw."
+    },
+    "z790_ratio_bad_core_text_converts_to_zero": {
+      "rvas": [
+        "0x8520f6",
+        "0x852390",
+        "0x8523a7",
+        "0x8523b2"
+      ],
+      "witness": "Nonempty malformed, negative and uint-overflow Core text select ordinal zero and enable override. Only zero-length Core text disables override and selects global."
+    },
+    "z790_ratio_bulk_second_get_supplies_payload": {
+      "rvas": [
+        "0x37b8e9",
+        "0x37b8fe",
+        "0x37b92a",
+        "0x37b93e",
+        "0x37b970"
+      ],
+      "witness": "Each bulk iteration executes GET 0x1c twice. The second ready word supplies bits 31:8 for SET 0x1d, including on nonzero completion codes."
+    },
+    "z790_ratio_bulk_rejected_or_empty_still_applied": {
+      "rvas": [
+        "0x852511",
+        "0x37b970",
+        "0x37b975",
+        "0x852562",
+        "0x8522c3"
+      ],
+      "witness": "Empty topology and return from refused SET both reach Applied! on row 6. The successful global/selected row 5 tail returns bypass the information call."
+    },
+    "z790_ratio_short_read_copies_stack_suffix": {
+      "rvas": [
+        "0x36f83c",
+        "0x36f848",
+        "0x36f8ec",
+        "0x36f8f8"
+      ],
+      "witness": "The original Linux wrappers copy eight stack bytes to the output words after read(2) with no length or error check. A known prefix plus a seeded old suffix demonstrates the dependency; unknown real stack bytes have no inferred value."
+    }
+  },
+  "simulation": {
+    "core_test": "gui/tests/r6_z790_b_core_test.cpp",
+    "ctest": "r6_z790_b_core",
+    "families": {
+      "bit_preservation_and_independent_acceptance_across_two_rows": 256,
+      "short_linux_wrapper_reads_with_and_without_known_stack": 40,
+      "selected_topology_vector_bounds": 5,
+      "busy_poll_prefixes": 7,
+      "editable_slot_transition_or_empty_edit": 2,
+      "independent_report_adjustments_and_missing_helper": 4,
+      "invalid_inputs": 19
+    },
+    "valid": 314,
+    "expected_rejections": 19,
+    "passed": 333,
+    "failed": 0,
+    "toolchains": [
+      "Windows MSVC 19.44.35230 /O2 /MT /W4 /WX, test assertions active in Release",
+      "Windows LLVM-MinGW Clang 23.1.7 -std=c++11 -O2 -Wall -Wextra -Werror"
+    ]
+  },
+  "independent_simulated_cases": 333,
+  "original_replays": 283,
+  "original_comparison": {
+    "reproducer": "analysis/tools/check-r6-z790-ratio.py",
+    "reproducer_sha256": "d36995713b3c22a4f700161dea34b01d39d71d453d35c78237d759d03918394b",
+    "core_command": "python analysis/tools/check-r6-z790-ratio.py --probe <r6_z790_b_core_test>",
+    "linux_command": "python analysis/tools/check-r6-z790-ratio.py --cli <octool-cli> --scratch <existing-private-directory>",
+    "constructor_inventory": "Both core probes also compare all 19 domain_2 names in insertion order with the original Qt constructor. The two recovered commands retain actual combo indices 5 and 6.",
+    "original_write_slot_or_prefix": 134,
+    "original_separate_readback": 91,
+    "original_native_read_wrapper_outputs": 30,
+    "total": 255,
+    "mismatches_on_both_windows_toolchains": 0,
+    "compared": [
+      "Ordered GET/SET and poll events, all returned and submitted words, phase, simulated SET outcomes, numeric CPU target and signed path formatting",
+      "Independent topology lookups, original throw vector/size/sign-extended index, missing-return phase and retained effects",
+      "Primary and secondary Qt conversions, original source label visibility, dialog presence/text",
+      "Global readback requires a post-ready operand; each selected-core readback publishes the first ready low byte; report subtracts a separately captured granular helper result divided by 100"
+    ]
+  },
+  "boundaries": [
+    "A null item is a synthetic returning MSR wrapper which left its destination unchanged. End of the sequence means the next call never completed within this capture.",
+    "An explicit short native read supplies a byte count, transfer word and optional prior stack word. Unknown suffixes remain unknown; the simulator records an unresolved poll branch when its busy bit is unknown. A global post-ready operand with its low byte known can still publish that byte.",
+    "Topology vector values select simulated CPU paths only. The report consumes an independent granular return; its microcode/firmware source and on-device changes are unverified."
+  ],
+  "r7": "Follow the granular report helper at 0x381e80 from its topology selection and mailbox sampling to the adjustment used by intel_report::refresh2."
+}

@@ -1,5 +1,11 @@
 # 功能还原状态
 
+六平台 R6 从 `a21e034` 接续，实现提交为 `17a64a6`。WRX90E BIOS 1405 已确认两个槽 5 正常请求源。EC 第 2 页索引 `0x24` 和调度器的 `F8A5.bit4` 经银行 7 到达 `0xa722`。越界值仍可从第 2 页读回。正常启动的 100 条 GPIO 配置与独立 Timer0 借用函数已有原指令证据。实际引脚、PWM/DAC 换算、服务毫秒周期和该借用函数的正常调用者仍待证。Windows `tr5_mb2` 的首次刷新与 Apply 已分别接入 FCH 两笔独立返回。[8051 原件](validation/r6-wrx90-a-rea.json) · [银行视图独立解码](validation/r6-wrx90-sleigh.json) · [Windows 原窗口](validation/r6-wrx90-b-rea.json)
+
+W790 新增独立 VRM 四路负载线与主板 MC_VCCD。W890 新增 B0/A4 与 AC 电压刷新及独立 VRM 四个非 MC 电源行。TRX50 备用窗口新增首路供电、八框 Apply，主窗口可分别查看待写页和后来读回的页。Z790 补入六个时序字段、独立 tREFi 来源和 OCMB 两种倍频操作。X870E 补入 `0x7cac` 配置恢复、两次 MP5 重建各自更新的字段、以及 PM 公共字 288、289、294。两份独立输入的 `same_boot_verified`、`mp5_commit_verified` 均保持 false。[GUI、CLI 与 R6 样本](original-board-panels.md#第六轮双线复验) · [六平台原函数与 R7 方向](validation/r6-platform-summary.md)
+
+R6 冻结实现的 Windows MSVC、Clang 共享核心各通过 83/83 项，零告警、零失败、零跳过。十二轨原件回放 13,638 次，独立模拟 21,862 项。六个平台与两项跨板复核另通过 1,460 次原件执行、2,408 次公共入口调用。新标记 35 项 `legacy_quirk`，另复验既有标记 17 项。无网 Linux CLI 通过 4,114 个实际子进程，其中 R6 占 4,036 个。Qt 5.15.13/XCB 的六平台用例连同初始化、收尾通过 8/8，邻近 R5 兼容验证通过 6/6。双版本 Qt 全套与既有 1,780 份 CLI JSON 留待推送前收口。[冻结回归](validation/r6-regression.json) · [CLI](validation/r6-cli.json) · [XCB 文件选择与控件](validation/r6-gui-integration.json) · [证据与计数](validation/r6-evidence-audit.json) · [R6 怪癖索引](legacy-quirks.md#r6-新增见证)
+
 六平台 R5 从 `33c1619` 接续，实现提交为 `fac7eea`。WRX90E BIOS 1405 已从 Timer0 中断追到槽 5 的活动字。阶段 1、3 调用 `0x2033`，中断能够合并。`XDATA[0x1052:0x1053]` 存放活动字，原始限值为 288 和 511。启动校验回退分支用选择器 `0x25` 设置 `XDATA[4].5`，运行固件的初始化另经 `0xa661`。实际引脚、PWM/DAC 换算和 Timer0 输入频率仍待证。[8051 指令、触发与输出边界](validation/r5-wrx90-a-rea.json)
 
 W790 新增 `0xbe` 两路 OCP、`0xbc` 四框联动以及两台设备的完整八框 Apply。W890 的 MC 按钮写 `0x80`，从 `0xac` 刷新，主板的 OCP 标签与独立 VRM 窗口也有各自的来源。两块 TR5 主板的写等待可保留已经生效的第一路和界面的旧值。备用 `tr5_mb` 手工时钟按钮与 Windows `tr5_mb2` 的 **Apply BCLK** 已按原菜单分别接入模拟捕获。Z790 新增五个时序字段、两种来源的 `trefsbrd` 及 B7 两个 TVB 操作。X870E 新增公共表索引 295 的四字节字段、逐目标行 8 的生产条件和 MP5 接收表逐档比较。跨文件的 `same_boot_verified` 保持 false。[模拟入口与样本](original-board-panels.md#第五轮双线复验) · [12 条轨道的验证记录和 R6 方向](validation/r5-platform-summary.md)
