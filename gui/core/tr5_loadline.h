@@ -46,6 +46,9 @@ public:
                           const std::array<Tr5LoadlineDevice, 2> &devices);
     Tr5LoadlineResult refresh(int pendingAddress = -1);
     bool hasAddress(unsigned address) const { return address == addresses_[0] || address == addresses_[1]; }
+    std::uint8_t address(std::size_t channel) const { return addresses_.at(channel); }
+    // Stop at the dialog. The caller then runs the appropriate refresh on this device state.
+    Tr5LoadlineResult writeEdits(const std::string &vcore0Text, const std::string &vcore1Text);
     Tr5LoadlineResult apply(const std::string &vcore0Text, const std::string &vcore1Text);
 private:
     Tr5Board board_;

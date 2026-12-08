@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm.h"
 #include "bounded_json.h"
+#include "r4_x870e_a.h"
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -237,7 +238,7 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
             if((row>=1 && row<=3) || (row>=5 && row<=11) || row>=13) v.unitEvidence="granite-mp5-98.84.0-static";
         }
         for (unsigned row = 0; row < 12; ++row) for (unsigned slot = 0; slot < out.firmwareCcdSlots; ++slot) {
-            field(out,out.firmwareCcds,("CCD row " + std::to_string(row)).c_str(),"unverified",0x4b4+4*(18*cores+row*out.firmwareCcdSlots+slot),false,"ccd_storage");
+            field(out,out.firmwareCcds,("CCD row " + std::to_string(row)).c_str(),"unverified",amdGranitePmTargetWordOffset(out.firmwareCcdSlots,row,slot),false,"ccd_storage");
             auto &v = out.firmwareCcds.back(); v.row = row; v.slot = slot; v.slotCount = out.firmwareCcdSlots;
             if(row<=2 || row==6 || row==8) {
                 v.producerEvidence="granite-mp5-98.84.0-static";

@@ -21,6 +21,13 @@ SOURCES += $$PWD/core/board_panel.cpp $$PWD/core/board_clock_generator.cpp $$PWD
            $$PWD/core/tr5_first_apply.cpp $$PWD/core/tr5_first_enable.cpp $$PWD/core/tr5_full_refresh.cpp
 HEADERS += $$PWD/core/board_panel.h $$PWD/core/board_ec.h $$PWD/core/board_qt_number.h $$PWD/core/board_clock_generator.h \
            $$PWD/core/board_tr5.h $$PWD/core/tr5_loadline.h $$PWD/core/tr5_first_apply.h $$PWD/core/tr5_first_enable.h $$PWD/core/tr5_full_refresh.h
+SOURCES += $$PWD/core/r4_w790_a.cpp $$PWD/core/r4_w790_b.cpp $$PWD/core/r4_w890_a.cpp $$PWD/core/r4_w890_b.cpp \
+           $$PWD/core/r4_wrx90_a.cpp $$PWD/core/r4_wrx90_b.cpp $$PWD/core/r4_trx50_a.cpp $$PWD/core/r4_trx50_b.cpp
+HEADERS += $$PWD/core/board_qt_integer.h $$PWD/core/r4_w790_a.h $$PWD/core/r4_w790_b.h $$PWD/core/r4_w890_a.h $$PWD/core/r4_w890_b.h \
+           $$PWD/core/r4_wrx90_a.h $$PWD/core/r4_wrx90_b.h $$PWD/core/r4_trx50_a.h $$PWD/core/r4_trx50_b.h
+SOURCES += $$PWD/core/r4_z790_a.cpp $$PWD/core/r4_z790_b.cpp $$PWD/core/r4_x870e_a.cpp $$PWD/core/r4_x870e_b.cpp
+HEADERS += $$PWD/core/r4_z790_a.h $$PWD/core/r4_z790_b.h $$PWD/core/r4_x870e_a.h $$PWD/core/r4_x870e_b.h \
+           $$PWD/core/amd_granite_guid_hob.h
 SOURCES += $$PWD/core/amd_umc.cpp $$PWD/umcpanel.cpp
 HEADERS += $$PWD/core/amd_umc.h $$PWD/umcpanel.h
 SOURCES += $$PWD/core/umc_capture.cpp

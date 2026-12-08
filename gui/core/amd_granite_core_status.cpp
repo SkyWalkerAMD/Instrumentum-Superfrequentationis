@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_granite_core_status.h"
+#include "amd_granite_guid_hob.h"
 #include "amd_granite_mapping.h"
 #include "amd_pm.h"
 #include <algorithm>
@@ -73,41 +74,20 @@ AmdGraniteCoreStatus decodeAmdGraniteCoreStatus(const std::vector<std::uint8_t> 
 }
 AmdGraniteCoreStatusLookup locateAmdGraniteCoreStatus(const std::vector<std::uint8_t> &bytes) {
     AmdGraniteCoreStatusLookup result;
-    if (bytes.size() > GraniteHobListMaxBytes) {
-        result.error = -EFBIG;
-        result.detail = "The HOB list exceeds the 1 MiB import limit";
-        return result;
-    }
-    std::size_t at = 0;
-    while (bytes.size() - at >= 8) {
-        const auto header = word(bytes, at);
-        const auto type = header & 0xffff;
-        const auto length = header >> 16;
-        if (length < 8 || length > bytes.size() - at) break;
-        if (type == 0xffff) {
-            if (length != 8) break;
-            result.error = -ENOENT;
-            result.detail = "The HOB list ended before the core-status GUID was found";
-            return result;
+    const auto hob = findGraniteGuidHob(bytes, coreStatusGuid);
+    result.error = hob.error;
+    if (hob.error == -EFBIG) result.detail = "The HOB list exceeds the 1 MiB import limit";
+    else if (hob.error == -ENOENT) result.detail = "The HOB list ended before the core-status GUID was found";
+    else if (hob.error) result.detail = "A HOB header or declared record is incomplete or malformed before a match";
+    else {
+        if (hob.length == 528)
+            result.status = decodeAmdGraniteCoreStatus({bytes.begin() + hob.offset, bytes.begin() + hob.offset + hob.length});
+        if (result.status.valid) result.recordOffset = hob.offset;
+        else {
+            result.error = -EINVAL;
+            result.detail = "The first matching GUID HOB is an invalid core-status record";
         }
-        if (type == 4) {
-            if (length < 24) break;
-            if (std::equal(coreStatusGuid.begin(), coreStatusGuid.end(), bytes.begin() + at + 8)) {
-                if (length == 528)
-                    result.status = decodeAmdGraniteCoreStatus({bytes.begin() + at, bytes.begin() + at + length});
-                if (!result.status.valid) {
-                    result.error = -EINVAL;
-                    result.detail = "The first matching GUID HOB is an invalid core-status record";
-                    return result;
-                }
-                result.recordOffset = at;
-                return result;
-            }
-        }
-        at += length;
     }
-    result.error = -EINVAL;
-    result.detail = "A HOB header or declared record is incomplete or malformed before a match";
     return result;
 }
 AmdGraniteHobPmRow compareAmdGraniteHobPmRow(const AmdGraniteCoreStatus &status,

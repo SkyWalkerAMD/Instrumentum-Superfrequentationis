@@ -5,6 +5,8 @@
 #include "core/amd_topology.h"
 #include "core/amd_granite_core_status.h"
 #include "core/amd_granite_mapping.h"
+#include "core/r4_x870e_a.h"
+#include "core/r4_x870e_b.h"
 #include "core/board_panel.h"
 #include "core/tr5_first_apply.h"
 #include "core/spd.h"
@@ -26,6 +28,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTabWidget>
@@ -415,6 +418,9 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     catalogButtons->addWidget(topologyInstance_);
     auto *record=new QPushButton("Open firmware topology file…",this); record->setObjectName("smuTopologyRecord");
     catalogButtons->addWidget(record);
+    auto *descriptor = new QPushButton("Compare APOB descriptor HOB…", this);
+    descriptor->setObjectName("smuTopologyDescriptor");
+    catalogButtons->addWidget(descriptor);
     auto *compare=new QPushButton("Compare file with OS CPUs",this); compare->setObjectName("smuTopologyCompare");
     compare->setEnabled(false);
     compare->setToolTip("Open an APOB file first. Compare its reference APIC candidates with available OS CPUs using CPUID. Does not bind PM slots or prepare settings.");
@@ -430,6 +436,12 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     connect(record,&QPushButton::clicked,this,[this] {
         const auto path=QFileDialog::getOpenFileName(this,"Open APOB record or container",QString(),"Binary files (*.bin);;All files (*)");
         if(!path.isEmpty()) loadTopologyRecord(path);
+    });
+    connect(descriptor, &QPushButton::clicked, this, [this] {
+        const auto list = QFileDialog::getOpenFileName(this, "Open APOB descriptor HOB list", {}, "HOB lists (*.hoblist *.bin);;All files (*)");
+        if (list.isEmpty()) return;
+        const auto path = QFileDialog::getOpenFileName(this, "Open captured APOB container", {}, "APOB containers (*.apob *.bin);;All files (*)");
+        if (!path.isEmpty()) loadTopologyRecord(path, list);
     });
     connect(catalog,&QPushButton::clicked,this,[this] { readTopologyCatalog(); });
     auto *coreStatusRow = new QHBoxLayout;
@@ -449,9 +461,15 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     coreStatusPmVersion_->addItem("PM 0x620205", 0x620205u);
     auto *openPmRow = new QPushButton("Compare HOB and PM table…", this);
     openPmRow->setObjectName("smuCoreStatusPmFile");
+    coreStatusPmRowType_ = new QComboBox(this);
+    coreStatusPmRowType_->setObjectName("smuCoreStatusPmRowType");
+    coreStatusPmRowType_->setAccessibleName("PM row type");
+    coreStatusPmRowType_->addItem("Per core", false);
+    coreStatusPmRowType_->addItem("Per firmware target", true);
+    coreStatusPmRowType_->setEnabled(false);
     coreStatusPmRow_ = new QSpinBox(this);
     coreStatusPmRow_->setObjectName("smuCoreStatusPmRow");
-    coreStatusPmRow_->setAccessibleName("PM core row");
+    coreStatusPmRow_->setAccessibleName("PM row index");
     coreStatusPmRow_->setPrefix("PM row ");
     coreStatusPmRow_->setRange(0, int(octool::core::GraniteHobPmRowCount) - 1);
     openPmRow->setEnabled(false);
@@ -459,6 +477,7 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     coreStatusRow->addWidget(coreStatus);
     coreStatusRow->addWidget(coreStatusInput_);
     coreStatusRow->addWidget(coreStatusPmVersion_);
+    coreStatusRow->addWidget(coreStatusPmRowType_);
     coreStatusRow->addWidget(coreStatusPmRow_);
     coreStatusRow->addWidget(openPmRow);
     coreStatusRow->addStretch();
@@ -497,10 +516,18 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     connect(coreStatusPmVersion_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, openPmRow, resetCoreStatus] {
         const bool hasVersion = coreStatusPmVersion_->currentData().toUInt() != 0;
         openPmRow->setEnabled(hasVersion);
+        coreStatusPmRowType_->setEnabled(hasVersion);
         coreStatusPmRow_->setEnabled(hasVersion);
         resetCoreStatus();
     });
     connect(coreStatusPmRow_, QOverload<int>::of(&QSpinBox::valueChanged), this, [this] {
+        if (!coreStatusPmBytes_.empty() && !coreStatusSummary_.isEmpty()) showCoreStatusRecord();
+    });
+    connect(coreStatusPmRowType_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+        const QSignalBlocker blocker(coreStatusPmRow_);
+        const bool target = coreStatusPmRowType_->currentData().toBool();
+        coreStatusPmRow_->setMaximum(int(target ? octool::core::GraniteHobPmTargetRowCount
+                                               : octool::core::GraniteHobPmRowCount) - 1);
         if (!coreStatusPmBytes_.empty() && !coreStatusSummary_.isEmpty()) showCoreStatusRecord();
     });
     connect(encode,&QPushButton::clicked,this,[this,ccd,core,mhz] {
@@ -1471,15 +1498,40 @@ bool AmdTuningPanel::showCoreStatusRecord() {
     const auto pmVersion = coreStatusPmVersion_->currentData().toUInt();
     const auto pmSlots = pmVersion ? amdGranitePmSlotLayout(pmVersion, status.presenceMask) : AmdGranitePmSlotLayout{};
     const bool paired = !coreStatusPmBytes_.empty();
-    const auto row = paired ? compareAmdGraniteHobPmRow(status, coreStatusPmBytes_, pmVersion, unsigned(coreStatusPmRow_->value()))
-                            : AmdGraniteHobPmRow{};
-    if (pmSlots.error || row.error) {
-        const auto message = QString::fromLatin1(pmSlots.error ? pmSlots.detail : row.detail);
+    const bool byTarget = paired && coreStatusPmRowType_->currentData().toBool();
+    const auto index = unsigned(coreStatusPmRow_->value());
+    const auto row = paired && !byTarget ? compareAmdGraniteHobPmRow(status, coreStatusPmBytes_, pmVersion, index)
+                                         : AmdGraniteHobPmRow{};
+    const auto targetRow = byTarget ? compareAmdGraniteHobPmTargetRow(status, coreStatusPmBytes_, pmVersion, index)
+                                    : AmdGraniteHobPmTargetRow{};
+    if (pmSlots.error || row.error || targetRow.error) {
+        const auto message = QString::fromLatin1(pmSlots.error ? pmSlots.detail : row.error ? row.detail : targetRow.detail);
         invalidateCurve();
         status_->setText(message + ". Previous results cleared.");
         return false;
     }
     table_->setRowCount(0);
+    if (byTarget) {
+        const QStringList headers{"Firmware target", "Present in record", "PM CCD slot", "PM byte offset", "PM raw word"};
+        table_->setColumnCount(headers.size());
+        table_->setHorizontalHeaderLabels(headers);
+        for (const auto &target : status.targets) {
+            const auto &cell = targetRow.targets[target.index];
+            const bool mapped = cell.pmSlot >= 0;
+            append(table_, {QString::number(target.index), target.present ? "Yes" : "No",
+                mapped ? QString::number(cell.pmSlot) : QString("—"),
+                mapped ? hexValue(cell.byteOffset, 4) : QString("—"), mapped ? hexValue(cell.raw, 4) : QString("—")});
+        }
+        coreStatusSummary_ = QString("PM target row %1 · MP5 source %2 · accumulator offset %3 · %4 · post-average multiplier %5")
+            .arg(targetRow.row).arg(hexValue(targetRow.mp5SourceAddress, 4)).arg(hexValue(targetRow.accumulatorOffset, 2))
+            .arg(QString::fromLatin1(targetRow.sourceOperation)).arg(targetRow.postAverageMultiplier);
+        if (*targetRow.legacyQuirk) coreStatusSummary_ += "\nlegacy_quirk: " + QString::fromLatin1(targetRow.legacyQuirk);
+        if (coreStatusRecordOffset_ >= 0)
+            coreStatusSummary_ += QString("\nFirst matching HOB at byte offset %1.").arg(coreStatusRecordOffset_);
+        coreStatusSummary_ += "\nSame-boot pairing and physical CCD identity are unverified.";
+        status_->setText(coreStatusSummary_);
+        return true;
+    }
     QStringList headers{"Firmware target","Present in record","Disabled mask (low 8)","Enabled mask (low 8)",
         "Local core bit","Raw state","Recorded state"};
     if (pmVersion) headers << "Reference PM CCD slot" << "Reference PM core slot";
@@ -1525,7 +1577,7 @@ bool AmdTuningPanel::showCoreStatusRecord() {
     status_->setText(coreStatusSummary_);
     return true;
 }
-bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
+bool AmdTuningPanel::loadTopologyRecord(const QString &path, const QString &descriptorPath) {
     using namespace octool::core;
     // The public loader also refuses calls during an outstanding hardware read.
     if(!isEnabled()) return false;
@@ -1541,7 +1593,21 @@ bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
     std::vector<std::uint8_t> bytes;
     const int error=octool::platform::readBoundedFile(path.toStdString(),bytes,1048576);
     if(error) { status_->setText("Cannot read topology record: "+failure(error)); return false; }
-    const auto t=decodeAmdApobTopology(bytes,input.isEmpty()?nullptr:&instance);
+    AmdApobTopology t;
+    if (!descriptorPath.isEmpty()) {
+        std::vector<std::uint8_t> list;
+        const auto error = octool::platform::readBoundedFile(QFile::encodeName(descriptorPath).toStdString(), list, GraniteHobListMaxBytes);
+        if (error) { status_->setText("Cannot read descriptor HOB list: " + failure(error)); return false; }
+        const auto pair = compareAmdGraniteApobDescriptor(list, bytes, input.isEmpty() ? nullptr : &instance);
+        if (pair.descriptorFound) {
+            append(table_, {"Descriptor HOB offset", QString::number(qulonglong(pair.descriptorOffset))});
+            append(table_, {"Descriptor support byte", hexValue(pair.support, 1)});
+            append(table_, {"Descriptor address", hexValue(pair.pointer, 8)});
+            append(table_, {"Declared / captured bytes", QString("%1 / %2").arg(pair.declaredBytes).arg(qulonglong(pair.capturedBytes))});
+        }
+        if (pair.error) { status_->setText(QString::fromStdString(pair.detail)); return false; }
+        t = pair.topology;
+    } else t=decodeAmdApobTopology(bytes,input.isEmpty()?nullptr:&instance);
     if(t.error) { status_->setText(QString::fromStdString(t.detail)); return false; }
     topologyRecordInstance_=t.instance;
     topologyRecord_=std::move(bytes); findChild<QPushButton*>("smuTopologyCompare")->setEnabled(true);
@@ -1577,6 +1643,7 @@ bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
     table_->item(table_->rowCount()-1,0)->setToolTip(note);
     table_->item(table_->rowCount()-1,1)->setToolTip(note);
     status_->setText("Offline reference-layout record. Origin, HMAC and physical/OS/PM mappings remain unverified. Reference providers A/B use different target selectors; neither is selected. Stored IDs and thread flags are preserved. No hardware access performed.");
+    if (!descriptorPath.isEmpty()) status_->setText(status_->text() + "\nSame-boot pairing is unverified.");
     return true;
 }
 void AmdTuningPanel::readTopology() {
@@ -1785,16 +1852,14 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     editorLayout->setContentsMargins(0, 0, 0, 0);
     auto *inputRow = new QHBoxLayout;
     editorLayout->addLayout(inputRow);
-    boardVcore0_ = edit("boardVcore0Edit", {}, boardLoadlineEditor_);
-    boardVcore1_ = edit("boardVcore1Edit", {}, boardLoadlineEditor_);
-    auto *label0 = boardLoadlineLabels_[0] = new QLabel("VCore0 LL", boardLoadlineEditor_);
-    auto *label1 = boardLoadlineLabels_[1] = new QLabel("VCore1 LL", boardLoadlineEditor_);
-    label0->setBuddy(boardVcore0_);
-    label1->setBuddy(boardVcore1_);
-    inputRow->addWidget(label0);
-    inputRow->addWidget(boardVcore0_);
-    inputRow->addWidget(label1);
-    inputRow->addWidget(boardVcore1_);
+    const char *const inputIds[] = {"boardVcore0Edit", "boardVcore1Edit", "boardThirdEdit"};
+    for (std::size_t i = 0; i < boardInputs_.size(); ++i) {
+        boardInputs_[i] = edit(inputIds[i], {}, boardLoadlineEditor_);
+        boardInputLabels_[i] = new QLabel(boardLoadlineEditor_);
+        boardInputLabels_[i]->setBuddy(boardInputs_[i]);
+        inputRow->addWidget(boardInputLabels_[i]);
+        inputRow->addWidget(boardInputs_[i]);
+    }
     auto *applyLoadline = new QPushButton("Simulate Apply", boardLoadlineEditor_);
     applyLoadline->setObjectName("boardLoadlineApply");
     inputRow->addWidget(applyLoadline);
@@ -1842,11 +1907,15 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     });
     connect(applyLoadline, &QPushButton::clicked, this, [this] {
         if (boardCapture_.empty()) return;
-        const auto first = boardVcore0_->text().toStdString();
-        const auto second = boardVcore1_->text().toStdString();
-        showBoardPanelResult(editingW790Loadline_
-            ? octool::core::simulateW790LoadlineEdit(boardCapture_, {{"lineEdit_20", first}, {"lineEdit_21", second}})
-            : octool::core::simulateBoardLoadlineEdit(boardCapture_, first, second));
+        if (!boardW790Action_.empty()) {
+            std::map<std::string, std::string> edits;
+            for (std::size_t i = 0; i < boardW790Controls_.size(); ++i)
+                edits.emplace(boardW790Controls_[i], boardInputs_[i]->text().toStdString());
+            showBoardPanelResult(octool::core::simulateW790PanelEdit(boardCapture_, boardW790Action_, edits));
+        } else {
+            showBoardPanelResult(octool::core::simulateBoardLoadlineEdit(boardCapture_,
+                boardInputs_[0]->text().toStdString(), boardInputs_[1]->text().toStdString()));
+        }
     });
     connect(applyFirst, &QPushButton::clicked, this, [this] {
         if (boardCapture_.empty()) return;
@@ -1864,11 +1933,13 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
 }
 void MemoryBoardPanel::clearBoardEditors() {
     boardCapture_.clear();
-    editingW790Loadline_ = false;
+    boardW790Action_.clear();
+    boardW790Controls_.clear();
     boardReadTmcGrid_->setChecked(false);
     boardReadTmcGrid_->hide();
-    boardVcore0_->clear();
-    boardVcore1_->clear();
+    for (auto *input : boardInputs_) input->clear();
+    boardInputs_[2]->hide();
+    boardInputLabels_[2]->hide();
     boardLoadlineEditor_->setEnabled(false);
     boardLoadlineEditor_->hide();
     for (const auto &field : boardFirstFields_) field.second->clear();
@@ -1891,14 +1962,26 @@ bool MemoryBoardPanel::loadBoardPanelCapture(const QString &path) {
     const auto result = decodeBoardPanelCapture(capture);
     showBoardPanelResult(result);
     if (result.error) return false;
-    editingW790Loadline_ = result.board == "w790" && result.action == "faon-ehv-loadline-apply";
-    if (editingW790Loadline_ || (result.panel == "tr5_mb2" &&
-                                (result.action == "loadline-apply" || result.action == "loadline-refresh"))) {
+    if (!result.w790EditValues().empty() || (result.panel == "tr5_mb2" &&
+                               (result.action == "loadline-apply" || result.action == "loadline-refresh"))) {
         boardCapture_ = std::move(capture);
-        boardLoadlineLabels_[0]->setText(editingW790Loadline_ ? "FAON LL" : "VCore0 LL");
-        boardLoadlineLabels_[1]->setText(editingW790Loadline_ ? "EHV LL" : "VCore1 LL");
-        boardVcore0_->setText(QString::fromStdString(editingW790Loadline_ ? result.w790LoadlineEdits.at("lineEdit_20") : result.vcore0Input));
-        boardVcore1_->setText(QString::fromStdString(editingW790Loadline_ ? result.w790LoadlineEdits.at("lineEdit_21") : result.vcore1Input));
+        if (!result.w790EditValues().empty()) {
+            boardW790Action_ = result.action;
+            for (const auto &control : w790EditControls()) {
+                if (boardW790Action_ != control.action) continue;
+                const auto i = boardW790Controls_.size();
+                boardW790Controls_.emplace_back(control.control);
+                boardInputLabels_.at(i)->setText(QString::fromLatin1(control.label));
+                boardInputLabels_[i]->show();
+                boardInputs_[i]->setText(QString::fromStdString(result.w790EditValues().at(control.control)));
+                boardInputs_[i]->show();
+            }
+        } else {
+            boardInputLabels_[0]->setText("VCore0 LL");
+            boardInputLabels_[1]->setText("VCore1 LL");
+            boardInputs_[0]->setText(QString::fromStdString(result.vcore0Input));
+            boardInputs_[1]->setText(QString::fromStdString(result.vcore1Input));
+        }
         boardLoadlineEditor_->setEnabled(true);
         boardLoadlineEditor_->show();
     } else if (result.panel == "tr5_mb2" && result.action == "first-apply") {

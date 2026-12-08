@@ -1,27 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "intel_memory.h"
+#include "r4_z790_a.h"
+#include "r4_z790_b.h"
 #include "intel_mchbar.h"
 #include "bounded_json.h"
 #include <cerrno>
-#include <iomanip>
-#include <locale>
 #include <map>
-#include <sstream>
 
 namespace octool { namespace core {
 namespace {
 using intel_mchbar::baseMask;
-std::string hex(std::uint64_t value, unsigned width) {
-    std::ostringstream s; s.imbue(std::locale::classic());
-    s << "\"0x" << std::hex << std::setw(int(width)) << std::setfill('0') << value << '"'; return s.str();
-}
-std::uint64_t word64(const capture_json::Json &v) {
-    using namespace capture_json;
-    check(v.kind == Json::String && v.text.size() == 18 && v.text.compare(0, 2, "0x") == 0, "Expected 64-bit hex word");
-    std::uint64_t result = 0;
-    for (std::size_t i = 2; i < 18; ++i) { const auto d = hexDigit(v.text[i]); check(d < 16, "Invalid hex word"); result = (result << 4) | d; }
-    return result;
-}
+using adl_mmio::hex;
+using adl_mmio::word64;
 
 const char adlTimingFormat[] = "octool-intel-adl-timings-v1";
 const char adlTimingFormatV2[] = "octool-intel-adl-timings-v2";
@@ -30,9 +20,11 @@ const unsigned adlReadLimit = 101; // One initial Rdmsr followed by at most 100 
 IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
     using capture_json::check;
     IntelMemorySnapshot out;
-    out.adlMailbox = true;
+    out.adlMmioGroup = capture.version == adl_mmio::GroupVersion;
+    out.adlMailbox = !out.adlMmioGroup;
     out.version = capture.version;
-    check(out.version == 1 || out.version == 2, "Unsupported original timing capture version");
+    check(out.version == 1 || out.version == 2 || out.adlMmioGroup || out.version == adl_primary::Version,
+          "Unsupported original timing capture version");
     out.adl = capture;
     // adl_channel_prescence treats a channel as present if any of its eight
     // RTL bytes differs from both sentinel bytes. Zero is a present byte.
@@ -53,15 +45,21 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
             break;
         }
     }
-    if (!out.adlTargetId && out.version == 1) {
+    if (out.adlMmioGroup) {
+        adl_mmio::decodeGroup(out);
+        out.valid = true;
+        return out;
+    }
+    if (!out.adlTargetId && out.version != 2) {
         out.error = -ENODEV;
         out.detail = "Selected original timing row is absent";
         return out;
     }
     const auto &fields = intelAdlTimingFields(out.version);
-    out.values.resize(out.version == 2 ? 4 : 2);
+    out.values.resize(out.version == 2 ? 4 : fields.size());
     for (auto &v : out.values) v.error = out.adlTargetId ? -ENODATA : -ENODEV;
-    std::array<bool, 3> seen{};
+    std::array<bool, 4> seen{};
+    if (out.version == adl_primary::Version) adl_primary::validateSequence(capture,adlReadLimit);
     for (const auto &tx : capture.transactions) {
         check(out.adlTargetId != 0, "Mailbox request supplied for an absent timing row");
         unsigned field = 0;
@@ -111,22 +109,8 @@ IntelMemorySnapshot decodeAdlTimings(const IntelAdlTimingCapture &capture) {
         if (mmio.state != IntelAdlTimingMmio::Missing) {
             check(mmio.offset == out.adlTppdOffset, "MMIO offset does not match the original RTL bank selection");
             auto &result = out.adlResults[3];
-            if (mmio.state == IntelAdlTimingMmio::KmodResult) {
-                if (!mmio.kmodCompleted()) {
-                    if (!mmio.completionReads.empty()) v.error = -EAGAIN;
-                } else if (mmio.hasReturnedWord) {
-                    result.lastReply = std::uint32_t(mmio.returnedWord);
-                    result.hasReply = true;
-                    v.error = mmio.requestStatus == IntelAdlTimingMmio::Error ? -EIO : 0;
-                }
-            } else {
-                v.error = mmio.state == IntelAdlTimingMmio::Read ? 0 : -EIO;
-                result.hasReply = mmio.state != IntelAdlTimingMmio::ReadError;
-                // Only the non-kmod mapping failure has a demonstrated zero fallback.
-                result.lastReply = mmio.state == IntelAdlTimingMmio::Read ? mmio.raw : 0;
-            }
+            adl_mmio::decodeAccessor(mmio,20,23,v,result);
             result.originalDisplayReached = result.hasReply;
-            v.encoded = (std::uint32_t(result.lastReply) >> 20) & 15;
         }
     }
     out.valid = true;
@@ -146,6 +130,11 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data, unsigned ver
     const auto &rtl = data.at("rtl");
     check(rtl.kind == Json::Array && rtl.items.size() == capture.rtl.size(), "Expected four original RTL words");
     for (unsigned i = 0; i < capture.rtl.size(); ++i) capture.rtl[i] = word64(rtl.items[i]);
+    if (version == adl_mmio::GroupVersion) {
+        capture.hasSelection = false;
+        adl_mmio::parseGroup(data,capture);
+        return decodeAdlTimings(capture);
+    }
     capture.hasSelection = version == 1 || (data.has("selected_row") && data.at("selected_row").kind != Json::Null);
     if (capture.hasSelection) capture.selectedRow = uint(data.at("selected_row"), 3);
     Json omitted;
@@ -155,7 +144,7 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data, unsigned ver
     for (const auto &item : transactions.items) {
         IntelAdlTimingTransaction tx;
         tx.request = word64(item.at("request"));
-        if (version == 2 && item.has("field")) {
+        if (version != 1 && item.has("field")) {
             const auto &field = item.at("field");
             check(field.kind == Json::String && !field.text.empty(), "Expected an original timing field name");
             tx.field = field.text;
@@ -172,40 +161,15 @@ IntelMemorySnapshot parseAdlTimings(const capture_json::Json &data, unsigned ver
     }
     if (version == 2 && data.has("tppd_mmio")) {
         const auto &item = data.at("tppd_mmio");
-        auto &mmio = capture.tppdMmio;
-        mmio.offset = word(item.at("offset"));
-        check(unsigned(item.has("raw")) + unsigned(item.has("mapping_failed")) + unsigned(item.has("read_error")) + unsigned(item.has("kmod_result")) == 1,
-              "Expected one MMIO observation");
-        if (item.has("raw")) {
-            mmio.raw = word(item.at("raw"));
-            mmio.state = IntelAdlTimingMmio::Read;
-        } else if (item.has("kmod_result")) {
-            const auto &record = item.at("kmod_result");
-            const auto &reads = record.at("completion_reads");
-            check(record.members.size() == 1u + unsigned(record.has("returned_word")) + unsigned(record.has("request_status")), "Unknown kmod result member");
-            check(reads.kind == Json::Array, "Expected a list of 64-bit completion observations");
-            for (const auto &value : reads.items) mmio.completionReads.push_back(word64(value));
-            if (record.has("returned_word") && record.at("returned_word").kind != Json::Null) {
-                mmio.returnedWord = word64(record.at("returned_word"));
-                mmio.hasReturnedWord = true;
-            }
-            if (record.has("request_status") && record.at("request_status").kind != Json::Null) {
-                const auto &status = record.at("request_status");
-                check(equals(status,Json::String,"ok") || equals(status,Json::String,"error"), "Expected a recorded request status of ok or error");
-                mmio.requestStatus = status.text == "ok" ? IntelAdlTimingMmio::Ok : IntelAdlTimingMmio::Error;
-            }
-            mmio.state = IntelAdlTimingMmio::KmodResult;
-        } else {
-            const bool mapping = item.has("mapping_failed");
-            check(equals(item.at(mapping ? "mapping_failed" : "read_error"), Json::Boolean, "true"), "Expected a true MMIO failure flag");
-            mmio.state = mapping ? IntelAdlTimingMmio::MappingFailed : IntelAdlTimingMmio::ReadError;
-        }
+        capture.tppdMmio = adl_mmio::parseObservation(item);
     }
     return decodeAdlTimings(capture);
 }
 
 std::string adlTimingJson(const IntelMemorySnapshot &s) {
-    std::string out = std::string("{\"format\":\"") + (s.version == 2 ? adlTimingFormatV2 : adlTimingFormat) + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
+    if (s.adlMmioGroup) return adl_mmio::groupJson(s);
+    const char *format = s.version == adl_primary::Version ? adl_primary::Format : (s.version == 2 ? adlTimingFormatV2 : adlTimingFormat);
+    std::string out = std::string("{\"format\":\"") + format + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
     for (unsigned i = 0; i < s.adl.rtl.size(); ++i) {
         if (i) out += ',';
         out += hex(s.adl.rtl[i], 16);
@@ -226,21 +190,7 @@ std::string adlTimingJson(const IntelMemorySnapshot &s) {
     const auto &mmio = s.adl.tppdMmio;
     const char *requestStatus = mmio.requestStatus == IntelAdlTimingMmio::Ok ? "\"ok\"" : mmio.requestStatus == IntelAdlTimingMmio::Error ? "\"error\"" : "null";
     if (s.version == 2 && mmio.state != IntelAdlTimingMmio::Missing) {
-        out += ",\"tppd_mmio\":{\"offset\":" + hex(mmio.offset,8);
-        if (mmio.state == IntelAdlTimingMmio::Read) out += ",\"raw\":" + hex(mmio.raw,8);
-        else if (mmio.state == IntelAdlTimingMmio::KmodResult) {
-            out += ",\"kmod_result\":{\"completion_reads\":[";
-            for (const auto value : mmio.completionReads) {
-                if (out.back() != '[') out += ',';
-                out += hex(value,16);
-            }
-            out += ']';
-            if (mmio.hasReturnedWord) out += ",\"returned_word\":" + hex(mmio.returnedWord,16);
-            if (mmio.requestStatus != IntelAdlTimingMmio::NotRecorded) out += std::string(",\"request_status\":") + requestStatus;
-            out += '}';
-        }
-        else out += mmio.state == IntelAdlTimingMmio::MappingFailed ? ",\"mapping_failed\":true" : ",\"read_error\":true";
-        out += '}';
+        out += ",\"tppd_mmio\":" + adl_mmio::observationJson(mmio);
     }
     out += ",\"offline\":true,\"origin_verified\":false,\"presence_mask\":" + std::to_string(s.adlPresenceMask) +
         ",\"target_id\":" + (s.adlTargetId ? std::to_string(s.adlTargetId) : "null") +
@@ -253,11 +203,12 @@ std::string adlTimingJson(const IntelMemorySnapshot &s) {
         const auto &v = s.values[i];
         const auto &result = s.adlResults[i];
         const bool completed = result.hasReply && !(result.lastReply >> 63);
+        const bool formatted = s.version == adl_primary::Version ? result.originalDisplayReached : result.hasReply;
         out += "{\"name\":\"" + std::string(f.name) + '"';
-        if (s.version == 2) out += ",\"source\":\"intel_adl_memtime::timings_adl3\"";
+        if (s.version != 1) out += ",\"source\":\"intel_adl_memtime::timings_adl3\"";
         out += ",\"index\":" + hex(f.index,2) + ",\"low\":" + std::to_string(f.low) +
             ",\"high\":" + std::to_string(f.high) + ",\"encoded\":" + (result.hasReply ? std::to_string(v.encoded) : "null") +
-            ",\"display\":" + (result.hasReply ? std::to_string(v.encoded + f.displayBias) : "null") + ",\"error\":" + std::to_string(v.error) +
+            ",\"display\":" + (formatted ? std::to_string(v.encoded + f.displayBias) : "null") + ",\"error\":" + std::to_string(v.error) +
             ",\"confirmed\":" + (v.error ? "false" : "true") + ",\"original_display_reached\":" + (result.originalDisplayReached ? "true" : "false") +
             ",\"last_reply\":" + (result.hasReply ? hex(result.lastReply,16) : "null") +
             ",\"completion_code\":" + (completed ? std::to_string((result.lastReply >> 32) & 0xff) : "null");
@@ -303,6 +254,7 @@ const std::array<IntelAdlTimingField, 2> &intelAdlTimingFields() {
     return fields;
 }
 const std::vector<IntelAdlTimingField> &intelAdlTimingFields(unsigned version) {
+    if (version == adl_primary::Version) return adl_primary::fields();
     const auto &original = intelAdlTimingFields();
     static const std::vector<IntelAdlTimingField> v1(original.begin(), original.end());
     static const std::vector<IntelAdlTimingField> v2{original[0], original[1], {"tPPD", 0x06, 20, 23, 0}};
@@ -504,7 +456,7 @@ IntelMemorySnapshot readIntelMemory(HardwareSession &s, const IntelMemoryTarget 
 }
 std::string intelMemoryJson(const IntelMemorySnapshot &s) {
     if (!s.valid || s.error) return "null";
-    if (s.adlMailbox) {
+    if (s.adlMailbox || s.adlMmioGroup) {
         try {
             const auto decoded = decodeAdlTimings(s.adl);
             return decoded.valid ? adlTimingJson(decoded) : "null";
@@ -555,13 +507,16 @@ IntelMemorySnapshot parseIntelMemoryCapture(const std::string &json) {
             data = &root.at("data").at("memory");
         }
         const bool adlV2 = equals(data->at("format"), Json::String, adlTimingFormatV2);
-        if (adlV2 || equals(data->at("format"), Json::String, adlTimingFormat)) {
+        const bool mmioGroup = equals(data->at("format"), Json::String, adl_mmio::GroupFormat);
+        const bool primary = equals(data->at("format"), Json::String, adl_primary::Format);
+        if (primary || mmioGroup || adlV2 || equals(data->at("format"), Json::String, adlTimingFormat)) {
             check(!root.has("schema_version") || equals(root.at("command"), Json::String, "intel-memory-decode"),
-                  "Original timing mailbox captures require an offline report");
-            out = parseAdlTimings(*data, adlV2 ? 2 : 1);
+                  "Original timing captures require an offline report");
+            const unsigned version = primary ? adl_primary::Version : mmioGroup ? adl_mmio::GroupVersion : adlV2 ? 2 : 1;
+            out = parseAdlTimings(*data, version);
             // Saved traces include derived fields. Keep them importable by
             // both 64 KiB file readers even for long pending observations.
-            if (out.valid && out.adl.tppdMmio.state == IntelAdlTimingMmio::KmodResult)
+            if (out.valid && (mmioGroup || out.adl.tppdMmio.state == IntelAdlTimingMmio::KmodResult))
                 check(adlTimingJson(out).size() <= 65536, "Rendered timing capture exceeds the 64 KiB snapshot limit");
             return out;
         }

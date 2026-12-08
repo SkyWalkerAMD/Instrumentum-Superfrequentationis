@@ -33,11 +33,20 @@ struct Tr5TmcState {
     std::string gridHighText, gridLowText;
 };
 
+struct W790EditControl {
+    const char *action, *control, *label, *option;
+};
+const std::vector<W790EditControl> &w790EditControls();
+
 struct BoardPanelResult {
     int error = 0;
     std::string board, panel, action, detail, dmiProduct;
     std::string vcore0Input, vcore1Input;
     std::map<std::string, std::string> w790LoadlineEdits;
+    std::map<std::string, std::string> w790PanelEdits;
+    const std::map<std::string, std::string> &w790EditValues() const {
+        return action == "faon-ehv-loadline-apply" ? w790LoadlineEdits : w790PanelEdits;
+    }
     Tr5FirstEdits firstEdits;
     Tr5TmcState tmcState;
     int firstEnableReadback = -1;
@@ -49,6 +58,8 @@ BoardPanelResult decodeBoardPanelCapture(const std::string &json);
 // Each edit starts from the device state recorded in the capture.
 BoardPanelResult simulateBoardLoadlineEdit(const std::string &json, const std::string &vcore0, const std::string &vcore1);
 BoardPanelResult simulateW790LoadlineEdit(const std::string &json, const std::map<std::string, std::string> &edits);
+BoardPanelResult simulateW790PanelEdit(const std::string &json, const std::string &action,
+                                       const std::map<std::string, std::string> &edits);
 BoardPanelResult simulateBoardFirstEdit(const std::string &json, const Tr5FirstEdits &edits);
 void decodeW790BoardAction(const std::string &action, const capture_json::Json &inputs, BoardPanelResult &result,
                           const std::map<std::string, std::string> *edits = nullptr);

@@ -3,6 +3,7 @@
 #include "board_panel.h"
 #include "board_qt_integer.h"
 #include "bounded_json.h"
+#include "r4_trx50_b.h"
 #include <cerrno>
 #include <iomanip>
 #include <locale>
@@ -94,15 +95,22 @@ Tr5LoadlineResult Tr5LoadlineSimulation::refresh(int pendingAddress) {
     return result;
 }
 
-Tr5LoadlineResult Tr5LoadlineSimulation::apply(const std::string &vcore0Text,
-                                              const std::string &vcore1Text) {
+Tr5LoadlineResult Tr5LoadlineSimulation::writeEdits(const std::string &vcore0Text,
+                                                    const std::string &vcore1Text) {
     Tr5LoadlineResult result;
     if (board_ == Tr5Board::Unsupported) return result;
     result.supported = true;
     if (!vcore0Text.empty()) transfer(0, true, requestedWord(vcore0Text), result);
     if (!vcore1Text.empty()) transfer(1, true, requestedWord(vcore1Text), result);
-    result.appliedNotice = true; // The original always shows Write / Applied! before refresh.
-    readBoth(result);
+    // legacy_quirk: tr5_second_apply_unconditional_notice. Empty or rejected writes still show Applied!.
+    result.appliedNotice = true;
+    return result;
+}
+
+Tr5LoadlineResult Tr5LoadlineSimulation::apply(const std::string &vcore0Text,
+                                              const std::string &vcore1Text) {
+    auto result = writeEdits(vcore0Text, vcore1Text);
+    if (result.supported) readBoth(result);
     return result;
 }
 
@@ -141,23 +149,29 @@ void decodeTr5LoadlineAction(const std::string &action, const capture_json::Json
         result.vcore1Input = (*edits)[1];
         result.action = "loadline-apply";
     }
-    const auto run = (edits || action == "loadline-apply") ?
-        simulation.apply(result.vcore0Input, result.vcore1Input) : simulation.refresh();
-    if (!run.supported) {
+    if (board == Tr5Board::Unsupported) {
         result.error = -ENODEV;
         result.detail = "Load-line controls require the matching TR5 board";
         return;
     }
     result.panel = "tr5_mb2";
+    Tr5LoadlineResult run;
+    if (edits || action == "loadline-apply")
+        run = simulation.writeEdits(result.vcore0Input, result.vcore1Input);
     for (const auto &op : run.transfers) {
         if (op.kind != Tr5LoadlineOp::WriteWord) continue;
-        const bool first = op.address == run.readings[0].address;
+        const bool first = op.address == simulation.address(0);
         result.fields.emplace_back(first ? "lineEdit_8" : "lineEdit_13",
             first ? "VCore0 LL write" : "VCore1 LL write", registerValue(op.address, op.value, true),
             op.completed ? "Accepted by simulation" : "Rejected by simulation");
     }
     if (run.appliedNotice) result.fields.emplace_back("pushButton_2", "Write", "", "Applied!");
-    for (std::size_t i = 0; i < run.readings.size(); ++i)
-        result.fields.push_back(tr5LoadlineField(run.readings[i], i == 0));
+    if (inputs.has("full_refresh")) {
+        appendTr5LoadlinePanelRefresh(inputs, simulation, result);
+        return;
+    }
+    const auto readback = simulation.refresh();
+    for (std::size_t i = 0; i < readback.readings.size(); ++i)
+        result.fields.push_back(tr5LoadlineField(readback.readings[i], i == 0));
 }
 } }

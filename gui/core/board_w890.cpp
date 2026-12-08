@@ -3,6 +3,7 @@
 #include "board_panel.h"
 #include "board_qt_number.h"
 #include "bounded_json.h"
+#include "r4_w890_a.h"
 
 #include <algorithm>
 #include <array>
@@ -69,13 +70,11 @@ int controllerExponent(Json node) {
     return -static_cast<int>(magnitude);
 }
 
-enum class VrmAddress : unsigned { Vcore = 0xa0, FaonFivra = 0xa4, Ehv = 0xa8 };
-
-std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, VrmAddress address) {
+std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, W890VrmAddress address) {
     check(capture.kind == Json::Object && capture.members.size() == 2,
           "Expected controller exponent input and transactions in ec_trace");
-    const bool dual = address == VrmAddress::FaonFivra;
-    const bool includesEcGates = address != VrmAddress::Vcore;
+    const bool dual = address == W890VrmAddress::FaonFivra || address == W890VrmAddress::McVdd;
+    const bool includesEcGates = address != W890VrmAddress::Vcore;
     std::array<int, 2> exponents{};
     if (dual) {
         const auto &list = capture.at("controller_exponents");
@@ -114,10 +113,12 @@ std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, VrmAddress address)
     const auto ecRam = [&](unsigned value) {
         check(next < transactions.items.size(), "Missing VRM EC RAM gate");
         const auto &t = transactions.items[next++];
+        // Older captures named the helper's register argument "bank" and its bank argument "index".
         check(t.kind == Json::Object && t.members.size() == 4 &&
               capture_json::equals(t.at("op"), Json::String, "write-ecram") &&
               capture_json::uint(t.at("bank"), 255) == 0 && capture_json::uint(t.at("index"), 255) == 4 &&
-              capture_json::uint(t.at("value"), 255) == value, "Expected VRM EC RAM gate at bank 0, index 4");
+              capture_json::uint(t.at("value"), 255) == value,
+              "Expected VRM EC RAM gate at bank 4, register 0 (capture keys bank=0, index=4)");
     };
 
     std::array<VrmValues, 2> rows;
@@ -131,6 +132,8 @@ std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, VrmAddress address)
         for (std::size_t i = 0; i < words.size(); ++i) {
             writeSelector(selectors[i]);
             const auto &bytes = block("read-block").items;
+            // legacy_quirk: a short MC read throws at the index-3 bounds check.
+            // The reader skips the closing Wr_ECRAM(0, 4, 2) and publishes neither row.
             check(bytes.size() >= 4, "VRM EC read-block is missing index 3");
             for (const auto &byte : bytes) capture_json::uint(byte, 255);
             words[i] = capture_json::uint(bytes[2], 255) | (capture_json::uint(bytes[3], 255) << 8);
@@ -150,12 +153,7 @@ std::array<VrmValues, 2> readVrmEcTrace(const Json &capture, VrmAddress address)
     return rows;
 }
 
-struct VrmControls {
-    const char *domain;
-    unsigned firstCombo, firstEdit, slewWord;
-};
-
-std::array<BoardPanelField, 7> vrmFields(const VrmValues &decoded, const VrmControls &controls) {
+W890VrmFields vrmFields(const VrmValues &decoded, const W890VrmControls &controls) {
     const auto &used = decoded.used;
     const auto iout = cvttsd2si(used[3]);
     const auto temp = cvttsd2si(used[4]);
@@ -208,16 +206,13 @@ std::array<VrmValues, 2> readDualGamerValues(const Json &matrix) {
     return {{readGamerValues(matrix.items[0]), readGamerValues(matrix.items[1])}};
 }
 
-void refreshVrm(const Json &inputs, BoardPanelResult &result, VrmAddress address) {
+void refreshVrm(const Json &inputs, BoardPanelResult &result, W890VrmAddress address) {
     const bool hasTrace = inputs.has("ec_trace");
-    const bool dual = address == VrmAddress::FaonFivra;
-    std::array<VrmValues, 2> rows;
-    if (hasTrace) rows = readVrmEcTrace(inputs.at("ec_trace"), address);
-    else if (dual) rows = readDualGamerValues(inputs.at("gamer_values"));
-    else rows[0] = readGamerValues(inputs.at("gamer_values"));
-    if (dual) {
-        const auto faon = vrmFields(rows[0], {"FAON_1.0v_In", 13, 10, 4});
-        const auto fivra = vrmFields(rows[1], {"FIVRA_1.8V_In", 5, 4, 5});
+    if (address == W890VrmAddress::FaonFivra) {
+        const auto rows = readW890DualVrmFields(inputs, address,
+                                                {"FAON_1.0v_In", 13, 10, 4}, {"FIVRA_1.8V_In", 5, 4, 5});
+        const auto &faon = rows[0];
+        const auto &fivra = rows[1];
         for (unsigned i = 0; i < 4; ++i) {
             result.fields.push_back(faon[i]);
             result.fields.push_back(fivra[i]);
@@ -226,9 +221,11 @@ void refreshVrm(const Json &inputs, BoardPanelResult &result, VrmAddress address
         result.fields.insert(result.fields.end(), fivra.begin() + 4, fivra.end());
         result.detail = "FAON_1.0v_In and FIVRA_1.8V_In (selector 0x78d). Raw combo values are requested indices.";
     } else {
-        const bool ehv = address == VrmAddress::Ehv;
-        const auto fields = vrmFields(rows[0], ehv ? VrmControls{"EHV_1.8v_In", 9, 7, 4}
-                                                    : VrmControls{"", 1, 1, 4});
+        const auto row = hasTrace ? readVrmEcTrace(inputs.at("ec_trace"), address)[0]
+                                  : readGamerValues(inputs.at("gamer_values"));
+        const bool ehv = address == W890VrmAddress::Ehv;
+        const auto fields = vrmFields(row, ehv ? W890VrmControls{"EHV_1.8v_In", 9, 7, 4}
+                                               : W890VrmControls{"", 1, 1, 4});
         result.fields.assign(fields.begin(), fields.end());
         result.detail = ehv ? "EHV_1.8v_In (selector 0x78e)." : "VCore_1.8V_In (selector 0x78c).";
         result.detail += " Raw combo values are requested indices.";
@@ -254,8 +251,19 @@ void refreshRails(const Json &inputs, BoardPanelResult &result) {
 }
 }
 
+std::array<W890VrmFields, 2> readW890DualVrmFields(const Json &inputs, W890VrmAddress address,
+                                                   const W890VrmControls &first, const W890VrmControls &second) {
+    const auto rows = inputs.has("ec_trace") ? readVrmEcTrace(inputs.at("ec_trace"), address)
+                                             : readDualGamerValues(inputs.at("gamer_values"));
+    return {{vrmFields(rows[0], first), vrmFields(rows[1], second)}};
+}
+
 void decodeW890BoardAction(const std::string &action, const capture_json::Json &inputs,
                            BoardPanelResult &result) {
+    if (action == "vrm-mc-refresh") {
+        decodeW890McRefresh(inputs, result);
+        return;
+    }
     // Single-row VCore and EHV replies have the same vector layout. The
     // tagged EHV return identifies its source even outside the EC trace.
     const bool tagged = action == "vrm-ehv-refresh" && inputs.has("gamer_values");
@@ -265,9 +273,9 @@ void decodeW890BoardAction(const std::string &action, const capture_json::Json &
         check(capture_json::uint(inputs.at("selector"), 65535) == 0x78e, "Expected EHV VRM selector 0x78e");
     if (action == "vrm-refresh" || action == "vrm-dual-refresh" || action == "vrm-ehv-refresh") {
         result.panel = "w890_vrm_module";
-        VrmAddress address = VrmAddress::Vcore;
-        if (action == "vrm-dual-refresh") address = VrmAddress::FaonFivra;
-        else if (action == "vrm-ehv-refresh") address = VrmAddress::Ehv;
+        W890VrmAddress address = W890VrmAddress::Vcore;
+        if (action == "vrm-dual-refresh") address = W890VrmAddress::FaonFivra;
+        else if (action == "vrm-ehv-refresh") address = W890VrmAddress::Ehv;
         refreshVrm(inputs, result, address);
     } else if (action == "rails-refresh") {
         result.panel = "w890_mb";

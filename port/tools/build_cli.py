@@ -28,8 +28,10 @@ def stage_cli(stage, binary, floor=None):
     copy(ROOT / "docs/headless-cli.md", stage / "usr/share/doc/octool-cli/headless-cli.md")
     copy(ROOT / "docs/original-board-panels.md", stage / "usr/share/doc/octool-cli/original-board-panels.md")
     for pattern in ("board-*.json", "w790-rails-refresh.json", "z790-adl-timings-simulated.json",
-                    "z790-tppd-sources-simulated.json", "z790-kmod-tppd-simulated.json", "granite-hob-pm-*.hob",
-                    "granite-hob-pm-*.pm", "granite-hob-pm-*.hoblist", "granite-shaper-feature-mask-*.qz", "granite-shaper-upload-*.qz"):
+                    "z790-tppd-sources-simulated.json", "z790-kmod-tppd-simulated.json",
+                    "z790-adl-mmio-rows-simulated.json", "z790-adl-primary-simulated.json", "granite-hob-pm-*.hob",
+                    "granite-hob-pm-*.pm", "granite-hob-pm-*.hoblist", "granite-apob-pair-r4.hoblist",
+                    "granite-apob-pair-r4.apob", "granite-shaper-feature-mask-*.qz", "granite-shaper-upload-*.qz"):
         for fixture in (ROOT / "analysis/fixtures").glob(pattern):
             copy(fixture, stage / "usr/share/doc/octool-cli/examples" / fixture.name)
     copy(ROOT / "docs/umc-offline.md", stage / "usr/share/doc/octool-cli/umc-offline.md")

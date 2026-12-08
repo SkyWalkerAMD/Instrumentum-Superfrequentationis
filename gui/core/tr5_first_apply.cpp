@@ -7,7 +7,6 @@
 #include "tr5_full_refresh.h"
 #include <algorithm>
 #include <iomanip>
-#include <limits>
 #include <locale>
 #include <sstream>
 
@@ -16,27 +15,6 @@ namespace {
 constexpr std::uint8_t selectorRegs[] = {7, 8, 5, 9, 10};
 constexpr std::uint8_t enableRegs[] = {0x58, 0x5c, 0x59, 0x5d};
 struct PendingEnableRead { std::uint8_t reg; };
-
-// Original QString::toUInt/toInt base 10, ok=nullptr. An invalid nonempty
-// string still enters its QLineEdit branch and converts to zero.
-std::int64_t editNumber(const std::string &text, bool signedInput) {
-    std::size_t pos = skipBoardQtSpace(text, 0);
-    bool negative = false;
-    if (pos < text.size() && text[pos] == '+') ++pos;
-    else if (pos < text.size() && text[pos] == '-') { negative = true; ++pos; }
-    else if (text.compare(pos, 3, "\xe2\x88\x92") == 0) { negative = true; pos += 3; }
-    if (negative && !signedInput) return 0;
-    const std::uint64_t limit = signedInput ? (negative ? UINT64_C(2147483648) : UINT64_C(2147483647))
-                                           : std::numeric_limits<std::uint32_t>::max();
-    const auto firstDigit = pos;
-    std::uint64_t value = 0;
-    while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9') {
-        value = value * 10 + static_cast<unsigned>(text[pos++] - '0');
-        if (value > limit) return 0;
-    }
-    if (pos == firstDigit || skipBoardQtSpace(text, pos) != text.size()) return 0;
-    return negative ? -static_cast<std::int64_t>(value) : static_cast<std::int64_t>(value);
-}
 
 void writeSelectorWord(Tr5FirstApplyBus &bus, std::uint8_t selector, std::uint8_t firstReg, std::uint16_t value,
                        std::uint8_t command) {
@@ -228,10 +206,10 @@ std::int64_t signed32(std::uint32_t value) {
 void writeField(Tr5FirstApplyBus &bus, const Tr5FirstControl &control, const std::string &text) {
     using Source = Tr5FirstSource;
     if (control.source == Source::Offset) {
-        writeSelectorWord(bus, control.target, 9, static_cast<std::uint16_t>(editNumber(text, true) / 5), 2);
+        writeSelectorWord(bus, control.target, 9, static_cast<std::uint16_t>(boardQtEditNumber(text, true) / 5), 2);
         return;
     }
-    const auto value = static_cast<std::uint32_t>(editNumber(text, false));
+    const auto value = static_cast<std::uint32_t>(boardQtEditNumber(text, false));
     if (control.source == Source::Voltage) {
         writeSelectorWord(bus, control.target, 7, static_cast<std::uint16_t>((value - 245u) / 5u), 1);
     } else if (control.source == Source::McVolt) {

@@ -4,11 +4,14 @@
 namespace octool { namespace core {
 namespace capture_json { struct Json; }
 class Tr5FirstApplyBus;
+class Tr5LoadlineSimulation;
 struct BoardPanelResult;
 
 // Replays tr5_mb2::refresh against the same simulated EC that accepted the
 // preceding edits. Clocks and the two load-line devices come from full_refresh.
 void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bus,
                           BoardPanelResult &result);
+void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bus,
+                          Tr5LoadlineSimulation &loadlines, BoardPanelResult &result);
 void decodeTr5FullRefresh(const capture_json::Json &inputs, BoardPanelResult &result);
 } }

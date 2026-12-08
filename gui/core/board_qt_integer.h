@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <cstring>
 #include <string>
 
@@ -27,6 +29,27 @@ inline std::size_t skipBoardQtSpace(const std::string &text, std::size_t pos) {
     }
     return pos;
 }
+// Original QString::toUInt/toInt base 10, ok=nullptr. An invalid nonempty
+// string still enters its QLineEdit branch and converts to zero.
+inline std::int64_t boardQtEditNumber(const std::string &text, bool signedInput) {
+    std::size_t pos = skipBoardQtSpace(text, 0);
+    bool negative = false;
+    if (pos < text.size() && text[pos] == '+') ++pos;
+    else if (pos < text.size() && text[pos] == '-') { negative = true; ++pos; }
+    else if (text.compare(pos, 3, "\xe2\x88\x92") == 0) { negative = true; pos += 3; }
+    if (negative && !signedInput) return 0;
+    const std::uint64_t limit = signedInput ? (negative ? UINT64_C(2147483648) : UINT64_C(2147483647))
+                                           : std::numeric_limits<std::uint32_t>::max();
+    const auto firstDigit = pos;
+    std::uint64_t value = 0;
+    while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9') {
+        value = value * 10 + static_cast<unsigned>(text[pos++] - '0');
+        if (value > limit) return 0;
+    }
+    if (pos == firstDigit || skipBoardQtSpace(text, pos) != text.size()) return 0;
+    return negative ? -static_cast<std::int64_t>(value) : static_cast<std::int64_t>(value);
+}
+
 inline unsigned boardQtLoadlineLevel(const std::string &text) {
     // The two original switches use level one for conversion failure or values outside 2..8.
     std::size_t pos = skipBoardQtSpace(text, 0);

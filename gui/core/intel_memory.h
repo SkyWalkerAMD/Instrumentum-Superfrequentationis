@@ -37,7 +37,7 @@ struct IntelAdlTimingTransaction {
     std::string field;
 };
 struct IntelAdlTimingMmio {
-    enum State { Missing, Read, MappingFailed, ReadError, KmodResult } state = Missing;
+    enum State { Missing, Read, MappingFailed, ReadError, KmodResult, MappingUnobserved } state = Missing;
     std::uint32_t offset = 0, raw = 0;
     enum RequestStatus { NotRecorded, Ok, Error } requestStatus = NotRecorded;
     std::vector<std::uint64_t> completionReads;
@@ -54,6 +54,9 @@ struct IntelAdlTimingCapture {
     std::vector<IntelAdlTimingTransaction> transactions;
     unsigned version = 1;
     IntelAdlTimingMmio tppdMmio;
+    // Contiguous observations from the four adjacent rows of the MMIO window.
+    std::vector<IntelAdlTimingMmio> mmioRows;
+    bool mmioCaptureTimedOut = false, mmioSetTextObserved = false;
 };
 struct IntelAdlTimingField {
     const char *name;
@@ -78,7 +81,7 @@ struct IntelMemorySnapshot {
     std::vector<IntelMemoryRegister> registers;
     std::vector<IntelMemoryValue> values;
     std::string detail;
-    bool adlMailbox = false;
+    bool adlMailbox = false, adlMmioGroup = false;
     IntelAdlTimingCapture adl;
     unsigned adlPresenceMask = 0, adlTargetId = 0;
     std::array<IntelAdlTimingResult, 4> adlResults{};

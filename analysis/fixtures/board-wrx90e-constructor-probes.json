@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "constructor-probes",
+  "inputs": {
+    "probe_statuses": [129, 0]
+  }
+}

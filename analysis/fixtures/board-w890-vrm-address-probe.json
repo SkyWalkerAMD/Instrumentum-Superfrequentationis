@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "vrm-address-probe",
+  "inputs": {
+    "transactions": [
+      {"op":"write-ecram", "register":40, "bank":0, "value":0},
+      {"op":"write-ecram", "register":2,  "bank":0, "value":180},
+      {"op":"write-ecram", "register":3,  "bank":0, "value":0},
+      {"op":"write-ecram", "register":0,  "bank":0, "value":7},
+      {"op":"read-ecram",  "register":1,  "bank":0, "value":224}
+    ]
+  }
+}

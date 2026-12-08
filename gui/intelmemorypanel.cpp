@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "intelmemorypanel.h"
+#include "core/r4_z790_a.h"
+#include "core/r4_z790_b.h"
 #include "platform/linux_inventory_native.h"
 #include <QApplication>
 #include <QClipboard>
@@ -23,7 +25,7 @@ IntelMemoryPanel::IntelMemoryPanel(std::shared_ptr<HardwareAccess> access, QWidg
     : QWidget(parent), access_(std::move(access)), cancelled_(std::make_shared<std::atomic<bool>>(false)) {
     setObjectName("intelMemory"); auto *layout = new QVBoxLayout(this);
     auto *heading = new QLabel("Intel memory timings and thermal categories · Raptor Lake-S\n"
-        "Read one controller channel or open a saved snapshot, including an original ADL timing mailbox trace. Supported hardware: CPU 06_B7 and host bridge 8086:A700. "
+        "Read one controller channel or open a saved snapshot, including original ADL mailbox and MMIO timing traces. Supported hardware: CPU 06_B7 and host bridge 8086:A700. "
         "DDR4 uses channel 0; DDR5 uses channel 0 or 1. Controller/channel indices are not motherboard DIMM labels.", this);
     heading->setWordWrap(true); layout->addWidget(heading);
     auto *target = new QHBoxLayout;
@@ -93,7 +95,8 @@ void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
         else if (v.error == -ETIMEDOUT) status = "Unconfirmed · busy at poll limit";
         else if (v.error && result.originalDisplayReached) status = "Unconfirmed · completion code " + hexValue((result.lastReply >> 32) & 0xff,1);
         else if (v.error) status = "Read failed";
-        QStringList columns = {QString::fromLatin1(f.name), result.hasReply ? QString::number(v.encoded + f.displayBias) : QString("—"),
+        const bool formatted = s.version == adl_primary::Version ? result.originalDisplayReached : result.hasReply;
+        QStringList columns = {QString::fromLatin1(f.name), formatted ? QString::number(v.encoded + f.displayBias) : QString("—"),
             result.hasReply ? QString::number(v.encoded) : QString("—"), hexValue(f.index, 1), QString("%1:%2").arg(f.high).arg(f.low),
             status, result.hasReply ? hexValue(result.lastReply, 8) : QString("—")};
         if (compare) columns << "intel_adl_memtime::timings_adl3";
@@ -131,9 +134,31 @@ void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
     status_->setText(compare ? "Two offline timing windows. Each tPPD retains its original source and read status. The comparison uses the displayed numbers. Physical timing units are unverified." :
         "Offline mailbox trace. The original formats the last payload after completion or the poll limit. Incomplete traces show the last captured value. Physical timing units are unverified.");
 }
+void IntelMemoryPanel::presentAdlMmioRows(const IntelMemorySnapshot &s) {
+    table_->setColumnCount(7);
+    table_->setHorizontalHeaderLabels({"Field","Buffered value","Published value","Offset","Bits","Accessor return","Trace status"});
+    const auto &fields = adl_mmio::fields();
+    table_->setRowCount(int(fields.size()));
+    for (unsigned i = 0; i < fields.size(); ++i) {
+        const auto &field = fields[i];
+        const auto &r = s.adlResults[i];
+        const QString value = r.hasReply ? QString::number(s.values[i].encoded) : QString("—");
+        const QString state = QString::fromLatin1(adl_mmio::rowStatus(s,i)).replace('_',' ');
+        const QStringList cells = {QString::fromLatin1(field.name),value,s.adl.mmioSetTextObserved ? value : QString("—"),
+            hexValue(s.adlTppdOffset - 0xe000 + field.offset,4),QString("%1:%2").arg(field.high).arg(field.low),
+            r.hasReply ? hexValue(r.lastReply,4) : QString("—"),state};
+        for (int col = 0; col < cells.size(); ++col) table_->setItem(int(i),col,new QTableWidgetItem(cells[col]));
+    }
+    context_->setText(QString("intel_memtime::timings_adl · controller %1 / channel 0 · %2 of 4 MMIO calls recorded")
+        .arg(s.adlTppdOffset == 0xe000 ? 0 : 1).arg(unsigned(s.adl.mmioRows.size())));
+    status_->setText(s.adl.mmioSetTextObserved ? "The capture records the final text update." :
+        s.adl.mmioCaptureTimedOut ? "The capture timed out in the completion poll. Earlier buffered values are shown." :
+        "The final text update is unobserved. The buffer column shows values from the captured calls.");
+}
 void IntelMemoryPanel::present(const IntelMemorySnapshot &s) {
     capture_ = QByteArray::fromStdString(intelMemoryJson(s)); copy_->setEnabled(true); save_->setEnabled(true);
     if (s.adlMailbox) { presentAdlTimings(s); return; }
+    if (s.adlMmioGroup) { presentAdlMmioRows(s); return; }
     table_->setColumnCount(6);
     table_->setHorizontalHeaderLabels({"Field","Value","Unit","Offset","Bits","Register (hex)"});
     const auto &fields = intelMemoryFields(s.version); table_->setRowCount(int(fields.size()));

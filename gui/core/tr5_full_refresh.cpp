@@ -101,7 +101,7 @@ void appendRetainedFields(const capture_json::Json &full, unsigned clocksDone, b
 }
 
 void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bus,
-                          BoardPanelResult &result) {
+                          Tr5LoadlineSimulation &loadlines, BoardPanelResult &result) {
     using namespace capture_json;
     const auto &full = inputs.at("full_refresh");
     check(full.kind == Json::Object, "Expected TR5 full_refresh inputs");
@@ -110,9 +110,6 @@ void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bu
     check(clockProbe.kind == Json::Boolean, "Expected the D2 probe response");
     const bool fd0Visible = clockProbe.text == "true";
     const auto clocks = parseClockGeneratorFixture(full);
-    const auto board = matchTr5Board(result.pciVendor, result.dmiProduct);
-    check(board != Tr5Board::Unsupported, "Full refresh requires a matching TR5 board");
-    auto loadlines = parseTr5LoadlineSimulation(board, full);
     const auto wait = configureFullRefresh(full, bus, loadlines);
     result.panel = "tr5_mb2";
     result.firstEnableReadback = -1;
@@ -171,6 +168,14 @@ void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bu
     result.firstEnableReadback = (sampled.enableByte & 8) ? 1 : 0;
     result.fields.emplace_back("checkBox", "Enable", "EC[bank=0x02 reg=0x5d]=" + hexByte(sampled.enableByte),
                                result.firstEnableReadback ? "true" : "false");
+}
+
+void appendTr5FullRefresh(const capture_json::Json &inputs, Tr5FirstApplyBus &bus,
+                          BoardPanelResult &result) {
+    const auto board = matchTr5Board(result.pciVendor, result.dmiProduct);
+    capture_json::check(board != Tr5Board::Unsupported, "Full refresh requires a matching TR5 board");
+    auto loadlines = parseTr5LoadlineSimulation(board, inputs.at("full_refresh"));
+    appendTr5FullRefresh(inputs, bus, loadlines, result);
 }
 
 void decodeTr5FullRefresh(const capture_json::Json &inputs, BoardPanelResult &result) {

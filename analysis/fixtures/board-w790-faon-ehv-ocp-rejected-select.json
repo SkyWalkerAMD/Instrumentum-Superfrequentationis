@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "faon-ehv-ocp-apply",
+  "inputs": {
+    "edits": {
+      "lineEdit_22": "123",
+      "lineEdit_23": "456"
+    },
+    "device": {
+      "address": 188,
+      "command": 70,
+      "page_words": [41251, 62550],
+      "initial_page": 0,
+      "write_page_select_accepts": [true, false],
+      "read_page_select_accepts": [true, true]
+    }
+  }
+}
