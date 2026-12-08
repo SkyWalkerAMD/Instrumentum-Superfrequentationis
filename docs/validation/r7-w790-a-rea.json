@@ -1,0 +1,5106 @@
+{
+  "platform": "W790",
+  "track": "R7 A",
+  "hardware_accessed": false,
+  "baseline_commit": "ef08469",
+  "panel": "w790_mb",
+  "controls": {
+    "faon": {
+      "caption": "FAON_1.0v_In",
+      "edit": "lineEdit_3",
+      "value": "label_10",
+      "row": 2,
+      "page": 0,
+      "base_mv": 250,
+      "quantum_mv": 5,
+      "pe_caller_limit_mv": 1800
+    },
+    "ehv": {
+      "caption": "EHV_1.8v_In",
+      "edit": "lineEdit_4",
+      "value": "label_11",
+      "row": 3,
+      "page": 1,
+      "base_mv": 500,
+      "quantum_mv": 10,
+      "pe_caller_limit_mv": 2800
+    }
+  },
+  "controller": {
+    "class": "vrm1528",
+    "board_offset": "0x38",
+    "address": "0xbc"
+  },
+  "originals": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "coordinate": "ELF VA",
+      "functions": {
+        "apply": {
+          "address": "0xa2d180",
+          "size": 2290,
+          "sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "qt_metacall": {
+          "address": "0xa7c570",
+          "size": 93,
+          "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+        },
+        "read_ehv": {
+          "address": "0x3c8310",
+          "size": 416,
+          "sha256": "0a36d321f02310ddcc57318b5afda413534203ee972cc2957626058bf437d46a"
+        },
+        "read_faon": {
+          "address": "0x3c7fd0",
+          "size": 409,
+          "sha256": "1763654c75ac6a750edcdb92be5c6623d5defbe2dc4a263ada48b0f003016b18"
+        },
+        "read_fivra": {
+          "address": "0x3c84b0",
+          "size": 416,
+          "sha256": "9d7ca8e9fce039ab31bb895ba45e47290a9c465251b45ac43d36b845cf746fde"
+        },
+        "read_vcore": {
+          "address": "0x3c8170",
+          "size": 413,
+          "sha256": "7dd9afe0623bf8faa1c5acdda29232ca0ff45543981ef1562c5deb5b5cb53779"
+        },
+        "refresh": {
+          "address": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        }
+      },
+      "instruction_windows": {
+        "board_ctor_vrm1528": {
+          "address": "0xa2cdb9",
+          "size": 9,
+          "bytes": "e8c2b098ff4c896538",
+          "sha256": "364f5d87e81ccf98df14a056c9c8f649c9ca311065eecf19c17722588a44aa99",
+          "instructions": [
+            {
+              "address": "0xa2cdb9",
+              "opcode": "call",
+              "operands": "0x3b7e80",
+              "bytes": "e8c2b098ff"
+            },
+            {
+              "address": "0xa2cdbe",
+              "opcode": "mov",
+              "operands": "qword ptr [rbp + 0x38], r12",
+              "bytes": "4c896538"
+            }
+          ]
+        },
+        "ehv_caller": {
+          "address": "0xa2d394",
+          "size": 5,
+          "bytes": "89c64c89ef",
+          "sha256": "c25fdce22f0020bb07cf8fcfd73a23159f0a15fe28ad4b4ce9332a6ea5bc972b",
+          "instructions": [
+            {
+              "address": "0xa2d394",
+              "opcode": "mov",
+              "operands": "esi, eax",
+              "bytes": "89c6"
+            },
+            {
+              "address": "0xa2d396",
+              "opcode": "mov",
+              "operands": "rdi, r13",
+              "bytes": "4c89ef"
+            }
+          ]
+        },
+        "ehv_edit_identity": {
+          "address": "0xa28779",
+          "size": 16,
+          "bytes": "4c897b30ba0a000000488d358854c000",
+          "sha256": "f62dbce5ac50d0a48da09897783637976f5d0bcf8c46b2548b5bb5d5a676c998",
+          "instructions": [
+            {
+              "address": "0xa28779",
+              "opcode": "mov",
+              "operands": "qword ptr [rbx + 0x30], r15",
+              "bytes": "4c897b30"
+            },
+            {
+              "address": "0xa2877d",
+              "opcode": "mov",
+              "operands": "edx, 0xa",
+              "bytes": "ba0a000000"
+            },
+            {
+              "address": "0xa28782",
+              "opcode": "lea",
+              "operands": "rsi, [rip + 0xc05488]",
+              "bytes": "488d358854c000"
+            }
+          ]
+        },
+        "ehv_edit_object": {
+          "address": "0xa2d375",
+          "size": 16,
+          "bytes": "488b70304c89e74c8b6d38e84bf33a00",
+          "sha256": "a99ddaf50e868f68703d2d486bf2ab96e29477ba4c7fc8abd9b8563b00a0a7e3",
+          "instructions": [
+            {
+              "address": "0xa2d375",
+              "opcode": "mov",
+              "operands": "rsi, qword ptr [rax + 0x30]",
+              "bytes": "488b7030"
+            },
+            {
+              "address": "0xa2d379",
+              "opcode": "mov",
+              "operands": "rdi, r12",
+              "bytes": "4c89e7"
+            },
+            {
+              "address": "0xa2d37c",
+              "opcode": "mov",
+              "operands": "r13, qword ptr [rbp + 0x38]",
+              "bytes": "4c8b6d38"
+            },
+            {
+              "address": "0xa2d380",
+              "opcode": "call",
+              "operands": "0xddc6d0",
+              "bytes": "e84bf33a00"
+            }
+          ]
+        },
+        "ehv_grid": {
+          "address": "0x3c6676",
+          "size": 28,
+          "bytes": "8db30cfeffff4863c6c1fe1f4869c06766666648c1f82229f083c001",
+          "sha256": "9cfadb2aa3d96290c09f6d35a8611e06877198222598c24caa1d553779807ad4",
+          "instructions": [
+            {
+              "address": "0x3c6676",
+              "opcode": "lea",
+              "operands": "esi, [rbx - 0x1f4]",
+              "bytes": "8db30cfeffff"
+            },
+            {
+              "address": "0x3c667c",
+              "opcode": "movsxd",
+              "operands": "rax, esi",
+              "bytes": "4863c6"
+            },
+            {
+              "address": "0x3c667f",
+              "opcode": "sar",
+              "operands": "esi, 0x1f",
+              "bytes": "c1fe1f"
+            },
+            {
+              "address": "0x3c6682",
+              "opcode": "imul",
+              "operands": "rax, rax, 0x66666667",
+              "bytes": "4869c067666666"
+            },
+            {
+              "address": "0x3c6689",
+              "opcode": "sar",
+              "operands": "rax, 0x22",
+              "bytes": "48c1f822"
+            },
+            {
+              "address": "0x3c668d",
+              "opcode": "sub",
+              "operands": "eax, esi",
+              "bytes": "29f0"
+            },
+            {
+              "address": "0x3c668f",
+              "opcode": "add",
+              "operands": "eax, 1",
+              "bytes": "83c001"
+            }
+          ]
+        },
+        "ehv_grid_row3_col1": {
+          "address": "0xa28df4",
+          "size": 21,
+          "bytes": "41b801000000b901000000ba03000000e807602f00",
+          "sha256": "8304fbbad8423bdf0c71cd278c2d2c8470edb06aea246348a34736e51d761887",
+          "instructions": [
+            {
+              "address": "0xa28df4",
+              "opcode": "mov",
+              "operands": "r8d, 1",
+              "bytes": "41b801000000"
+            },
+            {
+              "address": "0xa28dfa",
+              "opcode": "mov",
+              "operands": "ecx, 1",
+              "bytes": "b901000000"
+            },
+            {
+              "address": "0xa28dff",
+              "opcode": "mov",
+              "operands": "edx, 3",
+              "bytes": "ba03000000"
+            },
+            {
+              "address": "0xa28e04",
+              "opcode": "call",
+              "operands": "0xd1ee10",
+              "bytes": "e807602f00"
+            }
+          ]
+        },
+        "ehv_label_identity": {
+          "address": "0xa28d87",
+          "size": 19,
+          "bytes": "4c89bb88000000ba08000000488d35bd4fc000",
+          "sha256": "b0d7bc96038b1dfa5bd866ce37b511b0f8bb689ca8de7071f28212e5ee65db20",
+          "instructions": [
+            {
+              "address": "0xa28d87",
+              "opcode": "mov",
+              "operands": "qword ptr [rbx + 0x88], r15",
+              "bytes": "4c89bb88000000"
+            },
+            {
+              "address": "0xa28d8e",
+              "opcode": "mov",
+              "operands": "edx, 8",
+              "bytes": "ba08000000"
+            },
+            {
+              "address": "0xa28d93",
+              "opcode": "lea",
+              "operands": "rsi, [rip + 0xc04fbd]",
+              "bytes": "488d35bd4fc000"
+            }
+          ]
+        },
+        "ehv_publish": {
+          "address": "0xa2c679",
+          "size": 23,
+          "bytes": "4c8ba888000000e84b56a0004889ee4c89efe8809f3a00",
+          "sha256": "c4a17da46379845e56189c0a401413792032d7fac009fa65b81a03c4dedbbbcb",
+          "instructions": [
+            {
+              "address": "0xa2c679",
+              "opcode": "mov",
+              "operands": "r13, qword ptr [rax + 0x88]",
+              "bytes": "4c8ba888000000"
+            },
+            {
+              "address": "0xa2c680",
+              "opcode": "call",
+              "operands": "0x1431cd0",
+              "bytes": "e84b56a000"
+            },
+            {
+              "address": "0xa2c685",
+              "opcode": "mov",
+              "operands": "rsi, rbp",
+              "bytes": "4889ee"
+            },
+            {
+              "address": "0xa2c688",
+              "opcode": "mov",
+              "operands": "rdi, r13",
+              "bytes": "4c89ef"
+            },
+            {
+              "address": "0xa2c68b",
+              "opcode": "call",
+              "operands": "0xdd6610",
+              "bytes": "e8809f3a00"
+            }
+          ]
+        },
+        "ehv_reader_result": {
+          "address": "0x3c8429",
+          "size": 28,
+          "bytes": "0fb740024531ed6625ff0f740f0fb7c08d4480fb448dac00f4010000",
+          "sha256": "7b07ecab98b32aa5a4216dfb33334cb3b69abf4c91e0857ad536b5e4860117fd",
+          "instructions": [
+            {
+              "address": "0x3c8429",
+              "opcode": "movzx",
+              "operands": "eax, word ptr [rax + 2]",
+              "bytes": "0fb74002"
+            },
+            {
+              "address": "0x3c842d",
+              "opcode": "xor",
+              "operands": "r13d, r13d",
+              "bytes": "4531ed"
+            },
+            {
+              "address": "0x3c8430",
+              "opcode": "and",
+              "operands": "ax, 0xfff",
+              "bytes": "6625ff0f"
+            },
+            {
+              "address": "0x3c8434",
+              "opcode": "je",
+              "operands": "0x3c8445",
+              "bytes": "740f"
+            },
+            {
+              "address": "0x3c8436",
+              "opcode": "movzx",
+              "operands": "eax, ax",
+              "bytes": "0fb7c0"
+            },
+            {
+              "address": "0x3c8439",
+              "opcode": "lea",
+              "operands": "eax, [rax + rax*4 - 5]",
+              "bytes": "8d4480fb"
+            },
+            {
+              "address": "0x3c843d",
+              "opcode": "lea",
+              "operands": "r13d, [rax + rax + 0x1f4]",
+              "bytes": "448dac00f4010000"
+            }
+          ]
+        },
+        "faon_caller": {
+          "address": "0xa2d30f",
+          "size": 5,
+          "bytes": "89c64c89ef",
+          "sha256": "c25fdce22f0020bb07cf8fcfd73a23159f0a15fe28ad4b4ce9332a6ea5bc972b",
+          "instructions": [
+            {
+              "address": "0xa2d30f",
+              "opcode": "mov",
+              "operands": "esi, eax",
+              "bytes": "89c6"
+            },
+            {
+              "address": "0xa2d311",
+              "opcode": "mov",
+              "operands": "rdi, r13",
+              "bytes": "4c89ef"
+            }
+          ]
+        },
+        "faon_edit_identity": {
+          "address": "0xa286ff",
+          "size": 16,
+          "bytes": "4c897b28ba0a000000488d35f754c000",
+          "sha256": "d86fabb40f6ebfcd876105b8a2f4c626fb8e90a169cf078813e71a0917d15271",
+          "instructions": [
+            {
+              "address": "0xa286ff",
+              "opcode": "mov",
+              "operands": "qword ptr [rbx + 0x28], r15",
+              "bytes": "4c897b28"
+            },
+            {
+              "address": "0xa28703",
+              "opcode": "mov",
+              "operands": "edx, 0xa",
+              "bytes": "ba0a000000"
+            },
+            {
+              "address": "0xa28708",
+              "opcode": "lea",
+              "operands": "rsi, [rip + 0xc054f7]",
+              "bytes": "488d35f754c000"
+            }
+          ]
+        },
+        "faon_edit_object": {
+          "address": "0xa2d2f0",
+          "size": 16,
+          "bytes": "488b70284c89e74c8b6d38e8d0f33a00",
+          "sha256": "d3647b017fbf8d16db8c7f4f6fba1ad79fe3946108e185420c10691eb7d0d630",
+          "instructions": [
+            {
+              "address": "0xa2d2f0",
+              "opcode": "mov",
+              "operands": "rsi, qword ptr [rax + 0x28]",
+              "bytes": "488b7028"
+            },
+            {
+              "address": "0xa2d2f4",
+              "opcode": "mov",
+              "operands": "rdi, r12",
+              "bytes": "4c89e7"
+            },
+            {
+              "address": "0xa2d2f7",
+              "opcode": "mov",
+              "operands": "r13, qword ptr [rbp + 0x38]",
+              "bytes": "4c8b6d38"
+            },
+            {
+              "address": "0xa2d2fb",
+              "opcode": "call",
+              "operands": "0xddc6d0",
+              "bytes": "e8d0f33a00"
+            }
+          ]
+        },
+        "faon_ehv_read_calls": {
+          "address": "0xa2c450",
+          "size": 24,
+          "bytes": "488b7b384189c6e874bb99ff488b7b384189c5e8a8be99ff",
+          "sha256": "25e8af5ee8a7d9c7dbf5002dffe1ea04e75b540137ddcb48ebca84c07c32003b",
+          "instructions": [
+            {
+              "address": "0xa2c450",
+              "opcode": "mov",
+              "operands": "rdi, qword ptr [rbx + 0x38]",
+              "bytes": "488b7b38"
+            },
+            {
+              "address": "0xa2c454",
+              "opcode": "mov",
+              "operands": "r14d, eax",
+              "bytes": "4189c6"
+            },
+            {
+              "address": "0xa2c457",
+              "opcode": "call",
+              "operands": "0x3c7fd0",
+              "bytes": "e874bb99ff"
+            },
+            {
+              "address": "0xa2c45c",
+              "opcode": "mov",
+              "operands": "rdi, qword ptr [rbx + 0x38]",
+              "bytes": "488b7b38"
+            },
+            {
+              "address": "0xa2c460",
+              "opcode": "mov",
+              "operands": "r13d, eax",
+              "bytes": "4189c5"
+            },
+            {
+              "address": "0xa2c463",
+              "opcode": "call",
+              "operands": "0x3c8310",
+              "bytes": "e8a8be99ff"
+            }
+          ]
+        },
+        "faon_grid": {
+          "address": "0x3c68a3",
+          "size": 28,
+          "bytes": "8db306ffffff4863c6c1fe1f4869c06766666648c1f82129f083c001",
+          "sha256": "45e1856252707ae2ea18f3204a5bff0517b79732ac490686c06949a11fa5aaef",
+          "instructions": [
+            {
+              "address": "0x3c68a3",
+              "opcode": "lea",
+              "operands": "esi, [rbx - 0xfa]",
+              "bytes": "8db306ffffff"
+            },
+            {
+              "address": "0x3c68a9",
+              "opcode": "movsxd",
+              "operands": "rax, esi",
+              "bytes": "4863c6"
+            },
+            {
+              "address": "0x3c68ac",
+              "opcode": "sar",
+              "operands": "esi, 0x1f",
+              "bytes": "c1fe1f"
+            },
+            {
+              "address": "0x3c68af",
+              "opcode": "imul",
+              "operands": "rax, rax, 0x66666667",
+              "bytes": "4869c067666666"
+            },
+            {
+              "address": "0x3c68b6",
+              "opcode": "sar",
+              "operands": "rax, 0x21",
+              "bytes": "48c1f821"
+            },
+            {
+              "address": "0x3c68ba",
+              "opcode": "sub",
+              "operands": "eax, esi",
+              "bytes": "29f0"
+            },
+            {
+              "address": "0x3c68bc",
+              "opcode": "add",
+              "operands": "eax, 1",
+              "bytes": "83c001"
+            }
+          ]
+        },
+        "faon_grid_row2_col1": {
+          "address": "0xa28a69",
+          "size": 21,
+          "bytes": "41b801000000b901000000ba02000000e892632f00",
+          "sha256": "267f030313b867c01ded6fb4f274fbf183402645ec9a7e5e4e0fb25356756ca5",
+          "instructions": [
+            {
+              "address": "0xa28a69",
+              "opcode": "mov",
+              "operands": "r8d, 1",
+              "bytes": "41b801000000"
+            },
+            {
+              "address": "0xa28a6f",
+              "opcode": "mov",
+              "operands": "ecx, 1",
+              "bytes": "b901000000"
+            },
+            {
+              "address": "0xa28a74",
+              "opcode": "mov",
+              "operands": "edx, 2",
+              "bytes": "ba02000000"
+            },
+            {
+              "address": "0xa28a79",
+              "opcode": "call",
+              "operands": "0xd1ee10",
+              "bytes": "e892632f00"
+            }
+          ]
+        },
+        "faon_label_identity": {
+          "address": "0xa28a05",
+          "size": 16,
+          "bytes": "4c897b58ba08000000488d353953c000",
+          "sha256": "527b9cad23298148d72f474a1042a137ef9fa43aaf4e08c11fcf40b97fe2b0ec",
+          "instructions": [
+            {
+              "address": "0xa28a05",
+              "opcode": "mov",
+              "operands": "qword ptr [rbx + 0x58], r15",
+              "bytes": "4c897b58"
+            },
+            {
+              "address": "0xa28a09",
+              "opcode": "mov",
+              "operands": "edx, 8",
+              "bytes": "ba08000000"
+            },
+            {
+              "address": "0xa28a0e",
+              "opcode": "lea",
+              "operands": "rsi, [rip + 0xc05339]",
+              "bytes": "488d353953c000"
+            }
+          ]
+        },
+        "faon_publish": {
+          "address": "0xa2c633",
+          "size": 20,
+          "bytes": "4c8b7058e89456a0004889ee4c89f7e8c99f3a00",
+          "sha256": "db1f3a86478b7668fa566fe6cb48d3bb5019e511aec52eb6e5409a4783ad539c",
+          "instructions": [
+            {
+              "address": "0xa2c633",
+              "opcode": "mov",
+              "operands": "r14, qword ptr [rax + 0x58]",
+              "bytes": "4c8b7058"
+            },
+            {
+              "address": "0xa2c637",
+              "opcode": "call",
+              "operands": "0x1431cd0",
+              "bytes": "e89456a000"
+            },
+            {
+              "address": "0xa2c63c",
+              "opcode": "mov",
+              "operands": "rsi, rbp",
+              "bytes": "4889ee"
+            },
+            {
+              "address": "0xa2c63f",
+              "opcode": "mov",
+              "operands": "rdi, r14",
+              "bytes": "4c89f7"
+            },
+            {
+              "address": "0xa2c642",
+              "opcode": "call",
+              "operands": "0xdd6610",
+              "bytes": "e8c99f3a00"
+            }
+          ]
+        },
+        "faon_reader_result": {
+          "address": "0x3c80e6",
+          "size": 24,
+          "bytes": "0fb740024531ed6625ff0f740b0fb7c0448dac80f5000000",
+          "sha256": "8b4540acc69a23d7cf9a3a59d37ab0dc9afc0a48d9a89d584c28549ae6b84a9f",
+          "instructions": [
+            {
+              "address": "0x3c80e6",
+              "opcode": "movzx",
+              "operands": "eax, word ptr [rax + 2]",
+              "bytes": "0fb74002"
+            },
+            {
+              "address": "0x3c80ea",
+              "opcode": "xor",
+              "operands": "r13d, r13d",
+              "bytes": "4531ed"
+            },
+            {
+              "address": "0x3c80ed",
+              "opcode": "and",
+              "operands": "ax, 0xfff",
+              "bytes": "6625ff0f"
+            },
+            {
+              "address": "0x3c80f1",
+              "opcode": "je",
+              "operands": "0x3c80fe",
+              "bytes": "740b"
+            },
+            {
+              "address": "0x3c80f3",
+              "opcode": "movzx",
+              "operands": "eax, ax",
+              "bytes": "0fb7c0"
+            },
+            {
+              "address": "0x3c80f6",
+              "opcode": "lea",
+              "operands": "r13d, [rax + rax*4 + 0xf5]",
+              "bytes": "448dac80f5000000"
+            }
+          ]
+        },
+        "first_apply_jump": {
+          "address": "0xa7c5c0",
+          "size": 5,
+          "bytes": "e9bb0bfbff",
+          "sha256": "59bba6bdb0bdcfa4888efe180f9aa640134eca53b6434d9df6ca772984dc274d",
+          "instructions": [
+            {
+              "address": "0xa7c5c0",
+              "opcode": "jmp",
+              "operands": "0xa2d180",
+              "bytes": "e9bb0bfbff"
+            }
+          ]
+        },
+        "neighbor_ctor_prefix": {
+          "address": "0x3b6da0",
+          "size": 19,
+          "bytes": "f30f1efab8be3300005331d24889fb66894704",
+          "sha256": "2c05dfdac0cd93f1bb14ca4f4927a3d50a94db7b2af9ddf92b7748b2478165d8",
+          "instructions": [
+            {
+              "address": "0x3b6da0",
+              "opcode": "endbr64",
+              "operands": "",
+              "bytes": "f30f1efa"
+            },
+            {
+              "address": "0x3b6da4",
+              "opcode": "mov",
+              "operands": "eax, 0x33be",
+              "bytes": "b8be330000"
+            },
+            {
+              "address": "0x3b6da9",
+              "opcode": "push",
+              "operands": "rbx",
+              "bytes": "53"
+            },
+            {
+              "address": "0x3b6daa",
+              "opcode": "xor",
+              "operands": "edx, edx",
+              "bytes": "31d2"
+            },
+            {
+              "address": "0x3b6dac",
+              "opcode": "mov",
+              "operands": "rbx, rdi",
+              "bytes": "4889fb"
+            },
+            {
+              "address": "0x3b6daf",
+              "opcode": "mov",
+              "operands": "word ptr [rdi + 4], ax",
+              "bytes": "66894704"
+            }
+          ]
+        },
+        "target_ctor_prefix": {
+          "address": "0x3b7e80",
+          "size": 19,
+          "bytes": "f30f1efab8bc3300005331d24889fb66894704",
+          "sha256": "19f20e63100b97aaa9a07aab8bcc29b751b05f7d55be4bc3d273560b9272d3a7",
+          "instructions": [
+            {
+              "address": "0x3b7e80",
+              "opcode": "endbr64",
+              "operands": "",
+              "bytes": "f30f1efa"
+            },
+            {
+              "address": "0x3b7e84",
+              "opcode": "mov",
+              "operands": "eax, 0x33bc",
+              "bytes": "b8bc330000"
+            },
+            {
+              "address": "0x3b7e89",
+              "opcode": "push",
+              "operands": "rbx",
+              "bytes": "53"
+            },
+            {
+              "address": "0x3b7e8a",
+              "opcode": "xor",
+              "operands": "edx, edx",
+              "bytes": "31d2"
+            },
+            {
+              "address": "0x3b7e8c",
+              "opcode": "mov",
+              "operands": "rbx, rdi",
+              "bytes": "4889fb"
+            },
+            {
+              "address": "0x3b7e8f",
+              "opcode": "mov",
+              "operands": "word ptr [rdi + 4], ax",
+              "bytes": "66894704"
+            }
+          ]
+        }
+      },
+      "ui_names": {
+        "lineEdit_3": {
+          "instruction": "0xa28708",
+          "literal": "0x162dc06",
+          "bytes": "488d35f754c000"
+        },
+        "lineEdit_4": {
+          "instruction": "0xa28782",
+          "literal": "0x162dc11",
+          "bytes": "488d358854c000"
+        },
+        "label_10": {
+          "instruction": "0xa28a0e",
+          "literal": "0x162dd4e",
+          "bytes": "488d353953c000"
+        },
+        "label_11": {
+          "instruction": "0xa28d93",
+          "literal": "0x162dd57",
+          "bytes": "488d35bd4fc000"
+        },
+        "FAON_1.0v_In": {
+          "instruction": "0xa2733a",
+          "literal": "0x166800f",
+          "bytes": "4c8d2dce0cc400"
+        },
+        "EHV_1.8v_In": {
+          "instruction": "0xa27389",
+          "literal": "0x166801c",
+          "bytes": "4c8d3d8c0cc400"
+        },
+        "pushButton": {
+          "instruction": "0xa28f6e",
+          "literal": "0x162db9e",
+          "bytes": "488d35294cc000"
+        },
+        "Apply": {
+          "instruction": "0xa27617",
+          "literal": "0x162db2d",
+          "bytes": "488d150f65c000"
+        },
+        "MV": {
+          "instruction": "0xa272ad",
+          "literal": "0x162db51",
+          "bytes": "488d159d68c000"
+        }
+      }
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "coordinate": "RVA",
+      "functions": {
+        "apply": {
+          "address": "0xd5b490",
+          "size": 1276,
+          "sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        },
+        "qt_metacall": {
+          "address": "0xda2770",
+          "size": 71,
+          "sha256": "ca69728fa2c174d6a96e094fc6e593d272d10cef4f856bb1a0897caea20350d0"
+        },
+        "read_faon": {
+          "address": "0x43de20",
+          "size": 534,
+          "sha256": "1e9c150ea5b0dd6546ee26b1f1a0fe4f1f6a1c19298cb0516943df2546e5ff92"
+        },
+        "read_fivra_or_ehv": {
+          "address": "0x43ca00",
+          "size": 536,
+          "sha256": "37eca0934fc07cb78cae7f9b5e4eb379445bb4fcd45fd815ce854364648d6dd8"
+        },
+        "read_vcore": {
+          "address": "0x43e040",
+          "size": 536,
+          "sha256": "160de7a40a51ddef7f0e3d0db3fca8f728837be9ec61e18975fddc65b2fb69f8"
+        },
+        "refresh": {
+          "address": "0xd5b990",
+          "size": 1318,
+          "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b"
+        }
+      },
+      "instruction_windows": {
+        "board_ctor_vrm1528": {
+          "address": "0xd5ad6f",
+          "size": 10,
+          "bytes": "e8fc9469ff9048894338",
+          "sha256": "8c68fbda172fe1102200ace014940ef8d266b78dd200a4e7e7b03071bc5efcb7",
+          "instructions": [
+            {
+              "address": "0xd5ad6f",
+              "opcode": "call",
+              "operands": "0x1403f4270",
+              "bytes": "e8fc9469ff"
+            },
+            {
+              "address": "0xd5ad74",
+              "opcode": "nop",
+              "operands": "",
+              "bytes": "90"
+            },
+            {
+              "address": "0xd5ad75",
+              "opcode": "mov",
+              "operands": "qword ptr [rbx + 0x38], rax",
+              "bytes": "48894338"
+            }
+          ]
+        },
+        "ehv_caller": {
+          "address": "0xd5b635",
+          "size": 11,
+          "bytes": "3bde0f47de8bd3488b4f38",
+          "sha256": "f0194597a377bea018914850895e0ae4b084c75d56f625d388bbd6db63554898",
+          "instructions": [
+            {
+              "address": "0xd5b635",
+              "opcode": "cmp",
+              "operands": "ebx, esi",
+              "bytes": "3bde"
+            },
+            {
+              "address": "0xd5b637",
+              "opcode": "cmova",
+              "operands": "ebx, esi",
+              "bytes": "0f47de"
+            },
+            {
+              "address": "0xd5b63a",
+              "opcode": "mov",
+              "operands": "edx, ebx",
+              "bytes": "8bd3"
+            },
+            {
+              "address": "0xd5b63c",
+              "opcode": "mov",
+              "operands": "rcx, qword ptr [rdi + 0x38]",
+              "bytes": "488b4f38"
+            }
+          ]
+        },
+        "ehv_caller_limit": {
+          "address": "0xd5b4ca",
+          "size": 5,
+          "bytes": "bef00a0000",
+          "sha256": "cf2d88ebe577e460610a20586d685c5a546c7d1bf002ef102fdba96a0f4c801f",
+          "instructions": [
+            {
+              "address": "0xd5b4ca",
+              "opcode": "mov",
+              "operands": "esi, 0xaf0",
+              "bytes": "bef00a0000"
+            }
+          ]
+        },
+        "ehv_edit_identity": {
+          "address": "0xd5cce2",
+          "size": 15,
+          "bytes": "49897e30448d43ff488d1537122a00",
+          "sha256": "87837a55e2d07c3dff2f933537b60972c9261646cbad7cecc15b2ad266e460b3",
+          "instructions": [
+            {
+              "address": "0xd5cce2",
+              "opcode": "mov",
+              "operands": "qword ptr [r14 + 0x30], rdi",
+              "bytes": "49897e30"
+            },
+            {
+              "address": "0xd5cce6",
+              "opcode": "lea",
+              "operands": "r8d, [rbx - 1]",
+              "bytes": "448d43ff"
+            },
+            {
+              "address": "0xd5ccea",
+              "opcode": "lea",
+              "operands": "rdx, [rip + 0x2a1237]",
+              "bytes": "488d1537122a00"
+            }
+          ]
+        },
+        "ehv_grid": {
+          "address": "0x44d6a9",
+          "size": 25,
+          "bytes": "8d8b0cfeffffb867666666f7e9c1fa028bcac1e91fffc203ca",
+          "sha256": "12e00d70ccb3c3ce53a12295f409bcd35990723e31414cca479344d51f74fb0f",
+          "instructions": [
+            {
+              "address": "0x44d6a9",
+              "opcode": "lea",
+              "operands": "ecx, [rbx - 0x1f4]",
+              "bytes": "8d8b0cfeffff"
+            },
+            {
+              "address": "0x44d6af",
+              "opcode": "mov",
+              "operands": "eax, 0x66666667",
+              "bytes": "b867666666"
+            },
+            {
+              "address": "0x44d6b4",
+              "opcode": "imul",
+              "operands": "ecx",
+              "bytes": "f7e9"
+            },
+            {
+              "address": "0x44d6b6",
+              "opcode": "sar",
+              "operands": "edx, 2",
+              "bytes": "c1fa02"
+            },
+            {
+              "address": "0x44d6b9",
+              "opcode": "mov",
+              "operands": "ecx, edx",
+              "bytes": "8bca"
+            },
+            {
+              "address": "0x44d6bb",
+              "opcode": "shr",
+              "operands": "ecx, 0x1f",
+              "bytes": "c1e91f"
+            },
+            {
+              "address": "0x44d6be",
+              "opcode": "inc",
+              "operands": "edx",
+              "bytes": "ffc2"
+            },
+            {
+              "address": "0x44d6c0",
+              "opcode": "add",
+              "operands": "ecx, edx",
+              "bytes": "03ca"
+            }
+          ]
+        },
+        "ehv_grid_row3_col1": {
+          "address": "0xd5d306",
+          "size": 25,
+          "bytes": "448d4b01448d4303498b9688000000498b4e48ff1531c62200",
+          "sha256": "7832e3c1417229a1c6f868ec5696bc4aefae3e0c9e78a3fde3e30fd7bf6a96bc",
+          "instructions": [
+            {
+              "address": "0xd5d306",
+              "opcode": "lea",
+              "operands": "r9d, [rbx + 1]",
+              "bytes": "448d4b01"
+            },
+            {
+              "address": "0xd5d30a",
+              "opcode": "lea",
+              "operands": "r8d, [rbx + 3]",
+              "bytes": "448d4303"
+            },
+            {
+              "address": "0xd5d30e",
+              "opcode": "mov",
+              "operands": "rdx, qword ptr [r14 + 0x88]",
+              "bytes": "498b9688000000"
+            },
+            {
+              "address": "0xd5d315",
+              "opcode": "mov",
+              "operands": "rcx, qword ptr [r14 + 0x48]",
+              "bytes": "498b4e48"
+            },
+            {
+              "address": "0xd5d319",
+              "opcode": "call",
+              "operands": "qword ptr [rip + 0x22c631]",
+              "bytes": "ff1531c62200"
+            }
+          ]
+        },
+        "ehv_label_identity": {
+          "address": "0xd5d2b8",
+          "size": 18,
+          "bytes": "4989be88000000448d43ff488d15860b2a00",
+          "sha256": "c41a2c67df6eda2f6867893e42c6f7d563fcb2aef2a6d55bbb29d970bbd0816e",
+          "instructions": [
+            {
+              "address": "0xd5d2b8",
+              "opcode": "mov",
+              "operands": "qword ptr [r14 + 0x88], rdi",
+              "bytes": "4989be88000000"
+            },
+            {
+              "address": "0xd5d2bf",
+              "opcode": "lea",
+              "operands": "r8d, [rbx - 1]",
+              "bytes": "448d43ff"
+            },
+            {
+              "address": "0xd5d2c3",
+              "opcode": "lea",
+              "operands": "rdx, [rip + 0x2a0b86]",
+              "bytes": "488d15860b2a00"
+            }
+          ]
+        },
+        "ehv_publish": {
+          "address": "0xd5bbeb",
+          "size": 39,
+          "bytes": "488b988800000041b80a000000418bd7488d4d48ff1513bb220090488bd0488bcbff1566e52200",
+          "sha256": "8599d77847735b576b93c41094e94faf408ccb77ff5fb5f2aa524dcce2d7e942",
+          "instructions": [
+            {
+              "address": "0xd5bbeb",
+              "opcode": "mov",
+              "operands": "rbx, qword ptr [rax + 0x88]",
+              "bytes": "488b9888000000"
+            },
+            {
+              "address": "0xd5bbf2",
+              "opcode": "mov",
+              "operands": "r8d, 0xa",
+              "bytes": "41b80a000000"
+            },
+            {
+              "address": "0xd5bbf8",
+              "opcode": "mov",
+              "operands": "edx, r15d",
+              "bytes": "418bd7"
+            },
+            {
+              "address": "0xd5bbfb",
+              "opcode": "lea",
+              "operands": "rcx, [rbp + 0x48]",
+              "bytes": "488d4d48"
+            },
+            {
+              "address": "0xd5bbff",
+              "opcode": "call",
+              "operands": "qword ptr [rip + 0x22bb13]",
+              "bytes": "ff1513bb2200"
+            },
+            {
+              "address": "0xd5bc05",
+              "opcode": "nop",
+              "operands": "",
+              "bytes": "90"
+            },
+            {
+              "address": "0xd5bc06",
+              "opcode": "mov",
+              "operands": "rdx, rax",
+              "bytes": "488bd0"
+            },
+            {
+              "address": "0xd5bc09",
+              "opcode": "mov",
+              "operands": "rcx, rbx",
+              "bytes": "488bcb"
+            },
+            {
+              "address": "0xd5bc0c",
+              "opcode": "call",
+              "operands": "qword ptr [rip + 0x22e566]",
+              "bytes": "ff1566e52200"
+            }
+          ]
+        },
+        "ehv_reader_result": {
+          "address": "0x43cb70",
+          "size": 29,
+          "bytes": "0fb65903c1e3080fb641020bd881e3ff0f000074088d43318d1c8003db",
+          "sha256": "0f32dae99d769f1ca3dfc63741573566918fcd71974b557a57ecab01ce3d388b",
+          "instructions": [
+            {
+              "address": "0x43cb70",
+              "opcode": "movzx",
+              "operands": "ebx, byte ptr [rcx + 3]",
+              "bytes": "0fb65903"
+            },
+            {
+              "address": "0x43cb74",
+              "opcode": "shl",
+              "operands": "ebx, 8",
+              "bytes": "c1e308"
+            },
+            {
+              "address": "0x43cb77",
+              "opcode": "movzx",
+              "operands": "eax, byte ptr [rcx + 2]",
+              "bytes": "0fb64102"
+            },
+            {
+              "address": "0x43cb7b",
+              "opcode": "or",
+              "operands": "ebx, eax",
+              "bytes": "0bd8"
+            },
+            {
+              "address": "0x43cb7d",
+              "opcode": "and",
+              "operands": "ebx, 0xfff",
+              "bytes": "81e3ff0f0000"
+            },
+            {
+              "address": "0x43cb83",
+              "opcode": "je",
+              "operands": "0x14043cb8d",
+              "bytes": "7408"
+            },
+            {
+              "address": "0x43cb85",
+              "opcode": "lea",
+              "operands": "eax, [rbx + 0x31]",
+              "bytes": "8d4331"
+            },
+            {
+              "address": "0x43cb88",
+              "opcode": "lea",
+              "operands": "ebx, [rax + rax*4]",
+              "bytes": "8d1c80"
+            },
+            {
+              "address": "0x43cb8b",
+              "opcode": "add",
+              "operands": "ebx, ebx",
+              "bytes": "03db"
+            }
+          ]
+        },
+        "faon_caller": {
+          "address": "0xd5b5cf",
+          "size": 13,
+          "bytes": "413bde410f47de8bd3488b4f38",
+          "sha256": "67f1dd3663c27f3db9fb2dcc0ade6ab6efecd6436441dfee1ea0d0a8e4a81d84",
+          "instructions": [
+            {
+              "address": "0xd5b5cf",
+              "opcode": "cmp",
+              "operands": "ebx, r14d",
+              "bytes": "413bde"
+            },
+            {
+              "address": "0xd5b5d2",
+              "opcode": "cmova",
+              "operands": "ebx, r14d",
+              "bytes": "410f47de"
+            },
+            {
+              "address": "0xd5b5d6",
+              "opcode": "mov",
+              "operands": "edx, ebx",
+              "bytes": "8bd3"
+            },
+            {
+              "address": "0xd5b5d8",
+              "opcode": "mov",
+              "operands": "rcx, qword ptr [rdi + 0x38]",
+              "bytes": "488b4f38"
+            }
+          ]
+        },
+        "faon_caller_limit": {
+          "address": "0xd5b597",
+          "size": 6,
+          "bytes": "41be08070000",
+          "sha256": "2231cd5f02f04b499c2ef6cd8b199a803117e2653c4954f04ad298ac26a4d2a7",
+          "instructions": [
+            {
+              "address": "0xd5b597",
+              "opcode": "mov",
+              "operands": "r14d, 0x708",
+              "bytes": "41be08070000"
+            }
+          ]
+        },
+        "faon_edit_identity": {
+          "address": "0xd5cc63",
+          "size": 15,
+          "bytes": "49897e28448d43ff488d15a6122a00",
+          "sha256": "7f6f7450d3cbc86d41cabf62ae4979c4ee23f123400383add42ba0dea091b3fe",
+          "instructions": [
+            {
+              "address": "0xd5cc63",
+              "opcode": "mov",
+              "operands": "qword ptr [r14 + 0x28], rdi",
+              "bytes": "49897e28"
+            },
+            {
+              "address": "0xd5cc67",
+              "opcode": "lea",
+              "operands": "r8d, [rbx - 1]",
+              "bytes": "448d43ff"
+            },
+            {
+              "address": "0xd5cc6b",
+              "opcode": "lea",
+              "operands": "rdx, [rip + 0x2a12a6]",
+              "bytes": "488d15a6122a00"
+            }
+          ]
+        },
+        "faon_ehv_read_calls": {
+          "address": "0xd5ba41",
+          "size": 21,
+          "bytes": "488b4b38e8d6236eff448bf0488b4b38e8aa0f6eff",
+          "sha256": "38df3d2e2824b1046af917d661d5c1bd9f721695a9a1bfa02bd3e0dd6382a0b8",
+          "instructions": [
+            {
+              "address": "0xd5ba41",
+              "opcode": "mov",
+              "operands": "rcx, qword ptr [rbx + 0x38]",
+              "bytes": "488b4b38"
+            },
+            {
+              "address": "0xd5ba45",
+              "opcode": "call",
+              "operands": "0x14043de20",
+              "bytes": "e8d6236eff"
+            },
+            {
+              "address": "0xd5ba4a",
+              "opcode": "mov",
+              "operands": "r14d, eax",
+              "bytes": "448bf0"
+            },
+            {
+              "address": "0xd5ba4d",
+              "opcode": "mov",
+              "operands": "rcx, qword ptr [rbx + 0x38]",
+              "bytes": "488b4b38"
+            },
+            {
+              "address": "0xd5ba51",
+              "opcode": "call",
+              "operands": "0x14043ca00",
+              "bytes": "e8aa0f6eff"
+            }
+          ]
+        },
+        "faon_grid": {
+          "address": "0x44e9f9",
+          "size": 24,
+          "bytes": "8d8b06ffffffb867666666f7e9d1fa8bcac1e91fffc203ca",
+          "sha256": "c620075ca3c5846a0a932593891c7dcb6c44047a9138a55d9b2480592b2b78d4",
+          "instructions": [
+            {
+              "address": "0x44e9f9",
+              "opcode": "lea",
+              "operands": "ecx, [rbx - 0xfa]",
+              "bytes": "8d8b06ffffff"
+            },
+            {
+              "address": "0x44e9ff",
+              "opcode": "mov",
+              "operands": "eax, 0x66666667",
+              "bytes": "b867666666"
+            },
+            {
+              "address": "0x44ea04",
+              "opcode": "imul",
+              "operands": "ecx",
+              "bytes": "f7e9"
+            },
+            {
+              "address": "0x44ea06",
+              "opcode": "sar",
+              "operands": "edx, 1",
+              "bytes": "d1fa"
+            },
+            {
+              "address": "0x44ea08",
+              "opcode": "mov",
+              "operands": "ecx, edx",
+              "bytes": "8bca"
+            },
+            {
+              "address": "0x44ea0a",
+              "opcode": "shr",
+              "operands": "ecx, 0x1f",
+              "bytes": "c1e91f"
+            },
+            {
+              "address": "0x44ea0d",
+              "opcode": "inc",
+              "operands": "edx",
+              "bytes": "ffc2"
+            },
+            {
+              "address": "0x44ea0f",
+              "opcode": "add",
+              "operands": "ecx, edx",
+              "bytes": "03ca"
+            }
+          ]
+        },
+        "faon_grid_row2_col1": {
+          "address": "0xd5cfc7",
+          "size": 22,
+          "bytes": "448d4b01448d4302498b5658498b4e48ff1573c92200",
+          "sha256": "b15208bd797d2f69cfd4668437686896b73479bb047b89ee8e61b2156571b121",
+          "instructions": [
+            {
+              "address": "0xd5cfc7",
+              "opcode": "lea",
+              "operands": "r9d, [rbx + 1]",
+              "bytes": "448d4b01"
+            },
+            {
+              "address": "0xd5cfcb",
+              "opcode": "lea",
+              "operands": "r8d, [rbx + 2]",
+              "bytes": "448d4302"
+            },
+            {
+              "address": "0xd5cfcf",
+              "opcode": "mov",
+              "operands": "rdx, qword ptr [r14 + 0x58]",
+              "bytes": "498b5658"
+            },
+            {
+              "address": "0xd5cfd3",
+              "opcode": "mov",
+              "operands": "rcx, qword ptr [r14 + 0x48]",
+              "bytes": "498b4e48"
+            },
+            {
+              "address": "0xd5cfd7",
+              "opcode": "call",
+              "operands": "qword ptr [rip + 0x22c973]",
+              "bytes": "ff1573c92200"
+            }
+          ]
+        },
+        "faon_label_identity": {
+          "address": "0xd5cf7c",
+          "size": 15,
+          "bytes": "49897e58448d43ff488d15ad0e2a00",
+          "sha256": "a3ed8964a99c29a0982ba0f0b57ff480e7386a232112bcc1f7a1b671fcba0866",
+          "instructions": [
+            {
+              "address": "0xd5cf7c",
+              "opcode": "mov",
+              "operands": "qword ptr [r14 + 0x58], rdi",
+              "bytes": "49897e58"
+            },
+            {
+              "address": "0xd5cf80",
+              "opcode": "lea",
+              "operands": "r8d, [rbx - 1]",
+              "bytes": "448d43ff"
+            },
+            {
+              "address": "0xd5cf84",
+              "opcode": "lea",
+              "operands": "rdx, [rip + 0x2a0ead]",
+              "bytes": "488d15ad0e2a00"
+            }
+          ]
+        },
+        "faon_publish": {
+          "address": "0xd5bbb8",
+          "size": 36,
+          "bytes": "488b585841b80a000000418bd6488d4d48ff1549bb220090488bd0488bcbff159ce52200",
+          "sha256": "618f65e45ad802411c8a6e765ce7444e58c55755aeac28ac12c582cbd6f24946",
+          "instructions": [
+            {
+              "address": "0xd5bbb8",
+              "opcode": "mov",
+              "operands": "rbx, qword ptr [rax + 0x58]",
+              "bytes": "488b5858"
+            },
+            {
+              "address": "0xd5bbbc",
+              "opcode": "mov",
+              "operands": "r8d, 0xa",
+              "bytes": "41b80a000000"
+            },
+            {
+              "address": "0xd5bbc2",
+              "opcode": "mov",
+              "operands": "edx, r14d",
+              "bytes": "418bd6"
+            },
+            {
+              "address": "0xd5bbc5",
+              "opcode": "lea",
+              "operands": "rcx, [rbp + 0x48]",
+              "bytes": "488d4d48"
+            },
+            {
+              "address": "0xd5bbc9",
+              "opcode": "call",
+              "operands": "qword ptr [rip + 0x22bb49]",
+              "bytes": "ff1549bb2200"
+            },
+            {
+              "address": "0xd5bbcf",
+              "opcode": "nop",
+              "operands": "",
+              "bytes": "90"
+            },
+            {
+              "address": "0xd5bbd0",
+              "opcode": "mov",
+              "operands": "rdx, rax",
+              "bytes": "488bd0"
+            },
+            {
+              "address": "0xd5bbd3",
+              "opcode": "mov",
+              "operands": "rcx, rbx",
+              "bytes": "488bcb"
+            },
+            {
+              "address": "0xd5bbd6",
+              "opcode": "call",
+              "operands": "qword ptr [rip + 0x22e59c]",
+              "bytes": "ff159ce52200"
+            }
+          ]
+        },
+        "faon_reader_result": {
+          "address": "0x43df90",
+          "size": 27,
+          "bytes": "0fb65903c1e3080fb641020bd881e3ff0f000074068d43318d1c80",
+          "sha256": "b6e1d5762459ec8221afae3b3e1afe767f0e945aad92d3e489348ea95b5ac6ec",
+          "instructions": [
+            {
+              "address": "0x43df90",
+              "opcode": "movzx",
+              "operands": "ebx, byte ptr [rcx + 3]",
+              "bytes": "0fb65903"
+            },
+            {
+              "address": "0x43df94",
+              "opcode": "shl",
+              "operands": "ebx, 8",
+              "bytes": "c1e308"
+            },
+            {
+              "address": "0x43df97",
+              "opcode": "movzx",
+              "operands": "eax, byte ptr [rcx + 2]",
+              "bytes": "0fb64102"
+            },
+            {
+              "address": "0x43df9b",
+              "opcode": "or",
+              "operands": "ebx, eax",
+              "bytes": "0bd8"
+            },
+            {
+              "address": "0x43df9d",
+              "opcode": "and",
+              "operands": "ebx, 0xfff",
+              "bytes": "81e3ff0f0000"
+            },
+            {
+              "address": "0x43dfa3",
+              "opcode": "je",
+              "operands": "0x14043dfab",
+              "bytes": "7406"
+            },
+            {
+              "address": "0x43dfa5",
+              "opcode": "lea",
+              "operands": "eax, [rbx + 0x31]",
+              "bytes": "8d4331"
+            },
+            {
+              "address": "0x43dfa8",
+              "opcode": "lea",
+              "operands": "ebx, [rax + rax*4]",
+              "bytes": "8d1c80"
+            }
+          ]
+        },
+        "first_apply_jump": {
+          "address": "0xda27ac",
+          "size": 5,
+          "bytes": "e9df8cfbff",
+          "sha256": "df52262b71f9ebbc6bef62d64cd4a0d554ae30b823bc838463ec32371c0abc94",
+          "instructions": [
+            {
+              "address": "0xda27ac",
+              "opcode": "jmp",
+              "operands": "0x140d5b490",
+              "bytes": "e9df8cfbff"
+            }
+          ]
+        },
+        "neighbor_ctor_prefix": {
+          "address": "0x3f4700",
+          "size": 14,
+          "bytes": "40534883ec2033c066c74104be33",
+          "sha256": "00abb513ad86fdc22e4f4246d610655401b1d6a4e09f3a18026f83ce19daa2f6",
+          "instructions": [
+            {
+              "address": "0x3f4700",
+              "opcode": "push",
+              "operands": "rbx",
+              "bytes": "4053"
+            },
+            {
+              "address": "0x3f4702",
+              "opcode": "sub",
+              "operands": "rsp, 0x20",
+              "bytes": "4883ec20"
+            },
+            {
+              "address": "0x3f4706",
+              "opcode": "xor",
+              "operands": "eax, eax",
+              "bytes": "33c0"
+            },
+            {
+              "address": "0x3f4708",
+              "opcode": "mov",
+              "operands": "word ptr [rcx + 4], 0x33be",
+              "bytes": "66c74104be33"
+            }
+          ]
+        },
+        "target_ctor_prefix": {
+          "address": "0x3f4270",
+          "size": 14,
+          "bytes": "40534883ec2033c066c74104bc33",
+          "sha256": "6674533960b303ff3f106e725e67a3adac86cc59cbcad1d3e6ad7636de380a33",
+          "instructions": [
+            {
+              "address": "0x3f4270",
+              "opcode": "push",
+              "operands": "rbx",
+              "bytes": "4053"
+            },
+            {
+              "address": "0x3f4272",
+              "opcode": "sub",
+              "operands": "rsp, 0x20",
+              "bytes": "4883ec20"
+            },
+            {
+              "address": "0x3f4276",
+              "opcode": "xor",
+              "operands": "eax, eax",
+              "bytes": "33c0"
+            },
+            {
+              "address": "0x3f4278",
+              "opcode": "mov",
+              "operands": "word ptr [rcx + 4], 0x33bc",
+              "bytes": "66c74104bc33"
+            }
+          ]
+        }
+      },
+      "ui_names": {
+        "lineEdit_3": {
+          "instruction": "0xd5cc6b",
+          "literal": "0xffdf18",
+          "bytes": "488d15a6122a00"
+        },
+        "lineEdit_4": {
+          "instruction": "0xd5ccea",
+          "literal": "0xffdf28",
+          "bytes": "488d1537122a00"
+        },
+        "label_10": {
+          "instruction": "0xd5cf84",
+          "literal": "0xffde38",
+          "bytes": "488d15ad0e2a00"
+        },
+        "label_11": {
+          "instruction": "0xd5d2c3",
+          "literal": "0xffde50",
+          "bytes": "488d15860b2a00"
+        },
+        "FAON_1.0v_In": {
+          "instruction": "0xd5bf9f",
+          "literal": "0x10903a8",
+          "bytes": "4c8d0502443300"
+        },
+        "EHV_1.8v_In": {
+          "instruction": "0xd5bfde",
+          "literal": "0x10903b8",
+          "bytes": "4c8d05d3433300"
+        },
+        "pushButton": {
+          "instruction": "0xd5d47e",
+          "literal": "0xffdcb0",
+          "bytes": "488d152b082a00"
+        },
+        "Apply": {
+          "instruction": "0xd5c1e5",
+          "literal": "0xffdfc0",
+          "bytes": "4c8d05d41d2a00"
+        },
+        "MV": {
+          "instruction": "0xd5bf21",
+          "literal": "0xffdfbc",
+          "bytes": "4c8d0594202a00"
+        }
+      }
+    }
+  },
+  "legacy_quirk": [
+    "w790_mb_numeric_caller_limits_differ_by_os",
+    "applied_after_discard"
+  ],
+  "windows_qt": {
+    "file": "Qt5Core.dll",
+    "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "export": "QString::toUInt",
+    "rva": "0xb68a0",
+    "entry_bytes": "4c8b094c8bd2498b4910418b51044903",
+    "mocked_import": "_errno"
+  },
+  "method": "Original Qt method dispatch, full mainboard Apply and Refresh, four voltage readers, widget call sites and separate setter arithmetic slices run in Unicorn. Fixed four-byte read captures are supplied by an immutable in-memory provider. The two target setters stop at entry as suppressed events. An independent execution of the normal, pre-payload arithmetic verifies each grid index. Unrelated readers and Qt widget side effects are mocked. Each ABI runs its own pinned QString::toUInt implementation for the ordinary decimal corpus. The cap-only probes end immediately before the original writer call. Source names and Qt fields use statically linked original bytes.",
+  "counts": {
+    "paired_panel_inputs": 43,
+    "original_qt_metacall": 86,
+    "original_top_level_apply": 72,
+    "original_top_level_refresh": 14,
+    "original_nested_refresh": 72,
+    "original_target_readers": 172,
+    "original_neighbor_readers": 172,
+    "original_ctor_prefixes": 4,
+    "original_grid_slices": 76,
+    "original_qt_unsigned_conversions": {
+      "elf": 38,
+      "pe": 38
+    },
+    "original_caller_cap_slices": 12,
+    "model_comparisons": 86,
+    "original_writes_sent": 0
+  },
+  "readback": "Both fixed 0xcd read replies use little-endian bytes 2 and 3; mask 0xfff. Zero displays 0. A nonzero code displays base_mv + (code - 1) * quantum_mv. Labels follow the reply even after Apply.",
+  "ordinary_edit": "A nonempty ordinary decimal edit results in one target call. FAON precedes EHV. For the near-nominal corpus the original pre-payload index is 1 + trunc((mV - base_mv) / quantum_mv). The index stays constant within a step.",
+  "limits": [
+    "Only the read transaction is materialized. Voltage-changing side effects remain suppressed.",
+    "The numeric cap probes observe the original caller. Physical acceptance, settling time and correlation between an edit and a later board reading require hardware measurements.",
+    "The physical meaning of unused reply flags and header bytes is unresolved."
+  ],
+  "caller_boundary_only": [
+    {
+      "rail": "faon",
+      "decimal": 1799,
+      "at_writer_call": {
+        "elf": 1799,
+        "pe": 1799
+      }
+    },
+    {
+      "rail": "faon",
+      "decimal": 1800,
+      "at_writer_call": {
+        "elf": 1800,
+        "pe": 1800
+      }
+    },
+    {
+      "rail": "faon",
+      "decimal": 1801,
+      "at_writer_call": {
+        "elf": 1801,
+        "pe": 1800
+      }
+    },
+    {
+      "rail": "ehv",
+      "decimal": 2799,
+      "at_writer_call": {
+        "elf": 2799,
+        "pe": 2799
+      }
+    },
+    {
+      "rail": "ehv",
+      "decimal": 2800,
+      "at_writer_call": {
+        "elf": 2800,
+        "pe": 2800
+      }
+    },
+    {
+      "rail": "ehv",
+      "decimal": 2801,
+      "at_writer_call": {
+        "elf": 2801,
+        "pe": 2800
+      }
+    }
+  ],
+  "cases": [
+    {
+      "input": {
+        "name": "apply-both-rounded",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1004",
+          "lineEdit_4": "1809"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1004",
+            1004
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1004
+          ],
+          [
+            "decimal",
+            "1809",
+            1809
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1809
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151,
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "apply-empty",
+        "action": "apply",
+        "edits": {},
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "apply-qt-padding",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": " +01000 ",
+          "lineEdit_4": "\t01800 "
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            " +01000 ",
+            1000
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1000
+          ],
+          [
+            "decimal",
+            "\t01800 ",
+            1800
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1800
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151,
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "apply-same-edit-changed-replies",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1004",
+          "lineEdit_4": "1809"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce9d80",
+          "58a78bf0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1004",
+            1004
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1004
+          ],
+          [
+            "decimal",
+            "1809",
+            1809
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1809
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce9d80"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a78bf0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "1030"
+          ],
+          [
+            "label",
+            "label_11",
+            "1880"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151,
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1790",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1790"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1790",
+            1790
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1790
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1791",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1791"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1791",
+            1791
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1791
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1792",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1792"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1792",
+            1792
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1792
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1793",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1793"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1793",
+            1793
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1793
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1794",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1794"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1794",
+            1794
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1794
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1795",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1795"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1795",
+            1795
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1795
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1796",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1796"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1796",
+            1796
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1796
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1797",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1797"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1797",
+            1797
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1797
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1798",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1798"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1798",
+            1798
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1798
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1799",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1799"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1799",
+            1799
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1799
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 130
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1800",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1800"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1800",
+            1800
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1800
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1801",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1801"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1801",
+            1801
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1801
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1802",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1802"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1802",
+            1802
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1802
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1803",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1803"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1803",
+            1803
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1803
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1804",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1804"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1804",
+            1804
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1804
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1805",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1805"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1805",
+            1805
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1805
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1806",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1806"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1806",
+            1806
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1806
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1807",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1807"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1807",
+            1807
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1807
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1808",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1808"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1808",
+            1808
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1808
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1809",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1809"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1809",
+            1809
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1809
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 131
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "ehv-normal-1810",
+        "action": "apply",
+        "edits": {
+          "lineEdit_4": "1810"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1810",
+            1810
+          ],
+          [
+            "suppressed-setter",
+            "ehv",
+            1810
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "ehv": 132
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-1000",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1000"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1000",
+            1000
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1000
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-1001",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1001"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1001",
+            1001
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1001
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-1002",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1002"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1002",
+            1002
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1002
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-1003",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1003"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1003",
+            1003
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1003
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-1004",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1004"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1004",
+            1004
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1004
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 151
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-1005",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "1005"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "1005",
+            1005
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            1005
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 152
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-995",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "995"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "995",
+            995
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            995
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 150
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-996",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "996"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "996",
+            996
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            996
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 150
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-997",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "997"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "997",
+            997
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            997
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 150
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-998",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "998"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "998",
+            998
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            998
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 150
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "faon-normal-999",
+        "action": "apply",
+        "edits": {
+          "lineEdit_3": "999"
+        },
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "decimal",
+            "999",
+            999
+          ],
+          [
+            "suppressed-setter",
+            "faon",
+            999
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {
+          "faon": 150
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-cross-byte",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce01e1",
+          "58a79080"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce01e1"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a79080"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "1530"
+          ],
+          [
+            "label",
+            "label_11",
+            "1930"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-independent",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-neighbor-readbacks-changed",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "ba4584ea",
+          "c6398110",
+          "31ce91b0",
+          "58a783e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba4584ea"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398110"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a783e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "27410"
+          ],
+          [
+            "label",
+            "label_9",
+            "1780"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-only-header-changed",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "01fe8200",
+          "02fd8700",
+          "03fc91b0",
+          "04fb83e0"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "01fe8200"
+          ],
+          [
+            "read",
+            "fivra",
+            "02fd8700"
+          ],
+          [
+            "read",
+            "faon",
+            "03fc91b0"
+          ],
+          [
+            "read",
+            "ehv",
+            "04fb83e0"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-same-code-different-scales",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce83d0",
+          "58a78350"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce83d0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a78350"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "900"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-zero-ehv",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce91a0",
+          "58a70040"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce91a0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a70040"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "970"
+          ],
+          [
+            "label",
+            "label_11",
+            "0"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    },
+    {
+      "input": {
+        "name": "refresh-zero-faon",
+        "action": "refresh",
+        "edits": {},
+        "readbacks": [
+          "ba458200",
+          "c6398700",
+          "31ce00f0",
+          "58a78370"
+        ]
+      },
+      "observed_both_abis": {
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "read",
+            "vcore",
+            "ba458200"
+          ],
+          [
+            "read",
+            "fivra",
+            "c6398700"
+          ],
+          [
+            "read",
+            "faon",
+            "31ce00f0"
+          ],
+          [
+            "read",
+            "ehv",
+            "58a78370"
+          ],
+          [
+            "label",
+            "label_8",
+            "1790"
+          ],
+          [
+            "label",
+            "label_9",
+            "1840"
+          ],
+          [
+            "label",
+            "label_10",
+            "0"
+          ],
+          [
+            "label",
+            "label_11",
+            "1800"
+          ]
+        ],
+        "pre_transport_grid_indices": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "octool.r7.trx50-fallback-first-apply.sim.v1",
+  "platform": "TRX50",
+  "track": "B",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "source": {
+    "input": "dist/octool-linux.zip!octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "build": "OCTool 1506 Linux",
+    "constructor": "0x9c7100",
+    "translation": "0x9c0520",
+    "metacall": "0xa797a0",
+    "slot": 1,
+    "apply": "0x9c7460",
+    "modal_then_refresh_call": ["0x9c7ea0", "0x9c7eee"],
+    "refresh": "0x9c63d0",
+    "clock_helpers": ["0x3a52b0", "0x3a51e0"],
+    "core1_caption_setter": "0x9c69fd",
+    "evidence": "docs/validation/r7-trx50-b-rea.json",
+    "evidence_sha256": "3826b1df9dc5220aa126611aaacaff72ac9e3a20b7224ba65ddcf43fd434e8ec",
+    "replay": "analysis/tools/replay-r7-trx50-b.py"
+  },
+  "entry_points": {
+    "board": "tr5",
+    "action": "fallback-first-apply",
+    "panel": "tr5_mb",
+    "editable": true,
+    "decoder": "decodeR7Trx50B",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-trx50-b-fallback-first-apply.json",
+    "edited_cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-trx50-b-fallback-first-apply.json --panel-edit lineEdit_2=1000 --panel-edit checkBox=0",
+    "identity": "AMD vendor 0x1022 or 0x1002, no case-sensitive WRX90E/TRX50 name match, and a valid Linux TR5 BDF or the Shimada flag. A stock uppercase Pro WS TRX50-SAGE WIFI selects the named tr5_mb2 window."
+  },
+  "baseline_gap": "The prior fallback decoder handled the second Apply and part of the power refresh. This action covers the fallback first Apply from opening translations and initial readings through twelve editors, the fixed Enable sequence, the modal and its fresh scalar readings.",
+  "capture_contract": {
+    "opening": "fd1 and fd0 each hold five byte replies in original call order. voltage_mv names vcore0, vsoc, vcore1, vddio and mc. offset_mv names core0, soc, core1 and misc. VM-backed helper samples are signed 32-bit integer millivolts. rail_bytes names the two unsigned bytes c1v0 and pll. enable_byte is the opening unsigned byte.",
+    "before_apply": "Two named rail bytes, a 16-bit TMC fixture word and four named Enable bytes (58, 5c, 59, 5d) describe memory when Apply is clicked.",
+    "readback": "New fd1/fd0 and voltage_mv/offset_mv describe the independent post-modal reader replies. Optional enable_byte supplies an independently sampled byte. Omitting it reads the stored simulated Enable state. The two rail byte writes and reads use the same fixed in-memory device.",
+    "edits": "Sparse object of original QLineEdit names and strings. Omitted fields start empty. checked is a Boolean. simulateBoardPanelEdit accepts the same text names and a checkBox override of 0 or 1. Public captures have a 65,536-byte envelope limit.",
+    "gate_order": ["lineEdit", "lineEdit_2", "lineEdit_3", "lineEdit_5", "lineEdit_7", "lineEdit_4", "lineEdit_12", "lineEdit_17", "lineEdit_20", "lineEdit_21", "lineEdit_22", "lineEdit_23"],
+    "public_projection": "opening_ rows record each widget's value at construction. The ordinary widget IDs contain the current display. request_ rows give the chosen named method and argument, quantized rail byte, TMC word or blocker. io_ rows record fixed fixture events in execution order. The TMC fixture word is available separately from the literal 2400 in label_35."
+  },
+  "original_behavior": [
+    "The slot converts nonempty unsigned voltage text and signed offset text. Core0 Offset rechecks lineEdit. Soc, Misc and Core1 Offset all recheck lineEdit_2. A nonempty blocker suppresses the call even after conversion.",
+    "With 6c present, Soc Offset writes vrm1928::wr_offset2 using the double ABI and reads vrm1928::rd_offset. Misc Offset writes VRM_PARENT::wr_offset on the third parent and reads that parent's VRM_PARENT::rd_offset2. Without 6c those editors select the two parent controllers' corresponding second methods.",
+    "Only CLK0's caption and edit become hidden when the D2 probe is absent. Both opening and post-modal refresh still publish CLK1 then CLK0.",
+    "Core0 and SoC choose the absolute voltage for 751 through 2299 mV inclusive or a zero offset. Otherwise they display zero absolute voltage and the captured signed offset. Vcore1 and its offset, VDDIO and Misc Offset, and MC Volt publish their independently captured scalar values.",
+    "The original translation gives label_49 the caption Core1 Offset and label_48 the text TMC. Both refreshes overwrite label_49 with the signed Core1 Offset. label_48 retains its translated text.",
+    "The fixed 1.8VPLL and C1V0 byte replies use signed magnitude in 10 mV and 5 mV increments around 1800 and 1000 mV. A TMC edit stores the truncated mV/6.25 word in two fixed fixture bytes and the separate visible TMC value remains 2400.",
+    "Enable reads four captured bytes before the requested checkbox state. The checked and unchecked branches issue four and two writes. The final checkbox displays bit 3 of the independent post-modal read."
+  ],
+  "legacy_quirks": [
+    "tr5_fallback_6c_offset_write_read_methods_differ",
+    "tr5_fallback_core1_offset_overwrites_caption"
+  ],
+  "samples": [
+    {
+      "fixture": "analysis/fixtures/r7-trx50-b-fallback-first-apply.json",
+      "sha256": "5f2b70329ad7b14d1af428a299cdb8767e679b23bb0fda513cb937e78c9761d5",
+      "route": "6c present, D2 hidden",
+      "readbacks": {"opening_d1_6": "100", "d1_6": "125", "label_11": "1790", "label_25": "995", "tmc_stored_word": "396", "label_35": "2400", "request_lineEdit_22": "15", "label_47": "25", "label_48": "TMC", "opening_label_49": "-10", "label_49": "-15", "requested_checkBox": "true", "checkBox": "false"}
+    },
+    {
+      "fixture": "analysis/fixtures/r7-trx50-b-fallback-first-parent.json",
+      "sha256": "2ec0d4d49f1e7a1c3d3fd65b51e59976425f0da2d29e2955591a574e76975c21",
+      "route": "6c absent, D2 visible, Shimada fallback",
+      "readbacks": {"request_lineEdit_20": "-5", "request_lineEdit_22_raw": "blocked by lineEdit_2", "label_42": "-10", "label_47": "20", "label_49": "-15", "tmc_stored_word": "384"}
+    }
+  ],
+  "validation": {
+    "unit_test": "gui/tests/r7_trx50_b_core_test.cpp",
+    "standalone_core": "C++11 Clang with -Wall -Wextra -Werror -Wconversion -Wsign-conversion. The isolated executable links the baseline public board dispatcher with this single registration entry and calls decodeBoardPanelCapture and simulateBoardPanelEdit.",
+    "accepted_core_invocations": 52,
+    "expected_rejected_core_invocations": 21,
+    "malformed_coverage": "Wrong edition, gate, vendor, DMI, type, array dimensions, fractional and out-of-range scalars, invalid register bytes or words, unknown fields, non-string/oversized editors and invalid checkbox index. Rejections clear observable state.",
+    "original_to_public": {
+      "distinct_captures": 114,
+      "full_wave_one_original_digests_reconfirmed": 96,
+      "additional_sample_files": 2,
+      "additional_scalar_cutoff_and_visibility_cases": 16,
+      "initial_and_refreshed_widget_values": 3648,
+      "ordered_widget_setters": 3420,
+      "scalar_source_and_signed_sample": 2052,
+      "clock_visibility_flags": 342,
+      "translated_widget_bindings": 684,
+      "nonempty_edit_dispatches": 195,
+      "named_vrm_requests": 123,
+      "offset_blocker_reads": 93,
+      "fixed_device_events_in_order": 1265,
+      "public_editor_values": 1482,
+      "comparison_sha256": "f850e0fa1f3cdafa11a4a65ec5c7fa8a430dec81f72bebedb05881e320ff5f64",
+      "method": "Unicorn executed the pinned ELF constructor, translation, slot 1, Qt decimal converters, post-modal refresh and two clock readers. Four additional ELF voltage getter symbols and five UI offsets were resolved. Signed scalar values supplied at named ABIs were compared to the registered C++ decoder's qualified reader and exact display at both refreshes. Every fixed EC/rail event, including their interleaving, was compared. The 96 overlapping scenarios reproduce all prior full original observation digests before comparison to the product."
+    }
+  },
+  "limits": [
+    "This track validates the Linux first Apply projection. The Windows first Apply and physical board acceptance remain unresolved.",
+    "VRM writer observations end at fixed named normal controller methods. Readbacks are independently sampled. Physical equivalence of the mismatched offset methods, electrical calibration, transport and partial device failures remain unresolved.",
+    "The Track A model and evidence cover selected underlying voltage word quantization. This track preserves the first slot's gate and receiver selection and consumes typed post-modal scalar returns. The fixed TMC and two rail fixtures are the byte/word state simulated here."
+  ]
+}

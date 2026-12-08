@@ -1,0 +1,215 @@
+{
+  "schema": "octool.r7.shared-rea.v1",
+  "batch": "routes",
+  "provider": {
+    "id": "ghidra",
+    "version": "12.2",
+    "rea": "7.0.0"
+  },
+  "hardware_accessed": false,
+  "scope": "Named application routing, initialization, profile, status and normal publication windows in source-coordinate Ghidra sparse views. Each view is bound and closed before opening the next source. The ELF container is synthetic; the source payload bytes are verified independently.",
+  "elf": {
+    "original_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "view_sha256": "bcefaca5397110c015620cf008355e8b04a897770e7a4628ba105f3f74386d25",
+    "observations": [
+      {
+        "name": "linux_initial_token_read",
+        "address": "0x36e0dc",
+        "bytes": "8b3bba00100000488d742410e823f8dd",
+        "evidence": "ev_e67ce06823d63bcc9a0f8f0a892a705ce7964330c86002b9369fd9ff6f0cf2f3"
+      },
+      {
+        "name": "ec_word_status",
+        "address": "0x3a42e1",
+        "bytes": "84c079db83fb327496660f1f44000031",
+        "evidence": "ev_e5470deffe724f739b80a9440491bd8600311232559529bd018275ebf1a48651"
+      },
+      {
+        "name": "smbus_read_status",
+        "address": "0x3a5680",
+        "bytes": "83fb33742bbf6400000083c301e80e6a",
+        "evidence": "ev_156a9283225966371e137ac89eeec9e67c70e04a2e87ff0353a09524112543c6"
+      },
+      {
+        "name": "thermal_report_temperature",
+        "address": "0x3712f0",
+        "bytes": "f30f1efa4883ec18bfa201000064488b",
+        "evidence": "ev_bd0e2bdcc50461c1dc0581b0c89b242b4b566851099ca9547b46e5f8bf55c5e1"
+      },
+      {
+        "name": "board_identity",
+        "address": "0x378b30",
+        "bytes": "f30f1efa4883ec2831d231c9e8df3c03",
+        "evidence": "ev_ed059c6881c67ef898af30b5d57287e965ed9d2abb99b0e8b533d79265dada3c"
+      },
+      {
+        "name": "x870_vrm_dialog",
+        "address": "0x8ea009",
+        "bytes": "488d351f8bd7004c89ffe8880486ff48",
+        "evidence": "ev_974806ed7d8819873639f4e43a94a42479cf5254d46a31c8a3e4e28b2db3d4d0"
+      },
+      {
+        "name": "startup_action_visibility",
+        "address": "0x8e43ab",
+        "bytes": "488bb068020000488bb8b8020000e8b2",
+        "evidence": "ev_5c547c41fbdcfdb7be9328438efde8f59e7a9a043ee58d3098c63bcde19eb9f2"
+      },
+      {
+        "name": "profile_load",
+        "address": "0x765670",
+        "bytes": "f30f1efa5531f64889e5415741564155",
+        "evidence": "ev_1901fff1861e9ae1725fed8f0803685f2caa413a7f3755f32a225875551dd61e"
+      },
+      {
+        "name": "profile_save",
+        "address": "0x765f00",
+        "bytes": "f30f1efa5541b8ffffffff31c9488d15",
+        "evidence": "ev_817ed810366f0f3c500c523648a5850a58053211be55bcd34405e8be320281a6"
+      },
+      {
+        "name": "w790_dialog_mode",
+        "address": "0x3b717f",
+        "bytes": "89c2c0e8050fb6c083cae08903488b05",
+        "evidence": "ev_c85404d2574b34487949a9c8d92c116bae449b8081d4c212c371052822892938"
+      },
+      {
+        "name": "w790_board_clock_read",
+        "address": "0xa2cefa",
+        "bytes": "e8b18397fff20f11442408e8d68297ff",
+        "evidence": "ev_9ed58749b03f73890421215df22682ed9635a94e643e95f2c3829b8d74e28629"
+      },
+      {
+        "name": "w890_board_loadline_label",
+        "address": "0xa3e418",
+        "bytes": "e8f3813900488b7c24508b0785c00f84",
+        "evidence": "ev_f7520681f0afba477da5c7b7c5110e2663f04a97f31d4d0e370b3e46084b46b0"
+      },
+      {
+        "name": "w890_rail_slope",
+        "address": "0x3ce010",
+        "bytes": "0fb6850a02000089c283e2f780faa40f",
+        "evidence": "ev_7a8168ff2566b3134d94ce4e82b7e222f23d55285d7d32edeacc67ed041d13fe"
+      },
+      {
+        "name": "board_timer_ui_conversion",
+        "address": "0x9ceb5c",
+        "bytes": "f20f5e05bce5bf00f20f2cd8ba030000",
+        "evidence": "ev_5af662c4eb38c2e286e5882c7a0a4e9e80a3576f0c5a7c508cbb9bd0aa112213"
+      },
+      {
+        "name": "tr5_dialog_timer",
+        "address": "0x6984cb",
+        "bytes": "4c89ee4889c74989c4e8971fea004d89",
+        "evidence": "ev_e306403122e2222a1976aa7073d020856e0b9652eae458578e7aa9e554a63c0c"
+      },
+      {
+        "name": "z790_memory_report_publish",
+        "address": "0x6a85a2",
+        "bytes": "e8c9547900488b83f8000000488b38e8",
+        "evidence": "ev_214e3cbef66b2aa68179c699995caff54c90392763115b098e329c4629922d39"
+      }
+    ]
+  },
+  "windows": {
+    "original_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "view_sha256": "f3be4631b3e28ddea65ee44ef9e47bfe12bd202f6768d4eeee13304b8f041ea1",
+    "observations": [
+      {
+        "name": "ec_word_status",
+        "address": "0x14028dfb5",
+        "bytes": "e8365f240084c078b4669083fb337dad",
+        "evidence": "ev_ceffadc1ef8fef88aed242e21a11b3938f8de4b3337cc3ed270ec1f094caec90"
+      },
+      {
+        "name": "smbus_read_status",
+        "address": "0x14028d879",
+        "bytes": "84c078a50f1f0083fb337d9dffc3b964",
+        "evidence": "ev_3ba6bb625d717fbe83a44d70cd3f59eaad09ae3710eae2e2e78bc716f829810a"
+      },
+      {
+        "name": "thermal_report_temperature",
+        "address": "0x14025f290",
+        "bytes": "4883ec2833c04c8d442438488d542430",
+        "evidence": "ev_c2ef05644c11ba4a7a3d33b1b6558d9d95c30f22a141af4e252b26f3f9391e74"
+      },
+      {
+        "name": "board_identity",
+        "address": "0x1402780a0",
+        "bytes": "4883ec2833d233c9e8630cdfffb98680",
+        "evidence": "ev_ae48f7b1633e900d5acc8e2c302abd18899773f37d77ced6c42538154db8a3e7"
+      },
+      {
+        "name": "board_router_fallback",
+        "address": "0x140bdc618",
+        "bytes": "e8238085ff84c0744fb988010000e801",
+        "evidence": "ev_1df3aa694b6f0faad38ca12cab73d3b38981de1776c03d13a9d4eb28a48a4d2d"
+      },
+      {
+        "name": "x870_vrm_dialog",
+        "address": "0x140be4c97",
+        "bytes": "4c8d0d6e2a49004533c0488bd7e8d756",
+        "evidence": "ev_7bffff3b0a2467f185ae78107ae5e3b69a0bf338e2e9adc1e78d23155e40c1f8"
+      },
+      {
+        "name": "startup_action_visibility",
+        "address": "0x140bd9768",
+        "bytes": "488b9290020000ff15a3f13a00488b47",
+        "evidence": "ev_974703c401ca00adb8517b6adde7939d72cf0c559ab909ed75b1348abe4182cf"
+      },
+      {
+        "name": "profile_load",
+        "address": "0x140648e50",
+        "bytes": "405356574881ec80000000488bf10f57",
+        "evidence": "ev_120e205324af9d1ff80f9baaa6e70432e56e4b6d5894dc68c68092dfaffccd69"
+      },
+      {
+        "name": "profile_save",
+        "address": "0x140654250",
+        "bytes": "40555357488bec4883ec60488bf933db",
+        "evidence": "ev_a11d4fee0890fa5e10c2491d1e76d444f9fc5f6ba85aab85566a82771fc8a855"
+      },
+      {
+        "name": "w790_dialog_mode",
+        "address": "0x1403f4b53",
+        "bytes": "0fb6c88bc183e01f83e8208983d00100",
+        "evidence": "ev_53d947c62438b1c202df2f3cd39e2dafa91ff854b58c5b56d2be33e7088fd2ab"
+      },
+      {
+        "name": "w790_board_clock_read",
+        "address": "0x140d5b34b",
+        "bytes": "e8103d53ff0f28f0e8183b53ff0f28f8",
+        "evidence": "ev_02c7778c68034c59f63eaa47b59728e107fbe813f345c5053406eb96664b0539"
+      },
+      {
+        "name": "w890_board_first_publication",
+        "address": "0x140d66814",
+        "bytes": "488b4b50488b99d800000041b80a0000",
+        "evidence": "ev_0348fa720c039d58094aa719387610617ddecea3dae752f79dadc6e3b8a2e243"
+      },
+      {
+        "name": "w890_rail_slope",
+        "address": "0x14043e2b2",
+        "bytes": "833df39d0e0400741e0fb68f11020000",
+        "evidence": "ev_0e44bc032d70d8a211abde639df4bf4ed027077fb9c267264b47395d958dc1c3"
+      },
+      {
+        "name": "board_timer_ui_conversion",
+        "address": "0x140ce6241",
+        "bytes": "f20f5e3567b02a00f20f2cde440fb7cb",
+        "evidence": "ev_8887968a3352deac84756c1fda4b2f5a0b48ef920ee3ac1227a3e3847267e93e"
+      },
+      {
+        "name": "tr5_board_edit_gate",
+        "address": "0x140ce68c8",
+        "bytes": "488b084533ff44397904751b4438bf45",
+        "evidence": "ev_651830c86a78f2d87f3e9699a1557ab296e0b8d1f1cdbcbe7aa97f3c3f9a68c7"
+      },
+      {
+        "name": "z790_memory_report_publish",
+        "address": "0x14050d2e8",
+        "bytes": "ff152ac5a700488b8b48010000488b09",
+        "evidence": "ev_599d357937ee18ed19e1b546966aed40772ffe71daeb5aea9fa9cf53c2527c8d"
+      }
+    ]
+  }
+}

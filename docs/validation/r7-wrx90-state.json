@@ -1,0 +1,144 @@
+{
+  "compared_output_sequence_sha256": "81f0af1c880633c955094d6c105969bfe7931177a508ade060b39412a452c455",
+  "entry_points": [
+    "decodeBoardPanelCapture",
+    "simulateBoardPanelEdit"
+  ],
+  "evidence": {
+    "fresh_original_executions": 0,
+    "fresh_static_scans": 0,
+    "physical_operations": 0,
+    "source_report_canonical_json_sha256": {
+      "r7-trx50-d-rea.json": "f3ab7029390b613bd7c138d2839002514f03ec9cf640c6ec263a8eb240c90e25",
+      "r7-wrx90-a-rea.json": "4a7899839bcfad403c5aa987744477eb67ffff0d9e961362425ff7bbc1db4688",
+      "r7-wrx90-b-rea.json": "241e0efa09be0f1d727b511a096fd8a90d1eaff0213e49133e76c73d3ea6716e",
+      "r7-wrx90-c-rea.json": "47f1a823835ad3e8d61cd74dc6f6ccb50c467bc676d0d1e6a21b425b637a56c0",
+      "r7-wrx90-d-rea.json": "c16b79693840a8eb93f27fe3fccde7a49e4b4e5bcc5f97d0e8c6086538b2b27c"
+    }
+  },
+  "groups": {
+    "A/fallback-bit-and-neighbours": {
+      "accepted": 256,
+      "comparisons": 5120,
+      "public_cases": 256
+    },
+    "A/original-service-receipts": {
+      "accepted": 9,
+      "comparisons": 63,
+      "public_cases": 9
+    },
+    "A/original-startup-receipts": {
+      "accepted": 8,
+      "comparisons": 200,
+      "public_cases": 8
+    },
+    "A/rejections": {
+      "comparisons": 16,
+      "public_cases": 4,
+      "rejected": 4
+    },
+    "A/service-endpoints": {
+      "accepted": 148,
+      "comparisons": 1924,
+      "public_cases": 148
+    },
+    "B/feedback-from-previous-result": {
+      "accepted": 8,
+      "comparisons": 155,
+      "public_cases": 8
+    },
+    "B/linux-every-prefix": {
+      "accepted": 514,
+      "comparisons": 9768,
+      "public_cases": 514
+    },
+    "B/original-grid-receipts": {
+      "accepted": 17,
+      "comparisons": 170,
+      "public_cases": 17
+    },
+    "B/rejections": {
+      "comparisons": 20,
+      "public_cases": 5,
+      "rejected": 5
+    },
+    "B/windows-every-prefix": {
+      "accepted": 514,
+      "comparisons": 10794,
+      "public_cases": 514
+    },
+    "C/history-length": {
+      "accepted": 4,
+      "comparisons": 28,
+      "public_cases": 4
+    },
+    "C/open-and-later-publication": {
+      "accepted": 304,
+      "comparisons": 12768,
+      "public_cases": 304
+    },
+    "C/rejections": {
+      "comparisons": 20,
+      "public_cases": 5,
+      "rejected": 5
+    },
+    "C/retained-mc-value": {
+      "accepted": 3,
+      "comparisons": 24,
+      "public_cases": 3
+    },
+    "D/capture-capacity": {
+      "accepted": 4,
+      "comparisons": 36,
+      "public_cases": 4
+    },
+    "D/explicit-deferred-delete-schedule": {
+      "accepted": 8,
+      "comparisons": 72,
+      "public_cases": 8
+    },
+    "D/original-lifecycle-receipts": {
+      "accepted": 4,
+      "comparisons": 36,
+      "public_cases": 4
+    },
+    "D/overlap-keeps-survivor-timer": {
+      "accepted": 4,
+      "comparisons": 72,
+      "public_cases": 4
+    },
+    "D/rejections": {
+      "comparisons": 72,
+      "public_cases": 18,
+      "rejected": 18
+    },
+    "D/reopened-viewer": {
+      "accepted": 50,
+      "comparisons": 850,
+      "public_cases": 50
+    },
+    "D/tick-close-delete": {
+      "accepted": 60,
+      "comparisons": 1440,
+      "public_cases": 60
+    }
+  },
+  "input_sequence_sha256": "cb3ee316e2e15bf8bf42ff8dc683a582f5e36419e443d44b9dac14a30518e6d2",
+  "limits": [
+    "Each public request runs only the supplied finite capture. C has Windows acquisition evidence. B and D have separate Windows and Linux capture expectations.",
+    "Time advances under a deterministic clock. Reader scheduling, physical sensor values, GPIO function, timer frequency and electrical behavior remain unresolved.",
+    "The B grid and D lifecycle are separate actions. The lifecycle stops at a refresh callback. The bounded service observes one IRQ at a time."
+  ],
+  "method": "One C++ public result per request. The original-receipts groups compare saved startup, service, grid or lifecycle observations directly. C combines previously observed member values with independently recorded widget order and setup text. Other groups use finite state properties, public input limits and deterministic fixture scheduling.",
+  "platform": "WRX90E",
+  "role": "bounded state and publication verification",
+  "round": "R7",
+  "schema": 1,
+  "totals": {
+    "accepted": 1915,
+    "comparisons": 43648,
+    "distinct_public_inputs": 1947,
+    "public_cases": 1947,
+    "rejected": 32
+  }
+}

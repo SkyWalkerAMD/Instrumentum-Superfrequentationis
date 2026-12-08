@@ -1,0 +1,131 @@
+{
+  "schema": "octool.r7.wrx90-ecram-viewer-lifecycle.sim.v1",
+  "platform": "WRX90E",
+  "track": "D",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "original_report": {
+    "path": "docs/validation/r7-wrx90-d-rea.json",
+    "sha256": "f0e1cb6584b864dde9c22964df2db492fa52324484540b7665f1aabf554432c6",
+    "replay": "analysis/tools/replay-r7-wrx90-d.py",
+    "replay_sha256": "bbfc40d68c166a313af31f924c452f56eb75ac007ca69247831fbf6375d02527"
+  },
+  "originals": {
+    "elf": {
+      "path": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "menu": "0x8e6ee0",
+      "constructor": "0x698460",
+      "setup": "0x697be0",
+      "translate": "0x697970",
+      "close_event": "0x698c10",
+      "deleting_destructor": "0x6986d0",
+      "destructor": "0x698650",
+      "accepted_close_suffix": "0xd3d1ed"
+    },
+    "pe": {
+      "path": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "menu_rva": "0xbe1720",
+      "constructor_rva": "0xcb3fa0",
+      "setup_rva": "0xcb5050",
+      "close_event_rva": "0x1d1bc0",
+      "deleting_destructor_rva": "0xcb4160",
+      "reader_entry_rva": "0xcb4f90",
+      "reader_completion_rva": "0xcb503b"
+    },
+    "qt_core": {
+      "path": "../octool-windows/Qt5Core.dll",
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "timer_constructor_start_event_destructor_rvas": ["0x1f6080", "0x1f69a0", "0x1f6ba0", "0x1f60c0"]
+    }
+  },
+  "baseline_gap": "R6 recovered the TR5 motherboard clock path. R7 B models one standalone EC RAM grid publication. D implements the surrounding viewer's eight opening controls, independent timers, accepted close, deferred deletion and Windows process-wide reader state.",
+  "entry_points": {
+    "board": "wrx90e",
+    "action": "ecram-viewer-lifecycle",
+    "panel": "rw_ecram",
+    "original_menu": "CPU > RW ECRAM (standalone top-level window)",
+    "capture_identity": "The project's WRX90E panel enforces its existing AMD PCI vendor and WRX90E DMI selection. The original CPU menu is independent of that board selector.",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-wrx90-d-windows-reopen.json",
+    "edited_cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-wrx90-d-linux-opening.json --panel-edit lineEdit_3=02 --panel-edit lineEdit=0F --panel-edit lineEdit_2=fA",
+    "decoder": "decodeR7Wrx90D",
+    "typed_api": "replayEcramViewerLifecycle(EcramViewerEdition, events, viewWindow, BoardPanelResult&, overrides)",
+    "editable": true
+  },
+  "capture": {
+    "original_os": ["linux", "windows"],
+    "view_window": "One-based creation order. Select an existing historical window. Its final state controls widget visibility and editability.",
+    "events": {
+      "open": "Create a fresh top-level form, start its independent 2000 ms repeating coarse timer, and start the embedded reader on Windows.",
+      "advance": "to_ms is an absolute, nondecreasing fixture timestamp. Deliver due callbacks by deadline. Equal deadlines use opening order in this mock.",
+      "other-timer": "Deliver a mismatching timer event to window. The viewer ignores it.",
+      "edit": "Set the named window's text in fields. The allowed names are lineEdit_3 (Bank Hex), lineEdit (Offset Hex), and lineEdit_2 (Value Hex).",
+      "close": "Run the selected window's empty close handler, accept the close and queue deletion. The hidden form still owns its active connection until deletion.",
+      "delete": "Drain that window's deferred deletion. Disconnect and destroy its timer, release the UI and destroy the widget. The PE destructor also clears the shared run flag and destroys its QThread."
+    },
+    "bounds": {"events": [1, 128], "windows": [1, 16], "clock_ms": [0, 60000], "capture_bytes": 65536},
+    "fields": "windowTitle, form_size, browser_font, font_points, scrollbar_policies, first_value_armed, all eight original child names with class and geometry, window_state, timer_parent, timer_active, timer_callbacks, last_timeout_ms, reader_state, Windows reader_priority/reader_run/reader_complete, and ordered lifecycle_trace.",
+    "edits": "A shown selected window exposes the three original QLineEdit controls. Public GUI/CLI overrides change their final display locally. A hidden or destroyed view has no editors. The Write caption has no execution path.",
+    "timer_and_worker": "The callback ends at refreshit() entry. The first-value flag describes form initialization. The Windows reader stops at an opaque sweep boundary. The deterministic teardown schedule lets all readers already at that boundary return before any embedded thread is destroyed."
+  },
+  "legacy_quirks": [
+    {
+      "id": "rw_ecram_windows_reopen_keeps_reader_stopped",
+      "behavior": "Deleting any PE viewer clears the process run flag. The next menu invocation still shows a default form, starts its timer and starts its reader thread. Its reader returns before a sweep. In the overlapping-window case the surviving viewer keeps receiving timer callbacks after its reader returns."
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/r7-wrx90-d-linux-opening.json",
+      "selected_window": 1,
+      "display": {"windowTitle":"RW IOPort","lineEdit_3":"0","lineEdit":"","lineEdit_2":"","browser_font":"Courier 10 Pitch","font_points":"8","reader_state":"absent","timer_parent":"viewer","timer_callbacks":"0"}
+    },
+    {
+      "path": "analysis/fixtures/r7-wrx90-d-windows-reopen.json",
+      "selected_window": 2,
+      "display": {"windowTitle":"RW ECRAM","lineEdit_3":"0","lineEdit":"","lineEdit_2":"","browser_font":"Courier New","font_points":"inherited","window_state":"shown","timer_parent":"unparented","timer_callbacks":"1","last_timeout_ms":"10000","reader_state":"returned-without-sweep","reader_run":"false","reader_complete":"true"},
+      "raw": {"reader_run":"0","reader_complete":"1"}
+    },
+    {
+      "path": "analysis/fixtures/r7-wrx90-d-windows-overlap.json",
+      "selected_window": 2,
+      "display": {"window_state":"shown","timer_active":"true","timer_callbacks":"2","last_timeout_ms":"6750","reader_state":"finished-after-sweep","reader_run":"false","reader_complete":"true"}
+    }
+  ],
+  "verification": {
+    "test": "gui/tests/r7_wrx90_d_core_test.cpp",
+    "original_replay_command": "python analysis/tools/replay-r7-wrx90-d.py --elf .tmp-codex/r7-coordinator/octool.elf --check docs/validation/r7-wrx90-d-rea.json",
+    "original_replay_exit": 0,
+    "original_reconfirmed_process_sequences": 6,
+    "new_original_scenarios_beyond_track_D_analysis": 0,
+    "reconfirmed_original_instruction_executions": {"elf":4217,"pe":3667,"bundled_qt_dll":492,"total":8376},
+    "public_differential": "Executed each of the six native schedules through decodeBoardPanelCapture for both selected windows. Compared every ordered event with the independent replay. Omitted heap sizes, echoed input strings and redundant worker arguments from the event display. Compared captions, raw widget classes/rectangles, order, visibility, fonts and browser scrollbar policies with both original opening forms.",
+    "original_process_schedules_compared": 6,
+    "selected_window_views_of_complete_original_schedules": 12,
+    "original_ordered_event_rows_compared": 310,
+    "original_opening_widget_rows_compared": 16,
+    "public_accepted_calls": 194,
+    "public_rejected_calls": 31,
+    "distinct_accepted_public_inputs_including_edits": 192,
+    "distinct_rejected_public_inputs_including_edits": 31,
+    "distinct_public_inputs_including_edits": 223,
+    "typed_accepted_calls": 2,
+    "typed_rejected_calls": 6,
+    "timer_deadline_views_within_public_counts": 168,
+    "assertions_per_compiler": 998,
+    "documented_fixture_recheck": {"cases_already_in_public_child_test":4,"raw_fields":2,"visible_display_fields":38,"editable_values":12},
+    "property_cases": "For both editions, varied the second window's start across 0, 1, 1999, 2000, 2001 and 2750 ms; used seven durations around the first and second deadlines; selected both windows. An independent elapsed-time formula checks callback count and last delivery. Further cases cover close-before-first-timeout, canceled timers, maximum capture, missing fields, stale windows, invalid edits and reuse of a typed result.",
+    "compilers": [
+      {"name":"Clang 23.1.7","flags":"-std=c++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion","standalone_compile_exit":0,"public_test_exit":0},
+      {"name":"MSVC 19.44.35230.0","flags":"/std:c++14 /permissive- /EHsc /MT /W4 /WX","public_test_exit":0}
+    ],
+    "scope": "Both builds use the public decodeBoardPanelCapture and simulateBoardPanelEdit from the baseline registry with only this track's registration in a scratch copy. Counts combine identical cross-compiler inputs once. Whole-product registration, GUI and Linux CLI process acceptance belong to integration."
+  },
+  "limits": [
+    "No live hardware, driver, reader thread or device I/O. Grid content publication is the separate ecram-bank-view action.",
+    "The model controls clock delivery, equal-deadline ordering, deferred deletion and worker handoff. The original PE close queue timing, OS timer jitter, font rendering and physical reader exit latency remain unmeasured.",
+    "Worker flags describe this isolated menu route in a new modeled process. Other original application actions can affect its process globals."
+  ]
+}

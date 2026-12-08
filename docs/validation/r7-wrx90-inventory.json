@@ -1,0 +1,2129 @@
+{
+  "schema": 1,
+  "round": "R7",
+  "wave": 1,
+  "track": "inventory",
+  "platform": "WRX90E",
+  "board_capture_id": "wrx90e",
+  "board": "Pro WS WRX90E-SAGE SE",
+  "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+  "original_sources": {
+    "elf": {
+      "path": "dist/octool-linux.zip",
+      "member": "octool-linux/octool",
+      "member_bytes": 34184360,
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "address_basis": "zero-based Linux ELF VA"
+    },
+    "pe": {
+      "path": "../octool-windows/Tool.exe",
+      "bytes": 72948688,
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "address_basis": "PE RVA"
+    }
+  },
+  "evidence_method": [
+    "Read every QObject::setObjectName call from four original setupUi bodies, bind its original literal, Qt constructor type and member store. All child offsets form contiguous pointer arrays. Count includes form/layout objects.",
+    "Run four original form translation paths under Unicorn. Mock only Qt translation (unchanged source text), text/title setters and PE QString destruction. ELF and PE agree on every name, member offset, class and translated text. No source strings are inferred from global name-search misses.",
+    "Parse each local Qt 5 meta record and replay the native dispatcher to its original target, never executing a slot body during this check. Each dispatcher also sees two guard cases. Synthetic QWidget vptrs reference the bytes of the original vtable close slot.",
+    "Re-run five original route cases in each binary with mocked PCI/DMI and allocation/constructor boundaries. Re-extract both firmwares from the pinned capsule, check archived MBEC windows and execute three bounded R6 firmware scenarios under memory/simulated callbacks. No original native executable or privileged backend is opened."
+  ],
+  "counts": {
+    "distinct_named_objects_across_two_forms": 74,
+    "functional_anchor_windows": 27,
+    "named_object_observations_elf_plus_pe": 148,
+    "original_caption_instructions": 1300,
+    "original_caption_invocations": 4,
+    "original_caption_setters": 82,
+    "original_firmware_scenarios": 3,
+    "original_menu_invocations": 10,
+    "original_metacall_instructions": 194,
+    "original_metacall_invocations": 23,
+    "rechecked_prior_mbec_windows": 63,
+    "recorded_qt_method_rows_across_four_metatables": 15
+  },
+  "panels": {
+    "tr5_mb2": {
+      "forms": {
+        "elf": {
+          "setup_rva": "0x9c9ee0",
+          "setup_length": 13958,
+          "setup_sha256": "46eae859fde4004f50a6f775d48086378ea0bc5bf71c6dbd603961e73120097d",
+          "caption_rva": "0x9c8ee0",
+          "caption_length": 4082,
+          "caption_sha256": "f8420d56d25b97b7ed8641e201fd6b1c17a0ac5169f4118b65cc858d9c8d8c58",
+          "named_objects": 65,
+          "classes": {
+            "QCheckBox": 1,
+            "QFrame": 1,
+            "QLabel": 31,
+            "QLineEdit": 16,
+            "QPushButton": 3,
+            "QVBoxLayout": 6,
+            "QWidget": 7
+          },
+          "original_instructions_executed": 615,
+          "distinct_original_instruction_starts": 615,
+          "qt_setters": 36,
+          "untranslated_context": "tr5_mb2"
+        },
+        "pe": {
+          "setup_rva": "0xce7e00",
+          "setup_length": 8815,
+          "setup_sha256": "d5327d13a35e9ba547b48240b07183aabf8953359629b4608b351201c14e9c35",
+          "caption_rva": "0xce74b0",
+          "caption_length": 2373,
+          "caption_sha256": "8586e56568880cd0bf7a54e6b271bb7864a6d33c31a8101d886cd761aa1466c5",
+          "named_objects": 65,
+          "classes": {
+            "QCheckBox": 1,
+            "QFrame": 1,
+            "QLabel": 31,
+            "QLineEdit": 16,
+            "QPushButton": 3,
+            "QVBoxLayout": 6,
+            "QWidget": 7
+          },
+          "original_instructions_executed": 515,
+          "distinct_original_instruction_starts": 515,
+          "qt_setters": 36,
+          "untranslated_context": "tr5_mb2"
+        }
+      },
+      "objects": [
+        {
+          "name": "tr5_mb2",
+          "qt_type": "QWidget",
+          "ui_offset": null,
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9c9f5a",
+            "pe": "0xce7e6c"
+          },
+          "initial_translated_text": "Form",
+          "set_text_calls": {
+            "elf": "0x9c8f34",
+            "pe": "0xce74f2"
+          }
+        },
+        {
+          "name": "layoutWidget",
+          "qt_type": "QWidget",
+          "ui_offset": "0x0",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9c9fda",
+            "pe": "0xce7ef0"
+          }
+        },
+        {
+          "name": "verticalLayout_2",
+          "qt_type": "QVBoxLayout",
+          "ui_offset": "0x8",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9ca087",
+            "pe": "0xce7f86"
+          }
+        },
+        {
+          "name": "label_8",
+          "qt_type": "QLabel",
+          "ui_offset": "0x10",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca0fa",
+            "pe": "0xce8009"
+          },
+          "initial_translated_text": "Vcore0",
+          "set_text_calls": {
+            "elf": "0x9c8f83",
+            "pe": "0xce7531"
+          }
+        },
+        {
+          "name": "label_9",
+          "qt_type": "QLabel",
+          "ui_offset": "0x18",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca178",
+            "pe": "0xce808a"
+          },
+          "initial_translated_text": "VSOC",
+          "set_text_calls": {
+            "elf": "0x9c8fd2",
+            "pe": "0xce7570"
+          }
+        },
+        {
+          "name": "label_10",
+          "qt_type": "QLabel",
+          "ui_offset": "0x20",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca1f6",
+            "pe": "0xce810b"
+          },
+          "initial_translated_text": "VDDIO",
+          "set_text_calls": {
+            "elf": "0x9c901e",
+            "pe": "0xce75af"
+          }
+        },
+        {
+          "name": "label_11",
+          "qt_type": "QLabel",
+          "ui_offset": "0x28",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca274",
+            "pe": "0xce818c"
+          },
+          "initial_translated_text": "1.8VPLL",
+          "set_text_calls": {
+            "elf": "0x9c906a",
+            "pe": "0xce75ee"
+          }
+        },
+        {
+          "name": "label_12",
+          "qt_type": "QLabel",
+          "ui_offset": "0x30",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca2f2",
+            "pe": "0xce820d"
+          },
+          "initial_translated_text": "Vcore1",
+          "set_text_calls": {
+            "elf": "0x9c90b6",
+            "pe": "0xce762d"
+          }
+        },
+        {
+          "name": "label_14",
+          "qt_type": "QLabel",
+          "ui_offset": "0x38",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca370",
+            "pe": "0xce828e"
+          },
+          "initial_translated_text": "MC Volt",
+          "set_text_calls": {
+            "elf": "0x9c9102",
+            "pe": "0xce766c"
+          }
+        },
+        {
+          "name": "label_25",
+          "qt_type": "QLabel",
+          "ui_offset": "0x40",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca3ee",
+            "pe": "0xce830f"
+          },
+          "initial_translated_text": "C1V0",
+          "set_text_calls": {
+            "elf": "0x9c914e",
+            "pe": "0xce76ab"
+          }
+        },
+        {
+          "name": "label_35",
+          "qt_type": "QLabel",
+          "ui_offset": "0x48",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca46c",
+            "pe": "0xce8390"
+          },
+          "initial_translated_text": "TMC",
+          "set_text_calls": {
+            "elf": "0x9c91a4",
+            "pe": "0xce76ea"
+          }
+        },
+        {
+          "name": "label_40",
+          "qt_type": "QLabel",
+          "ui_offset": "0x50",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca4ea",
+            "pe": "0xce8411"
+          },
+          "initial_translated_text": "TMC",
+          "set_text_calls": {
+            "elf": "0x9c91f3",
+            "pe": "0xce7729"
+          }
+        },
+        {
+          "name": "label_42",
+          "qt_type": "QLabel",
+          "ui_offset": "0x58",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca568",
+            "pe": "0xce8492"
+          },
+          "initial_translated_text": "TMC",
+          "set_text_calls": {
+            "elf": "0x9c9242",
+            "pe": "0xce7768"
+          }
+        },
+        {
+          "name": "label_47",
+          "qt_type": "QLabel",
+          "ui_offset": "0x60",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca5e6",
+            "pe": "0xce8513"
+          },
+          "initial_translated_text": "TMC",
+          "set_text_calls": {
+            "elf": "0x9c9291",
+            "pe": "0xce77a7"
+          }
+        },
+        {
+          "name": "label_48",
+          "qt_type": "QLabel",
+          "ui_offset": "0x68",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca664",
+            "pe": "0xce8594"
+          },
+          "initial_translated_text": "TMC",
+          "set_text_calls": {
+            "elf": "0x9c92e0",
+            "pe": "0xce77e6"
+          }
+        },
+        {
+          "name": "layoutWidget_3",
+          "qt_type": "QWidget",
+          "ui_offset": "0x70",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9ca6e1",
+            "pe": "0xce860e"
+          }
+        },
+        {
+          "name": "verticalLayout",
+          "qt_type": "QVBoxLayout",
+          "ui_offset": "0x78",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9ca776",
+            "pe": "0xce8698"
+          }
+        },
+        {
+          "name": "label",
+          "qt_type": "QLabel",
+          "ui_offset": "0x80",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca7ec",
+            "pe": "0xce871f"
+          },
+          "initial_translated_text": "Vcore0",
+          "set_text_calls": {
+            "elf": "0x9c9332",
+            "pe": "0xce7828"
+          }
+        },
+        {
+          "name": "label_2",
+          "qt_type": "QLabel",
+          "ui_offset": "0x88",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca873",
+            "pe": "0xce8799"
+          },
+          "initial_translated_text": "VSOC",
+          "set_text_calls": {
+            "elf": "0x9c937d",
+            "pe": "0xce786a"
+          }
+        },
+        {
+          "name": "label_3",
+          "qt_type": "QLabel",
+          "ui_offset": "0x90",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca8fa",
+            "pe": "0xce8813"
+          },
+          "initial_translated_text": "VDDIO",
+          "set_text_calls": {
+            "elf": "0x9c93cc",
+            "pe": "0xce78ac"
+          }
+        },
+        {
+          "name": "label_4",
+          "qt_type": "QLabel",
+          "ui_offset": "0x98",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9ca981",
+            "pe": "0xce888d"
+          },
+          "initial_translated_text": "1.8VPLL",
+          "set_text_calls": {
+            "elf": "0x9c941b",
+            "pe": "0xce78ee"
+          }
+        },
+        {
+          "name": "label_5",
+          "qt_type": "QLabel",
+          "ui_offset": "0xa0",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9caa08",
+            "pe": "0xce8907"
+          },
+          "initial_translated_text": "Vcore1",
+          "set_text_calls": {
+            "elf": "0x9c946a",
+            "pe": "0xce7930"
+          }
+        },
+        {
+          "name": "label_6",
+          "qt_type": "QLabel",
+          "ui_offset": "0xa8",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9caa8f",
+            "pe": "0xce8981"
+          },
+          "initial_translated_text": "MC Volt",
+          "set_text_calls": {
+            "elf": "0x9c94b9",
+            "pe": "0xce7972"
+          }
+        },
+        {
+          "name": "label_24",
+          "qt_type": "QLabel",
+          "ui_offset": "0xb0",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cab16",
+            "pe": "0xce89fb"
+          },
+          "initial_translated_text": "C1V0",
+          "set_text_calls": {
+            "elf": "0x9c9508",
+            "pe": "0xce79b4"
+          }
+        },
+        {
+          "name": "label_36",
+          "qt_type": "QLabel",
+          "ui_offset": "0xb8",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cab9d",
+            "pe": "0xce8a75"
+          },
+          "initial_translated_text": "TMC",
+          "set_text_calls": {
+            "elf": "0x9c9553",
+            "pe": "0xce79f6"
+          }
+        },
+        {
+          "name": "label_41",
+          "qt_type": "QLabel",
+          "ui_offset": "0xc0",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cac24",
+            "pe": "0xce8aef"
+          },
+          "initial_translated_text": "Core0 Offset",
+          "set_text_calls": {
+            "elf": "0x9c95a2",
+            "pe": "0xce7a38"
+          }
+        },
+        {
+          "name": "label_43",
+          "qt_type": "QLabel",
+          "ui_offset": "0xc8",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cacab",
+            "pe": "0xce8b69"
+          },
+          "initial_translated_text": "Soc Offset",
+          "set_text_calls": {
+            "elf": "0x9c95f1",
+            "pe": "0xce7a7a"
+          }
+        },
+        {
+          "name": "label_46",
+          "qt_type": "QLabel",
+          "ui_offset": "0xd0",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cad32",
+            "pe": "0xce8be3"
+          },
+          "initial_translated_text": "Misc Offset",
+          "set_text_calls": {
+            "elf": "0x9c9640",
+            "pe": "0xce7abc"
+          }
+        },
+        {
+          "name": "label_49",
+          "qt_type": "QLabel",
+          "ui_offset": "0xd8",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cadb9",
+            "pe": "0xce8c5d"
+          },
+          "initial_translated_text": "Core1 Offset",
+          "set_text_calls": {
+            "elf": "0x9c968f",
+            "pe": "0xce7afe"
+          }
+        },
+        {
+          "name": "d1_5",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0xe0",
+          "group": "clock",
+          "set_object_name_calls": {
+            "elf": "0x9cae3d",
+            "pe": "0xce8ce1"
+          }
+        },
+        {
+          "name": "layoutWidget_4",
+          "qt_type": "QWidget",
+          "ui_offset": "0xe8",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9caedc",
+            "pe": "0xce8d83"
+          }
+        },
+        {
+          "name": "verticalLayout_3",
+          "qt_type": "QVBoxLayout",
+          "ui_offset": "0xf0",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9caf7d",
+            "pe": "0xce8e1f"
+          }
+        },
+        {
+          "name": "lineEdit",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0xf8",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9caff7",
+            "pe": "0xce8e9b"
+          }
+        },
+        {
+          "name": "lineEdit_2",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x100",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb082",
+            "pe": "0xce8f18"
+          }
+        },
+        {
+          "name": "lineEdit_3",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x108",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb10d",
+            "pe": "0xce8f95"
+          }
+        },
+        {
+          "name": "lineEdit_4",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x110",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb198",
+            "pe": "0xce9012"
+          }
+        },
+        {
+          "name": "lineEdit_5",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x118",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb223",
+            "pe": "0xce908f"
+          }
+        },
+        {
+          "name": "lineEdit_7",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x120",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb2ae",
+            "pe": "0xce910c"
+          }
+        },
+        {
+          "name": "lineEdit_12",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x128",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb339",
+            "pe": "0xce9187"
+          }
+        },
+        {
+          "name": "lineEdit_17",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x130",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb3c4",
+            "pe": "0xce9200"
+          }
+        },
+        {
+          "name": "lineEdit_20",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x138",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb44f",
+            "pe": "0xce9279"
+          }
+        },
+        {
+          "name": "lineEdit_21",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x140",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb4da",
+            "pe": "0xce92f2"
+          }
+        },
+        {
+          "name": "lineEdit_22",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x148",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb565",
+            "pe": "0xce936b"
+          }
+        },
+        {
+          "name": "lineEdit_23",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x150",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb5f0",
+            "pe": "0xce93e4"
+          }
+        },
+        {
+          "name": "checkBox",
+          "qt_type": "QCheckBox",
+          "ui_offset": "0x158",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb677",
+            "pe": "0xce9467"
+          },
+          "initial_translated_text": "Enable",
+          "set_text_calls": {
+            "elf": "0x9c96de",
+            "pe": "0xce7b40"
+          }
+        },
+        {
+          "name": "d1_6",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x160",
+          "group": "clock",
+          "set_object_name_calls": {
+            "elf": "0x9cb714",
+            "pe": "0xce94f4"
+          }
+        },
+        {
+          "name": "label_44",
+          "qt_type": "QLabel",
+          "ui_offset": "0x168",
+          "group": "clock",
+          "set_object_name_calls": {
+            "elf": "0x9cb7b3",
+            "pe": "0xce9592"
+          },
+          "initial_translated_text": "CLK1",
+          "set_text_calls": {
+            "elf": "0x9c972d",
+            "pe": "0xce7b82"
+          }
+        },
+        {
+          "name": "pushButton",
+          "qt_type": "QPushButton",
+          "ui_offset": "0x170",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb850",
+            "pe": "0xce962d"
+          },
+          "initial_translated_text": "Apply",
+          "set_text_calls": {
+            "elf": "0x9c977f",
+            "pe": "0xce7bc4"
+          }
+        },
+        {
+          "name": "label_15",
+          "qt_type": "QLabel",
+          "ui_offset": "0x178",
+          "group": "first_apply",
+          "set_object_name_calls": {
+            "elf": "0x9cb8ef",
+            "pe": "0xce96ca"
+          },
+          "initial_translated_text": "MV",
+          "set_text_calls": {
+            "elf": "0x9c97ce",
+            "pe": "0xce7c06"
+          }
+        },
+        {
+          "name": "pushButton_7",
+          "qt_type": "QPushButton",
+          "ui_offset": "0x180",
+          "group": "clock",
+          "set_object_name_calls": {
+            "elf": "0x9cb98c",
+            "pe": "0xce9755"
+          },
+          "initial_translated_text": "Apply BCLK",
+          "set_text_calls": {
+            "elf": "0x9c981d",
+            "pe": "0xce7c48"
+          }
+        },
+        {
+          "name": "label_45",
+          "qt_type": "QLabel",
+          "ui_offset": "0x188",
+          "group": "clock",
+          "set_object_name_calls": {
+            "elf": "0x9cba2b",
+            "pe": "0xce97f1"
+          },
+          "initial_translated_text": "CLK0",
+          "set_text_calls": {
+            "elf": "0x9c986c",
+            "pe": "0xce7c8a"
+          }
+        },
+        {
+          "name": "layoutWidget_2",
+          "qt_type": "QWidget",
+          "ui_offset": "0x190",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cbaca",
+            "pe": "0xce9890"
+          }
+        },
+        {
+          "name": "verticalLayout_5",
+          "qt_type": "QVBoxLayout",
+          "ui_offset": "0x198",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cbb6b",
+            "pe": "0xce9930"
+          }
+        },
+        {
+          "name": "label_20",
+          "qt_type": "QLabel",
+          "ui_offset": "0x1a0",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cbbe7",
+            "pe": "0xce99b7"
+          },
+          "initial_translated_text": "VCore0 LL",
+          "set_text_calls": {
+            "elf": "0x9c98be",
+            "pe": "0xce7ccc"
+          }
+        },
+        {
+          "name": "label_27",
+          "qt_type": "QLabel",
+          "ui_offset": "0x1a8",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cbc74",
+            "pe": "0xce9a3f"
+          },
+          "initial_translated_text": "VCore1 LL",
+          "set_text_calls": {
+            "elf": "0x9c9917",
+            "pe": "0xce7d0e"
+          }
+        },
+        {
+          "name": "layoutWidget_5",
+          "qt_type": "QWidget",
+          "ui_offset": "0x1b0",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cbcfd",
+            "pe": "0xce9ac3"
+          }
+        },
+        {
+          "name": "verticalLayout_6",
+          "qt_type": "QVBoxLayout",
+          "ui_offset": "0x1b8",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cbd9e",
+            "pe": "0xce9b65"
+          }
+        },
+        {
+          "name": "lineEdit_8",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x1c0",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cbe18",
+            "pe": "0xce9be2"
+          }
+        },
+        {
+          "name": "lineEdit_13",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x1c8",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cbea3",
+            "pe": "0xce9c60"
+          }
+        },
+        {
+          "name": "layoutWidget_6",
+          "qt_type": "QWidget",
+          "ui_offset": "0x1d0",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cbf2c",
+            "pe": "0xce9ce4"
+          }
+        },
+        {
+          "name": "verticalLayout_4",
+          "qt_type": "QVBoxLayout",
+          "ui_offset": "0x1d8",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cbfcd",
+            "pe": "0xce9d84"
+          }
+        },
+        {
+          "name": "label_16",
+          "qt_type": "QLabel",
+          "ui_offset": "0x1e0",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cc049",
+            "pe": "0xce9e0b"
+          },
+          "initial_translated_text": "VCore0 LL",
+          "set_text_calls": {
+            "elf": "0x9c9969",
+            "pe": "0xce7d50"
+          }
+        },
+        {
+          "name": "label_28",
+          "qt_type": "QLabel",
+          "ui_offset": "0x1e8",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cc0d6",
+            "pe": "0xce9e8c"
+          },
+          "initial_translated_text": "VCore1 LL",
+          "set_text_calls": {
+            "elf": "0x9c99b4",
+            "pe": "0xce7d92"
+          }
+        },
+        {
+          "name": "pushButton_2",
+          "qt_type": "QPushButton",
+          "ui_offset": "0x1f0",
+          "group": "load_line",
+          "set_object_name_calls": {
+            "elf": "0x9cc15d",
+            "pe": "0xce9eff"
+          },
+          "initial_translated_text": "Apply",
+          "set_text_calls": {
+            "elf": "0x9c99ff",
+            "pe": "0xce7dd4"
+          }
+        },
+        {
+          "name": "line",
+          "qt_type": "QFrame",
+          "ui_offset": "0x1f8",
+          "group": "window_layout",
+          "set_object_name_calls": {
+            "elf": "0x9cc1fc",
+            "pe": "0xce9fa0"
+          }
+        }
+      ],
+      "meta_objects": {
+        "elf": {
+          "static_metaobject_rva": "0x1c2a100",
+          "string_table_rva": "0x168a340",
+          "method_table_rva": "0x168a280",
+          "qt_metadata_revision": 8,
+          "dispatcher_rva": "0xa79950",
+          "dispatcher_bytes_sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c",
+          "dispatch_length": 86,
+          "widget_vtable_address_point": "0x1c29ef8",
+          "close_slot_offset": "0x108",
+          "vtable_close_target": "0x9cd660",
+          "slots": [
+            {
+              "id": 0,
+              "method": "refresh",
+              "argument_count": 0,
+              "target_rva": "0x9cd670",
+              "dispatch_instructions": 9
+            },
+            {
+              "id": 1,
+              "method": "on_pushButton_clicked",
+              "argument_count": 0,
+              "target_rva": "0x9ce3e0",
+              "dispatch_instructions": 11
+            },
+            {
+              "id": 2,
+              "method": "on_pushButton_2_clicked",
+              "argument_count": 0,
+              "target_rva": "0x9cf6d0",
+              "dispatch_instructions": 6
+            },
+            {
+              "id": 3,
+              "method": "closeEvent",
+              "argument_count": 1,
+              "target_rva": "0x9cd660",
+              "dispatch_instructions": 13
+            }
+          ],
+          "controls_return_without_dispatch": [
+            {
+              "qt_call": 1,
+              "id": 0
+            },
+            {
+              "qt_call": 0,
+              "id": 4
+            }
+          ],
+          "original_dispatch_calls": 6,
+          "original_dispatch_instructions": 52
+        },
+        "pe": {
+          "static_metaobject_rva": "0x4517850",
+          "string_table_rva": "0x4517720",
+          "method_table_rva": "0x10a1110",
+          "qt_metadata_revision": 8,
+          "dispatcher_rva": "0xd9dcc0",
+          "dispatcher_bytes_sha256": "18f442ff2365b65402fa3d87264d67b5c9ac5a31cc598dedf15ff8ffa51c0d0a",
+          "dispatch_length": 71,
+          "widget_vtable_address_point": "0x1084ee8",
+          "close_slot_offset": "0xf0",
+          "vtable_close_target": "0x1d1bc0",
+          "slots": [
+            {
+              "id": 0,
+              "method": "refresh",
+              "argument_count": 0,
+              "target_rva": "0xce67a0",
+              "dispatch_instructions": 5
+            },
+            {
+              "id": 1,
+              "method": "on_pushButton_clicked",
+              "argument_count": 0,
+              "target_rva": "0xce5c90",
+              "dispatch_instructions": 7
+            },
+            {
+              "id": 2,
+              "method": "on_pushButton_2_clicked",
+              "argument_count": 0,
+              "target_rva": "0xce5750",
+              "dispatch_instructions": 9
+            },
+            {
+              "id": 3,
+              "method": "on_pushButton_7_clicked",
+              "argument_count": 0,
+              "target_rva": "0xce5a30",
+              "dispatch_instructions": 11
+            },
+            {
+              "id": 4,
+              "method": "closeEvent",
+              "argument_count": 1,
+              "target_rva": "0x1d1bc0",
+              "dispatch_instructions": 16
+            }
+          ],
+          "controls_return_without_dispatch": [
+            {
+              "qt_call": 1,
+              "id": 0
+            },
+            {
+              "qt_call": 0,
+              "id": 5
+            }
+          ],
+          "original_dispatch_calls": 7,
+          "original_dispatch_instructions": 64
+        }
+      }
+    },
+    "rw_ecram": {
+      "forms": {
+        "elf": {
+          "setup_rva": "0x697be0",
+          "setup_length": 2173,
+          "setup_sha256": "751a18c54a51864b226a45e445cb6f16d5e8be04fb950a069adcb805b39c443d",
+          "caption_rva": "0x697970",
+          "caption_length": 610,
+          "caption_sha256": "19b947deab2e2465ced9258bb67761c31c1ba320366f77220f63bd1cb21627a9",
+          "named_objects": 9,
+          "classes": {
+            "QLabel": 3,
+            "QLineEdit": 3,
+            "QPushButton": 1,
+            "QTextBrowser": 1,
+            "QWidget": 1
+          },
+          "original_instructions_executed": 101,
+          "distinct_original_instruction_starts": 101,
+          "qt_setters": 5,
+          "untranslated_context": "rw_ecram"
+        },
+        "pe": {
+          "setup_rva": "0xcb5050",
+          "setup_length": 1746,
+          "setup_sha256": "18bbb797967f9966063a16ba50970975e08ba68fb2d490b5bdfbbaa4c869daf5",
+          "caption_rva": "0xcb55b9",
+          "caption_length": 311,
+          "caption_sha256": "fa4526112513b73862852a125fcbef1bf684376ed0f1a2d4d81507166ada25e1",
+          "named_objects": 9,
+          "classes": {
+            "QLabel": 3,
+            "QLineEdit": 3,
+            "QPushButton": 1,
+            "QTextBrowser": 1,
+            "QWidget": 1
+          },
+          "original_instructions_executed": 69,
+          "distinct_original_instruction_starts": 69,
+          "qt_setters": 5,
+          "untranslated_context": "rw_ecram"
+        }
+      },
+      "objects": [
+        {
+          "name": "rw_ecram",
+          "qt_type": "QWidget",
+          "ui_offset": null,
+          "group": "viewer_lifecycle",
+          "set_object_name_calls": {
+            "elf": "0x697c59",
+            "pe": "0xcb50b3"
+          },
+          "initial_translated_text": "Form",
+          "set_text_calls": {
+            "elf": "0x6979be",
+            "pe": "0xcb55e3"
+          }
+        },
+        {
+          "name": "lineEdit_2",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x0",
+          "group": "write_ui_only",
+          "set_object_name_calls": {
+            "elf": "0x697cd8",
+            "pe": "0xcb512b"
+          },
+          "elf_geometry": {
+            "x": 630,
+            "y": 20,
+            "width": 113,
+            "height": 25,
+            "elf_set_geometry": "0x697d28"
+          }
+        },
+        {
+          "name": "label",
+          "qt_type": "QLabel",
+          "ui_offset": "0x8",
+          "group": "write_ui_only",
+          "set_object_name_calls": {
+            "elf": "0x697d87",
+            "pe": "0xcb51c3"
+          },
+          "initial_translated_text": "Offset Hex",
+          "set_text_calls": {
+            "elf": "0x697a08",
+            "pe": "0xcb5622"
+          },
+          "elf_geometry": {
+            "x": 250,
+            "y": 20,
+            "width": 101,
+            "height": 21,
+            "elf_set_geometry": "0x697dd5"
+          }
+        },
+        {
+          "name": "textBrowser",
+          "qt_type": "QTextBrowser",
+          "ui_offset": "0x10",
+          "group": "bank_and_grid",
+          "set_object_name_calls": {
+            "elf": "0x697e1e",
+            "pe": "0xcb5259"
+          },
+          "elf_geometry": {
+            "x": 20,
+            "y": 60,
+            "width": 1331,
+            "height": 721,
+            "elf_set_geometry": "0x697e6c"
+          }
+        },
+        {
+          "name": "label_2",
+          "qt_type": "QLabel",
+          "ui_offset": "0x18",
+          "group": "write_ui_only",
+          "set_object_name_calls": {
+            "elf": "0x697f31",
+            "pe": "0xcb534b"
+          },
+          "initial_translated_text": "Value Hex",
+          "set_text_calls": {
+            "elf": "0x697a52",
+            "pe": "0xcb5661"
+          },
+          "elf_geometry": {
+            "x": 510,
+            "y": 20,
+            "width": 101,
+            "height": 21,
+            "elf_set_geometry": "0x697f7f"
+          }
+        },
+        {
+          "name": "pushButton_2",
+          "qt_type": "QPushButton",
+          "ui_offset": "0x20",
+          "group": "write_ui_only",
+          "set_object_name_calls": {
+            "elf": "0x697fc8",
+            "pe": "0xcb53e1"
+          },
+          "initial_translated_text": "Write",
+          "set_text_calls": {
+            "elf": "0x697a9c",
+            "pe": "0xcb56a0"
+          },
+          "elf_geometry": {
+            "x": 780,
+            "y": 20,
+            "width": 89,
+            "height": 25,
+            "elf_set_geometry": "0x698016"
+          }
+        },
+        {
+          "name": "lineEdit",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x28",
+          "group": "write_ui_only",
+          "set_object_name_calls": {
+            "elf": "0x69805f",
+            "pe": "0xcb5469"
+          },
+          "elf_geometry": {
+            "x": 370,
+            "y": 20,
+            "width": 113,
+            "height": 25,
+            "elf_set_geometry": "0x6980ad"
+          }
+        },
+        {
+          "name": "label_3",
+          "qt_type": "QLabel",
+          "ui_offset": "0x30",
+          "group": "bank_and_grid",
+          "set_object_name_calls": {
+            "elf": "0x6980f8",
+            "pe": "0xcb54f4"
+          },
+          "initial_translated_text": "Bank Hex",
+          "set_text_calls": {
+            "elf": "0x697ae6",
+            "pe": "0xcb56df"
+          },
+          "elf_geometry": {
+            "x": 20,
+            "y": 20,
+            "width": 101,
+            "height": 21,
+            "elf_set_geometry": "0x698146"
+          }
+        },
+        {
+          "name": "lineEdit_3",
+          "qt_type": "QLineEdit",
+          "ui_offset": "0x38",
+          "group": "bank_and_grid",
+          "set_object_name_calls": {
+            "elf": "0x69818f",
+            "pe": "0xcb5579"
+          },
+          "elf_geometry": {
+            "x": 130,
+            "y": 20,
+            "width": 91,
+            "height": 21,
+            "elf_set_geometry": "0x6981dd"
+          }
+        }
+      ],
+      "meta_objects": {
+        "elf": {
+          "static_metaobject_rva": "0x1c27dc0",
+          "string_table_rva": "0x1687a80",
+          "method_table_rva": "0x16879e0",
+          "qt_metadata_revision": 8,
+          "dispatcher_rva": "0xa77f50",
+          "dispatcher_bytes_sha256": "5231a19e4ca93bc3bcc4080dd37709d2fd1a4959af472ff99fe6f94c6eea37f7",
+          "dispatch_length": 69,
+          "widget_vtable_address_point": "0x1c27bb8",
+          "close_slot_offset": "0x108",
+          "vtable_close_target": "0x698c10",
+          "slots": [
+            {
+              "id": 0,
+              "method": "refreshit",
+              "argument_count": 0,
+              "target_rva": "0x698c20",
+              "dispatch_instructions": 10
+            },
+            {
+              "id": 1,
+              "method": "on_pushButton_2_clicked",
+              "argument_count": 0,
+              "target_rva": "0x698710",
+              "dispatch_instructions": 6
+            },
+            {
+              "id": 2,
+              "method": "closeEvent",
+              "argument_count": 1,
+              "target_rva": "0x698c10",
+              "dispatch_instructions": 12
+            }
+          ],
+          "controls_return_without_dispatch": [
+            {
+              "qt_call": 1,
+              "id": 0
+            },
+            {
+              "qt_call": 0,
+              "id": 3
+            }
+          ],
+          "original_dispatch_calls": 5,
+          "original_dispatch_instructions": 42
+        },
+        "pe": {
+          "static_metaobject_rva": "0x45157d8",
+          "string_table_rva": "0x45156d0",
+          "method_table_rva": "0x109ffd0",
+          "qt_metadata_revision": 8,
+          "dispatcher_rva": "0xd9c1e0",
+          "dispatcher_bytes_sha256": "d8e93064e18a40b7fb6a9e3a21f0506b76e0203439254c52427027871441c45c",
+          "dispatch_length": 49,
+          "widget_vtable_address_point": "0x1080f08",
+          "close_slot_offset": "0xf0",
+          "vtable_close_target": "0x1d1bc0",
+          "slots": [
+            {
+              "id": 0,
+              "method": "refreshit",
+              "argument_count": 0,
+              "target_rva": "0xcb44d0",
+              "dispatch_instructions": 5
+            },
+            {
+              "id": 1,
+              "method": "on_pushButton_2_clicked",
+              "argument_count": 0,
+              "target_rva": "0xcb4200",
+              "dispatch_instructions": 7
+            },
+            {
+              "id": 2,
+              "method": "closeEvent",
+              "argument_count": 1,
+              "target_rva": "0x1d1bc0",
+              "dispatch_instructions": 12
+            }
+          ],
+          "controls_return_without_dispatch": [
+            {
+              "qt_call": 1,
+              "id": 0
+            },
+            {
+              "qt_call": 0,
+              "id": 3
+            }
+          ],
+          "original_dispatch_calls": 5,
+          "original_dispatch_instructions": 36
+        }
+      }
+    }
+  },
+  "ordinary_functional_anchor_windows": {
+    "elf": [
+      {
+        "rva": "0x8ee636",
+        "length": 7,
+        "bytes": "488d355f45d700",
+        "observes": "WRX90E product literal in AMD motherboard route"
+      },
+      {
+        "rva": "0x8ee65e",
+        "length": 5,
+        "bytes": "e8fdfb0d00",
+        "observes": "board-menu constructor"
+      },
+      {
+        "rva": "0x8e6efd",
+        "length": 5,
+        "bytes": "e85e15dbff",
+        "observes": "separate viewer constructor"
+      },
+      {
+        "rva": "0x6984ee",
+        "length": 7,
+        "bytes": "488d3dc775fa00",
+        "observes": "window title RW IOPort"
+      },
+      {
+        "rva": "0x69853e",
+        "length": 4,
+        "bytes": "4c8b6838",
+        "observes": "bank edit lives at UI+0x38"
+      },
+      {
+        "rva": "0x698551",
+        "length": 5,
+        "bytes": "e8ea427400",
+        "observes": "set bank edit to zero"
+      },
+      {
+        "rva": "0x698595",
+        "length": 14,
+        "bytes": "4c8d0501f3f900488d152052f900",
+        "observes": "refreshit/timeout string references"
+      },
+      {
+        "rva": "0x6985b7",
+        "length": 10,
+        "bytes": "bed0070000e83f1fea00",
+        "observes": "start 2000 ms Qt timer"
+      },
+      {
+        "rva": "0x698c10",
+        "length": 5,
+        "bytes": "f30f1efac3",
+        "observes": "empty close handler"
+      },
+      {
+        "rva": "0x9ce318",
+        "length": 12,
+        "bytes": "bfd2000000e88e599dff84c0",
+        "observes": "board constructor sensor presence"
+      },
+      {
+        "rva": "0x9cd660",
+        "length": 5,
+        "bytes": "f30f1efac3",
+        "observes": "empty board close handler"
+      },
+      {
+        "rva": "0x9cdd7f",
+        "length": 5,
+        "bytes": "be60090000",
+        "observes": "board TMC value is fixed 2400"
+      }
+    ],
+    "pe": [
+      {
+        "rva": "0xbdc515",
+        "length": 7,
+        "bytes": "4c8d25c0b24900",
+        "observes": "WRX90E product literal in AMD motherboard route"
+      },
+      {
+        "rva": "0xbe173a",
+        "length": 5,
+        "bytes": "e861280d00",
+        "observes": "separate viewer constructor"
+      },
+      {
+        "rva": "0xcb4048",
+        "length": 5,
+        "bytes": "e803100000",
+        "observes": "RW ECRAM form setup"
+      },
+      {
+        "rva": "0xcb4079",
+        "length": 7,
+        "bytes": "488d0db0343c00",
+        "observes": "window title RW ECRAM"
+      },
+      {
+        "rva": "0xcb40ca",
+        "length": 6,
+        "bytes": "ff15c0592d00",
+        "observes": "set bank edit to zero"
+      },
+      {
+        "rva": "0xcb410d",
+        "length": 6,
+        "bytes": "ff155d382d00",
+        "observes": "connect timer to refreshit"
+      },
+      {
+        "rva": "0xcb411e",
+        "length": 15,
+        "bytes": "bad0070000498b4f78ff15cb372d00",
+        "observes": "start 2000 ms Qt timer"
+      },
+      {
+        "rva": "0xcb4133",
+        "length": 6,
+        "bytes": "ff151f352d00",
+        "observes": "QThread::start boundary"
+      },
+      {
+        "rva": "0xd9c20b",
+        "length": 5,
+        "bytes": "e9c082f1ff",
+        "observes": "ordinary grid display method"
+      },
+      {
+        "rva": "0x1d1bc0",
+        "length": 3,
+        "bytes": "c20000",
+        "observes": "empty shared close handler"
+      },
+      {
+        "rva": "0xce557e",
+        "length": 9,
+        "bytes": "66c787440100000001",
+        "observes": "first clock refresh gate initialized"
+      },
+      {
+        "rva": "0xce56b2",
+        "length": 5,
+        "bytes": "e8e9100000",
+        "observes": "constructor enters board refresh"
+      },
+      {
+        "rva": "0xce67c6",
+        "length": 13,
+        "bytes": "80b945010000000f84da000000",
+        "observes": "test the first-refresh gate"
+      },
+      {
+        "rva": "0xce68ad",
+        "length": 12,
+        "bytes": "488b8790010000488d956003",
+        "observes": "R6 clock-prefix stop, start of remaining board refresh"
+      },
+      {
+        "rva": "0xce746d",
+        "length": 7,
+        "bytes": "c6874501000000",
+        "observes": "late clock gate reset"
+      }
+    ]
+  },
+  "route_observations": [
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x1022",
+      "simulated_tr5_bdf": -1,
+      "shimada": false,
+      "pe_flag": 0,
+      "elf_constructors": [
+        "tr5_mb2"
+      ],
+      "pe_first_result": "tr5_mb2",
+      "pe_constructor_calls": [
+        "0xbdc660"
+      ]
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "pci_vendor": "0x1002",
+      "simulated_tr5_bdf": -1,
+      "shimada": false,
+      "pe_flag": 0,
+      "elf_constructors": [
+        "tr5_mb2"
+      ],
+      "pe_first_result": "tr5_mb2",
+      "pe_constructor_calls": [
+        "0xbdc660"
+      ]
+    },
+    {
+      "dmi": "Pro WS wrx90e-sage se",
+      "pci_vendor": "0x1022",
+      "simulated_tr5_bdf": 0,
+      "shimada": false,
+      "pe_flag": 0,
+      "elf_constructors": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe_first_result": "tr5_mb",
+      "pe_constructor_calls": [
+        "0xbdc6a6"
+      ]
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x8086",
+      "simulated_tr5_bdf": -1,
+      "shimada": false,
+      "pe_flag": 0,
+      "elf_constructors": [],
+      "pe_first_result": "unsupported vendor",
+      "pe_constructor_calls": []
+    },
+    {
+      "dmi": "TRX50 / WRX90E",
+      "pci_vendor": "0x1022",
+      "simulated_tr5_bdf": -1,
+      "shimada": false,
+      "pe_flag": 0,
+      "elf_constructors": [
+        "tr5_mb2"
+      ],
+      "pe_first_result": "tr5_mb2",
+      "pe_constructor_calls": [
+        "0xbdc660"
+      ]
+    }
+  ],
+  "public_entry_points": {
+    "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+    "cli": "board-panel-decode --file PATH",
+    "core": "octool::core::decodeBoardPanelCapture",
+    "first_apply_cli": "--field CONTROL=TEXT, --enable, --read-tmc-grid",
+    "clock_cli": "--panel-edit CONTROL=VALUE",
+    "loadline_cli": "--vcore0/--vcore1",
+    "code_at_baseline": {
+      "gui/core/board_panel.cpp": {
+        "sha256": "25174f6b26ebe80531bd44129a0e637e354b1ca73896d64653ee67251da43a0d",
+        "lines": {
+          "findPanelAction": 39,
+          "decodeTr5FchClockRefresh": 148,
+          "decodeWrx90TmcPeripherals1405": 155
+        }
+      },
+      "gui/core/board_tr5.cpp": {
+        "sha256": "4a13f3eb1f37758a4b9221f87e863402031703f4650be713500646d337e53883",
+        "lines": {
+          "matchTr5Board": 14,
+          "full-refresh": 68,
+          "vcore0-refresh": 86,
+          "enable-refresh": 108
+        }
+      },
+      "gui/core/tr5_first_apply.cpp": {
+        "sha256": "2ece232e85184a29b77a2bb4577f96c94a6d75d05aaad077e601fa78da0eed02",
+        "lines": {
+          "tr5FirstControls": 53,
+          "Tr5FirstApplyBus::readTmcGrid": 97,
+          "tmc_grid_bytes": 429
+        }
+      },
+      "gui/core/tr5_full_refresh.cpp": {
+        "sha256": "7885c302c732999d171a4063167c95ee047dc0c818064e7f4bc9ef8afc2079d4",
+        "lines": {
+          "appendTr5FullRefresh": 122,
+          "readTr5RefreshEnable": 180
+        }
+      },
+      "gui/core/tr5_loadline.cpp": {
+        "sha256": "300dd1eae68bf6983d8f1986351b95925cd9d9b22804918ce501d12940c75cb0",
+        "lines": {
+          "decodeTr5LoadlineAction": 285,
+          "loadline-refresh": 288
+        }
+      },
+      "gui/core/r6_trx50_a.cpp": {
+        "sha256": "ea04ed3307f64f6a8df67b0d0db6e52f7c437d84528702570d1e1dff9be52a2e",
+        "lines": {
+          "paged-loadline-apply": 347,
+          "lineEdit_13": 291
+        }
+      },
+      "gui/core/r4_wrx90_a.cpp": {
+        "sha256": "04711bc36eba759814f17df59cc7f18776c88e4362e8a33dfface309ce14aaf1",
+        "lines": {
+          "tmc_firmware_1405": 118,
+          "slot5_service_calls": 150
+        }
+      },
+      "gui/core/r4_wrx90_b.cpp": {
+        "sha256": "40341b1ced2e065d6167a3dd8473b6675cc9dbf8a79bf0175245539df39b4d68",
+        "lines": {
+          "decodeTr5ConstructorProbes": 42,
+          "clocks-init-refresh": 44
+        }
+      },
+      "gui/core/r5_wrx90_b.cpp": {
+        "sha256": "ec55675b0d9f423c5940756ce7b0310b400b0f1aacb8959a8b7ceb91c7a2fd90",
+        "lines": {
+          "decodeR5Wrx90B": 129,
+          "d1_5": 145
+        }
+      },
+      "gui/core/r6_wrx90_a.cpp": {
+        "sha256": "d667dbf6f26b5d412b28e2aa79eaea80654931d2ac76b6974c004fe51c97d1ef",
+        "lines": {
+          "tmc_peripherals_1405": 29,
+          "timer_borrow": 62,
+          "scheduled_index24": 335
+        }
+      },
+      "gui/core/r6_wrx90_b.cpp": {
+        "sha256": "ef51bfbf95ba70e06f9aac76084c60190e2d02697c283700bedfc1f3c81b6d75",
+        "lines": {
+          "refresh_tail_reached": 113,
+          "refresh_clock_gate_after": 118
+        }
+      },
+      "gui/platformpanels.cpp": {
+        "sha256": "4d6b6639b664e1dcc1493bccb5ba8cc69940cbdadae3e6a23e8c99d5cf0147d1",
+        "lines": {
+          "boardPanelOpen": 1879,
+          "boardPanelFields": 1949,
+          "boardReadTmcGrid": 1943
+        }
+      },
+      "cli/commands.cpp": {
+        "sha256": "e79d17cec42f3dfcb571a10e267b9bf43826c8f5caced0b7220c0f71ab0c822a",
+        "lines": {
+          "board-panel-decode": 156,
+          "--read-tmc-grid": 237,
+          "--panel-edit": 240
+        }
+      }
+    }
+  },
+  "coverage": [
+    {
+      "surface": "Motherboard identity and constructor",
+      "original": "ELF MainWindow::on_actionAM5_MB_2_triggered at 0x8ee5f0 and PE 0xbdc3f0. AMD vendor and case-sensitive WRX90E/TRX50 search. Named boards share tr5_mb2. D2 absence hides CLK0; separate 0x6c probe chooses load-line controller set.",
+      "public_actions": [
+        "constructor-probes",
+        "clocks-init-refresh"
+      ],
+      "gap": "R6 constructor captures can stop during either probe and FD1 step-size initialization. The generic importer exposes a field table and controls rather than the original window geometry."
+    },
+    {
+      "surface": "First Apply and rail display",
+      "original": "ELF slot 1 at 0x9ce3e0; PE slot 1 at 0xce5c90. Twelve edits plus Enable. Voltage versus offset suppression, split writes, pending Enable and final observed checkbox state were covered in earlier rounds.",
+      "public_actions": [
+        "first-apply",
+        "full-refresh",
+        "vcore0-refresh",
+        "enable-refresh"
+      ],
+      "field_groups": [
+        {
+          "caption": "label",
+          "readback": "label_8",
+          "edit": "lineEdit"
+        },
+        {
+          "caption": "label_2",
+          "readback": "label_9",
+          "edit": "lineEdit_2"
+        },
+        {
+          "caption": "label_3",
+          "readback": "label_10",
+          "edit": "lineEdit_3"
+        },
+        {
+          "caption": "label_4",
+          "readback": "label_11",
+          "edit": "lineEdit_4"
+        },
+        {
+          "caption": "label_5",
+          "readback": "label_12",
+          "edit": "lineEdit_5"
+        },
+        {
+          "caption": "label_6",
+          "readback": "label_14",
+          "edit": "lineEdit_7"
+        },
+        {
+          "caption": "label_24",
+          "readback": "label_25",
+          "edit": "lineEdit_12"
+        },
+        {
+          "caption": "label_36",
+          "readback": "label_35",
+          "edit": "lineEdit_17"
+        },
+        {
+          "caption": "label_41",
+          "readback": "label_40",
+          "edit": "lineEdit_20"
+        },
+        {
+          "caption": "label_43",
+          "readback": "label_42",
+          "edit": "lineEdit_21"
+        },
+        {
+          "caption": "label_46",
+          "readback": "label_47",
+          "edit": "lineEdit_22"
+        },
+        {
+          "caption": "label_49",
+          "readback": "label_48",
+          "edit": "lineEdit_23"
+        }
+      ],
+      "gap": "Initial retranslateUi gives all four offset readback labels TMC in both binaries. Normal completed refresh replaces these temporary strings. R6 retains earlier displays only when supplied in the capture."
+    },
+    {
+      "surface": "Second Apply",
+      "original": "ELF 0x9cf6d0 and PE 0xce5750. Original edits lineEdit_8 and lineEdit_13, readback label_20 and label_27. May show Applied! after a refused transaction; readback is a separate observation.",
+      "public_actions": [
+        "loadline-refresh",
+        "loadline-apply",
+        "paged-loadline-apply"
+      ],
+      "gap": "Physical load-line effect and time to settle unmeasured."
+    },
+    {
+      "surface": "Clock controls",
+      "original": "Both forms create and label pushButton_7 Apply BCLK. The PE meta table binds it at ID 3. The ELF tr5_mb2 meta table has four records and ID 3 is closeEvent. This does not make a physical Linux button click a call to closeEvent.",
+      "public_actions": [
+        "clocks-refresh",
+        "mb2-apply-bclk",
+        "mb2-bclk-refresh"
+      ],
+      "gap": "R6 Windows FCH readback reaches 0xce68ad and checks a separate terminal store at 0xce746d. R6 optionally accepts refresh_tail_reached supplied by a capture. C owns the intervening ordinary board refresh."
+    },
+    {
+      "surface": "Independent CPU menu RW ECRAM",
+      "original": "ELF 0x8e6ee0 and PE 0xbe1720 each allocate a fresh top-level window, then show and set widget attributes 0x4c and 0x37. ELF constructor names it RW IOPort; PE names it RW ECRAM. Both initialize Bank Hex to 0 and connect a 2000 ms timer. Windows also starts a reader thread.",
+      "public_actions": [
+        "first-apply with ec_tmc and --read-tmc-grid"
+      ],
+      "gap": "R6 only projects bank 3 offsets 0x6e/0x6f from a completed simulated grid. Its importer has no standalone generic bank page, pending-viewer lifecycle, original window or grid font/shape. B owns grid sampling/publication; D owns open/initialization/close. Actual cross-thread publication/teardown timing remains unresolved."
+    },
+    {
+      "surface": "Independent viewer Offset Hex, Value Hex and Write",
+      "original": "The complete setupUi and retranslateUi identify all five labels/edits/button. ELF geometry places lineEdit at x=370 after Offset Hex, lineEdit_2 at x=630 after Value Hex. The opcode dispatcher reaches the write slot entry, where this inventory stops.",
+      "public_actions": [],
+      "gap": "Catalogued UI boundary. The fixed-file read-only viewer requires no write implementation. Real device writes and potentially hazardous inputs are excluded from these observations."
+    },
+    {
+      "surface": "Firmware projections",
+      "original": "MBEC-X690-0139 of ASUS 1405; host page views, banked CODE, independent XDATA and SFR spaces.",
+      "public_actions": [
+        "first-apply with tmc_firmware_1405 or tmc_peripherals_1405"
+      ],
+      "gap": "The product requires exact model identity and ec_tmc. Normal callers for bounded adjustment/borrow, board-level pin routing, physical units, oscillator, divider and measured time remain open from R6."
+    }
+  ],
+  "firmware": {
+    "capsule": {
+      "path": "../BIOS-Parametrorum-Praedefinitorum/bios_raw/asus-pro-ws-wrx90e-sage-se/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.CAP",
+      "sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+      "bytes": 33558528,
+      "descriptor_offset": "0x1c01674",
+      "fd_record": "0x1c01704"
+    },
+    "mbec": {
+      "id": "$ecinfo$MBEC-X690-0139",
+      "sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+      "length": 131072,
+      "first_64k_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+      "outer_ffs_in_capsule": "0x10ea0a0",
+      "inner_ffs_in_decompressed_outer": "0x131f688",
+      "common_code": "Outside the switchable 0x4000..0x7fff CODE range, the common view uses matching MBEC file offsets.",
+      "bank7": "0x4000..0x7fff CODE maps to MBEC file 0x1c000..0x1ffff with bank 7 selected.",
+      "bank7_sha256": "ee6375637b82768b886ab2a749bb172d538091546c67ce65a9d766a1c35b8c38"
+    },
+    "separate_firmware": {
+      "id": "PHCM_1701_STORM_PEAK",
+      "architecture": "ARM Thumb",
+      "capsule_offset": "0x1000",
+      "sha256": "e4cea57c9e8698226c62e2d5c194965fd83b6ce2f540f228cd6fbb33e3cc8044",
+      "length": 131072,
+      "role": "Distinct capsule region. The recovered host slot-5 path uses MBEC."
+    },
+    "views": [
+      {
+        "surface": "Host TMC",
+        "entry": "tr5_mb2 Apply lineEdit_17 and refresh label_35",
+        "observed": "Decimal edit / 6.25 truncates to raw count. Board refresh displays 2400. Independent EC view can read request bytes.",
+        "locations": [
+          "ELF RVA 0x9ceb5c",
+          "ELF RVA 0x9cdd7f",
+          "EC bank 3 offsets 0x6e,0x6f"
+        ]
+      },
+      {
+        "surface": "MBEC request / bounds / service",
+        "entry": "bank 3 low-byte handler, CODE 0xa722 and 0x2033",
+        "observed": "XDATA big-endian request 0xf76e, bounds 0xf7ae/0xf78e, queued target 0xfded, active 0x1052, mask 0xfdf3 and flags 0xf4d0. Service moves up to eight raw counts per invocation."
+      },
+      {
+        "surface": "Bank 7 indexed and scheduled requests",
+        "entry": "0x5c20 in bank 7; normal scheduled state CODE 0x84be/0x8603",
+        "observed": "Index 0x24 and F8A5.4/F8EE feed the slot-5 setter. Staged page-2 readback is distinct from page-3 request and active word."
+      },
+      {
+        "surface": "Timer0 / pin selector",
+        "entry": "CODE 0xd154, 0xe034; GPIO table 0xe16b; XDATA planes ending in 0x04",
+        "observed": "16-bit reload 0xf63b gives 2501 counter increments to overflow. Selector 0x25 is bit 5 of byte 4 in the fallback GPIO view. The runtime GPIO table is an independent view."
+      },
+      {
+        "surface": "Bounded explicit helpers",
+        "entry": "CODE 0xb3fe,0xb7a0,0xd01d",
+        "observed": "Callable adjust bodies and Timer0 borrow are distinct from demonstrated normal service callers. Data-sheet clock and PCB output identification are unresolved."
+      }
+    ],
+    "checked_archived_r6_instruction_or_data_windows": 63,
+    "fresh_original_scenarios": 3,
+    "scenarios": {
+      "startup": {
+        "mode": 0,
+        "before": {
+          "tcon": 0,
+          "tmod": 0,
+          "ie": 0,
+          "sfr86": 0,
+          "counter": 0
+        },
+        "after": {
+          "tcon": 16,
+          "tmod": 1,
+          "ie": 130,
+          "sfr86": 2,
+          "counter": 63035
+        },
+        "mode_after": 0,
+        "calls": [
+          "0xdcb4",
+          "0xe034",
+          "0xd154",
+          "0xa661"
+        ],
+        "active_after": 336
+      },
+      "gpio": {
+        "route": "runtime",
+        "before": [
+          211,
+          121,
+          38,
+          49,
+          67,
+          85,
+          103,
+          121
+        ],
+        "after": [
+          32,
+          0,
+          0,
+          49,
+          0,
+          0,
+          223,
+          0
+        ],
+        "writes": [
+          [
+            4,
+            32
+          ],
+          [
+            68,
+            0
+          ],
+          [
+            36,
+            0
+          ],
+          [
+            84,
+            0
+          ],
+          [
+            20,
+            0
+          ],
+          [
+            100,
+            223
+          ],
+          [
+            116,
+            0
+          ]
+        ]
+      },
+      "scheduled": {
+        "event_before": 128,
+        "dirty_before": 16,
+        "adjacent_before": 0,
+        "source": 335,
+        "selected_slot5": true,
+        "after": {
+          "request": 335,
+          "active": 336,
+          "queued": 335,
+          "pending_mask": 98,
+          "service_flags": 145,
+          "cache": 335
+        },
+        "dirty_after": 0,
+        "event_after": 0,
+        "adjacent_after": 0,
+        "events": [
+          [
+            "0x2f4b",
+            "write",
+            "0xf8a5",
+            0
+          ],
+          [
+            "0x5bda",
+            "read",
+            "0xf8ee",
+            1
+          ],
+          [
+            "0x5bdd",
+            "read",
+            "0xf8ef",
+            79
+          ],
+          [
+            "0xa790",
+            "write",
+            "0xfded",
+            1
+          ],
+          [
+            "0xa793",
+            "write",
+            "0xfdee",
+            79
+          ],
+          [
+            "0xa7a8",
+            "write",
+            "0xfdf3",
+            98
+          ],
+          [
+            "0xa7af",
+            "write",
+            "0xf4d0",
+            145
+          ],
+          [
+            "0x2d1a",
+            "write",
+            "0xf76e",
+            1
+          ],
+          [
+            "0x2d1e",
+            "write",
+            "0xf76f",
+            79
+          ],
+          [
+            "0x5cd5",
+            "write",
+            "0xf84a",
+            1
+          ],
+          [
+            "0x5cd8",
+            "write",
+            "0xf84b",
+            79
+          ],
+          [
+            "0x8613",
+            "write",
+            "0xf4d2",
+            0
+          ]
+        ]
+      }
+    },
+    "measurement_scope": "Instruction-level observations with memory-backed XDATA/SFR and unrelated callbacks stubbed by the R6 harness. No elapsed times, clocks in Hz, pin numbers on the package, rail units, PWM or DAC calibration were measured."
+  },
+  "historical_reports_sha256": {
+    "docs/validation/r3-wrx90-tmc.json": "1126a00f63dc1ace7af879c0f0d797769f0ec46e2a367233f93a0717934cb09f",
+    "docs/validation/r3-trx50-full-refresh.json": "03ec577df10edba5879cf74b9568060dea44359755b483cedada880dd7a95a8f",
+    "docs/validation/tr5-first-apply-fields.json": "0f3e8d1ce8e0de5aa9b531dde3d065bc7521627e8b067df4f0490c525719dcd2",
+    "docs/validation/tr5-first-enable.json": "b675a481bedc78986b6dd450eeaeaf027da2bf32423229fd0dc14d8838d10428",
+    "docs/validation/r4-wrx90-a-rea.json": "4401a950e377f023dc6220294ddb4e2ba5ae5c00447d5128393069f376b00120",
+    "docs/validation/r4-wrx90-b-rea.json": "9e435b6a562f5436335a14b40292838599dbc838ae4ea34eadcc1da1539c4a66",
+    "docs/validation/r5-wrx90-a-rea.json": "d3999947421ea0ac0d9c221735238a1b4e37ddf15ad5476a1310dff27091d39e",
+    "docs/validation/r5-wrx90-b-rea.json": "be36841cfac4ef03d7dcb86f8ca9f39fe8aeef94c0cdf8ceb5a72ba7a3feed17",
+    "docs/validation/r6-wrx90-a-rea.json": "fe9d035047c1f2eafe007e14990959195fa828ce9357b23c90b425fcc3128102",
+    "docs/validation/r6-wrx90-a-sim.json": "0dc6f39e2918b7dbe2f5779883c19052c9515efd46fe5eeb4aecc9ff531201e1",
+    "docs/validation/r6-wrx90-b-rea.json": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+    "docs/validation/r6-wrx90-b-sim.json": "aceda57c92ac390d04f3e58c99849a1eaf4c18700b02a6a6a51f5f4ff12fa0d6",
+    "docs/validation/r6-wrx90-adversarial.json": "d6b5019acb682ab19178d67f36f044621a334b270915e5322a3ab28cd2cdc2fb",
+    "docs/validation/r6-boundary-wrx90-trx50.json": "a2af08b43b1d414afe38637cf36bab31c04d35ffa655e9a011ae64d64f2b3904"
+  },
+  "track_selection": {
+    "A": {
+      "owner_scope": "MBEC 1405 normal slot 5 and Timer0 dispatch / selector 0x25 GPIO. Keep physical units unresolved without source.",
+      "anchors": [
+        "MBEC common 0xb3fe",
+        "0xb7a0",
+        "0xd01d",
+        "0xd154"
+      ]
+    },
+    "B": {
+      "owner_scope": "Independent CPU > RW ECRAM ordinary bounded bank read, full-grid formatting and publication. Own selected-bank scan and completed grid only.",
+      "anchors": [
+        "ELF rw_ecram::refreshit 0x698c20",
+        "Qt meta 0xa77f50",
+        "formatter 0x36fdd0"
+      ]
+    },
+    "C": {
+      "owner_scope": "Windows tr5_mb2 ordinary board Refresh after the two clock edits, late labels and first-refresh gate clearing / preservation. Own board Refresh continuation and gate state only.",
+      "anchors": [
+        "PE RVA 0xce67a0",
+        "R6 stop 0xce68ad",
+        "tail 0xce746d",
+        "ELF tr5_mb2::refresh 0x9cd670"
+      ]
+    },
+    "D": {
+      "owner_scope": "Independent CPU > RW ECRAM opening, constructor defaults, control visibility and close/reopen lifecycle. Own menu/constructor/close only, use a mocked grid callback at refresh entry.",
+      "anchors": [
+        "ELF main menu 0x8e6ee0",
+        "rw_ecram ctor 0x698460",
+        "Ui_rw_ecram 0x697970/0x697be0",
+        "close 0x698c10"
+      ]
+    }
+  },
+  "risk_tiers": {
+    "low": "Shape/identity, timer intent, delayed publication and formatting from offline fixtures.",
+    "bounded_mock": "Original Qt/MCU instruction replay with stubbed services, bounded read-only pages and injected ordinary device replies.",
+    "unverified_physical": "Hardware identity beyond the fixed captures, actual site wiring, timer frequency and electrical outcomes.",
+    "excluded": "Arbitrary privileged I/O, live hardware, generic EC writes, hazardous trigger reproduction."
+  },
+  "limits": [
+    "Static coverage is bounded by two named forms, their Qt records and the observed menu/constructor/close paths. Other dynamically created widgets outside these forms are unresolved.",
+    "Qt calls, hardware and timing are mock boundaries. Reading per-widget source records and receiving a default text does not establish appearance under every translation, style, theme or event order.",
+    "The B/C/D gaps and archived product source describe the prior ef08469 baseline. This Wave 1 inventory reports no new product implementation, GUI scenarios or public CLI executions."
+  ]
+}

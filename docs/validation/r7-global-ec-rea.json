@@ -1,0 +1,3083 @@
+{
+  "schema": "octool.r7.global-ec.v1",
+  "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+  "originals": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "bytes": 34184360,
+      "base": "0x0",
+      "boards": {
+        "w790": {
+          "unit": {
+            "site_rva": "0xa272ad",
+            "literal_rva": "0x162db51",
+            "value": "MV"
+          },
+          "fields_in_read_order": [
+            {
+              "capture": "pch_1",
+              "request_tuple": [
+                34,
+                1
+              ],
+              "base_mV": 820,
+              "caption": {
+                "site_rva": "0xa27cb0",
+                "literal_rva": "0x1668069",
+                "value": "PCH_V082"
+              },
+              "object": {
+                "site_rva": "0xa2a7eb",
+                "literal_rva": "0x162de51",
+                "value": "label_13"
+              },
+              "ui_offset": "0x200",
+              "read_call": {
+                "rva": "0xa2c3c4",
+                "bytes": "e8b77d97ff",
+                "instructions": [
+                  "0xa2c3c4 call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa2c96f",
+                "bytes": "e89c9c3a00",
+                "instructions": [
+                  "0xa2c96f call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "pch_2",
+              "request_tuple": [
+                34,
+                2
+              ],
+              "base_mV": 1050,
+              "caption": {
+                "site_rva": "0xa27d4d",
+                "literal_rva": "0x1668072",
+                "value": "PCH_V105"
+              },
+              "object": {
+                "site_rva": "0xa2a9ba",
+                "literal_rva": "0x162dd60",
+                "value": "label_14"
+              },
+              "ui_offset": "0x218",
+              "read_call": {
+                "rva": "0xa2c3ef",
+                "bytes": "e88c7d97ff",
+                "instructions": [
+                  "0xa2c3ef call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa2c9b9",
+                "bytes": "e8529c3a00",
+                "instructions": [
+                  "0xa2c9b9 call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "w790_vnn",
+              "request_tuple": [
+                34,
+                3
+              ],
+              "base_mV": 1020,
+              "caption": {
+                "site_rva": "0xa27dea",
+                "literal_rva": "0x166807b",
+                "value": "VNN Main"
+              },
+              "object": {
+                "site_rva": "0xa2ab89",
+                "literal_rva": "0x162dbc9",
+                "value": "label_16"
+              },
+              "ui_offset": "0x230",
+              "read_call": {
+                "rva": "0xa2c41a",
+                "bytes": "e8617d97ff",
+                "instructions": [
+                  "0xa2c41a call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa2ca03",
+                "bytes": "e8089c3a00",
+                "instructions": [
+                  "0xa2ca03 call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "mc_vccd",
+              "request_tuple": [
+                196,
+                76
+              ],
+              "base_mV": 1100,
+              "caption": {
+                "site_rva": "0xa27476",
+                "literal_rva": "0x1662b34",
+                "value": "MC_VCCD"
+              },
+              "object": {
+                "site_rva": "0xa28ed2",
+                "literal_rva": "0x162de40",
+                "value": "label_12"
+              },
+              "ui_offset": "0x98",
+              "read_call": {
+                "rva": "0x3b946a",
+                "bytes": "e8e1adfeff",
+                "instructions": [
+                  "0x3b946a call 0x3a4250"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa2c6d5",
+                "bytes": "e8369f3a00",
+                "instructions": [
+                  "0xa2c6d5 call 0xdd6610"
+                ]
+              }
+            }
+          ],
+          "executed_instruction_counts": {
+            "refresh": {
+              "original_instructions_executed": 6009,
+              "distinct_original_rvas": 374
+            },
+            "byte": {
+              "original_instructions_executed": 8015,
+              "distinct_original_rvas": 57
+            },
+            "word": {
+              "original_instructions_executed": 6269,
+              "distinct_original_rvas": 69
+            },
+            "join": {
+              "original_instructions_executed": 75,
+              "distinct_original_rvas": 5
+            },
+            "mc": {
+              "original_instructions_executed": 450,
+              "distinct_original_rvas": 26
+            },
+            "mc_ctor_prefix": {
+              "original_instructions_executed": 6,
+              "distinct_original_rvas": 6
+            }
+          }
+        },
+        "w890": {
+          "unit": {
+            "site_rva": "0xa38efe",
+            "literal_rva": "0x162db51",
+            "value": "MV"
+          },
+          "fields_in_read_order": [
+            {
+              "capture": "pch_1",
+              "request_tuple": [
+                34,
+                1
+              ],
+              "base_mV": 1050,
+              "caption": {
+                "site_rva": "0xa38adf",
+                "literal_rva": "0x1668072",
+                "value": "PCH_V105"
+              },
+              "object": {
+                "site_rva": "0xa3b0d6",
+                "literal_rva": "0x162dd60",
+                "value": "label_14"
+              },
+              "ui_offset": "0x158",
+              "read_call": {
+                "rva": "0xa3e0b4",
+                "bytes": "e8c76096ff",
+                "instructions": [
+                  "0xa3e0b4 call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa3e6a9",
+                "bytes": "e8627f3900",
+                "instructions": [
+                  "0xa3e6a9 call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "pch_2",
+              "request_tuple": [
+                34,
+                2
+              ],
+              "base_mV": 820,
+              "caption": {
+                "site_rva": "0xa38638",
+                "literal_rva": "0x1668069",
+                "value": "PCH_V082"
+              },
+              "object": {
+                "site_rva": "0xa3a69b",
+                "literal_rva": "0x162de51",
+                "value": "label_13"
+              },
+              "ui_offset": "0xd8",
+              "read_call": {
+                "rva": "0xa3e0df",
+                "bytes": "e89c6096ff",
+                "instructions": [
+                  "0xa3e0df call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa3e65f",
+                "bytes": "e8ac7f3900",
+                "instructions": [
+                  "0xa3e65f call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "w890_vnn",
+              "request_tuple": [
+                32,
+                3
+              ],
+              "base_mV": 1020,
+              "caption": {
+                "site_rva": "0xa38552",
+                "literal_rva": "0x166807b",
+                "value": "VNN Main"
+              },
+              "object": {
+                "site_rva": "0xa3a4aa",
+                "literal_rva": "0x162dbc9",
+                "value": "label_16"
+              },
+              "ui_offset": "0xc0",
+              "read_call": {
+                "rva": "0xa3e10a",
+                "bytes": "e8716096ff",
+                "instructions": [
+                  "0xa3e10a call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa3e6f3",
+                "bytes": "e8187f3900",
+                "instructions": [
+                  "0xa3e6f3 call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "cpu_3v3",
+              "request_tuple": [
+                32,
+                2
+              ],
+              "base_mV": 3300,
+              "caption": {
+                "site_rva": "0xa38773",
+                "literal_rva": "0x16680bd",
+                "value": "CPU 3.3V"
+              },
+              "object": {
+                "site_rva": "0xa3a92a",
+                "literal_rva": "0x162dce1",
+                "value": "label_20"
+              },
+              "ui_offset": "0xf8",
+              "read_call": {
+                "rva": "0xa3e135",
+                "bytes": "e8466096ff",
+                "instructions": [
+                  "0xa3e135 call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa3e73d",
+                "bytes": "e8ce7e3900",
+                "instructions": [
+                  "0xa3e73d call 0xdd6610"
+                ]
+              }
+            },
+            {
+              "capture": "pch_1v8",
+              "request_tuple": [
+                32,
+                1
+              ],
+              "base_mV": 1800,
+              "caption": {
+                "site_rva": "0xa386df",
+                "literal_rva": "0x16680b4",
+                "value": "PCH_V18A"
+              },
+              "object": {
+                "site_rva": "0xa3a7df",
+                "literal_rva": "0x162de0f",
+                "value": "label_22"
+              },
+              "ui_offset": "0xe8",
+              "read_call": {
+                "rva": "0xa3e160",
+                "bytes": "e81b6096ff",
+                "instructions": [
+                  "0xa3e160 call 0x3a4180"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xa3e787",
+                "bytes": "e8847e3900",
+                "instructions": [
+                  "0xa3e787 call 0xdd6610"
+                ]
+              }
+            }
+          ],
+          "executed_instruction_counts": {
+            "refresh": {
+              "original_instructions_executed": 5539,
+              "distinct_original_rvas": 413
+            },
+            "byte": {
+              "original_instructions_executed": 8725,
+              "distinct_original_rvas": 57
+            }
+          }
+        }
+      },
+      "function_spans": {
+        "byte": {
+          "rva": "0x3a4180",
+          "size": 207,
+          "sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49"
+        },
+        "word": {
+          "rva": "0x3a4250",
+          "size": 254,
+          "sha256": "9d83cc514a2fe49e30f8d3266202b11b1410a5d2eda6cd0aa780a08870724f32"
+        },
+        "join": {
+          "rva": "0x4b15c0",
+          "size": 16,
+          "sha256": "2035c82c26be1bcf692d9e91b502f079ce4a0d85400d4784cf8f1380627389df"
+        },
+        "mc": {
+          "rva": "0x3b9440",
+          "size": 108,
+          "sha256": "78784313ee6f6cca602a608406eda61a50eaf4f0e7c51d41c0d8c161b5e7be54"
+        },
+        "mc_ctor_prefix": {
+          "rva": "0x3b8f70",
+          "size": 19,
+          "sha256": "abfd93ee9db6040871bad06bc3504a777e3a2d690ef576f59d4901830b7ad17e"
+        },
+        "w790_refresh": {
+          "rva": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        },
+        "w890_refresh": {
+          "rva": "0xa3e080",
+          "size": 2565,
+          "sha256": "e321c2df9aff7087a07590a7fd0e07e82d6597f184912a37aa9d18d0c30d485a"
+        }
+      },
+      "completion_and_scale_windows": [
+        {
+          "rva": "0x3a4211",
+          "bytes": "84c079db83fb327496",
+          "instructions": [
+            "0x3a4211 test al, al",
+            "0x3a4213 jns 0x3a41f0",
+            "0x3a4215 cmp ebx, 0x32",
+            "0x3a4218 je 0x3a41b0"
+          ]
+        },
+        {
+          "rva": "0x3a41f0",
+          "bytes": "83fb33742bbf6400000083c301",
+          "instructions": [
+            "0x3a41f0 cmp ebx, 0x33",
+            "0x3a41f3 je 0x3a4220",
+            "0x3a41f5 mov edi, 0x64",
+            "0x3a41fa add ebx, 1"
+          ]
+        },
+        {
+          "rva": "0x3a42e1",
+          "bytes": "84c079db83fb327496",
+          "instructions": [
+            "0x3a42e1 test al, al",
+            "0x3a42e3 jns 0x3a42c0",
+            "0x3a42e5 cmp ebx, 0x32",
+            "0x3a42e8 je 0x3a4280"
+          ]
+        },
+        {
+          "rva": "0x3a42c0",
+          "bytes": "83fb33742bbf6400000083c301",
+          "instructions": [
+            "0x3a42c0 cmp ebx, 0x33",
+            "0x3a42c3 je 0x3a42f0",
+            "0x3a42c5 mov edi, 0x64",
+            "0x3a42ca add ebx, 1"
+          ]
+        },
+        {
+          "rva": "0x3b9476",
+          "bytes": "66c1e8060fb7c0f20f2ac0f20f5905af3c2101",
+          "instructions": [
+            "0x3b9476 shr ax, 6",
+            "0x3b947a movzx eax, ax",
+            "0x3b947d cvtsi2sd xmm0, eax",
+            "0x3b9481 mulsd xmm0, qword ptr [rip + 0x1213caf]"
+          ]
+        }
+      ],
+      "mc_scale_and_offset": [
+        {
+          "rva": "0x15cd138",
+          "double": 1.25
+        },
+        {
+          "rva": "0x1626148",
+          "double": 1100.0
+        }
+      ],
+      "delay": {
+        "plt": {
+          "rva": "0x14c0a0",
+          "bytes": "ff25aa36b2016807020000e970dfffff",
+          "instructions": [
+            "0x14c0a0 jmp qword ptr [rip + 0x1b236aa]",
+            "0x14c0a6 push 0x207",
+            "0x14c0ab jmp 0x14a020"
+          ]
+        },
+        "rela_plt_rva": "0x1458a8",
+        "got_rva": "0x1c6f750",
+        "dynsym_rva": "0x38b8",
+        "dynstr_rva": "0xdaa8",
+        "symbol": "usleep",
+        "argument_us": 100
+      },
+      "distinct_executed_original_rvas": 950
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "bytes": 72948688,
+      "base": "0x140000000",
+      "boards": {
+        "w790": {
+          "unit": {
+            "site_rva": "0xd5bf21",
+            "literal_rva": "0xffdfbc",
+            "value": "MV"
+          },
+          "fields_in_read_order": [
+            {
+              "capture": "pch_1",
+              "request_tuple": [
+                34,
+                1
+              ],
+              "base_mV": 820,
+              "caption": {
+                "site_rva": "0xd5c74f",
+                "literal_rva": "0x1090420",
+                "value": "PCH_V082"
+              },
+              "object": {
+                "site_rva": "0xd5ed1e",
+                "literal_rva": "0xffde80",
+                "value": "label_13"
+              },
+              "ui_offset": "0x200",
+              "read_call": {
+                "rva": "0xd5b9af",
+                "bytes": "e85c2153ff",
+                "instructions": [
+                  "0xd5b9af call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd5be28",
+                "bytes": "ff154ae32200",
+                "instructions": [
+                  "0xd5be28 call qword ptr [rip + 0x22e34a]"
+                ]
+              }
+            },
+            {
+              "capture": "pch_2",
+              "request_tuple": [
+                34,
+                2
+              ],
+              "base_mV": 1050,
+              "caption": {
+                "site_rva": "0xd5c7d3",
+                "literal_rva": "0x1090430",
+                "value": "PCH_V105"
+              },
+              "object": {
+                "site_rva": "0xd5eedc",
+                "literal_rva": "0xffde98",
+                "value": "label_14"
+              },
+              "ui_offset": "0x218",
+              "read_call": {
+                "rva": "0xd5b9dc",
+                "bytes": "e82f2153ff",
+                "instructions": [
+                  "0xd5b9dc call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd5be5e",
+                "bytes": "ff1514e32200",
+                "instructions": [
+                  "0xd5be5e call qword ptr [rip + 0x22e314]"
+                ]
+              }
+            },
+            {
+              "capture": "w790_vnn",
+              "request_tuple": [
+                34,
+                3
+              ],
+              "base_mV": 1020,
+              "caption": {
+                "site_rva": "0xd5c857",
+                "literal_rva": "0x1090440",
+                "value": "VNN Main"
+              },
+              "object": {
+                "site_rva": "0xd5f09a",
+                "literal_rva": "0xffdd50",
+                "value": "label_16"
+              },
+              "ui_offset": "0x230",
+              "read_call": {
+                "rva": "0xd5ba04",
+                "bytes": "e8072153ff",
+                "instructions": [
+                  "0xd5ba04 call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd5be94",
+                "bytes": "ff15dee22200",
+                "instructions": [
+                  "0xd5be94 call qword ptr [rip + 0x22e2de]"
+                ]
+              }
+            },
+            {
+              "capture": "mc_vccd",
+              "request_tuple": [
+                196,
+                76
+              ],
+              "base_mV": 1100,
+              "caption": {
+                "site_rva": "0xd5c09b",
+                "literal_rva": "0x1077610",
+                "value": "MC_VCCD"
+              },
+              "object": {
+                "site_rva": "0xd5d3e4",
+                "literal_rva": "0xffde68",
+                "value": "label_12"
+              },
+              "ui_offset": "0x98",
+              "read_call": {
+                "rva": "0x43daed",
+                "bytes": "e82e04e5ff",
+                "instructions": [
+                  "0x43daed call 0x28df20"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd5bc42",
+                "bytes": "ff1530e52200",
+                "instructions": [
+                  "0xd5bc42 call qword ptr [rip + 0x22e530]"
+                ]
+              }
+            }
+          ],
+          "executed_instruction_counts": {
+            "refresh": {
+              "original_instructions_executed": 5591,
+              "distinct_original_rvas": 344
+            },
+            "byte": {
+              "original_instructions_executed": 7956,
+              "distinct_original_rvas": 66
+            },
+            "word": {
+              "original_instructions_executed": 5995,
+              "distinct_original_rvas": 83
+            },
+            "join": {
+              "original_instructions_executed": 60,
+              "distinct_original_rvas": 4
+            },
+            "mc": {
+              "original_instructions_executed": 825,
+              "distinct_original_rvas": 47
+            },
+            "timer": {
+              "original_instructions_executed": 21475,
+              "distinct_original_rvas": 25
+            },
+            "mc_ctor_prefix": {
+              "original_instructions_executed": 4,
+              "distinct_original_rvas": 4
+            }
+          }
+        },
+        "w890": {
+          "unit": {
+            "site_rva": "0xd67603",
+            "literal_rva": "0xffdfbc",
+            "value": "MV"
+          },
+          "fields_in_read_order": [
+            {
+              "capture": "pch_1",
+              "request_tuple": [
+                34,
+                1
+              ],
+              "base_mV": 1050,
+              "caption": {
+                "site_rva": "0xd67225",
+                "literal_rva": "0x1090430",
+                "value": "PCH_V105"
+              },
+              "object": {
+                "site_rva": "0xd68ff7",
+                "literal_rva": "0xffde98",
+                "value": "label_14"
+              },
+              "ui_offset": "0x140",
+              "read_call": {
+                "rva": "0xd6669f",
+                "bytes": "e86c7452ff",
+                "instructions": [
+                  "0xd6669f call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd66b59",
+                "bytes": "ff1519362200",
+                "instructions": [
+                  "0xd66b59 call qword ptr [rip + 0x223619]"
+                ]
+              }
+            },
+            {
+              "capture": "pch_2",
+              "request_tuple": [
+                34,
+                2
+              ],
+              "base_mV": 820,
+              "caption": {
+                "site_rva": "0xd66f91",
+                "literal_rva": "0x1090420",
+                "value": "PCH_V082"
+              },
+              "object": {
+                "site_rva": "0xd689a1",
+                "literal_rva": "0xffde80",
+                "value": "label_13"
+              },
+              "ui_offset": "0xf0",
+              "read_call": {
+                "rva": "0xd666cc",
+                "bytes": "e83f7452ff",
+                "instructions": [
+                  "0xd666cc call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd66b23",
+                "bytes": "ff154f362200",
+                "instructions": [
+                  "0xd66b23 call qword ptr [rip + 0x22364f]"
+                ]
+              }
+            },
+            {
+              "capture": "w890_vnn",
+              "request_tuple": [
+                32,
+                3
+              ],
+              "base_mV": 1020,
+              "caption": {
+                "site_rva": "0xd66dc3",
+                "literal_rva": "0x1090440",
+                "value": "VNN Main"
+              },
+              "object": {
+                "site_rva": "0xd6852a",
+                "literal_rva": "0xffdd50",
+                "value": "label_16"
+              },
+              "ui_offset": "0xb8",
+              "read_call": {
+                "rva": "0xd666f4",
+                "bytes": "e8177452ff",
+                "instructions": [
+                  "0xd666f4 call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd66b8f",
+                "bytes": "ff15e3352200",
+                "instructions": [
+                  "0xd66b8f call qword ptr [rip + 0x2235e3]"
+                ]
+              }
+            },
+            {
+              "capture": "cpu_3v3",
+              "request_tuple": [
+                32,
+                2
+              ],
+              "base_mV": 3300,
+              "caption": {
+                "site_rva": "0xd67267",
+                "literal_rva": "0x10907e0",
+                "value": "CPU 3.3V"
+              },
+              "object": {
+                "site_rva": "0xd69097",
+                "literal_rva": "0xffdce8",
+                "value": "label_20"
+              },
+              "ui_offset": "0x148",
+              "read_call": {
+                "rva": "0xd6671c",
+                "bytes": "e8ef7352ff",
+                "instructions": [
+                  "0xd6671c call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd66bc5",
+                "bytes": "ff15ad352200",
+                "instructions": [
+                  "0xd66bc5 call qword ptr [rip + 0x2235ad]"
+                ]
+              }
+            },
+            {
+              "capture": "pch_1v8",
+              "request_tuple": [
+                32,
+                1
+              ],
+              "base_mV": 1800,
+              "caption": {
+                "site_rva": "0xd66f4f",
+                "literal_rva": "0x10907f0",
+                "value": "PCH_V18A"
+              },
+              "object": {
+                "site_rva": "0xd688fd",
+                "literal_rva": "0xffdd08",
+                "value": "label_22"
+              },
+              "ui_offset": "0xe8",
+              "read_call": {
+                "rva": "0xd66747",
+                "bytes": "e8c47352ff",
+                "instructions": [
+                  "0xd66747 call 0x28db10"
+                ]
+              },
+              "setter_call": {
+                "rva": "0xd66bfb",
+                "bytes": "ff1577352200",
+                "instructions": [
+                  "0xd66bfb call qword ptr [rip + 0x223577]"
+                ]
+              }
+            }
+          ],
+          "executed_instruction_counts": {
+            "refresh": {
+              "original_instructions_executed": 5159,
+              "distinct_original_rvas": 382
+            },
+            "byte": {
+              "original_instructions_executed": 8736,
+              "distinct_original_rvas": 66
+            },
+            "timer": {
+              "original_instructions_executed": 10100,
+              "distinct_original_rvas": 25
+            }
+          }
+        }
+      },
+      "function_spans": {
+        "byte": {
+          "rva": "0x28db10",
+          "size": 235,
+          "sha256": "9a53312216754a3a61dce6ce191adde8793b985cbd3ba8d565d95209747cdb0d"
+        },
+        "word": {
+          "rva": "0x28df20",
+          "size": 291,
+          "sha256": "b55d6f00721aaba3aa2ed03e0778e73bcc17d68f48f8173da46d377f0346640e"
+        },
+        "join": {
+          "rva": "0x4dd480",
+          "size": 12,
+          "sha256": "f81c06813fb3b8af3cbc1501b85875e62d67cdbb4a451e5b896faf496b999c4f"
+        },
+        "mc": {
+          "rva": "0x43da90",
+          "size": 199,
+          "sha256": "588043a87324700a3df22736db149e9ab66ed018fbc1db51cc0fbb1a1920fea2"
+        },
+        "mc_ctor_prefix": {
+          "rva": "0x3f2a60",
+          "size": 14,
+          "sha256": "f845cb1b0655bdf964f940183f7476e9d068db373bccecd1983abbdabf5eb424"
+        },
+        "waitable_timer": {
+          "rva": "0x506d20",
+          "size": 93,
+          "sha256": "c8870f9872dcfec1ef433d408d18ca508d04ffed7af84703c765189bd53f2dba"
+        },
+        "w790_refresh": {
+          "rva": "0xd5b990",
+          "size": 1318,
+          "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b"
+        },
+        "w890_refresh": {
+          "rva": "0xd66680",
+          "size": 1437,
+          "sha256": "d270d2e25058bf34921cdf4ba56f3075fc2061ccb84dec238701fa0d40d222bf"
+        }
+      },
+      "completion_and_scale_windows": [
+        {
+          "rva": "0x28db65",
+          "bytes": "83fb32756b",
+          "instructions": [
+            "0x28db65 cmp ebx, 0x32",
+            "0x28db68 jne 0x28dbd5"
+          ]
+        },
+        {
+          "rva": "0x28dbac",
+          "bytes": "84c078b083fb337dab",
+          "instructions": [
+            "0x28dbac test al, al",
+            "0x28dbae js 0x28db60",
+            "0x28dbb0 cmp ebx, 0x33",
+            "0x28dbb3 jge 0x28db60"
+          ]
+        },
+        {
+          "rva": "0x28df77",
+          "bytes": "83fb327568",
+          "instructions": [
+            "0x28df77 cmp ebx, 0x32",
+            "0x28df7a jne 0x28dfe4"
+          ]
+        },
+        {
+          "rva": "0x28dfba",
+          "bytes": "84c078b4669083fb337dad",
+          "instructions": [
+            "0x28dfba test al, al",
+            "0x28dfbc js 0x28df72",
+            "0x28dfbe nop",
+            "0x28dfc0 cmp ebx, 0x33",
+            "0x28dfc3 jge 0x28df72"
+          ]
+        },
+        {
+          "rva": "0x43daf2",
+          "bytes": "66c1e806488d4dd00fb7c0",
+          "instructions": [
+            "0x43daf2 shr ax, 6",
+            "0x43daf6 lea rcx, [rbp - 0x30]",
+            "0x43dafa movzx eax, ax"
+          ]
+        }
+      ],
+      "mc_scale_and_offset": [
+        {
+          "rva": "0xf91298",
+          "double": 1.25
+        },
+        {
+          "rva": "0xff2d30",
+          "double": 1100.0
+        }
+      ],
+      "delay": {
+        "helper_rva": "0x506d20",
+        "timer_scale": {
+          "rva": "0x506d26",
+          "bytes": "486bc1f64533c033c94889442440",
+          "instructions": [
+            "0x506d26 imul rax, rcx, -0xa",
+            "0x506d2a xor r8d, r8d",
+            "0x506d2d xor ecx, ecx",
+            "0x506d2f mov qword ptr [rsp + 0x40], rax"
+          ]
+        },
+        "iat": {
+          "0xf86328": "CreateWaitableTimerW",
+          "0xf86320": "SetWaitableTimer",
+          "0xf861d8": "WaitForSingleObject",
+          "0xf861c8": "CloseHandle"
+        },
+        "argument": 100,
+        "relative_due_time_100ns": -1000
+      },
+      "distinct_executed_original_rvas": 955
+    }
+  },
+  "counts": {
+    "cross_board_PCH_case_pairs": 17,
+    "cross_edition_case_pairs": 45,
+    "independent_case_checks": 90,
+    "model_only_read_only_denials": 2,
+    "named_reads_entered": 340,
+    "named_reads_returned": 306,
+    "named_setters_observed": 238,
+    "original_instructions_executed": 100989,
+    "original_refreshes": 90,
+    "requested_delays": 2526,
+    "returned_refreshes": 52,
+    "stopped_at_capture_or_setter_boundary": 38
+  },
+  "hardware_accessed": false,
+  "baseline_comparison": {
+    "six-w790.json": "Original W790 byte projections and initial polling cases were already available.",
+    "r6-w790-b-rea.json": "MC_VCCD conversion and immediate word prefixes were already available. This replay executes the word helper inside the matched original refresh and follows incomplete high bytes through the named read gate.",
+    "r7-w890-b-rea.json": "Companion W890-B examines its five motherboard bytes in isolation. Here the two board slots share identical PCH transcripts and an independently checked delay ABI. All reported runs use the pinned originals."
+  },
+  "transfer_columns": [
+    "submissions",
+    "status_bytes_consumed",
+    "delay_calls",
+    "payload_bytes_consumed",
+    "returned_value"
+  ],
+  "outcome_scope": "Status/data cutoffs stop at the next unavailable callback. Prior mV comes from the successful previous-refresh case. A native poll deadline can itself return and publish a payload.",
+  "shared_behavior": [
+    "Bit 7 of each status marks ready. Other bits can accompany ready. After 50 busy statuses, a ready 51st status resubmits and resets the per-attempt count. This can repeat.",
+    "Both widths consume payload after 52 busy statuses and 51 delays. Bit 7 on the 52nd status also consumes payload without resubmission. One delay requests 100 microseconds, with no elapsed time measured.",
+    "A byte returns the recorded low byte. A word consumes low then high and returns their unsigned little-endian value. Missing high data leaves the word unreturned. Payload contents and freshness depend on the recording.",
+    "The same numeric register contents can reach an ordinary decimal QLabel after a deadline. A capture ending before the payload is observed preserves the prior label. No hardware freshness flag was established."
+  ],
+  "board_behavior": {
+    "w790": "PCH 0x22 command 1 feeds PCH_V082, command 2 feeds PCH_V105. VNN comes from 0x22. The separate MC_VCCD word feeds label_12 before both PCH setters. Its value is truncated to integer mV after 1100 + 1.25 * (unsigned_word >> 6). A missing status or high byte stops observation before the restore call and before the first named setter.",
+    "w890": "PCH command 1 feeds PCH_V105, command 2 feeds PCH_V082. VNN comes from 0x20, which also supplies CPU 3.3V and PCH_V18A. PCH_V082 publishes first even though its byte was read second.",
+    "byte_units": "Original form unit is MV. The named byte rows add or subtract 10 mV per low-seven-bit count from the field base. Bit 7 in a payload is its sign; bit 7 in a status is completion."
+  },
+  "limits": [
+    "Runs are independent application emulator invocations with named finite response recordings. Native EC hardware, firmware timing, payload freshness and physical rail voltage are unverified.",
+    "This comparison covers named W790 and W890 motherboard fields. Other platform windows and controller families require their own call-site and unit evidence.",
+    "EC read submission bookkeeping, the MC access envelope, unrelated getter results, Qt integer-to-text/setter effects, ELF usleep and Windows kernel timer APIs are callbacks. PE timer arithmetic and its four import call sites execute.",
+    "Cases execute normal refresh paths and stop at finite observation boundaries. Model-only denials exercise the immutable local recording. No original hardware write operation is replayed.",
+    "Coverage counts executed original instructions in registered spans. Repeated and distinct counts are per image and board. The same case is normalized across ELF and PE only after full equality is checked."
+  ],
+  "cases": {
+    "w790": {
+      "previous-refresh": {
+        "recording_sha256": "1dda0aadb91dcf4aa5af67308b801a048b4134f472bebce56ce4b9e89a2469bb",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            4096
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "ordinary": {
+        "recording_sha256": "8d6d7258b84d281ef7b83595d9e2d0569c8aab2598416f01432582db1b114099",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "negative-zero-payload": {
+        "recording_sha256": "ec348e5947e2957c0c37a072388313e011b5b66ed9c495751680de27bc740a07",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            32896
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 820,
+          "pch_2": 1050,
+          "w790_vnn": 1020,
+          "mc_vccd": 1742
+        }
+      },
+      "all-bits-set-status-and-payload": {
+        "recording_sha256": "f0b930fb07479f670105246e99d143f523a2586e334065c3782d37dc91222ac3",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            65535
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": -450,
+          "pch_2": -220,
+          "w790_vnn": -250,
+          "mc_vccd": 2378
+        }
+      },
+      "ready-with-all-low-status-bits": {
+        "recording_sha256": "37608266cf2da1a59c66479c32e1c8a00a278baa9952a3dbcc1b8f145f1ead65",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "short-busy-prefix": {
+        "recording_sha256": "25ffa2a9d39e5f6339ec2279d3627cb8304641179d029ad942b0d92527ff5f9c",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            3,
+            2,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            3,
+            2,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "ready-at-poll-50": {
+        "recording_sha256": "bd62a2e50923c5945a56d2c18aefa84376a7e3d700181649cc577ac084535249",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            50,
+            49,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            50,
+            49,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "ready-at-poll-51": {
+        "recording_sha256": "d37bbacd729998b61f328368a5bb36f79a322619ba27e0585b8da8b7747a4437",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            2,
+            52,
+            50,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            2,
+            52,
+            50,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "ready-at-poll-51-twice": {
+        "recording_sha256": "eb6581e8d9e538f20ef4ac84b62fb7e6200bd3d6053d51941ad234eeb5f37065",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            3,
+            103,
+            100,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            3,
+            103,
+            100,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "ready-at-poll-52": {
+        "recording_sha256": "d55226d4029bc138ee6823648c9281b3c3e041c1874e5c8d2b50310a87ac1c0f",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            52,
+            51,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            52,
+            51,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "busy-at-poll-52": {
+        "recording_sha256": "cdf3d47620c42269770bd3956360c8bdba1cfff76d0517f53bf16cfd7b0b3a23",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            52,
+            51,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            52,
+            51,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "record-ends-before-first-status": {
+        "recording_sha256": "e8543c24d49ade99c933053ff570999ab0699b9f730c980512f6860a0af6848c",
+        "outcome": "status/pch_1",
+        "transfers": {
+          "pch_1": [
+            1,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "record-ends-after-reissue": {
+        "recording_sha256": "ae1a72606a4e80bfb861e0d2f60cdc8b11621617c277bc545e06c98f2f1cade6",
+        "outcome": "status/pch_1",
+        "transfers": {
+          "pch_1": [
+            2,
+            51,
+            50,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "record-ends-before-data-pch_1": {
+        "recording_sha256": "fca2ac9449285a7c5d2ca4f07eb63bfabafeff9cec290d5b081afae32f84a2e6",
+        "outcome": "data/pch_1",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "record-ends-before-data-pch_2": {
+        "recording_sha256": "ebc8295e087994214079f6d90a971e8c3175e95948fd0086d7aa00ead777cae3",
+        "outcome": "data/pch_2",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "record-ends-before-data-w790_vnn": {
+        "recording_sha256": "93161d3eb3f03ea6b10feae9a7476c33e649789dfc399f0a9e1d40ffd8656904",
+        "outcome": "data/w790_vnn",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "record-ends-before-data-mc_vccd": {
+        "recording_sha256": "76d8262397746f5b208f7d2466ac09113021c45316ca7d457449d5258a0268fb",
+        "outcome": "data/mc_vccd",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page"
+        ],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "deadline-with-previous-latch-values": {
+        "recording_sha256": "df566547bb8e3523a3661434e8a40b20a1ee21e9fc45733bf05f2ee3565b1ab4",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            52,
+            51,
+            1,
+            1
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            52,
+            51,
+            2,
+            4096
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1180
+        }
+      },
+      "record-ends-between-PCH-setters": {
+        "recording_sha256": "8d6d7258b84d281ef7b83595d9e2d0569c8aab2598416f01432582db1b114099",
+        "outcome": "before-setter/PCH_V105",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            5247
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1201
+        }
+      },
+      "word-record-ends-before-status": {
+        "recording_sha256": "a938cca243eb62f4beefe399744edf45d6b10b34b29408eeb7ec0bd32cef8bb4",
+        "outcome": "status/mc_vccd",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page"
+        ],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "word-record-ends-at-resubmission": {
+        "recording_sha256": "9dbc31225d32fc8b38c64e8a2192c86c49fe17cef548188053823f2724761372",
+        "outcome": "status/mc_vccd",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            2,
+            51,
+            50,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page"
+        ],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "word-ends-after-low-byte": {
+        "recording_sha256": "3da7bf822cdf72270ea758ca0a5c0ddd5dfc1074e33b2d0a8b3d60ccf25753ae",
+        "outcome": "data/mc_vccd",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            1,
+            null
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page"
+        ],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "word-timeout-ends-after-low-byte": {
+        "recording_sha256": "48e0c3330d3a0a4a63c277f9e3e44499bfa165b1736e321371156ec8b6bf41db",
+        "outcome": "data/mc_vccd",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            52,
+            51,
+            1,
+            null
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page"
+        ],
+        "published": [],
+        "mV": {
+          "pch_1": 830,
+          "pch_2": 1060,
+          "w790_vnn": 1030,
+          "mc_vccd": 1180
+        }
+      },
+      "word-decode-low-six-bits-only": {
+        "recording_sha256": "861d6ac212aa74efe2a52fce58c56005e05a9b7f09a362e20a54d53c2d4266ef",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            5184
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1201
+        }
+      },
+      "word-decode-next-count": {
+        "recording_sha256": "2a88b2af78a2cee8b7bda5c93b272fe941b9b96c2026ab1c63aa031d91da9485",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w790_vnn": [
+            1,
+            1,
+            0,
+            1,
+            130
+          ],
+          "mc_vccd": [
+            1,
+            1,
+            0,
+            2,
+            5248
+          ]
+        },
+        "mc_read_envelope": [
+          "hold",
+          "select-read-page",
+          "restore"
+        ],
+        "published": [
+          "mc_vccd",
+          "pch_1",
+          "pch_2",
+          "w790_vnn"
+        ],
+        "mV": {
+          "pch_1": 790,
+          "pch_2": 1090,
+          "w790_vnn": 1000,
+          "mc_vccd": 1202
+        }
+      }
+    },
+    "w890": {
+      "previous-refresh": {
+        "recording_sha256": "d8272ca2473ccf95804d1b22bdfcd8b7668f2eb2114501689586a3a021f4ba8c",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "ordinary": {
+        "recording_sha256": "0dfaad282101a703431e55a2c73e614c6f1123db2d94b7898466a987ebcfc4e4",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "negative-zero-payload": {
+        "recording_sha256": "c6731849332927b4c389504c877e4bad35da37f6fbe9b1427ee91cde8042495c",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1050,
+          "pch_2": 820,
+          "w890_vnn": 1020,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1800
+        }
+      },
+      "all-bits-set-status-and-payload": {
+        "recording_sha256": "543d514711df9c96947333cdcacee6392bdca2c7f641174594ac6e95a2abb3d1",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            255
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": -220,
+          "pch_2": -450,
+          "w890_vnn": -250,
+          "cpu_3v3": 2030,
+          "pch_1v8": 530
+        }
+      },
+      "ready-with-all-low-status-bits": {
+        "recording_sha256": "c66debc73039f406f3df136fc3ef83f995abe8d66519778f1ea9c298f9f8f8f6",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "short-busy-prefix": {
+        "recording_sha256": "efd1db7b88e021ebf81025e97d9aaaba174bf8db5e777d44fe973be8fae96b0e",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            3,
+            2,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "ready-at-poll-50": {
+        "recording_sha256": "4b01c8b7d4c1669970a80d5746ba7a8b0cd337cf05109bc41673e51e1459f116",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            50,
+            49,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "ready-at-poll-51": {
+        "recording_sha256": "df1b4735860abeef60f4468b15433ae3da5cfc0ed945d2e3bc29423c4782e114",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            2,
+            52,
+            50,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "ready-at-poll-51-twice": {
+        "recording_sha256": "37ddafc2e10f41909f78ca735e42d1ae9dd4f3d43baf570ec21584b51de8ebc5",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            3,
+            103,
+            100,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "ready-at-poll-52": {
+        "recording_sha256": "d20cad7ff115ee86f7ac1e6026feafe32024352e890271cb95a9f21fae2f87a2",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            52,
+            51,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "busy-at-poll-52": {
+        "recording_sha256": "65854f01f81b09219239d22e4fa43b02bc99856836362d039a2c5cc63c196988",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            52,
+            51,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1020,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-before-first-status": {
+        "recording_sha256": "25dfa27b12fc3d94d6bc4b9ae362b6cbc5821bb921e8effafd75e0b3233a1659",
+        "outcome": "status/pch_1",
+        "transfers": {
+          "pch_1": [
+            1,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-after-reissue": {
+        "recording_sha256": "8c0477ea9ef07a10908790c5417d2da7c6d34747b4cda1161bb7afed5de06fef",
+        "outcome": "status/pch_1",
+        "transfers": {
+          "pch_1": [
+            2,
+            51,
+            50,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-before-data-pch_1": {
+        "recording_sha256": "1271786e1ff1ca00eac9654908facedcfb3cbb263158ca3225f6c5cf7a8b4510",
+        "outcome": "data/pch_1",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-before-data-pch_2": {
+        "recording_sha256": "91cb31097f7c9da928ee4a0bca1f6b4c2b1b562a2172b3208e4993e76b065947",
+        "outcome": "data/pch_2",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-before-data-w890_vnn": {
+        "recording_sha256": "d21849831b16769b3f21ecdf07a22475478dd1d7380e4a931f0b4473f10645b8",
+        "outcome": "data/w890_vnn",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-before-data-cpu_3v3": {
+        "recording_sha256": "809a375938b2a6509defcb4c7f372bac94418b5605f331d9b417a273742943f4",
+        "outcome": "data/cpu_3v3",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-before-data-pch_1v8": {
+        "recording_sha256": "4e973dbb45b1c293f2157351ea56cc0b6829f320ce3ed0906a987325661c0384",
+        "outcome": "data/pch_1v8",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            0,
+            null
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 830,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      },
+      "deadline-with-previous-latch-values": {
+        "recording_sha256": "9450e6f8749cb728ce4ba89f9e518874c60896cea56474125e8433ad1c902a34",
+        "outcome": "returned",
+        "transfers": {
+          "pch_1": [
+            1,
+            52,
+            51,
+            1,
+            1
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2",
+          "pch_1",
+          "w890_vnn",
+          "cpu_3v3",
+          "pch_1v8"
+        ],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 860,
+          "w890_vnn": 1080,
+          "cpu_3v3": 3300,
+          "pch_1v8": 1810
+        }
+      },
+      "record-ends-between-PCH-setters": {
+        "recording_sha256": "0dfaad282101a703431e55a2c73e614c6f1123db2d94b7898466a987ebcfc4e4",
+        "outcome": "before-setter/PCH_V105",
+        "transfers": {
+          "pch_1": [
+            1,
+            1,
+            0,
+            1,
+            131
+          ],
+          "pch_2": [
+            1,
+            1,
+            0,
+            1,
+            4
+          ],
+          "w890_vnn": [
+            1,
+            1,
+            0,
+            1,
+            6
+          ],
+          "cpu_3v3": [
+            1,
+            1,
+            0,
+            1,
+            128
+          ],
+          "pch_1v8": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "mc_read_envelope": [],
+        "published": [
+          "pch_2"
+        ],
+        "mV": {
+          "pch_1": 1060,
+          "pch_2": 860,
+          "w890_vnn": 1030,
+          "cpu_3v3": 3310,
+          "pch_1v8": 1810
+        }
+      }
+    }
+  }
+}

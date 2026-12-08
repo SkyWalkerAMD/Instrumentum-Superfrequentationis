@@ -102,7 +102,7 @@ std::string profile(unsigned lower = 383, unsigned upper = 385, unsigned active 
     return value.str() + "}";
 }
 
-std::string hexText(unsigned value, unsigned width) {
+std::string hexText(unsigned value, int width) {
     std::ostringstream text;
     text << "0x" << std::uppercase << std::hex << std::setfill('0') << std::setw(width) << value;
     return text.str();

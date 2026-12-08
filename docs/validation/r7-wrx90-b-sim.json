@@ -1,0 +1,245 @@
+{
+  "schema": "octool.r7.wrx90-ecram-bank-view.sim.v1",
+  "platform": "WRX90E",
+  "track": "B",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "original_report": {
+    "path": "docs/validation/r7-wrx90-b-rea.json",
+    "sha256": "aa3449e4e584245844292e060ef0dccb0bdd9f8452c78c888ebf2abc40fb108f",
+    "replay": "analysis/tools/replay-r7-wrx90-b.py",
+    "replay_sha256": "2e48e3b95ec7cd01b31fb341d3e3c66609d23835d76a8b4d4598060527da2100"
+  },
+  "originals": {
+    "elf": {
+      "path": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "qt_static_metacall": "0xa77f50",
+      "refreshit": "0x698c20",
+      "first_value_setter": "0x6995a3",
+      "grid_setter": "0x699828"
+    },
+    "windows": {
+      "path": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "qt_static_metacall_rva": "0xd9c1e0",
+      "refreshit_rva": "0xcb44d0",
+      "worker_rva": "0xcb4f90",
+      "first_value_setter_rva": "0xcb4bfe",
+      "grid_setter_rva": "0xcb4e61"
+    }
+  },
+  "entry_points": {
+    "board": "wrx90e",
+    "action": "ecram-bank-view",
+    "panel": "rw_ecram",
+    "original_menu": "CPU > RW ECRAM",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-wrx90-b-windows-split.json",
+    "edited_cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-wrx90-b-windows-split.json --panel-edit lineEdit_3=02 --panel-edit lineEdit_2=AB",
+    "registered_decoder": "decodeR7Wrx90B",
+    "editable": true,
+    "identity": "The project capture uses the existing AMD PCI vendor and case-sensitive WRX90E DMI selector. The original CPU menu opens its own viewer."
+  },
+  "baseline_gap": "R3 projected two TMC cells in the first-Apply panel. R7 reconstructs the separate viewer's 256 displayed cells, one-shot Value Hex and scroll publication for both original editions.",
+  "capture": {
+    "named_banks": {
+      "initial": "0",
+      "board-control": "2",
+      "tmc-storage": "3"
+    },
+    "pages": "One to three named snapshots encoded in hexadecimal byte pairs. Each may contain 0 to 256 bytes. A bank editor selection requires a corresponding capture.",
+    "prior": "lineEdit_2, first_value_armed, textBrowser (up to the original 2873-byte grid), and integer vertical/horizontal scrollbar positions.",
+    "linux": "The selected page length is the number of available bytes. linux_cached_bank records the prior named selector.",
+    "windows": "windows_sweep.bank identifies the active worker independently of the requested bank. prefix is 0..256. At an unfinished sweep, previous_bank and the full 256-byte previous_hex buffer are required. The worker snapshot must supply at least prefix bytes. A fully produced buffer may omit its previous state.",
+    "edits": "lineEdit_3 accepts hexadecimal spellings of captured banks 0, 2 and 3. lineEdit_2 supplies text present before the simulated refresh. The first available byte replaces that text while first_value_armed is true. Later captures can carry forward the displayed text, flag and grid."
+  },
+  "publication": {
+    "size_bytes": 2873,
+    "lines": 17,
+    "ascii_columns_per_line": 168,
+    "row_label_width": 8,
+    "cell_width": 10,
+    "newline": "LF after every line",
+    "when_complete": [
+      "optional QLineEdit::setText on the first byte",
+      "save vertical position",
+      "save horizontal position",
+      "QTextEdit::setText with the complete grid",
+      "restore vertical position",
+      "restore horizontal position",
+      "processEvents(0)"
+    ],
+    "when_linux_pending": "Cell zero can seed Value Hex before the complete grid exists. The previous browser text and scroll offsets survive every short scan."
+  },
+  "legacy_quirk": [
+    "rw_ecram_first_byte_seeds_value_once",
+    "rw_ecram_windows_grid_can_mix_bank_captures"
+  ],
+  "fixture_expectations": [
+    {
+      "path": "analysis/fixtures/r7-wrx90-b-linux-full.json",
+      "fixture_sha256": "ac37dd84f2356a74376dd084b6964c58b4f50318b5b578c570cbff0013b3cd1d",
+      "edits": {},
+      "lineEdit_3": "0",
+      "lineEdit_2": "11",
+      "scan_bytes": 256,
+      "grid_published": true,
+      "grid_bytes": 2873,
+      "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+      "display_at_6d_through_70": [
+        "0x7E",
+        "0x7F",
+        "0x80",
+        "0x81"
+      ],
+      "scroll_vertical_horizontal": [
+        10,
+        2
+      ],
+      "qt_event_count": 11
+    },
+    {
+      "path": "analysis/fixtures/r7-wrx90-b-linux-pending.json",
+      "fixture_sha256": "d38680da4902c20e1374a76e7d3ab74486759653b554aaa844b1a1cac2f29a43",
+      "edits": {},
+      "lineEdit_3": "2",
+      "lineEdit_2": "7E",
+      "scan_bytes": 110,
+      "grid_published": false,
+      "grid_bytes": 2873,
+      "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+      "display_at_6d_through_70": [
+        "0x7E",
+        "0x7F",
+        "0x80",
+        "0x81"
+      ],
+      "scroll_vertical_horizontal": [
+        19,
+        23
+      ],
+      "qt_event_count": 0
+    },
+    {
+      "path": "analysis/fixtures/r7-wrx90-b-windows-split.json",
+      "fixture_sha256": "db1fd99c199112fe6c45609ccdc2194b1a2a6581beb6f0199b47381fe37bffc0",
+      "edits": {},
+      "lineEdit_3": "3",
+      "lineEdit_2": "6A",
+      "scan_bytes": 256,
+      "grid_published": true,
+      "grid_bytes": 2873,
+      "grid_sha256": "3e17424b73c2ee159ed3082f8f7ce9a0241e9412e0cc46c82a51d720bbd053dd",
+      "display_at_6d_through_70": [
+        "0x14",
+        "0xC4",
+        "0xC5",
+        "0xC6"
+      ],
+      "scroll_vertical_horizontal": [
+        58,
+        29
+      ],
+      "qt_event_count": 10
+    },
+    {
+      "path": "analysis/fixtures/r7-wrx90-b-linux-full.json",
+      "fixture_sha256": "ac37dd84f2356a74376dd084b6964c58b4f50318b5b578c570cbff0013b3cd1d",
+      "edits": {
+        "lineEdit_3": "0X03",
+        "lineEdit_2": "existing edit"
+      },
+      "lineEdit_3": "0X03",
+      "lineEdit_2": "A7",
+      "scan_bytes": 256,
+      "grid_published": true,
+      "grid_bytes": 2873,
+      "grid_sha256": "01446e1760aaacb97565837c9835b77ba548a38b78257a4ef60956db4a570e0b",
+      "display_at_6d_through_70": [
+        "0x14",
+        "0x15",
+        "0x16",
+        "0x17"
+      ],
+      "scroll_vertical_horizontal": [
+        10,
+        2
+      ],
+      "qt_event_count": 11
+    },
+    {
+      "path": "analysis/fixtures/r7-wrx90-b-windows-split.json",
+      "fixture_sha256": "db1fd99c199112fe6c45609ccdc2194b1a2a6581beb6f0199b47381fe37bffc0",
+      "edits": {
+        "lineEdit_3": "02",
+        "lineEdit_2": "AB"
+      },
+      "lineEdit_3": "02",
+      "lineEdit_2": "AB",
+      "scan_bytes": 256,
+      "grid_published": true,
+      "grid_bytes": 2873,
+      "grid_sha256": "3e17424b73c2ee159ed3082f8f7ce9a0241e9412e0cc46c82a51d720bbd053dd",
+      "display_at_6d_through_70": [
+        "0x14",
+        "0xC4",
+        "0xC5",
+        "0xC6"
+      ],
+      "scroll_vertical_horizontal": [
+        58,
+        29
+      ],
+      "qt_event_count": 10
+    }
+  ],
+  "verification": {
+    "public_tests": {
+      "source": "gui/tests/r7_wrx90_b_core_test.cpp",
+      "accepted": 522,
+      "expected_invalid": 28,
+      "total": 550,
+      "public_calls_are_per_toolchain": true,
+      "exhaustive_boundaries": "All 257 Linux lengths and all 257 Windows prefix positions from 0 through 256 inclusive. Each comparison checks the full displayed grid or exact prior text and the ordered original control callbacks.",
+      "invalid_classes": [
+        "DMI, board, vendor and OS mismatches",
+        "unknown or unavailable bank",
+        "malformed or oversized hex pairs, insufficient producer or previous buffer",
+        "out-of-range or fractional counts and negative scrollbar positions",
+        "unknown input members, arbitrary selector and unrecognized edit"
+      ]
+    },
+    "original_report_differential": {
+      "viewer_cases": 17,
+      "linux": 8,
+      "windows": 9,
+      "windows_worker_sweeps": 9,
+      "grid_publications": 13,
+      "retained_linux_grids": 4,
+      "ordered_qt_events": 132,
+      "assertions_per_toolchain": 4047,
+      "portable_result_sha256": "d4c347793e29afb1e4d15decaca4a70baf029be7bc072c4e0f7e956457e1881b",
+      "comparison": "Replayed the native source report, then carried the public value gate and previous text across its Linux and Windows sequences. Compared SHA-256 of every complete or retained string, every visible cell, both scrollbars and the ordered widget calls."
+    },
+    "original_fixture_differential": {
+      "named_files": 3,
+      "viewer_passes_per_toolchain": 5,
+      "linux": 3,
+      "windows": 2,
+      "windows_worker_prefixes": 2,
+      "portable_result_sha256": "3dcc1a6662e79443ee67f5f865572829efb49bcc4b31a7eb6298a480dc14e49a",
+      "comparison": "Each named file and two independent bank/value edit cases were fed to the public API and the original edition's widget routines. Checked complete text byte for byte. The Windows edited case requests bank 2 after a captured worker prefix from bank 3."
+    },
+    "toolchains": [
+      "Clang 23.1.7, -std=c++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+      "MSVC 19.44.35230.0, /std:c++14 /permissive- /EHsc /MT /W4 /WX"
+    ],
+    "public_entry_validation": "Both Windows builds used the ef08469 core archive and a scratch copy of its board registry with this single action. The C++ test calls decodeBoardPanelCapture and simulateBoardPanelEdit."
+  },
+  "unresolved": [
+    "Physical EC contents and timing on WRX90E-SAGE SE.",
+    "Windows interleavings in which the worker changes bytes during the GUI's own consumption. This model takes one bounded front-buffer observation per pass.",
+    "Font rendering, scrollbar clamping and event-loop reentrancy beyond the observed Qt calls."
+  ]
+}

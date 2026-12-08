@@ -1,0 +1,830 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "track": "R7 B",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "independent_applied_setting_readback_verified": false,
+  "physical_rail_identity_verified": false,
+  "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+  "applications": {
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "records": [
+      {
+        "symbol": "BIOSSMC_MSG_SetPPTLimit",
+        "elf_rva": "0x1c711b0",
+        "elf_initial_value": "0x3e",
+        "pe_lea_rva": "0x51d14",
+        "pe_string_rva": "0xf8e278",
+        "pe_lea_pair": "488d155dc5f300488d8d10070000",
+        "pe_zero_based_list_index": 61
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetSlowPPTLimit",
+        "elf_rva": "0x1c710a8",
+        "elf_initial_value": "0x5f",
+        "pe_lea_rva": "0x51fa8",
+        "pe_string_rva": "0xf8e798",
+        "pe_lea_pair": "488d15e9c7f300488d8d300b0000",
+        "pe_zero_based_list_index": 94
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetSlowPPTLimitApuOnly",
+        "elf_rva": "0x1c710a0",
+        "elf_initial_value": "0x60",
+        "pe_lea_rva": "0x51fbc",
+        "pe_string_rva": "0xf8e980",
+        "pe_lea_pair": "488d15bdc9f300488d8d500b0000",
+        "pe_zero_based_list_index": 95
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetTDCLimit",
+        "elf_rva": "0x1c711c0",
+        "elf_initial_value": "0x3c",
+        "pe_lea_rva": "0x51cec",
+        "pe_string_rva": "0xf8e248",
+        "pe_lea_pair": "488d1555c5f300488d8dd0060000",
+        "pe_zero_based_list_index": 59
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetTjMax",
+        "elf_rva": "0x1c711a8",
+        "elf_initial_value": "0x3f",
+        "pe_lea_rva": "0x51d28",
+        "pe_string_rva": "0xf8e290",
+        "pe_lea_pair": "488d1561c5f300488d8d30070000",
+        "pe_zero_based_list_index": 62
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetEDCLimit",
+        "elf_rva": "0x1c711b8",
+        "elf_initial_value": "0x3d",
+        "pe_lea_rva": "0x51d00",
+        "pe_string_rva": "0xf8e260",
+        "pe_lea_pair": "488d1559c5f300488d8df0060000",
+        "pe_zero_based_list_index": 60
+      }
+    ],
+    "extent": "ELF initialized command objects and a Windows 32-byte-stride command-name list. Runtime profiles can replace host assignments. Neither application evidence source specifies Granite PM offsets."
+  },
+  "fields": {
+    "2": {
+      "name": "PPT scaled consumer limit",
+      "storage": "direct binary32",
+      "byte_offset": 8,
+      "unit": "unverified",
+      "source": "0x9e58",
+      "wrapper": "0x26614",
+      "helper": "0x26578",
+      "command_symbol": "BIOSSMC_MSG_SetPPTLimit",
+      "dispatch": [
+        {
+          "table": "0x6c0c",
+          "selector": "0x3e",
+          "slot": "0x6dfc",
+          "flags": 6
+        },
+        {
+          "table": "0x6fa4",
+          "selector": "0x56",
+          "slot": "0x7254",
+          "flags": 5
+        }
+      ],
+      "internal_selector": 0,
+      "selected_before_coefficient": "0x9e30",
+      "common_coefficient": "0x8b20"
+    },
+    "3": {
+      "name": "PPT consumer subrecord (sample mean)",
+      "storage": "binary32 mean",
+      "byte_offset": 12,
+      "unit": "unverified",
+      "source": "0x9e64",
+      "accumulator": "0x15324",
+      "sample_pointer_entry": "0xb104",
+      "meaning": "A normal call to 0x1c928 stores the lesser of the previous record+12 value and its new input. Other producers can change the sampled subrecord."
+    },
+    "4": {
+      "name": "Slow PPT scaled consumer limit",
+      "storage": "direct binary32",
+      "byte_offset": 16,
+      "unit": "unverified",
+      "source": "0x9e98",
+      "wrapper": "0x266b4",
+      "helper": "0x26578",
+      "command_symbol": "BIOSSMC_MSG_SetSlowPPTLimit",
+      "dispatch": [
+        {
+          "table": "0x6c0c",
+          "selector": "0x5f",
+          "slot": "0x6f04",
+          "flags": 6
+        },
+        {
+          "table": "0x6fa4",
+          "selector": "0xcb",
+          "slot": "0x75fc",
+          "flags": 6
+        }
+      ],
+      "internal_selector": 1,
+      "selected_before_coefficient": "0x9e34",
+      "common_coefficient": "0x8b20"
+    },
+    "5": {
+      "name": "Slow PPT consumer subrecord (sample mean)",
+      "storage": "binary32 mean",
+      "byte_offset": 20,
+      "unit": "unverified",
+      "source": "0x9ea4",
+      "accumulator": "0x15328",
+      "sample_pointer_entry": "0xb108",
+      "meaning": "A normal call to 0x1c928 stores the lesser of the previous record+12 value and its new input. Other producers can change the sampled subrecord."
+    },
+    "6": {
+      "name": "Slow PPT APU-only scaled consumer limit",
+      "storage": "direct binary32",
+      "byte_offset": 24,
+      "unit": "unverified",
+      "source": "0x9ed8",
+      "wrapper": "0x266d8",
+      "helper": "0x26578",
+      "command_symbol": "BIOSSMC_MSG_SetSlowPPTLimitApuOnly",
+      "dispatch": [
+        {
+          "table": "0x6c0c",
+          "selector": "0x60",
+          "slot": "0x6f0c",
+          "flags": 6
+        },
+        {
+          "table": "0x6fa4",
+          "selector": "0xcc",
+          "slot": "0x7604",
+          "flags": 6
+        }
+      ],
+      "internal_selector": 2,
+      "selected_before_coefficient": "0x9e38",
+      "common_coefficient": "0x8b20"
+    },
+    "7": {
+      "name": "Slow PPT APU-only consumer subrecord (sample mean)",
+      "storage": "binary32 mean",
+      "byte_offset": 28,
+      "unit": "unverified",
+      "source": "0x9ee4",
+      "accumulator": "0x1532c",
+      "sample_pointer_entry": "0xb10c",
+      "meaning": "A normal call to 0x1c928 stores the lesser of the previous record+12 value and its new input. Other producers can change the sampled subrecord."
+    },
+    "8": {
+      "name": "TDC stored policy limit",
+      "storage": "direct binary32",
+      "byte_offset": 32,
+      "unit": "unverified",
+      "source": "0x9f20",
+      "wrapper": "0x26928",
+      "helper": "0x268cc",
+      "command_symbol": "BIOSSMC_MSG_SetTDCLimit",
+      "dispatch": [
+        {
+          "table": "0x6c0c",
+          "selector": "0x3c",
+          "slot": "0x6dec",
+          "flags": 6
+        },
+        {
+          "table": "0x6fa4",
+          "selector": "0x57",
+          "slot": "0x725c",
+          "flags": 5
+        }
+      ]
+    },
+    "9": {
+      "name": "TDC consumer subrecord (sample mean)",
+      "storage": "binary32 mean",
+      "byte_offset": 36,
+      "unit": "unverified",
+      "source": "0x9f2c",
+      "accumulator": "0x15330",
+      "sample_pointer_entry": "0xb110",
+      "meaning": "A normal call to 0x1c928 stores the lesser of the previous record+12 value and its new input. Other producers can change the sampled subrecord."
+    },
+    "10": {
+      "name": "TjMax stored policy limit",
+      "storage": "direct binary32",
+      "byte_offset": 40,
+      "unit": "unverified",
+      "source": "0x9f84",
+      "wrapper": "0x26c7c",
+      "helper": "0x26c60",
+      "command_symbol": "BIOSSMC_MSG_SetTjMax",
+      "dispatch": [
+        {
+          "table": "0x6c0c",
+          "selector": "0x3f",
+          "slot": "0x6e04",
+          "flags": 6
+        },
+        {
+          "table": "0x6fa4",
+          "selector": "0x59",
+          "slot": "0x726c",
+          "flags": 5
+        }
+      ]
+    },
+    "11": {
+      "name": "TjMax consumer subrecord (sample mean)",
+      "storage": "binary32 mean",
+      "byte_offset": 44,
+      "unit": "unverified",
+      "source": "0x9f90",
+      "accumulator": "0x15334",
+      "sample_pointer_entry": "0xb114",
+      "meaning": "A normal call to 0x1c928 stores the lesser of the previous record+12 value and its new input. Other producers can change the sampled subrecord."
+    },
+    "63": {
+      "name": "EDC stored policy limit",
+      "storage": "direct binary32",
+      "byte_offset": 252,
+      "unit": "unverified",
+      "source": "0xa13c",
+      "wrapper": "0x27158",
+      "helper": "0x270e8",
+      "command_symbol": "BIOSSMC_MSG_SetEDCLimit",
+      "dispatch": [
+        {
+          "table": "0x6c0c",
+          "selector": "0x3d",
+          "slot": "0x6df4",
+          "flags": 6
+        },
+        {
+          "table": "0x6fa4",
+          "selector": "0x58",
+          "slot": "0x7264",
+          "flags": 5
+        }
+      ]
+    },
+    "64": {
+      "name": "SVI channel 0 current (sample maximum)",
+      "storage": "binary32 maximum from zeroed accumulator",
+      "byte_offset": 256,
+      "unit": "A",
+      "source": "0xa628",
+      "accumulator": "0x1555c",
+      "sample_pointer_entry": "0xb33c"
+    },
+    "270": {
+      "name": "SMU 0xa3b4 sample maximum",
+      "storage": "binary32 maximum from zeroed accumulator",
+      "byte_offset": 1080,
+      "unit": "unverified",
+      "source": "0xa3b4",
+      "accumulator": "0x15550",
+      "sample_pointer_entry": "0xb330"
+    },
+    "271": {
+      "name": "Shared voltage request mirror (sample maximum)",
+      "storage": "binary32 maximum from zeroed accumulator",
+      "byte_offset": 1084,
+      "unit": "V",
+      "source": "0x8c34",
+      "accumulator": "0x15554",
+      "sample_pointer_entry": "0xb334"
+    },
+    "272": {
+      "name": "SMU 0xaedc sample maximum",
+      "storage": "binary32 maximum from zeroed accumulator",
+      "byte_offset": 1088,
+      "unit": "unverified",
+      "source": "0xaedc",
+      "accumulator": "0x15558",
+      "sample_pointer_entry": "0xb338"
+    }
+  },
+  "sources": {
+    "smu": {
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "ghidra_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+      "capsule_offsets": [
+        "0x100200",
+        "0x5d0200"
+      ],
+      "packed_sha256": "200a11e739ef49d29b7f58e728ec6b30e66f43da5672b4bf23e2e1ccce543413",
+      "windows": [
+        {
+          "rva": "0x1c928",
+          "end_exclusive": "0x1c94c",
+          "sha256": "6c9dcf2dd199b958e46e2881a06800315619ec01c79f1a2cca1d9dcfc625e06f"
+        },
+        {
+          "rva": "0x1c94f",
+          "end_exclusive": "0x1c954",
+          "sha256": "13dd7b220d048b7caa42c0af9308537bd828a4dea344c56c14552aa727146892"
+        },
+        {
+          "rva": "0x210c4",
+          "end_exclusive": "0x210d5",
+          "sha256": "e66c88b35ea99ec903768e586dc8ce9fa2577df443d8df8a9ea152aee24f202e"
+        },
+        {
+          "rva": "0x26578",
+          "end_exclusive": "0x26611",
+          "sha256": "09fd219b8c3a015240a2f5da52c7b45a79ed84f594ccd2c51f10b5551ed3d424"
+        },
+        {
+          "rva": "0x26614",
+          "end_exclusive": "0x26636",
+          "sha256": "cd498d3407b70edeab53bbd1735286664d4babd72801b394d7dcd136ac845cba"
+        },
+        {
+          "rva": "0x266b4",
+          "end_exclusive": "0x266d6",
+          "sha256": "2c4c83f6d80d14e73afc781210c9ff260aabd40ed55d8fa62e13711ab831b65f"
+        },
+        {
+          "rva": "0x266d8",
+          "end_exclusive": "0x266fa",
+          "sha256": "a39a8f5e51a367b99f78b563171a90de5a823b73735db087cb419e30772a6d59"
+        },
+        {
+          "rva": "0x268cc",
+          "end_exclusive": "0x268f0",
+          "sha256": "599a19d11aafa9ad89bd1b8e6ef38bef816b81080256a0542f436b97af7d1b44"
+        },
+        {
+          "rva": "0x26910",
+          "end_exclusive": "0x26926",
+          "sha256": "8f8aa02ea2d9835dea2be52d80a81795933d581b18ea4d396bcbcda8af6fdc6d"
+        },
+        {
+          "rva": "0x26928",
+          "end_exclusive": "0x2693c",
+          "sha256": "e98797b9a00166ded1affa33d9bbccf6533e16070291cc46ceccfd04c7300d0c"
+        },
+        {
+          "rva": "0x26c60",
+          "end_exclusive": "0x26c7a",
+          "sha256": "5e58bf6781911a3ef1a5d28b23ee6f5a46463384184656bb2cd83a2d0b51f07c"
+        },
+        {
+          "rva": "0x26c7c",
+          "end_exclusive": "0x26c90",
+          "sha256": "5e4663e7bb7c68ecc24ad0032adbf66d16fde6639e373252c6e4f2c13c05ac67"
+        },
+        {
+          "rva": "0x270e8",
+          "end_exclusive": "0x27109",
+          "sha256": "bd5b0377dff26ab4537952e36f9e0b3fd9dacf4f079bafb16aa44c00221ba303"
+        },
+        {
+          "rva": "0x27144",
+          "end_exclusive": "0x27157",
+          "sha256": "45e6bbf49811624f695089b96231215264b1c2cdb0495d7c10bc0a084d10186c"
+        },
+        {
+          "rva": "0x27158",
+          "end_exclusive": "0x2716c",
+          "sha256": "1158fb1ce1ed5e8a3fea8a2c7bd78397748c8b0d6dca9135a8a8eefd773b68ab"
+        },
+        {
+          "rva": "0x27e41",
+          "end_exclusive": "0x27e76",
+          "sha256": "ed191bc061548b21b93aad93d57830f79fff734f34c5f9775f7a5186ce2f0ab3"
+        },
+        {
+          "rva": "0x27e82",
+          "end_exclusive": "0x27ed0",
+          "sha256": "2e28ac17b46dbb7e37f0f2ddc3c0913cb571236acc671b4624a948574aefc581"
+        },
+        {
+          "rva": "0x2cc68",
+          "end_exclusive": "0x2cd58",
+          "sha256": "48c9456587923ae54569f1999f9c8c41b8026dbc37a55e5bb33dcdcff75388c8"
+        },
+        {
+          "rva": "0x2cd63",
+          "end_exclusive": "0x2cd6c",
+          "sha256": "7fdd97bda058f704d20cc7f2c5fe38ed7e19e09e8ed52e7f36daa04f87875943"
+        },
+        {
+          "rva": "0x2cd77",
+          "end_exclusive": "0x2cd80",
+          "sha256": "a73f9c1f7f18d5ff4314e9420558a2118326032e1cda2b1559ea9cf3f5ec72c9"
+        },
+        {
+          "rva": "0x2cd8b",
+          "end_exclusive": "0x2cd94",
+          "sha256": "fed48da784e186c6fd6d6f38778e77c5df9387022e34249eb2800e7ffc4b80a0"
+        },
+        {
+          "rva": "0x2cd9f",
+          "end_exclusive": "0x2cda8",
+          "sha256": "7f1dd13db720f359166ec874546df0af97503bfdeba59e9c9215af267738d1bc"
+        },
+        {
+          "rva": "0x2cdb3",
+          "end_exclusive": "0x2cdbc",
+          "sha256": "958e0c61813e2270854ab9f9e894d14a8020062a9ed2b05b8c32b5b410f102ef"
+        },
+        {
+          "rva": "0x2cdc7",
+          "end_exclusive": "0x2cdd0",
+          "sha256": "65eecb7304a93c1c95336adfd2f769cfbdcc1cdbeb934a1a5236d0d12f29afbc"
+        },
+        {
+          "rva": "0x2cddb",
+          "end_exclusive": "0x2cde4",
+          "sha256": "e70b3490b9c685ca7965e6fb80755f9a0e0ec0aa0a76daddd0bacbc78c0c9f43"
+        },
+        {
+          "rva": "0x2cdf0",
+          "end_exclusive": "0x2ce15",
+          "sha256": "be1b76530e9d8d76a0b27859cc8f7a3321fe55c809024b350e12525c60a40ad9"
+        },
+        {
+          "rva": "0x2ce18",
+          "end_exclusive": "0x2d192",
+          "sha256": "a085e36640c121f7504c1f37042edba8ffdae4694bbce1b9da081907323650e9"
+        },
+        {
+          "rva": "0x2d195",
+          "end_exclusive": "0x2d19e",
+          "sha256": "c194f9f9004933b68bea91cd9a6e037a9dd1aa8c228283a16b91accd50817afa"
+        },
+        {
+          "rva": "0x2d1a0",
+          "end_exclusive": "0x2d1d3",
+          "sha256": "0c2e6ed6d0dde354b5519df063757b226639bdae26f5308b44478bd6e757d757"
+        },
+        {
+          "rva": "0x2d1d7",
+          "end_exclusive": "0x2d1f0",
+          "sha256": "7aadfee596df938db6fef80327cadabbb5ec09fb285badff42f19f0b6d4835e9"
+        }
+      ]
+    }
+  },
+  "controls": {
+    "19": "Mean of the 0x8c34 shared request also used for word 271.",
+    "50": "Mean of the 0xa628 converted channel-0 current also used for word 64."
+  },
+  "unit_evidence": {
+    "64": "The same converted source and binary32 scale used for word 50. See docs/amd-granite-svi-telemetry.md.",
+    "271": "The same software request mirror and encoding used for word 19. See docs/amd-granite-shared-request.md.",
+    "policy": "Keep exported policy/consumer units unverified. Host argument scaling establishes the input protocol. The PPT consumer applies an additional firmware coefficient."
+  },
+  "producer_chain": [
+    "Named ELF default values match the route-0 ids. Both route tables point to the same six wrappers.",
+    "PPT selectors 0, 1 and 2 use 0x26578. Each policy has its own caps, selected pre-coefficient value, direct consumer record and sampled record+12 field. Selector 0 alone updates the intermediate mirror at 0xd188.",
+    "0x1c928 stores its input directly and writes min(previous record+12,input) to record+12. TDC and TjMax use the same consumer. EDC writes its policy directly and has a separate neighboring source.",
+    "0x2cc68 accumulates 140 sources and tracks four maxima. 0x2ce2c normalizes the 140 sums using the sample count. The 301-entry public copy then picks direct records, means and maxima. 0x2ce18 clears all 208 sampling words.",
+    "A subsequent empty-window request returns 0xfd, with no output copy or transfer and the previously published bytes still present."
+  ],
+  "legacy_quirk": [
+    {
+      "id": "granite_pm_policy_direct_word_can_postdate_companion_samples",
+      "rva": "0x2d13a",
+      "witness": {
+        "mask": 1,
+        "version": "0x620105",
+        "table_bytes": 1828,
+        "profile": "capped_half",
+        "sequence": "late_rise",
+        "frames": [
+          0,
+          0
+        ],
+        "update_after_last_sample": 1,
+        "samples": [
+          {
+            "consumer_samples": [
+              16.0,
+              18.25,
+              24.000001907348633,
+              46.000003814697266,
+              67.0
+            ],
+            "current": 34.0,
+            "shared_request": 1.125
+          },
+          {
+            "consumer_samples": [
+              16.0,
+              18.25,
+              24.000001907348633,
+              46.000003814697266,
+              67.0
+            ],
+            "current": 34.0,
+            "shared_request": 1.125
+          }
+        ],
+        "public_bits": {
+          "2": "0x41a00000",
+          "3": "0x41800000",
+          "4": "0x41c00000",
+          "5": "0x41920000",
+          "6": "0x41e00000",
+          "7": "0x41c00001",
+          "8": "0x42a20000",
+          "9": "0x42380001",
+          "10": "0x42b40000",
+          "11": "0x42860000",
+          "19": "0x3f900000",
+          "50": "0x42080000",
+          "63": "0x42c60000",
+          "64": "0x42080000",
+          "270": "0x41100000",
+          "271": "0x3f900000",
+          "272": "0x41880000"
+        },
+        "common_prefix_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d",
+        "next_empty_response": "0xfd"
+      },
+      "effect": "An update between the final sampling call and publication changes the direct policy word. Its adjacent mean still covers the preceding sampled consumer subrecords."
+    }
+  ],
+  "replay_case_counts": {
+    "total": 84,
+    "successful_publications": 84,
+    "following_empty_publications": 84,
+    "sample_calls": 180,
+    "selector_wrapper_calls": 1224,
+    "public_word_comparisons": 1428,
+    "distinct_executed_instruction_offsets": 699
+  },
+  "case_set_sha256": "a99daaf977b90d59b97506f7f6aed031a9ea04d170b3958704e0a1c7e47f7482",
+  "file_witnesses": {
+    "source": "Original 1204-byte public buffer from this replay plus an explicitly zero-filled MP5 tail to fit the standard offline file layout.",
+    "files": {
+      "x870e-620105-base-rise.bin": {
+        "bytes": 1828,
+        "sha256": "f02d417bcefa3739665af9c2a46c938e46ddbcc44825e697891a417aebdd0123",
+        "common_prefix_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2"
+      },
+      "x870e-620105-capped_half-late_rise.bin": {
+        "bytes": 1828,
+        "sha256": "3c3f0a5dd0f4257f371e7359b6e7c0aea58222c058d6a91eb43099d9dff8e252",
+        "common_prefix_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d"
+      },
+      "x870e-620205-base-rise.bin": {
+        "bytes": 2452,
+        "sha256": "5bc1a40b43ef64dd5c54364e6af528db12f0df9e2228e289d3326a34b58c8fe6",
+        "common_prefix_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2"
+      },
+      "x870e-620205-capped_half-late_rise.bin": {
+        "bytes": 2452,
+        "sha256": "8af8843e338b316cf40b3800fd9c87aca51f27aaf90b3c2adf41726c6a6a6287",
+        "common_prefix_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d"
+      }
+    }
+  },
+  "witnesses": [
+    {
+      "mask": 1,
+      "version": "0x620105",
+      "table_bytes": 1828,
+      "profile": "base",
+      "sequence": "rise",
+      "frames": [
+        0,
+        1
+      ],
+      "update_after_last_sample": null,
+      "samples": [
+        {
+          "consumer_samples": [
+            32.0,
+            36.5,
+            48.000003814697266,
+            46.000003814697266,
+            67.0
+          ],
+          "current": 34.0,
+          "shared_request": 1.125
+        },
+        {
+          "consumer_samples": [
+            32.0,
+            36.5,
+            48.000003814697266,
+            46.000003814697266,
+            67.0
+          ],
+          "current": 94.0,
+          "shared_request": 1.375
+        }
+      ],
+      "public_bits": {
+        "2": "0x42a80000",
+        "3": "0x42000000",
+        "4": "0x428c0000",
+        "5": "0x42120000",
+        "6": "0x42b80000",
+        "7": "0x42400001",
+        "8": "0x42a20000",
+        "9": "0x42380001",
+        "10": "0x42b40000",
+        "11": "0x42860000",
+        "19": "0x3fa00000",
+        "50": "0x42800000",
+        "63": "0x42c60000",
+        "64": "0x42bc0000",
+        "270": "0x41100000",
+        "271": "0x3fb00000",
+        "272": "0x41b80000"
+      },
+      "common_prefix_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2",
+      "next_empty_response": "0xfd"
+    },
+    {
+      "mask": 1,
+      "version": "0x620105",
+      "table_bytes": 1828,
+      "profile": "base",
+      "sequence": "late_fall",
+      "frames": [
+        1,
+        1
+      ],
+      "update_after_last_sample": 0,
+      "samples": [
+        {
+          "consumer_samples": [
+            74,
+            55,
+            92.0,
+            59,
+            88
+          ],
+          "current": 94.0,
+          "shared_request": 1.375
+        },
+        {
+          "consumer_samples": [
+            74,
+            55,
+            92.0,
+            59,
+            88
+          ],
+          "current": 94.0,
+          "shared_request": 1.375
+        }
+      ],
+      "public_bits": {
+        "2": "0x42000000",
+        "3": "0x42940000",
+        "4": "0x42120000",
+        "5": "0x425c0000",
+        "6": "0x42400001",
+        "7": "0x42b80000",
+        "8": "0x42380001",
+        "9": "0x426c0000",
+        "10": "0x42860000",
+        "11": "0x42b00000",
+        "19": "0x3fb00000",
+        "50": "0x42bc0000",
+        "63": "0x42aa0001",
+        "64": "0x42bc0000",
+        "270": "0x40800000",
+        "271": "0x3fb00000",
+        "272": "0x41b80000"
+      },
+      "common_prefix_sha256": "f11d101e9605bfc7408bf1d35d76aa64efcd85b40746305ca5606ec743afff6c",
+      "next_empty_response": "0xfd"
+    },
+    {
+      "mask": 3,
+      "version": "0x620205",
+      "table_bytes": 2452,
+      "profile": "base",
+      "sequence": "rise",
+      "frames": [
+        0,
+        1
+      ],
+      "update_after_last_sample": null,
+      "samples": [
+        {
+          "consumer_samples": [
+            32.0,
+            36.5,
+            48.000003814697266,
+            46.000003814697266,
+            67.0
+          ],
+          "current": 34.0,
+          "shared_request": 1.125
+        },
+        {
+          "consumer_samples": [
+            32.0,
+            36.5,
+            48.000003814697266,
+            46.000003814697266,
+            67.0
+          ],
+          "current": 94.0,
+          "shared_request": 1.375
+        }
+      ],
+      "public_bits": {
+        "2": "0x42a80000",
+        "3": "0x42000000",
+        "4": "0x428c0000",
+        "5": "0x42120000",
+        "6": "0x42b80000",
+        "7": "0x42400001",
+        "8": "0x42a20000",
+        "9": "0x42380001",
+        "10": "0x42b40000",
+        "11": "0x42860000",
+        "19": "0x3fa00000",
+        "50": "0x42800000",
+        "63": "0x42c60000",
+        "64": "0x42bc0000",
+        "270": "0x41100000",
+        "271": "0x3fb00000",
+        "272": "0x41b80000"
+      },
+      "common_prefix_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2",
+      "next_empty_response": "0xfd"
+    },
+    {
+      "mask": 3,
+      "version": "0x620205",
+      "table_bytes": 2452,
+      "profile": "base",
+      "sequence": "late_fall",
+      "frames": [
+        1,
+        1
+      ],
+      "update_after_last_sample": 0,
+      "samples": [
+        {
+          "consumer_samples": [
+            74,
+            55,
+            92.0,
+            59,
+            88
+          ],
+          "current": 94.0,
+          "shared_request": 1.375
+        },
+        {
+          "consumer_samples": [
+            74,
+            55,
+            92.0,
+            59,
+            88
+          ],
+          "current": 94.0,
+          "shared_request": 1.375
+        }
+      ],
+      "public_bits": {
+        "2": "0x42000000",
+        "3": "0x42940000",
+        "4": "0x42120000",
+        "5": "0x425c0000",
+        "6": "0x42400001",
+        "7": "0x42b80000",
+        "8": "0x42380001",
+        "9": "0x426c0000",
+        "10": "0x42860000",
+        "11": "0x42b00000",
+        "19": "0x3fb00000",
+        "50": "0x42bc0000",
+        "63": "0x42aa0001",
+        "64": "0x42bc0000",
+        "270": "0x40800000",
+        "271": "0x3fb00000",
+        "272": "0x41b80000"
+      },
+      "common_prefix_sha256": "f11d101e9605bfc7408bf1d35d76aa64efcd85b40746305ca5606ec743afff6c",
+      "next_empty_response": "0xfd"
+    }
+  ],
+  "scope": [
+    "Normal, finite input frames and explicit synthetic RAM. Three nonempty presence masks use the two supported standard PM versions. The actual Xtensa instructions run on a bounded data-path interpreter.",
+    "The 208-word reset, sampling, count handling, formatter, all 301 pointer visits and selected RSMU wrappers execute. Controller, transport, locks, callback results, unrelated per-target records and reciprocal results are explicit fixtures. Transfer calls are observed at their arguments.",
+    "Each policy label describes one demonstrated software producer. Other firmware services may update the same records. Previous contents and sampled histories are independent of a captured host submission.",
+    "The physical sources and units of maxima 270 and 272, participant identity, sample age, installed firmware, target readback and cross-file boot provenance remain unverified. Elapsed hardware time and electrical effect were not measured."
+  ]
+}

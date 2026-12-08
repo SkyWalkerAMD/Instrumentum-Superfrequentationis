@@ -1,0 +1,12 @@
+{
+  "platform": "wrx90",
+  "board": "WRX90E",
+  "base": "ef08469",
+  "tracks": {
+    "A": {"owner_scope": "MBEC 1405 normal slot 5 and Timer0 dispatch / selector 0x25 GPIO. Keep physical units unresolved without source.", "anchors": ["MBEC common 0xb3fe", "0xb7a0", "0xd01d", "0xd154"]},
+    "B": {"owner_scope": "Independent CPU > RW ECRAM ordinary bounded bank read, full-grid formatting and publication. Own selected-bank scan and completed grid only.", "anchors": ["ELF rw_ecram::refreshit 0x698c20", "Qt meta 0xa77f50", "formatter 0x36fdd0"]},
+    "C": {"owner_scope": "Windows tr5_mb2 ordinary board Refresh after the two clock edits, late labels and first-refresh gate clearing / preservation. Own board Refresh continuation and gate state only.", "anchors": ["PE RVA 0xce67a0", "R6 stop 0xce68ad", "tail 0xce746d", "ELF tr5_mb2::refresh 0x9cd670"]},
+    "D": {"owner_scope": "Independent CPU > RW ECRAM opening, constructor defaults, control visibility and close/reopen lifecycle. Own menu/constructor/close only, use a mocked grid callback at refresh entry.", "anchors": ["ELF main menu 0x8e6ee0", "rw_ecram ctor 0x698460", "Ui_rw_ecram 0x697970/0x697be0", "close 0x698c10"]}
+  },
+  "common_limits": "Original applications offline, fixed source files, capture/memory only. Separate generic viewer from model-specific menu. Write slot catalogued only as a UI boundary."
+}

@@ -1,0 +1,6461 @@
+{
+  "schema": "octool.r7.w890-b.original.v1",
+  "platform": "W890",
+  "track": "B",
+  "action": "board-ec-rails-refresh",
+  "compared_baseline": "ef08469",
+  "hardware_accessed": false,
+  "counts": {
+    "panel_invocations": 568,
+    "completed_refreshes": 530,
+    "bounded_observation_stops": 38,
+    "byte_helper_entries": 2800,
+    "byte_helper_returns": 2780,
+    "vrm_callback_entries": 7632,
+    "vrm_callback_returns": 7626,
+    "qt_setter_calls_observed": 10262,
+    "rail_setter_calls_observed": 2674,
+    "raw_domain_cases": 512,
+    "named_cases": 52,
+    "chained_cases": 4,
+    "source_byte_windows": 91,
+    "source_function_digests": 6,
+    "traced_panel_and_helper_instructions": 373272,
+    "unique_elf_qt_integer_format_replays": 517,
+    "unique_pe_qt_integer_format_replays": 517,
+    "original_replays": 1602
+  },
+  "source": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "image_base": "0x0",
+      "functions": [
+        {
+          "name": "w890_mb::refresh",
+          "rva": "0xa3e080",
+          "size": 2565,
+          "sha256": "e321c2df9aff7087a07590a7fd0e07e82d6597f184912a37aa9d18d0c30d485a",
+          "static_instructions": 623,
+          "distinct_executed_instructions": 413,
+          "executed_instructions": 112323
+        },
+        {
+          "name": "Rd_ECSMB_Byte",
+          "rva": "0x3a4180",
+          "size": 207,
+          "sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49",
+          "static_instructions": 59,
+          "distinct_executed_instructions": 57,
+          "executed_instructions": 75065
+        }
+      ],
+      "instructions": [
+        {
+          "rva": "0x3a41bd",
+          "bytes": "e88ee71000",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x3a41d1",
+          "bytes": "e87ae71000",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x3a41e2",
+          "bytes": "e869e71000",
+          "instruction": "call 0x4b2950"
+        },
+        {
+          "rva": "0x3a41f0",
+          "bytes": "83fb33",
+          "instruction": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x3a420c",
+          "bytes": "e80fe71000",
+          "instruction": "call 0x4b2920"
+        },
+        {
+          "rva": "0x3a4211",
+          "bytes": "84c0",
+          "instruction": "test al, al"
+        },
+        {
+          "rva": "0x3a4215",
+          "bytes": "83fb32",
+          "instruction": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x3a422a",
+          "bytes": "e8f1e61000",
+          "instruction": "call 0x4b2920"
+        },
+        {
+          "rva": "0xa3853d",
+          "bytes": "4c8babc0000000",
+          "instruction": "mov r13, qword ptr [rbx + 0xc0]"
+        },
+        {
+          "rva": "0xa38552",
+          "bytes": "488d1522fbc200",
+          "instruction": "lea rdx, [rip + 0xc2fb22]"
+        },
+        {
+          "rva": "0xa38629",
+          "bytes": "4c8bb3d8000000",
+          "instruction": "mov r14, qword ptr [rbx + 0xd8]"
+        },
+        {
+          "rva": "0xa38638",
+          "bytes": "4c8d2d2afac200",
+          "instruction": "lea r13, [rip + 0xc2fa2a]"
+        },
+        {
+          "rva": "0xa386ca",
+          "bytes": "4c8bb3e8000000",
+          "instruction": "mov r14, qword ptr [rbx + 0xe8]"
+        },
+        {
+          "rva": "0xa386df",
+          "bytes": "488d15cef9c200",
+          "instruction": "lea rdx, [rip + 0xc2f9ce]"
+        },
+        {
+          "rva": "0xa38764",
+          "bytes": "4c8ba3f8000000",
+          "instruction": "mov r12, qword ptr [rbx + 0xf8]"
+        },
+        {
+          "rva": "0xa38773",
+          "bytes": "4c8d3543f9c200",
+          "instruction": "lea r14, [rip + 0xc2f943]"
+        },
+        {
+          "rva": "0xa38adf",
+          "bytes": "4c8d258cf5c200",
+          "instruction": "lea r12, [rip + 0xc2f58c]"
+        },
+        {
+          "rva": "0xa38b22",
+          "bytes": "4c8bab58010000",
+          "instruction": "mov r13, qword ptr [rbx + 0x158]"
+        },
+        {
+          "rva": "0xa3a49e",
+          "bytes": "4c89bbc0000000",
+          "instruction": "mov qword ptr [rbx + 0xc0], r15"
+        },
+        {
+          "rva": "0xa3a4aa",
+          "bytes": "488d351837bf00",
+          "instruction": "lea rsi, [rip + 0xbf3718]"
+        },
+        {
+          "rva": "0xa3a68f",
+          "bytes": "4c89bbd8000000",
+          "instruction": "mov qword ptr [rbx + 0xd8], r15"
+        },
+        {
+          "rva": "0xa3a69b",
+          "bytes": "488d35af37bf00",
+          "instruction": "lea rsi, [rip + 0xbf37af]"
+        },
+        {
+          "rva": "0xa3a7d3",
+          "bytes": "4c89bbe8000000",
+          "instruction": "mov qword ptr [rbx + 0xe8], r15"
+        },
+        {
+          "rva": "0xa3a7df",
+          "bytes": "488d352936bf00",
+          "instruction": "lea rsi, [rip + 0xbf3629]"
+        },
+        {
+          "rva": "0xa3a91e",
+          "bytes": "4c89bbf8000000",
+          "instruction": "mov qword ptr [rbx + 0xf8], r15"
+        },
+        {
+          "rva": "0xa3a92a",
+          "bytes": "488d35b033bf00",
+          "instruction": "lea rsi, [rip + 0xbf33b0]"
+        },
+        {
+          "rva": "0xa3b0ca",
+          "bytes": "4c89bb58010000",
+          "instruction": "mov qword ptr [rbx + 0x158], r15"
+        },
+        {
+          "rva": "0xa3b0d6",
+          "bytes": "488d35832cbf00",
+          "instruction": "lea rsi, [rip + 0xbf2c83]"
+        },
+        {
+          "rva": "0xa3e0b4",
+          "bytes": "e8c76096ff",
+          "instruction": "call 0x3a4180"
+        },
+        {
+          "rva": "0xa3e0c5",
+          "bytes": "83e27f",
+          "instruction": "and edx, 0x7f"
+        },
+        {
+          "rva": "0xa3e0ce",
+          "bytes": "0f48d1",
+          "instruction": "cmovs edx, ecx"
+        },
+        {
+          "rva": "0xa3e0d4",
+          "bytes": "8d84001a040000",
+          "instruction": "lea eax, [rax + rax + 0x41a]"
+        },
+        {
+          "rva": "0xa3e0df",
+          "bytes": "e89c6096ff",
+          "instruction": "call 0x3a4180"
+        },
+        {
+          "rva": "0xa3e10a",
+          "bytes": "e8716096ff",
+          "instruction": "call 0x3a4180"
+        },
+        {
+          "rva": "0xa3e135",
+          "bytes": "e8466096ff",
+          "instruction": "call 0x3a4180"
+        },
+        {
+          "rva": "0xa3e160",
+          "bytes": "e81b6096ff",
+          "instruction": "call 0x3a4180"
+        },
+        {
+          "rva": "0xa3e22a",
+          "bytes": "e8111d98ff",
+          "instruction": "call 0x3bff40"
+        },
+        {
+          "rva": "0xa3e25c",
+          "bytes": "e8af833900",
+          "instruction": "call 0xdd6610"
+        },
+        {
+          "rva": "0xa3e641",
+          "bytes": "8b742410",
+          "instruction": "mov esi, dword ptr [rsp + 0x10]"
+        },
+        {
+          "rva": "0xa3e65f",
+          "bytes": "e8ac7f3900",
+          "instruction": "call 0xdd6610"
+        },
+        {
+          "rva": "0xa3e68b",
+          "bytes": "8b74240c",
+          "instruction": "mov esi, dword ptr [rsp + 0xc]"
+        },
+        {
+          "rva": "0xa3e6a9",
+          "bytes": "e8627f3900",
+          "instruction": "call 0xdd6610"
+        },
+        {
+          "rva": "0xa3e6f3",
+          "bytes": "e8187f3900",
+          "instruction": "call 0xdd6610"
+        },
+        {
+          "rva": "0xa3e73d",
+          "bytes": "e8ce7e3900",
+          "instruction": "call 0xdd6610"
+        },
+        {
+          "rva": "0xa3e787",
+          "bytes": "e8847e3900",
+          "instruction": "call 0xdd6610"
+        }
+      ],
+      "widget_bindings_in_read_order": [
+        {
+          "caption": "PCH_V105",
+          "object_name": "label_14",
+          "ui_offset": "0x158",
+          "device": 34,
+          "command": 1,
+          "baseline": 1050,
+          "read_call": "0xa3e0b4",
+          "read_ordinal": 1,
+          "set_text": "0xa3e6a9",
+          "qt_ordinal": 16,
+          "initial_caption_rva": "0x1668072",
+          "object_name_rva": "0x162dd60"
+        },
+        {
+          "caption": "PCH_V082",
+          "object_name": "label_13",
+          "ui_offset": "0xd8",
+          "device": 34,
+          "command": 2,
+          "baseline": 820,
+          "read_call": "0xa3e0df",
+          "read_ordinal": 2,
+          "set_text": "0xa3e65f",
+          "qt_ordinal": 15,
+          "initial_caption_rva": "0x1668069",
+          "object_name_rva": "0x162de51"
+        },
+        {
+          "caption": "VNN Main",
+          "object_name": "label_16",
+          "ui_offset": "0xc0",
+          "device": 32,
+          "command": 3,
+          "baseline": 1020,
+          "read_call": "0xa3e10a",
+          "read_ordinal": 3,
+          "set_text": "0xa3e6f3",
+          "qt_ordinal": 17,
+          "initial_caption_rva": "0x166807b",
+          "object_name_rva": "0x162dbc9"
+        },
+        {
+          "caption": "CPU 3.3V",
+          "object_name": "label_20",
+          "ui_offset": "0xf8",
+          "device": 32,
+          "command": 2,
+          "baseline": 3300,
+          "read_call": "0xa3e135",
+          "read_ordinal": 4,
+          "set_text": "0xa3e73d",
+          "qt_ordinal": 18,
+          "initial_caption_rva": "0x16680bd",
+          "object_name_rva": "0x162dce1"
+        },
+        {
+          "caption": "PCH_V18A",
+          "object_name": "label_22",
+          "ui_offset": "0xe8",
+          "device": 32,
+          "command": 1,
+          "baseline": 1800,
+          "read_call": "0xa3e160",
+          "read_ordinal": 5,
+          "set_text": "0xa3e787",
+          "qt_ordinal": 19,
+          "initial_caption_rva": "0x16680b4",
+          "object_name_rva": "0x162de0f"
+        }
+      ],
+      "original_execution_counts": {
+        "panel_invocations": 284,
+        "completed_refreshes": 265,
+        "bounded_observation_stops": 19,
+        "byte_helper_entries": 1400,
+        "byte_helper_returns": 1390,
+        "vrm_callback_entries": 3816,
+        "vrm_callback_returns": 3813,
+        "qt_setter_calls_observed": 5131,
+        "rail_setter_calls_observed": 1337,
+        "raw_domain_cases": 256,
+        "named_cases": 26,
+        "chained_cases": 2
+      },
+      "unique_raw_inputs_per_rail": [
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "unique_immediate_ready_statuses_per_rail": [
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "full_domain_results_sha256": "68372f4cadcac9e42ed8034526035995528d84ff5475bfceaa31f6bf271ba2d2",
+      "named_cases": [
+        {
+          "case": "ordinary",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              1,
+              129,
+              255,
+              2,
+              131
+            ],
+            "staged": [
+              1060,
+              810,
+              -250,
+              3320,
+              1770
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1060",
+              "810",
+              "-250",
+              "3320",
+              "1770"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 1,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 2,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 131,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "both-sign-zero",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              128,
+              0,
+              128,
+              0,
+              128
+            ],
+            "staged": [
+              1050,
+              820,
+              1020,
+              3300,
+              1800
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1050",
+              "820",
+              "1020",
+              "3300",
+              "1800"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 0,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 0,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "both-sign-extrema",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              127,
+              255,
+              255,
+              127,
+              255
+            ],
+            "staged": [
+              2320,
+              -450,
+              -250,
+              4570,
+              530
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "2320",
+              "-450",
+              "-250",
+              "4570",
+              "530"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "independent-delayed-reads",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 1,
+                "data": 127,
+                "polls": 2
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 2,
+                "data": 255,
+                "polls": 3
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 3,
+                "data": 128,
+                "polls": 4
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 4,
+                "data": 3,
+                "polls": 5
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-50-ready",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 49,
+                "data": 3,
+                "polls": 50
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-51-ready-reissues",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 2,
+                "delays": 50,
+                "data": 3,
+                "polls": 52
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-52-ready",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 51,
+                "data": 3,
+                "polls": 52
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-52-still-busy",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 51,
+                "data": 3,
+                "polls": 52
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-1",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [],
+            "staged": [],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-1",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [],
+            "staged": [],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-2",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129
+            ],
+            "staged": [
+              1040
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-2",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129
+            ],
+            "staged": [
+              1040
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-3",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129,
+              127
+            ],
+            "staged": [
+              1040,
+              2090
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-3",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129,
+              127
+            ],
+            "staged": [
+              1040,
+              2090
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-4",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129,
+              127,
+              255
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-4",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129,
+              127,
+              255
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-5",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129,
+              127,
+              255,
+              128
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-5",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129,
+              127,
+              255,
+              128
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-getter-1",
+          "observed": {
+            "boundary": "before-getter-return",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 1,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-getter-7",
+          "observed": {
+            "boundary": "before-getter-return",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 7,
+            "getter_returns": 6,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-getter-14",
+          "observed": {
+            "boundary": "before-getter-return",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 13,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-14",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 14,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-15",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 15,
+            "rail_setters": [
+              "label_13"
+            ],
+            "display_in_read_order": [
+              "prior label_14",
+              "2090",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-16",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 16,
+            "rail_setters": [
+              "label_13",
+              "label_14"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-17",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 17,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-18",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 18,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        }
+      ],
+      "chained_refreshes": {
+        "prior": {
+          "boundary": "returned",
+          "returned": [
+            131,
+            145,
+            33,
+            161,
+            66
+          ],
+          "staged": [
+            1020,
+            650,
+            1350,
+            2970,
+            2460
+          ],
+          "getter_calls": 14,
+          "getter_returns": 14,
+          "qt_setters": 19,
+          "rail_setters": [
+            "label_13",
+            "label_14",
+            "label_16",
+            "label_20",
+            "label_22"
+          ],
+          "display_in_read_order": [
+            "1020",
+            "650",
+            "1350",
+            "2970",
+            "2460"
+          ],
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 131,
+              "polls": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 145,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "launches": 1,
+              "delays": 0,
+              "data": 33,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 161,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 66,
+              "polls": 1
+            }
+          ]
+        },
+        "following": {
+          "boundary": "before-qt-setter",
+          "returned": [
+            0,
+            128,
+            255,
+            0,
+            1
+          ],
+          "staged": [
+            1050,
+            820,
+            -250,
+            3300,
+            1810
+          ],
+          "getter_calls": 14,
+          "getter_returns": 14,
+          "qt_setters": 16,
+          "rail_setters": [
+            "label_13",
+            "label_14"
+          ],
+          "display_in_read_order": [
+            "1050",
+            "820",
+            "1350",
+            "2970",
+            "2460"
+          ],
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 0,
+              "polls": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 128,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "launches": 1,
+              "delays": 0,
+              "data": 255,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 0,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 1,
+              "polls": 1
+            }
+          ]
+        }
+      },
+      "transaction_witnesses": [
+        {
+          "case": "ordinary",
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "writes": [
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 1,
+              "launches": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "writes": [
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 129,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 255,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 2,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 131,
+              "launches": 1
+            }
+          ]
+        },
+        {
+          "case": "independent-delayed-reads",
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "writes": [
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 129,
+              "launches": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "writes": [
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                0,
+                159
+              ],
+              "delays": 1,
+              "data": 127,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                127,
+                1,
+                160
+              ],
+              "delays": 2,
+              "data": 255,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                4,
+                3,
+                2,
+                255
+              ],
+              "delays": 3,
+              "data": 128,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                8,
+                7,
+                6,
+                5,
+                128
+              ],
+              "delays": 4,
+              "data": 3,
+              "launches": 1
+            }
+          ]
+        },
+        {
+          "case": "poll-51-ready-reissues",
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "writes": [
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 129,
+              "launches": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "writes": [
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 127,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 255,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 128,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "writes": [
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                159,
+                129
+              ],
+              "delays": 50,
+              "data": 3,
+              "launches": 2
+            }
+          ]
+        }
+      ]
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "functions": [
+        {
+          "name": "w890_mb::refresh",
+          "rva": "0xd66680",
+          "size": 1437,
+          "sha256": "d270d2e25058bf34921cdf4ba56f3075fc2061ccb84dec238701fa0d40d222bf",
+          "static_instructions": 382,
+          "distinct_executed_instructions": 382,
+          "executed_instructions": 104027
+        },
+        {
+          "name": "Rd_ECSMB_Byte",
+          "rva": "0x28db10",
+          "size": 235,
+          "sha256": "9a53312216754a3a61dce6ce191adde8793b985cbd3ba8d565d95209747cdb0d",
+          "static_instructions": 66,
+          "distinct_executed_instructions": 66,
+          "executed_instructions": 81857
+        }
+      ],
+      "instructions": [
+        {
+          "rva": "0x28db41",
+          "bytes": "b2ff",
+          "instruction": "mov dl, 0xff"
+        },
+        {
+          "rva": "0x28db58",
+          "bytes": "e843aa2400",
+          "instruction": "call 0x4d85a0"
+        },
+        {
+          "rva": "0x28db65",
+          "bytes": "83fb32",
+          "instruction": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x28db7a",
+          "bytes": "e821aa2400",
+          "instruction": "call 0x4d85a0"
+        },
+        {
+          "rva": "0x28db8a",
+          "bytes": "e811aa2400",
+          "instruction": "call 0x4d85a0"
+        },
+        {
+          "rva": "0x28db99",
+          "bytes": "e802aa2400",
+          "instruction": "call 0x4d85a0"
+        },
+        {
+          "rva": "0x28dbac",
+          "bytes": "84c0",
+          "instruction": "test al, al"
+        },
+        {
+          "rva": "0x28dbb0",
+          "bytes": "83fb33",
+          "instruction": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x28dbdc",
+          "bytes": "e80f632400",
+          "instruction": "call 0x4d3ef0"
+        },
+        {
+          "rva": "0xd6669f",
+          "bytes": "e86c7452ff",
+          "instruction": "call 0x28db10"
+        },
+        {
+          "rva": "0xd666a9",
+          "bytes": "83e27f",
+          "instruction": "and edx, 0x7f"
+        },
+        {
+          "rva": "0xd666b7",
+          "bytes": "440f42c2",
+          "instruction": "cmovb r8d, edx"
+        },
+        {
+          "rva": "0xd666bf",
+          "bytes": "438d0480",
+          "instruction": "lea eax, [r8 + r8*4]"
+        },
+        {
+          "rva": "0xd666cc",
+          "bytes": "e83f7452ff",
+          "instruction": "call 0x28db10"
+        },
+        {
+          "rva": "0xd666f4",
+          "bytes": "e8177452ff",
+          "instruction": "call 0x28db10"
+        },
+        {
+          "rva": "0xd6671c",
+          "bytes": "e8ef7352ff",
+          "instruction": "call 0x28db10"
+        },
+        {
+          "rva": "0xd66747",
+          "bytes": "e8c47352ff",
+          "instruction": "call 0x28db10"
+        },
+        {
+          "rva": "0xd6680c",
+          "bytes": "e88f266dff",
+          "instruction": "call 0x438ea0"
+        },
+        {
+          "rva": "0xd66838",
+          "bytes": "ff153a392200",
+          "instruction": "call qword ptr [rip + 0x22393a]"
+        },
+        {
+          "rva": "0xd66b02",
+          "bytes": "488b98f0000000",
+          "instruction": "mov rbx, qword ptr [rax + 0xf0]"
+        },
+        {
+          "rva": "0xd66b23",
+          "bytes": "ff154f362200",
+          "instruction": "call qword ptr [rip + 0x22364f]"
+        },
+        {
+          "rva": "0xd66b38",
+          "bytes": "488b9840010000",
+          "instruction": "mov rbx, qword ptr [rax + 0x140]"
+        },
+        {
+          "rva": "0xd66b59",
+          "bytes": "ff1519362200",
+          "instruction": "call qword ptr [rip + 0x223619]"
+        },
+        {
+          "rva": "0xd66b8f",
+          "bytes": "ff15e3352200",
+          "instruction": "call qword ptr [rip + 0x2235e3]"
+        },
+        {
+          "rva": "0xd66bc5",
+          "bytes": "ff15ad352200",
+          "instruction": "call qword ptr [rip + 0x2235ad]"
+        },
+        {
+          "rva": "0xd66bfb",
+          "bytes": "ff1577352200",
+          "instruction": "call qword ptr [rip + 0x223577]"
+        },
+        {
+          "rva": "0xd66db1",
+          "bytes": "488b9fb8000000",
+          "instruction": "mov rbx, qword ptr [rdi + 0xb8]"
+        },
+        {
+          "rva": "0xd66dc3",
+          "bytes": "4c8d0576963200",
+          "instruction": "lea r8, [rip + 0x329676]"
+        },
+        {
+          "rva": "0xd66f3d",
+          "bytes": "488b9fe8000000",
+          "instruction": "mov rbx, qword ptr [rdi + 0xe8]"
+        },
+        {
+          "rva": "0xd66f4f",
+          "bytes": "4c8d059a983200",
+          "instruction": "lea r8, [rip + 0x32989a]"
+        },
+        {
+          "rva": "0xd66f7f",
+          "bytes": "488b9ff0000000",
+          "instruction": "mov rbx, qword ptr [rdi + 0xf0]"
+        },
+        {
+          "rva": "0xd66f91",
+          "bytes": "4c8d0588943200",
+          "instruction": "lea r8, [rip + 0x329488]"
+        },
+        {
+          "rva": "0xd67213",
+          "bytes": "488b9f40010000",
+          "instruction": "mov rbx, qword ptr [rdi + 0x140]"
+        },
+        {
+          "rva": "0xd67225",
+          "bytes": "4c8d0504923200",
+          "instruction": "lea r8, [rip + 0x329204]"
+        },
+        {
+          "rva": "0xd67255",
+          "bytes": "488b9f48010000",
+          "instruction": "mov rbx, qword ptr [rdi + 0x148]"
+        },
+        {
+          "rva": "0xd67267",
+          "bytes": "4c8d0572953200",
+          "instruction": "lea r8, [rip + 0x329572]"
+        },
+        {
+          "rva": "0xd6851f",
+          "bytes": "4989beb8000000",
+          "instruction": "mov qword ptr [r14 + 0xb8], rdi"
+        },
+        {
+          "rva": "0xd6852a",
+          "bytes": "488d151f582900",
+          "instruction": "lea rdx, [rip + 0x29581f]"
+        },
+        {
+          "rva": "0xd688f2",
+          "bytes": "4989bee8000000",
+          "instruction": "mov qword ptr [r14 + 0xe8], rdi"
+        },
+        {
+          "rva": "0xd688fd",
+          "bytes": "488d1504542900",
+          "instruction": "lea rdx, [rip + 0x295404]"
+        },
+        {
+          "rva": "0xd68996",
+          "bytes": "4989bef0000000",
+          "instruction": "mov qword ptr [r14 + 0xf0], rdi"
+        },
+        {
+          "rva": "0xd689a1",
+          "bytes": "488d15d8542900",
+          "instruction": "lea rdx, [rip + 0x2954d8]"
+        },
+        {
+          "rva": "0xd68fec",
+          "bytes": "4989be40010000",
+          "instruction": "mov qword ptr [r14 + 0x140], rdi"
+        },
+        {
+          "rva": "0xd68ff7",
+          "bytes": "488d159a4e2900",
+          "instruction": "lea rdx, [rip + 0x294e9a]"
+        },
+        {
+          "rva": "0xd6908c",
+          "bytes": "4989be48010000",
+          "instruction": "mov qword ptr [r14 + 0x148], rdi"
+        },
+        {
+          "rva": "0xd69097",
+          "bytes": "488d154a4c2900",
+          "instruction": "lea rdx, [rip + 0x294c4a]"
+        }
+      ],
+      "widget_bindings_in_read_order": [
+        {
+          "caption": "PCH_V105",
+          "object_name": "label_14",
+          "ui_offset": "0x140",
+          "device": 34,
+          "command": 1,
+          "baseline": 1050,
+          "read_call": "0xd6669f",
+          "read_ordinal": 1,
+          "set_text": "0xd66b59",
+          "qt_ordinal": 16,
+          "initial_caption_rva": "0x1090430",
+          "object_name_rva": "0xffde98"
+        },
+        {
+          "caption": "PCH_V082",
+          "object_name": "label_13",
+          "ui_offset": "0xf0",
+          "device": 34,
+          "command": 2,
+          "baseline": 820,
+          "read_call": "0xd666cc",
+          "read_ordinal": 2,
+          "set_text": "0xd66b23",
+          "qt_ordinal": 15,
+          "initial_caption_rva": "0x1090420",
+          "object_name_rva": "0xffde80"
+        },
+        {
+          "caption": "VNN Main",
+          "object_name": "label_16",
+          "ui_offset": "0xb8",
+          "device": 32,
+          "command": 3,
+          "baseline": 1020,
+          "read_call": "0xd666f4",
+          "read_ordinal": 3,
+          "set_text": "0xd66b8f",
+          "qt_ordinal": 17,
+          "initial_caption_rva": "0x1090440",
+          "object_name_rva": "0xffdd50"
+        },
+        {
+          "caption": "CPU 3.3V",
+          "object_name": "label_20",
+          "ui_offset": "0x148",
+          "device": 32,
+          "command": 2,
+          "baseline": 3300,
+          "read_call": "0xd6671c",
+          "read_ordinal": 4,
+          "set_text": "0xd66bc5",
+          "qt_ordinal": 18,
+          "initial_caption_rva": "0x10907e0",
+          "object_name_rva": "0xffdce8"
+        },
+        {
+          "caption": "PCH_V18A",
+          "object_name": "label_22",
+          "ui_offset": "0xe8",
+          "device": 32,
+          "command": 1,
+          "baseline": 1800,
+          "read_call": "0xd66747",
+          "read_ordinal": 5,
+          "set_text": "0xd66bfb",
+          "qt_ordinal": 19,
+          "initial_caption_rva": "0x10907f0",
+          "object_name_rva": "0xffdd08"
+        }
+      ],
+      "original_execution_counts": {
+        "panel_invocations": 284,
+        "completed_refreshes": 265,
+        "bounded_observation_stops": 19,
+        "byte_helper_entries": 1400,
+        "byte_helper_returns": 1390,
+        "vrm_callback_entries": 3816,
+        "vrm_callback_returns": 3813,
+        "qt_setter_calls_observed": 5131,
+        "rail_setter_calls_observed": 1337,
+        "raw_domain_cases": 256,
+        "named_cases": 26,
+        "chained_cases": 2
+      },
+      "unique_raw_inputs_per_rail": [
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "unique_immediate_ready_statuses_per_rail": [
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "full_domain_results_sha256": "68372f4cadcac9e42ed8034526035995528d84ff5475bfceaa31f6bf271ba2d2",
+      "named_cases": [
+        {
+          "case": "ordinary",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              1,
+              129,
+              255,
+              2,
+              131
+            ],
+            "staged": [
+              1060,
+              810,
+              -250,
+              3320,
+              1770
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1060",
+              "810",
+              "-250",
+              "3320",
+              "1770"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 1,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 2,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 131,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "both-sign-zero",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              128,
+              0,
+              128,
+              0,
+              128
+            ],
+            "staged": [
+              1050,
+              820,
+              1020,
+              3300,
+              1800
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1050",
+              "820",
+              "1020",
+              "3300",
+              "1800"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 0,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 0,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "both-sign-extrema",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              127,
+              255,
+              255,
+              127,
+              255
+            ],
+            "staged": [
+              2320,
+              -450,
+              -250,
+              4570,
+              530
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "2320",
+              "-450",
+              "-250",
+              "4570",
+              "530"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "independent-delayed-reads",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 1,
+                "data": 127,
+                "polls": 2
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 2,
+                "data": 255,
+                "polls": 3
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 3,
+                "data": 128,
+                "polls": 4
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 4,
+                "data": 3,
+                "polls": 5
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-50-ready",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 49,
+                "data": 3,
+                "polls": 50
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-51-ready-reissues",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 2,
+                "delays": 50,
+                "data": 3,
+                "polls": 52
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-52-ready",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 51,
+                "data": 3,
+                "polls": 52
+              }
+            ]
+          }
+        },
+        {
+          "case": "poll-52-still-busy",
+          "observed": {
+            "boundary": "returned",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 19,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20",
+              "label_22"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "1830"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 51,
+                "data": 3,
+                "polls": 52
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-1",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [],
+            "staged": [],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-1",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [],
+            "staged": [],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-2",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129
+            ],
+            "staged": [
+              1040
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-2",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129
+            ],
+            "staged": [
+              1040
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-3",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129,
+              127
+            ],
+            "staged": [
+              1040,
+              2090
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-3",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129,
+              127
+            ],
+            "staged": [
+              1040,
+              2090
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-4",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129,
+              127,
+              255
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-4",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129,
+              127,
+              255
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-status-5",
+          "observed": {
+            "boundary": "capture-ended-at-status",
+            "returned": [
+              129,
+              127,
+              255,
+              128
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 1,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-data-5",
+          "observed": {
+            "boundary": "capture-ended-at-data",
+            "returned": [
+              129,
+              127,
+              255,
+              128
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300
+            ],
+            "getter_calls": 0,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": null,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-getter-1",
+          "observed": {
+            "boundary": "before-getter-return",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 1,
+            "getter_returns": 0,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-getter-7",
+          "observed": {
+            "boundary": "before-getter-return",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 7,
+            "getter_returns": 6,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-at-getter-14",
+          "observed": {
+            "boundary": "before-getter-return",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 13,
+            "qt_setters": 0,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-14",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 14,
+            "rail_setters": [],
+            "display_in_read_order": [
+              "prior label_14",
+              "prior label_13",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-15",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 15,
+            "rail_setters": [
+              "label_13"
+            ],
+            "display_in_read_order": [
+              "prior label_14",
+              "2090",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-16",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 16,
+            "rail_setters": [
+              "label_13",
+              "label_14"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "prior label_16",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-17",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 17,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "prior label_20",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        },
+        {
+          "case": "observation-ended-after-setter-18",
+          "observed": {
+            "boundary": "before-qt-setter",
+            "returned": [
+              129,
+              127,
+              255,
+              128,
+              3
+            ],
+            "staged": [
+              1040,
+              2090,
+              -250,
+              3300,
+              1830
+            ],
+            "getter_calls": 14,
+            "getter_returns": 14,
+            "qt_setters": 18,
+            "rail_setters": [
+              "label_13",
+              "label_14",
+              "label_16",
+              "label_20"
+            ],
+            "display_in_read_order": [
+              "1040",
+              "2090",
+              "-250",
+              "3300",
+              "prior label_22"
+            ],
+            "transactions": [
+              {
+                "address": 34,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 129,
+                "polls": 1
+              },
+              {
+                "address": 34,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 127,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 3,
+                "launches": 1,
+                "delays": 0,
+                "data": 255,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 2,
+                "launches": 1,
+                "delays": 0,
+                "data": 128,
+                "polls": 1
+              },
+              {
+                "address": 32,
+                "command": 1,
+                "launches": 1,
+                "delays": 0,
+                "data": 3,
+                "polls": 1
+              }
+            ]
+          }
+        }
+      ],
+      "chained_refreshes": {
+        "prior": {
+          "boundary": "returned",
+          "returned": [
+            131,
+            145,
+            33,
+            161,
+            66
+          ],
+          "staged": [
+            1020,
+            650,
+            1350,
+            2970,
+            2460
+          ],
+          "getter_calls": 14,
+          "getter_returns": 14,
+          "qt_setters": 19,
+          "rail_setters": [
+            "label_13",
+            "label_14",
+            "label_16",
+            "label_20",
+            "label_22"
+          ],
+          "display_in_read_order": [
+            "1020",
+            "650",
+            "1350",
+            "2970",
+            "2460"
+          ],
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 131,
+              "polls": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 145,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "launches": 1,
+              "delays": 0,
+              "data": 33,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 161,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 66,
+              "polls": 1
+            }
+          ]
+        },
+        "following": {
+          "boundary": "before-qt-setter",
+          "returned": [
+            0,
+            128,
+            255,
+            0,
+            1
+          ],
+          "staged": [
+            1050,
+            820,
+            -250,
+            3300,
+            1810
+          ],
+          "getter_calls": 14,
+          "getter_returns": 14,
+          "qt_setters": 16,
+          "rail_setters": [
+            "label_13",
+            "label_14"
+          ],
+          "display_in_read_order": [
+            "1050",
+            "820",
+            "1350",
+            "2970",
+            "2460"
+          ],
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 0,
+              "polls": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 128,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "launches": 1,
+              "delays": 0,
+              "data": 255,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "launches": 1,
+              "delays": 0,
+              "data": 0,
+              "polls": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "launches": 1,
+              "delays": 0,
+              "data": 1,
+              "polls": 1
+            }
+          ]
+        }
+      },
+      "transaction_witnesses": [
+        {
+          "case": "ordinary",
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 1,
+              "launches": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 129,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 255,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 2,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 131,
+              "launches": 1
+            }
+          ]
+        },
+        {
+          "case": "independent-delayed-reads",
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 129,
+              "launches": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                0,
+                159
+              ],
+              "delays": 1,
+              "data": 127,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                127,
+                1,
+                160
+              ],
+              "delays": 2,
+              "data": 255,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                4,
+                3,
+                2,
+                255
+              ],
+              "delays": 3,
+              "data": 128,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                8,
+                7,
+                6,
+                5,
+                128
+              ],
+              "delays": 4,
+              "data": 3,
+              "launches": 1
+            }
+          ]
+        },
+        {
+          "case": "poll-51-ready-reissues",
+          "transactions": [
+            {
+              "address": 34,
+              "command": 1,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 129,
+              "launches": 1
+            },
+            {
+              "address": 34,
+              "command": 2,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  34
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 127,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 3,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 255,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 2,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                128
+              ],
+              "delays": 0,
+              "data": 128,
+              "launches": 1
+            },
+            {
+              "address": 32,
+              "command": 1,
+              "writes": [
+                [
+                  255,
+                  0
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ],
+                [
+                  2,
+                  32
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "polls": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                159,
+                129
+              ],
+              "delays": 50,
+              "data": 3,
+              "launches": 2
+            }
+          ]
+        }
+      ],
+      "qt_imports": {
+        "number": {
+          "rva": "0xf87718",
+          "dll": "Qt5Core.dll",
+          "symbol": "?number@QString@@SA?AV1@HH@Z"
+        },
+        "set_text": {
+          "rva": "0xf8a178",
+          "dll": "Qt5Widgets.dll",
+          "symbol": "?setText@QLabel@@QEAAXAEBVQString@@@Z"
+        },
+        "destructor": {
+          "rva": "0xf87a10",
+          "dll": "Qt5Core.dll",
+          "symbol": "??1QString@@QEAA@XZ"
+        }
+      }
+    }
+  },
+  "named_input_corpus": [
+    {
+      "name": "ordinary",
+      "bytes": [
+        1,
+        129,
+        255,
+        2,
+        131
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "both-sign-zero",
+      "bytes": [
+        128,
+        0,
+        128,
+        0,
+        128
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "both-sign-extrema",
+      "bytes": [
+        127,
+        255,
+        255,
+        127,
+        255
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "independent-delayed-reads",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          0,
+          159
+        ],
+        [
+          127,
+          1,
+          160
+        ],
+        [
+          4,
+          3,
+          2,
+          255
+        ],
+        [
+          8,
+          7,
+          6,
+          5,
+          128
+        ]
+      ]
+    },
+    {
+      "name": "poll-50-ready",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ]
+    },
+    {
+      "name": "poll-51-ready-reissues",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          159,
+          129
+        ]
+      ]
+    },
+    {
+      "name": "poll-52-ready",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          255
+        ]
+      ]
+    },
+    {
+      "name": "poll-52-still-busy",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-status-1",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          1
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-data-1",
+      "bytes": [
+        null,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-status-2",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          1
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-data-2",
+      "bytes": [
+        129,
+        null,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-status-3",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          1
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-data-3",
+      "bytes": [
+        129,
+        127,
+        null,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-status-4",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          1
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-data-4",
+      "bytes": [
+        129,
+        127,
+        255,
+        null,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-status-5",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-data-5",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        null
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ]
+    },
+    {
+      "name": "observation-ended-at-getter-1",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_getter": 0
+    },
+    {
+      "name": "observation-ended-at-getter-7",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_getter": 6
+    },
+    {
+      "name": "observation-ended-at-getter-14",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_getter": 13
+    },
+    {
+      "name": "observation-ended-after-setter-14",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_before_setter": 14
+    },
+    {
+      "name": "observation-ended-after-setter-15",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_before_setter": 15
+    },
+    {
+      "name": "observation-ended-after-setter-16",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_before_setter": 16
+    },
+    {
+      "name": "observation-ended-after-setter-17",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_before_setter": 17
+    },
+    {
+      "name": "observation-ended-after-setter-18",
+      "bytes": [
+        129,
+        127,
+        255,
+        128,
+        3
+      ],
+      "statuses": [
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ],
+        [
+          128
+        ]
+      ],
+      "cut_before_setter": 18
+    }
+  ],
+  "legacy_quirk": [
+    "w790_rail_ec_byte_timeout"
+  ],
+  "shared_quirk_basis": "The R4 W790 marker names the very same Rd_ECSMB_Byte ELF symbol. This W890 board calls it five times; the Windows build was independently replayed at RVA 0x28db10.",
+  "qt_formatters": {
+    "sources": {
+      "linked_elf_qt": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "image_base": "0x0",
+        "function": {
+          "name": "QString::number(int, int)",
+          "rva": "0x1431cd0",
+          "size": 109,
+          "sha256": "78f1854b073a4223a910f7bf93ea9f2e198badb89ecd3ccfbd0c5063afbad36c"
+        }
+      },
+      "qt5core_dll": {
+        "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+        "image_base": "0x180000000",
+        "function": {
+          "name": "QString::number(int, int)",
+          "rva": "0xaec80",
+          "size": 88,
+          "sha256": "a9d6e27ab7f74543a53cfdb057ec0097449e1c6d6e4bbdde2509e2e82e914053"
+        }
+      }
+    },
+    "windows_crt_callbacks": {
+      "malloc": 517,
+      "memcpy": 517,
+      "memmove": 46,
+      "realloc": 45
+    },
+    "export": "?number@QString@@SA?AV1@HH@Z",
+    "signed_decimal_values": 517,
+    "ordered_pairs_sha256": "5f8837818e8763df3ac245b5d12adba87d969684cde5e319de665a7801384bff"
+  },
+  "capture_semantics": "Register callbacks supply five independent finite sequences of status bytes and data. In read order the commands are 22/01, 22/02, 20/03, 20/02, 20/01 (hex). Both original functions stage base plus ten times a signed-magnitude byte, then call fourteen VRM getters. The last five of nineteen setters publish raw-read indexes 1,0,2,3,4. Both raw zeros 00/80 display the base.",
+  "polling": "At the selected boundaries both images launch fixed byte command 7 and poll register 1, testing bit 7 only. Ready on sample 51 reissues the fixed setup. Otherwise completion or the 52-poll limit takes data register 4. Delay argument 100 is recorded without waiting. The PE explicitly sends selector FF/00 once per byte helper before register 2/3/0. ELF banked EC calls pass zero as their bank argument. These two callback layers do not establish differences in physical bus traffic.",
+  "previous_evidence": "rails-refresh and replay-board-boundaries.py verified final helper bytes on ELF prefix/tail slices. R6 used mock byte getters for the Vcore2 path. This replay joins the real byte helper and full ordinary panel on both binaries and follows retained labels across bounded capture stops.",
+  "boundaries": "VRM return values are distinct mock integers. QLabel receivers and QString storage are synthetic. Each format ABI boundary uses a cached replay of that build's original QString::number(int,10) with its locale and a memory-only allocator. PE Qt import, DLL export, signed input and UTF-16 text are independently checked. A missing status/data sample or a cut at a setter/getter stops observation, without asserting an original exception or later behavior. Registers are simulated. Physical units, freshness and real EC timing are unmeasured.",
+  "risk_tier": "Fixed readback and display replay. No native application or driver execution.",
+  "count_scope": "Panel invocations include completed and observation-limited replays. Byte helper entries are nested within them; Qt formatter replays are separate. Dynamic instruction counts cover only the two archived application spans on each image. The 256-case combined vectors span all 256 data bytes and all 128 immediate-ready status bytes in each rail, using fixed permutations."
+}

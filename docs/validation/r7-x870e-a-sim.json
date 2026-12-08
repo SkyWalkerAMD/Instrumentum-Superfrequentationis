@@ -1,0 +1,86 @@
+{
+  "schema": "octool.r7.x870e.a.simulation.v1",
+  "platform": "x870e",
+  "track": "A",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "firmware": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503 / SMU and MP5 98.84.0",
+  "source_report": "docs/validation/r7-x870e-a-rea.json",
+  "source_identities": {
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5_sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "linux_elf_rva": "0x259a08 C0 Residency string reference",
+    "windows_pe_rva": "0x719e8 C0 Residency string reference",
+    "application_label_boundary": "The two application references identify the monitor context. The PM word assignment comes from the SMU service."
+  },
+  "entry": {
+    "cli": "octool-cli board-panel-decode --file <capture>",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+    "dmi_product": "ProArt X870E-CREATOR WIFI",
+    "pci_vendor": 4130,
+    "editable": false,
+    "actions": ["smu-pm-reply", "mp5-cold-calibration"]
+  },
+  "sources_and_behavior": {
+    "smu_selector": "0x38148 uses the low 16 bits of the supplied query and the first of five matching inclusive intervals or nonzero aliases. A miss retains the selector and clears valid.",
+    "smu_request": "0x381a4 registers slot 0x2a and a countdown of five. 0x37db8 packs the three binary32 factors, three source values and active-count input. A separate full status word controls submission at 0x37f98.",
+    "smu_reply": "0x37ff4 consumes an independent captured status. Zero preserves pending. One returns two full words in order and clears pending. Other nonzero values clear pending with result 2. 0x37db8 consumes the two words to update the local fields, public PM word 294 and three mirrors.",
+    "fallback": "The five image bytes at 0xd24c..0xd250 are 2. A zero upper byte publishes +0.0 in word 294 and takes the mirror fallback from the selector retained at reply time.",
+    "mp5_cold": "Packet +0x65 mode zero reaches 0x26b44. The first seven source words are copied intact, then forty groups of three little-endian words yield four 24-bit values each. The unpacker writes record words 0x7858..0x7af0 and the final index at 0x7af4. It never reaches image parameter 0x7cac. Two separate calls at 0x2d818 consume the image-seeded parameter.",
+    "mp5_alternate": "The zero-presence mode-one observation returns via 0x3050c and 0x30554, without entering the normal unpacker."
+  },
+  "fixtures": [
+    {
+      "file": "analysis/fixtures/r7-x870e-a-pm-pending.json",
+      "action": "smu-pm-reply",
+      "expected": {"selector_row": "3", "selector_valid": "false", "enable_replies": "1,1,255", "reply_codes": "3", "pending": "true", "pm_294_bits": "0x41d80000", "pm_294_display": "27", "mirror_bits": "0x40000000", "pm_fallback_rows": "1"}
+    },
+    {
+      "file": "analysis/fixtures/r7-x870e-a-pm-ready.json",
+      "action": "smu-pm-reply",
+      "expected": {"outgoing_word": "0x100c1432", "selector_row": "3", "selector_valid": "false", "reply_codes": "3,1", "pending": "false", "pm_fallback_rows": "1,3", "reply_divided_bits": "0x4191a000", "reply_divided_display": "18.203125", "reply_middle_bits": "0x3ed70a3d", "pm_294_bits": "0x00000000", "pm_294_display": "0", "mirror_bits": "0x40000000", "mirror_display": "2", "ordered_reads": "submit-status,reply-status,reply-status,first-word,second-word"}
+    },
+    {
+      "file": "analysis/fixtures/r7-x870e-a-pm-positive.json",
+      "action": "smu-pm-reply",
+      "expected": {"selector_row": "2", "outgoing_word": "0x100c3232", "reply_divided_bits": "0x4211a000", "reply_divided_display": "36.40625", "pm_294_bits": "0x40533333", "mirror_bits": "0x40533333", "pm_294_display": "3.29999995"}
+    },
+    {
+      "file": "analysis/fixtures/r7-x870e-a-cold.json",
+      "action": "mp5-cold-calibration",
+      "expected": {"source_word_count": "127", "record_word_count": "167", "record_tail_index": "166", "record_word": "0x007fff7e", "image_parameter_bits": "0x4e39e83a", "coefficient_copy_1": "0x4c14b9c8", "coefficient_copy_2": "0x4c14b9c8", "unpacker_wrote_parameter": "false"}
+    },
+    {
+      "file": "analysis/fixtures/r7-x870e-a-cold-alternate.json",
+      "action": "mp5-cold-calibration",
+      "expected": {"packet_mode": "1", "cold_unpacker_entered": "false", "source_word_count": "0", "record_word_count": "0"}
+    }
+  ],
+  "validation": {
+    "strict_build": "Windows LLVM/MinGW C++11, -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+    "test": "gui/tests/r7_x870e_a_core_test.cpp",
+    "accepted_decoder_cases": 219,
+    "accepted_breakdown": {"selector_prefixes": 25, "reported_cycle_witnesses": 8, "pending_reselections": 5, "transition_and_boundary_cases": 10, "cold_record_and_mode_cases": 171},
+    "expected_decoder_rejections": 28,
+    "public_api_cases": {"valid_files": 5, "wrong_vendor": 5, "wrong_dmi": 5, "read_only_edit_denied": 5},
+    "original_vector_comparison": {
+      "cases": 85,
+      "checked_raw_fields": 983,
+      "breakdown": {"selector_queries": 25, "registered_cycles": 50, "reselections": 5, "reachable_closed_gates": 2, "normal_cold": 2, "alternate_boot": 1},
+      "scope": "The fixed original report has an additional isolated closed helper call with enabled=0 and pending=1. The public event sequence starts from the reference initial state and cannot reach that combination."
+    },
+    "additional_original_submit_scenarios": 3,
+    "additional_original_submit_compared_fields": 21,
+    "additional_original_submit_inputs": ["submission status 0", "submission status 2", "submission status 1 with 12.5 and 15.5 as rounding operands"],
+    "cli_file_processes": 5,
+    "verification_context": "Wave 2 ran the product decoder, a private copy of the baseline board registry with the two proposed entries, and the baseline core archive. Five CLI processes used the actual main, commands and JSON sources with a bounded host file adapter. This validation predates assembly of the shared product registry and the integrated Qt/Linux run.",
+    "count_scope": "Decoder, public API, original-vector and CLI checks overlap by design. Original reference scenarios and simulation scenarios are reported independently."
+  },
+  "legacy_quirk": ["x870e_smu_selector_first_match_shadows_alias", "x870e_smu_pending_reply_uses_current_selector"],
+  "external_reply_producer": "unresolved",
+  "runtime_calibration_source": "unresolved",
+  "calibration_units_verified": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "hardware_accessed": false
+}

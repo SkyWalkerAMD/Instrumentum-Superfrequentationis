@@ -1,0 +1,6553 @@
+{
+  "schema": "octool.r7.trx50-b.first-apply.v1",
+  "platform": "TRX50",
+  "track": "B",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "source": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "image_base": "0x0",
+    "functions": [
+      {
+        "symbol": "tr5_mb::qt_static_metacall",
+        "rva": "0xa797a0",
+        "size": 93,
+        "sha256": "9c25ab0227cb49fe17dcaa3c692f9e5feff36c6f108ef79186712439664ac4b7"
+      },
+      {
+        "symbol": "tr5_mb::on_pushButton_clicked",
+        "rva": "0x9c7460",
+        "size": 4128,
+        "sha256": "f2674da3620f567876d7718f6cad97f92b859586560e3be489ef530813dfc0ed"
+      },
+      {
+        "symbol": "tr5_mb::refresh",
+        "rva": "0x9c63d0",
+        "size": 3362,
+        "sha256": "716c5bccf4e42d77c486e13d36dd2635aa4845f64fbf10f6518a7aa5a405d7f0"
+      },
+      {
+        "symbol": "tr5_mb::constructor",
+        "rva": "0x9c7100",
+        "size": 849,
+        "sha256": "417794e048620a826ecdd6ddf75aa20a72407d216a2ae7ed8fcd4a0200c7e26f"
+      },
+      {
+        "symbol": "Ui_tr5_mb::setupUi",
+        "rva": "0x9c1a50",
+        "size": 17864,
+        "sha256": "af2054ddd9c89a3682914ff536292ccd03cd134fc54d787b77ab40fbf940d2fb"
+      },
+      {
+        "symbol": "Ui_tr5_mb::retranslateUi",
+        "rva": "0x9c0520",
+        "size": 5422,
+        "sha256": "8dc7325bcc3438030e9aa2dc2297aa9544264c59996f0249a06f2b4aa623ecde"
+      },
+      {
+        "symbol": "rd_cg_bclk_fd1",
+        "rva": "0x3a52b0",
+        "size": 200,
+        "sha256": "a9963f5a9f3a01e650e1a1fd48d5c0af90381ce63d4b2592c5e912c29e17a3f4"
+      },
+      {
+        "symbol": "rd_cg_bclk_fd0",
+        "rva": "0x3a51e0",
+        "size": 200,
+        "sha256": "030caff01df19a21041ce3c0c9db3a43ed2d2bf3c695bd16bc330b4c60cf78a8"
+      }
+    ],
+    "helper_boundary_symbols": [
+      {
+        "rva": "0x235510",
+        "size": 83,
+        "name": "_ZN7vrm19288wr_vcoreEi",
+        "symbol_file_offset": "0x1d9ff70",
+        "string_file_offset": "0x1fe6364",
+        "body_sha256": "41c451090fabeb366f921b3b883cb769ea5c92eeafec4314e59a4ca6653135be"
+      },
+      {
+        "rva": "0x2358f0",
+        "size": 86,
+        "name": "_ZN7vrm19289wr_vcore2Ei",
+        "symbol_file_offset": "0x1da7680",
+        "string_file_offset": "0x1ff3549",
+        "body_sha256": "0c842fc97d13c656790e072b2a4e48d9c0d4d2451242aa067ded5f40be80fca3"
+      },
+      {
+        "rva": "0x235b70",
+        "size": 209,
+        "name": "_ZN7vrm192810wr_offset2Ed",
+        "symbol_file_offset": "0x1de4e38",
+        "string_file_offset": "0x2060827",
+        "body_sha256": "226d9533e665162ad6ea55e8201ba34c903415adec8ef65855371877ceb9c97d"
+      },
+      {
+        "rva": "0x29e020",
+        "size": 752,
+        "name": "_ZN7vrm19289rd_offsetEv",
+        "symbol_file_offset": "0x1dad518",
+        "string_file_offset": "0x1ffda1b",
+        "body_sha256": "f5c50252b7e4aafe8463b19c4858b42e71b46b6eeefb7689b1020fcc659b9051"
+      },
+      {
+        "rva": "0x3cb410",
+        "size": 410,
+        "name": "_ZN10VRM_PARENT9wr_offsetEi",
+        "symbol_file_offset": "0x1de95d8",
+        "string_file_offset": "0x2068a25",
+        "body_sha256": "90bf4c50edd49ce8bbbc689d2f0843bd966231dd0d29eb4f01bee4b725d620ee"
+      },
+      {
+        "rva": "0x3cd240",
+        "size": 306,
+        "name": "_ZN10VRM_PARENT9rd_offsetEv",
+        "symbol_file_offset": "0x1da20d0",
+        "string_file_offset": "0x1fe9de4",
+        "body_sha256": "bada132c52deee279c4bfae6bfc9b5adaf92d1aa49b1890aea2527a99f1ceb59"
+      },
+      {
+        "rva": "0x3cd790",
+        "size": 281,
+        "name": "_ZN10VRM_PARENT10rd_offset2Ev",
+        "symbol_file_offset": "0x1df3838",
+        "string_file_offset": "0x207ab79",
+        "body_sha256": "a27d014aba8f62e18c0bef01c54e1cdf871e0a97230df6a3896efa1a885a79ab"
+      },
+      {
+        "rva": "0x3cdbe0",
+        "size": 353,
+        "name": "_ZN10VRM_PARENT10wr_offset2Ei",
+        "symbol_file_offset": "0x1d9c1c0",
+        "string_file_offset": "0x1fdf666",
+        "body_sha256": "35da07494286611236fc6f21e79d320b63a52b452cd912446bcf67d5378c5044"
+      },
+      {
+        "rva": "0x3cec90",
+        "size": 306,
+        "name": "_ZN10VRM_PARENT9wr_vcore2Ei",
+        "symbol_file_offset": "0x1d811f0",
+        "string_file_offset": "0x1fafd4f",
+        "body_sha256": "26bc5d19d2c99fec360c489561089e52938784d5ba23effe458dbc06ec8d9c82"
+      },
+      {
+        "rva": "0x3cf550",
+        "size": 9,
+        "name": "_ZN10VRM_PARENT8wr_vcoreEi",
+        "symbol_file_offset": "0x1d65560",
+        "string_file_offset": "0x1f7ef3c",
+        "body_sha256": "6695f86c01e2e310ec9e4af09bef1e0e396ceb9bf496b9aa50073f1f61bdc561"
+      }
+    ],
+    "controls_in_gate_order": [
+      {
+        "control": {
+          "rva": "0x9c315e",
+          "string_rva": "0x162dbf2",
+          "value": "lineEdit"
+        },
+        "ui_offset": "0x140",
+        "caption": {
+          "rva": "0x9c07b2",
+          "string_rva": "0x162db54",
+          "value": "Vcore0"
+        },
+        "empty_test_call": "0x9c7499"
+      },
+      {
+        "control": {
+          "rva": "0x9c31e9",
+          "string_rva": "0x162dbfb",
+          "value": "lineEdit_2"
+        },
+        "ui_offset": "0x148",
+        "caption": {
+          "rva": "0x9c0801",
+          "string_rva": "0x162db5b",
+          "value": "VSOC"
+        },
+        "empty_test_call": "0x9c752a"
+      },
+      {
+        "control": {
+          "rva": "0x9c3274",
+          "string_rva": "0x162dc06",
+          "value": "lineEdit_3"
+        },
+        "ui_offset": "0x150",
+        "caption": {
+          "rva": "0x9c085e",
+          "string_rva": "0x1662b23",
+          "value": "VDDIO"
+        },
+        "empty_test_call": "0x9c75c8"
+      },
+      {
+        "control": {
+          "rva": "0x9c338a",
+          "string_rva": "0x162deaa",
+          "value": "lineEdit_5"
+        },
+        "ui_offset": "0x160",
+        "caption": {
+          "rva": "0x9c08f9",
+          "string_rva": "0x16662e7",
+          "value": "Vcore1"
+        },
+        "empty_test_call": "0x9c7666"
+      },
+      {
+        "control": {
+          "rva": "0x9c3415",
+          "string_rva": "0x162dc1c",
+          "value": "lineEdit_7"
+        },
+        "ui_offset": "0x168",
+        "caption": {
+          "rva": "0x9c0948",
+          "string_rva": "0x162db6e",
+          "value": "MC Volt"
+        },
+        "empty_test_call": "0x9c76f7"
+      },
+      {
+        "control": {
+          "rva": "0x9c32ff",
+          "string_rva": "0x162dc11",
+          "value": "lineEdit_4"
+        },
+        "ui_offset": "0x158",
+        "caption": {
+          "rva": "0x9c08aa",
+          "string_rva": "0x162db66",
+          "value": "1.8VPLL"
+        },
+        "empty_test_call": "0x9c778e"
+      },
+      {
+        "control": {
+          "rva": "0x9c34a0",
+          "string_rva": "0x162dec0",
+          "value": "lineEdit_12"
+        },
+        "ui_offset": "0x170",
+        "caption": {
+          "rva": "0x9c0997",
+          "string_rva": "0x16662ee",
+          "value": "C1V0"
+        },
+        "empty_test_call": "0x9c7863"
+      },
+      {
+        "control": {
+          "rva": "0x9c352b",
+          "string_rva": "0x162dc27",
+          "value": "lineEdit_17"
+        },
+        "ui_offset": "0x178",
+        "caption": {
+          "rva": "0x9c09e0",
+          "string_rva": "0x162db76",
+          "value": "TMC"
+        },
+        "empty_test_call": "0x9c7922"
+      },
+      {
+        "control": {
+          "rva": "0x9c35b6",
+          "string_rva": "0x162dc33",
+          "value": "lineEdit_20"
+        },
+        "ui_offset": "0x180",
+        "caption": {
+          "rva": "0x9c0a3f",
+          "string_rva": "0x162db7a",
+          "value": "Core0 Offset"
+        },
+        "empty_test_call": "0x9c79f3"
+      },
+      {
+        "control": {
+          "rva": "0x9c3641",
+          "string_rva": "0x162dc3f",
+          "value": "lineEdit_21"
+        },
+        "ui_offset": "0x188",
+        "caption": {
+          "rva": "0x9c0a95",
+          "string_rva": "0x162db87",
+          "value": "Soc Offset"
+        },
+        "empty_test_call": "0x9c7ac6"
+      },
+      {
+        "control": {
+          "rva": "0x9c36cc",
+          "string_rva": "0x162dc4b",
+          "value": "lineEdit_22"
+        },
+        "ui_offset": "0x190",
+        "caption": {
+          "rva": "0x9c0aeb",
+          "string_rva": "0x162db92",
+          "value": "Misc Offset"
+        },
+        "empty_test_call": "0x9c7bba"
+      },
+      {
+        "control": {
+          "rva": "0x9c3757",
+          "string_rva": "0x163d61c",
+          "value": "lineEdit_23"
+        },
+        "ui_offset": "0x198",
+        "caption": {
+          "rva": "0x9c0b41",
+          "string_rva": "0x16662f3",
+          "value": "Core1 Offset"
+        },
+        "empty_test_call": "0x9c7caa"
+      }
+    ],
+    "named_widgets": [
+      {
+        "rva": "0x9c1b30",
+        "string_rva": "0x162dc88",
+        "value": "label_44",
+        "ui_offset": "0x0"
+      },
+      {
+        "rva": "0x9c1be1",
+        "string_rva": "0x162dc7a",
+        "value": "d1_6",
+        "ui_offset": "0x8"
+      },
+      {
+        "rva": "0x9c1c77",
+        "string_rva": "0x162dc64",
+        "value": "label_45",
+        "ui_offset": "0x10"
+      },
+      {
+        "rva": "0x9c1d0b",
+        "string_rva": "0x162dc7f",
+        "value": "checkBox",
+        "ui_offset": "0x18"
+      },
+      {
+        "rva": "0x9c1f00",
+        "string_rva": "0x162dcbc",
+        "value": "d1_5",
+        "ui_offset": "0x30"
+      },
+      {
+        "rva": "0x9c1f94",
+        "string_rva": "0x162db9e",
+        "value": "pushButton",
+        "ui_offset": "0x38"
+      },
+      {
+        "rva": "0x9c2808",
+        "string_rva": "0x164093b",
+        "value": "label_49",
+        "ui_offset": "0xb8"
+      },
+      {
+        "rva": "0x9c2b52",
+        "string_rva": "0x162dd57",
+        "value": "label_11",
+        "ui_offset": "0xe8"
+      },
+      {
+        "rva": "0x9c2cf9",
+        "string_rva": "0x162de63",
+        "value": "label_25",
+        "ui_offset": "0x100"
+      },
+      {
+        "rva": "0x9c2d86",
+        "string_rva": "0x162dd69",
+        "value": "label_35",
+        "ui_offset": "0x108"
+      },
+      {
+        "rva": "0x9c2e13",
+        "string_rva": "0x162dd72",
+        "value": "label_40",
+        "ui_offset": "0x110"
+      },
+      {
+        "rva": "0x9c2ea0",
+        "string_rva": "0x162dd7b",
+        "value": "label_42",
+        "ui_offset": "0x118"
+      },
+      {
+        "rva": "0x9c2f2d",
+        "string_rva": "0x162dd84",
+        "value": "label_47",
+        "ui_offset": "0x120"
+      },
+      {
+        "rva": "0x9c2fba",
+        "string_rva": "0x164094d",
+        "value": "label_48",
+        "ui_offset": "0x128"
+      }
+    ],
+    "clock_and_modal_captions": [
+      {
+        "rva": "0x9c05ad",
+        "string_rva": "0x162db4c",
+        "value": "CLK1"
+      },
+      {
+        "rva": "0x9c05f9",
+        "string_rva": "0x162db47",
+        "value": "CLK0"
+      },
+      {
+        "rva": "0x9c0645",
+        "string_rva": "0x162ece6",
+        "value": "Enable"
+      },
+      {
+        "rva": "0x9c0683",
+        "string_rva": "0x162db2d",
+        "value": "Apply"
+      },
+      {
+        "rva": "0x9c0774",
+        "string_rva": "0x162db3c",
+        "value": "Apply BCLK"
+      },
+      {
+        "rva": "0x9c7e5e",
+        "string_rva": "0x162e2fd",
+        "value": "Applied!"
+      },
+      {
+        "rva": "0x9c7e6f",
+        "string_rva": "0x15ea1e4",
+        "value": "Write"
+      }
+    ],
+    "qt_slot_branch_rvas": [
+      "0xa797e8",
+      "0xa797f0",
+      "0xa797f8",
+      "0xa797c8",
+      "0xa797d0"
+    ],
+    "instruction_anchors": [
+      {
+        "rva": "0x9c0b2c",
+        "bytes": "4c8b8bb8000000",
+        "instruction": "mov r9, qword ptr [rbx + 0xb8]"
+      },
+      {
+        "rva": "0x9c0b41",
+        "bytes": "488d15ab57ca00",
+        "instruction": "lea rdx, [rip + 0xca57ab]"
+      },
+      {
+        "rva": "0x9c0ed6",
+        "bytes": "4c8bb328010000",
+        "instruction": "mov r14, qword ptr [rbx + 0x128]"
+      },
+      {
+        "rva": "0x9c0eeb",
+        "bytes": "4c89ea",
+        "instruction": "mov rdx, r13"
+      },
+      {
+        "rva": "0x9c0ef9",
+        "bytes": "e812574100",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c4833",
+        "bytes": "e8e8bcffff",
+        "instruction": "call 0x9c0520"
+      },
+      {
+        "rva": "0x9c483b",
+        "bytes": "e8d0f3b600",
+        "instruction": "call 0x1533c10"
+      },
+      {
+        "rva": "0x9c6403",
+        "bytes": "e8a8ee9dff",
+        "instruction": "call 0x3a52b0"
+      },
+      {
+        "rva": "0x9c642b",
+        "bytes": "e810644100",
+        "instruction": "call 0xddc840"
+      },
+      {
+        "rva": "0x9c6459",
+        "bytes": "e882ed9dff",
+        "instruction": "call 0x3a51e0"
+      },
+      {
+        "rva": "0x9c6481",
+        "bytes": "e8ba634100",
+        "instruction": "call 0xddc840"
+      },
+      {
+        "rva": "0x9c6504",
+        "bytes": "e8177b8dff",
+        "instruction": "call 0x29e020"
+      },
+      {
+        "rva": "0x9c6559",
+        "bytes": "e83272a0ff",
+        "instruction": "call 0x3cd790"
+      },
+      {
+        "rva": "0x9c65a5",
+        "bytes": "e8d6db9dff",
+        "instruction": "call 0x3a4180"
+      },
+      {
+        "rva": "0x9c65c2",
+        "bytes": "8d8492e8030000",
+        "instruction": "lea eax, [rdx + rdx*4 + 0x3e8]"
+      },
+      {
+        "rva": "0x9c65cd",
+        "bytes": "e8aedb9dff",
+        "instruction": "call 0x3a4180"
+      },
+      {
+        "rva": "0x9c65e6",
+        "bytes": "8d840008070000",
+        "instruction": "lea eax, [rax + rax + 0x708]"
+      },
+      {
+        "rva": "0x9c6794",
+        "bytes": "e877fe4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c687b",
+        "bytes": "e890fd4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c68af",
+        "bytes": "be60090000",
+        "instruction": "mov esi, 0x960"
+      },
+      {
+        "rva": "0x9c68c9",
+        "bytes": "e842fd4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c6963",
+        "bytes": "e8a8fc4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c69b0",
+        "bytes": "e85bfc4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c69eb",
+        "bytes": "4c8ba8b8000000",
+        "instruction": "mov r13, qword ptr [rax + 0xb8]"
+      },
+      {
+        "rva": "0x9c69fd",
+        "bytes": "e80efc4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c6c9c",
+        "bytes": "e87fbcaeff",
+        "instruction": "call 0x4b2920"
+      },
+      {
+        "rva": "0x9c6cac",
+        "bytes": "a808",
+        "instruction": "test al, 8"
+      },
+      {
+        "rva": "0x9c6cb9",
+        "bytes": "e8d2563f00",
+        "instruction": "call 0xdbc390"
+      },
+      {
+        "rva": "0x9c6d3a",
+        "bytes": "e851563f00",
+        "instruction": "call 0xdbc390"
+      },
+      {
+        "rva": "0x9c6d59",
+        "bytes": "e8326aa0ff",
+        "instruction": "call 0x3cd790"
+      },
+      {
+        "rva": "0x9c6d80",
+        "bytes": "e80b6aa0ff",
+        "instruction": "call 0x3cd790"
+      },
+      {
+        "rva": "0x9c7177",
+        "bytes": "e8d4a8ffff",
+        "instruction": "call 0x9c1a50"
+      },
+      {
+        "rva": "0x9c71dc",
+        "bytes": "e8cfca9dff",
+        "instruction": "call 0x3a3cb0"
+      },
+      {
+        "rva": "0x9c71e5",
+        "bytes": "c685f000000001",
+        "instruction": "mov byte ptr [rbp + 0xf0], 1"
+      },
+      {
+        "rva": "0x9c7292",
+        "bytes": "4c896540",
+        "instruction": "mov qword ptr [rbp + 0x40], r12"
+      },
+      {
+        "rva": "0x9c7308",
+        "bytes": "4c896550",
+        "instruction": "mov qword ptr [rbp + 0x50], r12"
+      },
+      {
+        "rva": "0x9c7352",
+        "bytes": "e879f0ffff",
+        "instruction": "call 0x9c63d0"
+      },
+      {
+        "rva": "0x9c73b4",
+        "bytes": "e817453600",
+        "instruction": "call 0xd2b8d0"
+      },
+      {
+        "rva": "0x9c73c9",
+        "bytes": "e802453600",
+        "instruction": "call 0xd2b8d0"
+      },
+      {
+        "rva": "0x9c7499",
+        "bytes": "e832524100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c74f6",
+        "bytes": "e85580a0ff",
+        "instruction": "call 0x3cf550"
+      },
+      {
+        "rva": "0x9c752a",
+        "bytes": "e8a1514100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7594",
+        "bytes": "e8f776a0ff",
+        "instruction": "call 0x3cec90"
+      },
+      {
+        "rva": "0x9c75c8",
+        "bytes": "e803514100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7632",
+        "bytes": "e85976a0ff",
+        "instruction": "call 0x3cec90"
+      },
+      {
+        "rva": "0x9c7666",
+        "bytes": "e865504100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c76c3",
+        "bytes": "e8887ea0ff",
+        "instruction": "call 0x3cf550"
+      },
+      {
+        "rva": "0x9c76f7",
+        "bytes": "e8d44f4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7778",
+        "bytes": "e873e186ff",
+        "instruction": "call 0x2358f0"
+      },
+      {
+        "rva": "0x9c778e",
+        "bytes": "e83d4f4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c784d",
+        "bytes": "e81ecf9dff",
+        "instruction": "call 0x3a4770"
+      },
+      {
+        "rva": "0x9c7863",
+        "bytes": "e8684e4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c790c",
+        "bytes": "e85fce9dff",
+        "instruction": "call 0x3a4770"
+      },
+      {
+        "rva": "0x9c7922",
+        "bytes": "e8a94d4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c79b6",
+        "bytes": "f20f5e056257c000",
+        "instruction": "divsd xmm0, qword ptr [rip + 0xc05762]"
+      },
+      {
+        "rva": "0x9c79c8",
+        "bytes": "e883afaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c79dd",
+        "bytes": "e86eafaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c79f3",
+        "bytes": "e8d84c4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7a82",
+        "bytes": "e8494c4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7aaf",
+        "bytes": "0f8432080000",
+        "instruction": "je 0x9c82e7"
+      },
+      {
+        "rva": "0x9c7ac6",
+        "bytes": "e8054c4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7b55",
+        "bytes": "e8764b4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7b82",
+        "bytes": "0f8517070000",
+        "instruction": "jne 0x9c829f"
+      },
+      {
+        "rva": "0x9c7ba2",
+        "bytes": "e8c9df86ff",
+        "instruction": "call 0x235b70"
+      },
+      {
+        "rva": "0x9c7bba",
+        "bytes": "e8114b4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7c49",
+        "bytes": "e8824a4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7c76",
+        "bytes": "0f859b060000",
+        "instruction": "jne 0x9c8317"
+      },
+      {
+        "rva": "0x9c7c90",
+        "bytes": "e87b37a0ff",
+        "instruction": "call 0x3cb410"
+      },
+      {
+        "rva": "0x9c7caa",
+        "bytes": "e8214a4100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7d39",
+        "bytes": "e892494100",
+        "instruction": "call 0xddc6d0"
+      },
+      {
+        "rva": "0x9c7d66",
+        "bytes": "0f84d4050000",
+        "instruction": "je 0x9c8340"
+      },
+      {
+        "rva": "0x9c7d81",
+        "bytes": "e89aabaeff",
+        "instruction": "call 0x4b2920"
+      },
+      {
+        "rva": "0x9c7d96",
+        "bytes": "e885abaeff",
+        "instruction": "call 0x4b2920"
+      },
+      {
+        "rva": "0x9c7da8",
+        "bytes": "e873abaeff",
+        "instruction": "call 0x4b2920"
+      },
+      {
+        "rva": "0x9c7dbc",
+        "bytes": "e85fabaeff",
+        "instruction": "call 0x4b2920"
+      },
+      {
+        "rva": "0x9c7dcc",
+        "bytes": "e87f353f00",
+        "instruction": "call 0xdbb350"
+      },
+      {
+        "rva": "0x9c7df1",
+        "bytes": "e85aabaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c7e0c",
+        "bytes": "e83fabaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c7e23",
+        "bytes": "e828abaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c7e38",
+        "bytes": "e813abaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c7ea0",
+        "bytes": "e8bbfb4c00",
+        "instruction": "call 0xe97a60"
+      },
+      {
+        "rva": "0x9c7eee",
+        "bytes": "e8dde4ffff",
+        "instruction": "call 0x9c63d0"
+      },
+      {
+        "rva": "0x9c7f32",
+        "bytes": "e819aaaeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c7f4c",
+        "bytes": "e8ffa9aeff",
+        "instruction": "call 0x4b2950"
+      },
+      {
+        "rva": "0x9c7f80",
+        "bytes": "e8cb75a0ff",
+        "instruction": "call 0x3cf550"
+      },
+      {
+        "rva": "0x9c7fd0",
+        "bytes": "e83bd586ff",
+        "instruction": "call 0x235510"
+      },
+      {
+        "rva": "0x9c82ee",
+        "bytes": "e81d31a0ff",
+        "instruction": "call 0x3cb410"
+      },
+      {
+        "rva": "0x9c8347",
+        "bytes": "e8c430a0ff",
+        "instruction": "call 0x3cb410"
+      },
+      {
+        "rva": "0x9c835f",
+        "bytes": "e87c58a0ff",
+        "instruction": "call 0x3cdbe0"
+      },
+      {
+        "rva": "0x9c8377",
+        "bytes": "e86458a0ff",
+        "instruction": "call 0x3cdbe0"
+      },
+      {
+        "rva": "0xa797a8",
+        "bytes": "83fa04",
+        "instruction": "cmp edx, 4"
+      },
+      {
+        "rva": "0xa797b6",
+        "bytes": "48630496",
+        "instruction": "movsxd rax, dword ptr [rsi + rdx*4]"
+      },
+      {
+        "rva": "0xa797c8",
+        "bytes": "e973c9f4ff",
+        "instruction": "jmp 0x9c6140"
+      },
+      {
+        "rva": "0xa797e8",
+        "bytes": "e9e3cbf4ff",
+        "instruction": "jmp 0x9c63d0"
+      },
+      {
+        "rva": "0xa797f0",
+        "bytes": "e96bdcf4ff",
+        "instruction": "jmp 0x9c7460"
+      },
+      {
+        "rva": "0xa797f8",
+        "bytes": "e983ecf4ff",
+        "instruction": "jmp 0x9c8480"
+      }
+    ]
+  },
+  "route_replays": [
+    {
+      "input": {
+        "board": "Pro WS TRX50-SAGE WIFI",
+        "tr5_bdf": 262,
+        "shimada": true,
+        "vendor": 4130
+      },
+      "opened": [
+        "tr5_mb2"
+      ]
+    },
+    {
+      "input": {
+        "board": "Pro WS WRX90E-SAGE SE",
+        "tr5_bdf": 262,
+        "shimada": true,
+        "vendor": 4130
+      },
+      "opened": [
+        "tr5_mb2"
+      ]
+    },
+    {
+      "input": {
+        "board": "Pro WS trx50-SAGE WIFI",
+        "tr5_bdf": 262,
+        "shimada": false,
+        "vendor": 4130
+      },
+      "opened": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ]
+    },
+    {
+      "input": {
+        "board": "Pro WS wrx90e-SAGE SE",
+        "tr5_bdf": -1,
+        "shimada": true,
+        "vendor": 4130
+      },
+      "opened": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ]
+    },
+    {
+      "input": {
+        "board": "WRX90E TRX50",
+        "tr5_bdf": -1,
+        "shimada": false,
+        "vendor": 4130
+      },
+      "opened": [
+        "tr5_mb2"
+      ]
+    },
+    {
+      "input": {
+        "board": "Pro WS trx50-SAGE WIFI",
+        "tr5_bdf": -1,
+        "shimada": false,
+        "vendor": 4130
+      },
+      "opened": [
+        "am5_mb3"
+      ]
+    }
+  ],
+  "baseline_comparison": [
+    "R6 Linux fallback covered the second Apply at 0x9c8480 and the first voltage/load-line reads. R5 separately replayed Apply BCLK at 0x9c6140.",
+    "The named tr5_mb2 first-Apply code already records the shared four offset blockers, fixed 2400 TMC display and Enable convention. This track verifies them in another window and identifies its distinct helper routing and two display/control discrepancies."
+  ],
+  "legacy_quirk": [
+    "tr5_fallback_6c_offset_write_read_methods_differ",
+    "tr5_fallback_core1_offset_overwrites_caption"
+  ],
+  "witnesses_for_quirks": {
+    "tr5_fallback_6c_offset_write_read_methods_differ": [
+      "6c-present/single-lineEdit_21",
+      "6c-present/single-lineEdit_22",
+      "6c-absent/signed-normal"
+    ],
+    "tr5_fallback_core1_offset_overwrites_caption": [
+      "6c-present/empty-enable0-D20",
+      "6c-absent/all"
+    ]
+  },
+  "source_conclusions": [
+    "The first Apply checks 12 named edits, consumes unsigned or signed decimal Qt conversions, then handles Enable even when all edits are empty. The four offset edits re-read their respective blocker after converting the offset.",
+    "With the 6c response, Soc Offset calls vrm1928::wr_offset2 but samples vrm1928::rd_offset on that vrm1928 object. Misc Offset calls VRM_PARENT::wr_offset and samples VRM_PARENT::rd_offset2 on the third parent. The 6c-absent cases dispatch to the paired primary/secondary parent methods.",
+    "With the default translation, label_49 starts as Core1 Offset and label_48 as TMC. Both the constructor's initial refresh and the post-modal refresh overwrite the caption label_49 with the secondary parent's signed offset. Both preserve label_48.",
+    "Write / Applied! precedes both named clock publications. The first Apply does not read the clock edit text. CLK0 still receives a readback when hidden. Apply BCLK is slot 3.",
+    "After fixed 0x22 byte samples, 1.8VPLL label_11 and C1V0 label_25 use signed-magnitude steps of 10 and 5 from 1800 and 1000. TMC label_35 is always 2400. The last checkbox reads bit 3 of the later Enable sample."
+  ],
+  "method": [
+    "Unicorn executes the pinned ELF's Qt metacall, first-button body, Qt integer parser, post-modal refresh and FD1/FD0 read helpers. The existing in-memory constructor harness installs real panel controller addresses with fixed probe replies.",
+    "The setupUi callback supplies widget objects and tail-calls original retranslateUi at the constructor setup call, with an identity English translation callback. The same constructor subsequently executes its real initial refresh. The clock, offset and rail samples change between opening the window and clicking Apply. The modal snapshots are the initialized displays with the user's checkbox selection.",
+    "Clock format and label setters are callbacks. Fixtures use exactly representable clock values. VRM writes are named, bounded helper observations. Independent normal voltage/offset samples enter the original refresh at the reader ABI. Ordinary SMB and Enable requests terminate in a fixed memory-backed device.",
+    "Each listed case is one constructor including translation and initial refresh, followed by one slot-1 click and its post-modal refresh. Instruction counts cover both refreshes and the listed non-stub ELF routines. Distinct PCs are counted per symbol. Older menu cases are re-executed and counted separately."
+  ],
+  "limits": [
+    "Changing a VRM setting does not prove the corresponding read/write methods share a physical selector. The physical behavior of the vrm1928 and third controller, voltage scale, timing, Windows first Apply, and actual board acceptance remain unverified.",
+    "Original Qt widget allocation and real event loops, physical EC/SMBus/MMIO transport, unrelated VRM telemetry backends, and writes outside ordinary fixed mock operands are outside this replay."
+  ],
+  "case_counts": {
+    "first_apply_including_constructor_and_post_modal_refresh": 96,
+    "menu_routing": 6
+  },
+  "original_instruction_cases": 102,
+  "instruction_counts": {
+    "Ui_tr5_mb::retranslateUi": {
+      "distinct_instruction_rvas": 808,
+      "instruction_executions": 77568
+    },
+    "rd_cg_bclk_fd0": {
+      "distinct_instruction_rvas": 51,
+      "instruction_executions": 9792
+    },
+    "rd_cg_bclk_fd1": {
+      "distinct_instruction_rvas": 51,
+      "instruction_executions": 9792
+    },
+    "tr5_mb::on_pushButton_clicked": {
+      "distinct_instruction_rvas": 645,
+      "instruction_executions": 28942
+    },
+    "tr5_mb::qt_static_metacall": {
+      "distinct_instruction_rvas": 11,
+      "instruction_executions": 1056
+    },
+    "tr5_mb::refresh": {
+      "distinct_instruction_rvas": 513,
+      "instruction_executions": 92632
+    }
+  },
+  "observations_across_first_apply_cases": {
+    "clock_io": 1152,
+    "conversions": 170,
+    "ec_io": 826,
+    "flow": 1152,
+    "gates": 1152,
+    "guard_reads": 72,
+    "helper_calls": 104,
+    "offset_samples": 384,
+    "rail_io": 220
+  },
+  "cases": [
+    {
+      "name": "6c-absent/empty-enable0-D20",
+      "input": {
+        "d2": false,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "0bb33f2845fb81bbcb9fb50558c09fed893bcf3599cefba3d743975f5b41ac9b"
+    },
+    {
+      "name": "6c-absent/empty-enable0-D21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "3e2a5ccfb1497858d8c30a091e57227b7a28537df34f38f80be9508e5a844d2b"
+    },
+    {
+      "name": "6c-absent/empty-enable1-D20",
+      "input": {
+        "d2": false,
+        "checked": true,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "0b25ac9adcba2a0899fc3bcd5ca64ec4a865413696818fbd18d1b5ed03f62539"
+    },
+    {
+      "name": "6c-absent/empty-enable1-D21",
+      "input": {
+        "d2": true,
+        "checked": true,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "435c8a414d12d892f38ff307f31c5499ec7c5ca54d9813754fedf4b5699570f4"
+    },
+    {
+      "name": "6c-absent/single-lineEdit",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit": "1050"
+        }
+      },
+      "observed_sha256": "d747ee4935b3da2258f25b48ce2a022b2560015b06bf5d3bcc3e6bb81321d03e"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_2",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_2": "1000"
+        }
+      },
+      "observed_sha256": "ccac010a1a68d069e62d458516938611d73c221f96fd5fca728efdb2fb99e4e3"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_3",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_3": "1100"
+        }
+      },
+      "observed_sha256": "4644329b17ac3d405a70d7f9fd9e6ed08265d6092482c93176bd78568de95668"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_5",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_5": "1040"
+        }
+      },
+      "observed_sha256": "efa45225774f2c4c695d1cb84bbef261a8d1c22225e8fc6c128e6c3a4b00d268"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_7",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_7": "1000"
+        }
+      },
+      "observed_sha256": "fd446ab38bee55ceafeb46cc7f38ced340d9395b7b35536698f446bcaeda0fde"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_4",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_4": "1818"
+        }
+      },
+      "observed_sha256": "aed09de7b15671fb39b8cda3453d116b59444dab7911c2ca91764193133ceb4b"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_12",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_12": "1008"
+        }
+      },
+      "observed_sha256": "eb9dde89669bf4c346e76c72c1673f9f6e2eef0ac1bfbaa59442d7fb1d49df3f"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_17",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_17": "2375"
+        }
+      },
+      "observed_sha256": "217957cc1a0946dead02441cc320d14b729f1e86c38e9a642c1e956eb9f608bd"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "615d97735cbc9ba1264b42f9061c01fe364ce1905de9c1f6d4674e5c168afbaa"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "5b28a13fda29fc3d23bf2f860ff0737eb68fc2837c0aba3894bb60009a9eb9de"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "3d3f50a3d3fcdeaee453f1abd58486e9b16777a4ac087eaefefcd5c0436ae427"
+    },
+    {
+      "name": "6c-absent/single-lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "a53b47739be51baa35c4a4d3c49aea7a49d26a9b3cf301d10988628dfc1ca32b"
+    },
+    {
+      "name": "6c-absent/lineEdit+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "ea8314c015bd33e822dfda51934c8c0d96b251f7dbaf26e70265c36a0c4280d9"
+    },
+    {
+      "name": "6c-absent/lineEdit+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "860df82ebde9e9d8ec1743114df356bd60b3bad4a4b09f901a79b23b82e78330"
+    },
+    {
+      "name": "6c-absent/lineEdit+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "8ea7a668bad36ea4b4cc703b1caf2e58649582c1cc978de441fa1af0b3e3dbe7"
+    },
+    {
+      "name": "6c-absent/lineEdit+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "f9cbc3d72f24684802857e3d55f62cd7283ad009e6355576f16c1a66f861a87b"
+    },
+    {
+      "name": "6c-absent/lineEdit_2+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "c38edf6a38454efd4677bac8a071f1c682788e94295b651f9e8d94ba71ef1d9e"
+    },
+    {
+      "name": "6c-absent/lineEdit_2+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "1ecb644b23c3ecab32014f20d469fe94495e47daf4f63e1efc9239cb6b2d0050"
+    },
+    {
+      "name": "6c-absent/lineEdit_2+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "4a3bbc307188f905e42f1de1b878c9fd1faaa924f5e3c12413f822df1ea3f541"
+    },
+    {
+      "name": "6c-absent/lineEdit_2+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "3c4f0ab4a09840cc8ed160f8d85555ce57a9fe6b5f86751b9bece8ff6fcc7dab"
+    },
+    {
+      "name": "6c-absent/lineEdit_3+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "30be24d47848254c65ea257311fb204087b3e10a82a69c2ec6b810a580319395"
+    },
+    {
+      "name": "6c-absent/lineEdit_3+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "d3dd8728207299da3de6c49a41e23c5453159bb1686caa6cb363ff5c11684bb3"
+    },
+    {
+      "name": "6c-absent/lineEdit_3+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "8758a0d6e89249f5958d4f3e37a31153103185cff2189d5502f21fd91afd598b"
+    },
+    {
+      "name": "6c-absent/lineEdit_3+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "edb789f4d230eb10ad93df97066353e79a7273477ce7ef9cf88a56752bc9ae04"
+    },
+    {
+      "name": "6c-absent/lineEdit_5+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "5ba88f2d3fb354ecedf84536184fba5ec3d4bc35ef4ff3cb89a6d142239a0e3c"
+    },
+    {
+      "name": "6c-absent/lineEdit_5+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "a6596c1617a9eeb87e707761ad6be30301281a27c7aabc09b638bfa3b5ee09d3"
+    },
+    {
+      "name": "6c-absent/lineEdit_5+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "a95b9f7af80d417bb25f0df3357b75fa80a6aaa68259b966a600f05b60d67e76"
+    },
+    {
+      "name": "6c-absent/lineEdit_5+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "acdeb9e991c1080deff7a9e7984801a4b26fff3cb7766d8167e73d0754d27407"
+    },
+    {
+      "name": "6c-absent/three-offsets-with-lineEdit",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_20": "-5",
+          "lineEdit_21": "-10",
+          "lineEdit_22": "+15",
+          "lineEdit_23": "-20",
+          "lineEdit": "1050"
+        }
+      },
+      "observed_sha256": "3c16b60b67241d3b2cc9930667909f4c13d5ccc4116098f7458e4b71656f7bce"
+    },
+    {
+      "name": "6c-absent/three-offsets-with-lineEdit_2",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_20": "-5",
+          "lineEdit_21": "-10",
+          "lineEdit_22": "+15",
+          "lineEdit_23": "-20",
+          "lineEdit_2": "1000"
+        }
+      },
+      "observed_sha256": "674837edcb98b3b66932da78bd61eddf765ab0bcf4243c054f1215da1b9a7a52"
+    },
+    {
+      "name": "6c-absent/all",
+      "input": {
+        "d2": true,
+        "checked": true,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_2": "1000",
+          "lineEdit_3": "1100",
+          "lineEdit_5": "1040",
+          "lineEdit_7": "1000",
+          "lineEdit_4": "1818",
+          "lineEdit_12": "1008",
+          "lineEdit_17": "2375",
+          "lineEdit_20": "-5",
+          "lineEdit_21": "-10",
+          "lineEdit_22": "+15",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "ce4d6d22c2aa2ea7722bb4f6da2fa4a83aaa0377d0570137d286f749d2f7b78f"
+    },
+    {
+      "name": "6c-absent/signed-normal",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_20": " -5 ",
+          "lineEdit_21": "+010",
+          "lineEdit_22": "0",
+          "lineEdit_23": "-015"
+        }
+      },
+      "observed_sha256": "3e4a0fb5e7cf3ff6859d197bc0dde5a69b2fde0af43afb57d629e03bf54df54f"
+    },
+    {
+      "name": "6c-absent/rail-read-00-80",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          0,
+          128
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "0c7c644f2d5a756b7169c527c0e46f3a4c059ee72d33b5af5b5432cc55aaf1ea"
+    },
+    {
+      "name": "6c-absent/rail-read-80-00",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          128,
+          0
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "d52f83ffab39a30f0e40bf6b06a291e7b3e04a7e61c73b8a980836216b24331c"
+    },
+    {
+      "name": "6c-absent/rail-read-01-81",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          1,
+          129
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "d52c523de8e0d4f81c0226c409bfe7de24b7d90df0dc275fd82c25127fb8a9cc"
+    },
+    {
+      "name": "6c-absent/rail-read-82-82",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          130,
+          130
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "c40fab27b45dcc056d8165cf1b7ae16c813483f859dc3820698963c65985c171"
+    },
+    {
+      "name": "6c-absent/rail-read-03-82",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          3,
+          130
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "e4d9f390cc543b12c545ab0bd326b861b9c685cb230c6e45459fd365f2932f8e"
+    },
+    {
+      "name": "6c-absent/rail-apply-996-1799-2381",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_12": "996",
+          "lineEdit_4": "1799",
+          "lineEdit_17": "2381"
+        }
+      },
+      "observed_sha256": "b71b5c0af6bf318f163cb87f9a7f87adacc8eb213057cf45a40fe98dfec2b6c4"
+    },
+    {
+      "name": "6c-absent/rail-apply-994-1789-2475",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_12": "994",
+          "lineEdit_4": "1789",
+          "lineEdit_17": "2475"
+        }
+      },
+      "observed_sha256": "72f6cf90336dea965631b63266ed4695afeb8f48609e6824db6cc898df3ad7ab"
+    },
+    {
+      "name": "6c-absent/rail-apply-1000-1800-2400",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_12": "1000",
+          "lineEdit_4": "1800",
+          "lineEdit_17": "2400"
+        }
+      },
+      "observed_sha256": "be376ad8dfe7bf9867230b1ccb960ddc2de22288ffffd8d24e7daa4a3c978aa1"
+    },
+    {
+      "name": "6c-absent/rail-apply-1004-1809-2425",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_12": "1004",
+          "lineEdit_4": "1809",
+          "lineEdit_17": "2425"
+        }
+      },
+      "observed_sha256": "826c49ccb4aa2fce884fb0d4e80243f8ae7604ea4e063881c1fe279091950506"
+    },
+    {
+      "name": "6c-absent/rail-apply-1010-1820-2368",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {
+          "lineEdit_12": "1010",
+          "lineEdit_4": "1820",
+          "lineEdit_17": "2368"
+        }
+      },
+      "observed_sha256": "20dde8a14f3fc53d6c4822026c3969c802da095f6a943b845a933a89ec1c6fe8"
+    },
+    {
+      "name": "6c-absent/new-enable-sample-1",
+      "input": {
+        "d2": true,
+        "checked": true,
+        "after_modal": 160,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "f246f098a6936996033ec7d50903b5dd9a27405d9b7965060dad80570e41de64"
+    },
+    {
+      "name": "6c-absent/new-enable-sample-0",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": 171,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": false,
+        "edits": {}
+      },
+      "observed_sha256": "1165bdbd23fb9364aa0741fc9a76350dd8bb0d269f5414683a21d12ef66b1170"
+    },
+    {
+      "name": "6c-present/empty-enable0-D20",
+      "input": {
+        "d2": false,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "e0aaed5a47d7dfeb1c3f3507900493badf9da463473079f61b77799cfecfcdca"
+    },
+    {
+      "name": "6c-present/empty-enable0-D21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "08a62fe64c1a5a3d8d5b9837418a4d1f066a736309eb09227f840e5d33e7a10d"
+    },
+    {
+      "name": "6c-present/empty-enable1-D20",
+      "input": {
+        "d2": false,
+        "checked": true,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "10edb97b5d97f95091bcdbfd52bc40638812507e8bf237b83f9c1452bb0a9e13"
+    },
+    {
+      "name": "6c-present/empty-enable1-D21",
+      "input": {
+        "d2": true,
+        "checked": true,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "8c97ea5ceccd61abd8d3ff68e79f9a84325632c7ea9325475dcfcc139f53833a"
+    },
+    {
+      "name": "6c-present/single-lineEdit",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit": "1050"
+        }
+      },
+      "observed_sha256": "f34f426fc03e9bc687d68b5cc4d636be698449cf5cc21a037e138d428dc78329"
+    },
+    {
+      "name": "6c-present/single-lineEdit_2",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_2": "1000"
+        }
+      },
+      "observed_sha256": "f826d4b8d3829e245a524bec5b4977a321d5ed2fdb1ead6a8280f80c760e10f3"
+    },
+    {
+      "name": "6c-present/single-lineEdit_3",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_3": "1100"
+        }
+      },
+      "observed_sha256": "3ed74d16d04b3fb80be20fd87ff5ea9529be2b485480f99769a6a3e3d6aebb2c"
+    },
+    {
+      "name": "6c-present/single-lineEdit_5",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_5": "1040"
+        }
+      },
+      "observed_sha256": "bb4cc9a751e2d68a5de698303e12c3c492b7611c575b6dbf374013fbec4a6c59"
+    },
+    {
+      "name": "6c-present/single-lineEdit_7",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_7": "1000"
+        }
+      },
+      "observed_sha256": "bb279efd51b648e48a71f6a3089fc14e51f2513e1e35d3c5c9b856990660ec97"
+    },
+    {
+      "name": "6c-present/single-lineEdit_4",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_4": "1818"
+        }
+      },
+      "observed_sha256": "69afc12a77979a1aa8fae1ec08c38d2b5f2de36e41663a95c50dba4c2a785cd6"
+    },
+    {
+      "name": "6c-present/single-lineEdit_12",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_12": "1008"
+        }
+      },
+      "observed_sha256": "12d8f434cbee63a56ed3e16d09ede90a6c68213511e0c00734d7e3f9f8919265"
+    },
+    {
+      "name": "6c-present/single-lineEdit_17",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_17": "2375"
+        }
+      },
+      "observed_sha256": "a32954476a006e253634d6637776916f755245ace8590bb550cd63de68be69af"
+    },
+    {
+      "name": "6c-present/single-lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "bab11e060e0b853658a247868253809f6564c423316f02dc9f6be15be94a9960"
+    },
+    {
+      "name": "6c-present/single-lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "57a3b2912c405724bf8eb4ebea0c1a6ab7e198d40388ae0319444998835b56ed"
+    },
+    {
+      "name": "6c-present/single-lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "d45069c81477dc56c4001e238639ee320b140be921d44b2d33027f147663e8e8"
+    },
+    {
+      "name": "6c-present/single-lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "9e46681a0b41f3b6afb8037764afab48cf341209868b0d59f959e4933e5714ff"
+    },
+    {
+      "name": "6c-present/lineEdit+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "b0140054cabf233420fca677ed79525a2cd076cb365389ab1e46fda39b5360e4"
+    },
+    {
+      "name": "6c-present/lineEdit+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "2c6adb4cbb3467d9f6f1bac4da7a8dab1a9b2cc2201037f23c1a0069b3c4b49b"
+    },
+    {
+      "name": "6c-present/lineEdit+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "6ee5f4d35168574de2c2b699fa01c32dad287a50847fbb8edf6401f37d176fd8"
+    },
+    {
+      "name": "6c-present/lineEdit+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "760693851ed7a945c0dc74bbc4f87c534b12abf890802322628bc96d39e1cf95"
+    },
+    {
+      "name": "6c-present/lineEdit_2+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "4ffe3cf4c9b5735608ff70cd38778785b2dbc9e41093b500e339a37d7b15bf58"
+    },
+    {
+      "name": "6c-present/lineEdit_2+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "2f526909783f2d50b184dc7cf2cc726a4a3518a8c45016afa184c6e0dedcb5b8"
+    },
+    {
+      "name": "6c-present/lineEdit_2+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "7896932a1f550271c0de90120eb73e59e248fe82ae7c5a858d93641c07748964"
+    },
+    {
+      "name": "6c-present/lineEdit_2+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_2": "1000",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "db657b374d7acdf39d9d2a28278d47953a302014c2e862cd277cd575f5f72a4b"
+    },
+    {
+      "name": "6c-present/lineEdit_3+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "2d09fdbda60dfb42c6c556ebc776de3e16413cc1761e9fc5df5f8c1ef5e09934"
+    },
+    {
+      "name": "6c-present/lineEdit_3+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "a05f6328873068da43d6f8bf3c00c066cbfeff5e38171c4537d22a203f885635"
+    },
+    {
+      "name": "6c-present/lineEdit_3+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "635fd6ed01cb774ad312531caefe900852de5806c04c30b6799d0cac21ccdf50"
+    },
+    {
+      "name": "6c-present/lineEdit_3+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_3": "1100",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "7150608dfafea21b6d3b1ef2de69455493e64de1c0fb86d1d9dc0ce1ef26fba4"
+    },
+    {
+      "name": "6c-present/lineEdit_5+lineEdit_20",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_20": "-5"
+        }
+      },
+      "observed_sha256": "c6ed46e67b5fc2a4d78dcd4bcd274b442ee30f61778e67a06d4a9d755371648c"
+    },
+    {
+      "name": "6c-present/lineEdit_5+lineEdit_21",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_21": "-10"
+        }
+      },
+      "observed_sha256": "53d1df7f2551dd31c889f521ec67c5062fd7f553b43f9558b9f20b02ecd57f5d"
+    },
+    {
+      "name": "6c-present/lineEdit_5+lineEdit_22",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_22": "+15"
+        }
+      },
+      "observed_sha256": "564d62446f83cfaf60fadb8678a7bd99c933758b71a8f0ce29772987658e90ff"
+    },
+    {
+      "name": "6c-present/lineEdit_5+lineEdit_23",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_5": "1040",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "8ed9244e6b960f522bdca49da44747ab2b2b4dcea861dd4d4400d16a1071ea7b"
+    },
+    {
+      "name": "6c-present/three-offsets-with-lineEdit",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_20": "-5",
+          "lineEdit_21": "-10",
+          "lineEdit_22": "+15",
+          "lineEdit_23": "-20",
+          "lineEdit": "1050"
+        }
+      },
+      "observed_sha256": "ab57ecd4eaa172d393d523d9ea47714419bdfdb59e0b76dd79310bceaafd4dae"
+    },
+    {
+      "name": "6c-present/three-offsets-with-lineEdit_2",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_20": "-5",
+          "lineEdit_21": "-10",
+          "lineEdit_22": "+15",
+          "lineEdit_23": "-20",
+          "lineEdit_2": "1000"
+        }
+      },
+      "observed_sha256": "883d7b9e46613e7797714bbf799ecbb08a55ba3c0cc5dbc095b4a1f325e631d2"
+    },
+    {
+      "name": "6c-present/all",
+      "input": {
+        "d2": true,
+        "checked": true,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit": "1050",
+          "lineEdit_2": "1000",
+          "lineEdit_3": "1100",
+          "lineEdit_5": "1040",
+          "lineEdit_7": "1000",
+          "lineEdit_4": "1818",
+          "lineEdit_12": "1008",
+          "lineEdit_17": "2375",
+          "lineEdit_20": "-5",
+          "lineEdit_21": "-10",
+          "lineEdit_22": "+15",
+          "lineEdit_23": "-20"
+        }
+      },
+      "observed_sha256": "f8ffd075ef0696341fa04a1f607a9b11e11f75e115bd8c51aa5475e6e0369502"
+    },
+    {
+      "name": "6c-present/signed-normal",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_20": " -5 ",
+          "lineEdit_21": "+010",
+          "lineEdit_22": "0",
+          "lineEdit_23": "-015"
+        }
+      },
+      "observed_sha256": "8bbdfc33082f79e80f8d5fdc7b21ccb95f5ef19eb8fb0997162e1e0818669e55"
+    },
+    {
+      "name": "6c-present/rail-read-00-80",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          0,
+          128
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "1d41a02d8587cf8e1fb25d935660c06b5ea92939e370cef8c11366a2fc8d8e08"
+    },
+    {
+      "name": "6c-present/rail-read-80-00",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          128,
+          0
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "e92c5fe552009d735b27727920d96de074c83f9ee805d91e6288381160cfa8fe"
+    },
+    {
+      "name": "6c-present/rail-read-01-81",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          1,
+          129
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "c9804f4482067eac56d8b4d0f4fe12d3a78f21a936d4735e33436b602f6a2c33"
+    },
+    {
+      "name": "6c-present/rail-read-82-82",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          130,
+          130
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "6907babfa35cc3e9f68178e629cdcec3ea07a708b9d14fcfd284bc0364e1b004"
+    },
+    {
+      "name": "6c-present/rail-read-03-82",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          3,
+          130
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "edf83889f88856276d70e094e0a05a35809e80b41b07397869003ffdfb05efaa"
+    },
+    {
+      "name": "6c-present/rail-apply-996-1799-2381",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_12": "996",
+          "lineEdit_4": "1799",
+          "lineEdit_17": "2381"
+        }
+      },
+      "observed_sha256": "b5db5f7a75a83033bae42051cca7b1d0e12b624f9033bb0432612e1096376e58"
+    },
+    {
+      "name": "6c-present/rail-apply-994-1789-2475",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_12": "994",
+          "lineEdit_4": "1789",
+          "lineEdit_17": "2475"
+        }
+      },
+      "observed_sha256": "fb19422cc71405f8297ff4543e22eb14565d8565fd8629535317441bb335c65d"
+    },
+    {
+      "name": "6c-present/rail-apply-1000-1800-2400",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_12": "1000",
+          "lineEdit_4": "1800",
+          "lineEdit_17": "2400"
+        }
+      },
+      "observed_sha256": "88a1efbda68afd533f94fa05667c84efb370e5e3bb69ee379ac789aea79231e1"
+    },
+    {
+      "name": "6c-present/rail-apply-1004-1809-2425",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_12": "1004",
+          "lineEdit_4": "1809",
+          "lineEdit_17": "2425"
+        }
+      },
+      "observed_sha256": "62166a23ff918a420949cffdf135bb0e9ae4e7a4a6fcf4b2ac45696dd520f352"
+    },
+    {
+      "name": "6c-present/rail-apply-1010-1820-2368",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": null,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {
+          "lineEdit_12": "1010",
+          "lineEdit_4": "1820",
+          "lineEdit_17": "2368"
+        }
+      },
+      "observed_sha256": "9eccc4a3c0886f9feade1deded3d58022976e9a0966df34302c9696204507cca"
+    },
+    {
+      "name": "6c-present/new-enable-sample-1",
+      "input": {
+        "d2": true,
+        "checked": true,
+        "after_modal": 160,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "b02ae291752cc78d2e6c3149c8e771e2115b6abf9f1445deb28bc8495d53c3ba"
+    },
+    {
+      "name": "6c-present/new-enable-sample-0",
+      "input": {
+        "d2": true,
+        "checked": false,
+        "after_modal": 171,
+        "rail_bytes": [
+          131,
+          2
+        ],
+        "enable_bytes": [
+          81,
+          39,
+          68,
+          60
+        ],
+        "six_c": true,
+        "edits": {}
+      },
+      "observed_sha256": "861845dedc19cd58f1f613d70484e38b0ba59e1791ee886913e2dcb9fbf18880"
+    }
+  ],
+  "full_witnesses": {
+    "6c-absent/all": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit",
+          "uint",
+          "lineEdit"
+        ],
+        [
+          "lineEdit_2",
+          "uint",
+          "lineEdit_2"
+        ],
+        [
+          "lineEdit_3",
+          "uint",
+          "lineEdit_3"
+        ],
+        [
+          "lineEdit_5",
+          "uint",
+          "lineEdit_5"
+        ],
+        [
+          "lineEdit_7",
+          "uint",
+          "lineEdit_7"
+        ],
+        [
+          "lineEdit_4",
+          "uint",
+          "lineEdit_4"
+        ],
+        [
+          "lineEdit_12",
+          "uint",
+          "lineEdit_12"
+        ],
+        [
+          "lineEdit_17",
+          "uint",
+          "lineEdit_17"
+        ],
+        [
+          "lineEdit_20",
+          "int",
+          "lineEdit_20"
+        ],
+        [
+          "lineEdit_21",
+          "int",
+          "lineEdit_21"
+        ],
+        [
+          "lineEdit_22",
+          "int",
+          "lineEdit_22"
+        ],
+        [
+          "lineEdit_23",
+          "int",
+          "lineEdit_23"
+        ]
+      ],
+      "guard_reads": [
+        [
+          "lineEdit_20",
+          "lineEdit"
+        ],
+        [
+          "lineEdit_21",
+          "lineEdit_2"
+        ],
+        [
+          "lineEdit_22",
+          "lineEdit_2"
+        ],
+        [
+          "lineEdit_23",
+          "lineEdit_2"
+        ]
+      ],
+      "helper_calls": [
+        [
+          "lineEdit",
+          "primary-parent",
+          "VRM_PARENT::wr_vcore",
+          1050
+        ],
+        [
+          "lineEdit_2",
+          "primary-parent",
+          "VRM_PARENT::wr_vcore2",
+          1000
+        ],
+        [
+          "lineEdit_3",
+          "secondary-parent",
+          "VRM_PARENT::wr_vcore2",
+          1100
+        ],
+        [
+          "lineEdit_5",
+          "secondary-parent",
+          "VRM_PARENT::wr_vcore",
+          1040
+        ],
+        [
+          "lineEdit_7",
+          "vrm1928",
+          "vrm1928::wr_vcore2",
+          1000
+        ]
+      ],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset2",
+          -10
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset2",
+          20
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "write",
+          2,
+          1
+        ],
+        [
+          "write",
+          1,
+          1
+        ],
+        [
+          "read",
+          1,
+          1
+        ],
+        [
+          "read",
+          2,
+          1
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "first-apply",
+          "write",
+          3,
+          110,
+          1
+        ],
+        [
+          "first-apply",
+          "write",
+          3,
+          111,
+          124
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          88,
+          2
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          92,
+          37
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          60
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          60
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "-5",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "-5",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": true
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "-10",
+        "label_47": "20",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": true
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 380
+    },
+    "6c-absent/signed-normal": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit_20",
+          "int",
+          "lineEdit_20"
+        ],
+        [
+          "lineEdit_21",
+          "int",
+          "lineEdit_21"
+        ],
+        [
+          "lineEdit_22",
+          "int",
+          "lineEdit_22"
+        ],
+        [
+          "lineEdit_23",
+          "int",
+          "lineEdit_23"
+        ]
+      ],
+      "guard_reads": [
+        [
+          "lineEdit_20",
+          "lineEdit"
+        ],
+        [
+          "lineEdit_21",
+          "lineEdit_2"
+        ],
+        [
+          "lineEdit_22",
+          "lineEdit_2"
+        ],
+        [
+          "lineEdit_23",
+          "lineEdit_2"
+        ]
+      ],
+      "helper_calls": [
+        [
+          "lineEdit_20",
+          "primary-parent",
+          "VRM_PARENT::wr_offset",
+          -5
+        ],
+        [
+          "lineEdit_21",
+          "primary-parent",
+          "VRM_PARENT::wr_offset2",
+          10
+        ],
+        [
+          "lineEdit_22",
+          "secondary-parent",
+          "VRM_PARENT::wr_offset2",
+          0
+        ],
+        [
+          "lineEdit_23",
+          "secondary-parent",
+          "VRM_PARENT::wr_offset",
+          -15
+        ]
+      ],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset2",
+          -10
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset2",
+          20
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "-5",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "-5",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "-10",
+        "label_47": "20",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 384
+    },
+    "6c-absent/rail-apply-994-1789-2475": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit_4",
+          "uint",
+          "lineEdit_4"
+        ],
+        [
+          "lineEdit_12",
+          "uint",
+          "lineEdit_12"
+        ],
+        [
+          "lineEdit_17",
+          "uint",
+          "lineEdit_17"
+        ]
+      ],
+      "guard_reads": [],
+      "helper_calls": [],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset2",
+          -10
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset2",
+          20
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "write",
+          2,
+          129
+        ],
+        [
+          "write",
+          1,
+          129
+        ],
+        [
+          "read",
+          1,
+          129
+        ],
+        [
+          "read",
+          2,
+          129
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "first-apply",
+          "write",
+          3,
+          110,
+          1
+        ],
+        [
+          "first-apply",
+          "write",
+          3,
+          111,
+          140
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "-5",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "-5",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1790",
+        "label_25": "995",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "-10",
+        "label_47": "20",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 396
+    },
+    "6c-present/empty-enable0-D20": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [],
+      "guard_reads": [],
+      "helper_calls": [],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "vrm1928",
+          "vrm1928::rd_offset",
+          15
+        ],
+        [
+          "third-parent",
+          "VRM_PARENT::rd_offset2",
+          25
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "15",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": false,
+      "hidden_widgets": [
+        "label_45",
+        "d1_6"
+      ],
+      "tmc_word": 384
+    },
+    "6c-present/single-lineEdit_21": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit_21",
+          "int",
+          "lineEdit_21"
+        ]
+      ],
+      "guard_reads": [
+        [
+          "lineEdit_21",
+          "lineEdit_2"
+        ]
+      ],
+      "helper_calls": [
+        [
+          "lineEdit_21",
+          "vrm1928",
+          "vrm1928::wr_offset2",
+          -10.0
+        ]
+      ],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "vrm1928",
+          "vrm1928::rd_offset",
+          15
+        ],
+        [
+          "third-parent",
+          "VRM_PARENT::rd_offset2",
+          25
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "15",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 384
+    },
+    "6c-present/single-lineEdit_22": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit_22",
+          "int",
+          "lineEdit_22"
+        ]
+      ],
+      "guard_reads": [
+        [
+          "lineEdit_22",
+          "lineEdit_2"
+        ]
+      ],
+      "helper_calls": [
+        [
+          "lineEdit_22",
+          "third-parent",
+          "VRM_PARENT::wr_offset",
+          15
+        ]
+      ],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "vrm1928",
+          "vrm1928::rd_offset",
+          15
+        ],
+        [
+          "third-parent",
+          "VRM_PARENT::rd_offset2",
+          25
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "15",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 384
+    },
+    "6c-present/lineEdit_2+lineEdit_22": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit_2",
+          "uint",
+          "lineEdit_2"
+        ],
+        [
+          "lineEdit_22",
+          "int",
+          "lineEdit_22"
+        ]
+      ],
+      "guard_reads": [
+        [
+          "lineEdit_22",
+          "lineEdit_2"
+        ]
+      ],
+      "helper_calls": [
+        [
+          "lineEdit_2",
+          "vrm1928",
+          "vrm1928::wr_vcore",
+          1000
+        ]
+      ],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "vrm1928",
+          "vrm1928::rd_offset",
+          15
+        ],
+        [
+          "third-parent",
+          "VRM_PARENT::rd_offset2",
+          25
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "15",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 384
+    },
+    "6c-present/lineEdit_3+lineEdit_22": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [
+        [
+          "lineEdit_3",
+          "uint",
+          "lineEdit_3"
+        ],
+        [
+          "lineEdit_22",
+          "int",
+          "lineEdit_22"
+        ]
+      ],
+      "guard_reads": [
+        [
+          "lineEdit_22",
+          "lineEdit_2"
+        ]
+      ],
+      "helper_calls": [
+        [
+          "lineEdit_3",
+          "third-parent",
+          "VRM_PARENT::wr_vcore",
+          1100
+        ],
+        [
+          "lineEdit_22",
+          "third-parent",
+          "VRM_PARENT::wr_offset",
+          15
+        ]
+      ],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "vrm1928",
+          "vrm1928::rd_offset",
+          15
+        ],
+        [
+          "third-parent",
+          "VRM_PARENT::rd_offset2",
+          25
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          52
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          52
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "15",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 384
+    },
+    "6c-present/new-enable-sample-1": {
+      "gates": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_5",
+        "lineEdit_7",
+        "lineEdit_4",
+        "lineEdit_12",
+        "lineEdit_17",
+        "lineEdit_20",
+        "lineEdit_21",
+        "lineEdit_22",
+        "lineEdit_23"
+      ],
+      "conversions": [],
+      "guard_reads": [],
+      "helper_calls": [],
+      "offset_samples": [
+        [
+          "primary-parent",
+          "VRM_PARENT::rd_offset",
+          -5
+        ],
+        [
+          "vrm1928",
+          "vrm1928::rd_offset",
+          15
+        ],
+        [
+          "third-parent",
+          "VRM_PARENT::rd_offset2",
+          25
+        ],
+        [
+          "secondary-parent",
+          "VRM_PARENT::rd_offset",
+          -15
+        ]
+      ],
+      "rail_io": [
+        [
+          "read",
+          1,
+          131
+        ],
+        [
+          "read",
+          2,
+          2
+        ]
+      ],
+      "ec_io": [
+        [
+          "first-apply",
+          "read",
+          2,
+          92,
+          39
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          88,
+          81
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          93,
+          60
+        ],
+        [
+          "first-apply",
+          "read",
+          2,
+          89,
+          68
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          88,
+          2
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          92,
+          37
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          89,
+          8
+        ],
+        [
+          "first-apply",
+          "write",
+          2,
+          93,
+          60
+        ],
+        [
+          "refresh",
+          "write",
+          0,
+          40,
+          0
+        ],
+        [
+          "refresh",
+          "read",
+          2,
+          93,
+          160
+        ]
+      ],
+      "clock_io": [
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          240,
+          100
+        ],
+        [
+          "page",
+          1
+        ],
+        [
+          "read",
+          231,
+          0
+        ],
+        [
+          "read",
+          230,
+          0
+        ],
+        [
+          "read",
+          229,
+          0
+        ],
+        [
+          "read",
+          228,
+          0
+        ],
+        [
+          "read",
+          224,
+          80
+        ]
+      ],
+      "translated": {
+        "label_44": "CLK1",
+        "label_45": "CLK0",
+        "label_48": "TMC",
+        "label_49": "Core1 Offset",
+        "checkBox": "Enable",
+        "pushButton": "Apply"
+      },
+      "constructor_display": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": false
+      },
+      "constructor_flow": [
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "flow": [
+        [
+          "modal",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "refresh"
+        ],
+        [
+          "publish",
+          "d1_5"
+        ],
+        [
+          "publish",
+          "d1_6"
+        ],
+        [
+          "publish",
+          "label_11"
+        ],
+        [
+          "publish",
+          "label_25"
+        ],
+        [
+          "publish",
+          "label_35"
+        ],
+        [
+          "publish",
+          "label_40"
+        ],
+        [
+          "publish",
+          "label_42"
+        ],
+        [
+          "publish",
+          "label_47"
+        ],
+        [
+          "publish",
+          "label_49"
+        ],
+        [
+          "publish",
+          "checkBox"
+        ]
+      ],
+      "at_modal": {
+        "label_49": "-10",
+        "label_11": "1810",
+        "label_25": "1005",
+        "label_35": "2400",
+        "label_40": "0",
+        "label_42": "20",
+        "label_47": "30",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "100",
+        "checkBox": true
+      },
+      "display": {
+        "label_49": "-15",
+        "label_11": "1820",
+        "label_25": "985",
+        "label_35": "2400",
+        "label_40": "-5",
+        "label_42": "15",
+        "label_47": "25",
+        "label_48": "TMC",
+        "d1_5": "100",
+        "d1_6": "125",
+        "checkBox": false
+      },
+      "clk0_visible": true,
+      "hidden_widgets": [],
+      "tmc_word": 384
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "platform": "Z790",
+  "track": "C",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "action": "adl-times-channel-report",
+  "panel": "ADL Times",
+  "hardware_accessed": false,
+  "source_build": "linux-1506",
+  "evidence": {
+    "original_format": "intel_adl_memtime::timings_adl3 at ELF RVA 0x3043b0",
+    "capture": "docs/validation/r6-z790-a-rea.json, mailbox_layouts",
+    "verified_output": "docs/validation/r7-z790-c-rea.json, pages",
+    "normal_formatter_captures_reused": 4,
+    "formatted_rows_per_capture": 44,
+    "matched_label_value_pairs": 176,
+    "text_publication_rva": {"elf": "0x6a85a2", "pe": "0x50d2e8"},
+    "new_original_executions": 0,
+    "scope": "The Linux formatter supplied the ordered labels and displayed integers. The two publication sites are static anchors. End-to-end original widget publication and Windows row parity were not measured."
+  },
+  "presentation": {
+    "format": "Each refresh names the mailbox target and one successful 32-bit low reply for each captured row, in original formatter order. A previous page, when supplied, contains all 44 rows. The last eight labels identify the channel and rank.",
+    "targets": {"1": "MC0 CH0", "2": "MC1 CH0", "3": "MC0 CH1", "4": "MC1 CH1"},
+    "channel_examples": [
+      {"target": 1, "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json", "TCL": 20, "CMD Rate": 4, "tPPD": 9, "R0": 190, "R7": 4},
+      {"target": 2, "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc1-ch0.json", "TCL": 21, "CMD Rate": 4, "tPPD": 10, "R0": 191, "R7": 5},
+      {"target": 3, "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc0-ch1.json", "TCL": 22, "CMD Rate": 1, "tPPD": 10, "R0": 192, "R7": 6},
+      {"target": 4, "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc1-ch1.json", "TCL": 23, "CMD Rate": 1, "tPPD": 10, "R0": 193, "R7": 7}
+    ],
+    "incomplete_example": {
+      "fixture": "analysis/fixtures/r7-z790-c-adl-times-retained.json",
+      "requested_target": 3,
+      "captured_rows": 7,
+      "displayed_target": 2,
+      "displayed_rows": 44,
+      "capture_state": "retained"
+    },
+    "publication": "A complete refresh publishes all rows. An incomplete capture retains the previously supplied complete page or displays a pending state when there is no prior page. This is the offline application policy.",
+    "editing": "Read-only. The three printed rows tRPab_ext, tPPD and trefsbrd are present without assigning editor or stored-name metadata."
+  },
+  "verification": {
+    "test": "gui/tests/r7_z790_c_core_test.cpp",
+    "registration": "Five tracked fixtures exercised decodeBoardPanelCapture using the ef08469 board registry with only this read-only action added in an isolated build.",
+    "original_recheck": "analysis/tools/replay-r7-z790-c.py --check docs/validation/r7-z790-c-rea.json",
+    "builds": [
+      {"toolchain": "Windows Clang/MinGW", "flags": "-std=c++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion", "suite_exit": 0},
+      {"toolchain": "Windows MSVC", "flags": "/std:c++14 /MT /W4 /WX /permissive- /O2", "suite_exit": 0}
+    ],
+    "counts_per_build": {
+      "public_accepted": 5,
+      "public_rejected": 11,
+      "direct_accepted": 1160,
+      "direct_rejected": 209,
+      "original_rows_checked": 176,
+      "incomplete_without_previous": 176,
+      "incomplete_with_previous": 704,
+      "complete_with_previous": 16,
+      "synthetic_bit_patterns_per_target": 66,
+      "synthetic_bit_rows_checked": 11616
+    },
+    "rejects": "Wrong board/vendor or source build, edit attempts, missing or extra members, incorrect target/label/order, oversized row lists, incomplete previous pages, malformed word types, lengths and digits.",
+    "entry_point_scope": "These measurements exercise the public board decoder. The integration tracks cover packaged Qt and Linux CLI acceptance."
+  },
+  "unresolved": [
+    "Windows field-level formatting and edition parity",
+    "Numeric editor behavior and the downstream associations between 41 stored names and 44 descriptors",
+    "Original widget behavior on interrupted refresh and physical timing units or real-board acceptance"
+  ]
+}

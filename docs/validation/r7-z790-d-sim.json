@@ -1,0 +1,321 @@
+{
+  "schema": "octool.r7.z790.d.sim.v1",
+  "platform": "Z790",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "fixed_originals": {
+    "elf": {
+      "path": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "coordinates": {
+        "menu": "0x8ea930",
+        "core_enum": "0x393be0",
+        "ring_enum": "0x393ee0",
+        "core_ctor": "0xa02c80",
+        "ring_ctor": "0xa04ba0",
+        "core_show": "0xa023f0",
+        "ring_show": "0xa03b80",
+        "core_refresh": "0xa02e30",
+        "ring_refresh": "0xa04ff0"
+      }
+    },
+    "pe": {
+      "path": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "coordinates": {
+        "menu": "0xbe2200",
+        "core_enum": "0x26de80",
+        "ring_enum": "0x26edc0",
+        "core_ctor": "0xd344f0",
+        "ring_ctor": "0xd368b0",
+        "core_show": "0xd34fb0",
+        "ring_show": "0xd373c0",
+        "core_refresh": "0xd34890",
+        "ring_refresh": "0xd36be0"
+      }
+    }
+  },
+  "files_sha256": {
+    "analysis/tools/replay-r7-z790-d.py": "ce2b95f149f30e619a043d229612f07f3224b362d2d27fc4efe87705b76b655a",
+    "docs/validation/r7-z790-d-rea.json": "67559d568d26364d4464dbb363e6b994a404a01c72e1d7973bc47908487a35cb",
+    "gui/core/r7_z790_d.h": "b9d6d800d2eac5ab568f2976192e4dc87f30c4466ae627840ae32e9590fd7c5f",
+    "gui/core/r7_z790_d.cpp": "41a189d76d9200ff25be80a0c644fa0b558659394efcbf6fa4a120319d806390",
+    "gui/tests/r7_z790_d_core_test.cpp": "8a14538d67bf1c13bb811892c4f587d76c4c27c6e51ca28e96a4e11a4b8ec3a1",
+    "analysis/fixtures/r7-z790-d-vf-points-linux.json": "8a3609aed7f18d6466fe8b29c972ee1cc8a133108218a3dfa1cc90da3047b303",
+    "analysis/fixtures/r7-z790-d-vf-points-windows.json": "cd89ed750b740836bb9776a16894a0fa164337657da2850c09a4d3b9243169fc",
+    "analysis/fixtures/r7-z790-d-vf-refresh-core.json": "3756fa4a44a61543316ea763c290481762cad6e17e243aaad8f5e46f6f2f9f0b",
+    "analysis/fixtures/r7-z790-d-vf-refresh-ring.json": "1a566b2fa3611ee4842a2464a32a7ddac811f7c4cf1cf925d06a998e39e014e9"
+  },
+  "routes": {
+    "vf-points-list": {
+      "entry": "MainWindow::on_actionVF_Points_triggered (Qt method 9)",
+      "panel": "VF Points",
+      "editable": false,
+      "inputs": "The core and ring objects each hold an independent menu scan and a list scan when open. Windows core also takes a constructor scan. A menu probe may supply a typed returned_rows count in 0..15 instead of a recorded scan. Zero closes that domain. A typed count has no implied replies.",
+      "order": "Probe Core, finish its open window, then probe Ring. Rows are published from the independent list scan. The named select call follows every append. The Ring constructor hides its domain selector."
+    },
+    "vf-points-refresh": {
+      "entry": "vfpoints::on_pushButton_2_clicked / vfpoints_ring::on_pushButton_2_clicked (Qt method 0)",
+      "panel": {
+        "core": "vfpoints",
+        "ring": "vfpoints_ring"
+      },
+      "editable": false,
+      "inputs": "domain is core or ring. previous_rows records the current count, from 0 through 15. list holds one independent acquisition. Each capture starts from its recorded pre-refresh count.",
+      "order": "A populated entry removes each first row, then reads and publishes on its second call. An empty entry publishes on its first call, selects row zero, then removes every first row on the second call. The latter has no final selection. The port gives the transient rows visible=false and exposes the final empty selection as -1."
+    }
+  },
+  "sample_envelope": {
+    "schema": 1,
+    "board": "z790",
+    "pci_vendor": 32902,
+    "inputs_identity": {
+      "cpu": "intel-06_b7",
+      "pci_device": 42752,
+      "source_build": [
+        "linux-1506",
+        "windows-1506"
+      ]
+    }
+  },
+  "sweep": {
+    "points": "At most 15 ordered objects, one per consecutive selector starting at 1. A full successful raw sweep contains exactly 15. Each point takes an optional busy count from 0 through 64, its first ready 32-bit hex word and, on ELF Ring / either PE domain, the independent after_ready word. Frames have no address or request members.",
+    "capture_state": "Missing data returns awaiting_capture with domain, acquisition stage, one-based point and missing reply. A terminal incomplete point may report fault=denied or timeout. Capture faults halt publication at that boundary. A prior completed window survives interruption of the next window.",
+    "raw_and_display": "Each {domain}.listWidget.N raw value is the consumed reply payload. Its display is the original Qt string. The low byte is scaled by 100 MHz for the label. Signed offset steps occupy bits 31:21 and the supported range is -128..128 in 1/1024 V. ELF Core truncates the exact millivolts toward zero. ELF Ring and PE round a nonintegral magnitude using the truncated quotient sign, including +1mv at step -1.",
+    "fields": "A completed table has 15 ordered rows and {domain}.selected_row. Menu probes and the extra PE Core constructor publish acquisition counts only. A terminal missing point produces no partial table. Hidden counts retain the order of reads, publisher entries and cleared rows."
+  },
+  "samples": [
+    {
+      "file": "analysis/fixtures/r7-z790-d-vf-points-linux.json",
+      "action": "vf-points-list",
+      "source_build": "linux-1506",
+      "domains": [
+        "core",
+        "ring"
+      ],
+      "visible_point_rows": 30,
+      "expected": {
+        "core.listWidget.1": {
+          "raw": "0x00002a09",
+          "display": "VF Point 1 : 900MHz : 0mv"
+        },
+        "core.listWidget.3": {
+          "raw": "0xffe02a11",
+          "display": "VF Point 3 : 1700MHz : 0mv"
+        },
+        "core.listWidget.15": {
+          "raw": "0xf0002a35",
+          "display": "VF Point 15 : 5300MHz : -125mv"
+        },
+        "core.selected_row": "0",
+        "ring.listWidget.1": {
+          "raw": "0x00003508",
+          "display": "VF Point 1 : 800MHz : 0mv"
+        },
+        "ring.listWidget.3": {
+          "raw": "0xffe03510",
+          "display": "VF Point 3 : 1600MHz : 1mv"
+        },
+        "ring.listWidget.15": {
+          "raw": "0xf0003534",
+          "display": "VF Point 15 : 5200MHz : -125mv"
+        },
+        "ring.selected_row": "0"
+      }
+    },
+    {
+      "file": "analysis/fixtures/r7-z790-d-vf-points-windows.json",
+      "action": "vf-points-list",
+      "source_build": "windows-1506",
+      "domains": [
+        "core",
+        "ring"
+      ],
+      "visible_point_rows": 30,
+      "expected": {
+        "core.listWidget.1": {
+          "raw": "0x0000350b",
+          "display": "VF Point 1 : 1100MHz : 0mv"
+        },
+        "core.listWidget.3": {
+          "raw": "0xffe03513",
+          "display": "VF Point 3 : 1900MHz : 1mv"
+        },
+        "core.listWidget.15": {
+          "raw": "0xf0003537",
+          "display": "VF Point 15 : 5500MHz : -125mv"
+        },
+        "core.selected_row": "0",
+        "ring.listWidget.1": {
+          "raw": "0x00003508",
+          "display": "VF Point 1 : 800MHz : 0mv"
+        },
+        "ring.listWidget.3": {
+          "raw": "0xffe03510",
+          "display": "VF Point 3 : 1600MHz : 1mv"
+        },
+        "ring.listWidget.15": {
+          "raw": "0xf0003534",
+          "display": "VF Point 15 : 5200MHz : -125mv"
+        },
+        "ring.selected_row": "0"
+      }
+    },
+    {
+      "file": "analysis/fixtures/r7-z790-d-vf-refresh-core.json",
+      "action": "vf-points-refresh",
+      "source_build": "linux-1506",
+      "domains": [
+        "core"
+      ],
+      "visible_point_rows": 15,
+      "expected": {
+        "core.listWidget.1": {
+          "raw": "0x00002a0a",
+          "display": "VF Point 1 : 1000MHz : 0mv"
+        },
+        "core.listWidget.3": {
+          "raw": "0xffe02a12",
+          "display": "VF Point 3 : 1800MHz : 0mv"
+        },
+        "core.listWidget.15": {
+          "raw": "0xf0002a36",
+          "display": "VF Point 15 : 5400MHz : -125mv"
+        },
+        "core.selected_row": "0"
+      }
+    },
+    {
+      "file": "analysis/fixtures/r7-z790-d-vf-refresh-ring.json",
+      "action": "vf-points-refresh",
+      "source_build": "windows-1506",
+      "domains": [
+        "ring"
+      ],
+      "visible_point_rows": 15,
+      "expected": {
+        "ring.listWidget.1": {
+          "raw": "0x00003509",
+          "display": "VF Point 1 : 900MHz : 0mv"
+        },
+        "ring.listWidget.3": {
+          "raw": "0xffe03511",
+          "display": "VF Point 3 : 1700MHz : 1mv"
+        },
+        "ring.listWidget.15": {
+          "raw": "0xf0003535",
+          "display": "VF Point 15 : 5300MHz : -125mv"
+        },
+        "ring.selected_row": "0"
+      }
+    }
+  ],
+  "known_original_comparison": {
+    "report": "docs/validation/r7-z790-d-rea.json",
+    "entry_counts": {
+      "complete_menu_or_refresh_invocations": 6,
+      "full_path_menu_calls": 2,
+      "refresh_slot_calls": 4,
+      "enumerator_invocations": 13,
+      "point_requests": 195,
+      "synthetic_response_reads": 540,
+      "list_publications": 8,
+      "additional_typed_menu_gate_runs": 8,
+      "total_original_entry_runs": 14,
+      "list_insertions": 120,
+      "detach_first": 60,
+      "delete_first": 60
+    },
+    "model_matches": {
+      "native_return_counts_and_ordered_capture_reads": 13,
+      "qt_tables": 8,
+      "qt_row_strings_and_selected_raw_words": 120,
+      "typed_domain_gate_outcomes": 8
+    }
+  },
+  "additional_normal_differential": {
+    "method": "Load both hash-checked images with replay-r7-z790-d.py. For each edition, run the original menu 18 times. Signed first-ready input at zero-based point i in batch b is ((15*b+i) % 257)-128. Its second ready sample, when taken, carries the opposing offset and the next ratio. Keep the fixed ratio sequence and busy cadence of the original replay. In each batch invoke named Core/Ring Refresh with prior counts b % 16 and (b+7) % 16 respectively. Capture the original strings, selections, toolkit removal counts, and original acquisition events. Compare the ordered control/raw/display/visibility fields with a compiled public board-panel parser in a private two-action registration.",
+    "projection_digest_format": "SHA-256 of compact UTF-8 JSON arrays without a final newline. Each case is a list of [control, raw, display, visible-as-0-or-1]. Menus, Core Refresh, Ring Refresh repeat in each batch.",
+    "per_edition": {
+      "elf": {
+        "compared_ordered_fields": 1659,
+        "compiled_cases": 54,
+        "distinct_ready_post_ready_offsets": 807,
+        "distinct_signed_steps": 257,
+        "matched_qt_row_strings": 1080,
+        "original_menu": 18,
+        "original_publications": 72,
+        "original_refresh": 36,
+        "original_response_reads": 4050,
+        "original_scans": 108,
+        "original_successful_points": 1620,
+        "projected_sha256": "c8ff2cb5014be04c72a0ea39497d0581377e94f46aaa56fc8d742024515155b0"
+      },
+      "pe": {
+        "compared_ordered_fields": 1695,
+        "compiled_cases": 54,
+        "distinct_ready_post_ready_offsets": 1883,
+        "distinct_signed_steps": 257,
+        "matched_qt_row_strings": 1080,
+        "original_menu": 18,
+        "original_publications": 72,
+        "original_refresh": 36,
+        "original_response_reads": 5670,
+        "original_scans": 126,
+        "original_successful_points": 1890,
+        "projected_sha256": "38d285dac5d2b731252c5b8da4fcbdffe10b495d22a4554474ba7af9e07b411c"
+      }
+    },
+    "scope": "All 257 selected signed steps and all 16 initial list counts for each domain and edition. Native entry counts exclude construction subcalls, source-only anchors and C++ model assertions. Fields also include the capture view’s bookkeeping derived from native events."
+  },
+  "local_verification": {
+    "strict_direct": {
+      "direct_accepted": 398,
+      "direct_rejected": 37,
+      "public_accepted": 0,
+      "public_rejected": 0,
+      "original_tables": 8,
+      "original_qt_rows": 120,
+      "original_scans": 13,
+      "original_gates": 8,
+      "truncated_or_faulted": 315,
+      "refresh_initial_sizes": 64,
+      "assertions": 3762
+    },
+    "strict_private_registered": {
+      "direct_accepted": 402,
+      "direct_rejected": 37,
+      "public_accepted": 4,
+      "public_rejected": 4,
+      "original_tables": 8,
+      "original_qt_rows": 120,
+      "original_scans": 13,
+      "original_gates": 8,
+      "truncated_or_faulted": 315,
+      "refresh_initial_sizes": 64,
+      "assertions": 3920
+    },
+    "cli": {
+      "accepted": 4,
+      "read_only_edit_rejected": 4,
+      "rows": 90,
+      "environment": "Unmodified CLI main, parser and JSON serialization on Windows with a bounded file adapter and a backend factory that fails on access. A private baseline dispatch registers both new actions. All four valid commands returned 0, all four --panel-edit attempts returned 3 with an empty field list."
+    },
+    "owned_model_bounds": "315 pending/denied/timeout traces at point boundaries across four edition/domain combinations, plus a missing acquisition on an initially empty Refresh; 64 initial-size cases; 37 invalid direct inputs. The accepted totals include status-bearing model results. The two builds overlap and their counts must not be added.",
+    "portable_tests": "gui/tests/r7_z790_d_core_test.cpp. Default checks the integrated public route with fixtures. --direct runs the individual track against the baseline core before registration. --compare-stream consumes one capture envelope per input line and emits ordered field projections."
+  },
+  "legacy_quirks": {
+    "z790_vf_ready_sample_depends_on_edition_and_domain": "For the same successful command, ELF core consumes its first ready reply; ELF ring and both PE domains read again and use that later reply for both payload and status.",
+    "z790_vf_negative_one_step_displayed_positive": "A raw offset of -1/1024 V yields +1mv in the ELF ring and both PE lists; ELF core yields 0mv.",
+    "z790_vf_points_menu_resamples_before_display": "Four complete scans on the ELF and five on the PE when both domains open, including the additional PE core constructor pass. Each publisher consumes an independent scan.",
+    "z790_vf_points_refresh_uses_two_show_calls": "The named Refresh slot executes the same publisher twice. A populated first pass deletes row zero repeatedly. The second pass reads and republishes the rows.",
+    "z790_vf_refresh_from_empty_ends_empty": "With an initially empty toolkit list, the first Refresh pass publishes 15 rows and selects zero. The second pass removes those 15 rows and leaves no selection. Witnessed in the named refresh for both domains and editions with ordinary successful replies."
+  },
+  "baseline_difference": "The existing IntelVfPanel and intel-vf-read expose configured point IDs, exact fractional offsets and firmware status. The added VF Points report and Refresh recover the legacy integer table and its per-domain acquisition, publication and selection order.",
+  "limits": [
+    "The fixed originals executed the shared client branch with NVL and ARL clear. intel-06_b7 and 8086:A700 identify the supported capture profile. CPUID detection and the optional UEFI-variable path were outside the experiment.",
+    "Qt allocation and toolkit calls, vector memory, logarithm and the underlying transport use finite in-memory boundaries. Native list code, call order, selection operand, calculations and row text are exercised. The original only calls setCurrentRow(0); -1 is the port’s final-state representation of an empty list.",
+    "Full raw sweeps cover successful status-zero selectors 1..15. Empty/nonempty gates also have independent typed-vector evidence. A shorter raw prefix means that an observation is missing. Firmware status meanings, partial successful vector termination, live BCLK, silicon-supported point counts and offsets outside ±128 signed steps remain unresolved.",
+    "Denied, timeout, malformed and truncated cases were applied to the owned capture model. No physical backend, driver, live device, settings panel or offset write was exercised."
+  ]
+}

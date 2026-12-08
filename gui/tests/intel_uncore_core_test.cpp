@@ -38,7 +38,7 @@ void encoding() {
     }
 }
 void readsAndGates() {
-    for (unsigned model : {0xb7, 0x8f}) {
+    for (unsigned model : {0xb7u, 0x8fu}) {
         Test t; t.device->model = model; const auto old = t.read();
         assert(old.valid && !old.error && old.cpu == 130 && intelUncoreEditable(old));
         assert(intelUncoreMinimum(old.raw) == 8 && intelUncoreMaximum(old.raw) == 45);
@@ -58,7 +58,7 @@ void readsAndGates() {
     }
 }
 void updates() {
-    for (unsigned model : {0xb7, 0x8f}) for (const auto &pair : {std::make_pair(1u, 1u), {1u, 127u}, {127u, 127u}, {12u, 42u}}) {
+    for (unsigned model : {0xb7u, 0x8fu}) for (const auto &pair : {std::make_pair(1u, 1u), {1u, 127u}, {127u, 127u}, {12u, 42u}}) {
         Test t; t.device->model = model; const auto old = t.read();
         const auto out = t.apply(old, pair.first, pair.second);
         assert(!out.error && out.verified && out.writeAttempted && out.completed == 1 && !out.unchanged);

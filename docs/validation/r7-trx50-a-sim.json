@@ -1,0 +1,309 @@
+{
+  "schema": "octool.r7.trx50.a.rail-simulation.v1",
+  "platform": "TRX50",
+  "track": "A",
+  "hardware_accessed": false,
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "window": "tr5_mb",
+  "edition": "OCTool 1506 Linux",
+  "original": {
+    "report": {
+      "path": "docs/validation/r7-trx50-a-rea.json",
+      "bytes": 46084,
+      "sha256": "bce5a9e05475dfa160f2eca1ee07d4924d690e0a00f55f6f39849fec5b55460f"
+    },
+    "replay": {
+      "path": "analysis/tools/replay-r7-trx50-a.py",
+      "bytes": 39869,
+      "sha256": "ec3b890c7d41e98c212d1d17ad0a0674254232027322095d771fafffc936e704"
+    },
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "anchors": {
+      "captured_probe": [
+        "0x9c71d7",
+        "0x9c71e5",
+        "0x9c7272",
+        "0x9c72db",
+        "0x9c72e4",
+        "0x9c72f8"
+      ],
+      "selector": [
+        "0x25d1f1",
+        "0x25e09c",
+        "0x232c9b",
+        "0x23291a",
+        "0x232afc",
+        "0x232dd4",
+        "0x232aaf",
+        "0x232c54"
+      ],
+      "soc_and_mc": [
+        "0x9c64f8",
+        "0x29de00",
+        "0x9c6504",
+        "0x29e020",
+        "0x9c6532",
+        "0x235950",
+        "0x9c6d74",
+        "0x9c6d80"
+      ],
+      "third": [
+        "0x3bf288",
+        "0x3bf28d",
+        "0x9c654c",
+        "0x3ce22a",
+        "0x3cdd50",
+        "0x9c6559",
+        "0x3cd8a4",
+        "0x3cd380"
+      ],
+      "bounded_edits": [
+        "0x9c756e",
+        "0x9c7fd0",
+        "0x235510",
+        "0x9c7778",
+        "0x2358f0",
+        "0x9c7ea0",
+        "0x9c7eee"
+      ],
+      "visible_setters": [
+        "0x9c66fa",
+        "0x9c6747",
+        "0x9c682e",
+        "0x9c6963",
+        "0x9c69b0"
+      ]
+    },
+    "vector_sha256": "fcac7a39bfcf8dde4348d9631cb4d01ca19823cc4af34e54aded48c733151fc3",
+    "fixed_vector_input": "Fixed ELF slot 0/1 replay with instrumented Qt and named memory callbacks.",
+    "constructor_cases_in_original_recheck": 4,
+    "nested_amd_constructors": 8,
+    "wrapper_status_tail_cases_in_original_recheck": 12
+  },
+  "delta": "R6 fallback-power-refresh covered the first supply pair and fixed load-line readers. This rail view covers separate VSOC/Soc Offset, VDDIO/Misc Offset and the standalone MC Volt read, plus the conditional alternate backend and two ordinary first-button edits.",
+  "implementation": [
+    {
+      "path": "gui/core/r7_trx50_a.h",
+      "bytes": 357,
+      "sha256": "a33becc24f66a4d637fda7e8c91aea981389a184035ee66c8bc9372fc67b1c68"
+    },
+    {
+      "path": "gui/core/r7_trx50_a.cpp",
+      "bytes": 12160,
+      "sha256": "5bad64333d245a7b1f84d537f65e1ab940d2f318f7fa046c8722bc71321400c9"
+    },
+    {
+      "path": "gui/tests/r7_trx50_a_core_test.cpp",
+      "bytes": 10358,
+      "sha256": "bfabad491ea94e2cca083b578dcc26134077961d1d7a375040e04d750f45ce10"
+    }
+  ],
+  "unit_tests": {
+    "route_cases": 24,
+    "conversion_cases": 168,
+    "apply_and_pending_cases": 27,
+    "expected_rejections": 23,
+    "total_distinct": 242
+  },
+  "independent_comparison": {
+    "analyzer_vectors": {
+      "public_results": 168,
+      "typed_standalone_callbacks": 974,
+      "third_controller_events": 828,
+      "published_voltage_labels": 790,
+      "retained_voltage_labels": 50,
+      "ordered_UI_events": 1318
+    },
+    "additional_original_edits": {
+      "public_results": 14,
+      "typed_standalone_callbacks": 124,
+      "third_controller_events": 84,
+      "published_voltage_labels": 70,
+      "retained_voltage_labels": 0,
+      "ordered_UI_events": 126
+    },
+    "fixture_checks": {
+      "distinct_files": 3,
+      "public_decodes": 3,
+      "public_overrides": 2
+    },
+    "invalid_public_captures": 18
+  },
+  "comparison_method": "Regenerated the analyzer's 168 original vectors and compared serialized public C++ field order, raw values, decimal displays, visibility, selected backend, complete callback signatures, typed third-controller events, held status, retained labels and editor values. Fourteen additional original first-button executions cover both edit endpoints, independent single edits and combined normal pairs under each selected backend. The comparator builds public inputs from original scenario inputs only.",
+  "published_interface": {
+    "envelope": {
+      "schema": 1,
+      "board": "tr5",
+      "pci_vendor": 4130,
+      "dmi_product": "Pro WS trx50-SAGE WIFI"
+    },
+    "actions": [
+      "fallback-rail-refresh",
+      "fallback-rail-apply"
+    ],
+    "menu_gate": "AMD 0x1022/0x1002 with unmatched case-sensitive DMI plus Linux TR5 BDF or Shimada. Uppercase TRX50/WRX90E selects the separate main window.",
+    "units": "The original heading label_15 displays MV. The five readback labels show base-10 integer mV without a suffix. Captured parent returns already use mV. Standalone words use 125/32 mV per count. Third-controller VDDIO uses the low twelve bits of bytes 2..3 in its four-byte reply and a 5 mV step.",
+    "typed_source_selection": {
+      "probe_present": "Standalone page 0 VSOC/Soc Offset, standalone page 1 MC, third-controller VDDIO block and independent Misc Offset word.",
+      "probe_absent": "First parent's second-rail VSOC/Soc Offset, standalone page 1 MC, second parent's second-rail VDDIO/Misc Offset."
+    },
+    "input_contract": {
+      "source": "linux",
+      "probe_6c": "Boolean",
+      "backend_selector": "Optional captured uint32. Both constructor outcomes default to zero. Exactly 1 selects SmbusExecute. Every other input selects register.",
+      "standalone": "uint16 mc_word on both routes. Add uint16 soc_word and soc_offset_word for the present route. A missing/null input is allowed when its callback has not returned.",
+      "third": "Present route. vddio_cd is an array of exactly four captured bytes in source order. misc_offset_word is a separate uint16.",
+      "parents_mv": "Absent route. Signed 32-bit vsoc, soc_offset, vddio, misc_offset helper returns.",
+      "clock_readbacks": "CLK1 and CLK0 in MHz in setter order. Optional probe_d2 defaults to the analyzer's present probe. A false D2 retains the original hidden CLK0 setter.",
+      "edits": "Present-route Apply accepts lineEdit_2 (VSOC) and lineEdit_7 (MC Volt), independently or together. Empty text skips the field. Normal text represents 800..1500 mV. Nonempty edits quantize to words before acknowledgement and first refresh.",
+      "pending_read": "The present route accepts vsoc or soc_offset. Both routes accept mc. A named read selects its page and remains pending before its callback completes. Later samples may be absent.",
+      "prior_display": "Optional captured text for the five label names. When no prior label was recorded, the panel shows Previous value not captured."
+    },
+    "safe_backend": "The closed trace emits typed page-select, read-voltage, read-offset and ordinary voltage edit events. With a captured selector of one their named service IDs are 5, 6 and 7 and their lengths are 1, 2 and 2 bytes. Captures have no address or general command inputs.",
+    "fixtures": {
+      "apply": {
+        "file": "analysis/fixtures/r7-trx50-a-rails-apply.json",
+        "source_case": "apply-1-1001-1301",
+        "action": "fallback-rail-apply",
+        "route": "Third controller present. Explicit captured standalone selector 1.",
+        "edits": {
+          "lineEdit_2": "1001",
+          "lineEdit_7": "1301"
+        },
+        "editor_units": "mV",
+        "rows_in_original_order": [
+          [
+            "label_9",
+            "VSOC",
+            "256",
+            "1000"
+          ],
+          [
+            "label_10",
+            "VDDIO",
+            "41171",
+            "1300"
+          ],
+          [
+            "label_14",
+            "MC Volt",
+            "333",
+            "1300"
+          ],
+          [
+            "label_42",
+            "Soc Offset",
+            "2",
+            "0"
+          ],
+          [
+            "label_47",
+            "Misc Offset",
+            "65534",
+            "-3"
+          ]
+        ],
+        "notice": "Write / Applied! before refresh",
+        "outcome": "returned",
+        "override": {
+          "input": "lineEdit_2=1249",
+          "raw_label_9": "319",
+          "display_label_9": "1246",
+          "display_label_14": "1300"
+        }
+      },
+      "parents": {
+        "file": "analysis/fixtures/r7-trx50-a-rails-parents.json",
+        "source_case": "route-0-0",
+        "action": "fallback-rail-refresh",
+        "route": "Probe absent. Constructor default standalone selector 0.",
+        "rows_in_original_order": [
+          [
+            "label_9",
+            "VSOC",
+            "1051",
+            "1051"
+          ],
+          [
+            "label_10",
+            "VDDIO",
+            "1175",
+            "1175"
+          ],
+          [
+            "label_14",
+            "MC Volt",
+            "346",
+            "1351"
+          ],
+          [
+            "label_42",
+            "Soc Offset",
+            "17",
+            "0"
+          ],
+          [
+            "label_47",
+            "Misc Offset",
+            "-11",
+            "-11"
+          ]
+        ],
+        "outcome": "returned"
+      },
+      "pending": {
+        "file": "analysis/fixtures/r7-trx50-a-rails-pending.json",
+        "source_case": "hold-1-read-offset-0",
+        "action": "fallback-rail-refresh",
+        "route": "Third controller present. Captured selector 1. Standalone VSOC read returned, Soc Offset still pending.",
+        "differences_from_source_fixture": "Five distinct recorded previous labels replace the original replay's common previous sentinel. The capture omits as-yet unread third-controller results and the later MC sample.",
+        "ordered_completed_standalone": [
+          [
+            "select",
+            0,
+            0
+          ],
+          [
+            "read-voltage",
+            0,
+            257
+          ],
+          [
+            "select",
+            0,
+            0
+          ]
+        ],
+        "previous_voltage_displays": [
+          "980",
+          "1270",
+          "1320",
+          "-3",
+          "7"
+        ],
+        "clock_displays": [
+          "102",
+          "100"
+        ],
+        "outcome": "pending soc_offset"
+      }
+    }
+  },
+  "interpretation": [
+    "Signed offset words use one's complement. 65535 renders 0, 65534 renders -3. The VSOC pair selects voltage when 751..2299 mV inclusive or the offset is zero. MC directly displays its independent word with no VSOC suppression.",
+    "With probe present, VDDIO code 0 maps to 0. Nonzero codes display (code + 49) * 5 mV. Misc Offset is an independently sampled word with the same 125/32 scaling as the standalone offset.",
+    "Raw words and signed parent returns are preserved beside the original display even when a threshold hides the voltage or offset. An unreturned callback keeps all five prior voltage labels while both clock setters have already run."
+  ],
+  "risk_tiers": {
+    "read_only": "Imported, fixed artifact and typed telemetry. All route and UI observations are offline.",
+    "bounded_mock": "Two normal, independent in-memory voltage edits. Named pending callbacks and previous UI are deterministic.",
+    "operator_unverified": "Electrical identities and calibration, physical service activation/failure, and real-board acceptance."
+  },
+  "boundaries": [
+    "Both normal and engineering-sample AMD constructors initialize +0x58 to zero. Hardware or UI activation of value 1 remains unresolved. Only an explicit selector sample enables that branch.",
+    "Physical voltage calibration, additional board identities, physical service timeouts and failure readbacks remain unverified. A pending read represents an unreturned callback in the original execution prefix.",
+    "The published surface covers Linux fallback tr5_mb. The two normal standalone editors use ordinary decimal text from 800 to 1500 mV. This range describes the replay input space. The board's electrical limits remain unverified.",
+    "The probe-absent parent replies are independently captured signed mV inputs. Present-controller VDDIO and Misc Offset remain independently sampled after MC. Other first-button helpers and fields are outside this rail view.",
+    "The source comparisons used public C++ board decode/edit entry points with both proposed registrations in an isolated baseline dispatcher. Shared CLI/GUI registration, distribution builds and physical hardware are outside this run."
+  ]
+}

@@ -1,0 +1,4565 @@
+{
+  "schema": "octool.r7.z790-b.v1",
+  "platform": "Z790",
+  "track": "B",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "method": "SHA-256 pinned OCPak 1506 ELF and PE x86-64 instructions executed in Unicorn. The original Qt metadata selects the slots. Synthetic Qt calls supply ordinary decimal edits, observe text and visibility, and capture dialogs. All register interfaces terminate in fixed in-memory observations. Values 128 and 192 appear only in read-only byte-width fixtures.",
+  "comparison": "R6 B recovered selector behavior and ratios 5/6 in the ELF. R5 B recovered 17/18. This track executes both editions' visible constructors, four other in-range rows, separately named ring and Atom reports, and cache-limit data. The independent intelUncoreMinimum/Maximum functions in gui/core/intel_uncore.cpp at the baseline return seven-bit fields; the archived original report returns complete bytes.",
+  "topology_masks_for_normal_ordinals": [
+    "0x1",
+    "0x4",
+    "0x10"
+  ],
+  "legacy_quirk": {
+    "z790_ring_limits_pe_uses_hidden_core": "PE Write reads lineEdit_75 even while its label and input are hidden. For 9/10 it recovers the corresponding mask separately for the observed read and the captured write. ELF reads only the value entry and uses untargeted calls. Normal witnesses use three valid ordinals. For 7/8 PE also parses this hidden field but does not forward an ordinal to the dispatched helper.",
+    "z790_ocmb_ring_atom_pe_reads_after_ready": "ELF reports the low byte of the first ready sample. Both PE getters perform another read after ready and return its low byte; the two rows can therefore differ on identical supplied streams. The panel Atom member follows the same getter.",
+    "z790_legacy_ring_limit_read_keeps_eight_bits": "Both original cache-limit vector builders retain all eight bits for each field. Read-only captures with max=128 and min=192 distinguish the original values from the public Intel Uncore panel's seven-bit display at the R6 baseline."
+  },
+  "limits": [
+    "Only rows 7 through 10 have complete normal Write-slot observations here. Rows 7/8 stop their setter internals at the original helper entry; the UI returns from that mocked helper.",
+    "Each edition's read-only vector is [max, min], from bits 7:0 and 15:8. The ring candidate in the separate report uses only max. The rest of that report and untouched rows do not gain UI parity here.",
+    "Input conversion, vector growth, Qt publication and ostream boundaries are simulated. Client NVL/GNR flags are clear. Physical hardware acceptance, timing and firmware enforcement are unknown."
+  ],
+  "counts": {
+    "original_scenarios": 168,
+    "original_execution_windows": 186,
+    "raw_instruction_or_data_windows": 34,
+    "function_or_fragment_digests": 29,
+    "synthetic_public_application_cases": 0
+  },
+  "editions": {
+    "elf": {
+      "source": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "image_base": "0x0",
+        "qt_methods": {
+          "on_domain_2_currentIndexChanged": [
+            19,
+            1
+          ],
+          "on_pushButton_4_clicked": [
+            10,
+            0
+          ]
+        },
+        "four_option_jump_targets_rva": {
+          "7": "0x8526e0",
+          "8": "0x852690",
+          "9": "0x8526a0",
+          "10": "0x852498"
+        },
+        "setup_strings_by_instruction_rva": {
+          "0x83cfd1": "domain_2",
+          "0x83d053": "lineEdit_2",
+          "0x83d159": "pushButton_4",
+          "0x83e115": "label_68",
+          "0x83e197": "lineEdit_75",
+          "0x839093": "Core"
+        },
+        "function_spans": [
+          {
+            "name": "atom_get",
+            "rva": "0x375a00",
+            "size": 128,
+            "sha256": "889002f3b244ff251a85160e7f850086bc7c52fe318d22d472033e60bae09a18"
+          },
+          {
+            "name": "atom_panel",
+            "rva": "0x848c50",
+            "size": 13,
+            "sha256": "2d6496f5004381f3b154f368aaf7348787ccd99e72639a1a7122fe5d03e8ce14"
+          },
+          {
+            "name": "constructor",
+            "rva": "0x8497f0",
+            "size": 21492,
+            "sha256": "8b1a4a6f5e919d2dc9b08e13b627fa057c86d0b8c26b8fadc274978ad7c10aec"
+          },
+          {
+            "name": "limit_candidate",
+            "rva": "0x326c2d",
+            "size": 16,
+            "sha256": "f82e5d41f8db072aa405c075f5ab5c5f45bd9cca90436414d977d9855e5d6c9e"
+          },
+          {
+            "name": "limit_report",
+            "rva": "0x326d27",
+            "size": 64,
+            "sha256": "4adfc680a01b0d13d174dc832505aa36b5d778c38445831a363999d4c76cc932"
+          },
+          {
+            "name": "meta",
+            "rva": "0xa6eb90",
+            "size": 257,
+            "sha256": "6a7af7036181c7769a0e24b415b6a9d6447d42f3de1d4f0a6dd4049a9235f9ef"
+          },
+          {
+            "name": "meta_jump_table",
+            "rva": "0x1678e50",
+            "size": 80,
+            "sha256": "d4cb7d942fb0ec7249e29230b6bbddef2ac8b2f7fabf52788800c27f3ff76a45"
+          },
+          {
+            "name": "option_table",
+            "rva": "0x16609b0",
+            "size": 76,
+            "sha256": "f6827e33c10f5860c8a46a2a735f4d00b0b8da6e662068df2b40a0d190124a8d"
+          },
+          {
+            "name": "ratio_cache",
+            "rva": "0x39e970",
+            "size": 214,
+            "sha256": "0c33e51145e7a4913f9a47c823ac3bf102d8e4ef342edc284e3048ec92c94370"
+          },
+          {
+            "name": "ring_atom_report",
+            "rva": "0x264b78",
+            "size": 138,
+            "sha256": "ebbd0178bcb497900f5be8d69726b9e8d010e7c8363f2e85c985a62de9e69461"
+          },
+          {
+            "name": "ring_get",
+            "rva": "0x375860",
+            "size": 415,
+            "sha256": "75041e7d67413ada0bc1e43c3959e64cf0f64314c84561130ebdb94ec5afdc0b"
+          },
+          {
+            "name": "selector",
+            "rva": "0x8478a0",
+            "size": 93,
+            "sha256": "c1cbbf2ccfa3adf0aa9c558afb5ca6984025c7e4bbc1c93311303a2a81374740"
+          },
+          {
+            "name": "write",
+            "rva": "0x851f80",
+            "size": 2444,
+            "sha256": "3744c6e4f83a9373cdf29890be68ede6a37baa87ab5cae83263bf3ad76cba0ca"
+          }
+        ],
+        "instruction_windows": [
+          {
+            "name": "atom_label",
+            "rva": "0x15d520b",
+            "size": 22,
+            "bytes": "52645f3135306d61785f61746f6d5f726174696f2000"
+          },
+          {
+            "name": "client_atom_ready",
+            "rva": "0x375a53",
+            "size": 17,
+            "bytes": "e8789dffff8b44240485c078e80fb60424"
+          },
+          {
+            "name": "client_ring_ready",
+            "rva": "0x37593a",
+            "size": 34,
+            "bytes": "e8e19dffff904889ea4889debf50010000e8809effff8b44240485c078e80fb60424"
+          },
+          {
+            "name": "constructor_option_vector",
+            "rva": "0x84a0cc",
+            "size": 10,
+            "bytes": "ba13000000e8dab69dff"
+          },
+          {
+            "name": "constructor_selector_insert",
+            "rva": "0x84c1f3",
+            "size": 21,
+            "bytes": "8b7424104d89e84c89f14c89e24c89ffe868035800"
+          },
+          {
+            "name": "domain_2",
+            "rva": "0x83cfc5",
+            "size": 26,
+            "bytes": "4c89bd88010000ba08000000488d3583d0df004c89e7e8701ebf"
+          },
+          {
+            "name": "input_and_table",
+            "rva": "0x852014",
+            "size": 105,
+            "bytes": "83fb057467e8b2a65800ba0a00000031f64c89e7e873f7bd00488b7c24304189c58b0785c00f841903000083f8ff740ff0832f01488b7c24300f8405030000c744241800000000c744241c0000000083fb1c0f87f4010000488d153de9e0004863049a4801d03effe0"
+          },
+          {
+            "name": "label_68",
+            "rva": "0x83e109",
+            "size": 26,
+            "bytes": "4c89bd90020000ba08000000488d3543bddf004c89e7e82c0dbf"
+          },
+          {
+            "name": "label_core",
+            "rva": "0x83907e",
+            "size": 44,
+            "bytes": "4c8bab900200004c89e64889ef31c941b8ffffffff488d150d1de000e86168cd004889ee4c89efe866d55900"
+          },
+          {
+            "name": "lineEdit_2",
+            "rva": "0x83d047",
+            "size": 26,
+            "bytes": "4c89bd90010000ba0a000000488d35a10bdf004c89e7e8ee1dbf"
+          },
+          {
+            "name": "lineEdit_75",
+            "rva": "0x83e18b",
+            "size": 26,
+            "bytes": "4c89bd98020000ba0b000000488d35c6bedf004c89e7e8aa0cbf"
+          },
+          {
+            "name": "main_controls_constructor",
+            "rva": "0x8ec594",
+            "size": 5,
+            "bytes": "e857d2f5ff"
+          },
+          {
+            "name": "max_atom_dispatch",
+            "rva": "0x852690",
+            "size": 13,
+            "bytes": "4489efe80831b2ffe9c3fbffff"
+          },
+          {
+            "name": "max_ring_dispatch",
+            "rva": "0x8526e0",
+            "size": 13,
+            "bytes": "4489efe8982bb2ffe973fbffff"
+          },
+          {
+            "name": "ring_label",
+            "rva": "0x15d51f5",
+            "size": 22,
+            "bytes": "52645f3135306d61785f72696e675f726174696f2000"
+          },
+          {
+            "name": "ring_limit_max",
+            "rva": "0x852498",
+            "size": 55,
+            "bytes": "488d54241c488d742418bf20060000e824d3b1ff8b442418410fb6f58b54241cbf2006000030c009c689742418e856d2b1ffe991fdffff"
+          },
+          {
+            "name": "ring_limit_min",
+            "rva": "0x8526a0",
+            "size": 64,
+            "bytes": "488d54241c488d742418bf20060000450fb6ede818d1b1ff8b74241849c1e5088b54241cbf2006000081e6ff00ffff4409ee89742418e845d0b1ffe980fbffff"
+          }
+        ]
+      },
+      "items": [
+        "PL1",
+        "PL2",
+        "TAU",
+        "ICCMAX",
+        "ICCMAX Unlimit",
+        "OCMB Final VF Ratio",
+        "OCMB Max Per Core Ratio",
+        "OCMB Max Ring Ratio",
+        "OCMB Max Atom Ratio",
+        "Min Ring Ratio",
+        "Max Ring Ratio",
+        "OS Max Ratio",
+        "HWP Min Ratio",
+        "HWP Max Ratio",
+        "BCLK Aware",
+        "Disable Ring DownBin",
+        "Disable TVB Clipping",
+        "Disable TVB V Opt",
+        "Disable TVB Vmax Stress"
+      ],
+      "selection": [
+        {
+          "index": 0,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 3,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 4,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 5,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              false
+            ],
+            [
+              "label_68",
+              false
+            ]
+          ]
+        },
+        {
+          "index": 6,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 7,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 8,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 9,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 10,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 11,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 12,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 13,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 14,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 15,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 16,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 17,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 18,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            26
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            33
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            36
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2"
+          ],
+          "converted": [
+            44
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "read-limit",
+              null,
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              null,
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        }
+      ],
+      "limit_vectors": [
+        {
+          "capture": "0x1234000056780000",
+          "max_then_min": [
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "0x1234000056781830",
+          "max_then_min": [
+            48,
+            24
+          ]
+        },
+        {
+          "capture": "0x1234000056781a29",
+          "max_then_min": [
+            41,
+            26
+          ]
+        },
+        {
+          "capture": "0x1234000056782c2c",
+          "max_then_min": [
+            44,
+            44
+          ]
+        },
+        {
+          "capture": "0x1234000056782100",
+          "max_then_min": [
+            0,
+            33
+          ]
+        },
+        {
+          "capture": "0x1234000056780031",
+          "max_then_min": [
+            49,
+            0
+          ]
+        },
+        {
+          "capture": "0x1234000056782080",
+          "max_then_min": [
+            128,
+            32
+          ]
+        },
+        {
+          "capture": "0x123400005678c028",
+          "max_then_min": [
+            40,
+            192
+          ]
+        }
+      ],
+      "report_rows": [
+        {
+          "fixture": 0,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              38
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              31
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004126"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411f"
+            ]
+          ]
+        },
+        {
+          "fixture": 1,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              48
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              37
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004130"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004125"
+            ]
+          ]
+        },
+        {
+          "fixture": 2,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              44
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              34
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000412c"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004122"
+            ]
+          ]
+        },
+        {
+          "fixture": 3,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              0
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004100"
+            ]
+          ]
+        },
+        {
+          "fixture": 4,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              52
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              36
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004134"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004124"
+            ]
+          ]
+        },
+        {
+          "fixture": 5,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              0
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              29
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411d"
+            ]
+          ]
+        },
+        {
+          "fixture": 6,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              41
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              35
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004129"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004123"
+            ]
+          ]
+        },
+        {
+          "fixture": 7,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              31
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              28
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000411f"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411c"
+            ]
+          ]
+        }
+      ],
+      "panel_refresh": [
+        {
+          "fixture": 0,
+          "member_0x40": 31,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411f"
+            ]
+          ]
+        },
+        {
+          "fixture": 1,
+          "member_0x40": 37,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004125"
+            ]
+          ]
+        },
+        {
+          "fixture": 2,
+          "member_0x40": 34,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004122"
+            ]
+          ]
+        },
+        {
+          "fixture": 3,
+          "member_0x40": 0,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004100"
+            ]
+          ]
+        },
+        {
+          "fixture": 4,
+          "member_0x40": 36,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004124"
+            ]
+          ]
+        },
+        {
+          "fixture": 5,
+          "member_0x40": 29,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411d"
+            ]
+          ]
+        },
+        {
+          "fixture": 6,
+          "member_0x40": 35,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004123"
+            ]
+          ]
+        },
+        {
+          "fixture": 7,
+          "member_0x40": 28,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411c"
+            ]
+          ]
+        }
+      ],
+      "limit_report": [
+        {
+          "fixture": 0,
+          "ocmb_candidate": 38,
+          "limit_capture": "0x0000000000001630",
+          "max_then_min": [
+            48,
+            22
+          ],
+          "combined_report_candidate": 38,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004126"
+            ]
+          ]
+        },
+        {
+          "fixture": 1,
+          "ocmb_candidate": 48,
+          "limit_capture": "0x000000000000192c",
+          "max_then_min": [
+            44,
+            25
+          ],
+          "combined_report_candidate": 44,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004130"
+            ]
+          ]
+        },
+        {
+          "fixture": 2,
+          "ocmb_candidate": 44,
+          "limit_capture": "0x0000000000001f2c",
+          "max_then_min": [
+            44,
+            31
+          ],
+          "combined_report_candidate": 44,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000412c"
+            ]
+          ]
+        },
+        {
+          "fixture": 3,
+          "ocmb_candidate": 0,
+          "limit_capture": "0x0000000000001427",
+          "max_then_min": [
+            39,
+            20
+          ],
+          "combined_report_candidate": 39,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ]
+          ]
+        },
+        {
+          "fixture": 4,
+          "ocmb_candidate": 52,
+          "limit_capture": "0x0000000000001130",
+          "max_then_min": [
+            48,
+            17
+          ],
+          "combined_report_candidate": 48,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004134"
+            ]
+          ]
+        },
+        {
+          "fixture": 5,
+          "ocmb_candidate": 0,
+          "limit_capture": "0x000000000000132d",
+          "max_then_min": [
+            45,
+            19
+          ],
+          "combined_report_candidate": 45,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ]
+          ]
+        },
+        {
+          "fixture": 6,
+          "ocmb_candidate": 41,
+          "limit_capture": "0x0000000000001800",
+          "max_then_min": [
+            0,
+            24
+          ],
+          "combined_report_candidate": 0,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004129"
+            ]
+          ]
+        },
+        {
+          "fixture": 7,
+          "ocmb_candidate": 31,
+          "limit_capture": "0x000000000000122f",
+          "max_then_min": [
+            47,
+            18
+          ],
+          "combined_report_candidate": 31,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000411f"
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "constructor": 1,
+        "visibility": 19,
+        "safe_actions": 32,
+        "ring_limit_vector": 8,
+        "two_row_report": 8,
+        "atom_refresh_member": 8,
+        "ring_report_candidate": 8
+      },
+      "original_scenarios": 84,
+      "original_execution_windows": 93
+    },
+    "pe": {
+      "source": {
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "image_base": "0x140000000",
+        "qt_methods": {
+          "on_domain_2_currentIndexChanged": [
+            19,
+            1
+          ],
+          "on_pushButton_4_clicked": [
+            10,
+            0
+          ]
+        },
+        "four_option_jump_targets_rva": {
+          "7": "0x7f4869",
+          "8": "0x7f4875",
+          "9": "0x7f4881",
+          "10": "0x7f48e0"
+        },
+        "setup_strings_by_instruction_rva": {
+          "0x7fad4a": "domain_2",
+          "0x7fadf2": "lineEdit_2",
+          "0x7faf43": "pushButton_4",
+          "0x8021e6": "label_68",
+          "0x80228e": "lineEdit_75",
+          "0x7f8bb9": "Core"
+        },
+        "function_spans": [
+          {
+            "name": "atom_get",
+            "rva": "0x260570",
+            "size": 140,
+            "sha256": "bc45843f78728bcd0f210a1f41e0616e08604db6784cb43fe782b27961e0bf40"
+          },
+          {
+            "name": "atom_panel",
+            "rva": "0x7f6e28",
+            "size": 8,
+            "sha256": "0e1dfd9a36cb10eb448110c73c8b71f7faf8a31fd7b32925184a200196a7a5eb"
+          },
+          {
+            "name": "constructor_at",
+            "rva": "0x1dfab0",
+            "size": 42,
+            "sha256": "73b27b636bc21095992757a9e23a3e6bada7630450a7501eef0782b012693206"
+          },
+          {
+            "name": "constructor_insert",
+            "rva": "0x7ee510",
+            "size": 145,
+            "sha256": "f40addd6ae8b401303b66269b2a926ca03a819d5e361fce4dadc92ff17c126e3"
+          },
+          {
+            "name": "constructor_strings",
+            "rva": "0x7eb89b",
+            "size": 1151,
+            "sha256": "a08fef3f6d1a109e6db211cd6968ed879152f7a2ed395af83240f4301ac054ad"
+          },
+          {
+            "name": "limit_candidate",
+            "rva": "0x2361bd",
+            "size": 12,
+            "sha256": "f8bf9f0fc190c1193b4c6fba8a7c343991513c76138157bdbb1c13142cc63b6b"
+          },
+          {
+            "name": "limit_report",
+            "rva": "0x23636b",
+            "size": 59,
+            "sha256": "cb788c04745e5c4861b96596af7bc7568b7de7f5d8fee113bcf9e3b611225362"
+          },
+          {
+            "name": "meta",
+            "rva": "0xd93e30",
+            "size": 160,
+            "sha256": "3077955fccaf6bc043514a3650a091db2d137f293966b84683c4e5779585685d"
+          },
+          {
+            "name": "meta_jump_table",
+            "rva": "0xd93ed0",
+            "size": 80,
+            "sha256": "1c20a37328cd10a5dc0b651ae60035e9d74c79e4bc42bd746cc90fdb568a3bb6"
+          },
+          {
+            "name": "option_table",
+            "rva": "0x7f4ab4",
+            "size": 76,
+            "sha256": "8bc7c5ad84d86c3b9c2a2440a208305f84ec90efb31ae1df928bb3effb484d0e"
+          },
+          {
+            "name": "ratio_cache",
+            "rva": "0x263b10",
+            "size": 156,
+            "sha256": "8b58f28d3fe0e8c9b9fd4d3f471891e65b960e339417ea5afa8769af7b6457d2"
+          },
+          {
+            "name": "ring_atom_report",
+            "rva": "0x2309a1",
+            "size": 132,
+            "sha256": "3e1438f180328bee4f53fff63d751521c0d1a384c4aab8df6e7aa1265a2a521c"
+          },
+          {
+            "name": "ring_get",
+            "rva": "0x260900",
+            "size": 354,
+            "sha256": "6263caabd658d4c70951692b908c41b39e961c55893580d93eb8ae8b8a3d4246"
+          },
+          {
+            "name": "selector",
+            "rva": "0x7eeb70",
+            "size": 76,
+            "sha256": "a368cce891550687fb5298c1aa066c45a869c5872c40e3a34f61d1bd072466a6"
+          },
+          {
+            "name": "topology_mask",
+            "rva": "0x4df400",
+            "size": 42,
+            "sha256": "6b28efbf14ec26fb67953039ae99773d4a84b3c7a0a6fe33bef7d9f008349dc9"
+          },
+          {
+            "name": "write",
+            "rva": "0x7f43b0",
+            "size": 1796,
+            "sha256": "f263b9e82ed6182c0a279bb9cfe4610713a189d6fed66baaa1e7495978f67c99"
+          }
+        ],
+        "instruction_windows": [
+          {
+            "name": "atom_label",
+            "rva": "0xfa8488",
+            "size": 22,
+            "bytes": "52645f3135306d61785f61746f6d5f726174696f2000"
+          },
+          {
+            "name": "client_atom_ready_extra",
+            "rva": "0x2605a5",
+            "size": 82,
+            "bytes": "e8e681e0fff744243000000080742a0f1f40000f1f8400000000004c8d442430b950010000488d542438e8bc81e0fff74424300000008075e24c8d442430b950010000488d542438e89e81e0ff0fb6442438"
+          },
+          {
+            "name": "client_ring_ready_extra",
+            "rva": "0x260a11",
+            "size": 70,
+            "bytes": "e87a7de0fff744243000000080741e4c8d442430488d542438b950010000e85c7de0fff74424300000008075e24c8d442430488d542438b950010000e83e7de0ff0fb6442438"
+          },
+          {
+            "name": "constructor_to_setup",
+            "rva": "0x7ebdef",
+            "size": 5,
+            "bytes": "e82cce0000"
+          },
+          {
+            "name": "domain_2",
+            "rva": "0x7fad3d",
+            "size": 26,
+            "bytes": "48899e9001000041b8ffffffff488d15cf718400488d8dc80000"
+          },
+          {
+            "name": "hidden_core_conversion_and_route",
+            "rva": "0x7f45ba",
+            "size": 119,
+            "bytes": "498b86f8020000488d5550488b8820070000ff15c65479009033d2448d420a488bc8ff15163179004863f0488d4d50ff1521347900498b96f8000000492b96f0000000488d4aff4533e4483bf1410f47f444896540448965484183ff1c0f87f30300004c8d05dcb980ff438b8cb8b44a7f004903c8ffe1"
+          },
+          {
+            "name": "label_68",
+            "rva": "0x8021d9",
+            "size": 26,
+            "bytes": "48899e1807000041b8ffffffff488d15235e8200488d8d480600"
+          },
+          {
+            "name": "label_core",
+            "rva": "0x7f8ba5",
+            "size": 51,
+            "bytes": "7800488b9f18070000c7442420ffffffff4533c94c8d0518f67a00488d15c9928400488d8d98000000ff1544ed780090488bd0"
+          },
+          {
+            "name": "lineEdit_2",
+            "rva": "0x7fade5",
+            "size": 26,
+            "bytes": "48899e9801000041b8ffffffff488d150f318000488d8dd00000"
+          },
+          {
+            "name": "lineEdit_75",
+            "rva": "0x802281",
+            "size": 26,
+            "bytes": "48899e2007000041b8ffffffff488d1523fd8200488d8d500600"
+          },
+          {
+            "name": "main_controls_constructor",
+            "rva": "0xbddd68",
+            "size": 5,
+            "bytes": "e8f3d9c0ff"
+          },
+          {
+            "name": "max_atom_dispatch",
+            "rva": "0x7f4875",
+            "size": 12,
+            "bytes": "8bcfe8043ba7ffe98f010000"
+          },
+          {
+            "name": "max_ring_dispatch",
+            "rva": "0x7f4869",
+            "size": 12,
+            "bytes": "8bcfe8c03ba7ffe99b010000"
+          },
+          {
+            "name": "ring_label",
+            "rva": "0xfa8470",
+            "size": 22,
+            "bytes": "52645f3135306d61785f72696e675f726174696f2000"
+          },
+          {
+            "name": "ring_limit_max",
+            "rva": "0x7f48e0",
+            "size": 50,
+            "bytes": "8bd6498d8eb8000000e812abceff4c8bc84c8d4548488d5540b920060000e88d3f87ff8b554081e200ffffff400fb6c7eba2"
+          },
+          {
+            "name": "ring_limit_min",
+            "rva": "0x7f4881",
+            "size": 95,
+            "bytes": "8bd6498d8eb8000000e871abceff4c8bc84c8d4548488d5540b920060000e8ec3f87ff8b554081e2ff00ffff400fb6c7c1e0080bc28945408bd6498d8eb8000000e839abceffb9200600004c8bc8448b45488b5540e8554a87ffe930010000"
+          },
+          {
+            "name": "setup_to_translation",
+            "rva": "0x802e6c",
+            "size": 5,
+            "bytes": "e83f41ffff"
+          }
+        ]
+      },
+      "items": [
+        "PL1",
+        "PL2",
+        "TAU",
+        "ICCMAX",
+        "ICCMAX Unlimit",
+        "OCMB Final VF Ratio",
+        "OCMB Max Per Core Ratio",
+        "OCMB Max Ring Ratio",
+        "OCMB Max Atom Ratio",
+        "Min Ring Ratio",
+        "Max Ring Ratio",
+        "OS Max Ratio",
+        "HWP Min Ratio",
+        "HWP Max Ratio",
+        "BCLK Aware",
+        "Disable Ring DownBin",
+        "Disable TVB Clipping",
+        "Disable TVB V Opt",
+        "Disable TVB Vmax Stress"
+      ],
+      "selection": [
+        {
+          "index": 0,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 3,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 4,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 5,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              false
+            ],
+            [
+              "label_68",
+              false
+            ]
+          ]
+        },
+        {
+          "index": 6,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 7,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 8,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 9,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 10,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 11,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 12,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 13,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 14,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 15,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 16,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 17,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        },
+        {
+          "index": 18,
+          "set_hidden": [
+            [
+              "lineEdit_75",
+              true
+            ],
+            [
+              "label_68",
+              true
+            ]
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            1
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            1
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 36,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            2
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              36
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 7,
+          "value": 44,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            2
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Ring Ratio",
+              44
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            0
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            1
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            1
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 26,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            2
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              26
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 8,
+          "value": 33,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            2
+          ],
+          "topology_lookups": [],
+          "observed": [
+            [
+              "helper-entry",
+              "OCMB Max Atom Ratio",
+              33
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            1
+          ],
+          "topology_lookups": [
+            1,
+            1
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x4",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x4",
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            1
+          ],
+          "topology_lookups": [
+            1,
+            1
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x4",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x4",
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 26,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            26,
+            2
+          ],
+          "topology_lookups": [
+            2,
+            2
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x10",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x10",
+              "0x0000000000001a30"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 9,
+          "value": 33,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            33,
+            2
+          ],
+          "topology_lookups": [
+            2,
+            2
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x10",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x10",
+              "0x0000000000002130"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "0",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            0
+          ],
+          "topology_lookups": [
+            0,
+            0
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x1",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x1",
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            1
+          ],
+          "topology_lookups": [
+            1,
+            1
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x4",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x4",
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "1",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            1
+          ],
+          "topology_lookups": [
+            1,
+            1
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x4",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x4",
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 36,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            36,
+            2
+          ],
+          "topology_lookups": [
+            2,
+            2
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x10",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x10",
+              "0x0000000000001c24"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        },
+        {
+          "index": 10,
+          "value": 44,
+          "core_text": "2",
+          "edit_reads": [
+            "lineEdit_2",
+            "lineEdit_2",
+            "lineEdit_75"
+          ],
+          "converted": [
+            44,
+            2
+          ],
+          "topology_lookups": [
+            2,
+            2
+          ],
+          "observed": [
+            [
+              "read-limit",
+              "0x10",
+              "0x0000000000001c30"
+            ],
+            [
+              "mock-limit",
+              "0x10",
+              "0x0000000000001c2c"
+            ]
+          ],
+          "dialog": [
+            "Write",
+            "Applied!"
+          ]
+        }
+      ],
+      "limit_vectors": [
+        {
+          "capture": "0x1234000056780000",
+          "max_then_min": [
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "0x1234000056781830",
+          "max_then_min": [
+            48,
+            24
+          ]
+        },
+        {
+          "capture": "0x1234000056781a29",
+          "max_then_min": [
+            41,
+            26
+          ]
+        },
+        {
+          "capture": "0x1234000056782c2c",
+          "max_then_min": [
+            44,
+            44
+          ]
+        },
+        {
+          "capture": "0x1234000056782100",
+          "max_then_min": [
+            0,
+            33
+          ]
+        },
+        {
+          "capture": "0x1234000056780031",
+          "max_then_min": [
+            49,
+            0
+          ]
+        },
+        {
+          "capture": "0x1234000056782080",
+          "max_then_min": [
+            128,
+            32
+          ]
+        },
+        {
+          "capture": "0x123400005678c028",
+          "max_then_min": [
+            40,
+            192
+          ]
+        }
+      ],
+      "report_rows": [
+        {
+          "fixture": 0,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              46
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              36
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004126"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000522e"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411f"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005224"
+            ]
+          ]
+        },
+        {
+          "fixture": 1,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              41
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              34
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004130"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005229"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004125"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005222"
+            ]
+          ]
+        },
+        {
+          "fixture": 2,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              44
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              34
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000412c"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000522c"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004122"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005222"
+            ]
+          ]
+        },
+        {
+          "fixture": 3,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              0
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005200"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005200"
+            ]
+          ]
+        },
+        {
+          "fixture": 4,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              0
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              32
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004134"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005200"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004124"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005220"
+            ]
+          ]
+        },
+        {
+          "fixture": 5,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              55
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              30
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005237"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411d"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000521e"
+            ]
+          ]
+        },
+        {
+          "fixture": 6,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              42
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              36
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004129"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000522a"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004123"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005224"
+            ]
+          ]
+        },
+        {
+          "fixture": 7,
+          "rows": [
+            [
+              "Rd_150max_ring_ratio ",
+              33
+            ],
+            [
+              "Rd_150max_atom_ratio ",
+              29
+            ]
+          ],
+          "events": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000411f"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005221"
+            ],
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411c"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000521d"
+            ]
+          ]
+        }
+      ],
+      "panel_refresh": [
+        {
+          "fixture": 0,
+          "member_0x40": 36,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411f"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005224"
+            ]
+          ]
+        },
+        {
+          "fixture": 1,
+          "member_0x40": 34,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004125"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005222"
+            ]
+          ]
+        },
+        {
+          "fixture": 2,
+          "member_0x40": 34,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004122"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005222"
+            ]
+          ]
+        },
+        {
+          "fixture": 3,
+          "member_0x40": 0,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005200"
+            ]
+          ]
+        },
+        {
+          "fixture": 4,
+          "member_0x40": 32,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004124"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005220"
+            ]
+          ]
+        },
+        {
+          "fixture": 5,
+          "member_0x40": 30,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411d"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000521e"
+            ]
+          ]
+        },
+        {
+          "fixture": 6,
+          "member_0x40": 36,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000004123"
+            ],
+            [
+              "atom",
+              "read",
+              "0x0000000000005224"
+            ]
+          ]
+        },
+        {
+          "fixture": 7,
+          "member_0x40": 29,
+          "events": [
+            [
+              "atom",
+              "request"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "atom",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000411c"
+            ],
+            [
+              "atom",
+              "read",
+              "0x000000000000521d"
+            ]
+          ]
+        }
+      ],
+      "limit_report": [
+        {
+          "fixture": 0,
+          "ocmb_candidate": 46,
+          "limit_capture": "0x0000000000001630",
+          "max_then_min": [
+            48,
+            22
+          ],
+          "combined_report_candidate": 46,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004126"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000522e"
+            ]
+          ]
+        },
+        {
+          "fixture": 1,
+          "ocmb_candidate": 41,
+          "limit_capture": "0x000000000000192c",
+          "max_then_min": [
+            44,
+            25
+          ],
+          "combined_report_candidate": 41,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004130"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005229"
+            ]
+          ]
+        },
+        {
+          "fixture": 2,
+          "ocmb_candidate": 44,
+          "limit_capture": "0x0000000000001f2c",
+          "max_then_min": [
+            44,
+            31
+          ],
+          "combined_report_candidate": 44,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000412c"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000522c"
+            ]
+          ]
+        },
+        {
+          "fixture": 3,
+          "ocmb_candidate": 0,
+          "limit_capture": "0x0000000000001427",
+          "max_then_min": [
+            39,
+            20
+          ],
+          "combined_report_candidate": 39,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005200"
+            ]
+          ]
+        },
+        {
+          "fixture": 4,
+          "ocmb_candidate": 0,
+          "limit_capture": "0x0000000000001130",
+          "max_then_min": [
+            48,
+            17
+          ],
+          "combined_report_candidate": 48,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004134"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005200"
+            ]
+          ]
+        },
+        {
+          "fixture": 5,
+          "ocmb_candidate": 55,
+          "limit_capture": "0x000000000000132d",
+          "max_then_min": [
+            45,
+            19
+          ],
+          "combined_report_candidate": 45,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004100"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005237"
+            ]
+          ]
+        },
+        {
+          "fixture": 6,
+          "ocmb_candidate": 42,
+          "limit_capture": "0x0000000000001800",
+          "max_then_min": [
+            0,
+            24
+          ],
+          "combined_report_candidate": 0,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000004129"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000522a"
+            ]
+          ]
+        },
+        {
+          "fixture": 7,
+          "ocmb_candidate": 33,
+          "limit_capture": "0x000000000000122f",
+          "max_then_min": [
+            47,
+            18
+          ],
+          "combined_report_candidate": 33,
+          "events_before_limit_read": [
+            [
+              "ring",
+              "request"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785600"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785601"
+            ],
+            [
+              "ring",
+              "read",
+              "0x8000000000785602"
+            ],
+            [
+              "ring",
+              "read",
+              "0x000000000000411f"
+            ],
+            [
+              "ring",
+              "read",
+              "0x0000000000005221"
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "constructor": 1,
+        "visibility": 19,
+        "safe_actions": 32,
+        "ring_limit_vector": 8,
+        "two_row_report": 8,
+        "atom_refresh_member": 8,
+        "ring_report_candidate": 8
+      },
+      "original_scenarios": 84,
+      "original_execution_windows": 93
+    }
+  }
+}

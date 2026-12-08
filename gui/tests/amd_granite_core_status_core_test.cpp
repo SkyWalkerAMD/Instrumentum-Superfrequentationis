@@ -54,7 +54,7 @@ void originalInstructionOracles() {
 void exactLength() {
     const auto bytes=oracle::bytes(oracle::vectors[0]);
     for(std::size_t length=0;length<bytes.size();++length)
-        unpublished(decodeAmdGraniteCoreStatus(std::vector<std::uint8_t>(bytes.begin(),bytes.begin()+length)));
+        unpublished(decodeAmdGraniteCoreStatus(std::vector<std::uint8_t>(bytes.data(),bytes.data()+length)));
     for(std::size_t length:{std::size_t(529),std::size_t(532),std::size_t(1056)}) {
         auto extended=bytes;extended.resize(length);unpublished(decodeAmdGraniteCoreStatus(extended));
     }

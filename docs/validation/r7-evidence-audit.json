@@ -1,0 +1,1966 @@
+{
+  "schema": "octool.r7.evidence-audit.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "implementation_commit": "ae3f0e18e069431663eeaf993e9e42478bb10169",
+  "implementation_tree": "b28d817de4148e47b729b7d19af1f75c430bd71d",
+  "product_fingerprint": {
+    "code_and_fixture_paths": 394,
+    "sha256": "436094b6f837b7a8f27121041145e70a37d778e3af9e17b3e3654552c5067b3a"
+  },
+  "verifier_sha256_lf": "4c058061a509e74a6bf3574b6e9ea27bef18192ef8b497caa557d0a2d683d9bd",
+  "hardware_accessed": false,
+  "totals": {
+    "platform_original_reports": 24,
+    "global_original_reports": 8,
+    "baseline_inventories": 6,
+    "compiled_edition_state_reports": 12,
+    "compiled_cross_board_reports": 4,
+    "exact_report_byte_comparisons": 54,
+    "report_byte_discrepancies": 0,
+    "platform_primary_original_operations": 8284,
+    "global_primary_original_operations": 2391,
+    "edition_state_primary_original_operations": 830,
+    "edition_state_compiled_product_cases": 13079,
+    "cross_board_primary_original_operations": 934,
+    "cross_board_archived_samples": 9,
+    "cross_board_compiled_product_cases": 1566,
+    "firmware_independent_decoder_instructions": 56,
+    "indexed_product_simulation_reports": 28
+  },
+  "fixed_inputs": {
+    "elf": {
+      "bytes": 34184360,
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "linux_zip": {
+      "bytes": 54688888,
+      "sha256": "02fd2ae0534c86aed23cb5470fb2520b0772f4421c6ed1c966665d171313b53b"
+    },
+    "mbec": {
+      "bytes": 131072,
+      "sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6"
+    },
+    "mp5": {
+      "bytes": 262144,
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+    },
+    "peter_kernel.ko": {
+      "bytes": 495968,
+      "sha256": "4538764d874c39641106f8e3b3d97f0e6a6b02f1d27ba538e79dea1472b4a026"
+    },
+    "peter_kernel_new.ko": {
+      "bytes": 531808,
+      "sha256": "405b5a59b1a80a21e246f9cae90c112a232574978097a0aeaaafb8f71581322f"
+    },
+    "peter_kernel_old.ko": {
+      "bytes": 442312,
+      "sha256": "955be8f274f831d77ae259cad45a19ad663f3c62de93c0b565c3d35cc2c8d975"
+    },
+    "qtcore": {
+      "bytes": 5979824,
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+    },
+    "qtwidgets": {
+      "bytes": 5575856,
+      "sha256": "9e38324e796eb66200498dbfdcda8ac92f92155a9accdc6c97f92f475ea4c8c2"
+    },
+    "smu": {
+      "bytes": 262144,
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+    },
+    "windows": {
+      "bytes": 72948688,
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "wrx90_cap": {
+      "bytes": 33558528,
+      "sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db"
+    },
+    "x870e_cap": {
+      "bytes": 33558528,
+      "sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9"
+    }
+  },
+  "count_scope": [
+    "Each original report contributes one independent generation. The counted paths identify the exact operation and edition. An operation can be a normal UI action, fixed firmware sequence, or separately invoked helper. Individual instruction visits and nested calls have their own source counters.",
+    "The six inventories describe the earlier baseline. Their platform-specific counts include metadata, native calls and observations with different units.",
+    "Edition and state cases count one complete run per suite. The archived observation fields retain their source units, including distinct captures and repeated C++ comparisons. Comparisons of fields, ordered records and scalar properties are recorded separately.",
+    "The Z790 C report rechecks four prior channel displays and two original publication windows. It contributes zero new original executions. The firmware verifier independently cross-checks five original reports already included above.",
+    "Cross-board reports exercise additional mixed sequences. Their native calls, observation reuse and compiled product cases have separate totals. Historical compiler repetitions and the supplementary W790 public reruns are excluded from those totals.",
+    "The 28 implementation report digests identify the delivered simulation evidence. Their previously published test counts are excluded from this replay audit."
+  ],
+  "digest_scope": "Generated JSON and the corresponding tracked JSON must be identical UTF-8 bytes ending in LF. Fixed images use their source bytes. Verifier source and the implementation report index use LF for repository text.",
+  "reproduce": {
+    "work": "Use one private directory beneath .tmp-codex as $WORK. Run from the repository root with the fixed inputs and Python replay dependencies available.",
+    "product": "Set $CORE to the registered octool_core static library and $CXX to its matching compiler. The W790/W890 cross-board report identifies the measured timestamp-free host probe and Clang build. The Z790 state verifier can build both Linux binaries from the ordinary source checkout using --build-dir.",
+    "host_commands": [
+      "python -B analysis/tools/check-r7-evidence.py originals --work $WORK",
+      "python -B analysis/tools/check-r7-evidence.py inventories --work $WORK",
+      "python -B analysis/tools/check-r7-evidence.py reviews --work $WORK --cxx $CXX --core $CORE --only wrx90-edition wrx90-state w790-edition w790-state w890-edition w890-state trx50-edition trx50-state z790-edition x870e-edition x870e-state",
+      "python -B analysis/tools/check-r7-evidence.py cross --work $WORK --cxx $CXX --core $CORE",
+      "python -B analysis/tools/check-r7-evidence.py w790-public --work $WORK --cxx $CXX --core $CORE",
+      "python -B analysis/tools/check-r7-evidence.py firmware --work $WORK"
+    ],
+    "linux_command": "python3 -B analysis/tools/check-r7-evidence.py reviews --work $WORK --only z790-state",
+    "linux_state": "Use Ubuntu 24.04 x86-64, CMake 3.28.3 and GCC/G++ 13.3.0 for the recorded binary hashes. The Linux stage builds both programs from source. Copy its r7-z790-state.json and z790-state.run.json into the host audit directory.",
+    "compare": "python -B analysis/tools/check-r7-evidence.py collect --work $WORK --check docs/validation/r7-evidence-audit.json"
+  },
+  "platform_originals": {
+    "wrx90-a": {
+      "report": "docs/validation/r7-wrx90-a-rea.json",
+      "bytes": 46221,
+      "sha256": "a4a9702f85e7eef78cd5d7134f63b6e8f44d6bb8315b8f4db80805f5ade1ae7a",
+      "verifier": "analysis/tools/replay-r7-wrx90-a.py",
+      "verifier_sha256_lf": "47f5b5cff483d54ed9a9f4b8090381efd72b171e30fee49c5db75bbf211a4751",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-wrx90-a.py",
+        "--output",
+        "$WORK/r7-wrx90-a-rea.json"
+      ],
+      "fresh_original_operations": 3693,
+      "counted_operations": {
+        "original_scenarios": 893,
+        "host_application.original_conversion_cases": 2800
+      },
+      "supplemental_measures_excluded_from_total": {
+        "host_application.paired_edit_integers": 1400,
+        "host_application.execution_segments": 5600
+      }
+    },
+    "wrx90-b": {
+      "report": "docs/validation/r7-wrx90-b-rea.json",
+      "bytes": 48695,
+      "sha256": "aa3449e4e584245844292e060ef0dccb0bdd9f8452c78c888ebf2abc40fb108f",
+      "verifier": "analysis/tools/replay-r7-wrx90-b.py",
+      "verifier_sha256_lf": "2e48e3b95ec7cd01b31fb341d3e3c66609d23835d76a8b4d4598060527da2100",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-wrx90-b.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-wrx90-b-rea.json"
+      ],
+      "fresh_original_operations": 26,
+      "counted_operations": {
+        "counts.elf_viewer_refreshes": 8,
+        "counts.windows_viewer_refreshes": 9,
+        "counts.windows_worker_sweeps_or_prefixes": 9
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.original_integer_formatter_inputs_per_edition": 256,
+        "counts.original_row_formatter_inputs_per_edition": 16
+      }
+    },
+    "wrx90-c": {
+      "report": "docs/validation/r7-wrx90-c-rea.json",
+      "bytes": 206177,
+      "sha256": "0523180ee3447038fe09c78fc2d16d145fec461b089922765b52b868c3298c15",
+      "verifier": "analysis/tools/replay-r7-wrx90-c.py",
+      "verifier_sha256_lf": "d70aefe99f660a87eba5355f8012a39426e53e1b538b663568da6c23c97b1473",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-wrx90-c.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-wrx90-c-rea.json"
+      ],
+      "fresh_original_operations": 107,
+      "counted_operations": {
+        "counts.constructors_including_first_refresh": 19,
+        "counts.metacall_slot_0": 88
+      }
+    },
+    "wrx90-d": {
+      "report": "docs/validation/r7-wrx90-d-rea.json",
+      "bytes": 66393,
+      "sha256": "f0e1cb6584b864dde9c22964df2db492fa52324484540b7665f1aabf554432c6",
+      "verifier": "analysis/tools/replay-r7-wrx90-d.py",
+      "verifier_sha256_lf": "bbfc40d68c166a313af31f924c452f56eb75ac007ca69247831fbf6375d02527",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-wrx90-d.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-wrx90-d-rea.json"
+      ],
+      "fresh_original_operations": 6,
+      "counted_operations": {
+        "counts.elf.process_sequences": 3,
+        "counts.pe.process_sequences": 3
+      }
+    },
+    "w790-a": {
+      "report": "docs/validation/r7-w790-a-rea.json",
+      "bytes": 114600,
+      "sha256": "bedbb3dacc778cd576cf8b6671d34c682c8210321f6f77481bbd5b8f81999abb",
+      "verifier": "analysis/tools/replay-r7-w790-a.py",
+      "verifier_sha256_lf": "3a04e68c2f780b2969994e8fc6b1de38d33f4149d2052a15e7c8e3e72609f633",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w790-a.py",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-w790-a-rea.json"
+      ],
+      "fresh_original_operations": 86,
+      "counted_operations": {
+        "counts.original_top_level_apply": 72,
+        "counts.original_top_level_refresh": 14
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.original_ctor_prefixes": 4,
+        "counts.original_grid_slices": 76,
+        "counts.original_qt_unsigned_conversions.elf": 38,
+        "counts.original_qt_unsigned_conversions.pe": 38,
+        "counts.original_caller_cap_slices": 12,
+        "counts.original_nested_refresh": 72
+      }
+    },
+    "w790-b": {
+      "report": "docs/validation/r7-w790-b-rea.json",
+      "bytes": 111733,
+      "sha256": "79281b5e1cc2247c1d4506f9404d740b0884629160c070adc0c73a64dde99e12",
+      "verifier": "analysis/tools/replay-r7-w790-b.py",
+      "verifier_sha256_lf": "a02a65830199fd1344c040a7818c780b50bf12be6bc991216bee7da35cbe1b38",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w790-b.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-w790-b-rea.json"
+      ],
+      "fresh_original_operations": 124,
+      "counted_operations": {
+        "counts.original_slot_runs": 124
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.original_constructor_address_prefixes": 2,
+        "counts.original_numeric_fragments": 16384,
+        "counts.original_caller_handoffs": 20
+      }
+    },
+    "w790-c": {
+      "report": "docs/validation/r7-w790-c-rea.json",
+      "bytes": 86440,
+      "sha256": "faf5674d63cd0e7611178302fad18ebbcc2e0e0e6b5fc56281d75bc0a3af8f24",
+      "verifier": "analysis/tools/replay-r7-w790-c.py",
+      "verifier_sha256_lf": "2e7e714eba7d42003f210a34bde4945351d16321d4a09e873b66880fac5a8207",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w790-c.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-w790-c-rea.json"
+      ],
+      "fresh_original_operations": 558,
+      "counted_operations": {
+        "counts.original_entry_runs": 558
+      }
+    },
+    "w790-d": {
+      "report": "docs/validation/r7-w790-d-rea.json",
+      "bytes": 46055,
+      "sha256": "12dd0d51ea6074a36fc77a814560e22d723e944c609b192b8d3bdd252dccd23a",
+      "verifier": "analysis/tools/replay-r7-w790-d.py",
+      "verifier_sha256_lf": "81c5da2744468ea73034e78480a02a1663661eb1913e6a52c6243704656e3042",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w790-d.py",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-w790-d-rea.json"
+      ],
+      "fresh_original_operations": 122,
+      "counted_operations": {
+        "counts.original_function_entries.elf.metacall": 61,
+        "counts.original_function_entries.pe.metacall": 61
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.paired_scenarios": 55,
+        "counts.original_widget_geometry_fragments.elf": 5,
+        "counts.original_widget_geometry_fragments.pe": 5
+      }
+    },
+    "w890-a": {
+      "report": "docs/validation/r7-w890-a-rea.json",
+      "bytes": 133956,
+      "sha256": "2dc1d152c40d69c783e138a876607e2032a4ac351040e5979523e327ba059851",
+      "verifier": "analysis/tools/replay-r7-w890-a.py",
+      "verifier_sha256_lf": "bff7d67e6d2d8d7f6782a2f6aee4ea5acf306265caed908f4ee1407a5b4099d8",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w890-a.py",
+        "$WORK/octool.elf",
+        "--pe",
+        "../octool-windows/Tool.exe",
+        "--output",
+        "$WORK/r7-w890-a-rea.json"
+      ],
+      "fresh_original_operations": 378,
+      "counted_operations": {
+        "counts.by_method.elf_motherboard_constructor_paths": 2,
+        "counts.by_method.elf_rail_four_controller_construction": 1,
+        "counts.by_method.pe_shared_four_controller_construction": 1,
+        "counts.by_method.elf_board_refresh": 102,
+        "counts.by_method.pe_board_probe_and_refresh": 102,
+        "counts.by_method.elf_rail_refresh": 85,
+        "counts.by_method.pe_rail_refresh": 85
+      }
+    },
+    "w890-b": {
+      "report": "docs/validation/r7-w890-b-rea.json",
+      "bytes": 150771,
+      "sha256": "f9c1ec53c8ae86e23ebc48f91ec51f8bfdcff92d7b049b2f1e5d979d23f1b13e",
+      "verifier": "analysis/tools/replay-r7-w890-b.py",
+      "verifier_sha256_lf": "3238c579c3fe3a9eff4bcdb41bd5cbbb115bc555195fe077d737b6af5f32d705",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w890-b.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--scratch",
+        "$WORK/tmp",
+        "--output",
+        "$WORK/r7-w890-b-rea.json"
+      ],
+      "fresh_original_operations": 568,
+      "counted_operations": {
+        "counts.panel_invocations": 568
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.unique_elf_qt_integer_format_replays": 517,
+        "counts.unique_pe_qt_integer_format_replays": 517
+      }
+    },
+    "w890-c": {
+      "report": "docs/validation/r7-w890-c-rea.json",
+      "bytes": 165112,
+      "sha256": "3ee94309a839a641d77b8cfba94d2dbc4da30f4ce58e5148ef553583d5760bc1",
+      "verifier": "analysis/tools/replay-r7-w890-c.py",
+      "verifier_sha256_lf": "f1b83cff3a9f729bd263253afdb5c747e182228b649527a4766b1ad0df61c112",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w890-c.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--scratch",
+        "$WORK/tmp",
+        "--output",
+        "$WORK/r7-w890-c-rea.json"
+      ],
+      "fresh_original_operations": 288,
+      "counted_operations": {
+        "counts.panel_refresh_invocations": 288
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.native_target_constructor_sequences": 4,
+        "counts.distinct_original_Qt_uint_conversions": 24,
+        "counts.distinct_original_Qt_level_formatters": 16
+      }
+    },
+    "w890-d": {
+      "report": "docs/validation/r7-w890-d-rea.json",
+      "bytes": 121150,
+      "sha256": "976aec9470c60559f29945ac1fbf18600f47b9fffb522de6162c7afb37db62c2",
+      "verifier": "analysis/tools/replay-r7-w890-d.py",
+      "verifier_sha256_lf": "fb1134dca0e670c115c6d1eef0c130001319b36b9800ad86f0d2f2729111fbb9",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-w890-d.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--scratch",
+        "$WORK/tmp",
+        "--output",
+        "$WORK/r7-w890-d-rea.json"
+      ],
+      "fresh_original_operations": 188,
+      "counted_operations": {
+        "counts.original_router_entries": 188
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.distinct_paired_fixtures": 94,
+        "counts.original_form_translation_entries": 2,
+        "counts.parse": 702,
+        "counts.distinct_original_qt_decimal_conversions": 56
+      }
+    },
+    "trx50-a": {
+      "report": "docs/validation/r7-trx50-a-rea.json",
+      "bytes": 46084,
+      "sha256": "bce5a9e05475dfa160f2eca1ee07d4924d690e0a00f55f6f39849fec5b55460f",
+      "verifier": "analysis/tools/replay-r7-trx50-a.py",
+      "verifier_sha256_lf": "ec3b890c7d41e98c212d1d17ad0a0674254232027322095d771fafffc936e704",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-trx50-a.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-trx50-a-rea.json"
+      ],
+      "fresh_original_operations": 168,
+      "counted_operations": {
+        "counts.original_window_scenarios": 168
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.original_panel_constructors": 4,
+        "counts.nested_original_amd_constructors": 8,
+        "counts.original_selector_initializer": 1,
+        "counts.original_status_tail_runs": 12
+      }
+    },
+    "trx50-b": {
+      "report": "docs/validation/r7-trx50-b-rea.json",
+      "bytes": 132931,
+      "sha256": "3826b1df9dc5220aa126611aaacaff72ac9e3a20b7224ba65ddcf43fd434e8ec",
+      "verifier": "analysis/tools/replay-r7-trx50-b.py",
+      "verifier_sha256_lf": "ef503bfcb9ebe621c209ac49bbdf30ed656f0bd3b9518678617b869953f7602b",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-trx50-b.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-trx50-b-rea.json"
+      ],
+      "fresh_original_operations": 102,
+      "counted_operations": {
+        "case_counts.first_apply_including_constructor_and_post_modal_refresh": 96,
+        "case_counts.menu_routing": 6
+      }
+    },
+    "trx50-c": {
+      "report": "docs/validation/r7-trx50-c-rea.json",
+      "bytes": 140349,
+      "sha256": "c27a567d4a485da45d45d55005763056b34ebabeec9d6f1ba3bf5563d0b7c446",
+      "verifier": "analysis/tools/replay-r7-trx50-c.py",
+      "verifier_sha256_lf": "ba2b72e147d1a9c3bee0bf976a8f50a741c640b203a44757a83a36812b562f70",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-trx50-c.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-trx50-c-rea.json"
+      ],
+      "fresh_original_operations": 1028,
+      "counted_operations": {
+        "editions.elf.counts.complete_button_mask_cases": 448,
+        "editions.pe.counts.complete_button_mask_cases": 448,
+        "editions.elf.counts.complete_all_eight_witnesses": 4,
+        "editions.pe.counts.complete_all_eight_witnesses": 4,
+        "editions.elf.counts.zero_status_button_witnesses": 4,
+        "editions.pe.counts.zero_status_button_witnesses": 4,
+        "editions.elf.counts.button_checkpoint_executions": 20,
+        "editions.pe.counts.button_checkpoint_executions": 20,
+        "editions.elf.counts.explicit_refresh_executions": 4,
+        "editions.pe.counts.explicit_refresh_executions": 4,
+        "editions.elf.counts.ordinary_formatted_decimal_button_executions": 2,
+        "editions.pe.counts.ordinary_formatted_decimal_button_executions": 2,
+        "editions.elf.counts.mock_ocp_subset_button_executions": 32,
+        "editions.pe.counts.mock_ocp_subset_button_executions": 32
+      },
+      "supplemental_measures_excluded_from_total": {
+        "editions.elf.counts.original_constructor_presence_slices": 4,
+        "editions.pe.counts.original_constructor_presence_slices": 4,
+        "editions.elf.counts.original_qstring_toUInt_calls": 2280,
+        "editions.pe.counts.original_qstring_toUInt_calls": 2280
+      }
+    },
+    "trx50-d": {
+      "report": "docs/validation/r7-trx50-d-rea.json",
+      "bytes": 70775,
+      "sha256": "19e6db498851413c4b61690fde39ef8ffdc79edc90ba65a5ca1b3cf9e63e193a",
+      "verifier": "analysis/tools/replay-r7-trx50-d.py",
+      "verifier_sha256_lf": "4bac883dbe7be55577973bef503c905dc971c9892520aefad24d1bb706329a59",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-trx50-d.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-trx50-d-rea.json"
+      ],
+      "fresh_original_operations": 58,
+      "counted_operations": {
+        "counts.native_menu_or_refresh_scenarios": 58
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.original_retranslate_bodies": 2
+      }
+    },
+    "z790-a": {
+      "report": "docs/validation/r7-z790-a-rea.json",
+      "bytes": 108870,
+      "sha256": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059",
+      "verifier": "analysis/tools/replay-r7-z790-a.py",
+      "verifier_sha256_lf": "9351c136b9c52d39a4964619bd0af744240934d8b469fae902064d64d6804cd7",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-z790-a.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-z790-a-rea.json"
+      ],
+      "fresh_original_operations": 162,
+      "counted_operations": {
+        "counts.total": 162
+      }
+    },
+    "z790-b": {
+      "report": "docs/validation/r7-z790-b-rea.json",
+      "bytes": 101162,
+      "sha256": "2d1415420ff5c1eaa191a7816102b79039f29780274a0196f2eb2555f1dbf197",
+      "verifier": "analysis/tools/replay-r7-z790-b.py",
+      "verifier_sha256_lf": "df986c69bcd3872dfe5034c8c41552306c3be054c759b0f4e418eade86ec900b",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-z790-b.py",
+        "--output",
+        "$WORK/r7-z790-b-rea.json"
+      ],
+      "fresh_original_operations": 168,
+      "counted_operations": {
+        "editions.elf.original_scenarios": 84,
+        "editions.pe.original_scenarios": 84
+      }
+    },
+    "z790-c": {
+      "report": "docs/validation/r7-z790-c-rea.json",
+      "bytes": 14864,
+      "sha256": "b142d2e50b1feaa3b6d8320053a890cfae7d128138b221cdf9e734a16da72245",
+      "verifier": "analysis/tools/replay-r7-z790-c.py",
+      "verifier_sha256_lf": "eaa5e362a5d457c1644cfe322c64013f90cdc6708bd9bb1ed4a7f2db04f19c6b",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-z790-c.py",
+        "--output",
+        "$WORK/r7-z790-c-rea.json"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "new_original_executions": 0
+      },
+      "supplemental_measures_excluded_from_total": {
+        "archived_successful_channel_captures": 4,
+        "verified_rows": 176
+      }
+    },
+    "z790-d": {
+      "report": "docs/validation/r7-z790-d-rea.json",
+      "bytes": 85592,
+      "sha256": "67559d568d26364d4464dbb363e6b994a404a01c72e1d7973bc47908487a35cb",
+      "verifier": "analysis/tools/replay-r7-z790-d.py",
+      "verifier_sha256_lf": "ce2b95f149f30e619a043d229612f07f3224b362d2d27fc4efe87705b76b655a",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-z790-d.py",
+        "--output",
+        "$WORK/r7-z790-d-rea.json"
+      ],
+      "fresh_original_operations": 14,
+      "counted_operations": {
+        "counts.total_original_entry_runs": 14
+      }
+    },
+    "x870e-a": {
+      "report": "docs/validation/r7-x870e-a-rea.json",
+      "bytes": 37157,
+      "sha256": "502c5e0ea5fd4b2d7a1f54ed305da636aa0b0cc698894b52f10d85a63a0c3ace",
+      "verifier": "analysis/tools/replay-r7-x870e-a.py",
+      "verifier_sha256_lf": "3797dfa845c38ae81d73d340b60b65c9196e8ea3ddd68916e67631a92c1e4678",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-x870e-a.py",
+        "--output",
+        "$WORK/r7-x870e-a-rea.json"
+      ],
+      "fresh_original_operations": 86,
+      "counted_operations": {
+        "original_instruction_replays": 86
+      }
+    },
+    "x870e-b": {
+      "report": "docs/validation/r7-x870e-b-rea.json",
+      "bytes": 26666,
+      "sha256": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1",
+      "verifier": "analysis/tools/replay-r7-x870e-b.py",
+      "verifier_sha256_lf": "d83a4985df9f1c80e9d3c4abd0646d16b7f69911440503a8706b46beee3b89ee",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-x870e-b.py",
+        "--output",
+        "$WORK/r7-x870e-b-rea.json"
+      ],
+      "fresh_original_operations": 84,
+      "counted_operations": {
+        "replay_case_counts.total": 84
+      }
+    },
+    "x870e-c": {
+      "report": "docs/validation/r7-x870e-c-rea.json",
+      "bytes": 23987,
+      "sha256": "2b7f4f280a9decbb6a4d57c04eeeb5f1ad1b985383c55300dcf4bffb05587930",
+      "verifier": "analysis/tools/replay-r7-x870e-c.py",
+      "verifier_sha256_lf": "30d876cbd7e0912f9ac681edf0fd5641f40f0b990342b0c8ea084570d995a722",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-x870e-c.py",
+        "--output",
+        "$WORK/r7-x870e-c-rea.json"
+      ],
+      "fresh_original_operations": 183,
+      "counted_operations": {
+        "replay_case_counts.total": 183
+      }
+    },
+    "x870e-d": {
+      "report": "docs/validation/r7-x870e-d-rea.json",
+      "bytes": 29412,
+      "sha256": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8",
+      "verifier": "analysis/tools/replay-r7-x870e-d.py",
+      "verifier_sha256_lf": "33e3377a3df95b4e9126bf7c1e908edd7e34f8b426b908ed0ed48909da0c8417",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-x870e-d.py",
+        "--output",
+        "$WORK/r7-x870e-d-rea.json"
+      ],
+      "fresh_original_operations": 87,
+      "counted_operations": {
+        "case_counts.pei_consumer_calls": 29,
+        "case_counts.dxe_consumer_calls": 58
+      },
+      "supplemental_measures_excluded_from_total": {
+        "case_counts.complete_hob_lists": 29,
+        "case_counts.publisher_guid_copy_slices": 2
+      }
+    }
+  },
+  "shared_originals": {
+    "global-dialogs": {
+      "report": "docs/validation/r7-global-dialogs-rea.json",
+      "bytes": 55451,
+      "sha256": "96da8624076467b02ea4557ed222a508899110e6bfad5960e499cc70b9251e81",
+      "verifier": "analysis/tools/replay-r7-global-dialogs.py",
+      "verifier_sha256_lf": "8634f14c16f9189d9a9e9f458167b9ad496c0808cae9fb5985eaddadbbea51a0",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-dialogs.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-global-dialogs-rea.json"
+      ],
+      "fresh_original_operations": 48,
+      "counted_operations": {
+        "totals.original_scenarios": 48
+      }
+    },
+    "global-ec": {
+      "report": "docs/validation/r7-global-ec-rea.json",
+      "bytes": 74126,
+      "sha256": "59afbcf30021bad8073be03c447a6577f6e687f7fdb66c8f2922b68a36cfddb0",
+      "verifier": "analysis/tools/replay-r7-global-ec.py",
+      "verifier_sha256_lf": "01c41eab6d10712e261241fa875806c7f62091a0712a010e817b1f47711180ec",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-ec.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-global-ec-rea.json"
+      ],
+      "fresh_original_operations": 90,
+      "counted_operations": {
+        "counts.original_refreshes": 90
+      }
+    },
+    "global-init": {
+      "report": "docs/validation/r7-global-init-rea.json",
+      "bytes": 99391,
+      "sha256": "317483e6b30fe48b1e45a0598049132866b4528a0fc2d8a689bb6bd9e16f2c3b",
+      "verifier": "analysis/tools/replay-r7-global-init.py",
+      "verifier_sha256_lf": "a7503648b3510ae8b4a4274178b989248cf8ae022786003c0b7c841b46972a46",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-init.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-global-init-rea.json"
+      ],
+      "fresh_original_operations": 35,
+      "counted_operations": {
+        "counts_by_edition.elf.original_scenarios": 8,
+        "counts_by_edition.windows.original_scenarios": 27
+      }
+    },
+    "global-ioctl": {
+      "report": "docs/validation/r7-global-ioctl-rea.json",
+      "bytes": 39684,
+      "sha256": "92ad19caa18f0feca1db38ae8b751d633308f74ee6c13ee1aae5b005f50f14aa",
+      "verifier": "analysis/tools/replay-r7-global-ioctl.py",
+      "verifier_sha256_lf": "d693169cf30364a2e0a5c87032ab0ca31b8d6e380d1a4ad876b5e10d04a1e0b9",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-ioctl.py",
+        "--output",
+        "$WORK/r7-global-ioctl-rea.json"
+      ],
+      "fresh_original_operations": 21,
+      "counted_operations": {
+        "counts.first_read_instruction_cases": 12,
+        "counts.gui_instruction_cases": 9
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.port_source_fixture_cases.hal_module_negotiation": 25,
+        "counts.port_source_fixture_cases.kernel_metadata_query": 6,
+        "counts.port_source_fixture_cases.kernel_token_read": 6
+      }
+    },
+    "global-profiles": {
+      "report": "docs/validation/r7-global-profiles-rea.json",
+      "bytes": 75905,
+      "sha256": "e8c41ab0514166a0e37d3a96763726e6e1ab2d5bd2dc1562210b720c26869cbc",
+      "verifier": "analysis/tools/replay-r7-global-profiles.py",
+      "verifier_sha256_lf": "b504961e1fc10b6c5c315fd30325b9562dde469caa87b1296c7fed3e3c8226ad",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-profiles.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-global-profiles-rea.json"
+      ],
+      "fresh_original_operations": 44,
+      "counted_operations": {
+        "execution.elf.counts.save_slots": 10,
+        "execution.pe.counts.save_slots": 10,
+        "execution.elf.counts.load_slots": 12,
+        "execution.pe.counts.load_slots": 12
+      },
+      "supplemental_measures_excluded_from_total": {
+        "execution.elf.counts.amd_menu_runs": 1,
+        "execution.pe.counts.amd_menu_runs": 1,
+        "execution.elf.counts.title_and_initial_tab_slices": 1,
+        "execution.pe.counts.title_and_initial_tab_slices": 1,
+        "execution.elf.counts.form_field_binding_slices": 16,
+        "execution.pe.counts.form_field_binding_slices": 16,
+        "execution.elf.counts.saved_path_init_slices": 1,
+        "execution.pe.counts.saved_path_init_slices": 1,
+        "execution.elf.counts.visibility_suffix_runs": 4,
+        "execution.pe.counts.visibility_suffix_runs": 0,
+        "execution.elf.counts.qt_signed_conversions": 99,
+        "execution.pe.counts.qt_signed_conversions": 99
+      }
+    },
+    "global-registers": {
+      "report": "docs/validation/r7-global-registers-rea.json",
+      "bytes": 92769,
+      "sha256": "75fef60bb1c0b5528903769426c16d2c0d22117a28e869199a1e1e6a8f9e616e",
+      "verifier": "analysis/tools/replay-r7-global-registers.py",
+      "verifier_sha256_lf": "a72296e2695eae57fbcf47d19a5a16435e14554643729253da1c96dffaa8a776",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-registers.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-global-registers-rea.json"
+      ],
+      "fresh_original_operations": 70,
+      "counted_operations": {
+        "counts.by_edition.elf.original_scenarios": 35,
+        "counts.by_edition.windows.original_scenarios": 35
+      },
+      "supplemental_measures_excluded_from_total": {
+        "counts.offline_model_cases": 140
+      }
+    },
+    "global-route": {
+      "report": "docs/validation/r7-global-route-rea.json",
+      "bytes": 136419,
+      "sha256": "19d64190a46113b9795b64ee3fd7d0c8f8e56056ef59105241bf8fc52b321af2",
+      "verifier": "analysis/tools/replay-r7-global-route.py",
+      "verifier_sha256_lf": "a8a0d2210b3fe784a8aa08b02d77da77e4c571b0b1644609f3aa4058d570f3f5",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-route.py",
+        "--output",
+        "$WORK/r7-global-route-rea.json"
+      ],
+      "fresh_original_operations": 449,
+      "counted_operations": {
+        "counts.attachment_instruction_runs": 2,
+        "counts.constructor_filter_runs": 36,
+        "counts.independent_amd_board_slot_runs": 151,
+        "counts.independent_amd_monitor_to_first_constructor": 8,
+        "counts.independent_intel_family_slot_runs": 112,
+        "counts.manufacturer_predicate_runs": 40,
+        "counts.meta_method_invocations": 16,
+        "counts.raw_vrm_slot_prefixes": 16,
+        "counts.smbios_field_extractions": 32,
+        "counts.visible_amd_board_slot_runs": 6,
+        "counts.visible_amd_monitor_to_first_constructor": 6,
+        "counts.visible_intel_slot_runs": 24
+      }
+    },
+    "global-smbus": {
+      "report": "docs/validation/r7-global-smbus-rea.json",
+      "bytes": 41741,
+      "sha256": "0de4dbe0f47133e734e51371fa81c5abc98a8cbcaa5d33e5baa08cfe1bb7ee8d",
+      "verifier": "analysis/tools/replay-r7-global-smbus.py",
+      "verifier_sha256_lf": "2deb31e801ccc85c3a0f677f8df56265033cc18587ff2795dcbc60f9452d884d",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/replay-r7-global-smbus.py",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-global-smbus-rea.json"
+      ],
+      "fresh_original_operations": 1634,
+      "counted_operations": {
+        "counts.elf.standalone_native_helpers": 805,
+        "counts.windows.standalone_native_helpers": 805,
+        "counts.elf.native_panel_refreshes": 12,
+        "counts.windows.native_panel_refreshes": 12
+      }
+    }
+  },
+  "panel_inventories": {
+    "verifier": "analysis/tools/check-r7-panel-inventories.py",
+    "verifier_sha256_lf": "9c90fe20898ab9c247d15c1d5be3526c4ee306777aa8a9df67b7a0a2d5d1590b",
+    "observer_sources_sha256_lf": {
+      "trx50/collect.py": "c2ef442c5b2c2db6d29e15f70d5d25d8f3375ae0c302612863de074d9da6c844",
+      "trx50/finish.py": "e3537113564bb1dd52bc5a3ad0ff953d114ee2808189795dcda48e8821ef2283",
+      "trx50/probe.py": "90e81e1e6e932544ffdf9b19de7ce4588d8260d7aa5a0461aef8c7ba09e7f8f1",
+      "trx50/selection.json": "37177f519dfbbd878f671e7f1dbb932a9caed73edb6320aec5af6400f6bb95de",
+      "w790/inventory.py": "9af3974e88fe0b934138fe6a5c27ef7537d75adbdaa1c24b5677a84ea2b53ee5",
+      "w790/peimage.py": "33afd1ef290a924709a21597cab0df78ace4440d4bba1d8873e6ec94b7ef10db",
+      "w790/peqt.py": "7fb1ce97a190450f6ae07b47a80e253d22a94720db887603076bc5f1b4e0a4fc",
+      "w790/qtreplay.py": "9f11874567c52be509c4a9d23b58b7a5d1dc97abf9701ad358234ec94607ad9e",
+      "w790/routes.py": "ffc320cc9f2230b01583b7dac3431b461f30e10da9f96ae6dc4732f6eed81464",
+      "w790/selection.json": "64f96ccc1823e5378ee637a863e1b04f2b1585ff16678597908bee5fd84d8a01",
+      "w790/symbols.py": "cf7336917469a870d2cc5a577da562f4cb5173e2cde9680aeff1183df102d69a",
+      "w890/inventory.py": "4db1d510aec639b3106d695b9b687a6115743b669ac883a209814de406c3ec92",
+      "w890/originals.py": "66346919f09478f2711126fd177beb9a705e3da09c0aa44bbfd1d7f1e004de12",
+      "wrx90/forms.py": "867b22b09c323b474e9ee1558daccccb94b888155e41c06a367390c96549acc6",
+      "wrx90/inventory.py": "0606480e7fb54226749dd00e18fd885999645295bac78cd0f8dc3ea91f96d61a",
+      "wrx90/metadata.py": "05186a4c223de758ced10441af2a0ce4a3cbb2e2b8585235641dde5a4acf6683",
+      "wrx90/original.py": "1442dbfeeb79f346a54dfedb5010bc4a98417468c3d318d5995e7dfa372f5e42",
+      "wrx90/selection.json": "d39db87e1b8af8748f7187f44196eed38c5bd77753ae2edb9cbd310c639c6855",
+      "x870e/app_probe.py": "6c2d5c11e5b7a8c73524d0eb51582465f9965c5739a2c0ea0abf993c1a30c19c",
+      "x870e/inventory.py": "f9bb8523ba58d91168c08549ca5ff251b15bc786991ed6550141c1a2eed13702",
+      "x870e/selection.json": "c62104ac1a527347617ca41b4c03e553c2094e1caf92328b4908d7a2bdb36c07",
+      "z790/inventory.py": "246f25bfb26c610219c452455a5a63c744cf6c511177098d9796120bb9a028dc",
+      "z790/owners.py": "171c82327610e1b3885fb0234454354b410bc289f8fa449f8291af11d42fbdf7",
+      "z790/selection.json": "1dabbcdbfe15cae1c612a76b199a9226b384bef2e765a14814d33b77e9f2ec0e",
+      "z790/source.py": "babdb2a481a4cf19777d6d20d5e15885015ab9ba148df0c5ac74286c7c107913",
+      "z790/ui.py": "563e67b8d4c130d4d66a1659f57fb23695c69727dda83b89989ce38f7f44cb9a",
+      "z790/witness.py": "5d2449d1a5a1b921afa9b9d24b2da357659c1d0c90e2e24e2adbd4a25ff2e3aa"
+    },
+    "platforms": {
+      "wrx90": {
+        "report": "docs/validation/r7-wrx90-inventory.json",
+        "bytes": 64622,
+        "sha256": "cfbf27dbe2d786c5ee2e1224a291d383b89fea501a1fc43678eb74db851db4a7",
+        "counts": {
+          "distinct_named_objects_across_two_forms": 74,
+          "functional_anchor_windows": 27,
+          "named_object_observations_elf_plus_pe": 148,
+          "original_caption_instructions": 1300,
+          "original_caption_invocations": 4,
+          "original_caption_setters": 82,
+          "original_firmware_scenarios": 3,
+          "original_menu_invocations": 10,
+          "original_metacall_instructions": 194,
+          "original_metacall_invocations": 23,
+          "rechecked_prior_mbec_windows": 63,
+          "recorded_qt_method_rows_across_four_metatables": 15
+        }
+      },
+      "w790": {
+        "report": "docs/validation/r7-w790-inventory.json",
+        "bytes": 118805,
+        "sha256": "4317eab9a5cfe2ca95b7ebb4e89eed02e56f08234c2202740e1a012d6065359a",
+        "counts": {
+          "distinct_top_level_windows": 2,
+          "child_instances_unique_per_build": 175,
+          "including_top_level_windows": 177,
+          "directly_editable_line_edits": 30,
+          "directly_editable_combo_boxes": 16,
+          "push_buttons": 7,
+          "unique_normal_board_rows": 18,
+          "independent_dialog_fields": 28,
+          "form_setup_replays_total_both_builds": 4,
+          "nested_retranslation_calls": 4,
+          "observed_instance_sets_including_roots_both_builds": 354,
+          "geometry_or_size_differences": 14,
+          "class_relative_methods": 11,
+          "method_dispatch_runs_both_builds": 22,
+          "close_event_returns_included": 4,
+          "non_dispatch_control_runs": 8,
+          "menu_inputs": 6,
+          "menu_replays_both_builds": 12,
+          "ordinary_modal_routes": 6,
+          "modal_static_call_sites_both_builds": 24,
+          "new_product_assertions": 0,
+          "new_physical_measurements": 0
+        }
+      },
+      "w890": {
+        "report": "docs/validation/r7-w890-inventory.json",
+        "bytes": 134060,
+        "sha256": "7dadf36f46c687e4510facbd9077b36d48472f59027ae031c52a292e082b5e9d",
+        "counts": {
+          "editions": 2,
+          "original_panels": 2,
+          "matching_named_ui_members_per_edition": 237,
+          "same_name_different_member_offsets": 20,
+          "qt_router_replays": 28,
+          "qt_router_original_instruction_steps": 340,
+          "elf_retranslation_replays": 2,
+          "elf_retranslation_setters_including_window_titles": 101,
+          "elf_retranslation_original_instruction_steps": 1694,
+          "motherboard_refresh_input_vectors": 20,
+          "motherboard_refresh_original_replays": 40,
+          "motherboard_refresh_original_instruction_steps": {
+            "elf": 8260,
+            "pe": 7640
+          },
+          "motherboard_qt_setter_events": 760,
+          "original_runs": 70,
+          "live_devices": 0
+        }
+      },
+      "trx50": {
+        "report": "docs/validation/r7-trx50-inventory.json",
+        "bytes": 116000,
+        "sha256": "669891e7b347c34037ba11610f079315c843a0f3e5686604e256f3bc16278147",
+        "counts": {
+          "original_setup_and_translation_pairs": 4,
+          "original_nested_translation_calls": 4,
+          "named_QObjects_by_build": {
+            "elf": 148,
+            "pe": 148
+          },
+          "local_qt_methods_executed_to_dispatch": 19,
+          "close_handlers_executed_to_return": 4,
+          "matched_menu_inputs": 9,
+          "original_menu_executions": 18,
+          "static_information_call_sites": 8,
+          "static_warning_menu_sites": 2,
+          "public_fixture_or_live_hardware_runs_in_inventory": 0
+        }
+      },
+      "z790": {
+        "report": "docs/validation/r7-z790-inventory.json",
+        "bytes": 51547,
+        "sha256": "b5b9fe2329829b5a9358dc31ea8f230da4354130ce18c0ea765a0f1e28859826",
+        "counts": {
+          "elf_native_scenarios": 26,
+          "pe_native_scenarios": 20,
+          "constructor_witnesses_each_edition": 1,
+          "normal_selections_each_edition": 19,
+          "mmio_complete_pages_elf": 2,
+          "mailbox_complete_formatters_elf": 4,
+          "menu_items_each_edition": 19,
+          "original_index_settings_with_slot_capture_at_base": 4,
+          "original_index_settings_pending_at_base": 15,
+          "original_intel_ctl_pushbutton_caption_slot_pairs": 14,
+          "elf_mmio_numeric_rows_per_observed_page": 109,
+          "elf_mailbox_numeric_rows_per_formatter": 44,
+          "elf_mailbox_stored_names_per_formatter": 41,
+          "public_fixture_scenarios_run_by_inventory": 0
+        }
+      },
+      "x870e": {
+        "report": "docs/validation/r7-x870e-inventory.json",
+        "bytes": 55903,
+        "sha256": "af9e82d28d22c17fc2c68a063bc5650d35e3551dd211859f601b940214bdd959",
+        "counts": {
+          "executable_images": 2,
+          "firmware_capsules": 1,
+          "extracted_xtensa_bodies": 2,
+          "checked_xtensa_instruction_anchors": 26,
+          "checked_original_application_label_xrefs": 16,
+          "checked_pei_te_entry_prefixes": 7,
+          "checked_dxe_original_instruction_anchors": 18,
+          "fixed_original_metadata_replays": 2,
+          "fixed_original_integer_scatter_replays": 3,
+          "raw_array_word_observations_across_replays": 468,
+          "existing_complete_hoblist_fixtures_inspected": 2,
+          "live_hardware_cases": 0,
+          "original_application_process_launches": 0
+        }
+      }
+    }
+  },
+  "edition_and_state": {
+    "wrx90-edition": {
+      "report": "docs/validation/r7-wrx90-edition.json",
+      "bytes": 17911,
+      "sha256": "471b7b89c5eeb542c4d4fcff90dae34859015c3bbe032eb3d86f0de00bd5439c",
+      "verifier": "analysis/tools/check-r7-wrx90-edition.py",
+      "verifier_sha256_lf": "7ae44217c63dd6efa85278ab4799cd93d9e407867bb2865b07e8bc81ffbae127",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-wrx90-edition.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-wrx90-edition.json"
+      ],
+      "fresh_original_operations": 90,
+      "counted_operations": {
+        "original_run_accounting.primary_behavior_runs": 90
+      },
+      "compiled_product_cases": 911,
+      "product_count_field": "counts.model_runs",
+      "comparison_measures": {
+        "counts.model_assertions": 11099
+      },
+      "probe_source": "analysis/tools/r6-workstation-boundary-probe.cpp",
+      "probe_source_sha256_lf": "704e749b77d6aa234aa8c87d70a14f967b8d0404157fa19e1d6a16d1aefee797",
+      "compiled_input_sha256": {
+        "probe": "e054fe17b9625ef2d27a9120cef5738c0fd3f5bdf40582734332933b22749bfe",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "wrx90-state": {
+      "report": "docs/validation/r7-wrx90-state.json",
+      "bytes": 4398,
+      "sha256": "8bed89e1884a29901bebe001d676a0c992db8fc395e3b0244bbead94ba319cc7",
+      "verifier": "analysis/tools/check-r7-wrx90-state.py",
+      "verifier_sha256_lf": "a47bc377dc753ef50117db0b6b86fcaf1a836d8681b01a266226d0d0f29e2189",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-wrx90-state.py",
+        "--probe",
+        "$PROBE",
+        "--output",
+        "$WORK/r7-wrx90-state.json"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "evidence.fresh_original_executions": 0
+      },
+      "compiled_product_cases": 1947,
+      "product_count_field": "totals.public_cases",
+      "comparison_measures": {
+        "totals.comparisons": 43648
+      },
+      "archived_observation_measures": {
+        "groups.A/original-service-receipts.public_cases": 9,
+        "groups.A/original-startup-receipts.public_cases": 8,
+        "groups.B/original-grid-receipts.public_cases": 17,
+        "groups.D/original-lifecycle-receipts.public_cases": 4
+      },
+      "probe_source": "analysis/tools/r7-wrx90-state-probe.cpp",
+      "probe_source_sha256_lf": "aa74f1c7a0308a15b861503ddba945afc998ec66c9da6ee03ea23f2f58288f2c",
+      "compiled_input_sha256": {
+        "probe": "54a4d5831452e61b0770089001ccdc508d3c5f0fbfba29024a1860fb9c29af6b",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "w790-edition": {
+      "report": "docs/validation/r7-w790-edition.json",
+      "bytes": 30735,
+      "sha256": "4295aad5359a7b25531292a710e824fde2e171dddd7b8d1dcfe070fd0b1e57c6",
+      "verifier": "analysis/tools/check-r7-w790-edition.py",
+      "verifier_sha256_lf": "5e6934d74b70fb4a6832e8eabfa3b0d07a95e0cec002a6211c370db9d98ff1a7",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-w790-edition.py",
+        "--cxx",
+        "$CXX",
+        "--scratch",
+        "$WORK/tmp",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-w790-edition.json"
+      ],
+      "fresh_original_operations": 216,
+      "counted_operations": {
+        "counts.original_full_action_runs": 184,
+        "counts.original_caller_only_slices": 32
+      },
+      "compiled_product_cases": 234,
+      "product_count_field": "counts.actual_product_decodes",
+      "comparison_measures": {
+        "counts.actual_comparison_assertions": 5356
+      },
+      "probe_source": "analysis/tools/r7-w790-edition-probe.cpp",
+      "probe_source_sha256_lf": "cee4b9fbb6dbc30db2f973eaffe02b19eed778562d70d54a2f84530e898ae06a",
+      "compiled_input_sha256": {}
+    },
+    "w790-state": {
+      "report": "docs/validation/r7-w790-state.json",
+      "bytes": 12509,
+      "sha256": "b5bcbc38acf233fe09a279a487f2a9b39d194e1daddc363ce76fce2ab41d9350",
+      "verifier": "analysis/tools/check-r7-w790-state.py",
+      "verifier_sha256_lf": "1b09d4d0e4a307db8a47bf4a76d1c1c076f3cc521a98794a987c4d817403d0e2",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-w790-state.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--pe",
+        "../octool-windows/Tool.exe",
+        "--output",
+        "$WORK/r7-w790-state.json"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "counts.new_original_runs": 0
+      },
+      "compiled_product_cases": 1444,
+      "product_count_field": "counts.model_calls",
+      "comparison_measures": {
+        "counts.assertions": 25680
+      },
+      "archived_observation_measures": {
+        "counts.archived_paired_source_scenarios": 15,
+        "counts.native_comparisons_to_recorded_observations": 34,
+        "counts.native_comparisons_to_older_split_clock_evidence": 2
+      },
+      "probe_source": "analysis/tools/r7-w790-state-probe.cpp",
+      "probe_source_sha256_lf": "dd175e64aab020a623f5c82f2336312115c875b11c0b919ab66058ddb5c2de37",
+      "compiled_input_sha256": {
+        "probe": "08b1336e2d50c9de5e43dde5c70769008b5f58946c75603263bd6180d2a1c4f8",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "w890-edition": {
+      "report": "docs/validation/r7-w890-edition.json",
+      "bytes": 21337,
+      "sha256": "37ed0c1432584bae89f27e820cef8e91b3c5a70a2f5fed0b20d72d176a5669e5",
+      "verifier": "analysis/tools/check-r7-w890-edition.py",
+      "verifier_sha256_lf": "d3cb452f2d1ab7e9ee8004922cc9a29d77b49586fd358fa260ddaa052615186b",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-w890-edition.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--scratch",
+        "$WORK/tmp",
+        "--output",
+        "$WORK/r7-w890-edition.json"
+      ],
+      "fresh_original_operations": 108,
+      "counted_operations": {
+        "original_entry_and_nested_counts.A/linux/board_refresh_entries": 6,
+        "original_entry_and_nested_counts.A/linux/rail_refresh_entries": 6,
+        "original_entry_and_nested_counts.A/windows/board_refresh_entries": 6,
+        "original_entry_and_nested_counts.A/windows/rail_refresh_entries": 6,
+        "original_entry_and_nested_counts.B/linux/board_refresh_entries": 16,
+        "original_entry_and_nested_counts.B/windows/board_refresh_entries": 16,
+        "original_entry_and_nested_counts.C/linux/button_entries": 10,
+        "original_entry_and_nested_counts.C/linux/direct_refresh_entries": 4,
+        "original_entry_and_nested_counts.C/windows/button_entries": 10,
+        "original_entry_and_nested_counts.C/windows/direct_refresh_entries": 4,
+        "original_entry_and_nested_counts.D/linux/router_button_entries": 12,
+        "original_entry_and_nested_counts.D/windows/router_button_entries": 12
+      },
+      "compiled_product_cases": 176,
+      "product_count_field": "counts.total_cpp_runs",
+      "comparison_measures": {
+        "counts.cpp_assertions": 5900
+      },
+      "probe_source": "analysis/tools/r7-trx50-state-probe.cpp",
+      "probe_source_sha256_lf": "560bcc0d39cdfbde410d9ee5d9fd6246170df6bf9a9d992ff4ed1f14d8bdcf82",
+      "compiled_input_sha256": {
+        "probe": "fa1ea8c006490f203673868d46641bc068e49ab9855fe3ad009f12ad58bc822d",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "w890-state": {
+      "report": "docs/validation/r7-w890-state.json",
+      "bytes": 16231,
+      "sha256": "6c8326126c0b117df251991ddfd6acfc851945f95919d03b8c5517a7a650637e",
+      "verifier": "analysis/tools/check-r7-w890-state.py",
+      "verifier_sha256_lf": "b785bb28df1133a064e2d5a6f746901e228688af6a232ee6aa341be5fe77ed8d",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-w890-state.py",
+        "--probe",
+        "$PROBE",
+        "--output",
+        "$WORK/r7-w890-state.json"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "evidence.fresh_original_executions": 0
+      },
+      "compiled_product_cases": 1008,
+      "product_count_field": "counts.model_calls",
+      "comparison_measures": {
+        "counts.all_assertions": 37309
+      },
+      "archived_observation_measures": {
+        "groups.C/fixed-readback-examples.model_calls": 16,
+        "groups.D/fixed-original-examples.model_calls": 14
+      },
+      "probe_source": "analysis/tools/r6-workstation-boundary-probe.cpp",
+      "probe_source_sha256_lf": "704e749b77d6aa234aa8c87d70a14f967b8d0404157fa19e1d6a16d1aefee797",
+      "compiled_input_sha256": {
+        "probe": "e054fe17b9625ef2d27a9120cef5738c0fd3f5bdf40582734332933b22749bfe",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "trx50-edition": {
+      "report": "docs/validation/r7-trx50-edition.json",
+      "bytes": 10980,
+      "sha256": "dd2b18f407608541305751569391ad37bdf18548da966c5facff2096be5f0120",
+      "verifier": "analysis/tools/check-r7-trx50-edition.py",
+      "verifier_sha256_lf": "4cd998b03a2d02f096c3dee0ecd283987c3a8e6ef5445ff4dc9eba040014f398",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-trx50-edition.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-trx50-edition.json"
+      ],
+      "fresh_original_operations": 166,
+      "counted_operations": {
+        "counts.original_successful_menu_dispatches": 4,
+        "counts.original_operation_scenarios": 162
+      },
+      "compiled_product_cases": 244,
+      "product_count_field": "counts.total_cpp_calls",
+      "comparison_measures": {
+        "counts.compared_output_records": 8568
+      },
+      "probe_source": "analysis/tools/r6-workstation-boundary-probe.cpp",
+      "probe_source_sha256_lf": "704e749b77d6aa234aa8c87d70a14f967b8d0404157fa19e1d6a16d1aefee797",
+      "compiled_input_sha256": {
+        "probe": "e054fe17b9625ef2d27a9120cef5738c0fd3f5bdf40582734332933b22749bfe",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "trx50-state": {
+      "report": "docs/validation/r7-trx50-state.json",
+      "bytes": 6268,
+      "sha256": "632490a79af96a0ae83ca44a860fecea15b1654a6f0b8f6ce458fe39ebb669f5",
+      "verifier": "analysis/tools/check-r7-trx50-state.py",
+      "verifier_sha256_lf": "89d58f78438bc5bdf85a06c71f96cd36c6e4b65688445ddc06e7371128e78626",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-trx50-state.py",
+        "--probe",
+        "$PROBE",
+        "--output",
+        "$WORK/r7-trx50-state.json"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "counts.new_original_executions": 0
+      },
+      "compiled_product_cases": 1371,
+      "product_count_field": "counts.public_calls",
+      "comparison_measures": {
+        "counts.expected_value_assertions": 35224
+      },
+      "archived_observation_measures": {
+        "distinct_source_records_referenced_by_cases.A": 6,
+        "distinct_source_records_referenced_by_cases.B": 9,
+        "distinct_source_records_referenced_by_cases.C": 48,
+        "distinct_source_records_referenced_by_cases.D": 30
+      },
+      "probe_source": "analysis/tools/r7-trx50-state-probe.cpp",
+      "probe_source_sha256_lf": "560bcc0d39cdfbde410d9ee5d9fd6246170df6bf9a9d992ff4ed1f14d8bdcf82",
+      "compiled_input_sha256": {
+        "probe": "fa1ea8c006490f203673868d46641bc068e49ab9855fe3ad009f12ad58bc822d",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "z790-edition": {
+      "report": "docs/validation/r7-z790-edition.json",
+      "bytes": 19459,
+      "sha256": "8efe594d5ac3aa6cd2a62a74d68e98aad0ae8e00e0b076d62447faf55f4746cb",
+      "verifier": "analysis/tools/check-r7-z790-edition.py",
+      "verifier_sha256_lf": "dc3943d47e4cf1d10782b8056be049b1fe23b4c4210e91d3118176a6b6141614",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-z790-edition.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--output",
+        "$WORK/r7-z790-edition.json"
+      ],
+      "fresh_original_operations": 116,
+      "counted_operations": {
+        "counts.fresh_original_scenarios": 116
+      },
+      "compiled_product_cases": 120,
+      "product_count_field": "counts.cpp_captures",
+      "comparison_measures": {
+        "counts.scalar_comparisons": 5068
+      },
+      "archived_observation_measures": {
+        "counts.reused_original_scenarios": 4
+      },
+      "probe_source": "analysis/tools/r3-boundary-probe.cpp",
+      "probe_source_sha256_lf": "37e60d596cdcb2ff9839f078b2cf4633ac2165916d5662393c6270c0e691b259",
+      "compiled_input_sha256": {
+        "probe": "3e4f7bdf5b102c37d91bd4f1c608b8ac2ef9efc68633a35dd1c6a6a17509cf79",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "z790-state": {
+      "report": "docs/validation/r7-z790-state.json",
+      "bytes": 12102,
+      "sha256": "58ccbe34ca23813044393c9844207116442b5ca40e0a5812a1003393c8a09948",
+      "verifier": "analysis/tools/check-r7-z790-state.py",
+      "verifier_sha256_lf": "240d2256a0054d6dcf78907d1faabeec2f3ff1fa071e73e727049421b0b139e8",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-z790-state.py",
+        "--build-dir",
+        "$WORK/z790-cli-build",
+        "--root",
+        ".",
+        "--compiled-source-root",
+        ".",
+        "--scratch",
+        "$WORK/z790-state-inputs",
+        "--report",
+        "$WORK/r7-z790-state.json",
+        "--build-scope",
+        "integrated-product"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "counts.new_original_executions": 0
+      },
+      "compiled_product_cases": 1767,
+      "product_count_field": "counts.scenarios",
+      "comparison_measures": {
+        "counts.assertions": 89395
+      },
+      "archived_observation_measures": {
+        "counts.fixed_output_comparisons": 61
+      },
+      "probe_source": "analysis/tools/r7-z790-state-probe.cpp",
+      "probe_source_sha256_lf": "26d4ae0fc9215ec30fe5adeef8a26afc824bde36e34d43d77d4b3002ee4e556a",
+      "compiled_input_sha256": {
+        "cli": "bcc04d3057aec45521c010f8ecfd5011ab88a949379fd8fa7386982266d85e78",
+        "probe": "2d67fcfd10fb2bbf3dcc8ce56ae55635a88844d9cf80792139e8cf7e1c612741"
+      }
+    },
+    "x870e-edition": {
+      "report": "docs/validation/r7-x870e-edition.json",
+      "bytes": 29892,
+      "sha256": "bbdd79e56dcb5af2eac0aa6581d5cbb05411ce7d80b717d175db5a576389da5b",
+      "verifier": "analysis/tools/check-r7-x870e-edition.py",
+      "verifier_sha256_lf": "7b909c84db8c2a9746e09e61013b8cfb85d1517847e23287b7cb7952d548805e",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-x870e-edition.py",
+        "--cxx",
+        "$CXX",
+        "--scratch",
+        "$WORK/tmp",
+        "--core-library",
+        "$CORE",
+        "--output",
+        "$WORK/r7-x870e-edition.json"
+      ],
+      "fresh_original_operations": 134,
+      "counted_operations": {
+        "application_ui.elf.original_operations.type2_field_reads": 2,
+        "application_ui.elf.original_operations.manufacturer_predicates": 1,
+        "application_ui.elf.original_operations.visibility_filters": 1,
+        "application_ui.elf.original_operations.menu_attachments": 1,
+        "application_ui.elf.original_operations.metacall_dispatches": 3,
+        "application_ui.elf.original_operations.ordinary_slots": 3,
+        "application_ui.pe.original_operations.type2_field_reads": 2,
+        "application_ui.pe.original_operations.manufacturer_predicates": 1,
+        "application_ui.pe.original_operations.visibility_filters": 1,
+        "application_ui.pe.original_operations.menu_attachments": 1,
+        "application_ui.pe.original_operations.metacall_dispatches": 3,
+        "application_ui.pe.original_operations.ordinary_slots": 3,
+        "original_firmware_operations.A_completed_smu_reply_sequences": 20,
+        "original_firmware_operations.A_normal_mp5_cold_unpacks": 2,
+        "original_firmware_operations.A_normal_smu_startup_packets": 1,
+        "original_firmware_operations.B_completed_smu_publications": 6,
+        "original_firmware_operations.C_completed_mp5_two_sample_sequences": 8,
+        "original_firmware_operations.C_smu_packet_builder_runs": 3,
+        "original_firmware_operations.D_dxe_a_lookups": 24,
+        "original_firmware_operations.D_dxe_b_lookups": 24,
+        "original_firmware_operations.D_pei_lookups": 24
+      },
+      "compiled_product_cases": 442,
+      "product_count_field": "compiled_comparison.total",
+      "comparison_measures": {
+        "compiled_comparison.compared_scalar_values.A_cold": 4008,
+        "compiled_comparison.compared_scalar_values.A_completed_reply": 360,
+        "compiled_comparison.compared_scalar_values.BC_stitched_pm": 15216,
+        "compiled_comparison.compared_scalar_values.D_complete_hob": 956,
+        "compiled_comparison.compared_scalar_values.model_A_reject": 9,
+        "compiled_comparison.compared_scalar_values.model_A_wait": 37,
+        "compiled_comparison.compared_scalar_values.model_B_short": 30,
+        "compiled_comparison.compared_scalar_values.model_C_mismatch": 278,
+        "compiled_comparison.compared_scalar_values.model_C_reject": 5,
+        "compiled_comparison.compared_scalar_values.model_D_disabled": 44,
+        "compiled_comparison.compared_scalar_values.model_D_short": 35,
+        "compiled_comparison.compared_scalar_values.model_pm_reader_timeout": 35,
+        "compiled_comparison.compared_scalar_values.ui_elf": 37,
+        "compiled_comparison.compared_scalar_values.ui_pe": 37
+      },
+      "probe_source": "analysis/tools/r7-x870e-edition-probe.cpp",
+      "probe_source_sha256_lf": "567551b98568581440dab5f35201e720f59444cde7d993aac9f9cf2be0b7df9e",
+      "compiled_input_sha256": {
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "x870e-state": {
+      "report": "docs/validation/r7-x870e-state.json",
+      "bytes": 7853,
+      "sha256": "4751673bfd2fdd76215ee382d50214887771bf3216fa059b7a990ff0b9a0b9b0",
+      "verifier": "analysis/tools/check-r7-x870e-state.py",
+      "verifier_sha256_lf": "10f5e66226c49b3fe4b5ef04cd22a1c443dd7212de6654960bca4c0ea25b429e",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-x870e-state.py",
+        "--probe",
+        "$PROBE",
+        "--output",
+        "$WORK/r7-x870e-state.json"
+      ],
+      "fresh_original_operations": 0,
+      "counted_operations": {
+        "counts.new_original_instruction_runs": 0
+      },
+      "compiled_product_cases": 3415,
+      "product_count_field": "counts.compiled_decoder_cases",
+      "comparison_measures": {
+        "counts.model_assertions": 213091
+      },
+      "archived_observation_measures": {
+        "counts.model_cases_compared_with_archived_original_observations": 56
+      },
+      "probe_source": "analysis/tools/r7-x870e-state-probe.cpp",
+      "probe_source_sha256_lf": "adbc56cf92af5d723aef8804530877e3efad7e52190af2873f62080dca766501",
+      "compiled_input_sha256": {
+        "probe": "7bbff2a05267d354c0614a04599d6b84bc2c754e8a46357e1ac766d8782921e2",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    }
+  },
+  "cross_board": {
+    "boundary-w790-w890": {
+      "report": "docs/validation/r7-boundary-w790-w890.json",
+      "bytes": 26898,
+      "sha256": "3650f5ffa78ff0efafdcc50903a1b78d04ea8cd8d3cf7533be0befa82ab79bd3",
+      "verifier": "analysis/tools/check-r7-boundary-w790-w890.py",
+      "verifier_sha256_lf": "3a06151943951f233007ee460b9c7b4f5cfb68fce201799e756dd1170a7455e7",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-boundary-w790-w890.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--cxx",
+        "$CXX",
+        "--scratch",
+        "$WORK/tmp",
+        "--archive",
+        "$CORE",
+        "--runtime-receipt",
+        "$WORK/boundary-w790-w890.runtime.json",
+        "--output",
+        "$WORK/r7-boundary-w790-w890.json"
+      ],
+      "fresh_original_operations": 62,
+      "reused_original_observations": 0,
+      "compiled_product_cases": 223,
+      "counted_fields": {
+        "counts.original_observation_records": 62,
+        "counts.public_capture_calls": 223
+      },
+      "probe_source": "analysis/tools/r7-trx50-state-probe.cpp",
+      "probe_source_sha256_lf": "560bcc0d39cdfbde410d9ee5d9fd6246170df6bf9a9d992ff4ed1f14d8bdcf82",
+      "reported_counts": {
+        "public_capture_calls": 223,
+        "distinct_capture_and_edit_inputs": 207,
+        "accepted": 116,
+        "rejected": 107,
+        "public_assertions": 4242,
+        "public_edit_calls": 33,
+        "public_result_stream_sha256": "d5fac86e78cc203394e154030ab16ce8c57aa45b7ffa4cd9c2381dcbe633bba9",
+        "original_menu_calls": 4,
+        "original_primary_apply_calls": 52,
+        "original_VRM_trials": 4,
+        "original_form_translations": 2,
+        "original_observation_records": 62,
+        "registered_fixture_files": 24,
+        "file_backed_windows": 24
+      },
+      "compiled_input_sha256": {
+        "probe": "fa1ea8c006490f203673868d46641bc068e49ab9855fe3ad009f12ad58bc822d",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "boundary-wrx90-trx50": {
+      "report": "docs/validation/r7-boundary-wrx90-trx50.json",
+      "bytes": 37496,
+      "sha256": "5b13c6c707899a0421a72ec9bf1243c405379ea6d7d13ca9d33049ec509eb546",
+      "verifier": "analysis/tools/check-r7-boundary-wrx90-trx50.py",
+      "verifier_sha256_lf": "55bb2649c128d1878953fd9c14680f349e0789dcf9dd43878aa6b2b602bc7765",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-boundary-wrx90-trx50.py",
+        "--probe",
+        "$PROBE",
+        "--elf",
+        "$WORK/octool.elf",
+        "--core-library",
+        "$CORE",
+        "--output",
+        "$WORK/r7-boundary-wrx90-trx50.json"
+      ],
+      "fresh_original_operations": 179,
+      "reused_original_observations": 0,
+      "compiled_product_cases": 494,
+      "counted_fields": {
+        "counts.original_scenarios": 179,
+        "counts.public_captures": 494,
+        "counts.reused_original_scenarios": 0
+      },
+      "probe_source": "analysis/tools/r6-workstation-boundary-probe.cpp",
+      "probe_source_sha256_lf": "704e749b77d6aa234aa8c87d70a14f967b8d0404157fa19e1d6a16d1aefee797",
+      "reported_counts": {
+        "base_accepted": 283,
+        "base_rejected": 127,
+        "distinct_case_names": 410,
+        "distinct_probe_inputs": 393,
+        "fields_per_common_publisher_pair": 19,
+        "fresh_process_reference_calls": 21,
+        "full_result_comparisons": 84,
+        "hardware_transactions": 0,
+        "mixed_sequence_calls": 63,
+        "named_native_callbacks": {
+          "elf_checked": 6,
+          "elf_label": 84,
+          "elf_read": 6,
+          "pe_checked": 6,
+          "pe_label": 84,
+          "pe_read": 6
+        },
+        "normal_type2_profiles": 15,
+        "original_invalid_inputs": 0,
+        "original_scenarios": 179,
+        "original_scenarios_by_operation": {
+          "elf_admission": 15,
+          "elf_fallback_refresh": 2,
+          "elf_fallback_visibility": 2,
+          "elf_menu_attachment": 1,
+          "elf_menu_filter": 15,
+          "elf_named_constructor": 2,
+          "elf_named_refresh": 4,
+          "elf_retranslate": 1,
+          "elf_smbios_getter": 30,
+          "elf_visible_board_menu": 14,
+          "linux_host_packing": 1,
+          "mbec_apply_readback_service": 2,
+          "mbec_checked_startup": 1,
+          "mbec_legacy_timer_return": 1,
+          "mbec_pending_service": 1,
+          "pe_admission": 15,
+          "pe_fallback_refresh": 2,
+          "pe_fallback_visibility": 2,
+          "pe_menu_attachment": 1,
+          "pe_menu_filter": 15,
+          "pe_named_constructor": 2,
+          "pe_named_refresh": 4,
+          "pe_retranslate": 1,
+          "pe_smbios_getter": 30,
+          "pe_visible_board_menu": 14,
+          "windows_host_packing": 1
+        },
+        "public_accepted": 351,
+        "public_captures": 494,
+        "public_common_publisher_pairs": 102,
+        "public_field_observations": 12823,
+        "public_probe_processes": 23,
+        "public_rejected": 143,
+        "reused_original_scenarios": 0
+      },
+      "compiled_input_sha256": {
+        "probe": "e054fe17b9625ef2d27a9120cef5738c0fd3f5bdf40582734332933b22749bfe",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "boundary-intel": {
+      "report": "docs/validation/r7-boundary-intel.json",
+      "bytes": 34928,
+      "sha256": "988ec5d88c1233495fafd420e35f4c4ad49a8297431b4ff7beb8e20f510f1441",
+      "verifier": "analysis/tools/check-r7-boundary-intel.py",
+      "verifier_sha256_lf": "d96f00e70a3b3355a24b5df694ed665e08dccbf9971285adc416d35eba721b5b",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-boundary-intel.py",
+        "--probe",
+        "$PROBE",
+        "--output",
+        "$WORK/r7-boundary-intel.json"
+      ],
+      "fresh_original_operations": 486,
+      "reused_original_observations": 9,
+      "compiled_product_cases": 665,
+      "counted_fields": {
+        "counts.fresh_original_calls": 486,
+        "counts.public_core_invocations": 665,
+        "counts.archived_original_samples": 9
+      },
+      "probe_source": "analysis/tools/r7-boundary-intel-probe.cpp",
+      "probe_source_sha256_lf": "8fc3b37c4fafde9d3c0e3c0581ca77e7244f0c119f3044f0018896be62867a15",
+      "reported_counts": {
+        "archived_original_samples": 9,
+        "field_assertions": 10893,
+        "fresh_original_calls": 486,
+        "native_original_process_runs": 0,
+        "physical_hardware_accesses": 0,
+        "public_core_invocations": 665,
+        "static_original_windows": 22
+      },
+      "compiled_input_sha256": {
+        "probe": "17adddc305092e0f3e3ce3ec51d1dcb17b5edb01c99265fd9f8e9eebbeddb7be",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    },
+    "boundary-amd": {
+      "report": "docs/validation/r7-boundary-amd.json",
+      "bytes": 38427,
+      "sha256": "5b99c131037e1df7cc3c54a97c976dbb5c3ffb303bc30f748fdfa2dbe906bd1e",
+      "verifier": "analysis/tools/check-r7-boundary-amd.py",
+      "verifier_sha256_lf": "b0173ec01f150f80a73f50ad1d49126bfb7369d03a51591309448cc88880d732",
+      "reproduce": [
+        "python",
+        "-B",
+        "analysis/tools/check-r7-boundary-amd.py",
+        "--probe",
+        "$PROBE",
+        "--output",
+        "$WORK/r7-boundary-amd.json"
+      ],
+      "fresh_original_operations": 207,
+      "reused_original_observations": 0,
+      "compiled_product_cases": 184,
+      "counted_fields": {
+        "counts.fresh_original_operations.dxe_a_descriptor_lookup": 2,
+        "counts.fresh_original_operations.dxe_b_descriptor_lookup": 2,
+        "counts.fresh_original_operations.elf_actionAM5_MB_2_slot": 12,
+        "counts.fresh_original_operations.elf_actionAMD_Monitor_slot": 12,
+        "counts.fresh_original_operations.elf_actionVRM_slot": 12,
+        "counts.fresh_original_operations.elf_admission": 14,
+        "counts.fresh_original_operations.elf_constructor_filter": 14,
+        "counts.fresh_original_operations.elf_menu_attachment": 1,
+        "counts.fresh_original_operations.elf_metacall_dispatch": 3,
+        "counts.fresh_original_operations.elf_root_vendor_predicate": 3,
+        "counts.fresh_original_operations.elf_type2_field": 28,
+        "counts.fresh_original_operations.mp5_cold_unpack": 1,
+        "counts.fresh_original_operations.pe_actionAM5_MB_2_slot": 12,
+        "counts.fresh_original_operations.pe_actionAMD_Monitor_slot": 12,
+        "counts.fresh_original_operations.pe_actionVRM_slot": 12,
+        "counts.fresh_original_operations.pe_admission": 14,
+        "counts.fresh_original_operations.pe_constructor_filter": 14,
+        "counts.fresh_original_operations.pe_menu_attachment": 1,
+        "counts.fresh_original_operations.pe_metacall_dispatch": 3,
+        "counts.fresh_original_operations.pe_root_vendor_predicate": 3,
+        "counts.fresh_original_operations.pe_type2_field": 28,
+        "counts.fresh_original_operations.pei_core_status_lookup": 2,
+        "counts.fresh_original_operations.smu_completed_reply": 1,
+        "counts.fresh_original_operations.smu_startup_packet": 1,
+        "counts.public_calls": 184,
+        "counts.reused_original_executions": 0
+      },
+      "probe_source": "analysis/tools/r7-x870e-edition-probe.cpp",
+      "probe_source_sha256_lf": "567551b98568581440dab5f35201e720f59444cde7d993aac9f9cf2be0b7df9e",
+      "reported_counts": {
+        "fresh_original_operations": {
+          "dxe_a_descriptor_lookup": 2,
+          "dxe_b_descriptor_lookup": 2,
+          "elf_actionAM5_MB_2_slot": 12,
+          "elf_actionAMD_Monitor_slot": 12,
+          "elf_actionVRM_slot": 12,
+          "elf_admission": 14,
+          "elf_constructor_filter": 14,
+          "elf_menu_attachment": 1,
+          "elf_metacall_dispatch": 3,
+          "elf_root_vendor_predicate": 3,
+          "elf_type2_field": 28,
+          "mp5_cold_unpack": 1,
+          "pe_actionAM5_MB_2_slot": 12,
+          "pe_actionAMD_Monitor_slot": 12,
+          "pe_actionVRM_slot": 12,
+          "pe_admission": 14,
+          "pe_constructor_filter": 14,
+          "pe_menu_attachment": 1,
+          "pe_metacall_dispatch": 3,
+          "pe_root_vendor_predicate": 3,
+          "pe_type2_field": 28,
+          "pei_core_status_lookup": 2,
+          "smu_completed_reply": 1,
+          "smu_startup_packet": 1
+        },
+        "reused_original_executions": 0,
+        "public_calls_by_evidence": {
+          "file_witness": 3,
+          "original_firmware": 2,
+          "original_hob": 2,
+          "original_menu": 80,
+          "own_properties": 8,
+          "own_rejections": 78,
+          "route_to_board_fixture": 11
+        },
+        "public_calls_by_api": {
+          "board": 177,
+          "hob": 2,
+          "pm": 5
+        },
+        "public_calls": 184,
+        "compared_leaves_by_evidence": {
+          "file_witness": 2864,
+          "original_firmware": 13,
+          "original_hob": 63,
+          "original_menu": 1152,
+          "own_properties": 1003,
+          "own_rejections": 156,
+          "route_to_board_fixture": 96
+        }
+      },
+      "compiled_input_sha256": {
+        "probe": "b5254ac10105883b3c08162f346a484c01d4856e814402eb3677a18153132d3a",
+        "registered_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c"
+      }
+    }
+  },
+  "w790_public_routing_supplement": {
+    "edition_sha256": "836ffa7997124758656b120b51708e3c20fc234c6682b469082ce631a33c1ef7",
+    "state_sha256": "dc6ee5c6ecd4bb87468749ef848876a839c67d47cae861c66dac93724667b3fd",
+    "repeated_edition_cases": 234,
+    "repeated_state_cases": 1444,
+    "additional_public_board_routing_rejections": 16,
+    "state_public_calls": 1460
+  },
+  "independent_firmware_audit": {
+    "report": "docs/validation/r7-firmware-audit.json",
+    "sha256": "e4fa1dc243c9adda18f34a6ded9c67f92d6a490dafd8a7781b870bd2fafb0a7b",
+    "verifier": "analysis/tools/check-r7-firmware-audit.py",
+    "verifier_sha256_lf": "297205d1038a0ff42faad2a642798ca0f6d85129189b27d6ddb5280a9aeea6c5",
+    "reproduce": [
+      "python",
+      "-B",
+      "analysis/tools/check-r7-firmware-audit.py",
+      "--check",
+      "docs/validation/r7-firmware-audit.json",
+      "--scratch",
+      "$WORK/tmp"
+    ],
+    "original_reports_already_counted": [
+      "wrx90-a",
+      "x870e-a",
+      "x870e-b",
+      "x870e-c",
+      "x870e-d"
+    ],
+    "source_record_occurrences": 201,
+    "application_byte_windows": 59,
+    "uefi_instruction_windows": 3,
+    "qt_census_sha256_lf": "a95d9c1f30d1bdf31412d67d42c459ef9fd5744069a989832f220c6a2ad078d2",
+    "independent_decoder_instructions": {
+      "mbec-bank1": 16,
+      "mbec-bank7": 4,
+      "smu": 17,
+      "mp5": 19
+    },
+    "sleigh_total": 56,
+    "mode": "Verified the archived Ghidra decodes against the fixed original bytes."
+  },
+  "implementation_report_index": {
+    "wrx90-a": {
+      "report": "docs/validation/r7-wrx90-a-sim.json",
+      "sha256_lf": "876c23d2f1de575164c253f08e33f91053492e964ffaf0a337a6609cd9adfe02"
+    },
+    "wrx90-b": {
+      "report": "docs/validation/r7-wrx90-b-sim.json",
+      "sha256_lf": "04f94c8e8db409d07c992e42263e977abcdd69e7af53dc820faef52525a596c9"
+    },
+    "wrx90-c": {
+      "report": "docs/validation/r7-wrx90-c-sim.json",
+      "sha256_lf": "fbedc5c795cf354aa583cfd65276921b368d2122d0627796ae5dda2f5ff06063"
+    },
+    "wrx90-d": {
+      "report": "docs/validation/r7-wrx90-d-sim.json",
+      "sha256_lf": "6f0f27ecd868fd62bb34f1fcdb873e7ae610baa14ad597ae5c7e47e246ccd682"
+    },
+    "w790-a": {
+      "report": "docs/validation/r7-w790-a-sim.json",
+      "sha256_lf": "c388a3a7038ec5dbf324cf5b348ee9b62f4291b2a872a4c63ae25f33121b190d"
+    },
+    "w790-b": {
+      "report": "docs/validation/r7-w790-b-sim.json",
+      "sha256_lf": "898bf7594083f82049631ccbf1001bb3fbcaa0d55272e7d9abe7ff6d7687b3a0"
+    },
+    "w790-c": {
+      "report": "docs/validation/r7-w790-c-sim.json",
+      "sha256_lf": "828fbf6676b1c94ce988526c1592ede38518ada8b7eab25974853108cd8832ac"
+    },
+    "w790-d": {
+      "report": "docs/validation/r7-w790-d-sim.json",
+      "sha256_lf": "8aea667e1868f1572a855b3ab7c905e323ed84c02b4b92e7dce5fe50c7e24482"
+    },
+    "w890-a": {
+      "report": "docs/validation/r7-w890-a-sim.json",
+      "sha256_lf": "7141e73c165f376dfb1d66f859ad73218eed99afb7f6030275393013cdce2766"
+    },
+    "w890-b": {
+      "report": "docs/validation/r7-w890-b-sim.json",
+      "sha256_lf": "2410d99a98c465cbe49e4d89e755a5c7331b81779f055bf5b5d2e5dfc96090e3"
+    },
+    "w890-c": {
+      "report": "docs/validation/r7-w890-c-sim.json",
+      "sha256_lf": "8665ed2c93b2ef090787cccc65503585ced6f6e6df899b3213f8d54aee1f9815"
+    },
+    "w890-d": {
+      "report": "docs/validation/r7-w890-d-sim.json",
+      "sha256_lf": "3b5fe888611b4fabdc5f40979cea2653d3a7782abc8a122aa0f33c40b6012240"
+    },
+    "trx50-a": {
+      "report": "docs/validation/r7-trx50-a-sim.json",
+      "sha256_lf": "4f2b5ae9c81d07981a32f0df6af16c4a3bf5e899840deb8804454fff69afb847"
+    },
+    "trx50-b": {
+      "report": "docs/validation/r7-trx50-b-sim.json",
+      "sha256_lf": "33b96149342503d9fb6d02e80c03ced3d76a910082ea8db583a01d8e5f31d389"
+    },
+    "trx50-c": {
+      "report": "docs/validation/r7-trx50-c-sim.json",
+      "sha256_lf": "cce0b41b331d1420dc7e18ff953f6ed7e0675cc75af75cc991b8292085740fb6"
+    },
+    "trx50-d": {
+      "report": "docs/validation/r7-trx50-d-sim.json",
+      "sha256_lf": "44a19b069a94e1db732af3235e5ba1778b3d12c22f738d28b02692b46d32a4e5"
+    },
+    "z790-a": {
+      "report": "docs/validation/r7-z790-a-sim.json",
+      "sha256_lf": "cf3686fa33413580eccb7d79b655485a10d02c2e9cb2b89a96d9cd3c98f8a667"
+    },
+    "z790-b": {
+      "report": "docs/validation/r7-z790-b-sim.json",
+      "sha256_lf": "65d227ca80cdb8bba0d3fde109dd4455fe4618342718b1de9c8db2d8c36a7b75"
+    },
+    "z790-c": {
+      "report": "docs/validation/r7-z790-c-sim.json",
+      "sha256_lf": "e2c2e39c4873674d9b6e26e3d87499441d855cfdbeed7b642b0bd29d5bdd403f"
+    },
+    "z790-d": {
+      "report": "docs/validation/r7-z790-d-sim.json",
+      "sha256_lf": "86da3678b76d90d163bac95ccb92b78f6c1b50c04ec2193dc1e08f02c2e42f78"
+    },
+    "x870e-a": {
+      "report": "docs/validation/r7-x870e-a-sim.json",
+      "sha256_lf": "b9d5e42bac66a046d14bdc7f3402a142abbb4cff42a15718f80da586431300ee"
+    },
+    "x870e-b": {
+      "report": "docs/validation/r7-x870e-b-sim.json",
+      "sha256_lf": "8180b3b5c887cd9dc339c767858b5de06fa0c4b648ea5b499d556a1847bc781c"
+    },
+    "x870e-c": {
+      "report": "docs/validation/r7-x870e-c-sim.json",
+      "sha256_lf": "1c5bf0dbd2ccb40b4b2368ea5354d1069a76e3614b273f2703ac95c686a93ba9"
+    },
+    "x870e-d": {
+      "report": "docs/validation/r7-x870e-d-sim.json",
+      "sha256_lf": "4b86d27df13db73270a686443b1baba777f1d1aa5dee5ee375264353bd07e974"
+    },
+    "global-host": {
+      "report": "docs/validation/r7-global-host-sim.json",
+      "sha256_lf": "5e974644bd62c370c7e10dce3f7548b4a52dd36329c71a97f2c39db569d97349"
+    },
+    "global-bus": {
+      "report": "docs/validation/r7-global-bus-sim.json",
+      "sha256_lf": "865984d9f629dd5902b7c80ee6e6d6052bb4bfb8d7b90aa87e782391205b6853"
+    },
+    "global-route": {
+      "report": "docs/validation/r7-global-route-sim.json",
+      "sha256_lf": "903bde2de79c7f4762a6a3b6f9c26072f7ceadf953ccd5bbb803a56fd3ea203e"
+    },
+    "global-profiles": {
+      "report": "docs/validation/r7-global-profiles-sim.json",
+      "sha256_lf": "9edc8adde94cfa797a3dbb24530d36b637cb79c09c56672e54b1444f92fc7491"
+    }
+  }
+}

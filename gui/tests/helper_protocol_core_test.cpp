@@ -53,7 +53,7 @@ static void malformedFrames()
     const auto frame = ipc::encodeCommand(command);
     ipc::Command decoded;
     assert(ipc::decodeCommand(frame, decoded));
-    for (unsigned offset : {0,3,4,6,7,12,16,24,32,36,40,52,56,60,63}) {
+    for (unsigned offset : {0u,3u,4u,6u,7u,12u,16u,24u,32u,36u,40u,52u,56u,60u,63u}) {
         auto invalid = frame; invalid[offset] ^= 0x80;
         assert(!ipc::decodeCommand(invalid, decoded));
     }

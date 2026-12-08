@@ -1,0 +1,110 @@
+{
+  "schema": "octool.r7.z790.b.sim.v1",
+  "board": "z790",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "original_images_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "files_sha256": {
+    "analysis/tools/replay-r7-z790-b.py": "df986c69bcd3872dfe5034c8c41552306c3be054c759b0f4e418eade86ec900b",
+    "docs/validation/r7-z790-b-rea.json": "2d1415420ff5c1eaa191a7816102b79039f29780274a0196f2eb2555f1dbf197",
+    "gui/core/r7_z790_b.cpp": "0013dec2a8893c22cd2e3e187f67dced4945bb800329f5146b51e4ed47eed750",
+    "gui/core/r7_z790_b.h": "d99b8087c7d9a1c9bb3bde33bd8cfaefad3626d26c115f576d0770c328d208ff",
+    "gui/tests/r7_z790_b_core_test.cpp": "c2e887f8b0da3ce25cd4fccb27029eefe9bb967e9894d2ec602bacf849632e52",
+    "analysis/fixtures/r7-z790-b-atom-panel.json": "56d4bb8feecd791c8a3ca838205a06d00104f855a4c405e9d04e54e045242019",
+    "analysis/fixtures/r7-z790-b-ring-apply.json": "08a47c723fec453685a186c354b73bcec75bd9ebedf6f82ad6e42b3133038daf",
+    "analysis/fixtures/r7-z790-b-ring-atom-linux.json": "0833fbea2cfc5cd1b31b6431a3835b9950f3dd2e979e9f8189065a0b9b4808e5",
+    "analysis/fixtures/r7-z790-b-ring-atom-windows.json": "25ef3d50b8ea75b1ce201f42cfc706985ef67eb1afec7b41e82036bb6ebc8c08",
+    "analysis/fixtures/r7-z790-b-ring-report.json": "09fe10a274ee6081a134aea46cab8956e8468f56da17631af9e4c6bf83258334",
+    "analysis/fixtures/r7-z790-b-ring-vector.json": "f6326abc1f61971141892125de41e14d88d203cca17cf9d7d4dfd8d8d6715837"
+  },
+  "actual_test_counts": {
+    "direct_accepted": 144,
+    "direct_rejected": 27,
+    "public_accepted": 7,
+    "public_rejected": 2,
+    "original_menus": 2,
+    "original_selections": 8,
+    "original_actions": 64,
+    "original_vectors": 16,
+    "original_reports": 16,
+    "original_atom_members": 16,
+    "original_candidates": 16
+  },
+  "matched_original_corpus": "Two constructors (19 labels each), eight selected visibility events, 64 normal Write slots, 16 two-byte vectors, 16 ordered two-row reports, 16 Atom member publications and 16 ring-candidate selections. These 138 comparisons use the archived wave-1 results. The other 30 visibility scenarios are outside the four editable rows.",
+  "additional_original_comparisons": {
+    "elf": {
+      "original_selected_action_runs": 76,
+      "matching_public_selected_actions": 76,
+      "selected_action_projection_sha256": "9ede5f7cb9b161ba0eba9bcfa20b1aab7fdf3e02787bc7c65c03e91d519f24da",
+      "original_read_only_vectors": 256,
+      "matching_public_read_only_vectors": 256,
+      "ordered_vector_pairs_sha256": "d5123ff17e18a1f8ae33f211fbdae29cfe91a87b2bb1546b787cb194c28369c5"
+    },
+    "pe": {
+      "original_selected_action_runs": 76,
+      "matching_public_selected_actions": 76,
+      "selected_action_projection_sha256": "5fc4fe60de69f4bf7d2e7501071e7d25f3fea81a680bb7aee56e157ad0fd8204",
+      "original_read_only_vectors": 256,
+      "matching_public_read_only_vectors": 256,
+      "ordered_vector_pairs_sha256": "d5123ff17e18a1f8ae33f211fbdae29cfe91a87b2bb1546b787cb194c28369c5"
+    }
+  },
+  "sweep_inputs": {
+    "actions": "For each edition, select each original row from 7 to 10, then each ratio from 26 to 44 inclusive. Use the captured Core text from [empty, 0, 1, 2] indexed by (row + ratio) modulo four. Seed max 48 and min 26. Compare the selected label, conversion, ordinal/masks, named setter or limit pair before and after, and Write / Applied! through the registered public capture entry.",
+    "vectors": "For every byte b from 0 through 255, the low two bytes of 0x1234000056780000 are max=b and min=255-b. Compare the original read-only vector and the public ordered max/min pair. Inverted values occur only as read-only observations.",
+    "digests": "SHA-256 of canonical compact sorted-key JSON per projected row, with LF after each row."
+  },
+  "routes": {
+    "ocmb-ring-atom-apply": {
+      "panel": "intel_ctl",
+      "editable_controls": [
+        "domain_2",
+        "lineEdit_2"
+      ],
+      "options": {
+        "7": "OCMB Max Ring Ratio",
+        "8": "OCMB Max Atom Ratio",
+        "9": "Min Ring Ratio",
+        "10": "Max Ring Ratio"
+      },
+      "hidden_controls": [
+        "lineEdit_75",
+        "label_68"
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    "ocmb-ring-atom-read": {
+      "read_only_views": {
+        "report": "intel_report",
+        "atom-panel": "intel_ctl",
+        "ring-vector": "intel_report",
+        "ring-report": "intel_report"
+      }
+    }
+  },
+  "fixtures": {
+    "ring-apply": "Windows row 9, ratio 26, hidden Core 1. Two mask lookups resolve 0x4. Max 48 / Min 28 become Max 48 / Min 26. Editing domain_2=10 and lineEdit_2=44 produces Max 44 / Min 28 from the original capture.",
+    "ring-atom-linux": "Ring 38, Atom 31, from the first ready reply of each independent getter.",
+    "ring-atom-windows": "Same input as Linux. Ring 46, Atom 36, from separate post-ready replies.",
+    "atom-panel": "Windows panel member holds 34 after one busy, one ready and one further reply.",
+    "ring-vector": "Max 40 then Min 192, retaining the full byte in the read-only original vector.",
+    "ring-report": "Windows ring candidate 46 with captured Max 48 and Min 22 produces 46."
+  },
+  "legacy_quirk": [
+    "z790_ring_limits_pe_uses_hidden_core",
+    "z790_ocmb_ring_atom_pe_reads_after_ready",
+    "z790_legacy_ring_limit_read_keeps_eight_bits"
+  ],
+  "implementation_scope": [
+    "The accepted action changes only named in-memory ratio values. The ordinary Apply schema accepts decimal ratios 26 through 44, captured normal min/max values up to 127 and an ordered limit pair. The output contains no register-write word. Menu rows 7/8 publish the distinct original setter argument only.",
+    "A blank or one of the three ordinary Windows Core ordinals is supported. Core masks come from the supplied capture. Linux ignores the hidden editor. Shared read-only getters consume at most 64 captured polls and one separate post-ready observation on Windows. A truncated capture identifies the missing observation.",
+    "Each read view reproduces a distinct original function or report slice. The source captures and new executions use fixed-memory emulation of the two original programs; hardware/firmware acceptance, private setter bodies and physical topology are unverified.",
+    "The Windows hosted C++11 test linked an isolated copy of the base board-panel dispatcher containing the two new registrations. CLI process and Qt widget integration are owned by the shared registration and platform tests."
+  ]
+}

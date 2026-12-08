@@ -1,0 +1,706 @@
+{
+  "schema": "octool.r7.w790.preintegration.v1",
+  "platform": "W790",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "status": "passed",
+  "panel": "w790_mb",
+  "action": "mb-voltage-apply",
+  "baseline_delta": "R7 A and B exposed each pair separately. One Apply now consumes all four editors and follows the original cross-controller sequence through the four voltage labels.",
+  "sources": {
+    "dist/octool-linux.zip::octool-linux/octool": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "../octool-windows/Tool.exe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "../octool-windows/Qt5Core.dll": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+  },
+  "coordinates": {
+    "elf": {
+      "image_base": "0x0",
+      "symbols": {
+        "voltage/qt_metacall": {
+          "rva": "0xa7c570",
+          "size": 93,
+          "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+        },
+        "voltage/apply": {
+          "rva": "0xa2d180",
+          "size": 2290,
+          "sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "voltage/refresh": {
+          "rva": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        },
+        "voltage/read_vcore": {
+          "rva": "0x3c8170",
+          "size": 413,
+          "sha256": "7dd9afe0623bf8faa1c5acdda29232ca0ff45543981ef1562c5deb5b5cb53779"
+        },
+        "voltage/read_fivra": {
+          "rva": "0x3c84b0",
+          "size": 416,
+          "sha256": "9d7ca8e9fce039ab31bb895ba45e47290a9c465251b45ac43d36b845cf746fde"
+        },
+        "voltage/read_faon": {
+          "rva": "0x3c7fd0",
+          "size": 409,
+          "sha256": "1763654c75ac6a750edcdb92be5c6623d5defbe2dc4a263ada48b0f003016b18"
+        },
+        "voltage/read_ehv": {
+          "rva": "0x3c8310",
+          "size": 416,
+          "sha256": "0a36d321f02310ddcc57318b5afda413534203ee972cc2957626058bf437d46a"
+        },
+        "dialog/dialog": {
+          "rva": "0xa353f0",
+          "size": 7526,
+          "sha256": "a8d25e5af240195b4de61322a1402c2b1029894d38f9beb6f766a1c6825b2e03"
+        },
+        "dialog/refresh": {
+          "rva": "0xa34860",
+          "size": 2959,
+          "sha256": "95c79ba537b60b84be3b9d670df5d0f2543115cc142a751c81010e882ea5734f"
+        },
+        "clock/apply": {
+          "rva": "0xa2ce90",
+          "size": 729,
+          "sha256": "3f81430d2e2b4350fffc647ab7c5ac369bb2c59f6eefb60a8894b653e9816f05"
+        }
+      },
+      "ordered_original_voltage_setter_entry_rvas": [
+        "0x3c6290",
+        "0x3c63b0",
+        "0x3c6870",
+        "0x3c6640"
+      ],
+      "original_first_apply_caller_rvas": [
+        "0xa2d20a",
+        "0xa2d28f",
+        "0xa2d314",
+        "0xa2d399"
+      ],
+      "notice_and_nested_refresh_call_rvas": [
+        "0xa2d6f6",
+        "0xa2d742"
+      ]
+    },
+    "pe": {
+      "image_base": "0x140000000",
+      "symbols": {
+        "voltage/qt_metacall": {
+          "rva": "0xda2770",
+          "size": 71,
+          "sha256": "ca69728fa2c174d6a96e094fc6e593d272d10cef4f856bb1a0897caea20350d0"
+        },
+        "voltage/apply": {
+          "rva": "0xd5b490",
+          "size": 1276,
+          "sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        },
+        "voltage/refresh": {
+          "rva": "0xd5b990",
+          "size": 1318,
+          "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b"
+        },
+        "voltage/read_vcore": {
+          "rva": "0x43e040",
+          "size": 536,
+          "sha256": "160de7a40a51ddef7f0e3d0db3fca8f728837be9ec61e18975fddc65b2fb69f8"
+        },
+        "voltage/read_fivra_or_ehv": {
+          "rva": "0x43ca00",
+          "size": 536,
+          "sha256": "37eca0934fc07cb78cae7f9b5e4eb379445bb4fcd45fd815ce854364648d6dd8"
+        },
+        "voltage/read_faon": {
+          "rva": "0x43de20",
+          "size": 534,
+          "sha256": "1e9c150ea5b0dd6546ee26b1f1a0fe4f1f6a1c19298cb0516943df2546e5ff92"
+        },
+        "dialog/dialog": {
+          "rva": "0xd5f260",
+          "size": 4655,
+          "sha256": "6fe9750a3cdddeba34ec3db583d2971f9fa761038c5fddf44ccb974c449df0e1"
+        },
+        "dialog/refresh": {
+          "rva": "0xd61090",
+          "size": 2033,
+          "sha256": "86cbe809b6861d83ca605dd3f07e45de95c51e73e2fa366902afa7b4eda9eab0"
+        },
+        "clock/apply": {
+          "rva": "0xd5b2f0",
+          "size": 403,
+          "sha256": "b88ccc6682f24a73219d7bdd4f9b971c1e22a3ad217ef76e8af34a23f4abbb78"
+        }
+      },
+      "ordered_original_voltage_setter_entry_rvas": [
+        "0x44eb00",
+        "0x44d650",
+        "0x44e9a0",
+        "0x44d650"
+      ],
+      "original_first_apply_caller_rvas": [
+        "0xd5b50c",
+        "0xd5b570",
+        "0xd5b5dc",
+        "0xd5b640"
+      ],
+      "notice_and_nested_refresh_call_rvas": [
+        "0xd5b8dc",
+        "0xd5b8fb"
+      ]
+    }
+  },
+  "inputs": {
+    "envelope": {
+      "schema": 1,
+      "board": "w790",
+      "pci_vendor": 32902,
+      "gnr_sp": false
+    },
+    "route": "The original W790 selector accepts non-AMD PCI vendor IDs with GNR clear. No DMI match is required. Both supplied combined examples use Intel 0x8086.",
+    "source_build": [
+      "linux-1506",
+      "windows-1506"
+    ],
+    "edits": "Required object. Optional string values lineEdit, lineEdit_2, lineEdit_3 and lineEdit_4 preserve the original Qt editor identities and order. An empty or omitted editor requests no voltage change.",
+    "readbacks": "Required vcore, fivra, faon and ehv entries. Each holds four unsigned bytes or an explicit null for the first unavailable reply. The two header bytes and high tag nibble remain available in the raw receipt.",
+    "prior_labels": "Optional object. Any of label_8, label_9, label_10 and label_11 may supply previous display text. A missing prior displays Not captured at a boundary.",
+    "ordinary_writer_ranges_mV": {
+      "vcore": [
+        1700,
+        1900
+      ],
+      "fivra": [
+        1700,
+        1900
+      ],
+      "faon": [
+        950,
+        1100
+      ],
+      "ehv": [
+        1700,
+        1900
+      ]
+    },
+    "caller_boundary": "A nonempty edit outside the reproduced normal writer range ends the projection at its edition-specific caller argument. Earlier requests remain visible. All four label texts retain their previous values.",
+    "read_boundary": "The offline panel displays one notice row for the original Write / Applied! information dialog and one refresh row. Available replies appear in original order up to the first null. All four label updates occur after all four getters. A partial read prefix therefore retains all four previous labels."
+  },
+  "public_interface": {
+    "header": "gui/core/r7_w790_platform.h",
+    "source": "gui/core/r7_w790_platform.cpp",
+    "decoder": "decodeR7W790Platform",
+    "api": [
+      "decodeBoardPanelCapture",
+      "simulateBoardPanelEdit"
+    ],
+    "registration": [
+      "w790",
+      "mb-voltage-apply",
+      true,
+      "decodeR7W790Platform"
+    ],
+    "gui": "Memory / Motherboard > Original board panel > Open board capture… > Simulate Apply",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-w790-mb-voltage-apply.json --panel-edit lineEdit_2=1829",
+    "test": "gui/tests/r7_w790_platform_core_test.cpp"
+  },
+  "fixture_rows": [
+    {
+      "rail": "vcore",
+      "caption": "VCore_1.8V_In",
+      "editor": "lineEdit",
+      "label": "label_8",
+      "requested_mV": 1800,
+      "normal_grid_code": 131,
+      "captured_reply_hex": "a15b8020",
+      "captured_code": 128,
+      "display_mV": 1770
+    },
+    {
+      "rail": "fivra",
+      "caption": "FIVRA_1.8V_In",
+      "editor": "lineEdit_2",
+      "label": "label_9",
+      "requested_mV": 1819,
+      "normal_grid_code": 132,
+      "captured_reply_hex": "6e348620",
+      "captured_code": 134,
+      "display_mV": 1830
+    },
+    {
+      "rail": "faon",
+      "caption": "FAON_1.0v_In",
+      "editor": "lineEdit_3",
+      "label": "label_10",
+      "requested_mV": 1004,
+      "normal_grid_code": 151,
+      "captured_reply_hex": "31ce91b0",
+      "captured_code": 145,
+      "display_mV": 970
+    },
+    {
+      "rail": "ehv",
+      "caption": "EHV_1.8v_In",
+      "editor": "lineEdit_4",
+      "label": "label_11",
+      "requested_mV": 1809,
+      "normal_grid_code": 131,
+      "captured_reply_hex": "58a783e0",
+      "captured_code": 131,
+      "display_mV": 1800
+    }
+  ],
+  "normal_fixture": "analysis/fixtures/r7-w790-mb-voltage-apply.json",
+  "pending_fixture": "analysis/fixtures/r7-w790-mb-voltage-pending.json",
+  "pending_fixture_state": {
+    "requests": [
+      "lineEdit",
+      "lineEdit_4"
+    ],
+    "one_notice": "Applied!",
+    "completed_replies": [
+      "vcore",
+      "fivra",
+      "faon"
+    ],
+    "awaiting": "ehv",
+    "previous_labels_mV": [
+      "1760",
+      "1820",
+      "965",
+      "1790"
+    ]
+  },
+  "original_replay": {
+    "method": "Both pinned program images ran their actual Qt metacall, first Apply and nested refresh in Unicorn. Both used their own original Qt unsigned conversion. Each call to one of the four voltage setters stopped at its actual entry, identified by receiver and function (including the shared PE page-one setter). All four original voltage getters used independently supplied ordinary replies. Other getters and Qt UI side effects used fixed callbacks.",
+    "fixture_observed_on_both": [
+      [
+        "request",
+        "lineEdit",
+        1800
+      ],
+      [
+        "request",
+        "lineEdit_2",
+        1819
+      ],
+      [
+        "request",
+        "lineEdit_3",
+        1004
+      ],
+      [
+        "request",
+        "lineEdit_4",
+        1809
+      ],
+      [
+        "notice",
+        "Write",
+        "Applied!"
+      ],
+      [
+        "refresh"
+      ],
+      [
+        "read",
+        "vcore",
+        "a15b8020"
+      ],
+      [
+        "read",
+        "fivra",
+        "6e348620"
+      ],
+      [
+        "read",
+        "faon",
+        "31ce91b0"
+      ],
+      [
+        "read",
+        "ehv",
+        "58a783e0"
+      ],
+      [
+        "label",
+        "label_8",
+        "1770"
+      ],
+      [
+        "label",
+        "label_9",
+        "1830"
+      ],
+      [
+        "label",
+        "label_10",
+        "970"
+      ],
+      [
+        "label",
+        "label_11",
+        "1800"
+      ]
+    ],
+    "distinct_normal_inputs_per_edition": 24,
+    "scenarios": [
+      "edits-00",
+      "edits-01",
+      "edits-02",
+      "edits-03",
+      "edits-04",
+      "edits-05",
+      "edits-06",
+      "edits-07",
+      "edits-08",
+      "edits-09",
+      "edits-10",
+      "edits-11",
+      "edits-12",
+      "edits-13",
+      "edits-14",
+      "edits-15",
+      "change-vcore",
+      "change-fivra",
+      "change-faon",
+      "change-ehv",
+      "independent-folded-page-one",
+      "headers-only",
+      "upper-tags-only",
+      "original-qt-padded-decimals"
+    ],
+    "by_edition": {
+      "elf": {
+        "full_qt_apply_slots": 24,
+        "nested_refreshes": 24,
+        "four_byte_captured_getters": 96,
+        "ordinary_setter_entry_handoffs": 64,
+        "original_qt_unsigned_conversions": 64,
+        "modal_notices": 24,
+        "ordered_product_events": 304,
+        "original_voltage_setter_bodies_executed": 0,
+        "physical_writes": 0
+      },
+      "pe": {
+        "full_qt_apply_slots": 24,
+        "nested_refreshes": 24,
+        "four_byte_captured_getters": 96,
+        "ordinary_setter_entry_handoffs": 64,
+        "original_qt_unsigned_conversions": 64,
+        "modal_notices": 24,
+        "ordered_product_events": 304,
+        "original_voltage_setter_bodies_executed": 0,
+        "physical_writes": 0
+      }
+    },
+    "comparison": {
+      "public_decodes": 48,
+      "ordered_events": 608,
+      "assertions": 2002
+    },
+    "normal_stream_sha256": "9dff5ecd0c34e3bfc2835b68c6c5ecba34c2e44db87cc0b5c0f82640f4091527",
+    "determinism": "A second execution on the identical corpus produced the same original trace stream and public comparisons. Counts describe the distinct corpus once."
+  },
+  "all_w790_public_actions": [
+    {
+      "track": "A",
+      "panel": "w790_mb",
+      "action": "faon-ehv-voltage-apply",
+      "editable_controls": [
+        "lineEdit_3",
+        "lineEdit_4"
+      ],
+      "scope": "Two vrm1528 rows on the first button.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-a-faon-ehv-apply.json"
+      ]
+    },
+    {
+      "track": "A",
+      "panel": "w790_mb",
+      "action": "faon-ehv-voltage-refresh",
+      "editable_controls": [],
+      "scope": "Independent four-byte FAON and EHV readbacks.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-a-faon-ehv-refresh.json"
+      ]
+    },
+    {
+      "track": "B",
+      "panel": "w790_mb",
+      "action": "vcore-fivra-voltage-apply",
+      "editable_controls": [
+        "lineEdit",
+        "lineEdit_2"
+      ],
+      "scope": "Two vrm152c rows on the first button.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-b-voltage-apply.json",
+        "analysis/fixtures/r7-w790-b-voltage-caller-limit.json",
+        "analysis/fixtures/r7-w790-b-voltage-missing-reply.json"
+      ]
+    },
+    {
+      "track": "B",
+      "panel": "w790_mb",
+      "action": "vcore-fivra-voltage-refresh",
+      "editable_controls": [],
+      "scope": "Independent four-byte VCore and FIVRA readbacks.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-b-voltage-refresh.json"
+      ]
+    },
+    {
+      "track": "C",
+      "panel": "w790_vrm_module",
+      "action": "vrm-voltage-startup",
+      "editable_controls": [],
+      "scope": "Separate w790_vrm_module constructor with two VOUT_MODE calibrations and eight first-refresh editor strings.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-c-vrm-pending.json",
+        "analysis/fixtures/r7-w790-c-vrm-retained-page.json",
+        "analysis/fixtures/r7-w790-c-vrm-startup.json"
+      ]
+    },
+    {
+      "track": "D",
+      "panel": "w790_mb",
+      "action": "mb-bclk-apply",
+      "editable_controls": [
+        "d1_5",
+        "d1_6"
+      ],
+      "scope": "Separate pushButton_7 uses independent CLK1/CLK0 five-byte divider captures.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-d-bclk-apply.json"
+      ]
+    },
+    {
+      "track": "D",
+      "panel": "w790_mb",
+      "action": "mb-bclk-refresh",
+      "editable_controls": [],
+      "scope": "Two clock getters and read-only publication of their Qt editor texts.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-d-bclk-pending.json",
+        "analysis/fixtures/r7-w790-d-bclk-refresh.json"
+      ]
+    },
+    {
+      "track": "Platform",
+      "panel": "w790_mb",
+      "action": "mb-voltage-apply",
+      "editable_controls": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_3",
+        "lineEdit_4"
+      ],
+      "scope": "Four named VRM voltage rows of the original first Apply.",
+      "fixtures": [
+        "analysis/fixtures/r7-w790-mb-voltage-apply.json",
+        "analysis/fixtures/r7-w790-mb-voltage-pending.json"
+      ]
+    }
+  ],
+  "tests": {
+    "strict_public_core": {
+      "compiler": "Clang 23.1.7 x86_64-w64-windows-gnu",
+      "flags": "-std=c++11 -O1 -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+      "build_scope": "Compiled all five W790 translation units and a private copy of the eight-entry W790 dispatcher against the ef08469 core. Each of the five test translation units used the same warning policy.",
+      "default_combined_test": {
+        "successful_public_decodes": 85,
+        "expected_public_rejections": 11,
+        "assertions": 2598,
+        "ordinary_edit_presence_masks_per_edition": 16,
+        "reply_presence_masks_per_edition": 16,
+        "separate_caller_boundary_positions_per_edition": 4,
+        "first_missing_read_with_fourth_caller_handoff_per_edition": 1,
+        "single_input_zero_read_changes_per_edition": 4
+      },
+      "w790_a_to_d_test_processes": 8,
+      "combined_default_test_processes": 1,
+      "nonzero_test_processes": 0
+    },
+    "r7_a_to_d_source_differential": {
+      "source": "analysis/tools/check-r7-w790-edition.py",
+      "product_entry": "decodeBoardPanelCapture",
+      "counts": {
+        "paired_full_original_actions": 92,
+        "original_full_action_runs": 184,
+        "paired_caller_only_inputs": 16,
+        "original_caller_only_slices": 32,
+        "ordinary_product_decodes": 202,
+        "caller_argument_product_decodes": 32,
+        "paired_product_comparisons": 117,
+        "unique_product_captures_excluding_edition": 106,
+        "actual_product_decodes": 234,
+        "actual_comparison_assertions": 5356,
+        "actual_ordered_items_compared": 2452,
+        "edition_dependent_caller_arguments": 4,
+        "file_backed_region_digests": 53,
+        "unique_file_backed_regions": 45,
+        "static_caller_initializers": 2,
+        "separate_normal_input_change_checks": 30
+      },
+      "per_edition": {
+        "elf": {
+          "bclk_apply": 51,
+          "bclk_refresh": 10,
+          "caller_argument_prefix": 16,
+          "faon_ehv_apply": 6,
+          "four_rail_refresh": 9,
+          "vcore_fivra_apply": 6,
+          "vrm_startup_first_refresh": 10
+        },
+        "pe": {
+          "bclk_apply": 51,
+          "bclk_refresh": 10,
+          "caller_argument_prefix": 16,
+          "faon_ehv_apply": 6,
+          "four_rail_refresh": 9,
+          "vcore_fivra_apply": 6,
+          "vrm_startup_first_refresh": 10
+        }
+      },
+      "comparison_scope": "This rerun of the established A–D corpus exercised all seven individual module actions using private public routing. Its 184 complete original runs and 32 caller slices corroborate those tracks. The 48 combined original Apply runs above are a separate test."
+    },
+    "linux_cli": {
+      "build": "GCC 13.3.0, CMake Debug -O0 -g0, W790 preintegration on ef08469",
+      "sha256": "1152613066790778c9c039c22962a76aa63e3b5df7f549aad24d8f63fbe91b11",
+      "guest_exit": 0,
+      "subprocesses": 23,
+      "positive": 20,
+      "expected_negative": 3,
+      "r7_example_files": 14,
+      "coverage": "All eight W790 actions, all fourteen R7 fixtures, edits across both controllers, independent labels, typed partial reads, three expected option/route errors, retry and the existing separate R6 MC_VCCD import."
+    },
+    "linux_qt": {
+      "build": "GCC 13.3.0, Qt 5.15.13, qmake release with -O0 -g0. XCB/Xvfb on W790 preintegration over ef08469.",
+      "sha256": "10fcd652a73d1e317eb7af7e326c9e9559d2a4a9fb3121380fb1b8676547c6ef",
+      "guest_exit": 0,
+      "successful_processes": 2,
+      "qt_test_function_runs": 2,
+      "qt_framework_init_cleanup": 4,
+      "file_dialog_imports": 14,
+      "mouse_clicked_apply": 2,
+      "coverage": "Two uid-1000 processes each opened the combined example, changed four visible editors, clicked Apply and checked four independent QLabel values. Subsequent file chooser imports covered the pending example, C startup, D refresh, both A/B rail pairs, and a seventh selection reopening the combined example.",
+      "passing_controls": [
+        "Fusion with the standalone B fixture’s optional include_trace disabled.",
+        "Windows widget style with the unchanged B fixture and full raw trace."
+      ],
+      "diagnostics": {
+        "qt_processes": 7,
+        "guest_exit_codes": [
+          134,
+          134,
+          1,
+          1,
+          134,
+          139,
+          139
+        ],
+        "normal_capture_observation": "With the standalone B trace enabled, its 429-character raw field completes successfully. On the next chooser the baseline Qt Fusion table header can terminate during painting. The backtrace passes through QRasterPaintEngine::drawImage, QFusionStyle::drawControl and QHeaderView::paintSection while QDialog::exec processes posted events. This also occurred with empty nonroot XDG directories and with actual Open-button clicks. Two intermediate chooser automation variants timed out before accepting the first file."
+      }
+    },
+    "independent_integrated_qt": {
+      "owner": "98_reg_qt",
+      "test": "Regression::r7W790",
+      "exit": 0,
+      "qt_verifications_or_comparisons": 39,
+      "real_file_dialog_selections": 3,
+      "test_log_sha256": "6b3d51661452f76f7ec3f52ecd34402a7654f0951ba1fd4ed950db382b1c8676",
+      "coverage": "Combined Apply, native four-editor changes, single notice row, independent readbacks, missing EHV preserving four previous labels, and reopening the complete capture."
+    },
+    "integrated_w790_table": {
+      "source": "Frozen integrated Qt product object set used by the independent UI test. The test-only probe sets the section limit through the public widget API.",
+      "baseline_gui_test_executable_sha256": "cadd43afa36198986282e43239bdeb3f886cdb21a4b28ec1ba6c3bc618820377",
+      "platformpanels_cpp_sha256": "be0f70eceaaef54f69483032f630557db7eddf024b83788e32ae35a8ca7f6ec9",
+      "focused_executable_sha256": "73991f3d2a14a5810674c0da619861a6e91c6c5ffbef3043cfd36baee3df6739",
+      "qt_style": "Fusion",
+      "viewport_px": 1054,
+      "standalone_b_detailed_raw_characters": 429,
+      "before": {
+        "raw_column_px": 2745,
+        "display_left_px": 3128
+      },
+      "with_test_only_limit": {
+        "raw_column_px": 960,
+        "display_left_px": 1343,
+        "raw_characters_preserved": 429
+      },
+      "unchanged_fixtures_opened_with_limit": 7,
+      "qt_test_function_runs": 2,
+      "qt_framework_init_cleanup": 2,
+      "guest_exit": 0,
+      "observation": "The optional B trace made the auto-sized raw heading wider than the viewport and pushed Display offscreen. Compact B with Fusion, detailed B with Windows style, and detailed B under Fusion with a bounded section each completed the seven-dialog sequence. The full Apply and partial labels also passed the standard integrated GUI test."
+    }
+  },
+  "separate_first_button_rows": [
+    {
+      "caption": "MC_VCCD",
+      "input": "lineEdit_5",
+      "display": "label_12",
+      "baseline_public_actions": [
+        "mc-vccd-apply",
+        "mc-vccd-refresh"
+      ],
+      "elf_apply_call_rva": "0xa2d461"
+    },
+    {
+      "caption": "PCH_V082",
+      "input": "lineEdit_6",
+      "display": "label_13",
+      "baseline_public_actions": [
+        "rails-apply",
+        "rails-refresh"
+      ],
+      "elf_apply_call_rva": "0xa2d51f"
+    },
+    {
+      "caption": "PCH_V105",
+      "input": "lineEdit_7",
+      "display": "label_14",
+      "baseline_public_actions": [
+        "rails-apply",
+        "rails-refresh"
+      ],
+      "elf_apply_call_rva": "0xa2d5d8"
+    },
+    {
+      "caption": "VNN Main",
+      "input": "lineEdit_8",
+      "display": "label_16",
+      "baseline_public_actions": [
+        "rails-apply",
+        "rails-refresh"
+      ],
+      "elf_apply_call_rva": "0xa2d691"
+    }
+  ],
+  "scope_limits": [
+    "MC_VCCD and the three EC rail rows are available through earlier actions. Their requests and read dependencies are outside this four-editor projection. The full eight-editor first Apply across all controller types has no end-to-end capture here.",
+    "Unrepresented reads on the original complete return path use fixed successful callbacks. A null or malformed reply is a bounded application test. Physical gating, transfer completion, electrical response and elapsed time require hardware observations.",
+    "The native PE shared code for FIVRA and EHV uses distinct controller objects. The combined capture always supplies their readbacks separately.",
+    "CLI and Qt process results here use the baseline application with the eight W790 registrations added in private builds. Final cross-platform release integration has its own acceptance run.",
+    "The standalone optional VCore/FIVRA trace exposed a shared GUI column-sizing issue in the measured build. The bounded-width test used the unchanged merged product objects and set a presentation limit in its Qt harness. Shared GUI sizing and its final build verification belong to the integration owner."
+  ],
+  "risk_tiers": {
+    "source_replay": "Verified pinned software and control-flow observations in memory.",
+    "bounded_model": "Named requests, partial replies and old UI state in the offline application.",
+    "hardware_dependent": "No real driver, board transfer or voltage measurement."
+  },
+  "reproduce": {
+    "public_core_test": "ctest --test-dir <registered-core-build> -R ^r7_w790_platform_core$ --output-on-failure",
+    "all_a_to_d_public_differential": "python -B analysis/tools/check-r7-w790-edition.py --cxx clang++ --public-core <registered-core-archive> --output <local-result.json>",
+    "combined_source_comparison": "The platform core test accepts --original-jsonl FILE with one {capture: serialized public capture, events: ordered source records} per line. Original execution uses replay-r7-w790-a.py Board with VCore/FIVRA editor IDs and entry RVAs from replay-r7-w790-b.py. The four setter callbacks record only the named caller argument. In the shared Windows page-one function, the original receiver identifies the rail.",
+    "original_reports": [
+      "docs/validation/r7-w790-a-rea.json",
+      "docs/validation/r7-w790-b-rea.json",
+      "docs/validation/r7-w790-c-rea.json",
+      "docs/validation/r7-w790-d-rea.json"
+    ]
+  }
+}

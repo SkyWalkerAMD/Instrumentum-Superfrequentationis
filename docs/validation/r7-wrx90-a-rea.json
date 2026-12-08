@@ -1,0 +1,2087 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "round": "R7",
+  "baseline": "ef08469",
+  "replay_script": "analysis/tools/replay-r7-wrx90-a.py",
+  "source": {
+    "capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "mbec_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "common_code_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+    "identity": "MBEC-X690-0139",
+    "address_basis": "rva is the zero-based MBEC file offset. With the pinned 0A05=2 descriptor, bank n maps file n*4000 .. n*4000+3fff to CODE 4000..7fff. Common CODE, XDATA and SFR are separate spaces.",
+    "instruction_anchors": [
+      {
+        "rva": "0x2030",
+        "bytes": "02d760",
+        "instruction_or_data": "checked-image entry"
+      },
+      {
+        "rva": "0xd760",
+        "bytes": "02d739",
+        "instruction_or_data": "common reset trampoline"
+      },
+      {
+        "rva": "0xd739",
+        "bytes": "02c326",
+        "instruction_or_data": "runtime startup"
+      },
+      {
+        "rva": "0xc335",
+        "bytes": "1299e9",
+        "instruction_or_data": "enter startup"
+      },
+      {
+        "rva": "0x99f7",
+        "bytes": "901801e0547f",
+        "instruction_or_data": "mask startup mode"
+      },
+      {
+        "rva": "0x9a21",
+        "bytes": "12e03412e042",
+        "instruction_or_data": "two consecutive table calls"
+      },
+      {
+        "rva": "0xe034",
+        "bytes": "7a00790012dd017ae1796b02add8",
+        "instruction_or_data": "XDATA base 0000, CODE E16B"
+      },
+      {
+        "rva": "0xe042",
+        "bytes": "7a01790012dd017ae2799802add8",
+        "instruction_or_data": "XDATA base 0100, CODE E298"
+      },
+      {
+        "rva": "0xdd01",
+        "bytes": "7b0190fb63122f937bff22",
+        "instruction_or_data": "store XDATA pointer, select CODE input"
+      },
+      {
+        "rva": "0xae27",
+        "bytes": "e05fff",
+        "instruction_or_data": "AND with table byte"
+      },
+      {
+        "rva": "0xae3b",
+        "bytes": "122b2c4fff",
+        "instruction_or_data": "read OR byte and combine"
+      },
+      {
+        "rva": "0xae5a",
+        "bytes": "ef122b9e",
+        "instruction_or_data": "write destination byte"
+      },
+      {
+        "rva": "0xe2a4",
+        "bytes": "040101",
+        "instruction_or_data": "XDATA 0104"
+      },
+      {
+        "rva": "0xe2ce",
+        "bytes": "240101",
+        "instruction_or_data": "XDATA 0124"
+      },
+      {
+        "rva": "0xe2f8",
+        "bytes": "340000",
+        "instruction_or_data": "XDATA 0134"
+      },
+      {
+        "rva": "0xe322",
+        "bytes": "440101",
+        "instruction_or_data": "XDATA 0144"
+      },
+      {
+        "rva": "0xe340",
+        "bytes": "ff",
+        "instruction_or_data": "second table terminator"
+      },
+      {
+        "rva": "0x9a39",
+        "bytes": "12d15412226012a661",
+        "instruction_or_data": "start Timer0 and initialize channels"
+      },
+      {
+        "rva": "0xa31",
+        "bytes": "0025",
+        "instruction_or_data": "fallback slot-five CODE selector"
+      },
+      {
+        "rva": "0x39f",
+        "bytes": "740193ff7d01120d4f",
+        "instruction_or_data": "read selector from CODE, set one bit"
+      },
+      {
+        "rva": "0xd80",
+        "bytes": "d082d083f022",
+        "instruction_or_data": "write the first-page selector byte"
+      },
+      {
+        "rva": "0x9d85",
+        "bytes": "ff131313541f129652",
+        "instruction_or_data": "second-page selector group calculation"
+      },
+      {
+        "rva": "0x9652",
+        "bytes": "2400f582e43401f58322",
+        "instruction_or_data": "offset group into page 0100"
+      },
+      {
+        "rva": "0x9da1",
+        "bytes": "d8fcf45ed082d083f0",
+        "instruction_or_data": "clear selected second-page bit"
+      },
+      {
+        "rva": "0x225b",
+        "bytes": "905db32100",
+        "instruction_or_data": "bank-1 far veneer to sibling channel handler"
+      },
+      {
+        "rva": "0x48a9",
+        "bytes": "7f05125db3",
+        "instruction_or_data": "slot 5 to bank-1 handler"
+      },
+      {
+        "rva": "0x49bf",
+        "bytes": "7f05125db3",
+        "instruction_or_data": "second sibling call"
+      },
+      {
+        "rva": "0x6709",
+        "bytes": "25e025e0fd2402f582e43415f583e05401",
+        "instruction_or_data": "XDATA 1502 plus four times channel, nine-bit word"
+      },
+      {
+        "rva": "0x1dcb3",
+        "bytes": "7f0512a722",
+        "instruction_or_data": "bank 7 index 24 to TMC slot 5"
+      },
+      {
+        "rva": "0xe444",
+        "bytes": "ff8016",
+        "instruction_or_data": "event one callback"
+      },
+      {
+        "rva": "0x2ffb",
+        "bytes": "8a838982e473",
+        "instruction_or_data": "indirect jump via DPTR"
+      },
+      {
+        "rva": "0x84d9",
+        "bytes": "028603",
+        "instruction_or_data": "state one first hop"
+      },
+      {
+        "rva": "0xb300",
+        "bytes": "12df39",
+        "instruction_or_data": "phase one calls service wrapper"
+      },
+      {
+        "rva": "0xb30d",
+        "bytes": "12df39",
+        "instruction_or_data": "phase three calls service wrapper"
+      },
+      {
+        "rva": "0xdf39",
+        "bytes": "12226a122033",
+        "instruction_or_data": "bank-1 sibling call then common slot service"
+      },
+      {
+        "rva": "0x20d7",
+        "bytes": "90fdf3f0",
+        "instruction_or_data": "completed slot clears pending mask"
+      },
+      {
+        "rva": "0x20db",
+        "bytes": "ecffe912a5eb12a612edf0",
+        "instruction_or_data": "write next active word, high byte first"
+      },
+      {
+        "rva": "0xb3fe",
+        "bytes": "90fea412a651",
+        "instruction_or_data": "explicit decrement entry"
+      },
+      {
+        "rva": "0xb7a0",
+        "bytes": "90fe9f12a651",
+        "instruction_or_data": "explicit increment entry"
+      },
+      {
+        "rva": "0xd01d",
+        "bytes": "ad07ac06a988ab89aaa8",
+        "instruction_or_data": "explicit Timer0 borrowing entry"
+      },
+      {
+        "rva": "0xd047",
+        "bytes": "308dfd",
+        "instruction_or_data": "only raw JNB TF0 prefix in this image"
+      },
+      {
+        "rva": "0xb389",
+        "bytes": "3d69642c20756e646566696e652076726d496400",
+        "instruction_or_data": "relative-looking bytes in text"
+      },
+      {
+        "rva": "0x163a8",
+        "bytes": "7bff7ab3798912d867",
+        "instruction_or_data": "bank 5 sends the B389 CODE string to the logger"
+      }
+    ],
+    "spans": [
+      {
+        "rva": "0x2229",
+        "length": 1065,
+        "sha256": "ce012b437919e8b9521daa5172f46aaf5fddc6fc71e4c6fea359a75b8fe2f5f9"
+      },
+      {
+        "rva": "0x84d9",
+        "length": 51,
+        "sha256": "5453f11fd67d87a449269945eca7fa437303092cf06f327c131809e15de5d575"
+      },
+      {
+        "rva": "0xe441",
+        "length": 96,
+        "sha256": "b4d051b57c8a6329168652af40d6a310d8f281dcee4a291ee3135324f8b1e96a"
+      },
+      {
+        "rva": "0xe16b",
+        "length": 301,
+        "sha256": "5d9e74e27df888c739110fc27512701d4b88388313b64b71e2dcce02124b8e7f"
+      },
+      {
+        "rva": "0xe298",
+        "length": 169,
+        "sha256": "953e7d56a2d94ad91cdd1b04226ed793e4f7553e8612a0f18f6fe69cd814c8f0"
+      }
+    ]
+  },
+  "original_scenarios": 893,
+  "counts": {
+    "startup": 268,
+    "fallback_selector": 8,
+    "explicit_page1_selector": 8,
+    "far_first_hop": 213,
+    "event_first_hop": 32,
+    "state_first_hop": 256,
+    "normal_irq_service": 36,
+    "explicit_adjust_then_normal_irq": 24,
+    "sibling_handler": 2,
+    "explicit_timer": 18,
+    "host_to_firmware": 28
+  },
+  "host_application": {
+    "linux": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "image_base": "0x0",
+      "rva": "0x9ceb5c",
+      "bytes": "f20f5e05bce5bf00f20f2cd8ba030000004c8dade8000000be6e0000004c89ef0fb6cfe8cc3daeff0fb6cbba030000004c89efbe6f000000e8b73daeff",
+      "divisor": {
+        "rva": "0x15cd120",
+        "bytes": "0000000000001940"
+      },
+      "call_rvas": [
+        "0x9ceb7f",
+        "0x9ceb94"
+      ],
+      "callee_rva": "0x4b2950"
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "rva": "0xce6241",
+      "bytes": "f20f5e3567b02a00f20f2cde440fb7cb6641c1e90841b003b26e488bcee87d137fff440fb6cb41b003b26f488bcee86c137fff",
+      "divisor": {
+        "rva": "0xf912b0",
+        "bytes": "0000000000001940"
+      },
+      "call_rvas": [
+        "0xce625e",
+        "0xce626f"
+      ],
+      "callee_rva": "0x4d75e0"
+    },
+    "paired_edit_integers": 1400,
+    "original_conversion_cases": 2800,
+    "execution_segments": 5600,
+    "distinct_raw_words": 224,
+    "extent": [
+      1800,
+      3199
+    ],
+    "paired_raw_be16_sha256": "bbe1bd773dd08978eb1187c485e168b07c7b7fbc49ff8c0262a2456e5ba109ba",
+    "method": "Unicorn executes each edition's original DIVSD, CVTTSD2SI and argument packing up to each of the two writer calls. The next slice starts after the first callback. The numerical edit has already been parsed. No native application/backend is invoked. The 6.25 literal describes panel encoding only."
+  },
+  "receipts": {
+    "startup": "592c827058e217573052ad5d13ddccfd04e58f834415f053662e72eea96dc659",
+    "fallback_selector": "845fc80e37ea1c61a726d2974319e5e14deff614381890fdd5fe4121492f2af6",
+    "explicit_page1_selector": "30a298ca81dab1aada9f939262f514a9110d410388b8cddaf854cd1beb7edf72",
+    "far_first_hop": "6737cc9499758c4f4185c5b4c3da71a0ae2550c3a90debe813ea92fcf9e6c796",
+    "event_first_hop": "a6088c4455134facce8f1c96dd49fdeef9995a18cf92696863ca640129112518",
+    "state_first_hop": "ad42be8f827ec0524fc32fcb6291a6b05e62451bb7f7aefe8d0ef9ea5b9c2b36",
+    "normal_irq_service": "f88b7949afdcebebbd9ce5065264f44e7a42574a2beb8ff8cdc4599251039451",
+    "explicit_adjust_then_normal_irq": "95c5e1993edafceed810d76b0af7f2be94a52e99c81ccc9af95acd8456a4ddee",
+    "sibling_handler": "3f796fb5edcaf348133e3077c42dda8d96d9263eb1d9367ca8123b6b8d242653",
+    "explicit_timer": "1b61c5c88846e04fabdddd044f5c444f59d922fe043a31a672435d40545b9062",
+    "host_to_firmware": "4d4a8e2ec118db9ba61ee985b675b5ea81282bf72531d573e0dd8b3435103f9f"
+  },
+  "replay": {
+    "startup_samples": [
+      {
+        "mode": 0,
+        "stop": "0x9a42",
+        "before": [
+          [
+            59,
+            90,
+            121,
+            152,
+            183,
+            214,
+            245,
+            20
+          ],
+          [
+            51,
+            82,
+            113,
+            144,
+            175
+          ]
+        ],
+        "after": [
+          [
+            32,
+            0,
+            0,
+            152,
+            0,
+            0,
+            223,
+            0
+          ],
+          [
+            1,
+            82,
+            1,
+            0,
+            1
+          ]
+        ],
+        "table_register_writes": [
+          100,
+          56
+        ],
+        "active": 336,
+        "timer": {
+          "tcon": 144,
+          "tmod": 193,
+          "ie": 70,
+          "sfr86": 82,
+          "counter": 63035
+        },
+        "instructions": 49434
+      },
+      {
+        "mode": 1,
+        "stop": "0x9abd",
+        "before": [
+          [
+            76,
+            107,
+            138,
+            169,
+            200,
+            231,
+            6,
+            37
+          ],
+          [
+            68,
+            99,
+            130,
+            161,
+            192
+          ]
+        ],
+        "after": [
+          [
+            76,
+            107,
+            138,
+            169,
+            200,
+            231,
+            6,
+            37
+          ],
+          [
+            68,
+            99,
+            130,
+            161,
+            192
+          ]
+        ],
+        "table_register_writes": [
+          0,
+          0
+        ],
+        "active": 369,
+        "timer": {
+          "tcon": 144,
+          "tmod": 193,
+          "ie": 198,
+          "sfr86": 82,
+          "counter": 63035
+        },
+        "instructions": 128
+      },
+      {
+        "mode": 2,
+        "stop": "0x9ac0",
+        "before": [
+          [
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54
+          ],
+          [
+            85,
+            116,
+            147,
+            178,
+            209
+          ]
+        ],
+        "after": [
+          [
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54
+          ],
+          [
+            85,
+            116,
+            147,
+            178,
+            209
+          ]
+        ],
+        "table_register_writes": [
+          0,
+          0
+        ],
+        "active": 369,
+        "timer": {
+          "tcon": 160,
+          "tmod": 206,
+          "ie": 68,
+          "sfr86": 82,
+          "counter": 17767
+        },
+        "instructions": 106
+      },
+      {
+        "mode": 128,
+        "stop": "0x9a42",
+        "before": [
+          [
+            187,
+            218,
+            249,
+            24,
+            55,
+            86,
+            117,
+            148
+          ],
+          [
+            179,
+            210,
+            241,
+            16,
+            47
+          ]
+        ],
+        "after": [
+          [
+            32,
+            0,
+            0,
+            24,
+            0,
+            0,
+            223,
+            0
+          ],
+          [
+            1,
+            210,
+            1,
+            0,
+            1
+          ]
+        ],
+        "table_register_writes": [
+          100,
+          56
+        ],
+        "active": 336,
+        "timer": {
+          "tcon": 144,
+          "tmod": 193,
+          "ie": 70,
+          "sfr86": 82,
+          "counter": 63035
+        },
+        "instructions": 49434
+      },
+      {
+        "mode": 129,
+        "stop": "0x9abd",
+        "before": [
+          [
+            204,
+            235,
+            10,
+            41,
+            72,
+            103,
+            134,
+            165
+          ],
+          [
+            196,
+            227,
+            2,
+            33,
+            64
+          ]
+        ],
+        "after": [
+          [
+            204,
+            235,
+            10,
+            41,
+            72,
+            103,
+            134,
+            165
+          ],
+          [
+            196,
+            227,
+            2,
+            33,
+            64
+          ]
+        ],
+        "table_register_writes": [
+          0,
+          0
+        ],
+        "active": 369,
+        "timer": {
+          "tcon": 144,
+          "tmod": 193,
+          "ie": 198,
+          "sfr86": 82,
+          "counter": 63035
+        },
+        "instructions": 128
+      },
+      {
+        "mode": 255,
+        "stop": "0x9ac0",
+        "before": [
+          [
+            42,
+            73,
+            104,
+            135,
+            166,
+            197,
+            228,
+            3
+          ],
+          [
+            34,
+            65,
+            96,
+            127,
+            158
+          ]
+        ],
+        "after": [
+          [
+            42,
+            73,
+            104,
+            135,
+            166,
+            197,
+            228,
+            3
+          ],
+          [
+            34,
+            65,
+            96,
+            127,
+            158
+          ]
+        ],
+        "table_register_writes": [
+          0,
+          0
+        ],
+        "active": 369,
+        "timer": {
+          "tcon": 160,
+          "tmod": 206,
+          "ie": 68,
+          "sfr86": 82,
+          "counter": 17767
+        },
+        "instructions": 106
+      },
+      {
+        "mode": 0,
+        "stop": "0x9a42",
+        "before": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "after": [
+          [
+            32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            223,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        ],
+        "table_register_writes": [
+          100,
+          56
+        ],
+        "active": 336,
+        "timer": {
+          "tcon": 144,
+          "tmod": 193,
+          "ie": 70,
+          "sfr86": 82,
+          "counter": 63035
+        },
+        "instructions": 49434
+      },
+      {
+        "mode": 0,
+        "stop": "0x9a42",
+        "before": [
+          [
+            255,
+            255,
+            255,
+            255,
+            255,
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255,
+            255,
+            255
+          ]
+        ],
+        "after": [
+          [
+            32,
+            0,
+            0,
+            255,
+            0,
+            0,
+            223,
+            0
+          ],
+          [
+            1,
+            255,
+            1,
+            0,
+            1
+          ]
+        ],
+        "table_register_writes": [
+          100,
+          56
+        ],
+        "active": 336,
+        "timer": {
+          "tcon": 144,
+          "tmod": 193,
+          "ie": 70,
+          "sfr86": 82,
+          "counter": 63035
+        },
+        "instructions": 49434
+      }
+    ],
+    "fallback_selector": [
+      {
+        "prior": 0,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 32,
+        "instructions": 516
+      },
+      {
+        "prior": 1,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 33,
+        "instructions": 516
+      },
+      {
+        "prior": 31,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 63,
+        "instructions": 516
+      },
+      {
+        "prior": 32,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 32,
+        "instructions": 516
+      },
+      {
+        "prior": 85,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 117,
+        "instructions": 516
+      },
+      {
+        "prior": 170,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 170,
+        "instructions": 516
+      },
+      {
+        "prior": 223,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 255,
+        "instructions": 516
+      },
+      {
+        "prior": 255,
+        "selector": 37,
+        "written_address": "0x4",
+        "write_pc": "0xd84",
+        "written_value": 255,
+        "instructions": 516
+      }
+    ],
+    "explicit_page1_selector": [
+      {
+        "prior": 0,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 0,
+        "instructions": 52
+      },
+      {
+        "prior": 1,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 1,
+        "instructions": 52
+      },
+      {
+        "prior": 31,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 31,
+        "instructions": 52
+      },
+      {
+        "prior": 32,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 0,
+        "instructions": 52
+      },
+      {
+        "prior": 85,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 85,
+        "instructions": 52
+      },
+      {
+        "prior": 170,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 138,
+        "instructions": 52
+      },
+      {
+        "prior": 223,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 223,
+        "instructions": 52
+      },
+      {
+        "prior": 255,
+        "selector": 37,
+        "written_address": "0x104",
+        "write_pc": "0x9da9",
+        "written_value": 223,
+        "instructions": 52
+      }
+    ],
+    "far_first_hop_by_bank": {
+      "1": 56,
+      "4": 46,
+      "5": 19,
+      "6": 38,
+      "7": 54
+    },
+    "event_first_hop": [
+      {
+        "event": 0,
+        "target": "0x8021",
+        "instructions": 107
+      },
+      {
+        "event": 1,
+        "target": "0x8016",
+        "instructions": 164
+      },
+      {
+        "event": 2,
+        "target": "0x8022",
+        "instructions": 227
+      },
+      {
+        "event": 3,
+        "target": "0x8049",
+        "instructions": 296
+      },
+      {
+        "event": 4,
+        "target": "0x804a",
+        "instructions": 371
+      },
+      {
+        "event": 5,
+        "target": "0x807a",
+        "instructions": 452
+      },
+      {
+        "event": 6,
+        "target": "0x807a",
+        "instructions": 539
+      },
+      {
+        "event": 7,
+        "target": "0x807a",
+        "instructions": 632
+      },
+      {
+        "event": 8,
+        "target": "0x8051",
+        "instructions": 659
+      },
+      {
+        "event": 9,
+        "target": "0x801e",
+        "instructions": 716
+      },
+      {
+        "event": 10,
+        "target": "0x8046",
+        "instructions": 779
+      },
+      {
+        "event": 11,
+        "target": "0x804e",
+        "instructions": 848
+      },
+      {
+        "event": 12,
+        "target": "0x8056",
+        "instructions": 923
+      },
+      {
+        "event": 13,
+        "target": "0x8052",
+        "instructions": 1004
+      },
+      {
+        "event": 14,
+        "target": "0x8059",
+        "instructions": 1091
+      },
+      {
+        "event": 15,
+        "target": "0x805a",
+        "instructions": 1184
+      },
+      {
+        "event": 16,
+        "target": "0x8061",
+        "instructions": 1211
+      },
+      {
+        "event": 17,
+        "target": "0x805e",
+        "instructions": 58
+      },
+      {
+        "event": 18,
+        "target": "0x8066",
+        "instructions": 1331
+      },
+      {
+        "event": 19,
+        "target": "0x8062",
+        "instructions": 1400
+      },
+      {
+        "event": 20,
+        "target": "0x8069",
+        "instructions": 1475
+      },
+      {
+        "event": 21,
+        "target": "0x806a",
+        "instructions": 1556
+      },
+      {
+        "event": 22,
+        "target": "0x8071",
+        "instructions": 1643
+      },
+      {
+        "event": 23,
+        "target": "0x8072",
+        "instructions": 1736
+      },
+      {
+        "event": 24,
+        "target": "0x8079",
+        "instructions": 1763
+      },
+      {
+        "event": 25,
+        "target": "0x806e",
+        "instructions": 1820
+      },
+      {
+        "event": 26,
+        "target": "0x8076",
+        "instructions": 1883
+      },
+      {
+        "event": 27,
+        "target": "0x807e",
+        "instructions": 1952
+      },
+      {
+        "event": 28,
+        "target": "0x8086",
+        "instructions": 2027
+      },
+      {
+        "event": 29,
+        "target": "0x808e",
+        "instructions": 2108
+      },
+      {
+        "event": 30,
+        "target": "0x8096",
+        "instructions": 2195
+      },
+      {
+        "event": 31,
+        "target": "0x809e",
+        "instructions": 2288
+      }
+    ],
+    "state_table": [
+      {
+        "state": 1,
+        "target": "0x8603",
+        "instructions": 13
+      },
+      {
+        "state": 2,
+        "target": "0x85e5",
+        "instructions": 13
+      },
+      {
+        "state": 3,
+        "target": "0x85f2",
+        "instructions": 13
+      },
+      {
+        "state": 4,
+        "target": "0x8628",
+        "instructions": 13
+      },
+      {
+        "state": 5,
+        "target": "0x8643",
+        "instructions": 13
+      },
+      {
+        "state": 6,
+        "target": "0x8628",
+        "instructions": 13
+      },
+      {
+        "state": 7,
+        "target": "0x8680",
+        "instructions": 13
+      },
+      {
+        "state": 8,
+        "target": "0x865a",
+        "instructions": 13
+      },
+      {
+        "state": 9,
+        "target": "0x8680",
+        "instructions": 13
+      },
+      {
+        "state": 10,
+        "target": "0x8680",
+        "instructions": 13
+      },
+      {
+        "state": 11,
+        "target": "0x850c",
+        "instructions": 13
+      },
+      {
+        "state": 12,
+        "target": "0x852d",
+        "instructions": 13
+      },
+      {
+        "state": 13,
+        "target": "0x862a",
+        "instructions": 13
+      },
+      {
+        "state": 14,
+        "target": "0x854d",
+        "instructions": 13
+      },
+      {
+        "state": 15,
+        "target": "0x8639",
+        "instructions": 13
+      },
+      {
+        "state": 16,
+        "target": "0x85ac",
+        "instructions": 13
+      },
+      {
+        "state": 17,
+        "target": "0x85d6",
+        "instructions": 13
+      }
+    ],
+    "remaining_state_values_to_default": 239,
+    "normal_service_samples": [
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 337,
+        "queued": 288,
+        "peer_pending": false,
+        "active_after": 329,
+        "mirror": 324,
+        "pending_after": 32,
+        "writes": [
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            73
+          ]
+        ],
+        "instructions": 522
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 337,
+        "queued": 328,
+        "peer_pending": false,
+        "active_after": 329,
+        "mirror": 324,
+        "pending_after": 32,
+        "writes": [
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            73
+          ]
+        ],
+        "instructions": 522
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 336,
+        "queued": 328,
+        "peer_pending": false,
+        "active_after": 328,
+        "mirror": 324,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            72
+          ]
+        ],
+        "instructions": 539
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 335,
+        "queued": 328,
+        "peer_pending": false,
+        "active_after": 328,
+        "mirror": 324,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            72
+          ]
+        ],
+        "instructions": 545
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 328,
+        "queued": 328,
+        "peer_pending": false,
+        "active_after": 328,
+        "mirror": 324,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            72
+          ]
+        ],
+        "instructions": 499
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 328,
+        "queued": 335,
+        "peer_pending": false,
+        "active_after": 335,
+        "mirror": 324,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            79
+          ]
+        ],
+        "instructions": 523
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 328,
+        "queued": 336,
+        "peer_pending": false,
+        "active_after": 336,
+        "mirror": 324,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            80
+          ]
+        ],
+        "instructions": 519
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 328,
+        "queued": 337,
+        "peer_pending": false,
+        "active_after": 336,
+        "mirror": 324,
+        "pending_after": 32,
+        "writes": [
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            80
+          ]
+        ],
+        "instructions": 502
+      },
+      {
+        "phase": 1,
+        "explicit": null,
+        "active_before_service": 328,
+        "queued": 511,
+        "peer_pending": false,
+        "active_after": 336,
+        "mirror": 324,
+        "pending_after": 32,
+        "writes": [
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            80
+          ]
+        ],
+        "instructions": 502
+      }
+    ],
+    "explicit_adjust_then_irq_samples": [
+      {
+        "phase": 1,
+        "explicit": [
+          "0xb3fe",
+          0
+        ],
+        "active_before_service": 288,
+        "queued": 304,
+        "peer_pending": false,
+        "active_after": 296,
+        "mirror": 324,
+        "pending_after": 32,
+        "writes": [
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            40
+          ]
+        ],
+        "instructions": 581
+      },
+      {
+        "phase": 1,
+        "explicit": [
+          "0xb3fe",
+          0
+        ],
+        "active_before_service": 336,
+        "queued": 336,
+        "peer_pending": false,
+        "active_after": 336,
+        "mirror": 336,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            80
+          ]
+        ],
+        "instructions": 696
+      },
+      {
+        "phase": 1,
+        "explicit": [
+          "0xb3fe",
+          8
+        ],
+        "active_before_service": 328,
+        "queued": 336,
+        "peer_pending": false,
+        "active_after": 336,
+        "mirror": 328,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            80
+          ]
+        ],
+        "instructions": 716
+      },
+      {
+        "phase": 1,
+        "explicit": [
+          "0xb7a0",
+          8
+        ],
+        "active_before_service": 344,
+        "queued": 336,
+        "peer_pending": false,
+        "active_after": 336,
+        "mirror": 344,
+        "pending_after": 0,
+        "writes": [
+          [
+            65011,
+            0
+          ],
+          [
+            4178,
+            1
+          ],
+          [
+            4179,
+            80
+          ]
+        ],
+        "instructions": 737
+      }
+    ],
+    "sibling_handler": [
+      {
+        "site": "0x48a4",
+        "bank": 1,
+        "written_word": 480,
+        "tmc_word": 341,
+        "instructions": 203
+      },
+      {
+        "site": "0x49ba",
+        "bank": 1,
+        "written_word": 379,
+        "tmc_word": 341,
+        "instructions": 210
+      }
+    ],
+    "explicit_timer_samples": [
+      {
+        "counts": 1,
+        "before": {
+          "tcon": 16,
+          "tmod": 206,
+          "ie": 130,
+          "sfr86": 80,
+          "counter": 63035
+        },
+        "supplied_counter_at_tf0": null,
+        "wait": {
+          "tcon": 16,
+          "tmod": 193,
+          "ie": 128,
+          "sfr86": 82,
+          "counter": 65535
+        },
+        "returned": false,
+        "after": {
+          "tcon": 16,
+          "tmod": 193,
+          "ie": 128,
+          "sfr86": 82,
+          "counter": 65535
+        }
+      },
+      {
+        "counts": 1,
+        "before": {
+          "tcon": 16,
+          "tmod": 206,
+          "ie": 130,
+          "sfr86": 80,
+          "counter": 63035
+        },
+        "supplied_counter_at_tf0": 0,
+        "wait": {
+          "tcon": 16,
+          "tmod": 193,
+          "ie": 128,
+          "sfr86": 82,
+          "counter": 65535
+        },
+        "returned": true,
+        "after": {
+          "tcon": 16,
+          "tmod": 206,
+          "ie": 130,
+          "sfr86": 82,
+          "counter": 0
+        }
+      },
+      {
+        "counts": 1,
+        "before": {
+          "tcon": 48,
+          "tmod": 206,
+          "ie": 130,
+          "sfr86": 80,
+          "counter": 63035
+        },
+        "supplied_counter_at_tf0": 0,
+        "wait": {
+          "tcon": 16,
+          "tmod": 193,
+          "ie": 128,
+          "sfr86": 82,
+          "counter": 65535
+        },
+        "returned": true,
+        "after": {
+          "tcon": 48,
+          "tmod": 206,
+          "ie": 130,
+          "sfr86": 82,
+          "counter": 0
+        }
+      }
+    ],
+    "host_to_firmware": [
+      {
+        "edit": 1800,
+        "emitted_pair": [
+          1,
+          32
+        ],
+        "readback": 288,
+        "phase": 1,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50839
+      },
+      {
+        "edit": 1800,
+        "emitted_pair": [
+          1,
+          32
+        ],
+        "readback": 288,
+        "phase": 3,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50843
+      },
+      {
+        "edit": 1801,
+        "emitted_pair": [
+          1,
+          32
+        ],
+        "readback": 288,
+        "phase": 1,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50839
+      },
+      {
+        "edit": 1801,
+        "emitted_pair": [
+          1,
+          32
+        ],
+        "readback": 288,
+        "phase": 3,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50843
+      },
+      {
+        "edit": 1875,
+        "emitted_pair": [
+          1,
+          44
+        ],
+        "readback": 300,
+        "phase": 1,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50839
+      },
+      {
+        "edit": 1875,
+        "emitted_pair": [
+          1,
+          44
+        ],
+        "readback": 300,
+        "phase": 3,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50843
+      },
+      {
+        "edit": 2049,
+        "emitted_pair": [
+          1,
+          71
+        ],
+        "readback": 327,
+        "phase": 1,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50839
+      },
+      {
+        "edit": 2049,
+        "emitted_pair": [
+          1,
+          71
+        ],
+        "readback": 327,
+        "phase": 3,
+        "active_after_one_service": 328,
+        "pending_after": true,
+        "instructions": 50843
+      },
+      {
+        "edit": 2050,
+        "emitted_pair": [
+          1,
+          72
+        ],
+        "readback": 328,
+        "phase": 1,
+        "active_after_one_service": 328,
+        "pending_after": false,
+        "instructions": 50856
+      },
+      {
+        "edit": 2050,
+        "emitted_pair": [
+          1,
+          72
+        ],
+        "readback": 328,
+        "phase": 3,
+        "active_after_one_service": 328,
+        "pending_after": false,
+        "instructions": 50860
+      },
+      {
+        "edit": 2099,
+        "emitted_pair": [
+          1,
+          79
+        ],
+        "readback": 335,
+        "phase": 1,
+        "active_after_one_service": 335,
+        "pending_after": false,
+        "instructions": 50862
+      },
+      {
+        "edit": 2099,
+        "emitted_pair": [
+          1,
+          79
+        ],
+        "readback": 335,
+        "phase": 3,
+        "active_after_one_service": 335,
+        "pending_after": false,
+        "instructions": 50866
+      },
+      {
+        "edit": 2100,
+        "emitted_pair": [
+          1,
+          80
+        ],
+        "readback": 336,
+        "phase": 1,
+        "active_after_one_service": 336,
+        "pending_after": false,
+        "instructions": 50458
+      },
+      {
+        "edit": 2100,
+        "emitted_pair": [
+          1,
+          80
+        ],
+        "readback": 336,
+        "phase": 3,
+        "active_after_one_service": 336,
+        "pending_after": false,
+        "instructions": 50462
+      },
+      {
+        "edit": 2106,
+        "emitted_pair": [
+          1,
+          80
+        ],
+        "readback": 336,
+        "phase": 1,
+        "active_after_one_service": 336,
+        "pending_after": false,
+        "instructions": 50458
+      },
+      {
+        "edit": 2106,
+        "emitted_pair": [
+          1,
+          80
+        ],
+        "readback": 336,
+        "phase": 3,
+        "active_after_one_service": 336,
+        "pending_after": false,
+        "instructions": 50462
+      },
+      {
+        "edit": 2107,
+        "emitted_pair": [
+          1,
+          81
+        ],
+        "readback": 337,
+        "phase": 1,
+        "active_after_one_service": 337,
+        "pending_after": false,
+        "instructions": 50840
+      },
+      {
+        "edit": 2107,
+        "emitted_pair": [
+          1,
+          81
+        ],
+        "readback": 337,
+        "phase": 3,
+        "active_after_one_service": 337,
+        "pending_after": false,
+        "instructions": 50844
+      },
+      {
+        "edit": 2149,
+        "emitted_pair": [
+          1,
+          87
+        ],
+        "readback": 343,
+        "phase": 1,
+        "active_after_one_service": 343,
+        "pending_after": false,
+        "instructions": 50840
+      },
+      {
+        "edit": 2149,
+        "emitted_pair": [
+          1,
+          87
+        ],
+        "readback": 343,
+        "phase": 3,
+        "active_after_one_service": 343,
+        "pending_after": false,
+        "instructions": 50844
+      },
+      {
+        "edit": 2150,
+        "emitted_pair": [
+          1,
+          88
+        ],
+        "readback": 344,
+        "phase": 1,
+        "active_after_one_service": 344,
+        "pending_after": false,
+        "instructions": 50836
+      },
+      {
+        "edit": 2150,
+        "emitted_pair": [
+          1,
+          88
+        ],
+        "readback": 344,
+        "phase": 3,
+        "active_after_one_service": 344,
+        "pending_after": false,
+        "instructions": 50840
+      },
+      {
+        "edit": 2157,
+        "emitted_pair": [
+          1,
+          89
+        ],
+        "readback": 345,
+        "phase": 1,
+        "active_after_one_service": 344,
+        "pending_after": true,
+        "instructions": 50819
+      },
+      {
+        "edit": 2157,
+        "emitted_pair": [
+          1,
+          89
+        ],
+        "readback": 345,
+        "phase": 3,
+        "active_after_one_service": 344,
+        "pending_after": true,
+        "instructions": 50823
+      },
+      {
+        "edit": 2400,
+        "emitted_pair": [
+          1,
+          128
+        ],
+        "readback": 384,
+        "phase": 1,
+        "active_after_one_service": 344,
+        "pending_after": true,
+        "instructions": 50819
+      },
+      {
+        "edit": 2400,
+        "emitted_pair": [
+          1,
+          128
+        ],
+        "readback": 384,
+        "phase": 3,
+        "active_after_one_service": 344,
+        "pending_after": true,
+        "instructions": 50823
+      },
+      {
+        "edit": 3199,
+        "emitted_pair": [
+          1,
+          255
+        ],
+        "readback": 511,
+        "phase": 1,
+        "active_after_one_service": 344,
+        "pending_after": true,
+        "instructions": 50819
+      },
+      {
+        "edit": 3199,
+        "emitted_pair": [
+          1,
+          255
+        ],
+        "readback": 511,
+        "phase": 3,
+        "active_after_one_service": 344,
+        "pending_after": true,
+        "instructions": 50823
+      }
+    ]
+  },
+  "startup": {
+    "page0_addresses": [
+      "0x4",
+      "0x14",
+      "0x24",
+      "0x34",
+      "0x44",
+      "0x54",
+      "0x64",
+      "0x74"
+    ],
+    "page1_addresses": [
+      "0x104",
+      "0x114",
+      "0x124",
+      "0x134",
+      "0x144"
+    ],
+    "records_per_page": [
+      100,
+      56
+    ],
+    "first_table_stop": "0x9a24",
+    "second_table_stop": "0x9a27",
+    "normal_prefix_stop": "0x9a42",
+    "mode_one_stop_before_log": "0x9abd",
+    "other_modes_stop": "0x9ac0",
+    "formula": "(prior byte AND record[1]) OR record[2]. All 156 rows have equal masks, so each listed byte is replaced. 0034 and 0114 have no rows. The regular mode-zero path preserves both bytes through 9A42. No sibling callback was stubbed in these prefixes.",
+    "selector": "0340 reads slot 5 selector 25 from 0A31 and passes it to 0D4F, which sets 0004.bit5 in the fallback path. Separately, the explicit 9D79 prefix locates 0104.bit5 for the same selector. The dual-table startup writes fixed register groups directly. Neither the alternate-function number nor a normal slot-5 caller of 9D79 is known."
+  },
+  "caller_audit": {
+    "contiguous_pointer_bytes": {
+      "0xb3fe": {
+        "big": [
+          "0x1c3d0",
+          "0x1c4ea",
+          "0x1c5d8",
+          "0x1e377"
+        ],
+        "little": [
+          "0x918a",
+          "0x106b8",
+          "0x107e6"
+        ]
+      },
+      "0xb7a0": {
+        "big": [],
+        "little": []
+      },
+      "0xd01d": {
+        "big": [],
+        "little": []
+      }
+    },
+    "relative_branch_byte_candidates": {
+      "0xb3fe": [
+        "0xb38d"
+      ],
+      "0xb7a0": [],
+      "0xd01d": []
+    },
+    "relative_result": "The sole candidate is ASCII 20 75 6E at B38D within the NUL-terminated string at B389. Bank 5 passes FF:B389 to its diagnostic logger at file 163A8.",
+    "adjacent_split_register_immediates": {
+      "0xb3fe": {
+        "7ab379fe": [],
+        "79fe7ab3": [],
+        "7583b37582fe": [],
+        "7582fe7583b3": []
+      },
+      "0xb7a0": {
+        "7ab779a0": [],
+        "79a07ab7": [],
+        "7583b77582a0": [],
+        "7582a07583b7": []
+      },
+      "0xd01d": {
+        "7ad0791d": [],
+        "791d7ad0": [],
+        "7583d075821d": [],
+        "75821d7583d0": []
+      }
+    },
+    "b3fe_be": "All four overlap the end of LCALL 4AB3 and MOV R6,A in bank 7.",
+    "b3fe_le": "MBEC 106B8 and 107E6 are the XDATA operand of MOV DPTR,#FEB3 followed by MOVX. 918A occurs inside a 41 FE B3 00 record. No transfer from that record was observed.",
+    "immediate_r7_5": [
+      {
+        "file_offset": "0x48a9",
+        "next_lcall": "0x5db3"
+      },
+      {
+        "file_offset": "0x49bf",
+        "next_lcall": "0x5db3"
+      },
+      {
+        "file_offset": "0xd1a2",
+        "next_lcall": "0xa275"
+      },
+      {
+        "file_offset": "0x10767",
+        "next_lcall": "0x480b"
+      },
+      {
+        "file_offset": "0x19657",
+        "next_lcall": "0x4c3a"
+      },
+      {
+        "file_offset": "0x1dcb3",
+        "next_lcall": "0xa722"
+      }
+    ],
+    "direct_exact_entry": [
+      {
+        "entry": "0xb3fe",
+        "exact_lcall_ljmp_candidates": [],
+        "exact_acall_ajmp_candidates": []
+      },
+      {
+        "entry": "0xb7a0",
+        "exact_lcall_ljmp_candidates": [],
+        "exact_acall_ajmp_candidates": []
+      },
+      {
+        "entry": "0xd01d",
+        "exact_lcall_ljmp_candidates": [],
+        "exact_acall_ajmp_candidates": []
+      }
+    ],
+    "limits": "This inventory does not exhaust split/computed pointers, external producers, interior entries, paths beyond the audited first hops or unobserved state."
+  },
+  "timer_byte_census": {
+    "308d": [
+      "0xd047"
+    ],
+    "208d": [],
+    "108d": [],
+    "438602": [
+      "0x215",
+      "0xd02c",
+      "0xd156",
+      "0xdcb4"
+    ],
+    "758a": [
+      "0xd161",
+      "0xdaec"
+    ],
+    "758c": [
+      "0xd164",
+      "0xdaef"
+    ]
+  },
+  "provenance": {
+    "normal_adjustment": "An independently delivered Timer0 interrupt latches event one. The ordinary scanner resolves FF:8016. Phases 1 and 3 call DF39, which calls the bank-1 sibling via 226A then common 2033. The latter moves toward the queued target by up to eight raw counts, with no call to B3FE, B7A0 or D01D in the examined execution.",
+    "explicit_only": "B3FE/B7A0 and D01D execute correctly when entered explicitly. The verified veneers, event table, state table and literal census do not identify a normal incoming call to these entries. Their global reachability is unresolved.",
+    "timing": "Mode-one Timer0 with the internal timer input reloads F63B at setup and at the delivered ISR. The 16-bit distance to overflow is 2501 increments. The frequency, divider, ISR latency and interval between serviced events are unmeasured.",
+    "input_model": "Offline original instructions. RAM/SFR contents, delivered interrupt and TF0/residual counter in polling tests are synthetic. Each case counts one complete listed scenario. Tables/byte anchors and assertions are excluded from those counts."
+  },
+  "legacy_quirk": [
+    "wrx90e_gpio_startup_replaces_listed_group_bytes",
+    "wrx90e_tmc_service_clears_pending_before_active_pair"
+  ],
+  "limits": {
+    "second_page_function_numbers": null,
+    "silicon_package_pin": null,
+    "board_net": null,
+    "pwm_dac_identity": null,
+    "raw_to_volts_or_clock": null,
+    "oscillator_hz": null,
+    "sfr86_bit1_clock_divider": null,
+    "elapsed_timer_irq_or_service_time": null,
+    "hardware_measured": false,
+    "requirements": "Matching MBEC register/pin-mux documentation and package-to-schematic mapping, oscillator/divider or trace evidence, and an independent physical transfer calibration."
+  }
+}

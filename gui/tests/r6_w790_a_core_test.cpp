@@ -195,7 +195,11 @@ void invalidInputs() {
 std::string hexText(const std::string &text) {
     static const char digits[] = "0123456789abcdef";
     std::string hex;
-    for (const unsigned char ch : text) { hex += digits[ch >> 4]; hex += digits[ch & 15u]; }
+    for (const char ch : text) {
+        const auto byte = static_cast<unsigned char>(ch);
+        hex += digits[byte >> 4];
+        hex += digits[byte & 15u];
+    }
     return hex;
 }
 }

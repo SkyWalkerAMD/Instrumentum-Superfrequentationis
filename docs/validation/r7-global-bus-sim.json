@@ -1,0 +1,255 @@
+{
+  "schema": "octool.r7.global-bus-mock.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "actions": {
+    "ec-rail-telemetry": [
+      "w790-motherboard-rails",
+      "w890-motherboard-rails"
+    ],
+    "smbus-telemetry": [
+      "w890-pch-v105",
+      "w790-vcore-ocp",
+      "w890-fivra-input"
+    ]
+  },
+  "editable": false,
+  "hardware_accessed": false,
+  "originals": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "coordinate": "RVA",
+      "Rd_ECSMB_Byte": "0x3a4180",
+      "Rd_ECSMB_Word": "0x3a4250",
+      "Rd_ECSMB_Block": "0x3a55f0",
+      "comby::get_16bit": "0x4b15c0",
+      "w790_mb::refresh": "0xa2c390",
+      "w890_mb::refresh": "0xa3e080",
+      "MC_VCCD word getter": "0x3b9440"
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "coordinate": "RVA",
+      "Rd_ECSMB_Byte": "0x28db10",
+      "Rd_ECSMB_Word": "0x28df20",
+      "Rd_ECSMB_Block": "0x28d7c0",
+      "comby::get_16bit": "0x4dd480",
+      "w790_mb::refresh": "0xd5b990",
+      "w890_mb::refresh": "0xd66680",
+      "MC_VCCD word getter": "0x43da90"
+    }
+  },
+  "analysis_sources_sha256": {
+    "docs/validation/r7-global-ec-rea.json": "59afbcf30021bad8073be03c447a6577f6e687f7fdb66c8f2922b68a36cfddb0",
+    "docs/validation/r7-global-smbus-rea.json": "0de4dbe0f47133e734e51371fa81c5abc98a8cbcaa5d33e5baa08cfe1bb7ee8d",
+    "analysis/tools/replay-r7-global-ec.py": "01c41eab6d10712e261241fa875806c7f62091a0712a010e817b1f47711180ec",
+    "analysis/tools/replay-r7-global-smbus.py": "2deb31e801ccc85c3a0f677f8df56265033cc18587ff2795dcbc60f9452d884d"
+  },
+  "inputs": {
+    "envelope": "Board capture schema 1, board global, numeric pci_vendor 32902 (Intel). Both actions are read-only.",
+    "source_build": [
+      "linux-1506",
+      "windows-1506"
+    ],
+    "profile": {
+      "ec-rail-telemetry": [
+        "w790-motherboard-rails",
+        "w890-motherboard-rails"
+      ],
+      "smbus-telemetry": [
+        "w890-pch-v105",
+        "w790-vcore-ocp",
+        "w890-fivra-input"
+      ]
+    },
+    "prior_labels": "Object mapping each named QLabel object in the selected profile to its previous string.",
+    "reads": "Ordered prefix of named mock reads. A row carries control, status (up to 103 observed byte samples), and available_data (up to the fixed 1, 2 or 4 bytes). Supplied latch data becomes observed only after polling reaches the data registers. Reads stop at the first missing sample or byte. Extra status after the data boundary and a row after a stopped read are rejected.",
+    "denial": "A row of the form {\"control\":\"label_9\",\"denied\":true} ends this mock read before launch. The JSON flag is a local simulator convention. The original poll status is always a byte and its low bits have no established denial meaning.",
+    "cut": "before-pch-v105-setter for either rail profile or the named W890 single-byte profile. before-final-ocp for the W890 FIVRA input profile. Both require complete named returned data first.",
+    "unrecorded_neighbors": "The normal fixed panel examples complete the companion getters in each source replay. The explicit cutoff records the observed later parent boundary."
+  },
+  "output": {
+    "original_label_fields": "Fields use the recovered Qt widget and caption, in setter order. A reached setter shows its raw source and new decimal text. Every other label displays its prior string and has an empty raw column.",
+    "per_read": {
+      "<control>_source": "Fixed device/command in hex and original reader name.",
+      "<control>_status": "Exact observed hex status stream and ready, poll-limit, status-unobserved or mock-denied.",
+      "<control>_counts": "Launches / status samples consumed / requested delays. Ready on sample 51 relaunches and resets the attempt counter. Sample 52 reaches data even when busy.",
+      "<control>_payload": "Observed data prefix in contiguous register-order hex and observed/requested width. An empty or short read never pads a word or a block.",
+      "<control>_return": "The raw helper return and the separately staged panel value. Byte and word returns use unsigned decimal. The four-byte vector retains its exact byte-order hex. The raw and staged strings are both empty before a complete return.",
+      "<control>_length_setups": "For a four-byte block, the original request length is set at each launch and again before observing data."
+    },
+    "source_build": "ELF bank zero is an accessor argument. PE selects bank zero once per entered reader, including a reader with zero captured status samples.",
+    "payload_provenance": [
+      "finite mock data registers",
+      "unverified"
+    ],
+    "publication": "published_controls records only named setters, in source order. qt_setters counts all original W890 setters at these fixed boundaries. A completed W890 refresh reaches 19, a stop before PCH_V105 reaches 15 and a stop before the last OCP reaches zero.",
+    "mc_read_envelope": "W790 MC_VCCD enters hold and select-read-page for the word read. Only a complete word reaches restore.",
+    "outcome": [
+      "returned",
+      "before-read/<control>",
+      "status/<control>",
+      "data/<control>",
+      "mock-denied/<control>",
+      "before-setter/PCH_V105",
+      "before-final-ocp"
+    ]
+  },
+  "fixtures": {
+    "analysis/fixtures/r7-global-bus-ec-w790-short-word.json": {
+      "source_case": "word-ends-after-low-byte",
+      "source_build": "linux-1506",
+      "sha256": "bd1ed7f3188054eeb3c9eb34a6e234b313c71de9f7bc8ff9a7d54ad367f1f379",
+      "action": "ec-rail-telemetry",
+      "profile": "w790-motherboard-rails",
+      "panel": "w790_mb",
+      "outcome": "data/label_12",
+      "named_setters": [],
+      "expected": "W790 MC_VCCD has one observed byte 7f and no word return. Prior MC_VCCD text 1180 and both earlier PCH texts remain visible."
+    },
+    "analysis/fixtures/r7-global-bus-ec-w890-publication.json": {
+      "source_case": "record-ends-between-PCH-setters",
+      "source_build": "windows-1506",
+      "sha256": "8a7b96da2590940fa6755fe34509c231ae71710c206c540d34f762ee855c92ff",
+      "action": "ec-rail-telemetry",
+      "profile": "w890-motherboard-rails",
+      "panel": "w890_mb",
+      "outcome": "before-setter/PCH_V105",
+      "named_setters": [
+        "label_13"
+      ],
+      "expected": "W890 label_13 raw 4 updates to 860. Label_14 keeps 1060 although raw byte 131 staged 1020. Fifteen Qt setters completed."
+    },
+    "analysis/fixtures/r7-global-bus-smbus-block-late.json": {
+      "source_case": "full-return-before-last-ocp",
+      "source_build": "linux-1506",
+      "sha256": "66351392d646c6633d54eb7438be7c10d6cfc8104b2ef1a37d5b116ce7a001cf",
+      "action": "smbus-telemetry",
+      "profile": "w890-fivra-input",
+      "panel": "w890_mb",
+      "outcome": "before-final-ocp",
+      "named_setters": [],
+      "expected": "Raw 91f15584 stages 11580 mV. The last OCP getter boundary precedes every Qt setter and label_9 retains prior."
+    },
+    "analysis/fixtures/r7-global-bus-smbus-block.json": {
+      "source_case": "ready",
+      "source_build": "windows-1506",
+      "sha256": "fedf92d45e5067c87450ed3ba141410f4f3c3d42959fd7805db4e1920a9114d1",
+      "action": "smbus-telemetry",
+      "profile": "w890-fivra-input",
+      "panel": "w890_mb",
+      "outcome": "returned",
+      "named_setters": [
+        "label_9"
+      ],
+      "expected": "The A4 page-one four-byte read returns 91f15584, stages 11580 mV and publishes label_9."
+    },
+    "analysis/fixtures/r7-global-bus-smbus-byte.json": {
+      "source_case": "ready",
+      "source_build": "linux-1506",
+      "sha256": "0b34281d8f4ed6649c28a8e214db6569ef06f777bb38950e578d587c21fca468",
+      "action": "smbus-telemetry",
+      "profile": "w890-pch-v105",
+      "panel": "w890_mb",
+      "outcome": "returned",
+      "named_setters": [
+        "label_14"
+      ],
+      "expected": "Status bf, byte 82 hexadecimal, raw 130 decimal. W890 PCH_V105 publishes label_14 text 1030."
+    },
+    "analysis/fixtures/r7-global-bus-smbus-word.json": {
+      "source_case": "poll-limit",
+      "source_build": "windows-1506",
+      "sha256": "a9310eda6661e7725d0460df3be08f8a61401357664edffb21c10dc05891508e",
+      "action": "smbus-telemetry",
+      "profile": "w790-vcore-ocp",
+      "panel": "w790_mb",
+      "outcome": "returned",
+      "named_setters": [
+        "label_26"
+      ],
+      "expected": "52 busy samples, 51 delay requests, observed bytes 23a1. Word 41251 publishes the low twelve bits as W790 label_26 text 291."
+    }
+  },
+  "checks": {
+    "direct_core": {
+      "cases_each": 1672,
+      "accepted_each": 1642,
+      "expected_rejections_each": 30,
+      "successful_checks_each": 5366,
+      "toolchains": [
+        "LLVM-MinGW C++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+        "MSVC C++14 /W4 /WX /MT"
+      ],
+      "exit_codes": [
+        0,
+        0
+      ],
+      "count_scope": "One corpus on each compiler, including six fixture files, both editions' full 256-status inputs per width, native boundary vectors, local denials / prefix stops and parser rejections."
+    },
+    "public_board_capture": {
+      "entry": "decodeBoardPanelCapture",
+      "edit_entry": "simulateBoardPanelEdit",
+      "registration_scope": "The ef08469 dispatcher was privately compiled with the two registered global actions and the normal error cleanup. This validation uses the public core entry shared by the GUI and CLI.",
+      "calls": 1748,
+      "counts": {
+        "ec_panel": 90,
+        "fixture_files": 6,
+        "rejected_edits": 6,
+        "rejected_envelopes": 9,
+        "same_process_denial_reject_recovery": 3,
+        "smbus_panel": 24,
+        "smbus_transfer": 1610
+      },
+      "exit_code": 0,
+      "smbus_matrix_hashes_each_edition": {
+        "byte": {
+          "cases": 267,
+          "native_matrix_sha256": "837f7b0f49f07d7743c5e1a5440e218c06c9d9baf6990dda6e1c0f2cb6f4d563"
+        },
+        "word": {
+          "cases": 268,
+          "native_matrix_sha256": "05f91f8dd37e5f9b8a9169be031686d233913e4e2d0d95acaaa54a83a5c136a2"
+        },
+        "block": {
+          "cases": 270,
+          "native_matrix_sha256": "aa3c7f35c1e980dae9cd7cbd7efd8114972f68accf130018163cefdda5f9f5fd"
+        }
+      },
+      "ec_panel_cases_each_edition": {
+        "w790": 25,
+        "w890": 20
+      },
+      "projection": "Counts, complete status history, observed data, exact returns and named panel labels were compared. All six full transfer matrices reproduce the stored native SHA-256. All 90 EC refreshes match returned values, stage, prior/published labels, ordered setters and MC read envelope."
+    },
+    "pinned_original_reruns": {
+      "commands": [
+        "analysis/tools/replay-r7-global-ec.py --elf .tmp-codex/r7-coordinator/octool.elf --check docs/validation/r7-global-ec-rea.json",
+        "analysis/tools/replay-r7-global-smbus.py --elf .tmp-codex/r7-coordinator/octool.elf --check docs/validation/r7-global-smbus-rea.json"
+      ],
+      "exit_codes": [
+        0,
+        0
+      ],
+      "ec_refreshes": 90,
+      "ec_original_instructions": 100989,
+      "smbus_standalone_original_readers": 1610,
+      "smbus_original_panel_refreshes": 24
+    }
+  },
+  "legacy_quirks": [
+    "word_ready_on_poll_51_reissues",
+    "word_timeout_uses_return_registers",
+    "w790_rail_ec_byte_timeout",
+    "w890_cd_block_ready_ignores_status_code"
+  ],
+  "limits": [
+    "Raw or arbitrary device addresses, command fields, write payloads, unknown profiles and editable overrides are rejected.",
+    "Payload freshness, actual electrical values, physical bus timing and device acceptance remain unmeasured.",
+    "The byte, word and fixed four-byte block findings cover these original EC-backed readers and named panel callers. Direct AMD SMBus and additional device families have separate contracts."
+  ],
+  "implementation_sha256": {
+    "gui/core/r7_global_bus.h": "f17834e6870c76c9a3c0e2509a4a1d7f4a65caf6bdcdea9ebfce0a6b45f14bee",
+    "gui/core/r7_global_bus.cpp": "f85e75780a664ea63982ea93ed99398df2b9b579e8cb72dd21d132d616b48a93",
+    "gui/tests/r7_global_bus_core_test.cpp": "b63199073b664f15de4d253e7f03c77533c95c098f7904ad590965de2749c873"
+  }
+}

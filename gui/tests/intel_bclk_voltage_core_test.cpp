@@ -41,7 +41,7 @@ void allValuesAndPreservation() {
     }
 }
 void gatesAndLocks() {
-    for (unsigned model : {0xa5,0x97,0xba,0x8f,0xcf,0xad,0}) {
+    for (unsigned model : {0xa5u,0x97u,0xbau,0x8fu,0xcfu,0xadu,0u}) {
         Test t; t.device->model=model;
         assert(t.read().error == -ENOTSUP && t.device->requests.empty());
     }

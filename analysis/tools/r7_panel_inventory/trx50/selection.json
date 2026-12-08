@@ -1,0 +1,8 @@
+{
+  "platform": "trx50",
+  "baseline": "ef08469",
+  "A": "Fallback tr5_mb::refresh, 0x6c-present second vrm1928 rail/offset or distinct +0x58 backend. Restrict to read-only capture decoding or a bounded device-independent hook.",
+  "B": "Fallback tr5_mb first Apply (Qt slot 1, on_pushButton_clicked). Recover edit/confirmation/refresh UI branches beyond R6, with bounded normal operands only. Leave second Apply, read-only 0x6c rails and named-board panel to A/C/D.",
+  "C": "Windows fallback tr5_mb second Apply (Qt slot 2, PE metacall 0xd9db40). R6 B ran the Linux button only. Compare PE's lineEdit_15/lineEdit_13 source, control labels / which values publish before a modal or during a later separate refresh. Isolate slot UI semantics from A's backend and B's first button.",
+  "D": "Windows exact-name tr5_mb2::refresh (Qt slot 0, PE metacall 0xd9dcc0). Reconstruct normal post-clock Qt label / checkbox publication and whether the initial refresh differs from explicit re-entry. Compare to common Linux 0x9cd670 capture and WRX90E. Skip FCH and clock algorithm, fallback tr5_mb and all writes."
+}

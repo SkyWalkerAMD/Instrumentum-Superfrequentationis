@@ -25,6 +25,11 @@ def run(*args, code=0, preexec_fn=None):
     return result
 
 
+def granite_shared_request(pm):
+    request, = (row for row in pm['fields'] if row['group'] == 'granite_shared_request')
+    return request
+
+
 data = run("diagnose")["data"]
 assert data["allowed_cpus"] and not data["display_required"] and not data["register_access_tested"]
 cpu = sorted(os.sched_getaffinity(0))[-1]
@@ -375,7 +380,9 @@ for i, r in enumerate(granite_pm):
         assert len(pm['firmware_ccd_arrays']) == 12*slots
         assert len(pm['granite_stored_words']) == length//4
         assert pm['granite_stored_words'][-1]['raw'] == ('0x7f800001' if i == 2 else '0x42c80000')
-        assert len(pm['fields'])==41
+        appended = pm['fields'][41:]
+        assert all(f['group'] == 'granite_policy_publication' for f in appended)
+        assert [int(f['offset'], 16) // 4 for f in appended] == [*range(2, 12), 63, 64, 270, 271, 272]
         assert all(f['unit'] == 'unverified' for f in pm['fields'][4:7])
         assert [f['unit'] for f in pm['fields'][7:22]]==['V','V','A','W','deg C']*3
         assert [f['stored_value'] for f in pm['fields'][7:22]]==[1.125,1.25,12.5,15.625,60.5,.875,1.5,20,30,65.25,.625,1,2,2,70]
@@ -384,7 +391,8 @@ for i, r in enumerate(granite_pm):
             assert f['group']==('granite_command_mirror' if j%5==0 else 'granite_svi')
             if j%5==0: assert f['software_command_mirror'] and not f['measurement']
             assert not any(f[k] for k in ('capture_firmware_verified','physical_rail_verified','freshness_verified','setting_readback_verified'))
-        request = pm['fields'][-1]
+        request = granite_shared_request(pm)
+        assert request is pm['fields'][40]
         assert request['group'] == 'granite_shared_request' and request['unit'] == 'V'
         assert request['stored_value'] == 1.5 and request['offset'] == '0x0000004c'
         assert request['software_request_mirror'] and request['firmware_consumer_channel'] == 0
@@ -412,7 +420,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
         forged = json.loads(json.dumps(r))
         forged['data']['pm']['core_command_mapping'] = dict(smt_target_stride=16,
             runtime_mapping_verified=True, command_indexes_are_pm_slots=True, runtime_masks_required=False)
-        forged['data']['pm']['fields'][-1].update(software_request_mirror=False,
+        granite_shared_request(forged['data']['pm']).update(software_request_mirror=False,
             firmware_consumer_channel=1, measurement=True, physical_rail_verified=True,
             setting_readback_verified=True, independent_rail_addressing=True,
             runtime_write_enabled=True, producer_source_address='0xffffffff')
@@ -456,7 +464,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
             changed = bytearray(original); struct.pack_into('<I',changed,76,bits); raw.write_bytes(changed)
             invalid = bits & 0x7f800000 == 0x7f800000
             decoded = run('amd-pm-decode','--file',str(raw),'--version',version,code=3 if invalid else 0)['data']['pm']
-            f = decoded['fields'][-1]
+            f = granite_shared_request(decoded)
             assert int(f['raw'],16) == bits and f['unit'] == 'V' and f['group'] == 'granite_shared_request'
             assert f['stored_value'] == (None if invalid else struct.unpack_from('<f',changed,76)[0])
             assert decoded['fields'][7]['stored_value'] == 1.125 and decoded['fields'][8]['stored_value'] == 1.25
@@ -472,7 +480,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
             for f in policy:
                 assert int(f['raw'],16) == bits and bool(f['error']) == invalid
                 assert f['stored_value'] == (None if invalid else struct.unpack('<f',struct.pack('<I',bits))[0])
-            assert decoded['fields'][7]['stored_value'] == 1.125 and decoded['fields'][-1]['stored_value'] == 1.5
+            assert decoded['fields'][7]['stored_value'] == 1.125 and granite_shared_request(decoded)['stored_value'] == 1.5
     for width, version in ((1,'0x620105'),(2,'0x620205')):
         original=bytes.fromhex(granite_pm[width-1]['data']['pm']['raw_hex'])
         for bits in (0x80000000,1,0xbf800000,0x43160000,0x7f800000,0x7f800001,0xffc12345):
@@ -486,7 +494,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
                 assert int(f['raw'],16)==bits and bool(f['error'])==invalid
                 assert f['unit']=='unverified' and 'unit_evidence' not in f
                 assert not f['physical_unit_verified'] and not f['setting_readback_verified']
-            assert decoded['fields'][7]['stored_value']==1.125 and decoded['fields'][-1]['stored_value']==1.5
+            assert decoded['fields'][7]['stored_value']==1.125 and granite_shared_request(decoded)['stored_value']==1.5
 oc_modes = [r for r in reports if r['command'] == 'amd-oc-mode-set' and 'requested_enabled' in r['data'] and r['data'].get('platform') != 'granite-ridge']
 assert len(oc_modes) == 9 and [r['ok'] for r in oc_modes] == [True]*3 + [False]*6
 for r in oc_modes:
@@ -1266,7 +1274,7 @@ for report in reports:
         first_core, ccd_rows = 0x4b4, 12
         start = first_core+18*8*n*4
         assert pm['firmware_arrays_layout'] == 'granite-ridge-18-core-12-ccd-rows'
-        assert len(pm['fields'])==41
+        assert len(pm['fields'])==56
         assert all(f['producer_kind']=='configuration' and f['unit'] == 'unverified' for f in pm['fields'][4:7])
         mapping=pm['core_command_mapping']
         assert mapping['smt_target_stride']==32 and mapping['non_smt_target_stride']==16

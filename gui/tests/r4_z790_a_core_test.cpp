@@ -23,7 +23,7 @@ std::string capture(const Observations &observations, unsigned mask = 1, std::st
     json += "],\"mmio_reads\":[";
     for (unsigned i = 0; i < observations.size(); ++i) {
         if (i) json += ',';
-        const auto offset = (mask & 3 ? 0xe000 : 0x1e000) + (i < 2 ? 0 : 8);
+        const auto offset = (mask & 3 ? 0xe000u : 0x1e000u) + (i < 2 ? 0u : 8u);
         json += "{\"field\":\"" + std::string(names[i]) + "\",\"offset\":" + adl_mmio::hex(offset,8) + ',' + observations[i] + '}';
     }
     return json + ']' + extra + '}';

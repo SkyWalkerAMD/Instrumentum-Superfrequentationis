@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm_native.h"
 #include "amd_granite_pm_fixture.h"
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <set>
 #include <utility>
 using namespace octool::core;
 namespace {
+const AmdPmField &sharedRequest(const AmdPmSnapshot &snapshot) {
+    const auto it = std::find_if(snapshot.fields.begin(), snapshot.fields.end(), [](const AmdPmField &f) {
+        return f.group == "granite_shared_request" && f.offset == 76;
+    });
+    assert(it != snapshot.fields.end());
+    return *it;
+}
 struct Test {
     granite_pm_fixture::Device *d = new granite_pm_fixture::Device;
     HardwareService service{std::unique_ptr<HardwareBackend>(d)};
@@ -24,8 +32,8 @@ int main() {
     assert(amdPmLayouts().size() == 8 && amdGranitePmLayouts().size() == 2);
     for (unsigned n = 0; n < 2; ++n) {
         const auto b = granite_pm_fixture::bytes(sizes[n]); const auto s = decodeAmdPm(b,versions[n]);
-        assert(!s.error && s.graniteRidge && s.raw == b && s.fields.size() == 41 && s.fields[0].value == 2000);
-        const auto &request=s.fields.back();
+        assert(!s.error && s.graniteRidge && s.raw == b && s.fields.size() == 56 && s.fields[0].value == 2000);
+        const auto &request = sharedRequest(s);
         assert(request.group=="granite_shared_request" && request.unit=="V" && request.offset==76);
         assert(request.value==1.5 && request.unitEvidence=="granite-smu-98.84.0-static");
         assert(!request.producerNote.empty() && !request.clock && !request.scaled);
@@ -181,7 +189,7 @@ int main() {
             assert(f.raw==bits && f.unit=="unverified" && f.unitEvidence.empty() && !f.scaled);
             assert(bool(f.error)==((bits&0x7f800000u)==0x7f800000u));
         }
-        assert(s.fields[7].value==1.125 && s.fields.back().value==1.5);
+        assert(s.fields[7].value==1.125 && sharedRequest(s).value==1.5);
         const auto json=amdPmJson(s);assert(amdPmJson(parseAmdPmCapture(json))==json);
     }
     ++groups;
@@ -213,7 +221,7 @@ int main() {
             assert(f.raw==bits && !f.scaled && !f.clock);
             assert(bool(f.error)==((bits&0x7f800000u)==0x7f800000u));
         }
-        assert(s.fields[7].value==1.125 && s.fields.back().value==1.5);
+        assert(s.fields[7].value==1.125 && sharedRequest(s).value==1.5);
         const auto json=amdPmJson(s);assert(amdPmJson(parseAmdPmCapture(json))==json);
     }
     ++groups;
@@ -223,7 +231,7 @@ int main() {
     for(unsigned width=1;width<=2;++width) for(std::uint32_t bits:
             {0x80000000u,1u,0xbf800000u,0x40700000u,0x7f800000u,0x7f800001u,0xffc12345u}) {
         auto b=granite_pm_fixture::bytes(sizes[width-1]); pm_fixture::put(b,76,bits);
-        const auto s=decodeAmdPm(b,versions[width-1]); const auto &f=s.fields.back();
+        const auto s=decodeAmdPm(b,versions[width-1]); const auto &f=sharedRequest(s);
         assert(f.raw==bits && f.unit=="V" && f.group=="granite_shared_request");
         assert(bool(f.error)==((bits&0x7f800000u)==0x7f800000u));
         assert(!f.scaled && !f.clock && s.fields[7].value==1.125 && s.fields[8].value==1.25);

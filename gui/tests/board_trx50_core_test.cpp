@@ -199,8 +199,8 @@ void firstApplyEnableMasks() {
                 expectEnableTransfer(bus, 1, false, 0x58, old58);
                 expectEnableTransfer(bus, 2, false, 0x5d, old5d);
                 expectEnableTransfer(bus, 3, false, 0x59, old59);
-                const auto request5c = old5c & 0xfd;
-                const auto request5d = checked ? old5d | 8 : old5d & 0xf7;
+                const auto request5c = old5c & 0xfdu;
+                const auto request5d = checked ? old5d | 8u : old5d & 0xf7u;
                 std::size_t n = 4;
                 if (checked) {
                     expectEnableTransfer(bus, n++, true, 0x58, 2, accepts);
@@ -225,7 +225,7 @@ void firstApplyNoticeAndReadback() {
             const auto run = runTr5FirstApply(bus, "", "", checked);
             const auto lastWrite = run.noticeAfter - 1;
             expectEnableTransfer(bus, lastWrite, true, 0x5d, checked ? 0xff : 0xf7, accepts);
-            const auto actual = accepts ? (checked ? 0xff : 0xf7) : old5d;
+            const auto actual = accepts ? (checked ? 0xffu : 0xf7u) : old5d;
             expectEnableTransfer(bus, bus.transfers.size() - 1, false, 0x5d, actual);
             assert(run.enableByte == actual && run.noticeAfter < bus.transfers.size());
             assert(run.rawVcore == 0x0102 && run.rawOffset == 7);

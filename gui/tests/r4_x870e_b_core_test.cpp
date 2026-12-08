@@ -130,7 +130,7 @@ unsigned containerBoundaries(const Bytes &apob) {
     unsigned cases = 0;
     const auto hob = descriptor(1, 0, 0x310000);
     for (std::size_t n = 0; n < apob.size(); ++n) {
-        const Bytes truncated(apob.begin(), apob.begin() + n);
+        const Bytes truncated(apob.data(), apob.data() + n);
         const auto p = compareAmdGraniteApobDescriptor(hob, truncated);
         rejected(p, -EINVAL, true);
         assert(p.capturedBytes == n);

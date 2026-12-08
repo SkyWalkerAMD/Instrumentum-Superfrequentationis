@@ -1,0 +1,4253 @@
+{
+  "schema": "octool.r7.original-panel-inventory.v1",
+  "platform": "W890",
+  "baseline": "ef08469",
+  "sources": {
+    "elf": {
+      "artifact": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "base": "0x0"
+    },
+    "pe": {
+      "artifact": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "base": "0x140000000"
+    }
+  },
+  "hardware_accessed": false,
+  "coordinates": "Hexadecimal RVAs, including PE coordinates. UI member offsets begin at each edition’s Ui_ object.",
+  "method": "Original Qt method records, router and vtables; independent setupUi object-name literal/store/setter in both images. Replay every method router to its external callback in Unicorn; replay both ELF retranslateUi bodies with mock Qt and both motherboard refresh bodies with independent memory-backed callback returns. Public source coverage is evaluated at baseline ef08469.",
+  "panels": {
+    "w890_mb": {
+      "qt_metadata": {
+        "elf": {
+          "string_rva": "0x168ddc0",
+          "meta_rva": "0x168dce0",
+          "router_rva": "0xa7c910"
+        },
+        "pe": {
+          "string_rva": "0x451cc50",
+          "meta_rva": "0x10a3ff0",
+          "router_rva": "0xda29f0"
+        }
+      },
+      "methods": [
+        {
+          "method_index": 0,
+          "method": "refresh",
+          "elf": {
+            "qt_jump_branch": "0xa7c958",
+            "body_rva": "0xa3e080",
+            "router_instruction_steps": 11
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2a11",
+            "body_rva": "0xd66680",
+            "router_instruction_steps": 10
+          }
+        },
+        {
+          "method_index": 1,
+          "method": "on_pushButton_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7c960",
+            "body_rva": "0xa3ed30",
+            "router_instruction_steps": 11,
+            "symbol": "_ZN7w890_mb21on_pushButton_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2a16",
+            "body_rva": "0xd66010",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit": [
+              "0xa3ed63",
+              "0xa3ed9e"
+            ],
+            "lineEdit_2": [
+              "0xa3edf9",
+              "0xa3ee34"
+            ],
+            "lineEdit_3": [
+              "0xa3ee8f",
+              "0xa3eeca"
+            ],
+            "lineEdit_4": [
+              "0xa3ef25",
+              "0xa3ef60"
+            ],
+            "lineEdit_5": [
+              "0xa3efbb",
+              "0xa3eff6"
+            ],
+            "lineEdit_9": [
+              "0xa3f051",
+              "0xa3f08c"
+            ],
+            "lineEdit_6": [
+              "0xa3f0ea",
+              "0xa3f12c"
+            ],
+            "lineEdit_7": [
+              "0xa3f1ae",
+              "0xa3f1f0"
+            ],
+            "lineEdit_8": [
+              "0xa3f26f",
+              "0xa3f2aa"
+            ],
+            "lineEdit_10": [
+              "0xa3f32c",
+              "0xa3f36e"
+            ],
+            "lineEdit_11": [
+              "0xa3f3f0",
+              "0xa3f432"
+            ]
+          }
+        },
+        {
+          "method_index": 2,
+          "method": "on_pushButton_2_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7c968",
+            "body_rva": "0xa3f9d0",
+            "router_instruction_steps": 11,
+            "symbol": "_ZN7w890_mb23on_pushButton_2_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2a1b",
+            "body_rva": "0xd65c00",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit_12": [
+              "0xa3fa05",
+              "0xa3fa48"
+            ],
+            "lineEdit_13": [
+              "0xa3fa92",
+              "0xa3fad5"
+            ],
+            "lineEdit_14": [
+              "0xa3fb1f",
+              "0xa3fb62"
+            ],
+            "lineEdit_15": [
+              "0xa3fbac",
+              "0xa3fbef"
+            ],
+            "lineEdit_20": [
+              "0xa3fc39",
+              "0xa3fc7c"
+            ],
+            "lineEdit_21": [
+              "0xa3fcc6",
+              "0xa3fd09"
+            ],
+            "lineEdit_22": [
+              "0xa3fd53",
+              "0xa3fd96"
+            ],
+            "lineEdit_23": [
+              "0xa3fde0",
+              "0xa3fe23"
+            ]
+          }
+        },
+        {
+          "method_index": 3,
+          "method": "on_pushButton_7_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7c970",
+            "body_rva": "0xa3ed00",
+            "router_instruction_steps": 11,
+            "symbol": "_ZN7w890_mb23on_pushButton_7_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2a20",
+            "body_rva": "0x1d1bc0",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {}
+        },
+        {
+          "method_index": 4,
+          "method": "on_pushButton_3_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7c938",
+            "body_rva": "0xa3ed20",
+            "router_instruction_steps": 11,
+            "symbol": "_ZN7w890_mb23on_pushButton_3_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2a25",
+            "body_rva": "0xd66000",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {}
+        },
+        {
+          "method_index": 5,
+          "method": "closeEvent",
+          "elf": {
+            "qt_jump_branch": "0xa7c940",
+            "body_rva": "0xa3ed10",
+            "router_instruction_steps": 15,
+            "dispatch": "virtual slot 0x108"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2a2a",
+            "body_rva": "0x1d1bc0",
+            "router_instruction_steps": 13,
+            "dispatch": "virtual slot 0xf0"
+          }
+        }
+      ],
+      "named_members_by_class": {
+        "QFrame": 1,
+        "QGridLayout": 1,
+        "QLabel": 41,
+        "QLineEdit": 21,
+        "QPushButton": 4,
+        "QVBoxLayout": 7,
+        "QWidget": 8
+      },
+      "named_ui_members_each_edition": 83,
+      "same_name_different_member_offsets": 20,
+      "form_translation": {
+        "text": "Form",
+        "literal_rva": "0x162db20",
+        "translation_call": "0xa38339",
+        "setter_call": "0xa38344"
+      },
+      "constructor_window_title": {
+        "elf": {
+          "rva": "0xa3eaef",
+          "text": "W890 MB"
+        },
+        "pe": {
+          "rva": "0xd6597a",
+          "text": "W890 MB"
+        }
+      },
+      "function_spans": {
+        "elf": {
+          "setupUi": {
+            "rva": "0xa39770",
+            "size": 18417,
+            "sha256": "a31bb28ac6d8efacfe79c931f516c33c089271fbc9f9c84602b781211bfc0232"
+          },
+          "retranslateUi": {
+            "rva": "0xa382f0",
+            "size": 5236,
+            "sha256": "e186976ed8e79b19e5032683d2358f5defcd55be2eaac413d663736fb06805f4"
+          },
+          "refresh": {
+            "rva": "0xa3e080",
+            "size": 2565,
+            "sha256": "e321c2df9aff7087a07590a7fd0e07e82d6597f184912a37aa9d18d0c30d485a"
+          }
+        },
+        "pe": {
+          "setupUi": {
+            "rva": "0xd67820",
+            "size": 12273,
+            "sha256": "d19deb431dc2099397ff58010921fb36e100ed89a5b9611ec2d7c752c87e7beb"
+          },
+          "refresh": {
+            "rva": "0xd66680",
+            "size": 1437,
+            "sha256": "d270d2e25058bf34921cdf4ba56f3075fc2061ccb84dec238701fa0d40d222bf"
+          }
+        }
+      },
+      "widgets": [
+        {
+          "name": "d1_6",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x0",
+          "name_literal_site": "0xa39844",
+          "name_setter_site": "0xa3985e",
+          "pe_ui_member": "0x0",
+          "pe_name_literal_site": "0xd678f2",
+          "pe_name_setter_site": "0xd6790d"
+        },
+        {
+          "name": "layoutWidget_3",
+          "qt_class": "QWidget",
+          "ui_member": "0x8",
+          "name_literal_site": "0xa398f2",
+          "name_setter_site": "0xa39907",
+          "pe_ui_member": "0x8",
+          "pe_name_literal_site": "0xd67998",
+          "pe_name_setter_site": "0xd679b3"
+        },
+        {
+          "name": "verticalLayout_7",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x10",
+          "name_literal_site": "0xa39983",
+          "name_setter_site": "0xa39998",
+          "pe_ui_member": "0x10",
+          "pe_name_literal_site": "0xd67a35",
+          "pe_name_setter_site": "0xd67a50"
+        },
+        {
+          "name": "label_24",
+          "qt_class": "QLabel",
+          "ui_member": "0x18",
+          "name_literal_site": "0xa399f4",
+          "name_setter_site": "0xa39a09",
+          "pe_ui_member": "0x18",
+          "pe_name_literal_site": "0xd67ab9",
+          "pe_name_setter_site": "0xd67ad4",
+          "translation": {
+            "text": "VCore LL",
+            "literal_rva": "0x162db33",
+            "translation_call": "0xa38385",
+            "setter_call": "0xa38390"
+          }
+        },
+        {
+          "name": "label_25",
+          "qt_class": "QLabel",
+          "ui_member": "0x20",
+          "name_literal_site": "0xa39a70",
+          "name_setter_site": "0xa39a85",
+          "pe_ui_member": "0x20",
+          "pe_name_literal_site": "0xd67b3b",
+          "pe_name_setter_site": "0xd67b56",
+          "translation": {
+            "text": "FIVRA LL",
+            "literal_rva": "0x1668036",
+            "translation_call": "0xa383d1",
+            "setter_call": "0xa383dc"
+          }
+        },
+        {
+          "name": "label_26",
+          "qt_class": "QLabel",
+          "ui_member": "0x28",
+          "name_literal_site": "0xa39aec",
+          "name_setter_site": "0xa39b01",
+          "pe_ui_member": "0x28",
+          "pe_name_literal_site": "0xd67bbd",
+          "pe_name_setter_site": "0xd67bd8",
+          "translation": {
+            "text": "VCore OCP",
+            "literal_rva": "0x162ddb2",
+            "translation_call": "0xa3841d",
+            "setter_call": "0xa38428"
+          }
+        },
+        {
+          "name": "label_27",
+          "qt_class": "QLabel",
+          "ui_member": "0x30",
+          "name_literal_site": "0xa39b68",
+          "name_setter_site": "0xa39b7d",
+          "pe_ui_member": "0x30",
+          "pe_name_literal_site": "0xd67c3f",
+          "pe_name_setter_site": "0xd67c5a",
+          "translation": {
+            "text": "FIVRA OCP",
+            "literal_rva": "0x166803f",
+            "translation_call": "0xa38469",
+            "setter_call": "0xa38474"
+          }
+        },
+        {
+          "name": "layoutWidget",
+          "qt_class": "QWidget",
+          "ui_member": "0x38",
+          "name_literal_site": "0xa39be3",
+          "name_setter_site": "0xa39bf8",
+          "pe_ui_member": "0x38",
+          "pe_name_literal_site": "0xd67cb9",
+          "pe_name_setter_site": "0xd67cd4"
+        },
+        {
+          "name": "verticalLayout",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x40",
+          "name_literal_site": "0xa39c74",
+          "name_setter_site": "0xa39c89",
+          "pe_ui_member": "0x40",
+          "pe_name_literal_site": "0xd67d48",
+          "pe_name_setter_site": "0xd67d63"
+        },
+        {
+          "name": "lineEdit",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x48",
+          "name_literal_site": "0xa39ce3",
+          "name_setter_site": "0xa39cf8",
+          "pe_ui_member": "0x48",
+          "pe_name_literal_site": "0xd67dc9",
+          "pe_name_setter_site": "0xd67de4"
+        },
+        {
+          "name": "lineEdit_2",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x50",
+          "name_literal_site": "0xa39d5d",
+          "name_setter_site": "0xa39d72",
+          "pe_ui_member": "0x50",
+          "pe_name_literal_site": "0xd67e48",
+          "pe_name_setter_site": "0xd67e63"
+        },
+        {
+          "name": "lineEdit_3",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x58",
+          "name_literal_site": "0xa39dd7",
+          "name_setter_site": "0xa39dec",
+          "pe_ui_member": "0x58",
+          "pe_name_literal_site": "0xd67ec7",
+          "pe_name_setter_site": "0xd67ee2"
+        },
+        {
+          "name": "lineEdit_4",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x60",
+          "name_literal_site": "0xa39e51",
+          "name_setter_site": "0xa39e66",
+          "pe_ui_member": "0x60",
+          "pe_name_literal_site": "0xd67f46",
+          "pe_name_setter_site": "0xd67f61"
+        },
+        {
+          "name": "lineEdit_5",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x68",
+          "name_literal_site": "0xa39ecb",
+          "name_setter_site": "0xa39ee0",
+          "pe_ui_member": "0x68",
+          "pe_name_literal_site": "0xd67fc5",
+          "pe_name_setter_site": "0xd67fe0"
+        },
+        {
+          "name": "lineEdit_9",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x70",
+          "name_literal_site": "0xa39f45",
+          "name_setter_site": "0xa39f5a",
+          "pe_ui_member": "0x70",
+          "pe_name_literal_site": "0xd68044",
+          "pe_name_setter_site": "0xd6805f"
+        },
+        {
+          "name": "lineEdit_8",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x78",
+          "name_literal_site": "0xa39fbf",
+          "name_setter_site": "0xa39fd4",
+          "pe_ui_member": "0x78",
+          "pe_name_literal_site": "0xd680c3",
+          "pe_name_setter_site": "0xd680de"
+        },
+        {
+          "name": "lineEdit_10",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x80",
+          "name_literal_site": "0xa3a03c",
+          "name_setter_site": "0xa3a051",
+          "pe_ui_member": "0x80",
+          "pe_name_literal_site": "0xd68145",
+          "pe_name_setter_site": "0xd68160"
+        },
+        {
+          "name": "lineEdit_11",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x88",
+          "name_literal_site": "0xa3a0bf",
+          "name_setter_site": "0xa3a0d4",
+          "pe_ui_member": "0x88",
+          "pe_name_literal_site": "0xd681ca",
+          "pe_name_setter_site": "0xd681e5"
+        },
+        {
+          "name": "lineEdit_6",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x90",
+          "name_literal_site": "0xa3a142",
+          "name_setter_site": "0xa3a157",
+          "pe_ui_member": "0x90",
+          "pe_name_literal_site": "0xd6824f",
+          "pe_name_setter_site": "0xd6826a"
+        },
+        {
+          "name": "lineEdit_7",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x98",
+          "name_literal_site": "0xa3a1c5",
+          "name_setter_site": "0xa3a1da",
+          "pe_ui_member": "0x98",
+          "pe_name_literal_site": "0xd682d4",
+          "pe_name_setter_site": "0xd682ef"
+        },
+        {
+          "name": "layoutWidget_2",
+          "qt_class": "QWidget",
+          "ui_member": "0xa0",
+          "name_literal_site": "0xa3a249",
+          "name_setter_site": "0xa3a25e",
+          "pe_ui_member": "0xa0",
+          "pe_name_literal_site": "0xd68354",
+          "pe_name_setter_site": "0xd6836f"
+        },
+        {
+          "name": "gridLayout",
+          "qt_class": "QGridLayout",
+          "ui_member": "0xa8",
+          "name_literal_site": "0xa3a2e6",
+          "name_setter_site": "0xa3a2fb",
+          "pe_ui_member": "0xa8",
+          "pe_name_literal_site": "0xd683fa",
+          "pe_name_setter_site": "0xd68415"
+        },
+        {
+          "name": "label_12",
+          "qt_class": "QLabel",
+          "ui_member": "0xb0",
+          "name_literal_site": "0xa3a360",
+          "name_setter_site": "0xa3a375",
+          "pe_ui_member": "0x118",
+          "pe_name_literal_site": "0xd68cd2",
+          "pe_name_setter_site": "0xd68ced",
+          "translation": {
+            "text": "MC_VCCD0",
+            "literal_rva": "0x1662af5",
+            "translation_call": "0xa384bb",
+            "setter_call": "0xa384c6"
+          }
+        },
+        {
+          "name": "label_10",
+          "qt_class": "QLabel",
+          "ui_member": "0xb8",
+          "name_literal_site": "0xa3a405",
+          "name_setter_site": "0xa3a41a",
+          "pe_ui_member": "0x120",
+          "pe_name_literal_site": "0xd68d76",
+          "pe_name_setter_site": "0xd68d91",
+          "translation": {
+            "text": "FAON_1.0v_In",
+            "literal_rva": "0x166800f",
+            "translation_call": "0xa3850a",
+            "setter_call": "0xa38515"
+          }
+        },
+        {
+          "name": "label_16",
+          "qt_class": "QLabel",
+          "ui_member": "0xc0",
+          "name_literal_site": "0xa3a4aa",
+          "name_setter_site": "0xa3a4bf",
+          "pe_ui_member": "0xb8",
+          "pe_name_literal_site": "0xd6852a",
+          "pe_name_setter_site": "0xd68545",
+          "translation": {
+            "text": "VNN Main",
+            "literal_rva": "0x166807b",
+            "translation_call": "0xa38559",
+            "setter_call": "0xa38564"
+          }
+        },
+        {
+          "name": "label_18",
+          "qt_class": "QLabel",
+          "ui_member": "0xc8",
+          "name_literal_site": "0xa3a551",
+          "name_setter_site": "0xa3a566",
+          "pe_ui_member": "0x100",
+          "pe_name_literal_site": "0xd68ae8",
+          "pe_name_setter_site": "0xd68b03",
+          "translation": {
+            "text": "MC_VCCD1",
+            "literal_rva": "0x1662afe",
+            "translation_call": "0xa385ab",
+            "setter_call": "0xa385b6"
+          }
+        },
+        {
+          "name": "label_19",
+          "qt_class": "QLabel",
+          "ui_member": "0xd0",
+          "name_literal_site": "0xa3a5f8",
+          "name_setter_site": "0xa3a60d",
+          "pe_ui_member": "0x108",
+          "pe_name_literal_site": "0xd68b8c",
+          "pe_name_setter_site": "0xd68ba7",
+          "translation": {
+            "text": "MC_VCCD1",
+            "literal_rva": "0x1662afe",
+            "translation_call": "0xa385f6",
+            "setter_call": "0xa38601"
+          }
+        },
+        {
+          "name": "label_13",
+          "qt_class": "QLabel",
+          "ui_member": "0xd8",
+          "name_literal_site": "0xa3a69b",
+          "name_setter_site": "0xa3a6b0",
+          "pe_ui_member": "0xf0",
+          "pe_name_literal_site": "0xd689a1",
+          "pe_name_setter_site": "0xd689bc",
+          "translation": {
+            "text": "PCH_V082",
+            "literal_rva": "0x1668069",
+            "translation_call": "0xa38648",
+            "setter_call": "0xa38653"
+          }
+        },
+        {
+          "name": "label",
+          "qt_class": "QLabel",
+          "ui_member": "0xe0",
+          "name_literal_site": "0xa3a740",
+          "name_setter_site": "0xa3a755",
+          "pe_ui_member": "0xc0",
+          "pe_name_literal_site": "0xd685ce",
+          "pe_name_setter_site": "0xd685e9",
+          "translation": {
+            "text": "VCore_1.8V_In",
+            "literal_rva": "0x1668001",
+            "translation_call": "0xa38697",
+            "setter_call": "0xa386a2"
+          }
+        },
+        {
+          "name": "label_22",
+          "qt_class": "QLabel",
+          "ui_member": "0xe8",
+          "name_literal_site": "0xa3a7df",
+          "name_setter_site": "0xa3a7f4",
+          "pe_ui_member": "0xe8",
+          "pe_name_literal_site": "0xd688fd",
+          "pe_name_setter_site": "0xd68918",
+          "translation": {
+            "text": "PCH_V18A",
+            "literal_rva": "0x16680b4",
+            "translation_call": "0xa386e6",
+            "setter_call": "0xa386f1"
+          }
+        },
+        {
+          "name": "label_5",
+          "qt_class": "QLabel",
+          "ui_member": "0xf0",
+          "name_literal_site": "0xa3a886",
+          "name_setter_site": "0xa3a89b",
+          "pe_ui_member": "0x150",
+          "pe_name_literal_site": "0xd69137",
+          "pe_name_setter_site": "0xd69150",
+          "translation": {
+            "text": "MC_VCCD0",
+            "literal_rva": "0x1662af5",
+            "translation_call": "0xa38731",
+            "setter_call": "0xa3873c"
+          }
+        },
+        {
+          "name": "label_20",
+          "qt_class": "QLabel",
+          "ui_member": "0xf8",
+          "name_literal_site": "0xa3a92a",
+          "name_setter_site": "0xa3a93f",
+          "pe_ui_member": "0x148",
+          "pe_name_literal_site": "0xd69097",
+          "pe_name_setter_site": "0xd690b0",
+          "translation": {
+            "text": "CPU 3.3V",
+            "literal_rva": "0x16680bd",
+            "translation_call": "0xa38783",
+            "setter_call": "0xa3878e"
+          }
+        },
+        {
+          "name": "label_4",
+          "qt_class": "QLabel",
+          "ui_member": "0x100",
+          "name_literal_site": "0xa3a9d0",
+          "name_setter_site": "0xa3a9e5",
+          "pe_ui_member": "0x110",
+          "pe_name_literal_site": "0xd68c2f",
+          "pe_name_setter_site": "0xd68c4a",
+          "translation": {
+            "text": "EHV_1.8v_In",
+            "literal_rva": "0x166801c",
+            "translation_call": "0xa387da",
+            "setter_call": "0xa387e7"
+          }
+        },
+        {
+          "name": "label_21",
+          "qt_class": "QLabel",
+          "ui_member": "0x108",
+          "name_literal_site": "0xa3aa72",
+          "name_setter_site": "0xa3aa87",
+          "pe_ui_member": "0xe0",
+          "pe_name_literal_site": "0xd6885a",
+          "pe_name_setter_site": "0xd68875",
+          "translation": {
+            "text": "CPU 3.3V",
+            "literal_rva": "0x16680bd",
+            "translation_call": "0xa3882c",
+            "setter_call": "0xa38839"
+          }
+        },
+        {
+          "name": "label_6",
+          "qt_class": "QLabel",
+          "ui_member": "0x110",
+          "name_literal_site": "0xa3ab14",
+          "name_setter_site": "0xa3ab29",
+          "pe_ui_member": "0x130",
+          "pe_name_literal_site": "0xd68eb9",
+          "pe_name_setter_site": "0xd68ed2",
+          "translation": {
+            "text": "PCH_V082",
+            "literal_rva": "0x1668069",
+            "translation_call": "0xa38879",
+            "setter_call": "0xa38884"
+          }
+        },
+        {
+          "name": "label_9",
+          "qt_class": "QLabel",
+          "ui_member": "0x118",
+          "name_literal_site": "0xa3abb8",
+          "name_setter_site": "0xa3abcd",
+          "pe_ui_member": "0x158",
+          "pe_name_literal_site": "0xd691d6",
+          "pe_name_setter_site": "0xd691ef",
+          "translation": {
+            "text": "FIVRA_1.8V_In",
+            "literal_rva": "0x1668028",
+            "translation_call": "0xa388cb",
+            "setter_call": "0xa388d6"
+          }
+        },
+        {
+          "name": "label_17",
+          "qt_class": "QLabel",
+          "ui_member": "0x120",
+          "name_literal_site": "0xa3ac5f",
+          "name_setter_site": "0xa3ac74",
+          "pe_ui_member": "0xb0",
+          "pe_name_literal_site": "0xd68487",
+          "pe_name_setter_site": "0xd684a2",
+          "translation": {
+            "text": "VNN Main",
+            "literal_rva": "0x166807b",
+            "translation_call": "0xa3891a",
+            "setter_call": "0xa38925"
+          }
+        },
+        {
+          "name": "label_8",
+          "qt_class": "QLabel",
+          "ui_member": "0x128",
+          "name_literal_site": "0xa3ad02",
+          "name_setter_site": "0xa3ad17",
+          "pe_ui_member": "0xd8",
+          "pe_name_literal_site": "0xd687b7",
+          "pe_name_setter_site": "0xd687d2",
+          "translation": {
+            "text": "VCore_1.8V_In",
+            "literal_rva": "0x1668001",
+            "translation_call": "0xa38969",
+            "setter_call": "0xa38974"
+          }
+        },
+        {
+          "name": "label_23",
+          "qt_class": "QLabel",
+          "ui_member": "0x130",
+          "name_literal_site": "0xa3ada4",
+          "name_setter_site": "0xa3adb9",
+          "pe_ui_member": "0xf8",
+          "pe_name_literal_site": "0xd68a45",
+          "pe_name_setter_site": "0xd68a60",
+          "translation": {
+            "text": "PCH_V18A",
+            "literal_rva": "0x16680b4",
+            "translation_call": "0xa389b8",
+            "setter_call": "0xa389c3"
+          }
+        },
+        {
+          "name": "label_2",
+          "qt_class": "QLabel",
+          "ui_member": "0x138",
+          "name_literal_site": "0xa3ae46",
+          "name_setter_site": "0xa3ae5b",
+          "pe_ui_member": "0x138",
+          "pe_name_literal_site": "0xd68f58",
+          "pe_name_setter_site": "0xd68f71",
+          "translation": {
+            "text": "FIVRA_1.8V_In",
+            "literal_rva": "0x1668028",
+            "translation_call": "0xa38a03",
+            "setter_call": "0xa38a0e"
+          }
+        },
+        {
+          "name": "label_11",
+          "qt_class": "QLabel",
+          "ui_member": "0x140",
+          "name_literal_site": "0xa3aeea",
+          "name_setter_site": "0xa3aeff",
+          "pe_ui_member": "0xc8",
+          "pe_name_literal_site": "0xd68670",
+          "pe_name_setter_site": "0xd6868b",
+          "translation": {
+            "text": "EHV_1.8v_In",
+            "literal_rva": "0x166801c",
+            "translation_call": "0xa38a4e",
+            "setter_call": "0xa38a59"
+          }
+        },
+        {
+          "name": "label_3",
+          "qt_class": "QLabel",
+          "ui_member": "0x148",
+          "name_literal_site": "0xa3af91",
+          "name_setter_site": "0xa3afa6",
+          "pe_ui_member": "0x128",
+          "pe_name_literal_site": "0xd68e1a",
+          "pe_name_setter_site": "0xd68e33",
+          "translation": {
+            "text": "FAON_1.0v_In",
+            "literal_rva": "0x166800f",
+            "translation_call": "0xa38a9d",
+            "setter_call": "0xa38aa8"
+          }
+        },
+        {
+          "name": "label_7",
+          "qt_class": "QLabel",
+          "ui_member": "0x150",
+          "name_literal_site": "0xa3b034",
+          "name_setter_site": "0xa3b049",
+          "pe_ui_member": "0xd0",
+          "pe_name_literal_site": "0xd68714",
+          "pe_name_setter_site": "0xd6872f",
+          "translation": {
+            "text": "PCH_V105",
+            "literal_rva": "0x1668072",
+            "translation_call": "0xa38aef",
+            "setter_call": "0xa38afa"
+          }
+        },
+        {
+          "name": "label_14",
+          "qt_class": "QLabel",
+          "ui_member": "0x158",
+          "name_literal_site": "0xa3b0d6",
+          "name_setter_site": "0xa3b0eb",
+          "pe_ui_member": "0x140",
+          "pe_name_literal_site": "0xd68ff7",
+          "pe_name_setter_site": "0xd69010",
+          "translation": {
+            "text": "PCH_V105",
+            "literal_rva": "0x1668072",
+            "translation_call": "0xa38b3a",
+            "setter_call": "0xa38b45"
+          }
+        },
+        {
+          "name": "label_48",
+          "qt_class": "QLabel",
+          "ui_member": "0x160",
+          "name_literal_site": "0xa3b177",
+          "name_setter_site": "0xa3b18c",
+          "pe_ui_member": "0x160",
+          "pe_name_literal_site": "0xd69273",
+          "pe_name_setter_site": "0xd6928c",
+          "translation": {
+            "text": "CLK0",
+            "literal_rva": "0x162db47",
+            "translation_call": "0xa38b89",
+            "setter_call": "0xa38b94"
+          }
+        },
+        {
+          "name": "line",
+          "qt_class": "QFrame",
+          "ui_member": "0x168",
+          "name_literal_site": "0xa3b212",
+          "name_setter_site": "0xa3b227",
+          "pe_ui_member": "0x168",
+          "pe_name_literal_site": "0xd69314",
+          "pe_name_setter_site": "0xd6932c"
+        },
+        {
+          "name": "layoutWidget_4",
+          "qt_class": "QWidget",
+          "ui_member": "0x170",
+          "name_literal_site": "0xa3b2f0",
+          "name_setter_site": "0xa3b305",
+          "pe_ui_member": "0x170",
+          "pe_name_literal_site": "0xd69401",
+          "pe_name_setter_site": "0xd69419"
+        },
+        {
+          "name": "verticalLayout_8",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x178",
+          "name_literal_site": "0xa3b38d",
+          "name_setter_site": "0xa3b3a2",
+          "pe_ui_member": "0x178",
+          "pe_name_literal_site": "0xd69493",
+          "pe_name_setter_site": "0xd694ab"
+        },
+        {
+          "name": "label_28",
+          "qt_class": "QLabel",
+          "ui_member": "0x180",
+          "name_literal_site": "0xa3b407",
+          "name_setter_site": "0xa3b41c",
+          "pe_ui_member": "0x180",
+          "pe_name_literal_site": "0xd6951a",
+          "pe_name_setter_site": "0xd69532",
+          "translation": {
+            "text": "VCore LL",
+            "literal_rva": "0x162db33",
+            "translation_call": "0xa38bd8",
+            "setter_call": "0xa38be3"
+          }
+        },
+        {
+          "name": "label_29",
+          "qt_class": "QLabel",
+          "ui_member": "0x188",
+          "name_literal_site": "0xa3b492",
+          "name_setter_site": "0xa3b4a7",
+          "pe_ui_member": "0x188",
+          "pe_name_literal_site": "0xd69594",
+          "pe_name_setter_site": "0xd695ac",
+          "translation": {
+            "text": "FIVRA LL",
+            "literal_rva": "0x1668036",
+            "translation_call": "0xa38c27",
+            "setter_call": "0xa38c32"
+          }
+        },
+        {
+          "name": "label_30",
+          "qt_class": "QLabel",
+          "ui_member": "0x190",
+          "name_literal_site": "0xa3b51d",
+          "name_setter_site": "0xa3b532",
+          "pe_ui_member": "0x190",
+          "pe_name_literal_site": "0xd6960e",
+          "pe_name_setter_site": "0xd69626",
+          "translation": {
+            "text": "VCore OCP",
+            "literal_rva": "0x162ddb2",
+            "translation_call": "0xa38c76",
+            "setter_call": "0xa38c81"
+          }
+        },
+        {
+          "name": "label_31",
+          "qt_class": "QLabel",
+          "ui_member": "0x198",
+          "name_literal_site": "0xa3b5a8",
+          "name_setter_site": "0xa3b5bd",
+          "pe_ui_member": "0x198",
+          "pe_name_literal_site": "0xd69688",
+          "pe_name_setter_site": "0xd696a0",
+          "translation": {
+            "text": "FIVRA OCP",
+            "literal_rva": "0x166803f",
+            "translation_call": "0xa38cc5",
+            "setter_call": "0xa38cd0"
+          }
+        },
+        {
+          "name": "pushButton_2",
+          "qt_class": "QPushButton",
+          "ui_member": "0x1a0",
+          "name_literal_site": "0xa3b62d",
+          "name_setter_site": "0xa3b642",
+          "pe_ui_member": "0x1a0",
+          "pe_name_literal_site": "0xd69709",
+          "pe_name_setter_site": "0xd69721",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa38d14",
+            "setter_call": "0xa38d1f"
+          }
+        },
+        {
+          "name": "layoutWidget_8",
+          "qt_class": "QWidget",
+          "ui_member": "0x1a8",
+          "name_literal_site": "0xa3b6c8",
+          "name_setter_site": "0xa3b6dd",
+          "pe_ui_member": "0x1a8",
+          "pe_name_literal_site": "0xd697aa",
+          "pe_name_setter_site": "0xd697c2"
+        },
+        {
+          "name": "verticalLayout_15",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x1b0",
+          "name_literal_site": "0xa3b765",
+          "name_setter_site": "0xa3b77a",
+          "pe_ui_member": "0x1b0",
+          "pe_name_literal_site": "0xd69843",
+          "pe_name_setter_site": "0xd6985b"
+        },
+        {
+          "name": "label_44",
+          "qt_class": "QLabel",
+          "ui_member": "0x1b8",
+          "name_literal_site": "0xa3b7df",
+          "name_setter_site": "0xa3b7f4",
+          "pe_ui_member": "0x1b8",
+          "pe_name_literal_site": "0xd698ca",
+          "pe_name_setter_site": "0xd698e2",
+          "translation": {
+            "text": "FAON LL",
+            "literal_rva": "0x1668049",
+            "translation_call": "0xa38d63",
+            "setter_call": "0xa38d6e"
+          }
+        },
+        {
+          "name": "label_45",
+          "qt_class": "QLabel",
+          "ui_member": "0x1c0",
+          "name_literal_site": "0xa3b86a",
+          "name_setter_site": "0xa3b87f",
+          "pe_ui_member": "0x1c0",
+          "pe_name_literal_site": "0xd69952",
+          "pe_name_setter_site": "0xd6996a",
+          "translation": {
+            "text": "EHV LL",
+            "literal_rva": "0x1668051",
+            "translation_call": "0xa38db5",
+            "setter_call": "0xa38dc0"
+          }
+        },
+        {
+          "name": "label_46",
+          "qt_class": "QLabel",
+          "ui_member": "0x1c8",
+          "name_literal_site": "0xa3b8f5",
+          "name_setter_site": "0xa3b90a",
+          "pe_ui_member": "0x1c8",
+          "pe_name_literal_site": "0xd699da",
+          "pe_name_setter_site": "0xd699f2",
+          "translation": {
+            "text": "FAON OCP",
+            "literal_rva": "0x1668058",
+            "translation_call": "0xa38e07",
+            "setter_call": "0xa38e12"
+          }
+        },
+        {
+          "name": "label_47",
+          "qt_class": "QLabel",
+          "ui_member": "0x1d0",
+          "name_literal_site": "0xa3b980",
+          "name_setter_site": "0xa3b995",
+          "pe_ui_member": "0x1d0",
+          "pe_name_literal_site": "0xd69a62",
+          "pe_name_setter_site": "0xd69a7a",
+          "translation": {
+            "text": "EHV OCP",
+            "literal_rva": "0x1668061",
+            "translation_call": "0xa38e5e",
+            "setter_call": "0xa38e6b"
+          }
+        },
+        {
+          "name": "layoutWidget_7",
+          "qt_class": "QWidget",
+          "ui_member": "0x1d8",
+          "name_literal_site": "0xa3ba07",
+          "name_setter_site": "0xa3ba1c",
+          "pe_ui_member": "0x1d8",
+          "pe_name_literal_site": "0xd69ae6",
+          "pe_name_setter_site": "0xd69afe"
+        },
+        {
+          "name": "verticalLayout_14",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x1e0",
+          "name_literal_site": "0xa3baa4",
+          "name_setter_site": "0xa3bab9",
+          "pe_ui_member": "0x1e0",
+          "pe_name_literal_site": "0xd69b81",
+          "pe_name_setter_site": "0xd69b99"
+        },
+        {
+          "name": "lineEdit_20",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x1e8",
+          "name_literal_site": "0xa3bb1c",
+          "name_setter_site": "0xa3bb31",
+          "pe_ui_member": "0x1e8",
+          "pe_name_literal_site": "0xd69c05",
+          "pe_name_setter_site": "0xd69c1d"
+        },
+        {
+          "name": "lineEdit_21",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x1f0",
+          "name_literal_site": "0xa3bba5",
+          "name_setter_site": "0xa3bbba",
+          "pe_ui_member": "0x1f0",
+          "pe_name_literal_site": "0xd69c8a",
+          "pe_name_setter_site": "0xd69ca2"
+        },
+        {
+          "name": "lineEdit_22",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x1f8",
+          "name_literal_site": "0xa3bc2e",
+          "name_setter_site": "0xa3bc43",
+          "pe_ui_member": "0x1f8",
+          "pe_name_literal_site": "0xd69d0f",
+          "pe_name_setter_site": "0xd69d27"
+        },
+        {
+          "name": "lineEdit_23",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x200",
+          "name_literal_site": "0xa3bcb7",
+          "name_setter_site": "0xa3bccc",
+          "pe_ui_member": "0x200",
+          "pe_name_literal_site": "0xd69d94",
+          "pe_name_setter_site": "0xd69dac"
+        },
+        {
+          "name": "pushButton_7",
+          "qt_class": "QPushButton",
+          "ui_member": "0x208",
+          "name_literal_site": "0xa3bd3c",
+          "name_setter_site": "0xa3bd51",
+          "pe_ui_member": "0x208",
+          "pe_name_literal_site": "0xd69e07",
+          "pe_name_setter_site": "0xd69e1f",
+          "translation": {
+            "text": "Apply BCLK",
+            "literal_rva": "0x162db3c",
+            "translation_call": "0xa38eb4",
+            "setter_call": "0xa38ec1"
+          }
+        },
+        {
+          "name": "label_15",
+          "qt_class": "QLabel",
+          "ui_member": "0x210",
+          "name_literal_site": "0xa3bdd7",
+          "name_setter_site": "0xa3bdec",
+          "pe_ui_member": "0x210",
+          "pe_name_literal_site": "0xd69ea6",
+          "pe_name_setter_site": "0xd69ebe",
+          "translation": {
+            "text": "MV",
+            "literal_rva": "0x162db51",
+            "translation_call": "0xa38f0a",
+            "setter_call": "0xa38f17"
+          }
+        },
+        {
+          "name": "pushButton",
+          "qt_class": "QPushButton",
+          "ui_member": "0x218",
+          "name_literal_site": "0xa3be70",
+          "name_setter_site": "0xa3be85",
+          "pe_ui_member": "0x218",
+          "pe_name_literal_site": "0xd69f34",
+          "pe_name_setter_site": "0xd69f4c",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa38f60",
+            "setter_call": "0xa38f6d"
+          }
+        },
+        {
+          "name": "d1_5",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x220",
+          "name_literal_site": "0xa3bf09",
+          "name_setter_site": "0xa3bf1e",
+          "pe_ui_member": "0x220",
+          "pe_name_literal_site": "0xd69fd0",
+          "pe_name_setter_site": "0xd69fe8"
+        },
+        {
+          "name": "layoutWidget_6",
+          "qt_class": "QWidget",
+          "ui_member": "0x228",
+          "name_literal_site": "0xa3bfa4",
+          "name_setter_site": "0xa3bfb9",
+          "pe_ui_member": "0x228",
+          "pe_name_literal_site": "0xd6a06f",
+          "pe_name_setter_site": "0xd6a087"
+        },
+        {
+          "name": "verticalLayout_13",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x230",
+          "name_literal_site": "0xa3c041",
+          "name_setter_site": "0xa3c056",
+          "pe_ui_member": "0x230",
+          "pe_name_literal_site": "0xd6a108",
+          "pe_name_setter_site": "0xd6a120"
+        },
+        {
+          "name": "label_40",
+          "qt_class": "QLabel",
+          "ui_member": "0x238",
+          "name_literal_site": "0xa3c0bb",
+          "name_setter_site": "0xa3c0d0",
+          "pe_ui_member": "0x238",
+          "pe_name_literal_site": "0xd6a18f",
+          "pe_name_setter_site": "0xd6a1a7",
+          "translation": {
+            "text": "FAON LL",
+            "literal_rva": "0x1668049",
+            "translation_call": "0xa38fb6",
+            "setter_call": "0xa38fc3"
+          }
+        },
+        {
+          "name": "label_41",
+          "qt_class": "QLabel",
+          "ui_member": "0x240",
+          "name_literal_site": "0xa3c146",
+          "name_setter_site": "0xa3c15b",
+          "pe_ui_member": "0x240",
+          "pe_name_literal_site": "0xd6a217",
+          "pe_name_setter_site": "0xd6a22f",
+          "translation": {
+            "text": "EHV LL",
+            "literal_rva": "0x1668051",
+            "translation_call": "0xa39008",
+            "setter_call": "0xa39015"
+          }
+        },
+        {
+          "name": "label_42",
+          "qt_class": "QLabel",
+          "ui_member": "0x248",
+          "name_literal_site": "0xa3c1d1",
+          "name_setter_site": "0xa3c1e6",
+          "pe_ui_member": "0x248",
+          "pe_name_literal_site": "0xd6a29f",
+          "pe_name_setter_site": "0xd6a2b7",
+          "translation": {
+            "text": "FAON OCP",
+            "literal_rva": "0x1668058",
+            "translation_call": "0xa39055",
+            "setter_call": "0xa39060"
+          }
+        },
+        {
+          "name": "label_43",
+          "qt_class": "QLabel",
+          "ui_member": "0x250",
+          "name_literal_site": "0xa3c25c",
+          "name_setter_site": "0xa3c271",
+          "pe_ui_member": "0x250",
+          "pe_name_literal_site": "0xd6a327",
+          "pe_name_setter_site": "0xd6a33f",
+          "translation": {
+            "text": "EHV OCP",
+            "literal_rva": "0x1668061",
+            "translation_call": "0xa390a0",
+            "setter_call": "0xa390ab"
+          }
+        },
+        {
+          "name": "layoutWidget_5",
+          "qt_class": "QWidget",
+          "ui_member": "0x258",
+          "name_literal_site": "0xa3c2e3",
+          "name_setter_site": "0xa3c2f8",
+          "pe_ui_member": "0x258",
+          "pe_name_literal_site": "0xd6a3ab",
+          "pe_name_setter_site": "0xd6a3c3"
+        },
+        {
+          "name": "verticalLayout_9",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x260",
+          "name_literal_site": "0xa3c380",
+          "name_setter_site": "0xa3c395",
+          "pe_ui_member": "0x260",
+          "pe_name_literal_site": "0xd6a446",
+          "pe_name_setter_site": "0xd6a45e"
+        },
+        {
+          "name": "lineEdit_12",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x268",
+          "name_literal_site": "0xa3c3f8",
+          "name_setter_site": "0xa3c40d",
+          "pe_ui_member": "0x268",
+          "pe_name_literal_site": "0xd6a4ca",
+          "pe_name_setter_site": "0xd6a4e5"
+        },
+        {
+          "name": "lineEdit_13",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x270",
+          "name_literal_site": "0xa3c481",
+          "name_setter_site": "0xa3c496",
+          "pe_ui_member": "0x270",
+          "pe_name_literal_site": "0xd6a54e",
+          "pe_name_setter_site": "0xd6a569"
+        },
+        {
+          "name": "lineEdit_14",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x278",
+          "name_literal_site": "0xa3c50a",
+          "name_setter_site": "0xa3c51f",
+          "pe_ui_member": "0x278",
+          "pe_name_literal_site": "0xd6a5d2",
+          "pe_name_setter_site": "0xd6a5ed"
+        },
+        {
+          "name": "lineEdit_15",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x280",
+          "name_literal_site": "0xa3c593",
+          "name_setter_site": "0xa3c5a8",
+          "pe_ui_member": "0x280",
+          "pe_name_literal_site": "0xd6a656",
+          "pe_name_setter_site": "0xd6a671"
+        },
+        {
+          "name": "label_49",
+          "qt_class": "QLabel",
+          "ui_member": "0x288",
+          "name_literal_site": "0xa3c61a",
+          "name_setter_site": "0xa3c62f",
+          "pe_ui_member": "0x288",
+          "pe_name_literal_site": "0xd6a6e0",
+          "pe_name_setter_site": "0xd6a6fb",
+          "translation": {
+            "text": "CLK1",
+            "literal_rva": "0x162db4c",
+            "translation_call": "0xa390ef",
+            "setter_call": "0xa390fa"
+          }
+        },
+        {
+          "name": "pushButton_3",
+          "qt_class": "QPushButton",
+          "ui_member": "0x290",
+          "name_literal_site": "0xa3c6b3",
+          "name_setter_site": "0xa3c6c8",
+          "pe_ui_member": "0x290",
+          "pe_name_literal_site": "0xd6a77a",
+          "pe_name_setter_site": "0xd6a795",
+          "translation": {
+            "text": "Dis OCP",
+            "literal_rva": "0x16680c6",
+            "translation_call": "0xa3913e",
+            "setter_call": "0xa39149"
+          }
+        }
+      ],
+      "original_readback_differential": [
+        {
+          "reader_order": 1,
+          "publish_order": 16,
+          "display": "label_14",
+          "base": 1050,
+          "one": 1060,
+          "kind": "Rd_ECSMB_Byte",
+          "address": "0x22",
+          "command": "0x1",
+          "elf": {
+            "caller": "0xa3e0b4",
+            "callee": "0x3a4180",
+            "setter": "0xa3e6a9"
+          },
+          "pe": {
+            "caller": "0xd6669f",
+            "callee": "0x28db10",
+            "setter": "0xd66b59"
+          }
+        },
+        {
+          "reader_order": 2,
+          "publish_order": 15,
+          "display": "label_13",
+          "base": 820,
+          "one": 830,
+          "kind": "Rd_ECSMB_Byte",
+          "address": "0x22",
+          "command": "0x2",
+          "elf": {
+            "caller": "0xa3e0df",
+            "callee": "0x3a4180",
+            "setter": "0xa3e65f"
+          },
+          "pe": {
+            "caller": "0xd666cc",
+            "callee": "0x28db10",
+            "setter": "0xd66b23"
+          }
+        },
+        {
+          "reader_order": 3,
+          "publish_order": 17,
+          "display": "label_16",
+          "base": 1020,
+          "one": 1030,
+          "kind": "Rd_ECSMB_Byte",
+          "address": "0x20",
+          "command": "0x3",
+          "elf": {
+            "caller": "0xa3e10a",
+            "callee": "0x3a4180",
+            "setter": "0xa3e6f3"
+          },
+          "pe": {
+            "caller": "0xd666f4",
+            "callee": "0x28db10",
+            "setter": "0xd66b8f"
+          }
+        },
+        {
+          "reader_order": 4,
+          "publish_order": 18,
+          "display": "label_20",
+          "base": 3300,
+          "one": 3310,
+          "kind": "Rd_ECSMB_Byte",
+          "address": "0x20",
+          "command": "0x2",
+          "elf": {
+            "caller": "0xa3e135",
+            "callee": "0x3a4180",
+            "setter": "0xa3e73d"
+          },
+          "pe": {
+            "caller": "0xd6671c",
+            "callee": "0x28db10",
+            "setter": "0xd66bc5"
+          }
+        },
+        {
+          "reader_order": 5,
+          "publish_order": 19,
+          "display": "label_22",
+          "base": 1800,
+          "one": 1810,
+          "kind": "Rd_ECSMB_Byte",
+          "address": "0x20",
+          "command": "0x1",
+          "elf": {
+            "caller": "0xa3e160",
+            "callee": "0x3a4180",
+            "setter": "0xa3e787"
+          },
+          "pe": {
+            "caller": "0xd66747",
+            "callee": "0x28db10",
+            "setter": "0xd66bfb"
+          }
+        },
+        {
+          "reader_order": 6,
+          "publish_order": 1,
+          "display": "label_8",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_vcore",
+          "parent_member": "0x30",
+          "elf": {
+            "caller": "0xa3e185",
+            "callee": "0x3ce3a0",
+            "setter": "0xa3e25c"
+          },
+          "pe": {
+            "caller": "0xd66772",
+            "callee": "0x43da80",
+            "setter": "0xd66838"
+          }
+        },
+        {
+          "reader_order": 7,
+          "publish_order": 2,
+          "display": "label_9",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_vcore2",
+          "parent_member": "0x38",
+          "elf": {
+            "caller": "0xa3e192",
+            "callee": "0x3cc420",
+            "setter": "0xa3e2ac"
+          },
+          "pe": {
+            "caller": "0xd6677d",
+            "callee": "0x43c380",
+            "setter": "0xd66871"
+          }
+        },
+        {
+          "reader_order": 8,
+          "publish_order": 3,
+          "display": "label_10",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_vcore",
+          "parent_member": "0x38",
+          "elf": {
+            "caller": "0xa3e19e",
+            "callee": "0x3ce3a0",
+            "setter": "0xa3e2f5"
+          },
+          "pe": {
+            "caller": "0xd66788",
+            "callee": "0x43da80",
+            "setter": "0xd668a7"
+          }
+        },
+        {
+          "reader_order": 9,
+          "publish_order": 4,
+          "display": "label_11",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_vcore",
+          "parent_member": "0x40",
+          "elf": {
+            "caller": "0xa3e1aa",
+            "callee": "0x3ce3a0",
+            "setter": "0xa3e33e"
+          },
+          "pe": {
+            "caller": "0xd66794",
+            "callee": "0x43da80",
+            "setter": "0xd668dd"
+          }
+        },
+        {
+          "reader_order": 10,
+          "publish_order": 5,
+          "display": "label_12",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_vcore",
+          "parent_member": "0x48",
+          "elf": {
+            "caller": "0xa3e1b6",
+            "callee": "0x3ce3a0",
+            "setter": "0xa3e387"
+          },
+          "pe": {
+            "caller": "0xd667a0",
+            "callee": "0x43da80",
+            "setter": "0xd66913"
+          }
+        },
+        {
+          "reader_order": 11,
+          "publish_order": 6,
+          "display": "label_18",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_vcore2",
+          "parent_member": "0x48",
+          "elf": {
+            "caller": "0xa3e1c2",
+            "callee": "0x3cc420",
+            "setter": "0xa3e3d1"
+          },
+          "pe": {
+            "caller": "0xd667ac",
+            "callee": "0x43c380",
+            "setter": "0xd66949"
+          }
+        },
+        {
+          "reader_order": 12,
+          "publish_order": 7,
+          "display": "label_24",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ll",
+          "parent_member": "0x30",
+          "elf": {
+            "caller": "0xa3e1cf",
+            "callee": "0x432770",
+            "setter": "0xa3e418"
+          },
+          "pe": {
+            "caller": "0xd667b8",
+            "callee": "0x437890",
+            "setter": "0xd6697c"
+          }
+        },
+        {
+          "reader_order": 13,
+          "publish_order": 8,
+          "display": "label_25",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ll2",
+          "parent_member": "0x38",
+          "elf": {
+            "caller": "0xa3e1dc",
+            "callee": "0x3cc950",
+            "setter": "0xa3e45f"
+          },
+          "pe": {
+            "caller": "0xd667c4",
+            "callee": "0x436760",
+            "setter": "0xd669af"
+          }
+        },
+        {
+          "reader_order": 14,
+          "publish_order": 11,
+          "display": "label_44",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ll",
+          "parent_member": "0x38",
+          "elf": {
+            "caller": "0xa3e1e9",
+            "callee": "0x432770",
+            "setter": "0xa3e537"
+          },
+          "pe": {
+            "caller": "0xd667d0",
+            "callee": "0x437890",
+            "setter": "0xd66a4b"
+          }
+        },
+        {
+          "reader_order": 15,
+          "publish_order": 12,
+          "display": "label_45",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ll",
+          "parent_member": "0x40",
+          "elf": {
+            "caller": "0xa3e1f6",
+            "callee": "0x432770",
+            "setter": "0xa3e581"
+          },
+          "pe": {
+            "caller": "0xd667dc",
+            "callee": "0x437890",
+            "setter": "0xd66a81"
+          }
+        },
+        {
+          "reader_order": 16,
+          "publish_order": 9,
+          "display": "label_26",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ocp1",
+          "parent_member": "0x30",
+          "elf": {
+            "caller": "0xa3e203",
+            "callee": "0x3bff40",
+            "setter": "0xa3e4a6"
+          },
+          "pe": {
+            "caller": "0xd667e8",
+            "callee": "0x438ea0",
+            "setter": "0xd669e2"
+          }
+        },
+        {
+          "reader_order": 17,
+          "publish_order": 10,
+          "display": "label_27",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ocp2",
+          "parent_member": "0x38",
+          "elf": {
+            "caller": "0xa3e210",
+            "callee": "0x3c0230",
+            "setter": "0xa3e4ed"
+          },
+          "pe": {
+            "caller": "0xd667f4",
+            "callee": "0x439550",
+            "setter": "0xd66a15"
+          }
+        },
+        {
+          "reader_order": 18,
+          "publish_order": 13,
+          "display": "label_46",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ocp1",
+          "parent_member": "0x38",
+          "elf": {
+            "caller": "0xa3e21d",
+            "callee": "0x3bff40",
+            "setter": "0xa3e5cb"
+          },
+          "pe": {
+            "caller": "0xd66800",
+            "callee": "0x438ea0",
+            "setter": "0xd66ab7"
+          }
+        },
+        {
+          "reader_order": 19,
+          "publish_order": 14,
+          "display": "label_47",
+          "base": 0,
+          "one": 1,
+          "kind": "rd_ocp1",
+          "parent_member": "0x40",
+          "elf": {
+            "caller": "0xa3e22a",
+            "callee": "0x3bff40",
+            "setter": "0xa3e615"
+          },
+          "pe": {
+            "caller": "0xd6680c",
+            "callee": "0x438ea0",
+            "setter": "0xd66aed"
+          }
+        }
+      ],
+      "constructor_targeting": {
+        "selectors": [
+          "0x78c",
+          "0x78d",
+          "0x78e",
+          "0x78f"
+        ],
+        "parent_members": [
+          "0x30",
+          "0x38",
+          "0x40",
+          "0x48"
+        ],
+        "normal_addresses": [
+          "0xa0",
+          "0xa4",
+          "0xa8",
+          "0xac"
+        ],
+        "when_b4_probe_detected": [
+          "0xa0",
+          "0xb0",
+          "0xb4",
+          "0xac"
+        ],
+        "elf_probe_call": "0xa3ebbd",
+        "elf_alternate_destination_calls": [
+          "0xa3ebcf",
+          "0xa3ebdd"
+        ],
+        "hidden_in_both_probe_outcomes": [
+          "label_49",
+          "d1_5",
+          "pushButton_7",
+          "label_48",
+          "d1_6"
+        ],
+        "elf_hide_calls": [
+          "0xa3ebf2",
+          "0xa3ec07",
+          "0xa3ec1c",
+          "0xa3ec31",
+          "0xa3ec42"
+        ],
+        "elf_first_refresh_call": "0xa3ec4a",
+        "prior_functional_evidence": "docs/validation/r4-w890-b-rea.json"
+      },
+      "baseline_coverage": [
+        {
+          "controls": [
+            "label_9",
+            "label_18"
+          ],
+          "scope": "board-vcore2-refresh publicly decodes these two voltage labels; four remaining first-page callback values are outside its inputs. The original parent::rd_vcore at 0x3ce3a0 dispatches via its object; no claim about real hardware follows from tagged numeric returns.",
+          "owner": "gui/core/r6_w890_a.cpp",
+          "track": "A"
+        },
+        {
+          "controls": [
+            "label_13",
+            "label_14",
+            "label_16",
+            "label_20",
+            "label_22"
+          ],
+          "scope": "rails-refresh already exposes the five EC byte display values. R7 B extends whole-panel publication and invalid/missing input handling.",
+          "owner": "gui/core/board_w890.cpp",
+          "track": "B"
+        },
+        {
+          "controls": [
+            "label_24",
+            "label_25",
+            "label_44",
+            "label_45",
+            "lineEdit_12",
+            "lineEdit_13",
+            "lineEdit_20",
+            "lineEdit_21"
+          ],
+          "scope": "Four LL read/publish pairs and four secondary Apply edit bindings. R5 OCP captures represent the preceding voltage and load-line callbacks as abstract boundaries and expose the OCP outputs.",
+          "owner": "gui/core/r5_w890_b.cpp",
+          "track": "C"
+        },
+        {
+          "controls": [
+            "lineEdit",
+            "lineEdit_2",
+            "lineEdit_3",
+            "lineEdit_4",
+            "lineEdit_5",
+            "lineEdit_9"
+          ],
+          "scope": "Six primary Apply edits for controller rails with no public primary motherboard voltage-Apply action at the baseline.",
+          "owner": "gui/core/board_panel.cpp",
+          "track": "D"
+        },
+        {
+          "controls": [
+            "lineEdit_6",
+            "lineEdit_7",
+            "lineEdit_8",
+            "lineEdit_10",
+            "lineEdit_11"
+          ],
+          "scope": "Five additional direct-EC inputs of the same primary Apply. R6 supports their read labels. Their independent writing semantics are outside this inventory.",
+          "owner": "gui/core/board_w890.cpp"
+        },
+        {
+          "controls": [
+            "lineEdit_14",
+            "lineEdit_15",
+            "lineEdit_22",
+            "lineEdit_23",
+            "label_26",
+            "label_27",
+            "label_46",
+            "label_47"
+          ],
+          "scope": "board-ocp-apply and board-ocp-refresh already support these four OCP requests and returns.",
+          "owner": "gui/core/r5_w890_b.cpp"
+        },
+        {
+          "controls": [
+            "pushButton_7",
+            "d1_5",
+            "d1_6",
+            "label_48",
+            "label_49"
+          ],
+          "scope": "Original constructor hides the BCLK controls. The clock button callback returns immediately (ELF 0xa3ed00, PE 0x1d1bc0).",
+          "owner": "gui/core/r4_w890_b.cpp"
+        },
+        {
+          "controls": [
+            "pushButton_3"
+          ],
+          "scope": "Dis OCP delegates to the +0x30 controller (ELF 0xa3ed28, PE 0xd66004); effect is an abstract boundary. No physical protection changes were run."
+        }
+      ]
+    },
+    "w890_vrm_module": {
+      "qt_metadata": {
+        "elf": {
+          "string_rva": "0x168e080",
+          "meta_rva": "0x168df60",
+          "router_rva": "0xa7cb70"
+        },
+        "pe": {
+          "string_rva": "0x451cde0",
+          "meta_rva": "0x10a40d0",
+          "router_rva": "0xda2b40"
+        }
+      },
+      "methods": [
+        {
+          "method_index": 0,
+          "method": "refresh",
+          "elf": {
+            "qt_jump_branch": "0xa7cb40",
+            "body_rva": "0xa479d0",
+            "router_instruction_steps": 15
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b61",
+            "body_rva": "0xd6d570",
+            "router_instruction_steps": 10
+          }
+        },
+        {
+          "method_index": 1,
+          "method": "on_pushButton_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7cb48",
+            "body_rva": "0xa4ade0",
+            "router_instruction_steps": 15,
+            "symbol": "_ZN15w890_vrm_module21on_pushButton_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b66",
+            "body_rva": "0xd6d280",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit": [
+              "0xa4ae15",
+              "0xa4ae54"
+            ],
+            "lineEdit_2": [
+              "0xa4aeac",
+              "0xa4aeeb"
+            ],
+            "lineEdit_3": [
+              "0xa4af43",
+              "0xa4af82"
+            ],
+            "comboBox": [
+              "0xa4afcc"
+            ],
+            "comboBox_2": [
+              "0xa4afeb"
+            ],
+            "comboBox_3": [
+              "0xa4b00a"
+            ],
+            "comboBox_4": [
+              "0xa4b01d"
+            ]
+          }
+        },
+        {
+          "method_index": 2,
+          "method": "on_pushButton_2_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7cb50",
+            "body_rva": "0xa4bf60",
+            "router_instruction_steps": 15,
+            "symbol": "_ZN15w890_vrm_module23on_pushButton_2_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b6b",
+            "body_rva": "0xd6c3e0",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit_4": [
+              "0xa4bf92",
+              "0xa4bfce"
+            ],
+            "lineEdit_5": [
+              "0xa4c023",
+              "0xa4c05f"
+            ],
+            "lineEdit_6": [
+              "0xa4c0b4",
+              "0xa4c0f0"
+            ],
+            "comboBox_5": [
+              "0xa4c137"
+            ],
+            "comboBox_6": [
+              "0xa4c156"
+            ],
+            "comboBox_7": [
+              "0xa4c175"
+            ],
+            "comboBox_8": [
+              "0xa4c188"
+            ]
+          }
+        },
+        {
+          "method_index": 3,
+          "method": "on_pushButton_4_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7cb58",
+            "body_rva": "0xa4b240",
+            "router_instruction_steps": 15,
+            "symbol": "_ZN15w890_vrm_module23on_pushButton_4_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b70",
+            "body_rva": "0xd6c9b0",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit_10": [
+              "0xa4b275",
+              "0xa4b2b4"
+            ],
+            "lineEdit_11": [
+              "0xa4b30c",
+              "0xa4b34b"
+            ],
+            "lineEdit_12": [
+              "0xa4b3a3",
+              "0xa4b3e2"
+            ],
+            "comboBox_13": [
+              "0xa4b42c"
+            ],
+            "comboBox_14": [
+              "0xa4b44b"
+            ],
+            "comboBox_15": [
+              "0xa4b46a"
+            ],
+            "comboBox_16": [
+              "0xa4b47d"
+            ]
+          }
+        },
+        {
+          "method_index": 4,
+          "method": "on_pushButton_3_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7cb60",
+            "body_rva": "0xa4b6a0",
+            "router_instruction_steps": 15,
+            "symbol": "_ZN15w890_vrm_module23on_pushButton_3_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b75",
+            "body_rva": "0xd6c6c0",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit_7": [
+              "0xa4b6d5",
+              "0xa4b714"
+            ],
+            "lineEdit_8": [
+              "0xa4b76c",
+              "0xa4b7ab"
+            ],
+            "lineEdit_9": [
+              "0xa4b803",
+              "0xa4b842"
+            ],
+            "comboBox_9": [
+              "0xa4b88c"
+            ],
+            "comboBox_10": [
+              "0xa4b8ab"
+            ],
+            "comboBox_11": [
+              "0xa4b8ca"
+            ],
+            "comboBox_12": [
+              "0xa4b8dd"
+            ]
+          }
+        },
+        {
+          "method_index": 5,
+          "method": "on_pushButton_6_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7cb68",
+            "body_rva": "0xa4bb00",
+            "router_instruction_steps": 15,
+            "symbol": "_ZN15w890_vrm_module23on_pushButton_6_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b7a",
+            "body_rva": "0xd6cf90",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit_13": [
+              "0xa4bb35",
+              "0xa4bb74"
+            ],
+            "lineEdit_14": [
+              "0xa4bbcc",
+              "0xa4bc0b"
+            ],
+            "lineEdit_15": [
+              "0xa4bc63",
+              "0xa4bca2"
+            ],
+            "comboBox_17": [
+              "0xa4bcec"
+            ],
+            "comboBox_18": [
+              "0xa4bd0b"
+            ],
+            "comboBox_19": [
+              "0xa4bd2a"
+            ],
+            "comboBox_20": [
+              "0xa4bd3d"
+            ]
+          }
+        },
+        {
+          "method_index": 6,
+          "method": "on_pushButton_5_clicked",
+          "elf": {
+            "qt_jump_branch": "0xa7cb20",
+            "body_rva": "0xa4c3a0",
+            "router_instruction_steps": 15,
+            "symbol": "_ZN15w890_vrm_module23on_pushButton_5_clickedEv"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b7f",
+            "body_rva": "0xd6cca0",
+            "router_instruction_steps": 10
+          },
+          "input_widget_getter_sites_elf": {
+            "lineEdit_16": [
+              "0xa4c3d5",
+              "0xa4c414"
+            ],
+            "lineEdit_17": [
+              "0xa4c46c",
+              "0xa4c4ab"
+            ],
+            "lineEdit_18": [
+              "0xa4c503",
+              "0xa4c542"
+            ],
+            "comboBox_21": [
+              "0xa4c58c"
+            ],
+            "comboBox_22": [
+              "0xa4c5ab"
+            ],
+            "comboBox_23": [
+              "0xa4c5ca"
+            ],
+            "comboBox_24": [
+              "0xa4c5dd"
+            ]
+          }
+        },
+        {
+          "method_index": 7,
+          "method": "closeEvent",
+          "elf": {
+            "qt_jump_branch": "0xa7cb28",
+            "body_rva": "0xa4add0",
+            "router_instruction_steps": 19,
+            "dispatch": "virtual slot 0x108"
+          },
+          "pe": {
+            "qt_jump_branch": "0xda2b84",
+            "body_rva": "0x1d1bc0",
+            "router_instruction_steps": 13,
+            "dispatch": "virtual slot 0xf0"
+          }
+        }
+      ],
+      "named_members_by_class": {
+        "QComboBox": 24,
+        "QFrame": 4,
+        "QHBoxLayout": 42,
+        "QLabel": 48,
+        "QLineEdit": 18,
+        "QPushButton": 6,
+        "QVBoxLayout": 6,
+        "QWidget": 6
+      },
+      "named_ui_members_each_edition": 154,
+      "same_name_different_member_offsets": 0,
+      "form_translation": {
+        "text": "Form",
+        "literal_rva": "0x162db20",
+        "translation_call": "0xa40219",
+        "setter_call": "0xa40224"
+      },
+      "constructor_window_title": {
+        "elf": {
+          "rva": "0xa48c52",
+          "text": "W790 VRM Tuners"
+        },
+        "pe": {
+          "rva": "0xd6a883",
+          "text": "W790 VRM Tuners"
+        }
+      },
+      "function_spans": {
+        "elf": {
+          "setupUi": {
+            "rva": "0xa41950",
+            "size": 24423,
+            "sha256": "822c9232513f8272f366dde10bbe33a8b4a45122ae9ec970e225eb5e79b82efe"
+          },
+          "retranslateUi": {
+            "rva": "0xa401d0",
+            "size": 6005,
+            "sha256": "79a120edcf21551648ff12b1ab90f4d19d57287071e8a4b3c086cc66c589e7a8"
+          },
+          "refresh": {
+            "rva": "0xa479d0",
+            "size": 4635,
+            "sha256": "f4bfc78c3297ab14b72add3677a37932dfa5ee4acb466b417a77fae4e50b6044"
+          }
+        },
+        "pe": {
+          "setupUi": {
+            "rva": "0xd6efd0",
+            "size": 22308,
+            "sha256": "2b7b3d1437c8509e85c972865e262cfba17b9be586cdad730c1e80e44c539ca4"
+          },
+          "refresh": {
+            "rva": "0xd6d570",
+            "size": 3091,
+            "sha256": "73a97d5a61a1fcf7557837687d90ef78c399c31c6200526fb3f399743f3b2a59"
+          }
+        }
+      },
+      "widgets": [
+        {
+          "name": "pushButton_2",
+          "qt_class": "QPushButton",
+          "ui_member": "0x0",
+          "name_literal_site": "0xa419f7",
+          "name_setter_site": "0xa41a11",
+          "pe_ui_member": "0x0",
+          "pe_name_literal_site": "0xd6f09a",
+          "pe_name_setter_site": "0xd6f0b5",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa40264",
+            "setter_call": "0xa4026f"
+          }
+        },
+        {
+          "name": "layoutWidget_5",
+          "qt_class": "QWidget",
+          "ui_member": "0x8",
+          "name_literal_site": "0xa41a8f",
+          "name_setter_site": "0xa41aa4",
+          "pe_ui_member": "0x8",
+          "pe_name_literal_site": "0xd6f13c",
+          "pe_name_setter_site": "0xd6f157"
+        },
+        {
+          "name": "verticalLayout_2",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x10",
+          "name_literal_site": "0xa41b09",
+          "name_setter_site": "0xa41b1e",
+          "pe_ui_member": "0x10",
+          "pe_name_literal_site": "0xd6f1dd",
+          "pe_name_setter_site": "0xd6f1f8"
+        },
+        {
+          "name": "horizontalLayout_8",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x18",
+          "name_literal_site": "0xa41b5b",
+          "name_setter_site": "0xa41b70",
+          "pe_ui_member": "0x18",
+          "pe_name_literal_site": "0xd6f262",
+          "pe_name_setter_site": "0xd6f27d"
+        },
+        {
+          "name": "label_10",
+          "qt_class": "QLabel",
+          "ui_member": "0x20",
+          "name_literal_site": "0xa41ba1",
+          "name_setter_site": "0xa41bb6",
+          "pe_ui_member": "0x20",
+          "pe_name_literal_site": "0xd6f2d4",
+          "pe_name_setter_site": "0xd6f2ef",
+          "translation": {
+            "text": "VMin",
+            "literal_rva": "0x15ece2e",
+            "translation_call": "0xa402b3",
+            "setter_call": "0xa402be"
+          }
+        },
+        {
+          "name": "lineEdit_4",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x28",
+          "name_literal_site": "0xa41c02",
+          "name_setter_site": "0xa41c17",
+          "pe_ui_member": "0x28",
+          "pe_name_literal_site": "0xd6f357",
+          "pe_name_setter_site": "0xd6f372"
+        },
+        {
+          "name": "horizontalLayout_9",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x30",
+          "name_literal_site": "0xa41c6e",
+          "name_setter_site": "0xa41c83",
+          "pe_ui_member": "0x30",
+          "pe_name_literal_site": "0xd6f3e7",
+          "pe_name_setter_site": "0xd6f402"
+        },
+        {
+          "name": "label_11",
+          "qt_class": "QLabel",
+          "ui_member": "0x38",
+          "name_literal_site": "0xa41cb4",
+          "name_setter_site": "0xa41cc9",
+          "pe_ui_member": "0x38",
+          "pe_name_literal_site": "0xd6f459",
+          "pe_name_setter_site": "0xd6f474",
+          "translation": {
+            "text": "VMax",
+            "literal_rva": "0x15d5926",
+            "translation_call": "0xa40302",
+            "setter_call": "0xa4030d"
+          }
+        },
+        {
+          "name": "lineEdit_5",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x40",
+          "name_literal_site": "0xa41d15",
+          "name_setter_site": "0xa41d2a",
+          "pe_ui_member": "0x40",
+          "pe_name_literal_site": "0xd6f4dc",
+          "pe_name_setter_site": "0xd6f4f7"
+        },
+        {
+          "name": "horizontalLayout_10",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x48",
+          "name_literal_site": "0xa41d81",
+          "name_setter_site": "0xa41d96",
+          "pe_ui_member": "0x48",
+          "pe_name_literal_site": "0xd6f56c",
+          "pe_name_setter_site": "0xd6f587"
+        },
+        {
+          "name": "label_12",
+          "qt_class": "QLabel",
+          "ui_member": "0x50",
+          "name_literal_site": "0xa41dc7",
+          "name_setter_site": "0xa41ddc",
+          "pe_ui_member": "0x50",
+          "pe_name_literal_site": "0xd6f5de",
+          "pe_name_setter_site": "0xd6f5f9",
+          "translation": {
+            "text": "Gamer LL Override MOhms",
+            "literal_rva": "0x163d447",
+            "translation_call": "0xa4034e",
+            "setter_call": "0xa40359"
+          }
+        },
+        {
+          "name": "lineEdit_6",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x58",
+          "name_literal_site": "0xa41e28",
+          "name_setter_site": "0xa41e3d",
+          "pe_ui_member": "0x58",
+          "pe_name_literal_site": "0xd6f661",
+          "pe_name_setter_site": "0xd6f67c"
+        },
+        {
+          "name": "horizontalLayout_11",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x60",
+          "name_literal_site": "0xa41e94",
+          "name_setter_site": "0xa41ea9",
+          "pe_ui_member": "0x60",
+          "pe_name_literal_site": "0xd6f6f1",
+          "pe_name_setter_site": "0xd6f70c"
+        },
+        {
+          "name": "label_13",
+          "qt_class": "QLabel",
+          "ui_member": "0x68",
+          "name_literal_site": "0xa41eda",
+          "name_setter_site": "0xa41eef",
+          "pe_ui_member": "0x68",
+          "pe_name_literal_site": "0xd6f763",
+          "pe_name_setter_site": "0xd6f77e",
+          "translation": {
+            "text": "IOut Scale",
+            "literal_rva": "0x163d45f",
+            "translation_call": "0xa4039a",
+            "setter_call": "0xa403a5"
+          }
+        },
+        {
+          "name": "comboBox_5",
+          "qt_class": "QComboBox",
+          "ui_member": "0x70",
+          "name_literal_site": "0xa41f3b",
+          "name_setter_site": "0xa41f50",
+          "pe_ui_member": "0x70",
+          "pe_name_literal_site": "0xd6f7e6",
+          "pe_name_setter_site": "0xd6f801"
+        },
+        {
+          "name": "horizontalLayout_12",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x78",
+          "name_literal_site": "0xa41fa7",
+          "name_setter_site": "0xa41fbc",
+          "pe_ui_member": "0x78",
+          "pe_name_literal_site": "0xd6f876",
+          "pe_name_setter_site": "0xd6f891"
+        },
+        {
+          "name": "label_14",
+          "qt_class": "QLabel",
+          "ui_member": "0x80",
+          "name_literal_site": "0xa41ff0",
+          "name_setter_site": "0xa42005",
+          "pe_ui_member": "0x80",
+          "pe_name_literal_site": "0xd6f8eb",
+          "pe_name_setter_site": "0xd6f906",
+          "translation": {
+            "text": "Temp Scale",
+            "literal_rva": "0x163d46a",
+            "translation_call": "0xa403e9",
+            "setter_call": "0xa403f4"
+          }
+        },
+        {
+          "name": "comboBox_6",
+          "qt_class": "QComboBox",
+          "ui_member": "0x88",
+          "name_literal_site": "0xa4205a",
+          "name_setter_site": "0xa4206f",
+          "pe_ui_member": "0x88",
+          "pe_name_literal_site": "0xd6f974",
+          "pe_name_setter_site": "0xd6f98f"
+        },
+        {
+          "name": "horizontalLayout_13",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x90",
+          "name_literal_site": "0xa420cf",
+          "name_setter_site": "0xa420e4",
+          "pe_ui_member": "0x90",
+          "pe_name_literal_site": "0xd6fa0a",
+          "pe_name_setter_site": "0xd6fa25"
+        },
+        {
+          "name": "label_15",
+          "qt_class": "QLabel",
+          "ui_member": "0x98",
+          "name_literal_site": "0xa42118",
+          "name_setter_site": "0xa4212d",
+          "pe_ui_member": "0x98",
+          "pe_name_literal_site": "0xd6fa7f",
+          "pe_name_setter_site": "0xd6fa9a",
+          "translation": {
+            "text": "DVID Slew Up",
+            "literal_rva": "0x163d475",
+            "translation_call": "0xa40438",
+            "setter_call": "0xa40443"
+          }
+        },
+        {
+          "name": "comboBox_7",
+          "qt_class": "QComboBox",
+          "ui_member": "0xa0",
+          "name_literal_site": "0xa42185",
+          "name_setter_site": "0xa4219a",
+          "pe_ui_member": "0xa0",
+          "pe_name_literal_site": "0xd6fb0b",
+          "pe_name_setter_site": "0xd6fb26"
+        },
+        {
+          "name": "horizontalLayout_14",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0xa8",
+          "name_literal_site": "0xa42200",
+          "name_setter_site": "0xa42215",
+          "pe_ui_member": "0xa8",
+          "pe_name_literal_site": "0xd6fba7",
+          "pe_name_setter_site": "0xd6fbc2"
+        },
+        {
+          "name": "label_16",
+          "qt_class": "QLabel",
+          "ui_member": "0xb0",
+          "name_literal_site": "0xa42249",
+          "name_setter_site": "0xa4225e",
+          "pe_ui_member": "0xb0",
+          "pe_name_literal_site": "0xd6fc1c",
+          "pe_name_setter_site": "0xd6fc37",
+          "translation": {
+            "text": "DVID Slew Down",
+            "literal_rva": "0x163d482",
+            "translation_call": "0xa4048f",
+            "setter_call": "0xa4049c"
+          }
+        },
+        {
+          "name": "comboBox_8",
+          "qt_class": "QComboBox",
+          "ui_member": "0xb8",
+          "name_literal_site": "0xa422b6",
+          "name_setter_site": "0xa422cb",
+          "pe_ui_member": "0xb8",
+          "pe_name_literal_site": "0xd6fca8",
+          "pe_name_setter_site": "0xd6fcc3"
+        },
+        {
+          "name": "label_32",
+          "qt_class": "QLabel",
+          "ui_member": "0xc0",
+          "name_literal_site": "0xa42336",
+          "name_setter_site": "0xa4234b",
+          "pe_ui_member": "0xc0",
+          "pe_name_literal_site": "0xd6fd4a",
+          "pe_name_setter_site": "0xd6fd65",
+          "translation": {
+            "text": "EHV_1.8v_In",
+            "literal_rva": "0x166801c",
+            "translation_call": "0xa404e5",
+            "setter_call": "0xa404f2"
+          }
+        },
+        {
+          "name": "line_2",
+          "qt_class": "QFrame",
+          "ui_member": "0xc8",
+          "name_literal_site": "0xa423ba",
+          "name_setter_site": "0xa423cf",
+          "pe_ui_member": "0xc8",
+          "pe_name_literal_site": "0xd6fdf5",
+          "pe_name_setter_site": "0xd6fe10"
+        },
+        {
+          "name": "pushButton_4",
+          "qt_class": "QPushButton",
+          "ui_member": "0xd0",
+          "name_literal_site": "0xa4246f",
+          "name_setter_site": "0xa42484",
+          "pe_ui_member": "0xd0",
+          "pe_name_literal_site": "0xd6fed1",
+          "pe_name_setter_site": "0xd6feec",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa4053b",
+            "setter_call": "0xa40548"
+          }
+        },
+        {
+          "name": "label",
+          "qt_class": "QLabel",
+          "ui_member": "0xd8",
+          "name_literal_site": "0xa424f3",
+          "name_setter_site": "0xa42508",
+          "pe_ui_member": "0xd8",
+          "pe_name_literal_site": "0xd6ff7a",
+          "pe_name_setter_site": "0xd6ff95",
+          "translation": {
+            "text": "VCore_1.8V_In",
+            "literal_rva": "0x1668001",
+            "translation_call": "0xa40591",
+            "setter_call": "0xa4059e"
+          }
+        },
+        {
+          "name": "line",
+          "qt_class": "QFrame",
+          "ui_member": "0xe0",
+          "name_literal_site": "0xa42577",
+          "name_setter_site": "0xa4258c",
+          "pe_ui_member": "0xe0",
+          "pe_name_literal_site": "0xd70020",
+          "pe_name_setter_site": "0xd7003b"
+        },
+        {
+          "name": "label_2",
+          "qt_class": "QLabel",
+          "ui_member": "0xe8",
+          "name_literal_site": "0xa4262e",
+          "name_setter_site": "0xa42643",
+          "pe_ui_member": "0xe8",
+          "pe_name_literal_site": "0xd70101",
+          "pe_name_setter_site": "0xd7011c",
+          "translation": {
+            "text": "FIVRA_1.8V_In",
+            "literal_rva": "0x1668028",
+            "translation_call": "0xa405e7",
+            "setter_call": "0xa405f4"
+          }
+        },
+        {
+          "name": "label_24",
+          "qt_class": "QLabel",
+          "ui_member": "0xf0",
+          "name_literal_site": "0xa426b2",
+          "name_setter_site": "0xa426c7",
+          "pe_ui_member": "0xf0",
+          "pe_name_literal_site": "0xd701aa",
+          "pe_name_setter_site": "0xd701c5",
+          "translation": {
+            "text": "FAON_1.0v_In",
+            "literal_rva": "0x166800f",
+            "translation_call": "0xa4063d",
+            "setter_call": "0xa4064a"
+          }
+        },
+        {
+          "name": "pushButton_3",
+          "qt_class": "QPushButton",
+          "ui_member": "0xf8",
+          "name_literal_site": "0xa42734",
+          "name_setter_site": "0xa42749",
+          "pe_ui_member": "0xf8",
+          "pe_name_literal_site": "0xd70250",
+          "pe_name_setter_site": "0xd7026b",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa40678",
+            "setter_call": "0xa40685"
+          }
+        },
+        {
+          "name": "layoutWidget_2",
+          "qt_class": "QWidget",
+          "ui_member": "0x100",
+          "name_literal_site": "0xa427b8",
+          "name_setter_site": "0xa427cd",
+          "pe_ui_member": "0x100",
+          "pe_name_literal_site": "0xd702fb",
+          "pe_name_setter_site": "0xd70316"
+        },
+        {
+          "name": "verticalLayout_4",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x108",
+          "name_literal_site": "0xa4283e",
+          "name_setter_site": "0xa42853",
+          "pe_ui_member": "0x108",
+          "pe_name_literal_site": "0xd703a7",
+          "pe_name_setter_site": "0xd703c2"
+        },
+        {
+          "name": "horizontalLayout_22",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x110",
+          "name_literal_site": "0xa42896",
+          "name_setter_site": "0xa428ab",
+          "pe_ui_member": "0x110",
+          "pe_name_literal_site": "0xd70432",
+          "pe_name_setter_site": "0xd7044d"
+        },
+        {
+          "name": "label_25",
+          "qt_class": "QLabel",
+          "ui_member": "0x118",
+          "name_literal_site": "0xa428e2",
+          "name_setter_site": "0xa428f7",
+          "pe_ui_member": "0x118",
+          "pe_name_literal_site": "0xd704aa",
+          "pe_name_setter_site": "0xd704c5",
+          "translation": {
+            "text": "VMin",
+            "literal_rva": "0x15ece2e",
+            "translation_call": "0xa406ca",
+            "setter_call": "0xa406d7"
+          }
+        },
+        {
+          "name": "lineEdit_10",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x120",
+          "name_literal_site": "0xa42952",
+          "name_setter_site": "0xa42967",
+          "pe_ui_member": "0x120",
+          "pe_name_literal_site": "0xd70539",
+          "pe_name_setter_site": "0xd70552"
+        },
+        {
+          "name": "horizontalLayout_23",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x128",
+          "name_literal_site": "0xa429d0",
+          "name_setter_site": "0xa429e5",
+          "pe_ui_member": "0x128",
+          "pe_name_literal_site": "0xd705d4",
+          "pe_name_setter_site": "0xd705ed"
+        },
+        {
+          "name": "label_26",
+          "qt_class": "QLabel",
+          "ui_member": "0x130",
+          "name_literal_site": "0xa42a1c",
+          "name_setter_site": "0xa42a31",
+          "pe_ui_member": "0x130",
+          "pe_name_literal_site": "0xd70648",
+          "pe_name_setter_site": "0xd70661",
+          "translation": {
+            "text": "VMax",
+            "literal_rva": "0x15d5926",
+            "translation_call": "0xa4071c",
+            "setter_call": "0xa40729"
+          }
+        },
+        {
+          "name": "lineEdit_11",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x138",
+          "name_literal_site": "0xa42a8c",
+          "name_setter_site": "0xa42aa1",
+          "pe_ui_member": "0x138",
+          "pe_name_literal_site": "0xd706d3",
+          "pe_name_setter_site": "0xd706ec"
+        },
+        {
+          "name": "horizontalLayout_24",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x140",
+          "name_literal_site": "0xa42b0a",
+          "name_setter_site": "0xa42b1f",
+          "pe_ui_member": "0x140",
+          "pe_name_literal_site": "0xd7076e",
+          "pe_name_setter_site": "0xd70787"
+        },
+        {
+          "name": "label_27",
+          "qt_class": "QLabel",
+          "ui_member": "0x148",
+          "name_literal_site": "0xa42b56",
+          "name_setter_site": "0xa42b6b",
+          "pe_ui_member": "0x148",
+          "pe_name_literal_site": "0xd707e2",
+          "pe_name_setter_site": "0xd707fb",
+          "translation": {
+            "text": "Gamer LL Override MOhms",
+            "literal_rva": "0x163d447",
+            "translation_call": "0xa40772",
+            "setter_call": "0xa4077f"
+          }
+        },
+        {
+          "name": "lineEdit_12",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x150",
+          "name_literal_site": "0xa42bc6",
+          "name_setter_site": "0xa42bdb",
+          "pe_ui_member": "0x150",
+          "pe_name_literal_site": "0xd7086d",
+          "pe_name_setter_site": "0xd70886"
+        },
+        {
+          "name": "horizontalLayout_25",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x158",
+          "name_literal_site": "0xa42c44",
+          "name_setter_site": "0xa42c59",
+          "pe_ui_member": "0x158",
+          "pe_name_literal_site": "0xd70908",
+          "pe_name_setter_site": "0xd70921"
+        },
+        {
+          "name": "label_28",
+          "qt_class": "QLabel",
+          "ui_member": "0x160",
+          "name_literal_site": "0xa42c90",
+          "name_setter_site": "0xa42ca5",
+          "pe_ui_member": "0x160",
+          "pe_name_literal_site": "0xd7097c",
+          "pe_name_setter_site": "0xd70994",
+          "translation": {
+            "text": "IOut Scale",
+            "literal_rva": "0x163d45f",
+            "translation_call": "0xa407c8",
+            "setter_call": "0xa407d5"
+          }
+        },
+        {
+          "name": "comboBox_13",
+          "qt_class": "QComboBox",
+          "ui_member": "0x168",
+          "name_literal_site": "0xa42d00",
+          "name_setter_site": "0xa42d15",
+          "pe_ui_member": "0x168",
+          "pe_name_literal_site": "0xd70a05",
+          "pe_name_setter_site": "0xd70a1d"
+        },
+        {
+          "name": "horizontalLayout_26",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x170",
+          "name_literal_site": "0xa42d7e",
+          "name_setter_site": "0xa42d93",
+          "pe_ui_member": "0x170",
+          "pe_name_literal_site": "0xd70a9e",
+          "pe_name_setter_site": "0xd70ab6"
+        },
+        {
+          "name": "label_29",
+          "qt_class": "QLabel",
+          "ui_member": "0x178",
+          "name_literal_site": "0xa42dca",
+          "name_setter_site": "0xa42ddf",
+          "pe_ui_member": "0x178",
+          "pe_name_literal_site": "0xd70b10",
+          "pe_name_setter_site": "0xd70b28",
+          "translation": {
+            "text": "Temp Scale",
+            "literal_rva": "0x163d46a",
+            "translation_call": "0xa4081e",
+            "setter_call": "0xa4082b"
+          }
+        },
+        {
+          "name": "comboBox_14",
+          "qt_class": "QComboBox",
+          "ui_member": "0x180",
+          "name_literal_site": "0xa42e3a",
+          "name_setter_site": "0xa42e4f",
+          "pe_ui_member": "0x180",
+          "pe_name_literal_site": "0xd70b99",
+          "pe_name_setter_site": "0xd70bb1"
+        },
+        {
+          "name": "horizontalLayout_27",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x188",
+          "name_literal_site": "0xa42eb8",
+          "name_setter_site": "0xa42ecd",
+          "pe_ui_member": "0x188",
+          "pe_name_literal_site": "0xd70c32",
+          "pe_name_setter_site": "0xd70c4a"
+        },
+        {
+          "name": "label_30",
+          "qt_class": "QLabel",
+          "ui_member": "0x190",
+          "name_literal_site": "0xa42f04",
+          "name_setter_site": "0xa42f19",
+          "pe_ui_member": "0x190",
+          "pe_name_literal_site": "0xd70ca4",
+          "pe_name_setter_site": "0xd70cbc",
+          "translation": {
+            "text": "DVID Slew Up",
+            "literal_rva": "0x163d475",
+            "translation_call": "0xa40874",
+            "setter_call": "0xa40881"
+          }
+        },
+        {
+          "name": "comboBox_15",
+          "qt_class": "QComboBox",
+          "ui_member": "0x198",
+          "name_literal_site": "0xa42f74",
+          "name_setter_site": "0xa42f89",
+          "pe_ui_member": "0x198",
+          "pe_name_literal_site": "0xd70d2d",
+          "pe_name_setter_site": "0xd70d45"
+        },
+        {
+          "name": "horizontalLayout_28",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x1a0",
+          "name_literal_site": "0xa42ff2",
+          "name_setter_site": "0xa43007",
+          "pe_ui_member": "0x1a0",
+          "pe_name_literal_site": "0xd70dc6",
+          "pe_name_setter_site": "0xd70dde"
+        },
+        {
+          "name": "label_31",
+          "qt_class": "QLabel",
+          "ui_member": "0x1a8",
+          "name_literal_site": "0xa4303e",
+          "name_setter_site": "0xa43053",
+          "pe_ui_member": "0x1a8",
+          "pe_name_literal_site": "0xd70e38",
+          "pe_name_setter_site": "0xd70e50",
+          "translation": {
+            "text": "DVID Slew Down",
+            "literal_rva": "0x163d482",
+            "translation_call": "0xa408c6",
+            "setter_call": "0xa408d3"
+          }
+        },
+        {
+          "name": "comboBox_16",
+          "qt_class": "QComboBox",
+          "ui_member": "0x1b0",
+          "name_literal_site": "0xa430ae",
+          "name_setter_site": "0xa430c3",
+          "pe_ui_member": "0x1b0",
+          "pe_name_literal_site": "0xd70ec1",
+          "pe_name_setter_site": "0xd70ed9"
+        },
+        {
+          "name": "layoutWidget_6",
+          "qt_class": "QWidget",
+          "ui_member": "0x1b8",
+          "name_literal_site": "0xa43131",
+          "name_setter_site": "0xa43146",
+          "pe_ui_member": "0x1b8",
+          "pe_name_literal_site": "0xd70f60",
+          "pe_name_setter_site": "0xd70f78"
+        },
+        {
+          "name": "verticalLayout_3",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x1c0",
+          "name_literal_site": "0xa431b7",
+          "name_setter_site": "0xa431cc",
+          "pe_ui_member": "0x1c0",
+          "pe_name_literal_site": "0xd71006",
+          "pe_name_setter_site": "0xd7101e"
+        },
+        {
+          "name": "horizontalLayout_15",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x1c8",
+          "name_literal_site": "0xa4320f",
+          "name_setter_site": "0xa43224",
+          "pe_ui_member": "0x1c8",
+          "pe_name_literal_site": "0xd7108b",
+          "pe_name_setter_site": "0xd710a3"
+        },
+        {
+          "name": "label_17",
+          "qt_class": "QLabel",
+          "ui_member": "0x1d0",
+          "name_literal_site": "0xa4325b",
+          "name_setter_site": "0xa43270",
+          "pe_ui_member": "0x1d0",
+          "pe_name_literal_site": "0xd710fd",
+          "pe_name_setter_site": "0xd71115",
+          "translation": {
+            "text": "VMin",
+            "literal_rva": "0x15ece2e",
+            "translation_call": "0xa40918",
+            "setter_call": "0xa40925"
+          }
+        },
+        {
+          "name": "lineEdit_7",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x1d8",
+          "name_literal_site": "0xa432cb",
+          "name_setter_site": "0xa432e0",
+          "pe_ui_member": "0x1d8",
+          "pe_name_literal_site": "0xd71186",
+          "pe_name_setter_site": "0xd7119e"
+        },
+        {
+          "name": "horizontalLayout_16",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x1e0",
+          "name_literal_site": "0xa43349",
+          "name_setter_site": "0xa4335e",
+          "pe_ui_member": "0x1e0",
+          "pe_name_literal_site": "0xd7121f",
+          "pe_name_setter_site": "0xd71237"
+        },
+        {
+          "name": "label_18",
+          "qt_class": "QLabel",
+          "ui_member": "0x1e8",
+          "name_literal_site": "0xa43395",
+          "name_setter_site": "0xa433aa",
+          "pe_ui_member": "0x1e8",
+          "pe_name_literal_site": "0xd71291",
+          "pe_name_setter_site": "0xd712a9",
+          "translation": {
+            "text": "VMax",
+            "literal_rva": "0x15d5926",
+            "translation_call": "0xa4096a",
+            "setter_call": "0xa40977"
+          }
+        },
+        {
+          "name": "lineEdit_8",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x1f0",
+          "name_literal_site": "0xa43405",
+          "name_setter_site": "0xa4341a",
+          "pe_ui_member": "0x1f0",
+          "pe_name_literal_site": "0xd7131a",
+          "pe_name_setter_site": "0xd71332"
+        },
+        {
+          "name": "horizontalLayout_17",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x1f8",
+          "name_literal_site": "0xa43483",
+          "name_setter_site": "0xa43498",
+          "pe_ui_member": "0x1f8",
+          "pe_name_literal_site": "0xd713b3",
+          "pe_name_setter_site": "0xd713cb"
+        },
+        {
+          "name": "label_19",
+          "qt_class": "QLabel",
+          "ui_member": "0x200",
+          "name_literal_site": "0xa434cf",
+          "name_setter_site": "0xa434e4",
+          "pe_ui_member": "0x200",
+          "pe_name_literal_site": "0xd71425",
+          "pe_name_setter_site": "0xd7143d",
+          "translation": {
+            "text": "Gamer LL Override MOhms",
+            "literal_rva": "0x163d447",
+            "translation_call": "0xa409c0",
+            "setter_call": "0xa409cd"
+          }
+        },
+        {
+          "name": "lineEdit_9",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x208",
+          "name_literal_site": "0xa4353f",
+          "name_setter_site": "0xa43554",
+          "pe_ui_member": "0x208",
+          "pe_name_literal_site": "0xd714ae",
+          "pe_name_setter_site": "0xd714c6"
+        },
+        {
+          "name": "horizontalLayout_18",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x210",
+          "name_literal_site": "0xa435bd",
+          "name_setter_site": "0xa435d2",
+          "pe_ui_member": "0x210",
+          "pe_name_literal_site": "0xd71547",
+          "pe_name_setter_site": "0xd7155f"
+        },
+        {
+          "name": "label_20",
+          "qt_class": "QLabel",
+          "ui_member": "0x218",
+          "name_literal_site": "0xa43609",
+          "name_setter_site": "0xa4361e",
+          "pe_ui_member": "0x218",
+          "pe_name_literal_site": "0xd715b9",
+          "pe_name_setter_site": "0xd715d1",
+          "translation": {
+            "text": "IOut Scale",
+            "literal_rva": "0x163d45f",
+            "translation_call": "0xa409fb",
+            "setter_call": "0xa40a08"
+          }
+        },
+        {
+          "name": "comboBox_9",
+          "qt_class": "QComboBox",
+          "ui_member": "0x220",
+          "name_literal_site": "0xa43679",
+          "name_setter_site": "0xa4368e",
+          "pe_ui_member": "0x220",
+          "pe_name_literal_site": "0xd71642",
+          "pe_name_setter_site": "0xd7165a"
+        },
+        {
+          "name": "horizontalLayout_19",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x228",
+          "name_literal_site": "0xa436f7",
+          "name_setter_site": "0xa4370c",
+          "pe_ui_member": "0x228",
+          "pe_name_literal_site": "0xd716db",
+          "pe_name_setter_site": "0xd716f3"
+        },
+        {
+          "name": "label_21",
+          "qt_class": "QLabel",
+          "ui_member": "0x230",
+          "name_literal_site": "0xa43743",
+          "name_setter_site": "0xa43758",
+          "pe_ui_member": "0x230",
+          "pe_name_literal_site": "0xd7174d",
+          "pe_name_setter_site": "0xd71765",
+          "translation": {
+            "text": "Temp Scale",
+            "literal_rva": "0x163d46a",
+            "translation_call": "0xa40a51",
+            "setter_call": "0xa40a5e"
+          }
+        },
+        {
+          "name": "comboBox_10",
+          "qt_class": "QComboBox",
+          "ui_member": "0x238",
+          "name_literal_site": "0xa437b3",
+          "name_setter_site": "0xa437c8",
+          "pe_ui_member": "0x238",
+          "pe_name_literal_site": "0xd717d6",
+          "pe_name_setter_site": "0xd717ee"
+        },
+        {
+          "name": "horizontalLayout_20",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x240",
+          "name_literal_site": "0xa43831",
+          "name_setter_site": "0xa43846",
+          "pe_ui_member": "0x240",
+          "pe_name_literal_site": "0xd7186f",
+          "pe_name_setter_site": "0xd71887"
+        },
+        {
+          "name": "label_22",
+          "qt_class": "QLabel",
+          "ui_member": "0x248",
+          "name_literal_site": "0xa4387d",
+          "name_setter_site": "0xa43892",
+          "pe_ui_member": "0x248",
+          "pe_name_literal_site": "0xd718e1",
+          "pe_name_setter_site": "0xd718f9",
+          "translation": {
+            "text": "DVID Slew Up",
+            "literal_rva": "0x163d475",
+            "translation_call": "0xa40aa7",
+            "setter_call": "0xa40ab4"
+          }
+        },
+        {
+          "name": "comboBox_11",
+          "qt_class": "QComboBox",
+          "ui_member": "0x250",
+          "name_literal_site": "0xa438ed",
+          "name_setter_site": "0xa43902",
+          "pe_ui_member": "0x250",
+          "pe_name_literal_site": "0xd7196a",
+          "pe_name_setter_site": "0xd71982"
+        },
+        {
+          "name": "horizontalLayout_21",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x258",
+          "name_literal_site": "0xa4396b",
+          "name_setter_site": "0xa43980",
+          "pe_ui_member": "0x258",
+          "pe_name_literal_site": "0xd71a03",
+          "pe_name_setter_site": "0xd71a1b"
+        },
+        {
+          "name": "label_23",
+          "qt_class": "QLabel",
+          "ui_member": "0x260",
+          "name_literal_site": "0xa439b7",
+          "name_setter_site": "0xa439cc",
+          "pe_ui_member": "0x260",
+          "pe_name_literal_site": "0xd71a75",
+          "pe_name_setter_site": "0xd71a90",
+          "translation": {
+            "text": "DVID Slew Down",
+            "literal_rva": "0x163d482",
+            "translation_call": "0xa40af9",
+            "setter_call": "0xa40b06"
+          }
+        },
+        {
+          "name": "comboBox_12",
+          "qt_class": "QComboBox",
+          "ui_member": "0x268",
+          "name_literal_site": "0xa43a27",
+          "name_setter_site": "0xa43a3c",
+          "pe_ui_member": "0x268",
+          "pe_name_literal_site": "0xd71b04",
+          "pe_name_setter_site": "0xd71b1f"
+        },
+        {
+          "name": "pushButton",
+          "qt_class": "QPushButton",
+          "ui_member": "0x270",
+          "name_literal_site": "0xa43aa8",
+          "name_setter_site": "0xa43abd",
+          "pe_ui_member": "0x270",
+          "pe_name_literal_site": "0xd71ba6",
+          "pe_name_setter_site": "0xd71bc1",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa40b4f",
+            "setter_call": "0xa40b5c"
+          }
+        },
+        {
+          "name": "layoutWidget",
+          "qt_class": "QWidget",
+          "ui_member": "0x278",
+          "name_literal_site": "0xa43b2c",
+          "name_setter_site": "0xa43b41",
+          "pe_ui_member": "0x278",
+          "pe_name_literal_site": "0xd71c51",
+          "pe_name_setter_site": "0xd71c6c"
+        },
+        {
+          "name": "verticalLayout",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x280",
+          "name_literal_site": "0xa43bb2",
+          "name_setter_site": "0xa43bc7",
+          "pe_ui_member": "0x280",
+          "pe_name_literal_site": "0xd71cfd",
+          "pe_name_setter_site": "0xd71d18"
+        },
+        {
+          "name": "horizontalLayout",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x288",
+          "name_literal_site": "0xa43c0a",
+          "name_setter_site": "0xa43c1f",
+          "pe_ui_member": "0x288",
+          "pe_name_literal_site": "0xd71d88",
+          "pe_name_setter_site": "0xd71da3"
+        },
+        {
+          "name": "label_3",
+          "qt_class": "QLabel",
+          "ui_member": "0x290",
+          "name_literal_site": "0xa43c56",
+          "name_setter_site": "0xa43c6b",
+          "pe_ui_member": "0x290",
+          "pe_name_literal_site": "0xd71e00",
+          "pe_name_setter_site": "0xd71e1b",
+          "translation": {
+            "text": "VMin",
+            "literal_rva": "0x15ece2e",
+            "translation_call": "0xa40ba1",
+            "setter_call": "0xa40bae"
+          }
+        },
+        {
+          "name": "lineEdit",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x298",
+          "name_literal_site": "0xa43cc6",
+          "name_setter_site": "0xa43cdb",
+          "pe_ui_member": "0x298",
+          "pe_name_literal_site": "0xd71e8f",
+          "pe_name_setter_site": "0xd71eaa"
+        },
+        {
+          "name": "horizontalLayout_2",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x2a0",
+          "name_literal_site": "0xa43d44",
+          "name_setter_site": "0xa43d59",
+          "pe_ui_member": "0x2a0",
+          "pe_name_literal_site": "0xd71f2e",
+          "pe_name_setter_site": "0xd71f49"
+        },
+        {
+          "name": "label_4",
+          "qt_class": "QLabel",
+          "ui_member": "0x2a8",
+          "name_literal_site": "0xa43d90",
+          "name_setter_site": "0xa43da5",
+          "pe_ui_member": "0x2a8",
+          "pe_name_literal_site": "0xd71fa6",
+          "pe_name_setter_site": "0xd71fc1",
+          "translation": {
+            "text": "VMax",
+            "literal_rva": "0x15d5926",
+            "translation_call": "0xa40bd8",
+            "setter_call": "0xa40be5"
+          }
+        },
+        {
+          "name": "lineEdit_2",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x2b0",
+          "name_literal_site": "0xa43e00",
+          "name_setter_site": "0xa43e15",
+          "pe_ui_member": "0x2b0",
+          "pe_name_literal_site": "0xd72035",
+          "pe_name_setter_site": "0xd72050"
+        },
+        {
+          "name": "horizontalLayout_7",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x2b8",
+          "name_literal_site": "0xa43e7e",
+          "name_setter_site": "0xa43e93",
+          "pe_ui_member": "0x2b8",
+          "pe_name_literal_site": "0xd720d4",
+          "pe_name_setter_site": "0xd720ef"
+        },
+        {
+          "name": "label_9",
+          "qt_class": "QLabel",
+          "ui_member": "0x2c0",
+          "name_literal_site": "0xa43eca",
+          "name_setter_site": "0xa43edf",
+          "pe_ui_member": "0x2c0",
+          "pe_name_literal_site": "0xd7214c",
+          "pe_name_setter_site": "0xd72167",
+          "translation": {
+            "text": "Gamer LL Override MOhms",
+            "literal_rva": "0x163d447",
+            "translation_call": "0xa40c2e",
+            "setter_call": "0xa40c3b"
+          }
+        },
+        {
+          "name": "lineEdit_3",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x2c8",
+          "name_literal_site": "0xa43f3a",
+          "name_setter_site": "0xa43f4f",
+          "pe_ui_member": "0x2c8",
+          "pe_name_literal_site": "0xd721db",
+          "pe_name_setter_site": "0xd721f6"
+        },
+        {
+          "name": "horizontalLayout_3",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x2d0",
+          "name_literal_site": "0xa43fb8",
+          "name_setter_site": "0xa43fcd",
+          "pe_ui_member": "0x2d0",
+          "pe_name_literal_site": "0xd7227a",
+          "pe_name_setter_site": "0xd72295"
+        },
+        {
+          "name": "label_5",
+          "qt_class": "QLabel",
+          "ui_member": "0x2d8",
+          "name_literal_site": "0xa44004",
+          "name_setter_site": "0xa44019",
+          "pe_ui_member": "0x2d8",
+          "pe_name_literal_site": "0xd722f2",
+          "pe_name_setter_site": "0xd7230d",
+          "translation": {
+            "text": "IOut Scale",
+            "literal_rva": "0x163d45f",
+            "translation_call": "0xa40c84",
+            "setter_call": "0xa40c91"
+          }
+        },
+        {
+          "name": "comboBox",
+          "qt_class": "QComboBox",
+          "ui_member": "0x2e0",
+          "name_literal_site": "0xa44074",
+          "name_setter_site": "0xa44089",
+          "pe_ui_member": "0x2e0",
+          "pe_name_literal_site": "0xd72381",
+          "pe_name_setter_site": "0xd7239c"
+        },
+        {
+          "name": "horizontalLayout_4",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x2e8",
+          "name_literal_site": "0xa440f2",
+          "name_setter_site": "0xa44107",
+          "pe_ui_member": "0x2e8",
+          "pe_name_literal_site": "0xd72420",
+          "pe_name_setter_site": "0xd7243b"
+        },
+        {
+          "name": "label_6",
+          "qt_class": "QLabel",
+          "ui_member": "0x2f0",
+          "name_literal_site": "0xa4413e",
+          "name_setter_site": "0xa44153",
+          "pe_ui_member": "0x2f0",
+          "pe_name_literal_site": "0xd72498",
+          "pe_name_setter_site": "0xd724b3",
+          "translation": {
+            "text": "Temp Scale",
+            "literal_rva": "0x163d46a",
+            "translation_call": "0xa40cda",
+            "setter_call": "0xa40ce7"
+          }
+        },
+        {
+          "name": "comboBox_2",
+          "qt_class": "QComboBox",
+          "ui_member": "0x2f8",
+          "name_literal_site": "0xa441ae",
+          "name_setter_site": "0xa441c3",
+          "pe_ui_member": "0x2f8",
+          "pe_name_literal_site": "0xd72527",
+          "pe_name_setter_site": "0xd72542"
+        },
+        {
+          "name": "horizontalLayout_5",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x300",
+          "name_literal_site": "0xa4422c",
+          "name_setter_site": "0xa44241",
+          "pe_ui_member": "0x300",
+          "pe_name_literal_site": "0xd725c6",
+          "pe_name_setter_site": "0xd725e1"
+        },
+        {
+          "name": "label_7",
+          "qt_class": "QLabel",
+          "ui_member": "0x308",
+          "name_literal_site": "0xa44278",
+          "name_setter_site": "0xa4428d",
+          "pe_ui_member": "0x308",
+          "pe_name_literal_site": "0xd7263e",
+          "pe_name_setter_site": "0xd72659",
+          "translation": {
+            "text": "DVID Slew Up",
+            "literal_rva": "0x163d475",
+            "translation_call": "0xa40d30",
+            "setter_call": "0xa40d3d"
+          }
+        },
+        {
+          "name": "comboBox_3",
+          "qt_class": "QComboBox",
+          "ui_member": "0x310",
+          "name_literal_site": "0xa442e8",
+          "name_setter_site": "0xa442fd",
+          "pe_ui_member": "0x310",
+          "pe_name_literal_site": "0xd726cd",
+          "pe_name_setter_site": "0xd726e8"
+        },
+        {
+          "name": "horizontalLayout_6",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x318",
+          "name_literal_site": "0xa44366",
+          "name_setter_site": "0xa4437b",
+          "pe_ui_member": "0x318",
+          "pe_name_literal_site": "0xd7276c",
+          "pe_name_setter_site": "0xd72787"
+        },
+        {
+          "name": "label_8",
+          "qt_class": "QLabel",
+          "ui_member": "0x320",
+          "name_literal_site": "0xa443b2",
+          "name_setter_site": "0xa443c7",
+          "pe_ui_member": "0x320",
+          "pe_name_literal_site": "0xd727e4",
+          "pe_name_setter_site": "0xd727ff",
+          "translation": {
+            "text": "DVID Slew Down",
+            "literal_rva": "0x163d482",
+            "translation_call": "0xa40d82",
+            "setter_call": "0xa40d8f"
+          }
+        },
+        {
+          "name": "comboBox_4",
+          "qt_class": "QComboBox",
+          "ui_member": "0x328",
+          "name_literal_site": "0xa44422",
+          "name_setter_site": "0xa44437",
+          "pe_ui_member": "0x328",
+          "pe_name_literal_site": "0xd72873",
+          "pe_name_setter_site": "0xd7288e"
+        },
+        {
+          "name": "line_3",
+          "qt_class": "QFrame",
+          "ui_member": "0x330",
+          "name_literal_site": "0xa444a5",
+          "name_setter_site": "0xa444ba",
+          "pe_ui_member": "0x330",
+          "pe_name_literal_site": "0xd72918",
+          "pe_name_setter_site": "0xd72933"
+        },
+        {
+          "name": "layoutWidget_7",
+          "qt_class": "QWidget",
+          "ui_member": "0x338",
+          "name_literal_site": "0xa4455c",
+          "name_setter_site": "0xa44571",
+          "pe_ui_member": "0x338",
+          "pe_name_literal_site": "0xd729f9",
+          "pe_name_setter_site": "0xd72a14"
+        },
+        {
+          "name": "verticalLayout_5",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x340",
+          "name_literal_site": "0xa445e2",
+          "name_setter_site": "0xa445f7",
+          "pe_ui_member": "0x340",
+          "pe_name_literal_site": "0xd72aa7",
+          "pe_name_setter_site": "0xd72ac2"
+        },
+        {
+          "name": "horizontalLayout_29",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x348",
+          "name_literal_site": "0xa4463a",
+          "name_setter_site": "0xa4464f",
+          "pe_ui_member": "0x348",
+          "pe_name_literal_site": "0xd72b32",
+          "pe_name_setter_site": "0xd72b4d"
+        },
+        {
+          "name": "label_33",
+          "qt_class": "QLabel",
+          "ui_member": "0x350",
+          "name_literal_site": "0xa44686",
+          "name_setter_site": "0xa4469b",
+          "pe_ui_member": "0x350",
+          "pe_name_literal_site": "0xd72baa",
+          "pe_name_setter_site": "0xd72bc5",
+          "translation": {
+            "text": "VMin",
+            "literal_rva": "0x15ece2e",
+            "translation_call": "0xa40dd4",
+            "setter_call": "0xa40de1"
+          }
+        },
+        {
+          "name": "lineEdit_13",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x358",
+          "name_literal_site": "0xa446f6",
+          "name_setter_site": "0xa4470b",
+          "pe_ui_member": "0x358",
+          "pe_name_literal_site": "0xd72c39",
+          "pe_name_setter_site": "0xd72c54"
+        },
+        {
+          "name": "horizontalLayout_30",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x360",
+          "name_literal_site": "0xa44774",
+          "name_setter_site": "0xa44789",
+          "pe_ui_member": "0x360",
+          "pe_name_literal_site": "0xd72cd8",
+          "pe_name_setter_site": "0xd72cf3"
+        },
+        {
+          "name": "label_34",
+          "qt_class": "QLabel",
+          "ui_member": "0x368",
+          "name_literal_site": "0xa447c0",
+          "name_setter_site": "0xa447d5",
+          "pe_ui_member": "0x368",
+          "pe_name_literal_site": "0xd72d50",
+          "pe_name_setter_site": "0xd72d6b",
+          "translation": {
+            "text": "VMax",
+            "literal_rva": "0x15d5926",
+            "translation_call": "0xa40e0b",
+            "setter_call": "0xa40e18"
+          }
+        },
+        {
+          "name": "lineEdit_14",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x370",
+          "name_literal_site": "0xa44830",
+          "name_setter_site": "0xa44845",
+          "pe_ui_member": "0x370",
+          "pe_name_literal_site": "0xd72ddf",
+          "pe_name_setter_site": "0xd72dfa"
+        },
+        {
+          "name": "horizontalLayout_31",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x378",
+          "name_literal_site": "0xa448ae",
+          "name_setter_site": "0xa448c3",
+          "pe_ui_member": "0x378",
+          "pe_name_literal_site": "0xd72e7e",
+          "pe_name_setter_site": "0xd72e99"
+        },
+        {
+          "name": "label_35",
+          "qt_class": "QLabel",
+          "ui_member": "0x380",
+          "name_literal_site": "0xa448fa",
+          "name_setter_site": "0xa4490f",
+          "pe_ui_member": "0x380",
+          "pe_name_literal_site": "0xd72ef6",
+          "pe_name_setter_site": "0xd72f11",
+          "translation": {
+            "text": "Gamer LL Override MOhms",
+            "literal_rva": "0x163d447",
+            "translation_call": "0xa40e61",
+            "setter_call": "0xa40e6e"
+          }
+        },
+        {
+          "name": "lineEdit_15",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x388",
+          "name_literal_site": "0xa4496a",
+          "name_setter_site": "0xa4497f",
+          "pe_ui_member": "0x388",
+          "pe_name_literal_site": "0xd72f85",
+          "pe_name_setter_site": "0xd72fa0"
+        },
+        {
+          "name": "horizontalLayout_32",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x390",
+          "name_literal_site": "0xa449e8",
+          "name_setter_site": "0xa449fd",
+          "pe_ui_member": "0x390",
+          "pe_name_literal_site": "0xd73024",
+          "pe_name_setter_site": "0xd7303f"
+        },
+        {
+          "name": "label_36",
+          "qt_class": "QLabel",
+          "ui_member": "0x398",
+          "name_literal_site": "0xa44a34",
+          "name_setter_site": "0xa44a49",
+          "pe_ui_member": "0x398",
+          "pe_name_literal_site": "0xd7309c",
+          "pe_name_setter_site": "0xd730b7",
+          "translation": {
+            "text": "IOut Scale",
+            "literal_rva": "0x163d45f",
+            "translation_call": "0xa40eb7",
+            "setter_call": "0xa40ec4"
+          }
+        },
+        {
+          "name": "comboBox_17",
+          "qt_class": "QComboBox",
+          "ui_member": "0x3a0",
+          "name_literal_site": "0xa44aa4",
+          "name_setter_site": "0xa44ab9",
+          "pe_ui_member": "0x3a0",
+          "pe_name_literal_site": "0xd7312b",
+          "pe_name_setter_site": "0xd73146"
+        },
+        {
+          "name": "horizontalLayout_33",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x3a8",
+          "name_literal_site": "0xa44b22",
+          "name_setter_site": "0xa44b37",
+          "pe_ui_member": "0x3a8",
+          "pe_name_literal_site": "0xd731ca",
+          "pe_name_setter_site": "0xd731e5"
+        },
+        {
+          "name": "label_37",
+          "qt_class": "QLabel",
+          "ui_member": "0x3b0",
+          "name_literal_site": "0xa44b6e",
+          "name_setter_site": "0xa44b83",
+          "pe_ui_member": "0x3b0",
+          "pe_name_literal_site": "0xd73242",
+          "pe_name_setter_site": "0xd7325d",
+          "translation": {
+            "text": "Temp Scale",
+            "literal_rva": "0x163d46a",
+            "translation_call": "0xa40f0d",
+            "setter_call": "0xa40f1a"
+          }
+        },
+        {
+          "name": "comboBox_18",
+          "qt_class": "QComboBox",
+          "ui_member": "0x3b8",
+          "name_literal_site": "0xa44bde",
+          "name_setter_site": "0xa44bf3",
+          "pe_ui_member": "0x3b8",
+          "pe_name_literal_site": "0xd732d1",
+          "pe_name_setter_site": "0xd732ec"
+        },
+        {
+          "name": "horizontalLayout_34",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x3c0",
+          "name_literal_site": "0xa44c5c",
+          "name_setter_site": "0xa44c71",
+          "pe_ui_member": "0x3c0",
+          "pe_name_literal_site": "0xd73370",
+          "pe_name_setter_site": "0xd7338b"
+        },
+        {
+          "name": "label_38",
+          "qt_class": "QLabel",
+          "ui_member": "0x3c8",
+          "name_literal_site": "0xa44ca8",
+          "name_setter_site": "0xa44cbd",
+          "pe_ui_member": "0x3c8",
+          "pe_name_literal_site": "0xd733e8",
+          "pe_name_setter_site": "0xd73403",
+          "translation": {
+            "text": "DVID Slew Up",
+            "literal_rva": "0x163d475",
+            "translation_call": "0xa40f63",
+            "setter_call": "0xa40f70"
+          }
+        },
+        {
+          "name": "comboBox_19",
+          "qt_class": "QComboBox",
+          "ui_member": "0x3d0",
+          "name_literal_site": "0xa44d18",
+          "name_setter_site": "0xa44d2d",
+          "pe_ui_member": "0x3d0",
+          "pe_name_literal_site": "0xd73477",
+          "pe_name_setter_site": "0xd73492"
+        },
+        {
+          "name": "horizontalLayout_35",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x3d8",
+          "name_literal_site": "0xa44d96",
+          "name_setter_site": "0xa44dab",
+          "pe_ui_member": "0x3d8",
+          "pe_name_literal_site": "0xd73516",
+          "pe_name_setter_site": "0xd73531"
+        },
+        {
+          "name": "label_39",
+          "qt_class": "QLabel",
+          "ui_member": "0x3e0",
+          "name_literal_site": "0xa44de2",
+          "name_setter_site": "0xa44df7",
+          "pe_ui_member": "0x3e0",
+          "pe_name_literal_site": "0xd7358e",
+          "pe_name_setter_site": "0xd735a9",
+          "translation": {
+            "text": "DVID Slew Down",
+            "literal_rva": "0x163d482",
+            "translation_call": "0xa40fb5",
+            "setter_call": "0xa40fc2"
+          }
+        },
+        {
+          "name": "comboBox_20",
+          "qt_class": "QComboBox",
+          "ui_member": "0x3e8",
+          "name_literal_site": "0xa44e52",
+          "name_setter_site": "0xa44e67",
+          "pe_ui_member": "0x3e8",
+          "pe_name_literal_site": "0xd7361d",
+          "pe_name_setter_site": "0xd73638"
+        },
+        {
+          "name": "pushButton_5",
+          "qt_class": "QPushButton",
+          "ui_member": "0x3f0",
+          "name_literal_site": "0xa44ed3",
+          "name_setter_site": "0xa44ee8",
+          "pe_ui_member": "0x3f0",
+          "pe_name_literal_site": "0xd736bf",
+          "pe_name_setter_site": "0xd736da",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa4100b",
+            "setter_call": "0xa41018"
+          }
+        },
+        {
+          "name": "line_4",
+          "qt_class": "QFrame",
+          "ui_member": "0x3f8",
+          "name_literal_site": "0xa44f57",
+          "name_setter_site": "0xa44f6c",
+          "pe_ui_member": "0x3f8",
+          "pe_name_literal_site": "0xd7376c",
+          "pe_name_setter_site": "0xd73787"
+        },
+        {
+          "name": "label_40",
+          "qt_class": "QLabel",
+          "ui_member": "0x400",
+          "name_literal_site": "0xa4500e",
+          "name_setter_site": "0xa45023",
+          "pe_ui_member": "0x400",
+          "pe_name_literal_site": "0xd7384b",
+          "pe_name_setter_site": "0xd73866",
+          "translation": {
+            "text": "MC_VDD0",
+            "literal_rva": "0x16680e6",
+            "translation_call": "0xa41061",
+            "setter_call": "0xa4106e"
+          }
+        },
+        {
+          "name": "layoutWidget_8",
+          "qt_class": "QWidget",
+          "ui_member": "0x408",
+          "name_literal_site": "0xa45092",
+          "name_setter_site": "0xa450a7",
+          "pe_ui_member": "0x408",
+          "pe_name_literal_site": "0xd738f6",
+          "pe_name_setter_site": "0xd73911"
+        },
+        {
+          "name": "verticalLayout_6",
+          "qt_class": "QVBoxLayout",
+          "ui_member": "0x410",
+          "name_literal_site": "0xa45118",
+          "name_setter_site": "0xa4512d",
+          "pe_ui_member": "0x410",
+          "pe_name_literal_site": "0xd739a2",
+          "pe_name_setter_site": "0xd739bd"
+        },
+        {
+          "name": "horizontalLayout_36",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x418",
+          "name_literal_site": "0xa45170",
+          "name_setter_site": "0xa45185",
+          "pe_ui_member": "0x418",
+          "pe_name_literal_site": "0xd73a2d",
+          "pe_name_setter_site": "0xd73a48"
+        },
+        {
+          "name": "label_41",
+          "qt_class": "QLabel",
+          "ui_member": "0x420",
+          "name_literal_site": "0xa451bc",
+          "name_setter_site": "0xa451d1",
+          "pe_ui_member": "0x420",
+          "pe_name_literal_site": "0xd73aa5",
+          "pe_name_setter_site": "0xd73ac0",
+          "translation": {
+            "text": "VMin",
+            "literal_rva": "0x15ece2e",
+            "translation_call": "0xa41098",
+            "setter_call": "0xa410a5"
+          }
+        },
+        {
+          "name": "lineEdit_16",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x428",
+          "name_literal_site": "0xa4522c",
+          "name_setter_site": "0xa45241",
+          "pe_ui_member": "0x428",
+          "pe_name_literal_site": "0xd73b34",
+          "pe_name_setter_site": "0xd73b4f"
+        },
+        {
+          "name": "horizontalLayout_37",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x430",
+          "name_literal_site": "0xa452aa",
+          "name_setter_site": "0xa452bf",
+          "pe_ui_member": "0x430",
+          "pe_name_literal_site": "0xd73bd3",
+          "pe_name_setter_site": "0xd73bee"
+        },
+        {
+          "name": "label_42",
+          "qt_class": "QLabel",
+          "ui_member": "0x438",
+          "name_literal_site": "0xa452f6",
+          "name_setter_site": "0xa4530b",
+          "pe_ui_member": "0x438",
+          "pe_name_literal_site": "0xd73c4b",
+          "pe_name_setter_site": "0xd73c66",
+          "translation": {
+            "text": "VMax",
+            "literal_rva": "0x15d5926",
+            "translation_call": "0xa410ca",
+            "setter_call": "0xa410d5"
+          }
+        },
+        {
+          "name": "lineEdit_17",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x440",
+          "name_literal_site": "0xa45366",
+          "name_setter_site": "0xa4537b",
+          "pe_ui_member": "0x440",
+          "pe_name_literal_site": "0xd73cda",
+          "pe_name_setter_site": "0xd73cf5"
+        },
+        {
+          "name": "horizontalLayout_38",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x448",
+          "name_literal_site": "0xa453e4",
+          "name_setter_site": "0xa453f9",
+          "pe_ui_member": "0x448",
+          "pe_name_literal_site": "0xd73d79",
+          "pe_name_setter_site": "0xd73d94"
+        },
+        {
+          "name": "label_43",
+          "qt_class": "QLabel",
+          "ui_member": "0x450",
+          "name_literal_site": "0xa45430",
+          "name_setter_site": "0xa45445",
+          "pe_ui_member": "0x450",
+          "pe_name_literal_site": "0xd73df1",
+          "pe_name_setter_site": "0xd73e0c",
+          "translation": {
+            "text": "Gamer LL Override MOhms",
+            "literal_rva": "0x163d447",
+            "translation_call": "0xa41119",
+            "setter_call": "0xa41124"
+          }
+        },
+        {
+          "name": "lineEdit_18",
+          "qt_class": "QLineEdit",
+          "ui_member": "0x458",
+          "name_literal_site": "0xa454a0",
+          "name_setter_site": "0xa454b5",
+          "pe_ui_member": "0x458",
+          "pe_name_literal_site": "0xd73e80",
+          "pe_name_setter_site": "0xd73e9b"
+        },
+        {
+          "name": "horizontalLayout_39",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x460",
+          "name_literal_site": "0xa4551e",
+          "name_setter_site": "0xa45533",
+          "pe_ui_member": "0x460",
+          "pe_name_literal_site": "0xd73f1f",
+          "pe_name_setter_site": "0xd73f3a"
+        },
+        {
+          "name": "label_44",
+          "qt_class": "QLabel",
+          "ui_member": "0x468",
+          "name_literal_site": "0xa4556a",
+          "name_setter_site": "0xa4557f",
+          "pe_ui_member": "0x468",
+          "pe_name_literal_site": "0xd73f97",
+          "pe_name_setter_site": "0xd73fb2",
+          "translation": {
+            "text": "IOut Scale",
+            "literal_rva": "0x163d45f",
+            "translation_call": "0xa41168",
+            "setter_call": "0xa41173"
+          }
+        },
+        {
+          "name": "comboBox_21",
+          "qt_class": "QComboBox",
+          "ui_member": "0x470",
+          "name_literal_site": "0xa455da",
+          "name_setter_site": "0xa455ef",
+          "pe_ui_member": "0x470",
+          "pe_name_literal_site": "0xd74026",
+          "pe_name_setter_site": "0xd74041"
+        },
+        {
+          "name": "horizontalLayout_40",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x478",
+          "name_literal_site": "0xa45658",
+          "name_setter_site": "0xa4566d",
+          "pe_ui_member": "0x478",
+          "pe_name_literal_site": "0xd740c5",
+          "pe_name_setter_site": "0xd740e0"
+        },
+        {
+          "name": "label_45",
+          "qt_class": "QLabel",
+          "ui_member": "0x480",
+          "name_literal_site": "0xa456a4",
+          "name_setter_site": "0xa456b9",
+          "pe_ui_member": "0x480",
+          "pe_name_literal_site": "0xd7413d",
+          "pe_name_setter_site": "0xd74158",
+          "translation": {
+            "text": "Temp Scale",
+            "literal_rva": "0x163d46a",
+            "translation_call": "0xa411b7",
+            "setter_call": "0xa411c2"
+          }
+        },
+        {
+          "name": "comboBox_22",
+          "qt_class": "QComboBox",
+          "ui_member": "0x488",
+          "name_literal_site": "0xa45714",
+          "name_setter_site": "0xa45729",
+          "pe_ui_member": "0x488",
+          "pe_name_literal_site": "0xd741cc",
+          "pe_name_setter_site": "0xd741e7"
+        },
+        {
+          "name": "horizontalLayout_41",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x490",
+          "name_literal_site": "0xa45792",
+          "name_setter_site": "0xa457a7",
+          "pe_ui_member": "0x490",
+          "pe_name_literal_site": "0xd7426b",
+          "pe_name_setter_site": "0xd74286"
+        },
+        {
+          "name": "label_46",
+          "qt_class": "QLabel",
+          "ui_member": "0x498",
+          "name_literal_site": "0xa457de",
+          "name_setter_site": "0xa457f3",
+          "pe_ui_member": "0x498",
+          "pe_name_literal_site": "0xd742e3",
+          "pe_name_setter_site": "0xd742fe",
+          "translation": {
+            "text": "DVID Slew Up",
+            "literal_rva": "0x163d475",
+            "translation_call": "0xa411eb",
+            "setter_call": "0xa411f6"
+          }
+        },
+        {
+          "name": "comboBox_23",
+          "qt_class": "QComboBox",
+          "ui_member": "0x4a0",
+          "name_literal_site": "0xa4584e",
+          "name_setter_site": "0xa45863",
+          "pe_ui_member": "0x4a0",
+          "pe_name_literal_site": "0xd74372",
+          "pe_name_setter_site": "0xd7438d"
+        },
+        {
+          "name": "horizontalLayout_42",
+          "qt_class": "QHBoxLayout",
+          "ui_member": "0x4a8",
+          "name_literal_site": "0xa458cc",
+          "name_setter_site": "0xa458e1",
+          "pe_ui_member": "0x4a8",
+          "pe_name_literal_site": "0xd74411",
+          "pe_name_setter_site": "0xd7442c"
+        },
+        {
+          "name": "label_47",
+          "qt_class": "QLabel",
+          "ui_member": "0x4b0",
+          "name_literal_site": "0xa45918",
+          "name_setter_site": "0xa4592d",
+          "pe_ui_member": "0x4b0",
+          "pe_name_literal_site": "0xd74489",
+          "pe_name_setter_site": "0xd744a4",
+          "translation": {
+            "text": "DVID Slew Down",
+            "literal_rva": "0x163d482",
+            "translation_call": "0xa41236",
+            "setter_call": "0xa41241"
+          }
+        },
+        {
+          "name": "comboBox_24",
+          "qt_class": "QComboBox",
+          "ui_member": "0x4b8",
+          "name_literal_site": "0xa45988",
+          "name_setter_site": "0xa4599d",
+          "pe_ui_member": "0x4b8",
+          "pe_name_literal_site": "0xd74518",
+          "pe_name_setter_site": "0xd74533"
+        },
+        {
+          "name": "label_48",
+          "qt_class": "QLabel",
+          "ui_member": "0x4c0",
+          "name_literal_site": "0xa45a0b",
+          "name_setter_site": "0xa45a20",
+          "pe_ui_member": "0x4c0",
+          "pe_name_literal_site": "0xd745bd",
+          "pe_name_setter_site": "0xd745d8",
+          "translation": {
+            "text": "MC_VDD1",
+            "literal_rva": "0x16680ee",
+            "translation_call": "0xa41285",
+            "setter_call": "0xa41290"
+          }
+        },
+        {
+          "name": "pushButton_6",
+          "qt_class": "QPushButton",
+          "ui_member": "0x4c8",
+          "name_literal_site": "0xa45a8d",
+          "name_setter_site": "0xa45aa2",
+          "pe_ui_member": "0x4c8",
+          "pe_name_literal_site": "0xd74665",
+          "pe_name_setter_site": "0xd74680",
+          "translation": {
+            "text": "Apply",
+            "literal_rva": "0x162db2d",
+            "translation_call": "0xa412b9",
+            "setter_call": "0xa412c4"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "domain": "VCore_1.8V_In",
+          "button": "pushButton",
+          "selector": "0x78c",
+          "parent_member": "0x30",
+          "page": 0,
+          "return_address": "0xa0",
+          "baseline_apply_address": "0xa0",
+          "inputs": [
+            "lineEdit",
+            "lineEdit_2",
+            "lineEdit_3",
+            "comboBox",
+            "comboBox_2",
+            "comboBox_3",
+            "comboBox_4"
+          ]
+        },
+        {
+          "domain": "FAON_1.0v_In",
+          "button": "pushButton_4",
+          "selector": "0x78d",
+          "parent_member": "0x38",
+          "page": 0,
+          "return_address": "0xa4",
+          "baseline_apply_address": "0x80",
+          "inputs": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_12",
+            "comboBox_13",
+            "comboBox_14",
+            "comboBox_15",
+            "comboBox_16"
+          ]
+        },
+        {
+          "domain": "FIVRA_1.8V_In",
+          "button": "pushButton_2",
+          "selector": "0x78d",
+          "parent_member": "0x38",
+          "page": 1,
+          "return_address": "0xa4",
+          "baseline_apply_address": "0x80",
+          "inputs": [
+            "lineEdit_4",
+            "lineEdit_5",
+            "lineEdit_6",
+            "comboBox_5",
+            "comboBox_6",
+            "comboBox_7",
+            "comboBox_8"
+          ]
+        },
+        {
+          "domain": "EHV_1.8v_In",
+          "button": "pushButton_3",
+          "selector": "0x78e",
+          "parent_member": "0x40",
+          "page": 0,
+          "return_address": "0xa8",
+          "baseline_apply_address": "0x80",
+          "inputs": [
+            "lineEdit_7",
+            "lineEdit_8",
+            "lineEdit_9",
+            "comboBox_9",
+            "comboBox_10",
+            "comboBox_11",
+            "comboBox_12"
+          ]
+        },
+        {
+          "domain": "MC_VDD0",
+          "button": "pushButton_6",
+          "selector": "0x78f",
+          "parent_member": "0x48",
+          "page": 0,
+          "return_address": "0xac",
+          "baseline_apply_address": "0x80",
+          "inputs": [
+            "lineEdit_13",
+            "lineEdit_14",
+            "lineEdit_15",
+            "comboBox_17",
+            "comboBox_18",
+            "comboBox_19",
+            "comboBox_20"
+          ]
+        },
+        {
+          "domain": "MC_VDD1",
+          "button": "pushButton_5",
+          "selector": "0x78f",
+          "parent_member": "0x48",
+          "page": 1,
+          "return_address": "0xac",
+          "baseline_apply_address": "0x80",
+          "inputs": [
+            "lineEdit_16",
+            "lineEdit_17",
+            "lineEdit_18",
+            "comboBox_21",
+            "comboBox_22",
+            "comboBox_23",
+            "comboBox_24"
+          ]
+        }
+      ],
+      "baseline_coverage": {
+        "core": [
+          "gui/core/board_w890.cpp",
+          "gui/core/r4_w890_a.cpp",
+          "gui/core/r5_w890_a.cpp",
+          "gui/core/r6_w890_b.cpp"
+        ],
+        "actions": [
+          "vrm-refresh",
+          "vrm-dual-refresh",
+          "vrm-ehv-refresh",
+          "vrm-mc-refresh",
+          "vrm-vmin-apply",
+          "vrm-mc-apply",
+          "vrm-rail-apply"
+        ],
+        "prior_evidence": [
+          "docs/validation/r5-w890-a-rea.json",
+          "docs/validation/r6-w890-b-rea.json"
+        ],
+        "scope": "All six independent button rows and 42 getter-bound inputs appear at baseline. R6 covers the full ELF publication groups (7, 21, 28 and 42 cumulative fields) and four Windows button paths through entry to refresh. Windows refresh body publication is a separate R7 A task. The motherboard B4 probe does not replace the independent dialog objects."
+      }
+    }
+  },
+  "counts": {
+    "editions": 2,
+    "original_panels": 2,
+    "matching_named_ui_members_per_edition": 237,
+    "same_name_different_member_offsets": 20,
+    "qt_router_replays": 28,
+    "qt_router_original_instruction_steps": 340,
+    "elf_retranslation_replays": 2,
+    "elf_retranslation_setters_including_window_titles": 101,
+    "elf_retranslation_original_instruction_steps": 1694,
+    "motherboard_refresh_input_vectors": 20,
+    "motherboard_refresh_original_replays": 40,
+    "motherboard_refresh_original_instruction_steps": {
+      "elf": 8260,
+      "pe": 7640
+    },
+    "motherboard_qt_setter_events": 760,
+    "original_runs": 70,
+    "live_devices": 0
+  },
+  "limits": [
+    "The one-at-a-time 0/1 callback return matrix establishes exact association, arithmetic and publication order for the tested values. It brackets the lower controller implementations, transport status, absent hardware, and firmware-dependent behavior.",
+    "Qt objects are synthetic. ELF widget classes come from constructor symbols, translated strings from original ELF call sites, and PE object-name/member pairs from the original Windows setupUi. Native Qt rendering, physical control response, and firmware variants require separate evidence.",
+    "Constructor addressing and standalone VRM page/read/write ownership are cross-referenced to the named archived R4–R6 instruction replays. The fresh original replay counts exclude those archived runs.",
+    "The local imported Claude archive path was unavailable. Inventory and source comparisons use the named fixed binaries and versioned project evidence."
+  ]
+}

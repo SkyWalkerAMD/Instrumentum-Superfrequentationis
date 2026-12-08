@@ -26,7 +26,7 @@ void encoding() {
     for (unsigned selected = 0; selected < 2; ++selected) {
         const auto field = IntelEnergyField(selected); const auto mask = UINT64_C(1) << (19+selected);
         for (unsigned bit = 0; bit < 64; ++bit) for (auto raw : {UINT64_C(1) << bit, ~(UINT64_C(1) << bit)}) {
-            for (unsigned enabled : {0, 1}) {
+            for (unsigned enabled : {0u, 1u}) {
                 std::uint64_t word = 123;
                 assert(!encodeIntelEnergy(field, enabled, raw, word));
                 assert((word & ~mask) == (raw & ~mask) && bool(word & mask) == !enabled);
@@ -65,7 +65,7 @@ void readsAndGates() {
 }
 void updates(IntelEnergyField field) {
     const auto mask = UINT64_C(1) << (field == IntelEnergyField::EfficientTurbo ? 19 : 20);
-    for (auto raw : {UINT64_C(0), UINT64_MAX, UINT64_C(0xa5c3211098600243)}) for (unsigned enabled : {0, 1}) {
+    for (auto raw : {UINT64_C(0), UINT64_MAX, UINT64_C(0xa5c3211098600243)}) for (unsigned enabled : {0u, 1u}) {
         Test t; t.device->regs[0x1fc] = raw; const auto old = t.read();
         const auto out = t.apply(old, field, enabled);
         const bool changed = bool(raw & mask) == bool(enabled);
@@ -158,7 +158,7 @@ void cancellation(IntelEnergyField field) {
         const int error = t.service.transaction([&](HardwareSession &s) { out = applyIntelEnergy(s, old, field, 0); return out.error; }, 5000, &cancelled);
         assert(error == -ECANCELED && out.error == error && !out.verified && t.device->writes == (stop >= 3 ? 1u : 0u));
     }
-    for (unsigned stop : {1, 3, 4}) {
+    for (unsigned stop : {1u, 3u, 4u}) {
         Test t; const auto old = t.read(); unsigned calls = 0;
         t.device->afterRequest = [&](const Request &) { if (++calls == stop) std::this_thread::sleep_for(std::chrono::milliseconds(15)); };
         IntelEnergyUpdate out;

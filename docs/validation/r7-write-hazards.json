@@ -1,0 +1,1124 @@
+{
+  "schema": "octool.r7.write-hazards.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "scope": "R7 write-side findings across six platform tracks and eight shared tracks; documentary review of 24 platform original reports, eight global original reports, and 12 state or edition reports. Historical crosswalks use the project’s R1–R6 material.",
+  "reference_convention": "Source paths and JSON Pointer fragments resolve relative to this file. Original application locations are image-relative RVAs; per-source hashes identify editions. Manifest SHA-256 uses LF-normalized UTF-8 source bytes.",
+  "method": [
+    "Count a concrete original software-side difference in a setting request’s source, value, destination, sequence, or a completed protocol operation that leaves a changed gate. The severity concerns a prospective hardware interface.",
+    "Give one record to the same original action and mechanism across platforms, lanes, sample permutations, compilers and shared helpers. Ordinary arithmetic, a success notice, different telemetry, a typed method name or a synthetic rejection alone cannot demonstrate a wrong setting.",
+    "A new record requires evidence at a distinct caller or branch beyond the prior quirk. A newly witnessed operating-system variant of an existing route corrects its scope. Distinct logical selectors are verifiable without establishing either selector’s physical suitability.",
+    "Review reads the prior reports and checks their stored observations. It generates no original-target failure, malformed original input, cross-page replay, live hardware operation or hazardous payload."
+  ],
+  "grade_definitions": {
+    "high": "A retained foreign field or target can govern a setting, or an unparseable input can produce a concrete voltage-setting request.",
+    "moderate": "The source establishes different request values, sequencing, selectable routes or completion-state handling. Physical severity and acceptance remain unknown.",
+    "outside_count": "Readback, presentation or file persistence only, unproved physical targeting, normal numeric ordering or the bounded model."
+  },
+  "counts": {
+    "reviewed_r7_reports": {
+      "platform_original": 24,
+      "state_or_edition": 12,
+      "global_original": 8
+    },
+    "historical_json_documents_consulted": 67,
+    "by_platform_credit": {
+      "wrx90": {
+        "new": 0,
+        "new_setting_request": 0,
+        "new_protocol_state": 0,
+        "historical_reobserved": 0,
+        "unique": 0
+      },
+      "w790": {
+        "new": 3,
+        "new_setting_request": 3,
+        "new_protocol_state": 0,
+        "historical_reobserved": 0,
+        "unique": 3
+      },
+      "w890": {
+        "new": 2,
+        "new_setting_request": 1,
+        "new_protocol_state": 1,
+        "historical_reobserved": 0,
+        "unique": 2
+      },
+      "trx50": {
+        "new": 0,
+        "new_setting_request": 0,
+        "new_protocol_state": 0,
+        "historical_reobserved": 2,
+        "unique": 2
+      },
+      "z790": {
+        "new": 1,
+        "new_setting_request": 1,
+        "new_protocol_state": 0,
+        "historical_reobserved": 0,
+        "unique": 1
+      },
+      "x870e": {
+        "new": 0,
+        "new_setting_request": 0,
+        "new_protocol_state": 0,
+        "historical_reobserved": 0,
+        "unique": 0
+      },
+      "global": {
+        "new": 0,
+        "new_setting_request": 0,
+        "new_protocol_state": 0,
+        "historical_reobserved": 0,
+        "unique": 0
+      }
+    },
+    "unique_findings": 8,
+    "new": 6,
+    "new_setting_request": 5,
+    "new_protocol_state": 1,
+    "historical_reobserved": 2,
+    "grade_all": {
+      "high": 3,
+      "moderate": 5
+    },
+    "grade_new": {
+      "high": 2,
+      "moderate": 4
+    },
+    "physically_verified_write_effects": 0,
+    "new_original_replays_in_this_review": 0
+  },
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "scope_of_zero": "Zero means no qualifying finding or physical observation in the reviewed scope. Coverage is incomplete for hardware, other source variants and untouched code paths.",
+  "credit_note": "WRX90E and TRX50 with named uppercase identities share tr5_mb2. The two historical fallback records belong to tr5_mb and are credited once to TRX50 C. Generic EC readback is a shared read-side witness. Neither is multiplied by the number of boards.",
+  "findings": [
+    {
+      "id": "w790_mb_numeric_caller_limits_differ_by_os",
+      "classification": "write_hazard",
+      "platform_credit": "w790",
+      "history": "new",
+      "effect": "setting_request_value",
+      "grade": "moderate",
+      "scope": "First W790 motherboard Apply, VCore, FIVRA, FAON and EHV.",
+      "r7_evidence": [
+        "r7-w790-a-rea.json#/caller_boundary_only",
+        "r7-w790-b-rea.json#/caller_handoffs",
+        "r7-w790-edition.json#/edition_dependent_caller_arguments",
+        "r7-w790-state.json#/limits"
+      ],
+      "historical_relation": {
+        "kind": "related_different_fields",
+        "ids": [
+          "w790_mc_vccd_linux_signed_target_windows_clamps_1800",
+          "w790_rail_offset_byte_wrap"
+        ],
+        "sources": [
+          "r6-w790-b-rea.json",
+          "r4-w790-b-rea.json"
+        ],
+        "difference": "The older witnesses concern MC_VCCD or EC byte rail editors. A and B establish the four other GUI fields and their own controller bindings."
+      },
+      "original_coordinates": {
+        "ELF_RVA": "0xa2d180",
+        "PE_RVA": "0xd5b490"
+      },
+      "source_observation": "The same editor text can be forwarded unchanged by ELF and capped by PE. The paired source check identifies the differing caller result on each of four rails. A and B share one caller rule.",
+      "bounded_inputs": "The edition ceilings are observed at the caller before programming. Later readbacks are supplied independently. Ordinary near-nominal conversions have separate evidence.",
+      "hardware_limit": "No safe electrical limit, applied rail value or acceptance was established by the caller comparison.",
+      "future_hardware_control": "Validate the normalized request against a board-specific range and show the numeric value to be submitted.",
+      "aliases": []
+    },
+    {
+      "id": "w790_board_bclk_clk0_equal_and_falling_single_request",
+      "classification": "write_hazard",
+      "platform_credit": "w790",
+      "history": "new",
+      "effect": "setting_request_sequence",
+      "grade": "moderate",
+      "scope": "W790 Apply BCLK, exact-equal and falling CLK0 with a populated second edit.",
+      "r7_evidence": [
+        "r7-w790-d-rea.json#/paired_witness_traces/nominal-100-100",
+        "r7-w790-d-rea.json#/paired_witness_traces/nominal-99.75-99.75",
+        "r7-w790-d-rea.json#/findings",
+        "r7-w790-d-sim.json#/behavior"
+      ],
+      "historical_relation": {
+        "kind": "new_button_behavior",
+        "sources": [
+          "r5-trx50-a-rea.json"
+        ],
+        "difference": "The TR5 manual clock button is a different caller. A shared lower-level clock reader does not produce another finding on either TR5 identity."
+      },
+      "original_coordinates": {
+        "ELF_RVA": "0xa2ce90",
+        "PE_RVA": "0xd5b2f0"
+      },
+      "source_observation": "With both edits exactly equal to the captured clocks, CLK1 emits no request and CLK0 issues one. The falling CLK0 route also issues exactly one request while CLK1 visits intermediate steps.",
+      "bounded_inputs": "Both editions used finite near-nominal observations. Frequency setters stopped at entry and waits produced request events.",
+      "hardware_limit": "A physical transition, settling delay or harmful effect has not been measured.",
+      "future_hardware_control": "Avoid redundant programming on exact equality and validate the permitted transition for the physical clock device.",
+      "aliases": []
+    },
+    {
+      "id": "w790_board_bclk_rounded_readback_changes_request",
+      "classification": "write_hazard",
+      "platform_credit": "w790",
+      "history": "new",
+      "effect": "setting_request_value",
+      "grade": "moderate",
+      "scope": "W790 BCLK refresh followed by explicit Apply of the untouched displayed text.",
+      "r7_evidence": [
+        "r7-w790-d-rea.json#/paired_witness_traces/refresh-then-apply-rounded-edits",
+        "r7-w790-d-rea.json#/findings",
+        "r7-w790-edition.json#/method",
+        "r7-w790-d-sim.json#/behavior"
+      ],
+      "historical_relation": {
+        "kind": "new_witness_with_review_id",
+        "sources": [],
+        "difference": "The source report describes this outcome in prose. The precision effect also changes the CLK1 target, where exact equality skips the setter."
+      },
+      "original_coordinates": {
+        "ELF_refresh_RVA": "0xa2c390",
+        "ELF_apply_RVA": "0xa2ce90",
+        "PE_refresh_RVA": "0xd5b990",
+        "PE_apply_RVA": "0xd5b2f0"
+      },
+      "source_observation": "The editor displays a six-significant-digit clock. Apply compares its parsed text with a more precise source read. Both lanes request a changed target in the paired observation without an intervening user edit.",
+      "bounded_inputs": "The prior Qt text feeds the next normal call. The input divider and independent reread are fixed. Setter arguments are observed at suppressed callbacks.",
+      "hardware_limit": "There is no oscillator measurement or physical response to this small numeric difference.",
+      "future_hardware_control": "Track whether the field was edited and retain the unrounded source for equality checks.",
+      "aliases": []
+    },
+    {
+      "id": "w890_board_a0_low_ll_extra_read_can_leave_gate_closed",
+      "classification": "write_hazard",
+      "platform_credit": "w890",
+      "history": "new",
+      "effect": "protocol_state",
+      "grade": "moderate",
+      "scope": "W890 motherboard non-GNR A0 load-line reader during normal refresh.",
+      "r7_evidence": [
+        "r7-w890-c-rea.json#/legacy_quirk/w890_board_a0_low_ll_extra_read_can_leave_gate_closed",
+        "r7-w890-c-rea.json#/examples/1",
+        "r7-w890-c-rea.json#/examples/2",
+        "r7-w890-edition.json#/edition_findings"
+      ],
+      "historical_relation": {
+        "kind": "shared_helper_different_caller_effect",
+        "ids": [
+          "tr5_loadline_restore_forces_ec_mode_two",
+          "w890_vcore2_short_block_skips_clear_and_ec_restore"
+        ],
+        "sources": [
+          "r5-trx50-b-rea.json",
+          "r6-w890-a-rea.json"
+        ],
+        "difference": "The TR5 control restores a fixed mode. The R6 W890 short reply interrupts another reader. Here a normally completed load-line getter omits its own extra gate restore."
+      },
+      "original_coordinates": {
+        "ELF_reader_RVA": "0x3acdc0",
+        "PE_reader_RVA": "0x438930"
+      },
+      "source_observation": "Two complete captured word replies distinguish the extra getter paths. On one, the next row starts its own gate sequence before the first row has restored its extra gate.",
+      "bounded_inputs": "The mode and controller replies and observed gate calls belong to a bounded transcript. Both inputs are complete.",
+      "hardware_limit": "The interval ends at the following row. A persistent closed gate, changed voltage or interference with another physical client is unmeasured.",
+      "future_hardware_control": "Restore the transaction gate on every completed getter path and condition access on a known gate state.",
+      "aliases": []
+    },
+    {
+      "id": "w890_board_primary_nonempty_parse_failure_reaches_zero_argument",
+      "classification": "write_hazard",
+      "platform_credit": "w890",
+      "history": "new",
+      "effect": "setting_request_value",
+      "grade": "high",
+      "scope": "Six typed voltage routes of the first W890 motherboard Apply.",
+      "r7_evidence": [
+        "r7-w890-d-rea.json#/apply",
+        "r7-w890-d-rea.json#/examples/3",
+        "r7-w890-d-rea.json#/legacy_quirks/w890_board_primary_nonempty_parse_failure_reaches_zero_argument",
+        "r7-w890-state.json#/limits"
+      ],
+      "historical_relation": {
+        "kind": "related_different_receiver",
+        "ids": [
+          "nonempty_invalid_edit_writes_zero",
+          "w790_rail_unchecked_qt_input"
+        ],
+        "sources": [
+          "r4-w790-a-rea.json",
+          "r4-w790-b-rea.json"
+        ],
+        "difference": "R4 covered W790 OCP and EC byte editors. R7 establishes the W890 motherboard typed helpers. The separate W890 VRM dialog has different controls."
+      },
+      "original_coordinates": {
+        "ELF_RVA": "0xa3ed30",
+        "PE_RVA": "0xd66010"
+      },
+      "source_observation": "The initial text-length gate is followed by a separate numeric conversion. A failed conversion contributes zero to the typed setting request. An all-empty Apply has a distinct notice-only outcome.",
+      "bounded_inputs": "The two QLineEdit returns are fixture text. The native Qt conversion and caller execute. All six helper bodies are opaque and the later direct-EC editors are empty.",
+      "hardware_limit": "No measured transport, zero-voltage output, hardware acceptance or persistence follows from a zero numeric argument.",
+      "future_hardware_control": "Require a successful conversion and validate the value for the selected rail before invoking its setting helper.",
+      "aliases": []
+    },
+    {
+      "id": "tr5_fallback_ll2_reads_other_edit",
+      "classification": "write_hazard",
+      "platform_credit": "trx50",
+      "history": "historical_reobserved",
+      "effect": "setting_request_source",
+      "grade": "high",
+      "scope": "TR5 family fallback tr5_mb, second Apply. Credit belongs to the TRX50 C track once.",
+      "r7_evidence": [
+        "r7-trx50-c-rea.json#/findings/0",
+        "r7-trx50-c-rea.json#/editions/elf/instruction_sites/edit_15_gate_own_or_other",
+        "r7-trx50-c-rea.json#/editions/pe/instruction_sites/edit_15_gate_own_or_other",
+        "r7-global-route-rea.json#/interpretation/1",
+        "r7-trx50-edition.json#/limits"
+      ],
+      "historical_relation": {
+        "kind": "same_r6_finding",
+        "ids": [
+          "tr5_fallback_ll2_reads_other_edit"
+        ],
+        "sources": [
+          "r6-trx50-b-rea.json"
+        ],
+        "difference": "R7 confirms the earlier ELF wrong-field relation in both builds."
+      },
+      "original_coordinates": {
+        "ELF_RVA": "0x9c8480",
+        "PE_RVA": "0xce03c0"
+      },
+      "source_observation": "The fallback button can gate one populated editor then obtain its decimal setting from a different editor. Distinct normal edits distinguish the sources. The ordinary named WRX90E and TRX50 routes both enter the separate tr5_mb2 form.",
+      "bounded_inputs": "Product strings, presence predicates, the form and request targets are bounded fixture objects. The comparison ends at typed requests.",
+      "hardware_limit": "Board register identity, physical acceptance and availability of this fallback on a particular machine are unresolved.",
+      "future_hardware_control": "Bind each input gate, displayed label and submitted value to the same logical field.",
+      "aliases": []
+    },
+    {
+      "id": "tr5_fallback_loadline_uses_fixed_88_a0",
+      "classification": "write_hazard",
+      "platform_credit": "trx50",
+      "history": "historical_reobserved",
+      "effect": "setting_request_route",
+      "grade": "moderate",
+      "scope": "TR5 family fallback tr5_mb, local load-line controller selectors. The earlier fixed-selector claim is restricted to ELF.",
+      "r7_evidence": [
+        "r7-trx50-c-rea.json#/findings/1",
+        "r7-trx50-c-rea.json#/editions/elf/instruction_sites/apply_local_selectors",
+        "r7-trx50-c-rea.json#/editions/pe/instruction_sites/apply_local_selectors",
+        "r7-global-route-rea.json#/interpretation/1"
+      ],
+      "historical_relation": {
+        "kind": "same_r6_finding_with_edition_correction",
+        "ids": [
+          "tr5_fallback_loadline_uses_fixed_88_a0"
+        ],
+        "sources": [
+          "r6-trx50-a-rea.json",
+          "r6-trx50-b-rea.json"
+        ],
+        "difference": "R6 established fixed ELF selectors alongside independently probed controllers. R7 introduces the PE conditional selectors and limits the earlier generalization."
+      },
+      "original_coordinates": {
+        "ELF_RVA": "0x9c8480",
+        "PE_RVA": "0xce03c0"
+      },
+      "source_observation": "The fallback edits can select different local controller objects in ELF and PE. The earlier fixed pair is used throughout the ELF path. PE changes its pair on the captured presence branch.",
+      "bounded_inputs": "Presence and initialized objects establish logical selector values. Physical traffic was unobserved.",
+      "hardware_limit": "The differing selectors do not establish a foreign physical rail or an incorrect PE route.",
+      "future_hardware_control": "Identify the operation-specific controller and verify readback against that identity.",
+      "aliases": [
+        "tr5_fallback_pe_local_ll_addresses_follow_6c"
+      ]
+    },
+    {
+      "id": "z790_ring_limits_pe_uses_hidden_core",
+      "classification": "write_hazard",
+      "platform_credit": "z790",
+      "history": "new",
+      "effect": "setting_request_route",
+      "grade": "high",
+      "scope": "Z790 B7 Intel Controls, ring cache limits in the normal Write dialog.",
+      "r7_evidence": [
+        "r7-z790-b-rea.json#/legacy_quirk/z790_ring_limits_pe_uses_hidden_core",
+        "r7-z790-b-rea.json#/editions/pe/actions",
+        "r7-z790-b-rea.json#/editions/elf/actions",
+        "r7-z790-b-sim.json#/implementation_scope"
+      ],
+      "historical_relation": {
+        "kind": "related_different_action",
+        "ids": [
+          "z790_ratio_max_per_core_ignores_core_editor",
+          "z790_ratio_bad_core_text_converts_to_zero"
+        ],
+        "sources": [
+          "r6-z790-b-rea.json"
+        ],
+        "difference": "R6 covers bulk and per-core ratio choices. R7 concerns the two neighboring ring-limit choices, where PE consumes a hidden source for both read and write."
+      },
+      "original_coordinates": {
+        "ELF_RVA": "0x851f80",
+        "PE_RVA": "0x7f43b0"
+      },
+      "source_observation": "For both ring-limit choices, changing only the retained hidden ordinal changes the PE mask while the visible ratio is identical. The ELF request has no ordinal target. Two other choices parse the hidden field without forwarding its ordinal to their helpers.",
+      "bounded_inputs": "The ordinals were valid. The topology replies, widgets and hardware-facing register calls are in-memory observations.",
+      "hardware_limit": "No machine register access or physical core mapping was established. Silicon acceptance is unverified.",
+      "future_hardware_control": "Show the effective target at submission and require confirmation of its identity from the displayed operation.",
+      "aliases": []
+    }
+  ],
+  "outside_write_hazard_count": [
+    {
+      "classification": "notice_only",
+      "related_ids": [
+        "applied_after_discard",
+        "w790_rail_applied_after_refusal",
+        "tr5_second_apply_unconditional_notice",
+        "w890_board_primary_blank_apply_still_notifies_and_reads",
+        "w890_mc_apply_notice_precedes_unconfirmed_refresh",
+        "z790_ratio_bulk_rejected_or_empty_still_applied"
+      ],
+      "evidence": [
+        "r7-w790-a-rea.json#/legacy_quirk",
+        "r7-w890-d-rea.json#/examples/0",
+        "r7-trx50-c-rea.json#/findings/4",
+        "r7-global-dialogs-rea.json#/totals",
+        "r4-w790-a-rea.json",
+        "r4-trx50-b-rea.json",
+        "r5-w890-a-rea.json",
+        "r6-z790-b-rea.json"
+      ],
+      "observed": "A synchronous success notice can precede independent readback or follow an all-empty form. The historical refusal examples and R7 modal observations supply no additional wrong request by themselves.",
+      "future_hardware_boundary": "Report each request and verified readback separately from the dialog. A success message is insufficient evidence of acceptance."
+    },
+    {
+      "classification": "readback_mismatch",
+      "related_ids": [
+        "w890_board_a0_ll_quantization_changes_levels_one_and_two"
+      ],
+      "evidence": [
+        "r7-w890-c-rea.json#/ordinary_apply",
+        "r7-w890-c-rea.json#/examples/4",
+        "r7-w890-c-rea.json#/examples/5"
+      ],
+      "observed": "Two ordinary requested levels yield numerical slope codes that the source getter displays as the following levels when the same codes are independently supplied. No accepted controller write is joined to that read.",
+      "future_hardware_boundary": "Require an independent same-controller readback and device-specific calibration before inferring the applied electrical level."
+    },
+    {
+      "classification": "unresolved_physical_binding",
+      "related_ids": [
+        "tr5_fallback_6c_offset_write_read_methods_differ",
+        "tr5_fallback_vddio_ll_readback_object_differs_by_os"
+      ],
+      "evidence": [
+        "r7-trx50-b-rea.json#/source_conclusions/1",
+        "r7-trx50-b-rea.json#/limits",
+        "r7-trx50-c-rea.json#/findings/2",
+        "r7-trx50-state.json#/observations"
+      ],
+      "observed": "Different named getter/setter methods or different getter objects establish logical provenance. The typed receipts do not establish two distinct physical registers or a misdirected hardware write.",
+      "future_hardware_boundary": "Verify device identity, selector semantics and independent readback before treating observed methods as a programming contract."
+    },
+    {
+      "classification": "readback_and_ui",
+      "related_ids": [
+        "w790_dialog_bc_rows_display_be",
+        "w790_dialog_single_mode_scales_both_pages",
+        "w790_dialog_vout_exponent_always_negative",
+        "w890_a4_b0_page0_gnr_vcore_half_page1",
+        "w890_board_primary_faon_caption_depends_on_edition"
+      ],
+      "evidence": [
+        "r7-w790-c-rea.json#/first_refresh",
+        "r6-w790-a-rea.json",
+        "r7-w890-a-rea.json#/legacy_quirk",
+        "r7-w890-d-rea.json#/rows/2"
+      ],
+      "observed": "The independent W790 window publishes some controls from another controller and shares a mode across pages. W890 scale or caption differences are visible on reads. No observed R7 action writes those misdisplayed values to a foreign target.",
+      "future_hardware_boundary": "Label the original source of each display and validate the target independently when an edit can subsequently be submitted."
+    },
+    {
+      "classification": "read_only_transport",
+      "related_ids": [
+        "w790_rail_ec_byte_timeout",
+        "word_ready_on_poll_51_reissues",
+        "word_timeout_uses_return_registers",
+        "w890_cd_block_ready_ignores_status_code",
+        "w890_cd_block_ready_on_poll_51_reissues",
+        "w890_cd_block_timeout_reads_four"
+      ],
+      "evidence": [
+        "r7-w890-b-rea.json#/shared_quirk_basis",
+        "r7-global-ec-rea.json#/shared_behavior",
+        "r7-global-smbus-rea.json#/findings",
+        "r4-w790-a-rea.json",
+        "r4-w790-b-rea.json",
+        "r6-w890-a-rea.json"
+      ],
+      "observed": "The same ordinary register data can be published after a deadline. Width, retry and sampled status differ. R7 exercises telemetry readers. Historical effects on writers remain archival only.",
+      "future_hardware_boundary": "Identify the transport operation and its completion status before using the data as a confirmed measurement."
+    },
+    {
+      "classification": "firmware_state",
+      "related_ids": [
+        "wrx90e_gpio_startup_replaces_listed_group_bytes",
+        "wrx90e_tmc_service_clears_pending_before_active_pair"
+      ],
+      "evidence": [
+        "r7-wrx90-a-rea.json#/startup",
+        "r7-wrx90-a-rea.json#/legacy_quirk",
+        "r7-wrx90-state.json#/limits"
+      ],
+      "observed": "The MBEC startup tables replace the listed groups, and the pending and active updates have a proven order. The evidence records intended startup destinations and instruction order in isolated firmware state.",
+      "future_hardware_boundary": "The physical pin function, board net, timing, an intervening physical observer, and any unsafe electrical setting are unresolved."
+    },
+    {
+      "classification": "firmware_state",
+      "related_ids": [
+        "x870e_smu_selector_first_match_shadows_alias",
+        "x870e_smu_pending_reply_uses_current_selector",
+        "granite_pm_policy_direct_word_can_postdate_companion_samples",
+        "x870e_mp5_core_counter_recovery_averages_gated_zero",
+        "x870e_apob_descriptor_size_ignored"
+      ],
+      "evidence": [
+        "r7-x870e-a-rea.json#/original_quirk_witness",
+        "r7-x870e-b-rea.json#/legacy_quirk",
+        "r7-x870e-c-rea.json#/legacy_quirk",
+        "r7-x870e-d-rea.json#/legacy_quirk",
+        "r4-x870e-b-rea.json"
+      ],
+      "observed": "A pending reply can use a newer selector in local mirrors and separate producer frames can supply different statistics. R7 descriptor selection never dereferences the supplied physical address.",
+      "future_hardware_boundary": "No physical setter destination, same-boot linkage, independently applied policy, or MP5 commit has been established."
+    },
+    {
+      "classification": "normal_software_order",
+      "related_ids": [],
+      "evidence": [
+        "r7-w790-d-rea.json#/findings/3",
+        "r7-trx50-a-rea.json#/findings/apply",
+        "r7-w790-b-rea.json#/semantics/code_width",
+        "r7-trx50-c-rea.json#/findings/3"
+      ],
+      "observed": "A near-final binary64 step and ordinary quantization have explainable numeric results. Different field widths alone do not demonstrate an out-of-range write. The two PE helper callbacks in the TR5 follow-up are opaque.",
+      "future_hardware_boundary": "Timing, out-of-domain encodings and hidden helper side effects require independent evidence. These are not extra setting hazards in this count."
+    },
+    {
+      "classification": "ui_routing_only",
+      "related_ids": [],
+      "evidence": [
+        "r7-global-route-rea.json#/interpretation",
+        "r7-global-init-rea.json#/legacy_quirk"
+      ],
+      "observed": "A captured platform identity or family flag can expose a different board menu. Common startup also removes actions on a particular receiver. The menu evidence ends at UI construction.",
+      "future_hardware_boundary": "Verify a physical controller independently of which menu was admitted."
+    },
+    {
+      "classification": "file_persistence_only",
+      "related_ids": [],
+      "evidence": [
+        "r7-global-profiles-rea.json#/behavior",
+        "r7-global-profiles-rea.json#/boundaries"
+      ],
+      "observed": "The original profile Save path can continue to close after a false flush callback. The file is modeled in memory and no following hardware action consumes the material.",
+      "future_hardware_boundary": "Inspect file I/O results to confirm that a profile was saved. Real persistence and physical setting application were outside the observations."
+    },
+    {
+      "classification": "owned_mock_only",
+      "related_ids": [],
+      "evidence": [
+        "r7-w790-state.json#/limits",
+        "r7-w890-state.json#/limits",
+        "r7-trx50-state.json#/limits",
+        "r7-wrx90-state.json#/limits",
+        "r7-z790-state.json#/limits",
+        "r7-x870e-state.json#/limits",
+        "r7-global-ioctl-rea.json#/limits"
+      ],
+      "observed": "Rejected envelopes, synthetic device denials, unavailable observation tails and public-parser retries bound the owned program. A prefix stops at the next unobserved callback.",
+      "future_hardware_boundary": "These cases do not establish the original program’s error response, a native driver result or acceptance by hardware."
+    }
+  ],
+  "historical_comparators": [
+    {
+      "topic": "W790 page and rail destination",
+      "prior_ids": [
+        "mixed_ehv_loadline_page",
+        "w790_ocp_rejected_select_uses_prior_page",
+        "w790_faon_f2_and_word_can_land_on_different_pages",
+        "w790_fivra_loadline_word_writes_page_zero"
+      ],
+      "sources": [
+        "r3-w790-bc-panel.json",
+        "r4-w790-a-rea.json",
+        "r4-w790-adversarial.json",
+        "r5-w790-b-rea.json",
+        "r5-w790-adversarial.json"
+      ],
+      "r7_relation": "These are earlier page-selection or fixed-page hazards on specific OCP or load-line operations. R7 normal first-button voltage observations and the second-button notice do not re-execute or establish the wrong-page effect."
+    },
+    {
+      "topic": "W790 argument conversion and open-loop setting",
+      "prior_ids": [
+        "nonempty_invalid_edit_writes_zero",
+        "w790_rail_unchecked_qt_input",
+        "w790_rail_offset_byte_wrap",
+        "w790_dialog_negative_loadline_wraps_to_u16",
+        "w790_dialog_unselected_scale_writes_ffff",
+        "w790_mc_vccd_open_loop_steps_cross_target",
+        "w790_mc_vccd_linux_signed_target_windows_clamps_1800",
+        "w790_mc_vccd_below_base_wraps_encoded_word"
+      ],
+      "sources": [
+        "r4-w790-a-rea.json",
+        "r4-w790-b-rea.json",
+        "r6-w790-a-rea.json",
+        "r6-w790-b-rea.json"
+      ],
+      "r7_relation": "Earlier field families have separate writers. Only the four R7 first-button caller bindings enter the new ceiling record."
+    },
+    {
+      "topic": "W890 independent dialog uses a base address or shared page",
+      "prior_ids": [
+        "w890_mc_apply_writes_base_0x80_refreshes_0xac",
+        "w890_dialog_vmin_uses_base_address_80",
+        "w890_faon_ehv_apply_alias_base_page_zero",
+        "w890_vcore_apply_uses_mode_probed_at_0x80",
+        "w890_mc_apply_negative_combo_serializes_ffff"
+      ],
+      "sources": [
+        "r5-w890-a-rea.json",
+        "r5-w890-b-rea.json",
+        "r6-w890-b-rea.json",
+        "r6-w890-adversarial.json"
+      ],
+      "r7_relation": "The old MC, VMin and FAON/EHV records share some base-object behavior. R7 six-row primary motherboard Apply uses a different form and stops at typed helpers. R7 did not reproduce these foreign-target writes."
+    },
+    {
+      "topic": "W890 probe, page and restore",
+      "prior_ids": [
+        "w890_probe_uses_status_after_unchecked_writes",
+        "w890_b4_probe_also_routes_b0",
+        "w890_b0_voltage_request_ignores_refused_page",
+        "w890_vcore2_short_block_skips_clear_and_ec_restore"
+      ],
+      "sources": [
+        "r4-w890-b-rea.json",
+        "r5-w890-adversarial.json",
+        "r6-w890-a-rea.json"
+      ],
+      "r7_relation": "Route and readback selections are witnessed normally in R7. The new complete-return load-line gate omission is in a different getter."
+    },
+    {
+      "topic": "Shared TR5 named form, FD selection and load-line writes",
+      "prior_ids": [
+        "FD step page selection continues after refusal",
+        "tr5_loadline_refused_page_writes_old_page",
+        "tr5_loadline_restore_forces_ec_mode_two",
+        "tr5_windows_clock_button_blank_clk1_reaches_setter",
+        "tr5_enable_input_buffer_wait_has_no_deadline"
+      ],
+      "sources": [
+        "r4-wrx90-b-rea.json",
+        "r4-trx50-a-rea.json",
+        "r5-trx50-b-rea.json",
+        "r5-wrx90-b-rea.json",
+        "r6-trx50-a-rea.json"
+      ],
+      "r7_relation": "One shared implementation serves the two uppercase named identities. Its old-page risks are historical. R7 named-panel work covers ordinary acquisition and publication. Both counted R7 TR5 entries concern the different fallback form."
+    },
+    {
+      "topic": "TR5 fallback source, controller and scratch",
+      "prior_ids": [
+        "tr5_fallback_amd_ocp_overflow_writes_zero",
+        "tr5_fallback_amd_status_recheck_reissues_transfer",
+        "tr5_manual_clock_scratch_ignores_fd_refusal",
+        "tr5_manual_scratch_value_overwrites_tag",
+        "tr5_manual_out_of_range_divider_abi_rounding"
+      ],
+      "sources": [
+        "r5-trx50-a-rea.json",
+        "r6-trx50-b-rea.json",
+        "r6-trx50-adversarial.json"
+      ],
+      "r7_relation": "The R6 wrong-edit and fixed-controller records are the two counted cross-edition records. The remaining fallback write outcomes have separate historical evidence."
+    },
+    {
+      "topic": "WRX90E TMC competing or acknowledged requests",
+      "prior_ids": [
+        "wrx90e_tmc_equal_active_keeps_pending_target",
+        "wrx90e_tmc_init_equal_active_retains_request",
+        "wrx90e_tmc_index24_cached_without_acceptance",
+        "wrx90e_tmc_timer_borrow_leaves_counter"
+      ],
+      "sources": [
+        "r4-wrx90-a-rea.json",
+        "r5-wrx90-a-rea.json",
+        "r6-wrx90-a-rea.json"
+      ],
+      "r7_relation": "R7 separates the ordinary startup and update order. A pending bit or host acknowledgement alone does not validate the active or physical state."
+    },
+    {
+      "topic": "Z790 TVB settings, second samples and topology",
+      "prior_ids": [
+        "z790_tvb_voltage_opt_also_writes_vmax",
+        "z790_tvb_second_read_overrides_ready_word",
+        "z790_tvb_invalid_text_clears_disable_bits",
+        "z790_ratio_max_per_core_ignores_core_editor",
+        "z790_ratio_override_precedes_core_bounds",
+        "z790_ratio_bad_core_text_converts_to_zero",
+        "z790_ratio_bulk_second_get_supplies_payload",
+        "z790_ratio_short_read_copies_stack_suffix"
+      ],
+      "sources": [
+        "r5-z790-b-rea.json",
+        "r6-z790-b-rea.json",
+        "r6-z790-adversarial.json"
+      ],
+      "r7_relation": "They concern different menu options and read/write chains. R7 normal masked ring-limit targeting stands on its own source. R7 VF read-only resampling supplies no new setting record."
+    },
+    {
+      "topic": "X870E forwarded shaper result and incomplete-history commit",
+      "prior_ids": [
+        "x870e_curve_shaper_forwarded_signed_byte_wrap",
+        "x870e_mp5_shaper_commit_ignores_tier_history",
+        "x870e_smu_restore_zero_offset_spins"
+      ],
+      "sources": [
+        "r4-x870e-shaper-boundary.json",
+        "r5-x870e-b-rea.json",
+        "r6-x870e-a-rea.json"
+      ],
+      "r7_relation": "The older hypothetical or independent image outcomes do not establish a commit, setting change or power-rail effect in R7."
+    }
+  ],
+  "historical_index": "../legacy-quirks.md",
+  "historical_source_documents": [
+    "r2-boundary-crosscheck.json",
+    "r2-platform-local.json",
+    "r3-w790-bc-panel.json",
+    "r3-w890-78e.json",
+    "r3-wrx90-tmc.json",
+    "r3-z790-kmod-tppd.json",
+    "r4-boundary-w790-w890.json",
+    "r4-evidence-audit.json",
+    "r4-trx50-a-rea.json",
+    "r4-trx50-adversarial.json",
+    "r4-trx50-b-rea.json",
+    "r4-w790-a-rea.json",
+    "r4-w790-adversarial.json",
+    "r4-w790-b-rea.json",
+    "r4-w890-a-rea.json",
+    "r4-w890-b-rea.json",
+    "r4-wrx90-a-rea.json",
+    "r4-wrx90-b-rea.json",
+    "r4-x870e-a-rea.json",
+    "r4-x870e-b-rea.json",
+    "r4-x870e-shaper-boundary.json",
+    "r4-z790-a-rea.json",
+    "r4-z790-adversarial.json",
+    "r4-z790-b-rea.json",
+    "r5-evidence-audit.json",
+    "r5-trx50-a-rea.json",
+    "r5-trx50-b-rea.json",
+    "r5-w790-a-rea.json",
+    "r5-w790-adversarial.json",
+    "r5-w790-b-rea.json",
+    "r5-w890-a-rea.json",
+    "r5-w890-adversarial.json",
+    "r5-w890-b-rea.json",
+    "r5-wrx90-a-rea.json",
+    "r5-wrx90-b-rea.json",
+    "r5-x870e-a-rea.json",
+    "r5-x870e-b-rea.json",
+    "r5-z790-b-rea.json",
+    "r6-evidence-audit.json",
+    "r6-trx50-a-rea.json",
+    "r6-trx50-adversarial.json",
+    "r6-trx50-b-rea.json",
+    "r6-w790-a-rea.json",
+    "r6-w790-b-rea.json",
+    "r6-w890-a-rea.json",
+    "r6-w890-adversarial.json",
+    "r6-w890-b-rea.json",
+    "r6-wrx90-a-rea.json",
+    "r6-wrx90-b-rea.json",
+    "r6-wrx90-sleigh.json",
+    "r6-x870e-a-rea.json",
+    "r6-x870e-adversarial.json",
+    "r6-x870e-b-rea.json",
+    "r6-z790-a-rea.json",
+    "r6-z790-adversarial.json",
+    "r6-z790-b-rea.json",
+    "six-platforms-local.json",
+    "six-tr5-rea.json",
+    "six-trx50.json",
+    "six-w790.json",
+    "six-w890.json",
+    "six-wrx90e.json",
+    "six-x870e.json",
+    "six-z790.json",
+    "tr5-first-apply-fields.json",
+    "tr5-first-enable.json",
+    "w890-dual-refresh.json"
+  ],
+  "reviewed_r7_sources": [
+    {
+      "group": "platform_original",
+      "platform": "wrx90",
+      "role": "a-rea",
+      "source": "r7-wrx90-a-rea.json",
+      "sha256_lf": "a4a9702f85e7eef78cd5d7134f63b6e8f44d6bb8315b8f4db80805f5ade1ae7a",
+      "review": "Full-byte startup initialization and the order of pending and active TMC updates are firmware state observations. The raw-to-electrical transfer and live concurrent observation are unresolved."
+    },
+    {
+      "group": "platform_original",
+      "platform": "wrx90",
+      "role": "b-rea",
+      "source": "r7-wrx90-b-rea.json",
+      "sha256_lf": "aa3449e4e584245844292e060ef0dccb0bdd9f8452c78c888ebf2abc40fb108f",
+      "review": "The first-value editor and the Windows mixed-page viewer affect presentation. The Write action was outside the source replay."
+    },
+    {
+      "group": "platform_original",
+      "platform": "wrx90",
+      "role": "c-rea",
+      "source": "r7-wrx90-c-rea.json",
+      "sha256_lf": "0523180ee3447038fe09c78fc2d16d145fec461b089922765b52b868c3298c15",
+      "review": "Edit-gated Windows acquisition can retain prior sensor readings. The report does not submit an editor value to a setting helper."
+    },
+    {
+      "group": "platform_original",
+      "platform": "wrx90",
+      "role": "d-rea",
+      "source": "r7-wrx90-d-rea.json",
+      "sha256_lf": "f0e1cb6584b864dde9c22964df2db492fa52324484540b7665f1aabf554432c6",
+      "review": "The Windows reader can remain stopped when its window reopens. The lifetime replay terminates at the viewer callback."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "wrx90",
+      "role": "edition",
+      "source": "r7-wrx90-edition.json",
+      "sha256_lf": "471b7b89c5eeb542c4d4fcff90dae34859015c3bbe032eb3d86f0de00bd5439c",
+      "review": "Both editions share bounded TMC service and viewer observations. The uppercase named TR5 forms share a constructor."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "wrx90",
+      "role": "state",
+      "source": "r7-wrx90-state.json",
+      "sha256_lf": "8bed89e1884a29901bebe001d676a0c992db8fc395e3b0244bbead94ba319cc7",
+      "review": "Incomplete grids, previous publication and deterministic timers exercise the public capture. Pending and active are recorded independently."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w790",
+      "role": "a-rea",
+      "source": "r7-w790-a-rea.json",
+      "sha256_lf": "bedbb3dacc778cd576cf8b6671d34c682c8210321f6f77481bbd5b8f81999abb",
+      "review": "FAON and EHV caller ceilings and independent refresh. The Applied notice precedes independent samples."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w790",
+      "role": "b-rea",
+      "source": "r7-w790-b-rea.json",
+      "sha256_lf": "79281b5e1cc2247c1d4506f9404d740b0884629160c070adc0c73a64dde99e12",
+      "review": "VCore and FIVRA extend the same caller finding. The original writer and getter use different widths. The tested ordinary conversions are distinct from any field rollover."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w790",
+      "role": "c-rea",
+      "source": "r7-w790-c-rea.json",
+      "sha256_lf": "faf5674d63cd0e7611178302fad18ebbcc2e0e0e6b5fc56281d75bc0a3af8f24",
+      "review": "Both controller constructors supply calibration for the first refresh. The BC rows publish BE values as described in R6. No downstream write from those displayed values is observed."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w790",
+      "role": "d-rea",
+      "source": "r7-w790-d-rea.json",
+      "sha256_lf": "12dd0d51ea6074a36fc77a814560e22d723e944c609b192b8d3bdd252dccd23a",
+      "review": "Normal BCLK Apply shows an exact-equal/falling CLK0 request and an independent rounded-text reapply effect. The final floating-point near-step describes ordering within the same plan."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "w790",
+      "role": "edition",
+      "source": "r7-w790-edition.json",
+      "sha256_lf": "4295aad5359a7b25531292a710e824fde2e171dddd7b8d1dcfe070fd0b1e57c6",
+      "review": "Four paired caller arguments and the independent clock read/Apply sequence corroborate the source observations."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "w790",
+      "role": "state",
+      "source": "r7-w790-state.json",
+      "sha256_lf": "b5bcbc38acf233fe09a279a487f2a9b39d194e1daddc363ce76fce2ab41d9350",
+      "review": "Post-modal settings and readbacks are independent. Rejected and incomplete observations and bounded scalar edits exercise the project model."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w890",
+      "role": "a-rea",
+      "source": "r7-w890-a-rea.json",
+      "sha256_lf": "2dc1d152c40d69c783e138a876607e2032a4ac351040e5979523e327ba059851",
+      "review": "Page-dependent GNR VCore display scaling, alternate controller construction and first publication. The independent VRM window and motherboard have different objects."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w890",
+      "role": "b-rea",
+      "source": "r7-w890-b-rea.json",
+      "sha256_lf": "f9c1ec53c8ae86e23ebc48f91ec51f8bfdcff92d7b049b2f1e5d979d23f1b13e",
+      "review": "Five named EC readings use a shared historic byte reader with retry and terminal data semantics. Only the read side is covered here."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w890",
+      "role": "c-rea",
+      "source": "r7-w890-c-rea.json",
+      "sha256_lf": "3ee94309a839a641d77b8cfba94d2dbc4da30f4ce58e5148ef553583d5760bc1",
+      "review": "The extra completed getter can omit a gate restore. Separately, the encoded first two valid A0 levels decode under different display thresholds."
+    },
+    {
+      "group": "platform_original",
+      "platform": "w890",
+      "role": "d-rea",
+      "source": "r7-w890-d-rea.json",
+      "sha256_lf": "976aec9470c60559f29945ac1fbf18600f47b9fffb522de6162c7afb37db62c2",
+      "review": "A failed conversion supplies a zero typed setting argument. The blank Apply notice and the edition-dependent FAON caption have independent UI explanations."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "w890",
+      "role": "edition",
+      "source": "r7-w890-edition.json",
+      "sha256_lf": "37ed0c1432584bae89f27e820cef8e91b3c5a70a2f5fed0b20d72d176a5669e5",
+      "review": "Paired ordinary load-line, gate and voltage captures distinguish request, returned level and later publication."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "w890",
+      "role": "state",
+      "source": "r7-w890-state.json",
+      "sha256_lf": "6c8326126c0b117df251991ddfd6acfc851945f95919d03b8c5517a7a650637e",
+      "review": "Finite display prefixes and synthetic rejection fixtures cover the public import. A request plus an unrelated readback never proves persistence."
+    },
+    {
+      "group": "platform_original",
+      "platform": "trx50",
+      "role": "a-rea",
+      "source": "r7-trx50-a-rea.json",
+      "sha256_lf": "bce5a9e05475dfa160f2eca1ee07d4924d690e0a00f55f6f39849fec5b55460f",
+      "review": "Linux fallback rail selectors and ordinary voltage quantization. Service mode one is an explicit supplied state with no physical activation route established."
+    },
+    {
+      "group": "platform_original",
+      "platform": "trx50",
+      "role": "b-rea",
+      "source": "r7-trx50-b-rea.json",
+      "sha256_lf": "3826b1df9dc5220aa126611aaacaff72ac9e3a20b7224ba65ddcf43fd434e8ec",
+      "review": "Offset write and read names differ on the sampled branch. Register equivalence remains unresolved. A numeric publication also overwrites a caption."
+    },
+    {
+      "group": "platform_original",
+      "platform": "trx50",
+      "role": "c-rea",
+      "source": "r7-trx50-c-rea.json",
+      "sha256_lf": "c27a567d4a485da45d45d55005763056b34ebabeec9d6f1ba3bf5563d0b7c446",
+      "review": "Actual edit/target selection extends two R6 fallback findings across editions. Readback source, overwritten labels and modal order are independent."
+    },
+    {
+      "group": "platform_original",
+      "platform": "trx50",
+      "role": "d-rea",
+      "source": "r7-trx50-d-rea.json",
+      "sha256_lf": "19e6db498851413c4b61690fde39ef8ffdc79edc90ba65a5ca1b3cf9e63e193a",
+      "review": "The named tr5_mb2 form publishes placeholder text, fourteen rail labels and a later Enable value. This shares WRX90E code."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "trx50",
+      "role": "edition",
+      "source": "r7-trx50-edition.json",
+      "sha256_lf": "dd2b18f407608541305751569391ad37bdf18548da966c5facff2096be5f0120",
+      "review": "Both uppercase identities select tr5_mb2. The fallback second Apply has separate builds. The first-button evidence here is ELF only."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "trx50",
+      "role": "state",
+      "source": "r7-trx50-state.json",
+      "sha256_lf": "632490a79af96a0ae83ca44a860fecea15b1654a6f0b8f6ce458fe39ebb669f5",
+      "review": "Held requests, independent Enable bytes, retained labels and model denials do not supply evidence of an additional physical write."
+    },
+    {
+      "group": "platform_original",
+      "platform": "z790",
+      "role": "a-rea",
+      "source": "r7-z790-a-rea.json",
+      "sha256_lf": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059",
+      "review": "Granular ratio signs, table gates and timing labels are read/report behavior. Ratios in this examination are reads."
+    },
+    {
+      "group": "platform_original",
+      "platform": "z790",
+      "role": "b-rea",
+      "source": "r7-z790-b-rea.json",
+      "sha256_lf": "2d1415420ff5c1eaa191a7816102b79039f29780274a0196f2eb2555f1dbf197",
+      "review": "Two PE ring-limit rows consume a hidden core in the masked setting request. Other rows merely parse the field. The post-ready sample and byte-width findings are read-side."
+    },
+    {
+      "group": "platform_original",
+      "platform": "z790",
+      "role": "c-rea",
+      "source": "r7-z790-c-rea.json",
+      "sha256_lf": "b142d2e50b1feaa3b6d8320053a890cfae7d128138b221cdf9e734a16da72245",
+      "review": "Four successful ELF ADL pages use R6 values. R7 confirms text publication sites. The PE numeric page and editor remain unresolved."
+    },
+    {
+      "group": "platform_original",
+      "platform": "z790",
+      "role": "d-rea",
+      "source": "r7-z790-d-rea.json",
+      "sha256_lf": "67559d568d26364d4464dbb363e6b994a404a01c72e1d7973bc47908487a35cb",
+      "review": "VF point scans, signed voltage formatting, repeated show calls and Refresh list behavior are read-only. No settings action was observed."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "z790",
+      "role": "edition",
+      "source": "r7-z790-edition.json",
+      "sha256_lf": "8efe594d5ac3aa6cd2a62a74d68e98aad0ae8e00e0b076d62447faf55f4746cb",
+      "review": "Captures differentiate B ring/Atom and D VF by edition. Four C numeric channel pages are ELF-only."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "z790",
+      "role": "state",
+      "source": "r7-z790-state.json",
+      "sha256_lf": "ac2bf6526c47d6c41040c2d35fcc781fa0d08c45f5c670ab0386f5df314fd575",
+      "review": "Successful and incomplete pages, retained rows, a two-pass empty list and file-size rejections exercise the offline importer."
+    },
+    {
+      "group": "platform_original",
+      "platform": "x870e",
+      "role": "a-rea",
+      "source": "r7-x870e-a-rea.json",
+      "sha256_lf": "502c5e0ea5fd4b2d7a1f54ed305da636aa0b0cc698894b52f10d85a63a0c3ace",
+      "review": "The first matching selector and a pending reply use current firmware state. The latter changes fallback lookup for local mirrors. A physical setting recipient is unestablished."
+    },
+    {
+      "group": "platform_original",
+      "platform": "x870e",
+      "role": "b-rea",
+      "source": "r7-x870e-b-rea.json",
+      "sha256_lf": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1",
+      "review": "Sampling and publication can give a newer current policy word alongside an earlier mean. The independent applied-setting readback remains unverified."
+    },
+    {
+      "group": "platform_original",
+      "platform": "x870e",
+      "role": "c-rea",
+      "source": "r7-x870e-c-rea.json",
+      "sha256_lf": "2b7f4f280a9decbb6a4d57c04eeeb5f1ad1b985383c55300dcf4bffb05587930",
+      "review": "The gated zero participates in a later counter average. Timing, physical event identity and mapping are unresolved."
+    },
+    {
+      "group": "platform_original",
+      "platform": "x870e",
+      "role": "d-rea",
+      "source": "r7-x870e-d-rea.json",
+      "sha256_lf": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8",
+      "review": "Two providers read the first supported descriptor. Ignoring its declared size reobserves R4. The physical pointer is never dereferenced."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "x870e",
+      "role": "edition",
+      "source": "r7-x870e-edition.json",
+      "sha256_lf": "bbdd79e56dcb5af2eac0aa6581d5cbb05411ce7d80b717d175db5a576389da5b",
+      "review": "Application routes are identity context. SMU/MP5 and HOB projections come from separate offline evidence. No same-boot correlation or MP5 commit."
+    },
+    {
+      "group": "state_or_edition",
+      "platform": "x870e",
+      "role": "state",
+      "source": "r7-x870e-state.json",
+      "sha256_lf": "4751673bfd2fdd76215ee382d50214887771bf3216fa059b7a990ff0b9a0b9b0",
+      "review": "Incomplete, denied, wrap and provenance inputs were supplied only to bounded project parsers. Model success establishes no applied setting."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "ioctl",
+      "source": "r7-global-ioctl-rea.json",
+      "sha256_lf": "92ad19caa18f0feca1db38ae8b751d633308f74ee6c13ee1aae5b005f50f14aa",
+      "review": "Module metadata and anonymous token reads. Fault/errno cases belong to the port. Kernel write behavior is unmeasured."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "ec",
+      "source": "r7-global-ec-rea.json",
+      "sha256_lf": "59afbcf30021bad8073be03c447a6577f6e687f7fdb66c8f2922b68a36cfddb0",
+      "review": "Shared byte/word read completions and finite returned data on W790/W890. The archival write-side retry is outside this R7 comparison."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "smbus",
+      "source": "r7-global-smbus-rea.json",
+      "sha256_lf": "0de4dbe0f47133e734e51371fa81c5abc98a8cbcaa5d33e5baa08cfe1bb7ee8d",
+      "review": "Fixed byte, word and four-byte block telemetry readers. Reissues, deadlines and returned data use the same inherited helper families."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "registers",
+      "source": "r7-global-registers-rea.json",
+      "sha256_lf": "75fef60bb1c0b5528903769426c16d2c0d22117a28e869199a1e1e6a8f9e616e",
+      "review": "Named PCI identity, timing DWORDs and thermal target reads. No setting operation."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "route",
+      "source": "r7-global-route-rea.json",
+      "sha256_lf": "19d64190a46113b9795b64ee3fd7d0c8f8e56056ef59105241bf8fc52b321af2",
+      "review": "The common board route admits different constructors depending on captured platform predicates. Showing a W790 menu on Z790 is not a write witness."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "init",
+      "source": "r7-global-init-rea.json",
+      "sha256_lf": "317483e6b30fe48b1e45a0598049132866b4528a0fc2d8a689bb6bd9e16f2c3b",
+      "review": "Central-widget action removal and a missing-SDK diagnostic relate to startup presentation and dependency ordering."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "profiles",
+      "source": "r7-global-profiles-rea.json",
+      "sha256_lf": "e8c41ab0514166a0e37d3a96763726e6e1ab2d5bd2dc1562210b720c26869cbc",
+      "review": "Save and Load touch simulated profile files. A false flush callback proceeds to close. File persistence and hardware submission were not observed."
+    },
+    {
+      "group": "global_original",
+      "platform": "global",
+      "role": "dialogs",
+      "source": "r7-global-dialogs-rea.json",
+      "sha256_lf": "96da8624076467b02ea4557ed222a508899110e6bfad5960e499cc70b9251e81",
+      "review": "Modal lifetime and refresh order explain success notices. The dialog record contains no numeric-backend calls or physical file opens."
+    }
+  ]
+}

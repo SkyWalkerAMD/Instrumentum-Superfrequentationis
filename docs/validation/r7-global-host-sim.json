@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "track": "global-host",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "original_executed_natively": false,
+  "public_interface": {
+    "board": "global",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli": "octool-cli board-panel-decode --file <capture>",
+    "source_entry": "decodeR7GlobalHost",
+    "editable": false,
+    "shared_predicate": "hostBridgeSelectsAdl(uint16_t vendor, uint16_t device)"
+  },
+  "sources": {
+    "application": {
+      "elf": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "identity": "0x378b30",
+        "thermal": "0x3712f0",
+        "timing_report": "0x8aa9e0"
+      },
+      "windows": {
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "identity": "0x2780a0",
+        "thermal": "0x25f290",
+        "timing_report": "0x938f80"
+      }
+    },
+    "linux_gui_token_site": {
+      "rva": "0x36e0dc",
+      "end_exclusive": "0x36e0fd",
+      "consumer": "initilize_kernel_driver"
+    },
+    "packaged_modules": {
+      "peter_kernel.ko": {
+        "sha256": "4538764d874c39641106f8e3b3d97f0e6a6b02f1d27ba538e79dea1472b4a026",
+        "version": "1.0.0",
+        "read_text_offset": "0x1350"
+      },
+      "peter_kernel_new.ko": {
+        "sha256": "405b5a59b1a80a21e246f9cae90c112a232574978097a0aeaaafb8f71581322f",
+        "version": "1.0.0",
+        "read_text_offset": "0x1380"
+      },
+      "peter_kernel_old.ko": {
+        "sha256": "955be8f274f831d77ae259cad45a19ad663f3c62de93c0b565c3d35cc2c8d975",
+        "version": "1.0.0",
+        "read_text_offset": "0x1240"
+      }
+    },
+    "port_source_sha256_lf": {
+      "port/abi/octool_hwio_caps.h": "a23d727f3c1e92611dcf2da13ee36dc3a5c8b9e2bab1e256fce1a019d666fe1d",
+      "port/hal/octool_hwio.c": "0fc53c90c814efcca41be7c86bf2013ab4e3207857080411ae9e5f3d013ba3a1",
+      "port/kmod/octool_hwio.c": "37b2cf6c463b6a182d254969aadf8f988a93c7537ec20e4393f83eb2742bb6e7"
+    },
+    "reports_sha256": {
+      "docs/validation/r7-global-registers-rea.json": "75fef60bb1c0b5528903769426c16d2c0d22117a28e869199a1e1e6a8f9e616e",
+      "docs/validation/r7-global-ioctl-rea.json": "92ad19caa18f0feca1db38ae8b751d633308f74ee6c13ee1aae5b005f50f14aa"
+    }
+  },
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/r7-global-host-module-version.json",
+      "sha256": "4ace53b6f65d2a395dbc5c639de4e7e4f0fca2b98e86936b2210ab7f1374b3fa",
+      "action": "linux-module-version",
+      "pci_vendor": 0,
+      "field_raw": {
+        "module_version": "1.0.0",
+        "module_source": "peter_kernel_new.ko",
+        "caps_callback": "absent"
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-token.json",
+      "sha256": "6fabbe09a6cfc50531a50f28ad4b21e7796a084bb8c1a4743c4bbd714691755b",
+      "action": "linux-token-first-read",
+      "pci_vendor": 0,
+      "field_raw": {
+        "read_status": "ok",
+        "native_length": "4096",
+        "token_captured_bytes": "8",
+        "gui_token": "0x0000000000000007"
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-caps.json",
+      "sha256": "91431bbf64325563a9e54950d0b2eed93710b2010be6532e369eff1b332322c9",
+      "action": "linux-port-caps-v1",
+      "pci_vendor": 0,
+      "field_raw": {
+        "hal_status": "0",
+        "caps_size": "32",
+        "validated_features": "0x000000000000002f",
+        "published_token": "0xfedcba9876543210"
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-caps-kernel.json",
+      "sha256": "0bd2c26b27984390d8ba8224dab531f65a8da328f97b871e9cb306200ca04024",
+      "action": "linux-port-caps-v1",
+      "pci_vendor": 0,
+      "field_raw": {
+        "kernel_status": "0",
+        "caps_version": "1",
+        "caps_features": "0x000000000000003f",
+        "query_native_length": ""
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-caps-short.json",
+      "sha256": "9382d911267da1046a7132d8bdeb8d282e0b5afa6fa94cff0c2a6fb9afc9d549",
+      "action": "linux-port-caps-v1",
+      "pci_vendor": 0,
+      "field_raw": {
+        "token_native_length": "7",
+        "validated_features": "0x000000000000002f",
+        "hal_status": "-5",
+        "transport_installed": "false",
+        "published_token": ""
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-identity.json",
+      "sha256": "999b1c25926ab0303bd46ce8384ec817bf6cddbad3f6fd5020107470ad5ac433",
+      "action": "host-bridge-identity",
+      "pci_vendor": 32902,
+      "field_raw": {
+        "host_bridge_vendor": "32902",
+        "host_bridge_device": "42752",
+        "adl_selected": "true"
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-timings.json",
+      "sha256": "7b920e50585c71c8d77deba7865cc4ad090625fba1d57f18b2cdd872b4b67f15",
+      "action": "adl-timing-reads",
+      "pci_vendor": 32902,
+      "field_raw": {
+        "timing_bank": "0",
+        "adl_trfc": "512",
+        "adl_trefi": "31200",
+        "adl_trefi_native_length": ""
+      },
+      "editable": false
+    },
+    {
+      "path": "analysis/fixtures/r7-global-host-thermal.json",
+      "sha256": "41a5f9003ae5536f52049d15fcfe96c9e6055a2602c5eab56fce71eb2a3d7ed2",
+      "action": "default-tcc-target",
+      "pci_vendor": 32902,
+      "field_raw": {
+        "default_tcc": "100",
+        "default_tcc_status": "ok",
+        "default_tcc_captured_bytes": "3",
+        "default_tcc_native_length": "8",
+        "default_tcc_native_extent": "full",
+        "default_tcc_complete_ok": "false"
+      },
+      "editable": false
+    }
+  ],
+  "semantics": [
+    "linux-module-version reports .modinfo versions for three original editions. project-port reports the module source version. The wire ABI version is a separate field in linux-port-caps-v1.",
+    "linux-token-first-read preserves the requested capacity, signed kernel return, returned length and up to eight explicit little-endian bytes. The original GNU/Linux application consumes an opaque u64 from its 4096-byte request. A complete zero token remains visible.",
+    "linux-port-caps-v1 separates the kernel return from the HAL libc result/errno. The metadata ioctl has no native byte count. Buffer contents, declared size, known/unknown feature bits, validated features, private HAL result and published token are represented separately. Short token reads return -EIO after feature validation.",
+    "host-bridge-identity checks the Intel vendor before the named device observation. The shared predicate accepts 4648, 4660, 4668 and the closed a700..a780 device interval. Unconfirmed observations retain their captured values.",
+    "adl-timing-reads records independent tRFC and tREFi results for bank 0 or 1 and original ordinals 2 and 3. It extracts bits 30..18 of the first DWORD and 17..0 of the second. default-tcc-target extracts bits 23..16 without filling any missing suffix bytes.",
+    "Named result statuses are ok, error, unknown, pending, unavailable and not_attempted. Captured prefix length, native length and original field value have separate output fields. Known zero lengths differ from unreported lengths. A pending, unavailable or unattempted observation carries no bytes or native count."
+  ],
+  "implementation_sha256": {
+    "gui/core/r7_global_host.cpp": "56729552165cefa4e855fcc12c228bfd680eb7b6ab1a9bf428555cf7b9f7d00a",
+    "gui/core/r7_global_host.h": "fc018207ba7e4738c26f4fbe1370b894ac965c7105828d45f5b47658e3969e81",
+    "gui/tests/r7_global_host_core_test.cpp": "c81cfbbc6ef9d06cc4840d8b5c21cd56f0c24a8a515e3f242bce79f0cd89435d"
+  },
+  "verification": {
+    "dispatcher": "The role-local build used ef08469 board_panel.cpp plus the six registered global read-only actions. The in-repository dispatcher belongs to the shared integration track.",
+    "edition_register_comparison": {
+      "original_app_scenarios": 70,
+      "ported_captures": 50,
+      "note": "Each of the 20 port timing captures contains two independently replayed original rows. Each edition also supplied seven identity and eight thermal cases."
+    },
+    "original_pci_edges": {
+      "original_calls": 40,
+      "original_instructions": 694,
+      "distinct_input_pairs": 20,
+      "vendors": [
+        "0x8086",
+        "0x1022"
+      ],
+      "devices": [
+        "0x4647",
+        "0x4648",
+        "0x4660",
+        "0x4668",
+        "0x4669",
+        "0xa6ff",
+        "0xa700",
+        "0xa77f",
+        "0xa780",
+        "0xa781"
+      ],
+      "sample_sha256": "6d6988ebb4ebfb289c458fdc6ff0c21629878e7220337554c628a143d6504158",
+      "method": "Two editions times two vendors times ten boundary devices compared against the compiled shared C++ selector. Four Intel devices were also present in the main report."
+    },
+    "bounded_register_states": 140,
+    "source_versions": 4,
+    "original_module_first_reads": 12,
+    "original_gui_token_publications": 9,
+    "compiled_current_project_c_cases": {
+      "kernel_token": 6,
+      "kernel_caps": 6,
+      "private_hal_negotiation": 25
+    },
+    "additional_partial_result_captures": 81,
+    "core_per_compiler": {
+      "direct_accepted": 333,
+      "public_fixtures": 8,
+      "rejected_direct": 32,
+      "rejected_public_edits": 8,
+      "total": 381
+    },
+    "compilers": [
+      "Windows Clang 23.1.7, C++11, -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+      "Windows MSVC 19.44.35230.0, /std:c++14 /W4 /WX /MT",
+      "Ubuntu GCC 13.3.0, product compiled with -Wall -Wextra -Werror; test compiled with -Wconversion -Wsign-conversion as well"
+    ],
+    "linux_guest": {
+      "network_interfaces": [
+        "lo"
+      ],
+      "hardware_passed_through": false,
+      "verified_source_and_fixture_files": 193,
+      "cli_sha256": "65c5ca6d9cfd0a36e0b83908324dc59d085d8c107c9426f3a31ad9886c94ab2c",
+      "real_cli_processes": 16,
+      "accepted_cli_inputs": 8,
+      "rejected_cli_edits": 8,
+      "qt": "Qt 5.15.13 on XCB under Xvfb, eight successful file dialog imports, matching raw/display fields and disabled Apply in one MemoryBoardPanel instance"
+    }
+  },
+  "unresolved": [
+    "Version information identifies the selected packaged object or the pinned port source. A supported capability bit identifies an implemented command family.",
+    "The packaged modules have no ioctl entry in the inspected file_operations objects. Their runtime errno was not measured. The port HAL status represents private module transport negotiation.",
+    "The original first-read model covers file position zero with the tested capacities 8 and 4096. The port capture caps requested length at 4096. No subsequent-position or original fault path was exercised.",
+    "Native length may be missing even when an application receives a complete scalar. The PE callbacks and ELF consumer do not establish an OS byte count. Physical data, timing correlation and controller snapshot atomicity remain unmeasured.",
+    "Partial-capture statuses, lengths and explicit payloads are port-side observations. Whole-window timing publication and other timing rows are outside this decoder."
+  ]
+}

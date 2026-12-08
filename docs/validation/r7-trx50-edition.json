@@ -1,0 +1,341 @@
+{
+  "schema": "octool.r7.trx50-edition.v1",
+  "platform": "TRX50",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "method": "Original successful menu, constructor, Qt metacall, button and refresh instruction paths replay in Unicorn. The bundled original executable is never started. The separate C++ process reads a full capture for each comparison through decodeBoardPanelCapture. No saved original output or product-output constants supply the expected event lists. Fourteen cached readouts from a verified C++ acquisition feed a second C++ publication call, which is compared to the live PE callback snapshots at six boundaries.",
+  "sources": {
+    "ELF": {
+      "path": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "fallback_qt_dispatch": "0xa797a0",
+      "fallback_ctor": "0x9c7100",
+      "first_apply": "0x9c7460",
+      "second_apply": "0x9c8480",
+      "fallback_refresh": "0x9c63d0",
+      "named_dispatch": "0xa79950",
+      "named_refresh": "0x9cd670",
+      "named_publication": "0x9cdb63"
+    },
+    "PE": {
+      "path": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "fallback_qt_dispatch_rva": "0xd9db40",
+      "second_apply_rva": "0xce03c0",
+      "fallback_refresh_rva": "0xce1390",
+      "named_dispatch_rva": "0xd9dcc0",
+      "named_refresh_rva": "0xce67a0",
+      "named_publication_rva": "0xce70ca"
+    },
+    "PE_Qt5Core": {
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "unsigned_decimal_conversion_rva": "0xb68a0"
+    },
+    "cpp_probe": "analysis/tools/r6-workstation-boundary-probe.cpp + cli/json.cpp + octool_core"
+  },
+  "verification_scope": "The recorded probe uses the production decoders and a private ef08469 public dispatcher with the seven relevant actions registered. The same comparison accepts an integrated build of the public probe after central registration. The desktop GUI and CLI process are outside this measurement.",
+  "menus": {
+    "Pro WS TRX50-SAGE WIFI": {
+      "elf": {
+        "panel": "tr5_mb2",
+        "constructor_call": "0x8ee65e",
+        "matched_bdf": -1,
+        "additional_panels": []
+      },
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_call": "0xbdc660",
+        "root_device_id": "0x0",
+        "observation_boundary": "first board constructor"
+      }
+    },
+    "Pro WS trx50-SAGE WIFI": {
+      "elf": {
+        "panel": "tr5_mb",
+        "constructor_call": "0x8ee71b",
+        "matched_bdf": 0,
+        "additional_panels": [
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ]
+      },
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_call": "0xbdc6a6",
+        "root_device_id": "0x14a4",
+        "observation_boundary": "first board constructor"
+      }
+    }
+  },
+  "counts": {
+    "original_successful_menu_dispatches": 4,
+    "original_operation_scenarios_by_track_and_edition": {
+      "A/elf": 10,
+      "B/elf": 96,
+      "C/elf": 16,
+      "C/pe": 16,
+      "D/elf": 12,
+      "D/pe": 12
+    },
+    "original_operation_scenarios": 162,
+    "original_auxiliary": {
+      "A_ordinary_constructors": 2,
+      "A_selector_initializer": 1,
+      "B_constructors_including_initial_refresh": 96,
+      "C_constructor_presence_slices": 8,
+      "D_startup_retranslations": 2
+    },
+    "normal_cpp_calls_by_track_and_edition": {
+      "A/elf": {
+        "cpp_calls": 10,
+        "compared_output_records": 240,
+        "panel_checks": 10
+      },
+      "B/elf": {
+        "cpp_calls": 96,
+        "compared_output_records": 3656,
+        "panel_checks": 96
+      },
+      "C/elf": {
+        "cpp_calls": 16,
+        "compared_output_records": 904,
+        "panel_checks": 16
+      },
+      "C/pe": {
+        "cpp_calls": 16,
+        "compared_output_records": 912,
+        "panel_checks": 16
+      },
+      "D-publication/pe": {
+        "cpp_calls": 72,
+        "compared_output_records": 2448,
+        "panel_checks": 72
+      },
+      "D/elf": {
+        "cpp_calls": 12,
+        "compared_output_records": 204,
+        "panel_checks": 12
+      },
+      "D/pe": {
+        "cpp_calls": 12,
+        "compared_output_records": 204,
+        "panel_checks": 12
+      }
+    },
+    "normal_cpp_calls": 234,
+    "compared_output_records": 8568,
+    "model_only_rejections_and_reloads": 10,
+    "total_cpp_calls": 244,
+    "source_only_scenarios": 0,
+    "hardware_transactions": 0
+  },
+  "counting": "Each complete ordinary slot/constructor episode is one original operation scenario. B also executes its opening constructor and C executes a presence slice once per probe pair. D's PE acquisition and the six publication snapshots reuse the same original refresh. Output records are normalized setter, getter, routing-detail or state rows. Menu checks are separate. A reload of a valid C++ capture after an application-only rejection is counted only as a reload.",
+  "original_instrumentation": {
+    "B_ELF": {
+      "routine_counters": 6,
+      "instruction_visits_within_those_routines": 219782,
+      "distinct_instruction_starts_within_those_routines": 2079
+    },
+    "C_ELF": {
+      "hashed_function_spans": 6,
+      "named_controls_checked": 23,
+      "instruction_anchors_also_executed": 31,
+      "instruction_anchors_checked_only_statically": 0,
+      "instruction_visits_inside_instrumented_panel_ranges": 10826,
+      "distinct_instruction_starts_inside_ranges": 941
+    },
+    "C_PE": {
+      "hashed_function_spans": 6,
+      "named_controls_checked": 23,
+      "instruction_anchors_also_executed": 37,
+      "instruction_anchors_checked_only_statically": 0,
+      "instruction_visits_inside_instrumented_panel_ranges": 9776,
+      "distinct_instruction_starts_inside_ranges": 834
+    },
+    "D_ELF": {
+      "fixed_byte_windows": 6,
+      "distinct_instruction_starts_inside_instrumented_ranges": 615,
+      "instruction_visits_inside_ranges": 6696
+    },
+    "D_PE": {
+      "fixed_byte_windows": 7,
+      "distinct_instruction_starts_inside_instrumented_ranges": 830,
+      "instruction_visits_inside_ranges": 6422
+    }
+  },
+  "tracks": {
+    "A": "ELF fallback independent parent/standalone voltage sources, constructor/default and explicitly captured service selection, five voltage/offset text publications, normal two-editor Apply and readback.",
+    "B": "ELF fallback first Apply, both controller selections, initial and post-modal display, original named writer calls, form state, D2 visibility, TMC and the overwritten Core1 Offset caption.",
+    "C": {
+      "elf/6c-0": {
+        "lineEdit_15_conversion": [
+          "lineEdit_13",
+          7
+        ],
+        "loadline_readback_label_32": "6",
+        "last_two_offset_setters": [
+          [
+            "label_47",
+            "15"
+          ],
+          [
+            "label_49",
+            "35"
+          ]
+        ],
+        "parent_followups": []
+      },
+      "elf/6c-1": {
+        "lineEdit_15_conversion": [
+          "lineEdit_15",
+          5
+        ],
+        "loadline_readback_label_32": "8",
+        "last_two_offset_setters": [
+          [
+            "label_47",
+            "25"
+          ],
+          [
+            "label_49",
+            "35"
+          ]
+        ],
+        "parent_followups": []
+      },
+      "pe/6c-0": {
+        "lineEdit_15_conversion": [
+          "lineEdit_13",
+          7
+        ],
+        "loadline_readback_label_32": "4",
+        "last_two_offset_setters": [
+          [
+            "label_47",
+            "15"
+          ],
+          [
+            "label_47",
+            "35"
+          ]
+        ],
+        "parent_followups": [
+          "lineEdit_10",
+          "lineEdit_14"
+        ]
+      },
+      "pe/6c-1": {
+        "lineEdit_15_conversion": [
+          "lineEdit_15",
+          5
+        ],
+        "loadline_readback_label_32": "8",
+        "last_two_offset_setters": [
+          [
+            "label_47",
+            "25"
+          ],
+          [
+            "label_47",
+            "35"
+          ]
+        ],
+        "parent_followups": [
+          "lineEdit_10",
+          "lineEdit_14"
+        ]
+      }
+    },
+    "D": {
+      "open": {
+        "different_labels": [],
+        "label_8": {
+          "elf": "1045",
+          "pe": "1045"
+        },
+        "label_12": {
+          "elf": "1080",
+          "pe": "1080"
+        },
+        "enable": {
+          "elf": true,
+          "pe": true
+        }
+      },
+      "empty": {
+        "different_labels": [
+          "label_8",
+          "label_9",
+          "label_10",
+          "label_11",
+          "label_12",
+          "label_14",
+          "label_25",
+          "label_40",
+          "label_42",
+          "label_47",
+          "label_48",
+          "label_20",
+          "label_27"
+        ],
+        "label_8": {
+          "elf": "1095",
+          "pe": "1045"
+        },
+        "label_12": {
+          "elf": "1145",
+          "pe": "1080"
+        },
+        "enable": {
+          "elf": false,
+          "pe": false
+        }
+      },
+      "three-edits": {
+        "different_labels": [
+          "label_8",
+          "label_9",
+          "label_10",
+          "label_11",
+          "label_14",
+          "label_25",
+          "label_40",
+          "label_47",
+          "label_48",
+          "label_27"
+        ],
+        "label_8": {
+          "elf": "1095",
+          "pe": "1045"
+        },
+        "label_12": {
+          "elf": "1145",
+          "pe": "1145"
+        },
+        "enable": {
+          "elf": false,
+          "pe": false
+        }
+      }
+    }
+  },
+  "model_only": {
+    "cases": [
+      "fallback-rail-apply/source",
+      "fallback-first-apply/source",
+      "mb2-named-publication/original_os",
+      "fallback-vrm-refresh/readbacks",
+      "mb2-named-publication/completed_events"
+    ],
+    "rejections": 5,
+    "healthy_reloads_matching_full_previous_cpp_result": 5,
+    "original_calls": 0
+  },
+  "normal_comparisons_sha256": "218aadfdb1aa7a92b4d8f4ca043309fc93fefb9ea5340cca687f32229dc57237",
+  "limits": [
+    "The fallback A rail protocol, voltage quantization and B first Apply button were measured only on the fixed ELF. The PE second Apply's nested refresh confirms some shared fields but does not establish those separate operations.",
+    "A selector of one exercises a captured conditional branch. A physical UI path selecting it is unverified.",
+    "The named Windows acquisition is edit-gated and its post-cache publication accepts Windows snapshots. The named Linux model uses its existing full-refresh action with fresh rail readings and mock clock bytes.",
+    "The C upper-voltage inputs are already displayed values. Eight LL/OCP readers and two offset publications are verified separately against original typed calls. Timings, screen repaints, driver semantics, electrical readback and real-hardware acceptance are unmeasured."
+  ]
+}

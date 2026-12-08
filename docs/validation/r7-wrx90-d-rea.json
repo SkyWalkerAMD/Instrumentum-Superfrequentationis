@@ -1,0 +1,2720 @@
+{
+  "schema": "octool.r7.wrx90.d.v1",
+  "platform": "WRX90E",
+  "track": "D",
+  "baseline": "ef08469",
+  "action": "ecram-viewer-lifecycle",
+  "hardware_accessed": false,
+  "originals": {
+    "elf": "dist/octool-linux.zip!octool-linux/octool",
+    "pe": "../octool-windows/Tool.exe",
+    "bundled_qt_core": "../octool-windows/Qt5Core.dll"
+  },
+  "baseline_comparison": "R6 WRX90E B ends at a different motherboard panel. R7 inventory identified the independent action and R7 B owns page publication. This report covers the window lifetime around that view.",
+  "evidence_method": "Native x86-64 application control flow runs in isolated Unicorn memory. Both QTimer implementations run their own construction, start, matching/nonmatching event tests and destruction. The accepted-close ELF Qt suffix clears its delete-on-close bit and calls deleteLater on the viewer. Windows timer imports are bound to its bundled Qt5Core.dll by matching IAT and export symbols. QObject registration/cancellation/signal delivery, Qt object storage, fonts, translation fallback, visibility and scheduling are modeled. Refresh returns at its entry. The bank callback and PE worker page body are opaque fixture boundaries.",
+  "lifecycle_facts": [
+    "The separate action always allocates a top-level viewer. Its eight child widgets share the viewer parent. The form title is set twice. Offset and Value start at the QLineEdit default, Bank is explicitly 0.",
+    "Both menus call show before setting WA_QuitOnClose and WA_DeleteOnClose. Each window connects its own 2000 ms repeating CoarseTimer. ELF passes the viewer as timer parent. PE passes a null parent and starts an embedded QThread at priority 7.",
+    "Both closeEvent implementations return with the opaque event unchanged. Their deleting destructors disconnect the same timeout/refresh pair, explicitly delete the timer, and release the form before the QWidget destructor.",
+    "The PE file initializes its shared run and completion bytes to 1,1. Reader entry clears completion; the deleting destructor clears run. The ordinary menu and constructor leave run clear on reopen: the new reader returns with completion set before the first sweep, while the new timer can still route refreshes.",
+    "In the simulated two-window sequence, both PE readers take the same process-global run gate. Both Qt timers are independent. The surviving viewer continues receiving timer callbacks after the first one closes."
+  ],
+  "qt_enum_source": {
+    "image": "elf",
+    "qt_meta_data_Qt": "0x18c0900",
+    "qt_meta_stringdata_Qt": "0x18c3780",
+    "values": {
+      "WidgetAttribute": {
+        "55": "WA_DeleteOnClose",
+        "76": "WA_QuitOnClose"
+      },
+      "TimerType": {
+        "1": "CoarseTimer"
+      }
+    }
+  },
+  "counts": {
+    "elf": {
+      "process_sequences": 3,
+      "original_menu_opens": 6,
+      "original_close_handlers": 6,
+      "original_deleting_destructors": 6,
+      "original_timer_slot_routes": 7,
+      "matched_native_timer_events": 7,
+      "unmatched_native_timer_events": 3,
+      "reader_starts": 0,
+      "worker_post_sweep_returns": 0,
+      "pinned_executable_instruction_executions": 4217,
+      "bundled_qt_dll_instruction_executions": 0,
+      "original_instruction_executions": 4217,
+      "original_distinct_instruction_starts": 689,
+      "code_spans": 14,
+      "original_literal_addresses": 19,
+      "anchored_instruction_windows": 23,
+      "native_accepted_close_deleteLater_calls": 6,
+      "named_children_per_form": 8
+    },
+    "pe": {
+      "process_sequences": 3,
+      "original_menu_opens": 6,
+      "original_close_handlers": 6,
+      "original_deleting_destructors": 6,
+      "original_timer_slot_routes": 7,
+      "matched_native_timer_events": 7,
+      "unmatched_native_timer_events": 3,
+      "reader_starts": 6,
+      "worker_post_sweep_returns": 4,
+      "pinned_executable_instruction_executions": 3667,
+      "bundled_qt_dll_instruction_executions": 492,
+      "original_instruction_executions": 4159,
+      "original_distinct_instruction_starts": 690,
+      "code_spans": 14,
+      "original_literal_addresses": 19,
+      "anchored_instruction_windows": 36,
+      "native_accepted_close_deleteLater_calls": 0,
+      "named_children_per_form": 8
+    }
+  },
+  "results": {
+    "elf": {
+      "source": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "code": {
+          "menu": {
+            "rva": "0x8e6ee0",
+            "length": 85,
+            "sha256": "cc3aa4a744336967d63d0fe8c4b3bdea49633c8cfdb07a8edf8ac725937d95eb",
+            "executed": 138,
+            "distinct_instruction_starts": 23
+          },
+          "constructor": {
+            "rva": "0x698460",
+            "length": 379,
+            "sha256": "7a261dc0361ea4b5776ba14d6b2d31c74553e9f526c161b10a9c798b33383cad",
+            "executed": 534,
+            "distinct_instruction_starts": 89
+          },
+          "setup": {
+            "rva": "0x697be0",
+            "length": 1621,
+            "sha256": "284af4ace654b4b31d727d5dee96e399795d39a0383e7fe05d18c4d4a62eddba",
+            "executed": 2022,
+            "distinct_instruction_starts": 337
+          },
+          "translate": {
+            "rva": "0x697970",
+            "length": 435,
+            "sha256": "780dab2b9b47ad69d922abef5b23dd73b85116009014a2f1047e2070b79c6bca",
+            "executed": 606,
+            "distinct_instruction_starts": 101
+          },
+          "close": {
+            "rva": "0x698c10",
+            "length": 5,
+            "sha256": "7d404f20c563df12c54c5be5bd63f49759a02ed5507df5d1b4f512735dc1e703",
+            "executed": 12,
+            "distinct_instruction_starts": 2
+          },
+          "dispatch": {
+            "rva": "0xa77f50",
+            "length": 69,
+            "sha256": "5231a19e4ca93bc3bcc4080dd37709d2fd1a4959af472ff99fe6f94c6eea37f7",
+            "executed": 106,
+            "distinct_instruction_starts": 15
+          },
+          "deleting_destructor": {
+            "rva": "0x6986d0",
+            "length": 27,
+            "sha256": "a07738c25ad6f8fcdaf619a65bc3d859742a39f25a522bab7714c1d79e8f4bf5",
+            "executed": 48,
+            "distinct_instruction_starts": 8
+          },
+          "destructor": {
+            "rva": "0x698650",
+            "length": 101,
+            "sha256": "715f720bd2d1f2ba8e204292015749bb40feb97cad7faf657edd814afd993a91",
+            "executed": 156,
+            "distinct_instruction_starts": 26
+          },
+          "QTimer_constructor": {
+            "rva": "0x153a470",
+            "length": 56,
+            "sha256": "8362a2462c2ece68604ad03df26df31cd392d76dfa50f50ea0a8f6a5876fef3b",
+            "executed": 90,
+            "distinct_instruction_starts": 15
+          },
+          "QTimer_start": {
+            "rva": "0x153a500",
+            "length": 85,
+            "sha256": "69f4715e5f7d23119515b340162f043c2fa0685975c6fef8666e5486c15b595a",
+            "executed": 132,
+            "distinct_instruction_starts": 22
+          },
+          "QTimer_timerEvent": {
+            "rva": "0x1539f10",
+            "length": 157,
+            "sha256": "b4d67e4d5afe6fe7ddf349fd93586b2b9d2ab468d3a591951090c37c706104f1",
+            "executed": 217,
+            "distinct_instruction_starts": 25
+          },
+          "QTimer_deleting_destructor": {
+            "rva": "0x153a080",
+            "length": 60,
+            "sha256": "d9a4567beeacc4a4c094fdc4e935e9768ff12979ca7bfb5dc1a33db9e9a58966",
+            "executed": 96,
+            "distinct_instruction_starts": 16
+          },
+          "accepted_close_attribute_test": {
+            "rva": "0xd3d1ed",
+            "length": 28,
+            "sha256": "8eba7b94fb7d70e6a61fd9c5363b8c62a110ab1731a71ae5479b8f234347533c",
+            "executed": 24,
+            "distinct_instruction_starts": 4
+          },
+          "accepted_close_deleteLater": {
+            "rva": "0xd3d3d0",
+            "length": 30,
+            "sha256": "2f3ed2a40c2f0c9eae89f774255238300285f1859e240e01d90ede5d5cfde115",
+            "executed": 36,
+            "distinct_instruction_starts": 6
+          }
+        },
+        "literal_references": {
+          "0x15ea1e4": {
+            "text": "Write",
+            "bytes": "577269746500"
+          },
+          "0x162d740": {
+            "text": "label_2",
+            "bytes": "6c6162656c5f3200"
+          },
+          "0x162d7c3": {
+            "text": "2timeout()",
+            "bytes": "3274696d656f7574282900"
+          },
+          "0x162db20": {
+            "text": "Form",
+            "bytes": "466f726d00"
+          },
+          "0x162dbf2": {
+            "text": "lineEdit",
+            "bytes": "6c696e654564697400"
+          },
+          "0x162dbfb": {
+            "text": "lineEdit_2",
+            "bytes": "6c696e65456469745f3200"
+          },
+          "0x162dc06": {
+            "text": "lineEdit_3",
+            "bytes": "6c696e65456469745f3300"
+          },
+          "0x162dc6d": {
+            "text": "pushButton_2",
+            "bytes": "70757368427574746f6e5f3200"
+          },
+          "0x162dd02": {
+            "text": "label_3",
+            "bytes": "6c6162656c5f3300"
+          },
+          "0x1637885": {
+            "text": "textBrowser",
+            "bytes": "7465787442726f7773657200"
+          },
+          "0x163789d": {
+            "text": "1refreshit()",
+            "bytes": "31726566726573686974282900"
+          },
+          "0x163c27c": {
+            "text": "label",
+            "bytes": "6c6162656c00"
+          },
+          "0x163fa84": {
+            "text": "rw_ecram",
+            "bytes": "72775f656372616d00"
+          },
+          "0x163fa8d": {
+            "text": "Offset Hex",
+            "bytes": "4f66667365742048657800"
+          },
+          "0x163fa98": {
+            "text": "Value Hex",
+            "bytes": "56616c75652048657800"
+          },
+          "0x163faa2": {
+            "text": "Bank Hex",
+            "bytes": "42616e6b2048657800"
+          },
+          "0x163faab": {
+            "text": "Courier 10 Pitch",
+            "bytes": "436f757269657220313020506974636800"
+          },
+          "0x163fabc": {
+            "text": "RW IOPort",
+            "bytes": "525720494f506f727400"
+          },
+          "0x164c6b7": {
+            "text": "0",
+            "bytes": "3000"
+          }
+        },
+        "data": {
+          "widget_deleting_destructor": {
+            "rva": "0x1c27bd8",
+            "bytes": "d086690000000000"
+          },
+          "widget_closeEvent": {
+            "rva": "0x1c27cc0",
+            "bytes": "108c690000000000"
+          },
+          "QTimer_deleting_destructor": {
+            "rva": "0x1c6d9e0",
+            "bytes": "80a0530100000000"
+          },
+          "QTimer_timerEvent": {
+            "rva": "0x1c6d9f8",
+            "bytes": "109f530100000000"
+          },
+          "QTimer_initial_id_and_interval": {
+            "rva": "0x17dd0b8",
+            "bytes": "ffffffff00000000"
+          }
+        },
+        "instructions": [
+          {
+            "rva": "0x8e6efd",
+            "bytes": "e85e15dbff",
+            "mnemonic": "call",
+            "operands": "0x698460",
+            "executions": 6
+          },
+          {
+            "rva": "0x8e6f05",
+            "bytes": "e8b68e4500",
+            "mnemonic": "call",
+            "operands": "0xd3fdc0",
+            "executions": 6
+          },
+          {
+            "rva": "0x8e6f17",
+            "bytes": "e8d4e74400",
+            "mnemonic": "call",
+            "operands": "0xd356f0",
+            "executions": 6
+          },
+          {
+            "rva": "0x8e6f30",
+            "bytes": "e9bbe74400",
+            "mnemonic": "jmp",
+            "operands": "0xd356f0",
+            "executions": 6
+          },
+          {
+            "rva": "0x69848d",
+            "bytes": "41c6453001",
+            "mnemonic": "mov",
+            "operands": "byte ptr [r13 + 0x30], 1",
+            "executions": 6
+          },
+          {
+            "rva": "0x6984d4",
+            "bytes": "e8971fea00",
+            "mnemonic": "call",
+            "operands": "0x153a470",
+            "executions": 6
+          },
+          {
+            "rva": "0x6984e4",
+            "bytes": "e8f7f6ffff",
+            "mnemonic": "call",
+            "operands": "0x697be0",
+            "executions": 6
+          },
+          {
+            "rva": "0x698508",
+            "bytes": "e8f3b26900",
+            "mnemonic": "call",
+            "operands": "0xd33800",
+            "executions": 6
+          },
+          {
+            "rva": "0x698551",
+            "bytes": "e8ea427400",
+            "mnemonic": "call",
+            "operands": "0xddc840",
+            "executions": 6
+          },
+          {
+            "rva": "0x6985a6",
+            "bytes": "e805d6e900",
+            "mnemonic": "call",
+            "operands": "0x1535bb0",
+            "executions": 6
+          },
+          {
+            "rva": "0x6985bc",
+            "bytes": "e83f1fea00",
+            "mnemonic": "call",
+            "operands": "0x153a500",
+            "executions": 6
+          },
+          {
+            "rva": "0x698c14",
+            "bytes": "c3",
+            "mnemonic": "ret",
+            "operands": "",
+            "executions": 6
+          },
+          {
+            "rva": "0xa77f70",
+            "bytes": "e9ab0cc2ff",
+            "mnemonic": "jmp",
+            "operands": "0x698c20",
+            "executions": 7
+          },
+          {
+            "rva": "0xa77f82",
+            "bytes": "488b8008010000",
+            "mnemonic": "mov",
+            "operands": "rax, qword ptr [rax + 0x108]",
+            "executions": 3
+          },
+          {
+            "rva": "0xd3d1f8",
+            "bytes": "a900008000",
+            "mnemonic": "test",
+            "operands": "eax, 0x800000",
+            "executions": 6
+          },
+          {
+            "rva": "0xd3d3e4",
+            "bytes": "e847067f00",
+            "mnemonic": "call",
+            "operands": "0x152da30",
+            "executions": 6
+          },
+          {
+            "rva": "0x698685",
+            "bytes": "e8b689e900",
+            "mnemonic": "call",
+            "operands": "0x1531040",
+            "executions": 6
+          },
+          {
+            "rva": "0x698696",
+            "bytes": "ff5020",
+            "mnemonic": "call",
+            "operands": "qword ptr [rax + 0x20]",
+            "executions": 6
+          },
+          {
+            "rva": "0x6986a7",
+            "bytes": "e8f41babff",
+            "mnemonic": "call",
+            "operands": "0x14a2a0",
+            "executions": 6
+          },
+          {
+            "rva": "0x6986b0",
+            "bytes": "e91b506a00",
+            "mnemonic": "jmp",
+            "operands": "0xd3d6d0",
+            "executions": 6
+          },
+          {
+            "rva": "0x1539f2e",
+            "bytes": "413b7014",
+            "mnemonic": "cmp",
+            "operands": "esi, dword ptr [r8 + 0x14]",
+            "executions": 10
+          },
+          {
+            "rva": "0x1539f81",
+            "bytes": "e80a8bffff",
+            "mnemonic": "call",
+            "operands": "0x1532a90",
+            "executions": 7
+          },
+          {
+            "rva": "0x153a09a",
+            "bytes": "e8e18dffff",
+            "mnemonic": "call",
+            "operands": "0x1532e80",
+            "executions": 6
+          }
+        ]
+      },
+      "opening_form": {
+        "name": "rw_ecram",
+        "title": "RW IOPort",
+        "size": [
+          1387,
+          811
+        ],
+        "first_value_armed": true,
+        "controls": [
+          {
+            "type": "QLineEdit",
+            "name": "lineEdit_2",
+            "geometry": [
+              630,
+              20,
+              113,
+              25
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": ""
+          },
+          {
+            "type": "QLabel",
+            "name": "label",
+            "geometry": [
+              250,
+              20,
+              101,
+              21
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": "Offset Hex"
+          },
+          {
+            "type": "QTextBrowser",
+            "name": "textBrowser",
+            "geometry": [
+              20,
+              60,
+              1331,
+              721
+            ],
+            "font": {
+              "fontFamily": "Courier 10 Pitch",
+              "fontPoints": 8
+            },
+            "scrollVertical": 2,
+            "scrollHorizontal": 2
+          },
+          {
+            "type": "QLabel",
+            "name": "label_2",
+            "geometry": [
+              510,
+              20,
+              101,
+              21
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": "Value Hex"
+          },
+          {
+            "type": "QPushButton",
+            "name": "pushButton_2",
+            "geometry": [
+              780,
+              20,
+              89,
+              25
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": "Write"
+          },
+          {
+            "type": "QLineEdit",
+            "name": "lineEdit",
+            "geometry": [
+              370,
+              20,
+              113,
+              25
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": ""
+          },
+          {
+            "type": "QLabel",
+            "name": "label_3",
+            "geometry": [
+              20,
+              20,
+              101,
+              21
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": "Bank Hex"
+          },
+          {
+            "type": "QLineEdit",
+            "name": "lineEdit_3",
+            "geometry": [
+              130,
+              20,
+              91,
+              21
+            ],
+            "font": {
+              "fontPoints": 8
+            },
+            "text": "0"
+          }
+        ],
+        "children_shown_with_parent": 8
+      },
+      "scenarios": [
+        {
+          "name": "close-reopen",
+          "final_simulated_ms": 14000,
+          "ticks": [
+            2,
+            1
+          ],
+          "events": [
+            [
+              1,
+              "constructTopLevel",
+              88
+            ],
+            [
+              1,
+              "constructTimer",
+              "viewer"
+            ],
+            [
+              1,
+              "title",
+              "Form"
+            ],
+            [
+              1,
+              "connectSlotsByName"
+            ],
+            [
+              1,
+              "title",
+              "RW IOPort"
+            ],
+            [
+              1,
+              "initialBankMock",
+              0
+            ],
+            [
+              1,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "startTimer",
+              2000
+            ],
+            [
+              1,
+              "show"
+            ],
+            [
+              1,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              1,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "otherTimerIdIgnored"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              2000
+            ],
+            [
+              1,
+              "editFieldsInQtModel",
+              "2",
+              "10",
+              "9A"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              4000
+            ],
+            [
+              1,
+              "closeEvent"
+            ],
+            [
+              1,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              1,
+              "deleteLaterFromELFCloseHelper"
+            ],
+            [
+              1,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "killTimer"
+            ],
+            [
+              1,
+              "destroyTimer"
+            ],
+            [
+              1,
+              "releaseTimer",
+              32
+            ],
+            [
+              1,
+              "releaseUi",
+              64
+            ],
+            [
+              1,
+              "destroyWidget"
+            ],
+            [
+              1,
+              "releaseWindow",
+              88
+            ],
+            [
+              2,
+              "constructTopLevel",
+              88
+            ],
+            [
+              2,
+              "constructTimer",
+              "viewer"
+            ],
+            [
+              2,
+              "title",
+              "Form"
+            ],
+            [
+              2,
+              "connectSlotsByName"
+            ],
+            [
+              2,
+              "title",
+              "RW IOPort"
+            ],
+            [
+              2,
+              "initialBankMock",
+              0
+            ],
+            [
+              2,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "startTimer",
+              2000
+            ],
+            [
+              2,
+              "show"
+            ],
+            [
+              2,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              2,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              2,
+              "refreshBoundary",
+              10000
+            ],
+            [
+              2,
+              "closeEvent"
+            ],
+            [
+              2,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              2,
+              "deleteLaterFromELFCloseHelper"
+            ],
+            [
+              2,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "killTimer"
+            ],
+            [
+              2,
+              "destroyTimer"
+            ],
+            [
+              2,
+              "releaseTimer",
+              32
+            ],
+            [
+              2,
+              "releaseUi",
+              64
+            ],
+            [
+              2,
+              "destroyWidget"
+            ],
+            [
+              2,
+              "releaseWindow",
+              88
+            ]
+          ]
+        },
+        {
+          "name": "two-windows",
+          "final_simulated_ms": 10750,
+          "ticks": [
+            2,
+            2
+          ],
+          "events": [
+            [
+              1,
+              "constructTopLevel",
+              88
+            ],
+            [
+              1,
+              "constructTimer",
+              "viewer"
+            ],
+            [
+              1,
+              "title",
+              "Form"
+            ],
+            [
+              1,
+              "connectSlotsByName"
+            ],
+            [
+              1,
+              "title",
+              "RW IOPort"
+            ],
+            [
+              1,
+              "initialBankMock",
+              0
+            ],
+            [
+              1,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "startTimer",
+              2000
+            ],
+            [
+              1,
+              "show"
+            ],
+            [
+              1,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              1,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "otherTimerIdIgnored"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              2000
+            ],
+            [
+              1,
+              "editFieldsInQtModel",
+              "2",
+              "10",
+              "9A"
+            ],
+            [
+              2,
+              "constructTopLevel",
+              88
+            ],
+            [
+              2,
+              "constructTimer",
+              "viewer"
+            ],
+            [
+              2,
+              "title",
+              "Form"
+            ],
+            [
+              2,
+              "connectSlotsByName"
+            ],
+            [
+              2,
+              "title",
+              "RW IOPort"
+            ],
+            [
+              2,
+              "initialBankMock",
+              0
+            ],
+            [
+              2,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "startTimer",
+              2000
+            ],
+            [
+              2,
+              "show"
+            ],
+            [
+              2,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              2,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              4000
+            ],
+            [
+              2,
+              "refreshBoundary",
+              4750
+            ],
+            [
+              1,
+              "closeEvent"
+            ],
+            [
+              1,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              1,
+              "deleteLaterFromELFCloseHelper"
+            ],
+            [
+              1,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "killTimer"
+            ],
+            [
+              1,
+              "destroyTimer"
+            ],
+            [
+              1,
+              "releaseTimer",
+              32
+            ],
+            [
+              1,
+              "releaseUi",
+              64
+            ],
+            [
+              1,
+              "destroyWidget"
+            ],
+            [
+              1,
+              "releaseWindow",
+              88
+            ],
+            [
+              2,
+              "refreshBoundary",
+              6750
+            ],
+            [
+              2,
+              "closeEvent"
+            ],
+            [
+              2,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              2,
+              "deleteLaterFromELFCloseHelper"
+            ],
+            [
+              2,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "killTimer"
+            ],
+            [
+              2,
+              "destroyTimer"
+            ],
+            [
+              2,
+              "releaseTimer",
+              32
+            ],
+            [
+              2,
+              "releaseUi",
+              64
+            ],
+            [
+              2,
+              "destroyWidget"
+            ],
+            [
+              2,
+              "releaseWindow",
+              88
+            ]
+          ]
+        },
+        {
+          "name": "close-before-first-timeout",
+          "final_simulated_ms": 8000,
+          "ticks": [
+            0,
+            0
+          ],
+          "events": [
+            [
+              1,
+              "constructTopLevel",
+              88
+            ],
+            [
+              1,
+              "constructTimer",
+              "viewer"
+            ],
+            [
+              1,
+              "title",
+              "Form"
+            ],
+            [
+              1,
+              "connectSlotsByName"
+            ],
+            [
+              1,
+              "title",
+              "RW IOPort"
+            ],
+            [
+              1,
+              "initialBankMock",
+              0
+            ],
+            [
+              1,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "startTimer",
+              2000
+            ],
+            [
+              1,
+              "show"
+            ],
+            [
+              1,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              1,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "otherTimerIdIgnored"
+            ],
+            [
+              1,
+              "closeEvent"
+            ],
+            [
+              1,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              1,
+              "deleteLaterFromELFCloseHelper"
+            ],
+            [
+              1,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "killTimer"
+            ],
+            [
+              1,
+              "destroyTimer"
+            ],
+            [
+              1,
+              "releaseTimer",
+              32
+            ],
+            [
+              1,
+              "releaseUi",
+              64
+            ],
+            [
+              1,
+              "destroyWidget"
+            ],
+            [
+              1,
+              "releaseWindow",
+              88
+            ],
+            [
+              2,
+              "constructTopLevel",
+              88
+            ],
+            [
+              2,
+              "constructTimer",
+              "viewer"
+            ],
+            [
+              2,
+              "title",
+              "Form"
+            ],
+            [
+              2,
+              "connectSlotsByName"
+            ],
+            [
+              2,
+              "title",
+              "RW IOPort"
+            ],
+            [
+              2,
+              "initialBankMock",
+              0
+            ],
+            [
+              2,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "startTimer",
+              2000
+            ],
+            [
+              2,
+              "show"
+            ],
+            [
+              2,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              2,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              2,
+              "closeEvent"
+            ],
+            [
+              2,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              2,
+              "deleteLaterFromELFCloseHelper"
+            ],
+            [
+              2,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "killTimer"
+            ],
+            [
+              2,
+              "destroyTimer"
+            ],
+            [
+              2,
+              "releaseTimer",
+              32
+            ],
+            [
+              2,
+              "releaseUi",
+              64
+            ],
+            [
+              2,
+              "destroyWidget"
+            ],
+            [
+              2,
+              "releaseWindow",
+              88
+            ]
+          ]
+        }
+      ]
+    },
+    "pe": {
+      "source": {
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "code": {
+          "menu": {
+            "rva": "0xbe1720",
+            "length": 83,
+            "sha256": "a85c9f966f755f537cc494ff005ea14a2666bbc48c5304382754e54eb6a8a3a5",
+            "executed": 126,
+            "distinct_instruction_starts": 21
+          },
+          "constructor": {
+            "rva": "0xcb3fa0",
+            "length": 433,
+            "sha256": "4d082f92548e7d78cc20858931cd6d301d617b0b88e721ea1851eaee0f75bd3e",
+            "executed": 588,
+            "distinct_instruction_starts": 98
+          },
+          "setup": {
+            "rva": "0xcb5050",
+            "length": 1746,
+            "sha256": "18bbb797967f9966063a16ba50970975e08ba68fb2d490b5bdfbbaa4c869daf5",
+            "executed": 2418,
+            "distinct_instruction_starts": 403
+          },
+          "close": {
+            "rva": "0x1d1bc0",
+            "length": 3,
+            "sha256": "b6cbececf1b07e74f37d57710c68c31f0b92cb08d51093252b321b07542e177b",
+            "executed": 6,
+            "distinct_instruction_starts": 1
+          },
+          "dispatch": {
+            "rva": "0xd9c1e0",
+            "length": 49,
+            "sha256": "d8e93064e18a40b7fb6a9e3a21f0506b76e0203439254c52427027871441c45c",
+            "executed": 71,
+            "distinct_instruction_starts": 13
+          },
+          "deleting_destructor": {
+            "rva": "0xcb4160",
+            "length": 157,
+            "sha256": "7d78aa55dcdfa5cf27a4179465751abbe4899daf4b6a8158518e3e62a61a9bcc",
+            "executed": 234,
+            "distinct_instruction_starts": 39
+          },
+          "QTimer_deleting_wrapper": {
+            "rva": "0x500ac0",
+            "length": 53,
+            "sha256": "c57293391b73a29b685b8c97bf4f2b56d7e26595f8755d2a487ade7791f105f0",
+            "executed": 96,
+            "distinct_instruction_starts": 16
+          },
+          "QTimer_event_import_thunk": {
+            "rva": "0xe507a2",
+            "length": 6,
+            "sha256": "24a32adabb780fcb241bbdd186076eb4609a0ac89322c8156f713417d6d817b8",
+            "executed": 10,
+            "distinct_instruction_starts": 1
+          },
+          "reader_entry": {
+            "rva": "0xcb4f90",
+            "length": 64,
+            "sha256": "de09bec82717485cc6d5524a68f18ac74006d29ee2a04ee0dc00d24cbeb216f5",
+            "executed": 66,
+            "distinct_instruction_starts": 13
+          },
+          "reader_after_sweep": {
+            "rva": "0xcb501c",
+            "length": 44,
+            "sha256": "968012390d4e4ddd1fc5d0adebf70ead7dcffb9b48d3681e8f18b272ca1b23f2",
+            "executed": 52,
+            "distinct_instruction_starts": 11
+          }
+        },
+        "literal_references": {
+          "0xfbb470": {
+            "text": "0",
+            "bytes": "3000"
+          },
+          "0xffc7f0": {
+            "text": "label_2",
+            "bytes": "6c6162656c5f3200"
+          },
+          "0xffcb40": {
+            "text": "2timeout()",
+            "bytes": "3274696d656f7574282900"
+          },
+          "0xffdd28": {
+            "text": "pushButton_2",
+            "bytes": "70757368427574746f6e5f3200"
+          },
+          "0xffde14": {
+            "text": "label",
+            "bytes": "6c6162656c00"
+          },
+          "0xffde30": {
+            "text": "label_3",
+            "bytes": "6c6162656c5f3300"
+          },
+          "0xffdef8": {
+            "text": "lineEdit",
+            "bytes": "6c696e654564697400"
+          },
+          "0xffdf08": {
+            "text": "lineEdit_2",
+            "bytes": "6c696e65456469745f3200"
+          },
+          "0xffdf18": {
+            "text": "lineEdit_3",
+            "bytes": "6c696e65456469745f3300"
+          },
+          "0xffdfb4": {
+            "text": "Form",
+            "bytes": "466f726d00"
+          },
+          "0xffe08c": {
+            "text": "Write",
+            "bytes": "577269746500"
+          },
+          "0xffe418": {
+            "text": "textBrowser",
+            "bytes": "7465787442726f7773657200"
+          },
+          "0xffe428": {
+            "text": "Courier New",
+            "bytes": "436f7572696572204e657700"
+          },
+          "0x1034660": {
+            "text": "1refreshit()",
+            "bytes": "31726566726573686974282900"
+          },
+          "0x1077530": {
+            "text": "RW ECRAM",
+            "bytes": "525720454352414d00"
+          },
+          "0x10810b0": {
+            "text": "rw_ecram",
+            "bytes": "72775f656372616d00"
+          },
+          "0x10810c0": {
+            "text": "Offset Hex",
+            "bytes": "4f66667365742048657800"
+          },
+          "0x10810d0": {
+            "text": "Value Hex",
+            "bytes": "56616c75652048657800"
+          },
+          "0x10810e0": {
+            "text": "Bank Hex",
+            "bytes": "42616e6b2048657800"
+          }
+        },
+        "data": {
+          "worker_run_and_finished_initial": {
+            "rva": "0x44fa818",
+            "bytes": "0101"
+          },
+          "widget_deleting_destructor": {
+            "rva": "0x1080f20",
+            "bytes": "6041cb4001000000"
+          },
+          "widget_closeEvent": {
+            "rva": "0x1080ff8",
+            "bytes": "c01b1d4001000000"
+          },
+          "QTimer_deleting_destructor": {
+            "rva": "0xffba68",
+            "bytes": "c00a504001000000"
+          },
+          "QThread_run": {
+            "rva": "0x1080ef8",
+            "bytes": "904fcb4001000000"
+          },
+          "QTimer_event_import_thunk": {
+            "rva": "0xffba80",
+            "bytes": "a207e54001000000"
+          }
+        },
+        "instructions": [
+          {
+            "rva": "0xbe173a",
+            "bytes": "e861280d00",
+            "mnemonic": "call",
+            "operands": "0x140cb3fa0",
+            "executions": 6
+          },
+          {
+            "rva": "0xbe1745",
+            "bytes": "ff15657f3a00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x3a7f65]",
+            "executions": 6
+          },
+          {
+            "rva": "0xbe1756",
+            "bytes": "ff153c7f3a00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x3a7f3c]",
+            "executions": 6
+          },
+          {
+            "rva": "0xbe176c",
+            "bytes": "48ff25257f3a00",
+            "mnemonic": "jmp",
+            "operands": "qword ptr [rip + 0x3a7f25]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb3fdc",
+            "bytes": "41c6473001",
+            "mnemonic": "mov",
+            "operands": "byte ptr [r15 + 0x30], 1",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4007",
+            "bytes": "ff1563362d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d3663]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4048",
+            "bytes": "e803100000",
+            "mnemonic": "call",
+            "operands": "0x140cb5050",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4062",
+            "bytes": "ff15a0382d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d38a0]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4093",
+            "bytes": "ff158f612d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d618f]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb40ca",
+            "bytes": "ff15c0592d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d59c0]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb410d",
+            "bytes": "ff155d382d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d385d]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4127",
+            "bytes": "ff15cb372d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d37cb]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4133",
+            "bytes": "ff151f352d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d351f]",
+            "executions": 6
+          },
+          {
+            "rva": "0x1d1bc0",
+            "bytes": "c20000",
+            "mnemonic": "ret",
+            "operands": "0",
+            "executions": 6
+          },
+          {
+            "rva": "0xd9c1ff",
+            "bytes": "48ffa0f0000000",
+            "mnemonic": "jmp",
+            "operands": "qword ptr [rax + 0xf0]",
+            "executions": 3
+          },
+          {
+            "rva": "0xd9c20b",
+            "bytes": "e9c082f1ff",
+            "mnemonic": "jmp",
+            "operands": "0x140cb44d0",
+            "executions": 7
+          },
+          {
+            "rva": "0xcb4199",
+            "bytes": "ff15c9372d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d37c9]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb419f",
+            "bytes": "c6057266840300",
+            "mnemonic": "mov",
+            "operands": "byte ptr [rip + 0x3846672], 0",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb41b7",
+            "bytes": "ff5018",
+            "mnemonic": "call",
+            "operands": "qword ptr [rax + 0x18]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb41c3",
+            "bytes": "e8a0da1900",
+            "mnemonic": "call",
+            "operands": "0x140e51c68",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb41cc",
+            "bytes": "ff1596342d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d3496]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb41d5",
+            "bytes": "ff1555602d00",
+            "mnemonic": "call",
+            "operands": "qword ptr [rip + 0x2d6055]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4f96",
+            "bytes": "c6057c58840300",
+            "mnemonic": "mov",
+            "operands": "byte ptr [rip + 0x384587c], 0",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4fa0",
+            "bytes": "0fb60571588403",
+            "mnemonic": "movzx",
+            "operands": "eax, byte ptr [rip + 0x3845871]",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb4fa9",
+            "bytes": "0f848c000000",
+            "mnemonic": "je",
+            "operands": "0x140cb503b",
+            "executions": 6
+          },
+          {
+            "rva": "0xcb501c",
+            "bytes": "0fb605f5578403",
+            "mnemonic": "movzx",
+            "operands": "eax, byte ptr [rip + 0x38457f5]",
+            "executions": 4
+          },
+          {
+            "rva": "0xcb5025",
+            "bytes": "75a9",
+            "mnemonic": "jne",
+            "operands": "0x140cb4fd0",
+            "executions": 4
+          },
+          {
+            "rva": "0xcb503b",
+            "bytes": "c605d757840301",
+            "mnemonic": "mov",
+            "operands": "byte ptr [rip + 0x38457d7], 1",
+            "executions": 6
+          },
+          {
+            "rva": "0xe507a2",
+            "bytes": "ff25c0701300",
+            "mnemonic": "jmp",
+            "operands": "qword ptr [rip + 0x1370c0]",
+            "executions": 10
+          }
+        ],
+        "bundled_qt_core": {
+          "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+          "code": {
+            "QTimer_constructor": {
+              "rva": "0x1f6080",
+              "length": 54,
+              "sha256": "db46bd159aad2241b2a370ce3c5be6d8dabca8706a387932b782182851f3230f",
+              "executed": 90,
+              "distinct_instruction_starts": 15
+            },
+            "QTimer_start": {
+              "rva": "0x1f69a0",
+              "length": 96,
+              "sha256": "5cc2880743c546ed827981e8558bb5379911d518699343a1d51bb617fab2cd42",
+              "executed": 132,
+              "distinct_instruction_starts": 22
+            },
+            "QTimer_timerEvent": {
+              "rva": "0x1f6ba0",
+              "length": 99,
+              "sha256": "4e4a0b953cb3938a89606c2a3d6cb3519c796c541adf7ddc963c23296a8b4537",
+              "executed": 174,
+              "distinct_instruction_starts": 21
+            },
+            "QTimer_destructor": {
+              "rva": "0x1f60c0",
+              "length": 62,
+              "sha256": "9e147434ec1b2a7ee9bfe72628a7842dd67d2acecdb708ddb5b72c17f622fbdb",
+              "executed": 96,
+              "distinct_instruction_starts": 16
+            }
+          },
+          "bindings": {
+            "0xf87868": {
+              "symbol": "?timerEvent@QTimer@@MEAAXPEAVQTimerEvent@@@Z",
+              "qt_core_rva": "0x1f6ba0"
+            },
+            "0xf878f8": {
+              "symbol": "?start@QTimer@@QEAAXH@Z",
+              "qt_core_rva": "0x1f69a0"
+            },
+            "0xf87900": {
+              "symbol": "??1QTimer@@UEAA@XZ",
+              "qt_core_rva": "0x1f60c0"
+            },
+            "0xf87908": {
+              "symbol": "??0QTimer@@QEAA@PEAVQObject@@@Z",
+              "qt_core_rva": "0x1f6080"
+            }
+          },
+          "instructions": [
+            {
+              "rva": "0x1f6089",
+              "bytes": "e83223ffff",
+              "mnemonic": "call",
+              "operands": "0x1801e83c0",
+              "executions": 6
+            },
+            {
+              "rva": "0x1f60a9",
+              "bytes": "c74310ffffffff",
+              "mnemonic": "mov",
+              "operands": "dword ptr [rbx + 0x10], 0xffffffff",
+              "executions": 6
+            },
+            {
+              "rva": "0x1f69f2",
+              "bytes": "e839d0ffff",
+              "mnemonic": "call",
+              "operands": "0x1801f3a30",
+              "executions": 6
+            },
+            {
+              "rva": "0x1f6bac",
+              "bytes": "394218",
+              "mnemonic": "cmp",
+              "operands": "dword ptr [rdx + 0x18], eax",
+              "executions": 10
+            },
+            {
+              "rva": "0x1f6bb1",
+              "bytes": "f6411c01",
+              "mnemonic": "test",
+              "operands": "byte ptr [rcx + 0x1c], 1",
+              "executions": 7
+            },
+            {
+              "rva": "0x1f6bf8",
+              "bytes": "e84337ffff",
+              "mnemonic": "call",
+              "operands": "0x1801ea340",
+              "executions": 7
+            },
+            {
+              "rva": "0x1f60e4",
+              "bytes": "e847a3ffff",
+              "mnemonic": "call",
+              "operands": "0x1801f0430",
+              "executions": 6
+            }
+          ]
+        }
+      },
+      "opening_form": {
+        "name": "rw_ecram",
+        "title": "RW ECRAM",
+        "size": [
+          1387,
+          811
+        ],
+        "first_value_armed": true,
+        "controls": [
+          {
+            "type": "QLineEdit",
+            "name": "lineEdit_2",
+            "geometry": [
+              630,
+              20,
+              113,
+              25
+            ],
+            "text": ""
+          },
+          {
+            "type": "QLabel",
+            "name": "label",
+            "geometry": [
+              250,
+              20,
+              101,
+              21
+            ],
+            "text": "Offset Hex"
+          },
+          {
+            "type": "QTextBrowser",
+            "name": "textBrowser",
+            "geometry": [
+              20,
+              60,
+              1331,
+              721
+            ],
+            "font": {
+              "fontFamily": "Courier New"
+            },
+            "scrollVertical": 2,
+            "scrollHorizontal": 2
+          },
+          {
+            "type": "QLabel",
+            "name": "label_2",
+            "geometry": [
+              510,
+              20,
+              101,
+              21
+            ],
+            "text": "Value Hex"
+          },
+          {
+            "type": "QPushButton",
+            "name": "pushButton_2",
+            "geometry": [
+              780,
+              20,
+              89,
+              25
+            ],
+            "text": "Write"
+          },
+          {
+            "type": "QLineEdit",
+            "name": "lineEdit",
+            "geometry": [
+              370,
+              20,
+              113,
+              25
+            ],
+            "text": ""
+          },
+          {
+            "type": "QLabel",
+            "name": "label_3",
+            "geometry": [
+              20,
+              20,
+              101,
+              21
+            ],
+            "text": "Bank Hex"
+          },
+          {
+            "type": "QLineEdit",
+            "name": "lineEdit_3",
+            "geometry": [
+              130,
+              20,
+              91,
+              21
+            ],
+            "text": "0"
+          }
+        ],
+        "children_shown_with_parent": 8
+      },
+      "scenarios": [
+        {
+          "name": "close-reopen",
+          "final_simulated_ms": 14000,
+          "ticks": [
+            2,
+            1
+          ],
+          "events": [
+            [
+              1,
+              "constructTopLevel",
+              128
+            ],
+            [
+              1,
+              "threadCtor"
+            ],
+            [
+              1,
+              "title",
+              "Form"
+            ],
+            [
+              1,
+              "connectSlotsByName"
+            ],
+            [
+              1,
+              "constructTimer",
+              "unparented"
+            ],
+            [
+              1,
+              "title",
+              "RW ECRAM"
+            ],
+            [
+              1,
+              "initialBankMock",
+              0
+            ],
+            [
+              1,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "startTimer",
+              2000
+            ],
+            [
+              1,
+              "startThread",
+              7
+            ],
+            [
+              1,
+              "show"
+            ],
+            [
+              1,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              1,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "readerAtSweep",
+              1
+            ],
+            [
+              1,
+              "otherTimerIdIgnored"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              2000
+            ],
+            [
+              1,
+              "editFieldsInQtModel",
+              "2",
+              "10",
+              "9A"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              4000
+            ],
+            [
+              1,
+              "closeEvent"
+            ],
+            [
+              1,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              1,
+              "deferredDeleteScheduledInQtModel"
+            ],
+            [
+              1,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "clearSharedRun"
+            ],
+            [
+              1,
+              "readerFinishedAfterMockSweep"
+            ],
+            [
+              1,
+              "killTimer"
+            ],
+            [
+              1,
+              "destroyTimer"
+            ],
+            [
+              1,
+              "releaseTimer",
+              32
+            ],
+            [
+              1,
+              "releaseUi",
+              64
+            ],
+            [
+              1,
+              "threadDtor"
+            ],
+            [
+              1,
+              "destroyWidget"
+            ],
+            [
+              1,
+              "releaseWindow",
+              128
+            ],
+            [
+              2,
+              "constructTopLevel",
+              128
+            ],
+            [
+              2,
+              "threadCtor"
+            ],
+            [
+              2,
+              "title",
+              "Form"
+            ],
+            [
+              2,
+              "connectSlotsByName"
+            ],
+            [
+              2,
+              "constructTimer",
+              "unparented"
+            ],
+            [
+              2,
+              "title",
+              "RW ECRAM"
+            ],
+            [
+              2,
+              "initialBankMock",
+              0
+            ],
+            [
+              2,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "startTimer",
+              2000
+            ],
+            [
+              2,
+              "startThread",
+              7
+            ],
+            [
+              2,
+              "show"
+            ],
+            [
+              2,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              2,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              2,
+              "readerReturnedWithoutSweep",
+              0
+            ],
+            [
+              2,
+              "refreshBoundary",
+              10000
+            ],
+            [
+              2,
+              "closeEvent"
+            ],
+            [
+              2,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              2,
+              "deferredDeleteScheduledInQtModel"
+            ],
+            [
+              2,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "clearSharedRun"
+            ],
+            [
+              2,
+              "killTimer"
+            ],
+            [
+              2,
+              "destroyTimer"
+            ],
+            [
+              2,
+              "releaseTimer",
+              32
+            ],
+            [
+              2,
+              "releaseUi",
+              64
+            ],
+            [
+              2,
+              "threadDtor"
+            ],
+            [
+              2,
+              "destroyWidget"
+            ],
+            [
+              2,
+              "releaseWindow",
+              128
+            ]
+          ]
+        },
+        {
+          "name": "two-windows",
+          "final_simulated_ms": 10750,
+          "ticks": [
+            2,
+            2
+          ],
+          "events": [
+            [
+              1,
+              "constructTopLevel",
+              128
+            ],
+            [
+              1,
+              "threadCtor"
+            ],
+            [
+              1,
+              "title",
+              "Form"
+            ],
+            [
+              1,
+              "connectSlotsByName"
+            ],
+            [
+              1,
+              "constructTimer",
+              "unparented"
+            ],
+            [
+              1,
+              "title",
+              "RW ECRAM"
+            ],
+            [
+              1,
+              "initialBankMock",
+              0
+            ],
+            [
+              1,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "startTimer",
+              2000
+            ],
+            [
+              1,
+              "startThread",
+              7
+            ],
+            [
+              1,
+              "show"
+            ],
+            [
+              1,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              1,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "readerAtSweep",
+              1
+            ],
+            [
+              1,
+              "otherTimerIdIgnored"
+            ],
+            [
+              1,
+              "refreshBoundary",
+              2000
+            ],
+            [
+              1,
+              "editFieldsInQtModel",
+              "2",
+              "10",
+              "9A"
+            ],
+            [
+              2,
+              "constructTopLevel",
+              128
+            ],
+            [
+              2,
+              "threadCtor"
+            ],
+            [
+              2,
+              "title",
+              "Form"
+            ],
+            [
+              2,
+              "connectSlotsByName"
+            ],
+            [
+              2,
+              "constructTimer",
+              "unparented"
+            ],
+            [
+              2,
+              "title",
+              "RW ECRAM"
+            ],
+            [
+              2,
+              "initialBankMock",
+              0
+            ],
+            [
+              2,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "startTimer",
+              2000
+            ],
+            [
+              2,
+              "startThread",
+              7
+            ],
+            [
+              2,
+              "show"
+            ],
+            [
+              2,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              2,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              2,
+              "readerAtSweep",
+              1
+            ],
+            [
+              1,
+              "refreshBoundary",
+              4000
+            ],
+            [
+              2,
+              "refreshBoundary",
+              4750
+            ],
+            [
+              1,
+              "closeEvent"
+            ],
+            [
+              1,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              1,
+              "deferredDeleteScheduledInQtModel"
+            ],
+            [
+              1,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "clearSharedRun"
+            ],
+            [
+              1,
+              "readerFinishedAfterMockSweep"
+            ],
+            [
+              2,
+              "readerFinishedAfterMockSweep"
+            ],
+            [
+              1,
+              "killTimer"
+            ],
+            [
+              1,
+              "destroyTimer"
+            ],
+            [
+              1,
+              "releaseTimer",
+              32
+            ],
+            [
+              1,
+              "releaseUi",
+              64
+            ],
+            [
+              1,
+              "threadDtor"
+            ],
+            [
+              1,
+              "destroyWidget"
+            ],
+            [
+              1,
+              "releaseWindow",
+              128
+            ],
+            [
+              2,
+              "refreshBoundary",
+              6750
+            ],
+            [
+              2,
+              "closeEvent"
+            ],
+            [
+              2,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              2,
+              "deferredDeleteScheduledInQtModel"
+            ],
+            [
+              2,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "clearSharedRun"
+            ],
+            [
+              2,
+              "killTimer"
+            ],
+            [
+              2,
+              "destroyTimer"
+            ],
+            [
+              2,
+              "releaseTimer",
+              32
+            ],
+            [
+              2,
+              "releaseUi",
+              64
+            ],
+            [
+              2,
+              "threadDtor"
+            ],
+            [
+              2,
+              "destroyWidget"
+            ],
+            [
+              2,
+              "releaseWindow",
+              128
+            ]
+          ]
+        },
+        {
+          "name": "close-before-first-timeout",
+          "final_simulated_ms": 8000,
+          "ticks": [
+            0,
+            0
+          ],
+          "events": [
+            [
+              1,
+              "constructTopLevel",
+              128
+            ],
+            [
+              1,
+              "threadCtor"
+            ],
+            [
+              1,
+              "title",
+              "Form"
+            ],
+            [
+              1,
+              "connectSlotsByName"
+            ],
+            [
+              1,
+              "constructTimer",
+              "unparented"
+            ],
+            [
+              1,
+              "title",
+              "RW ECRAM"
+            ],
+            [
+              1,
+              "initialBankMock",
+              0
+            ],
+            [
+              1,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "startTimer",
+              2000
+            ],
+            [
+              1,
+              "startThread",
+              7
+            ],
+            [
+              1,
+              "show"
+            ],
+            [
+              1,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              1,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              1,
+              "readerAtSweep",
+              1
+            ],
+            [
+              1,
+              "otherTimerIdIgnored"
+            ],
+            [
+              1,
+              "closeEvent"
+            ],
+            [
+              1,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              1,
+              "deferredDeleteScheduledInQtModel"
+            ],
+            [
+              1,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              1,
+              "clearSharedRun"
+            ],
+            [
+              1,
+              "readerFinishedAfterMockSweep"
+            ],
+            [
+              1,
+              "killTimer"
+            ],
+            [
+              1,
+              "destroyTimer"
+            ],
+            [
+              1,
+              "releaseTimer",
+              32
+            ],
+            [
+              1,
+              "releaseUi",
+              64
+            ],
+            [
+              1,
+              "threadDtor"
+            ],
+            [
+              1,
+              "destroyWidget"
+            ],
+            [
+              1,
+              "releaseWindow",
+              128
+            ],
+            [
+              2,
+              "constructTopLevel",
+              128
+            ],
+            [
+              2,
+              "threadCtor"
+            ],
+            [
+              2,
+              "title",
+              "Form"
+            ],
+            [
+              2,
+              "connectSlotsByName"
+            ],
+            [
+              2,
+              "constructTimer",
+              "unparented"
+            ],
+            [
+              2,
+              "title",
+              "RW ECRAM"
+            ],
+            [
+              2,
+              "initialBankMock",
+              0
+            ],
+            [
+              2,
+              "connect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "startTimer",
+              2000
+            ],
+            [
+              2,
+              "startThread",
+              7
+            ],
+            [
+              2,
+              "show"
+            ],
+            [
+              2,
+              "attribute",
+              76,
+              "WA_QuitOnClose"
+            ],
+            [
+              2,
+              "attribute",
+              55,
+              "WA_DeleteOnClose"
+            ],
+            [
+              2,
+              "readerReturnedWithoutSweep",
+              0
+            ],
+            [
+              2,
+              "closeEvent"
+            ],
+            [
+              2,
+              "acceptedCloseInQtModel"
+            ],
+            [
+              2,
+              "deferredDeleteScheduledInQtModel"
+            ],
+            [
+              2,
+              "disconnect",
+              "timeout()",
+              "refreshit()"
+            ],
+            [
+              2,
+              "clearSharedRun"
+            ],
+            [
+              2,
+              "killTimer"
+            ],
+            [
+              2,
+              "destroyTimer"
+            ],
+            [
+              2,
+              "releaseTimer",
+              32
+            ],
+            [
+              2,
+              "releaseUi",
+              64
+            ],
+            [
+              2,
+              "threadDtor"
+            ],
+            [
+              2,
+              "destroyWidget"
+            ],
+            [
+              2,
+              "releaseWindow",
+              128
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "limits": [
+    "The exact worker exit time on a live Windows event loop was not measured. The harness explicitly finishes every pending synthetic sweep before its mocked QThread destructor. The executable's destructor contains no explicit thread wait between its run-byte store and QThread destruction.",
+    "Visible children follow the modeled normal top-level show; compositor timing, installed fonts, translation catalogs, delayed event delivery and real close/deferred-delete timing remain unmeasured.",
+    "The shared runner flag is followed only along these menu, reader and destructor routes. Other application operations are outside the reopen observation. Grid contents, physical EC state and the Write action are outside this track."
+  ],
+  "new_quirk_ids": [
+    "rw_ecram_windows_reopen_keeps_reader_stopped"
+  ]
+}

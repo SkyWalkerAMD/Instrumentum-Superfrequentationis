@@ -44,7 +44,7 @@ void readAndGates() {
     assert(!out.error && out.valid && intelTvbEditable(out) && out.cpu == 130);
     assert(out.response.data == t.device->data && out.flexRatio == t.device->flexExtra);
     assert((t.device->commands == std::vector<unsigned>{0x18}) && !t.device->settingsAttempts() && !t.device->wrongCpu);
-    for (unsigned model : {0x97, 0xba, 0x8f, 0xcf, 0xad, 0}) {
+    for (unsigned model : {0x97u, 0xbau, 0x8fu, 0xcfu, 0xadu, 0u}) {
         Test x; x.device->model = model;
         assert(x.read().error == -ENOTSUP && x.device->requests.empty());
     }

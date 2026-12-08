@@ -1,0 +1,59 @@
+{
+  "schema": "octool.r7.w890-c.sim.v1",
+  "platform": "W890",
+  "track": "C",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "panel": "w890_mb",
+  "actions": ["board-loadline-refresh", "board-loadline-apply"],
+  "original_evidence": "docs/validation/r7-w890-c-rea.json",
+  "original_evidence_sha256": "3ee94309a839a641d77b8cfba94d2dbc4da30f4ce58e5148ef553583d5760bc1",
+  "original_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "windows_qt": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+  },
+  "original_coordinates": {
+    "elf": {"refresh": "0xa3e080", "secondary_apply": "0xa3f9d0", "ordinary_level_calls": ["0xa3fa61", "0xa3faee", "0xa3fc95", "0xa3fd22"], "last_ocp": "0xa3e22a", "notice": "0xa3fec8", "nested_refresh": "0xa3ff14"},
+    "pe_rva": {"refresh": "0xd66680", "secondary_apply": "0xd65c00", "ordinary_level_calls": ["0xd65c6c", "0xd65cd3", "0xd65e08", "0xd65e6f"], "last_ocp": "0xd6680c", "notice": "0xd65fbe", "nested_refresh": "0xd65fdd"}
+  },
+  "gap_closed": "R5 motherboard OCP and R6 voltage captures used callback values for these four adjacent load-line readers. The W890 motherboard now exposes the original four labels and secondary Apply editor bindings with independently captured readback and publication boundaries.",
+  "source_sha256": {
+    "gui/core/r7_w890_c.h": "732dae9f4eb1ac06856398bd71a1e2465ae3f6d25d7b7f87b1f591d66f91ecdd",
+    "gui/core/r7_w890_c.cpp": "d4316f12aac2d798a7f1ad65f8eab470d3bca6287eafefbaf420601f5ddefb3e",
+    "gui/tests/r7_w890_c_core_test.cpp": "420a9f234b5c8c52e67552412427acdd7e0db1dcbe34a9a8ca8ce5e23211e44a"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r7-w890-c-board-loadline-apply.json": "232fb4f9ea3c3c62eb00c286a9984eeb937031482a68bfe2b8140c5062950bd1",
+    "analysis/fixtures/r7-w890-c-board-loadline-secondary.json": "5058183f8cfd04e99c5021e7c6da8a19f82713dacd8a512a84a487123459d4a6",
+    "analysis/fixtures/r7-w890-c-board-loadline-refresh.json": "a868e7f404ecb48ff8b7984c258d7b13d9607d14569f4db70c132695a719090e"
+  },
+  "rows": [
+    {"caption": "VCore LL", "edit": "lineEdit_12", "label": "label_24", "controller": "A0", "page": 0, "getter": 12, "qt_setter": 7},
+    {"caption": "FIVRA LL", "edit": "lineEdit_13", "label": "label_25", "controller": "A4/B0", "page": 1, "getter": 13, "qt_setter": 8},
+    {"caption": "FAON LL", "edit": "lineEdit_20", "label": "label_44", "controller": "A4/B0", "page": 0, "getter": 14, "qt_setter": 11},
+    {"caption": "EHV LL", "edit": "lineEdit_21", "label": "label_45", "controller": "A8/B4", "page": 0, "getter": 15, "qt_setter": 12}
+  ],
+  "contract": {
+    "envelope": "schema=1, board=w890, pci_vendor=32902, gnr_sp=true. The existing envelope selects the already-open W890 window. The controlled reader's separately supplied controller_gnr flag specifies the A0 method observed inside that window.",
+    "inputs": "source_build is linux-1506 or windows-1506. b4_probe_status is an unsigned byte. A zero low five-bit status selects B0/B4, otherwise A4/A8. prior_labels requires text under all four original label names. readbacks requires one typed object under each of vcore, fivra, faon and ehv.",
+    "readback": "GNR A0 requires only the independent unsigned 16-bit word28. All other primary readings require exactly four cd_reply bytes. Bytes 2 and 3 form the unmasked little-endian code. A non-GNR A0 code of 0..10 additionally requires word28. Only 0xd013 yields level 7 and a restored extra gate. The other ordinary words yield level 8 and a closed gate at that getter's return. All additional or mismatched reply types are rejected.",
+    "apply": "Supply edits as the four named QLineEdit strings. Blank skips. Valid second reads use the shared Qt decimal parser and the domain 1..8. Optional second_edits keys record actual second text reads on nonblank controls. The form exposes the latest observed text and a changed first text has its own diagnostic. A public editor override supplies both reads for that control. Non-ordinary levels reject the capture with empty public results.",
+    "outputs": "Requested fields preserve effective text and parsed level. A0 contributes either vcore_word28_write or vcore_cd_write plus vcore_requested_slope. The three other writers expose the normalized page-specific word28. Fixed route labels identify each observation's device and page. CD diagnostics preserve four raw hex bytes, unsigned code and measured slope. QLabel raw values are their primary source words and display values are levels. An unpublished label has an empty raw value and retains its prior text.",
+    "publication": "Write / Applied! follows the last ordinary setter and precedes independent reads. before_final_ocp_return=true emits zero setters. after_qt_setters accepts 0..18 and preserves every unvisited label. A complete refresh emits 19 setters.",
+    "isolation": "The schema fixes four motherboard rows and their field types. The independent VRM panel, OCP edits and W890 EC rail refresh retain their own actions. Inputs contain no arbitrary write data, targets or operations."
+  },
+  "examples": [
+    {"fixture": "analysis/fixtures/r7-w890-c-board-loadline-apply.json", "original_input": "all-levels-1-1-1", "write_fields": ["vcore_word28_write", "fivra_word28_write", "faon_word28_write", "ehv_word28_write"], "requested_levels": [1, 2, 3, 4], "normalized_writes": [51309, 51309, 51341, 51326], "primary_read_words": [51261, 75, 52, 36], "displayed": ["4", "2", "3", "5"]},
+    {"fixture": "analysis/fixtures/r7-w890-c-board-loadline-secondary.json", "original_input": "second-edit-reads", "write_fields": ["vcore_cd_write", "fivra_word28_write", "faon_word28_write", "ehv_word28_write"], "requested_levels": [8, 7, 6, 5], "normalized_writes": [0, 51219, 51263, 51294], "primary_read_words": [10, 75, 52, 36], "vcore_secondary_word28": 51261, "vcore_secondary_gate": "closed", "displayed": ["8", "2", "3", "5"]},
+    {"fixture": "analysis/fixtures/r7-w890-c-board-loadline-refresh.json", "original_input": "chain-third-two-LL-setters", "primary_read_words": [55, 1, 89, 65535], "staged_levels": [3, 8, 2, 1], "qt_setters": 8, "displayed": ["3", "8", "5", "1"], "label_raw": ["55", "1", "", ""]}
+  ],
+  "legacy_quirk": ["w890_board_a0_low_ll_extra_read_can_leave_gate_closed", "w890_board_a0_ll_quantization_changes_levels_one_and_two"],
+  "verification": {
+    "replayed_original": {"distinct_inputs": 144, "elf_and_pe_panel_invocations": 288, "original_replays_including_helpers": 332, "published_report_byte_identical": true},
+    "fresh_per_edition_projection": {"panel_invocations": 288, "label_values_including_prior_text": 1152, "primary_and_secondary_normalized_reads": 1256, "normalized_ordinary_writes": 424, "scaled_binary64_observations": 1048},
+    "default_core_test": {"full_archived_examples_each_edition": 16, "label_values_including_prior_text": 64, "normalized_reads": 72, "normalized_writes": 28, "cd_slopes": 60, "separate_table_write_checks": 128, "separate_threshold_label_checks": 1152, "direct_invalid_inputs": 37, "public_success": 6, "public_rejection": 6},
+    "methods": ["Strict GNU Clang C++11 with -Wall -Wextra -Werror -Wconversion -Wsign-conversion.", "MSVC x64 /std:c++14 /W4 /WX /MT /DNDEBUG (MSVC's earliest selectable dialect).", "Both toolchains compared all 288 freshly recorded ELF/PE observations. Replaying the eight archived examples in both source modes accounts for the additional 16 cases printed by the test.", "Public fixture and edit checks called decodeBoardPanelCapture and simulateBoardPanelEdit through an isolated registered copy of the baseline board dispatcher. Product CLI/Qt installation and integrated routing are verified separately. The tables, thresholds and public cases are product checks, separate from original replays."]
+  },
+  "limits": ["Readbacks are supplied simulator observations. Physical CPU/firmware selection of each branch, electrical units, data freshness, persistence and hardware gate state remain unverified.", "Only complete four-byte CD replies, unsigned word observations, ordinary level requests and the two observed publication endpoints are modeled. Other VRM modes and physical transport failures remain outside this capture.", "The source slice has blank OCP editors. The notice records an application event and does not establish board acceptance."]
+}

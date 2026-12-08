@@ -1,0 +1,322 @@
+{
+  "schema": "octool.r7.w890-a.sim.v1",
+  "platform": "W890",
+  "track": "A",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "actions": [
+    "board-vcore1-refresh",
+    "vrm-rail-refresh"
+  ],
+  "panel_text_edits": false,
+  "original_evidence": "docs/validation/r7-w890-a-rea.json",
+  "original_evidence_sha256": "2dc1d152c40d69c783e138a876607e2032a4ac351040e5979523e327ba059851",
+  "original_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "original_coordinates": {
+    "elf": {
+      "motherboard_refresh": "0xa3e080",
+      "vcore_dispatch": "0x3ce3a0",
+      "vcore_readers": [
+        "0x3ce090",
+        "0x3cb5b0",
+        "0x3cdd50"
+      ],
+      "vcore2_reader": "0x3cc0e0",
+      "rail_refresh": "0xa479d0",
+      "rail_setter_sites": "docs/validation/r7-w890-a-rea.json#/rail/ordered_setter_sites"
+    },
+    "pe": {
+      "motherboard_refresh": "0xd66680",
+      "vcore_dispatch": "0x43da80",
+      "vcore_readers": [
+        "0x43ecb0",
+        "0x43e5b0",
+        "0x43e260"
+      ],
+      "vcore2_reader": "0x43cc20",
+      "rail_refresh": "0xd6d570",
+      "rail_readers": [
+        "0x4407a0",
+        "0x441ec0",
+        "0x43fd70",
+        "0x441ec0"
+      ]
+    }
+  },
+  "gap_closed": "R6 used independent Vcore1 mock results while exercising Vcore2 and stopped Windows button replays at the window refresh entry. The new read-only board action validates six independent normal CD inputs. The read-only rail action shares R6's read path and models both editions' complete and partial window publication.",
+  "legacy_quirk": [
+    "w890_a4_b0_page0_gnr_vcore_half_page1"
+  ],
+  "source_sha256": {
+    "gui/core/r7_w890_a.h": "f2a8155679a9277ddec53d928e9efd05c376059730f753555b263bddcb1d0c4b",
+    "gui/core/r7_w890_a.cpp": "7fc5f834020bcf1d15cddf0469ab74c1b17df94e3078997a2226043ff0c6eb34",
+    "gui/core/r6_w890_b.h": "fda93ae989b76e9144bb28d667deef1bf3b1e8669aca7415937ae191598e6fc4",
+    "gui/core/r6_w890_b.cpp": "9e2302457d2c521cdca3712e4c949a83e90518a8141f93fedd291c9fc775aa17",
+    "gui/tests/r7_w890_a_core_test.cpp": "e8b20ff64219b334f326ff9f963ffdb1db53d7a32a491c6cae2544cadd94247d"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r7-w890-a-board-prefix.json": "b9b28c2a741f41faa9b90650e33a5bba5c47e339bf811c05ab46c30ca446f53d",
+    "analysis/fixtures/r7-w890-a-board-vcore1.json": "66200b80f59094536e358d30800d99b66e510912ca3ef3f14e6a1d151a4f4e61",
+    "analysis/fixtures/r7-w890-a-rail-window.json": "fc5392c5579c94e37be9e0624b18f9e0a94728f1ee3f5a6a6696685128b18878"
+  },
+  "contract": {
+    "envelope": {
+      "schema": 1,
+      "board": "w890",
+      "pci_vendor": 32902,
+      "gnr_sp": true
+    },
+    "common_inputs": {
+      "original_os": [
+        "windows",
+        "linux"
+      ]
+    },
+    "board": {
+      "required": [
+        "b4_probe_status",
+        "refresh_trace",
+        "prior_labels"
+      ],
+      "optional": [
+        "late_ocp_cut",
+        "counterfactual_gnr_clear"
+      ],
+      "snapshot": "A prefix of 0..36 normal events. Six fixed six-event reads are checked by operation, address, page, fixed selector and reply length. Every observed CD reply is exactly four bytes. prior_labels supplies strings for label_8, label_9, label_10, label_11, label_12 and label_18.",
+      "publication": "The six labels share an all-getters-complete barrier. Published raw is the unmasked little-endian upper reply word. Display is the decimal original getter result. Before publication raw is empty and display retains its prior string. observed_words includes a completed block even before clear or restore. returned_mv counts a getter only after its restore.",
+      "units": "mV in the offline getter model. Zero low-12-bit code yields 0. Otherwise multiply code+49 by the getter-specific slope.",
+      "gnr_slopes": [
+        10,
+        10,
+        5,
+        10,
+        5,
+        5
+      ],
+      "counterfactual_slopes": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "normal_boundary": "36 events and eight late getters returned; 19 motherboard label setters including the six voltages.",
+      "late_boundary": "late_ocp_cut requires all 36 events. Seven later getter returns, EC gate 2 and no setter."
+    },
+    "rail": {
+      "required": [
+        "mode_reply_at_80",
+        "refresh_modes",
+        "refresh_trace"
+      ],
+      "optional": [
+        "prior_controls"
+      ],
+      "snapshot": "Use the R6 window's read layer directly. The VCore constructor mode and five page modes are bytes, refresh_trace is a 0..76 event prefix, and optional prior_controls maps original widget names to their prior visible text. All observed CD reads must have four-byte replies.",
+      "groups": [
+        {
+          "completed_events": 14,
+          "cumulative_setters": 7,
+          "rails": [
+            "vcore"
+          ]
+        },
+        {
+          "completed_events": 38,
+          "cumulative_setters": 21,
+          "rails": [
+            "faon",
+            "fivra"
+          ]
+        },
+        {
+          "completed_events": 52,
+          "cumulative_setters": 28,
+          "rails": [
+            "ehv"
+          ]
+        },
+        {
+          "completed_events": 76,
+          "cumulative_setters": 42,
+          "rails": [
+            "mc0",
+            "mc1"
+          ]
+        }
+      ],
+      "fields": "Published controls come first in original setter order. Raw combo values are requested indices; raw text-field values are observed device words. Supplied prior text is retained for unpublished controls. rail_readers_entered includes the reader reached at the next unobserved transfer."
+    },
+    "editable": false,
+    "rejects": [
+      "non-Intel vendor or conflicting Granite Rapids selector",
+      "edition outside windows/linux",
+      "unknown input or widget",
+      "misrouted address, page, event or selector",
+      "non-normal reply length, invalid byte, or excess capture events",
+      "late OCP cutoff before all six board getters",
+      "panel editing on either action"
+    ]
+  },
+  "examples": [
+    {
+      "fixture": "analysis/fixtures/r7-w890-a-board-vcore1.json",
+      "action": "board-vcore1-refresh",
+      "original_os": "windows",
+      "panel": "w890_mb",
+      "source": "The 36 original comparison events in r7-w890-a-rea.json / board.first_normal.transactions.",
+      "sample_fields": {
+        "label_8": {
+          "raw": "61696",
+          "display": "3050"
+        },
+        "label_9": {
+          "raw": "61696",
+          "display": "3050"
+        },
+        "label_10": {
+          "raw": "61696",
+          "display": "1525"
+        },
+        "label_11": {
+          "raw": "61696",
+          "display": "3050"
+        },
+        "label_12": {
+          "raw": "61696",
+          "display": "1525"
+        },
+        "label_18": {
+          "raw": "61696",
+          "display": "1525"
+        },
+        "qt_setters": {
+          "raw": "19"
+        },
+        "refresh_outcome": {
+          "raw": "returned"
+        }
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-w890-a-board-prefix.json",
+      "action": "board-vcore1-refresh",
+      "original_os": "linux",
+      "panel": "w890_mb",
+      "source": "The first nine original comparison events, ending immediately before B0 page one's block read.",
+      "sample_fields": {
+        "label_8": {
+          "raw": "",
+          "display": "prior A0"
+        },
+        "label_9": {
+          "raw": "",
+          "display": "prior B0 page 1"
+        },
+        "observed_words": {
+          "raw": "61696"
+        },
+        "returned_mv": {
+          "raw": "3050"
+        },
+        "voltage_transfers": {
+          "raw": "9"
+        },
+        "qt_setters": {
+          "raw": "0"
+        },
+        "ec_gate": {
+          "raw": "0"
+        },
+        "refresh_outcome": {
+          "raw": "before-read-block"
+        }
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-w890-a-rail-window.json",
+      "action": "vrm-rail-refresh",
+      "original_os": "windows",
+      "panel": "w890_vrm_module",
+      "source": "The four existing W890 EC rail captures used as variant 0 of the original two-edition independent window replay.",
+      "sample_fields": {
+        "lineEdit": {
+          "raw": "64",
+          "display": "125"
+        },
+        "lineEdit_8": {
+          "raw": "192",
+          "display": "1500"
+        },
+        "lineEdit_15": {
+          "raw": "288",
+          "display": "5.625"
+        },
+        "comboBox_14": {
+          "raw": "52",
+          "display": ""
+        },
+        "rail_refresh_transfers": {
+          "raw": "76"
+        },
+        "rail_readers_entered": {
+          "raw": "4"
+        },
+        "rail_published": {
+          "raw": "42"
+        },
+        "rail_gate_after_refresh": {
+          "raw": "2"
+        },
+        "rail_outcome": {
+          "raw": "refreshed"
+        }
+      }
+    }
+  ],
+  "counts": {
+    "board_edition_captures": 204,
+    "rail_edition_captures": 170,
+    "extra_single_reply_changes": 12,
+    "rejected_malformed_decoder_inputs": 38,
+    "public_fixture_and_edit_checks": 12,
+    "core_test_cases": 436,
+    "public_board_installed_label_values": 336,
+    "public_board_retained_label_values": 888,
+    "ordered_rail_setter_arguments": 2660,
+    "retained_rail_fields": 4480,
+    "original_instruction_replays_rechecked": 378
+  },
+  "measurements": {
+    "new_public_captures": 374,
+    "new_unique_public_captures": 374,
+    "board_published_voltages": 336,
+    "board_retained_voltages": 888,
+    "rail_setter_arguments": 2660,
+    "rail_retained_controls": 4480,
+    "r6_public_cases": 992,
+    "r6_unique_public_requests": 986,
+    "r6_rejections": 25,
+    "r6_fields_equal": 44551,
+    "r6_edits_equal": 6769,
+    "r6_both_results_sha256": "70456a1d374c3057ae5509c70225ddf2659c9bf62ef3e021bbb06bb0b12e53d1"
+  },
+  "checks": {
+    "original": "Reproduced the two-image memory-only instruction replay with --check. All 378 runs reproduced the tracked receipt byte-for-byte, including 102 paired board inputs, 85 paired rail inputs, and four construction runs.",
+    "portable_core": "The same checked-in r7_w890_a_core_test ran under LLVM MinGW C++11 and MSVC. Each runs the 102 board plus 85 rail observations with each edition selector, including every event prefix in the nominal traces and independent altered replies.",
+    "public_contract": "A scratch copy of the real board_panel.cpp added exactly the two planned registry rows and one include. Both linked compilers tested the three unmodified example files through decodeBoardPanelCapture and denied edits. An independent process sent all 374 distinct two-edition captures through the public file-content decoder.",
+    "r6_compatibility": "The baseline and extended R6 button regression both passed 992 cases. Public results, error text, labels, raw/display values, visibility, and edit definitions matched byte-for-byte across all 992 original regression inputs.",
+    "counting": "Repeated runs and the independent public-route check validate the same 374 two-edition oracle cases. They are not additional original instruction executions."
+  },
+  "limits": [
+    "These inputs are deterministic memory-only receipts. Physical calibration, real hardware access and live Qt signal delivery remain unverified.",
+    "Original rail combo observations give setCurrentIndex arguments. Actual Qt selection for an out-of-range argument remains unobserved.",
+    "The motherboard track isolates six voltage getters. The original comparison uses fixed returns for five leading EC-byte and eight later loadline/OCP getters.",
+    "A truncated snapshot records completed transfers and requested setters at that boundary. It makes no claim about a later native return, exception, or device state.",
+    "Both edition selectors were checked against the independent PE and ELF oracle. The dedicated C++ model executables were compiled on Windows. Native aggregated CLI/GUI registration belongs to the integration track."
+  ]
+}

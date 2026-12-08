@@ -70,7 +70,7 @@ void thresholdUpdates() {
     }
 }
 void thresholdGuards() {
-    for (auto addr : {0xce,0x194,0x650,0x651}) for (unsigned bit = 0; bit < 64; ++bit) {
+    for (auto addr : {0xceu,0x194u,0x650u,0x651u}) for (unsigned bit = 0; bit < 64; ++bit) {
         Test t; const auto old = t.read(IntelTurboKind::Secondary); t.device->regs[addr] ^= UINT64_C(1)<<bit;
         assert(t.threshold(old).error && !t.device->writes);
     }
@@ -112,7 +112,7 @@ void thresholdReadback() {
         t.device->afterRequest = [&](const Request &r) { if (r.write) t.device->regs[intelTurboCountMsr(kind)] ^= UINT64_C(1)<<bit; };
         const auto out = t.threshold(old); assert(out.error == -EIO && !out.verified && out.writeAttempted && t.device->writes == 1);
     }
-    for (auto addr : {0xce,0x194,0x650}) {
+    for (auto addr : {0xceu,0x194u,0x650u}) {
         Test t; const auto old = t.read(IntelTurboKind::Secondary);
         t.device->afterRequest = [&](const Request &r) { if (r.write) t.device->regs[addr] ^= UINT64_C(1)<<48; };
         assert(t.threshold(old).error == -EAGAIN && t.device->writes == 1);
@@ -179,7 +179,7 @@ void reads() {
     assert(!out.error && out.valid && !out.layoutValid); // Raw read remains inspectable.
 }
 void gates() {
-    for (unsigned model : {0x97, 0xba, 0xad, 0x8f, 0xcf, 0}) {
+    for (unsigned model : {0x97u, 0xbau, 0xadu, 0x8fu, 0xcfu, 0u}) {
         Test t; t.device->model = model; assert(t.read().error == -ENOTSUP && t.device->requests.empty());
     }
     for (unsigned mode = 0; mode < 4; ++mode) {
@@ -219,7 +219,7 @@ void updateEveryGroup() {
     }
 }
 void staleAndLocks() {
-    for (const auto address : {0xce, 0x194, 0x1ad, 0x1ae}) {
+    for (const auto address : {0xceu, 0x194u, 0x1adu, 0x1aeu}) {
         Test t; const auto old = t.read(); t.device->regs[address] ^= UINT64_C(1) << 48;
         assert(t.apply(old).error == -EAGAIN && !t.device->writes);
     }
@@ -268,7 +268,7 @@ void readback() {
         t.device->afterRequest = [&](const Request &r) { if (r.write) t.device->regs[0x1ad] ^= UINT64_C(1) << bit; };
         const auto out = t.apply(old); assert(out.error == -EIO && !out.verified && out.writeAttempted && t.device->writes == 1);
     }
-    for (const auto address : {0xce, 0x194, 0x1ae}) {
+    for (const auto address : {0xceu, 0x194u, 0x1aeu}) {
         Test t; const auto old = t.read();
         t.device->afterRequest = [&](const Request &r) { if (r.write) t.device->regs[address] ^= UINT64_C(1) << 48; };
         assert(t.apply(old).error == -EAGAIN && t.device->writes == 1);

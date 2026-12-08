@@ -1,0 +1,1854 @@
+{
+  "schema": "octool.r7.linux-cli-regression.v1",
+  "status": "passed",
+  "hardware_accessed": false,
+  "guest": {
+    "cmake": "cmake version 3.28.3",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "kernel": "6.8.0-151-generic",
+    "machine": "x86_64",
+    "network_interfaces": [
+      "lo"
+    ],
+    "os": "Ubuntu 24.04.5 LTS",
+    "virtual_machine": "QEMU TCG x86_64; network and device passthrough disabled"
+  },
+  "source": {
+    "implementation_commit": "ae3f0e18e069431663eeaf993e9e42478bb10169",
+    "implementation_tree": "b28d817de4148e47b729b7d19af1f75c430bd71d",
+    "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+    "checked_out_version": "2.0.1",
+    "product_fingerprint_files": 394,
+    "release_fingerprint": "436094b6f837b7a8f27121041145e70a37d778e3af9e17b3e3654552c5067b3a",
+    "runtime_fingerprint": "5289fc6f2013a8b8f67ab76d3c53360108dac282fae7289574ee72a1adc22f66",
+    "runtime_to_release_difference": {
+      "gui/platformpanels.cpp": {
+        "final": "6bf8592ae0a2b0f8ec551a48b851ddb29dd879854c77c63b4d24c5d5f29dfd45",
+        "runtime": "be0f70eceaaef54f69483032f630557db7eddf024b83788e32ae35a8ca7f6ec9"
+      }
+    },
+    "runtime_source_manifest_sha256": "c12b79da8bae2a23e3f5babebe16a098ad919bfdf29d1aa05279dc98bd955eb8",
+    "release_source_manifest_sha256": "488d1ae6e80884b43b244e7d4fcfecccae75fabd43fc8bd175076b5db67868ed",
+    "files_verified_per_snapshot": 853,
+    "source_selection": "All files under gui, cli, port and analysis/fixtures excluding cache folders and Python bytecode, plus VERSION and every document named by the CLI install rules. Source text and JSON use LF. Native samples retain their original bytes.",
+    "guest_source_root": "/opt/octool-r7/source",
+    "verified_cmake_and_test_driver_digests": {
+      "cli/CMakeLists.txt": "44dad174325c2255cddc7a20d89819274ce612ed58a08cc39ffee1aa524176bc",
+      "cli/test_r4_platforms.py": "0b1b5c465031ae78c88fb981d38db563b63f3618492fcaaccc3b0eb7f20e0f8d",
+      "cli/test_r5_platforms.py": "8cb042eeb443a8ccbf905f4cb1d39d4979f790e6f78770648be8d1c3843a3211",
+      "cli/test_r6_platforms.py": "5dc506ab12b893df52403db67458870a44b38fbff055d038b8c5976715f95e81",
+      "cli/test_r7_platforms.py": "0883351dfd599adfba8f5433c395ceea1725121ef5d1c9f74436bd85bb25c460",
+      "cli/test_six_platforms.py": "aa9dcf8579aff249a59118b91111b064e59fc4dcea401e9b5589ae8af80e8aed",
+      "cli/tests.cpp": "0531a3a2389c0ec22f882982588291b2ee5248b127e076ad71d09b4b3c4c1cf4",
+      "gui/core/CMakeLists.txt": "68958aca8013a9730b4b8f51efe5f990c4f2f7fcff22e6aed891d585dd410b2d"
+    },
+    "cmake_registration": "The tested working tree includes the R7 CTest registration and validation sources in addition to the implementation commit.",
+    "identical_runtime_and_release_deps": {
+      "cli/commands.cpp": "98bab27150fb678d8e46f03b6b3aff72fa6101a90acbc3d1a8b1cb23b34db386",
+      "cli/commands.h": "e12e3779aed567a99cbe38769d293338f9751296e9875216653c5e875da8fe0d",
+      "cli/json.cpp": "c672ed56cdb35108fae875bcaf9e5bb6b0c9d7507da0a6fd2d57face06f87330",
+      "cli/json.h": "20f6b1254b3c65872b4e8bd74c9c1dbe241d944c2f10ad4d0ec1ed361e5b22e7",
+      "cli/main.cpp": "e8655f93a0921b41503400a62fe1fb87edaa4d3db7090c8261749299ac6135f3",
+      "cli/tests.cpp": "0531a3a2389c0ec22f882982588291b2ee5248b127e076ad71d09b4b3c4c1cf4",
+      "gui/core/amd_curve.cpp": "e0c9b7d932fdd78d7f791075a2f4c9904c91c199607010caf20322877dd335eb",
+      "gui/core/amd_curve.h": "b9145c9052f06c15b9169de860f5a5f843773ebdd67b954e6b981cceda74a824",
+      "gui/core/amd_granite_core_status.cpp": "a8ce9966d9eeb74a4265f9854222634e1d387fbdffd2a63aea968ace74b11796",
+      "gui/core/amd_granite_core_status.h": "c91b2ecabbbef76086eacde75457dff0a1a0e34373561196dacc2a778db5cbbe",
+      "gui/core/amd_granite_guid_hob.h": "7253994dadc76989f658be4c97e23288441cdfede0b481408504ab273560c921",
+      "gui/core/amd_granite_mapping.cpp": "07388daef08632f59a656733f3dbf2d09250038110ac3cb0b58cc7a4e72b368e",
+      "gui/core/amd_granite_mapping.h": "0637e0ecd828113a01108c9179f0fa17eb955d6878041e42ad1aefcad1c3727e",
+      "gui/core/amd_pbo.cpp": "6328b90f0e39c3f1aaeda3aca0e09616eff06f24cd4e1593fbe601777e5148cd",
+      "gui/core/amd_pbo.h": "420408feb08e5246310ed64b8b17a90a34fc566e4f8c769775ad41b8621cb4c2",
+      "gui/core/amd_pm.cpp": "a768ed2e55b82f45be6bbcfb61ac1d8c110ff461d070866a3367570f76cd498c",
+      "gui/core/amd_pm.h": "d9951622c49a8a4b42fc9bb9ff05d96c34f9128ca2e149ff3753ea871ca63de8",
+      "gui/core/amd_pm_native.cpp": "3c198c821e50e6b70d7dce74bafe736e1aacd7677a50d5337bd3677c03ed50cd",
+      "gui/core/amd_pm_native.h": "8d7a1d4f1743a6f4841658d2e341cc55598f0f420a3cd4b63c4dd57d597f6f64",
+      "gui/core/amd_pstates.cpp": "1bc7adaf184bf6247de5fdb38078562b45ac87d3b559403bbcd2b42f81adf6dd",
+      "gui/core/amd_pstates.h": "6da897d62ffaa590550063067b15964214b25941dfb8296e0ba0559dc5846cab",
+      "gui/core/amd_rsmu.h": "5e81690c24a49785d1e7ce3024b5bb40032b0e024c5bd1e85dee8513208ed591",
+      "gui/core/amd_smu.cpp": "4111c4ae216e6cfe5b0c1c2b1afc0d513278cd61d27d50b32e688676b1e51e19",
+      "gui/core/amd_smu.h": "4b6e2782b1c66e297b2d4e1dac563bb7690a2058a1eaf0a554874785c190962a",
+      "gui/core/amd_topology.cpp": "b406baf5b167424bd577c85717fceaf0e727dd08c1c609fd4ef0d3efc36d1b05",
+      "gui/core/amd_topology.h": "7ff22db7c22ac7923320596208d76b34f03d72ee042244997016ee3d0d98f839",
+      "gui/core/amd_umc.cpp": "cab8e0fb24111375c4620976b270dea233988c4a4990d1fc060fb90618a49b13",
+      "gui/core/amd_umc.h": "3aab2ca48a89f417f6a0b3c7729203271564dbcbd24375765e8ceef0f66061f4",
+      "gui/core/amd_umc_fields.inc": "e7df51883a999bd46340fcfed8db72411752bf786b2561d4f6ef1c770214c53c",
+      "gui/core/board_clock_generator.cpp": "f27d6658ddd939cec84991c09a06a8c716ea970bdd01ab72946d066fff048e07",
+      "gui/core/board_clock_generator.h": "41fc9468885fa8de8d3ada4f6992d2879d98cd700dbdb60d34185976594ab106",
+      "gui/core/board_ec.h": "5d7b8a5b819e96c0425cb2119501b290b127a92686b1fa3afe8b69b10d877c72",
+      "gui/core/board_panel.cpp": "de4cc11d352ad4e29dbe890d1dd3519add518020bfa94a3b4c819fc628671ac2",
+      "gui/core/board_panel.h": "00e3e33096fe5fcaf442fd1cfbb31976e407ebe39eceda6874bd35281c17756b",
+      "gui/core/board_qt_integer.h": "d7fbaf0d1b8f82c51fea672a6b0e5a66b7c3c7044e7d0bbb8e185a174aa278c8",
+      "gui/core/board_qt_number.h": "eafac814fd3e4a196453183112992063f0217a22fc7c114f2c7d539af49331c0",
+      "gui/core/board_tr5.cpp": "4a13f3eb1f37758a4b9221f87e863402031703f4650be713500646d337e53883",
+      "gui/core/board_tr5.h": "57b1d194a5c81712b0879c9355f0f1999d8538151f051133ea236785f98e93dd",
+      "gui/core/board_w790.cpp": "29e581f917cc0249ef1b3c34a4a807cd3336e0b180f8d83a2262c85a98de3f40",
+      "gui/core/board_w890.cpp": "bffeb90719b1cc2e0a49a1a09bb76971bd8b91cc20fcdfac9c5b782d9e7bfb7b",
+      "gui/core/bounded_json.h": "94b366cb3b5836db44d3dddb7ce20ecf3e8e74c7ea91ad89033089dc121051a4",
+      "gui/core/hardware.cpp": "ced8f7a684e6d743dd6ca6feba00f97b2a3337f830d782721d5bd12c069ffe28",
+      "gui/core/hardware.h": "88d0af2410bfeab8a9e0ca4516b70d1a5b28653fc9ffaeec18bb19f9dd3f9186",
+      "gui/core/helper_protocol.cpp": "3894adfd2b1b39e9c14155f34cafcfd321f488e7be32fe4b5a47330c48d813b5",
+      "gui/core/helper_protocol.h": "df6333c30393e14ef43b81221bbd11235bf0887e23f1e74eef49e0a17d0f5a68",
+      "gui/core/intel_avx.h": "8dbdc6a59bbddfacc41ababb792bcc5684db55bfb6bb12c731b289f49d789b9c",
+      "gui/core/intel_bclk_voltage.h": "996dfcbe0eec3b5ca704d1269963e6bf082775c93078cb2ba3ab605f83d2ef68",
+      "gui/core/intel_clock.cpp": "f98b6b7b4d8470cc8eaf8e1c165f59eaa5971a6d52a68351ca579e7c3d094109",
+      "gui/core/intel_clock.h": "8fbfc2520b7c3cf227018bf4c448ecf15c12976c4a72c983f9b0955d8daef7e5",
+      "gui/core/intel_controls.cpp": "06b88c760977d8446bbda2d44e347fe2852ba9493eda5a62cb8f070a600bb008",
+      "gui/core/intel_controls.h": "a8ed0695e88803a4236a174b7ff58269730e10d6b254421e3552d6b067aff444",
+      "gui/core/intel_energy.cpp": "88e54561ab1124ab51fbb47ceb7a7e302a66206aa16a688f5c68757c81c78762",
+      "gui/core/intel_energy.h": "817922b2d60e956e6b6a45c057b207ef877489ca39887e7016327aa2d449c444",
+      "gui/core/intel_iccmax.h": "8fad0d82fb582b5c1bbd4f39c0c3ffe5fdb86c742cee7a094b379fab69c33200",
+      "gui/core/intel_limits.cpp": "2bfec531d950f62e3d3fde9b60566935927bbb0b319d9879a0eae0a441c0e73f",
+      "gui/core/intel_limits.h": "24b544f003a61bfac76028389f47eae237cfbb1273986f8a1a726bffaf5e5afa",
+      "gui/core/intel_mchbar.cpp": "9781b77836088ae6dcba9f0d3caea68d2dec210a1d5c0882a50f3862fa8c3051",
+      "gui/core/intel_mchbar.h": "644769464aacef2102b29dcf6a88925e9331663ab9387ef90cff0ca41e5387bb",
+      "gui/core/intel_memory.cpp": "19657b405239c539da900ec30fe6f7fd4be01c7712a62431f18465934e454d32",
+      "gui/core/intel_memory.h": "5e916fe6d3a73c55a6cd9061f2673fd0e9d52963d277ca5f5c883a52150beb56",
+      "gui/core/intel_oc.cpp": "6c3b2eade995321fa6765af4292157a671786cf3e739f2f9494efee292d8c1a6",
+      "gui/core/intel_oc.h": "d5cbac53aa7e4da45a8b00abd3c83b573a34137dd57a08b252d5959be1c25d20",
+      "gui/core/intel_thermal.cpp": "44541c7b447067b6ce67c8c8d28850f10121c687a9c8cc0dc9e4f5569247b837",
+      "gui/core/intel_thermal.h": "dd64af1492dc93fbabf5de68f8a889f4b52183c25ac26c671cb64b82d985e2cf",
+      "gui/core/intel_turbo.cpp": "af108759c1f0b3fa33564b7d76e5649e54bd3f2ed382341dbbec9db1492c4921",
+      "gui/core/intel_turbo.h": "087bfee5019ab0feafded8384d139fc3bfeb84ccfc23a8b3ef2c45ae497f257f",
+      "gui/core/intel_tvb.h": "9ad70702938e6fe928d64e1872b9617fed48a445edbec91aee76bc3ae1dc0dda",
+      "gui/core/intel_uncore.cpp": "8fecf5ca64ddd4ba1a686fae5ad4693c464b62c7fcb9bcaa3cf4b3b0a1635dbb",
+      "gui/core/intel_uncore.h": "89382fc1cf17d7be7f8acf710e062e9a20dad82618a585712c61dea23fc40efa",
+      "gui/core/r4_trx50_a.cpp": "836ab41ce898147ca9315c9409237616e30085a9fbf4ef2451e398c339587467",
+      "gui/core/r4_trx50_a.h": "00d15cf9437ff95fdfe1e421aa7e17311187da22545d87b0dca11f9a6971004e",
+      "gui/core/r4_trx50_b.cpp": "a03d24ac95e8c5e8ec64587f3538b0b52b63b9091b12ad08fe166df632179fef",
+      "gui/core/r4_trx50_b.h": "9cf44b38aed8452c7a76de9f7ae39a5f11774e29a0a057a43e07a413cb8d662c",
+      "gui/core/r4_w790_a.cpp": "145c341d6fbac50a22549be83f6aa42714ae2d25fc9cd513af503103e71cfb3c",
+      "gui/core/r4_w790_a.h": "4382f95b1d57af32daa43f297c9cc1d5794f2ff180a48b73e73919d77dff92ba",
+      "gui/core/r4_w790_b.cpp": "fdeb2a2a5accd7669af260a9c5439eeb2088a37544be75821613c2d19f38e5cd",
+      "gui/core/r4_w790_b.h": "fd2ac24ea2278f79c77c0fca60cb4edc1a8a8cac10589427d78f4f3be209c9a0",
+      "gui/core/r4_w890_a.cpp": "18c0f32722c071eb89629850443eab5025aa4efa4207dba8590f94e9a55a5d20",
+      "gui/core/r4_w890_a.h": "75e1e6d6930b2c96f5c3c167d5d1bfc46607283704960445e638e2ec77226e5b",
+      "gui/core/r4_w890_b.cpp": "49068ede8b51208e2b6c40bde41a9eb13090d733f68b035eb59bad4c75abaa40",
+      "gui/core/r4_w890_b.h": "e423a6a60393530aac0c4932ff40ca4ca671366265ee24180f466eae29aa403d",
+      "gui/core/r4_wrx90_a.cpp": "04711bc36eba759814f17df59cc7f18776c88e4362e8a33dfface309ce14aaf1",
+      "gui/core/r4_wrx90_a.h": "2d5155a68857857ae6939872ec28acdd9c329777e94696a800aa00bbd0e3cceb",
+      "gui/core/r4_wrx90_b.cpp": "40341b1ced2e065d6167a3dd8473b6675cc9dbf8a79bf0175245539df39b4d68",
+      "gui/core/r4_wrx90_b.h": "1939653f03e2d9e6c0ebb1b5c961a542bb38e06148bcfdc7e5c197ab097dc0f8",
+      "gui/core/r4_x870e_a.cpp": "2b21979299c29a22aa2b9f38cea4b35dcb9635d819aef58c32f4e5120acdefb1",
+      "gui/core/r4_x870e_a.h": "c5d3fb1888292231aee5c10c9ef4e504f49700b05721fcdff8fe3706ffc72acc",
+      "gui/core/r4_x870e_b.cpp": "68df6f604b5a08efd818365aa085c1c8669ec06492db48757735b3b240b1fdff",
+      "gui/core/r4_x870e_b.h": "d0c4e066186b42fb73e1429c9cec1e907524fb5149d4c53dc567896c799686a2",
+      "gui/core/r4_z790_a.cpp": "23f76c98fa3851f9949d38f158680fb084d88423fe91657cf5d18cedf2cd79fa",
+      "gui/core/r4_z790_a.h": "5df70bbda3b48dadae26e585321916bc369eb2b2627cb399aa6ebe8825fa480f",
+      "gui/core/r4_z790_b.cpp": "ae5ac58973979153d74772bf99421aa29519dfeaf4e187bec2bbc6d50d5e6f7f",
+      "gui/core/r4_z790_b.h": "16df9c69b76bd2affde5940f867cca71da5434af8770d3567d87bbee74ca6801",
+      "gui/core/r5_trx50_a.cpp": "912eed24e1f7df278e202969bcc1bc8f323c07c8df1f96e57a323e33232f3ce1",
+      "gui/core/r5_trx50_a.h": "39b942450618b4967ce862250fef3dd08af942bd62b2597676dad1887e73945e",
+      "gui/core/r5_w790_a.cpp": "41519288b10e0c7471dc1649c52400924599c842fa193aa7f87a1a503ca41b57",
+      "gui/core/r5_w790_a.h": "5191f4b272ae28bcf0724c1c2bc04cf5357f3ddac5af42d66fa4f9c1d2f6bf12",
+      "gui/core/r5_w790_b.cpp": "27a8a266746494ce3bc046661d7f8adc168775b7d8c25fc0ac24e265a17c1ad0",
+      "gui/core/r5_w790_b.h": "72114af86c097144a82660741ddbb7f176fcf47194d1c693f269149e92fe31bd",
+      "gui/core/r5_w890_a.cpp": "17830844a397363fe6a92c0fa50529010652ff22d0f2cc2e2b9dd830393636f1",
+      "gui/core/r5_w890_a.h": "f54391e551be5ed34626cf024d7a9d04c55d07617a58ecf475e5d0b008559968",
+      "gui/core/r5_w890_b.cpp": "3c1d138ffc1a8057013a5fbf2c21e8ca94f649e3ec31f61df8ec891a7a47feb1",
+      "gui/core/r5_w890_b.h": "ad3ff30d3fdb951f285c48695829098b136a4d4592ea9a160d9dde7173423fc6",
+      "gui/core/r5_wrx90_b.cpp": "ec55675b0d9f423c5940756ce7b0310b400b0f1aacb8959a8b7ceb91c7a2fd90",
+      "gui/core/r5_wrx90_b.h": "c33463327d82530f15571de0be6b27bfb165c9289c7ccb6197cf2304b91da6ae",
+      "gui/core/r5_x870e_a.cpp": "e7c5f4dcfb724757587816cc738d13f666604280c23c6ee0b206d5afe58ced32",
+      "gui/core/r5_x870e_a.h": "9724043a717d02e576972553c9618c0ca1e0ba74acefb32bb039b72ff6783f3a",
+      "gui/core/r5_z790_a.cpp": "420da23d842441d5a86814138ec327946c3a31ffd8635cfde2d255cabdd2991f",
+      "gui/core/r5_z790_a.h": "7d1e596de1f9eb2166b9cc52e70e7124dddd53186d708d2efc66bb9237311225",
+      "gui/core/r5_z790_b.cpp": "b9291bacd7bd4e0f3ff9d8a15d69049e303477c22c9bd595a0e9d6e7f6650e92",
+      "gui/core/r5_z790_b.h": "3f460007dab78779cbcb98dcc8f07b18a16ab4fe48534ad221d59e0798990629",
+      "gui/core/r6_trx50_a.cpp": "ea04ed3307f64f6a8df67b0d0db6e52f7c437d84528702570d1e1dff9be52a2e",
+      "gui/core/r6_trx50_a.h": "bb8195bdaaf52513dcfc409c4259a9f7368cf1a172580365818a4af951a63318",
+      "gui/core/r6_trx50_b.cpp": "27fa1cb8dd22998a7531d229c5d1b1379f36ee4d6fe4e1d541612c729daff010",
+      "gui/core/r6_trx50_b.h": "840b3cddc08803aaf5cbfbf28fd099e03bfea9c7832afc9f27810bc7a3ccf453",
+      "gui/core/r6_w790_a.cpp": "0ce485e625fe5cb6456edafcef965df92c3e88ac09eda9a76429eba32a3d9b24",
+      "gui/core/r6_w790_a.h": "e9f65932f0b510ec30fc9b9d7bc47e5631b06317fdb569f75e480feba91a2f4b",
+      "gui/core/r6_w790_b.cpp": "00921fbc807c666535c25a719b03fad56d51f442114d24f0ed617ffe21920782",
+      "gui/core/r6_w790_b.h": "42cae44c9173689dc8cede00bc6460bc2ab2e73b86d303308e9e7b8eac7e71e2",
+      "gui/core/r6_w890_a.cpp": "f8ad6e9bfbcc2a5b1d388e8c50f409d8abc5e76a4396ee105f77315d427b6f9c",
+      "gui/core/r6_w890_a.h": "e7a822d2780fa6b2c7c9fab553389f65c40518874b8a3f59d748fcfca9f2101c",
+      "gui/core/r6_w890_b.cpp": "9e2302457d2c521cdca3712e4c949a83e90518a8141f93fedd291c9fc775aa17",
+      "gui/core/r6_w890_b.h": "fda93ae989b76e9144bb28d667deef1bf3b1e8669aca7415937ae191598e6fc4",
+      "gui/core/r6_wrx90_a.cpp": "d667dbf6f26b5d412b28e2aa79eaea80654931d2ac76b6974c004fe51c97d1ef",
+      "gui/core/r6_wrx90_a.h": "1e9090f71eb940ab37e7b5433f43a1bfd12e8b1799f9cb5db3fe42a809a67d1c",
+      "gui/core/r6_wrx90_b.cpp": "ef51bfbf95ba70e06f9aac76084c60190e2d02697c283700bedfc1f3c81b6d75",
+      "gui/core/r6_wrx90_b.h": "bcc7a1409da357ee828bd83313149de50a19dd6adf0523bc5aa8b8efa1614a8f",
+      "gui/core/r6_x870e_a.cpp": "c67438d972d21c02cfa9bbaeb828b2662f3e59de3d8f194f47cdb728c8fd5a9d",
+      "gui/core/r6_x870e_a.h": "c40196c7fbb5b7842079558ab42cc4071f887558ac4eab3eaf3869f4a352b3c7",
+      "gui/core/r6_x870e_b.cpp": "5d8824d3091d0deae87c2fe591777c9c6379a5f976ec815c5f1ae8b02c01a2f4",
+      "gui/core/r6_x870e_b.h": "bfe1720dab985d614a8fc0c7a19f196de689f95d79aa0977abf0190e47ae0809",
+      "gui/core/r6_z790_a.cpp": "32fe943adb13cfc71f636a88366989653320e43eca85e81c2a7f75730f614d5b",
+      "gui/core/r6_z790_a.h": "e99b6fce746c16f6c51628933bb53c7a12f4ecc87ec4db94930ca56f72feda1e",
+      "gui/core/r6_z790_b.cpp": "87cc7dca66d39308d1cfad5a96a14dc7bfc6ea655b54b7916ac6154920c3754a",
+      "gui/core/r6_z790_b.h": "6adbd113f6cba888cf0f5b9245b866724fa7539966f4e982f72d39b857520879",
+      "gui/core/r7_global_bus.cpp": "f85e75780a664ea63982ea93ed99398df2b9b579e8cb72dd21d132d616b48a93",
+      "gui/core/r7_global_bus.h": "f17834e6870c76c9a3c0e2509a4a1d7f4a65caf6bdcdea9ebfce0a6b45f14bee",
+      "gui/core/r7_global_host.cpp": "56729552165cefa4e855fcc12c228bfd680eb7b6ab1a9bf428555cf7b9f7d00a",
+      "gui/core/r7_global_host.h": "fc018207ba7e4738c26f4fbe1370b894ac965c7105828d45f5b47658e3969e81",
+      "gui/core/r7_global_profiles.cpp": "74fa47093ce17a5357ac66230824f38054a77b4b203429b46fe830e304387708",
+      "gui/core/r7_global_profiles.h": "70204f611c57d3eae07cc58258e50b2c21169994d58f3ed92e51e479ac78df2a",
+      "gui/core/r7_global_route.cpp": "6f02ec8c601a66406521f0b6da88e4299addf3501aa12e6362a587fc37e1d8b8",
+      "gui/core/r7_global_route.h": "1e586f95c8fda91715d33d1df44ad86c9a3dffe2d24fe96075e989b61f57ce94",
+      "gui/core/r7_trx50_a.cpp": "5bad64333d245a7b1f84d537f65e1ab940d2f318f7fa046c8722bc71321400c9",
+      "gui/core/r7_trx50_a.h": "a33becc24f66a4d637fda7e8c91aea981389a184035ee66c8bc9372fc67b1c68",
+      "gui/core/r7_trx50_b.cpp": "44ea858793e3e343e9adb1968e7590395c12dc538277679d931e16f524834ecd",
+      "gui/core/r7_trx50_b.h": "02dbfdd3b505d8106bbaa70fff92d607afc6ff8509c6cea80a2a692acdbd8870",
+      "gui/core/r7_trx50_c.cpp": "35d62e574d919bbf8286128025a690f96550415b7b1cdb2143adc244b9721445",
+      "gui/core/r7_trx50_c.h": "aab17b3663b75141bbfca705e197cea5c23bfc23cd5624879679542a38f4f69d",
+      "gui/core/r7_trx50_d.cpp": "790dc229e369a240f9c4eb5711639d702e4e24c16f532bbd92ff0cb44522a9f4",
+      "gui/core/r7_trx50_d.h": "ca0f3eb1358782cfac93dcd29ef2e5d5ac69d73bf4d3df716b42204f241fd88e",
+      "gui/core/r7_w790_a.cpp": "b4a5be1787a3b26ecf95db8ce13dabbf9ce2ca30189cdbb8a452cb01e89fefe8",
+      "gui/core/r7_w790_a.h": "5547de903bd25eb07f7a67a27ce07cb6916263ff4c4a9a82d6e6196fe23fa112",
+      "gui/core/r7_w790_b.cpp": "b1bcd1a4272fefb797bf654f413302157467ea412a8452e1b7609dde6016c688",
+      "gui/core/r7_w790_b.h": "46646e24724baff2d45a2099d0b225079b84eb7d0e515adcc75403e9eef35111",
+      "gui/core/r7_w790_c.cpp": "d94af8b216ccd569224df55f59f5f24d95133d1190be51cd9cb97da2aaa66b10",
+      "gui/core/r7_w790_c.h": "c75a7ca27df6581f98120a881cc9bcfef9c4d361168111d841cfeda8d1ca3b95",
+      "gui/core/r7_w790_d.cpp": "fe94a949ef3f4f3ad767af5aa70137f5fb1738294ce8f0a77914acf9915d5223",
+      "gui/core/r7_w790_d.h": "aefae2e6635c67246b8206e5e60e0d31e4bed7c08edc961560a036d00c06baf2",
+      "gui/core/r7_w790_platform.cpp": "0701cfc4a0e9c9911cbbb408d9d087d9875665c4682023d3ec7bac85945c246d",
+      "gui/core/r7_w790_platform.h": "fec65b33eeeb352300537ef270a13ac5801e099030a56c4d7b4dc1ef42950178",
+      "gui/core/r7_w890_a.cpp": "7fc5f834020bcf1d15cddf0469ab74c1b17df94e3078997a2226043ff0c6eb34",
+      "gui/core/r7_w890_a.h": "f2a8155679a9277ddec53d928e9efd05c376059730f753555b263bddcb1d0c4b",
+      "gui/core/r7_w890_b.cpp": "353ef4b286923ccaf971dbafd04228f44c334bd9ec91cf6410211fe143f5deb5",
+      "gui/core/r7_w890_b.h": "2112d19aa13dd5ba79c4c5c0f81974055294528b99d87ea7e42ab50fec2c6068",
+      "gui/core/r7_w890_c.cpp": "d4316f12aac2d798a7f1ad65f8eab470d3bca6287eafefbaf420601f5ddefb3e",
+      "gui/core/r7_w890_c.h": "732dae9f4eb1ac06856398bd71a1e2465ae3f6d25d7b7f87b1f591d66f91ecdd",
+      "gui/core/r7_w890_d.cpp": "89e8268f5d78989bde24831ff01291157c2616d0d54eb9f2be0185e24b89259f",
+      "gui/core/r7_w890_d.h": "1abf5c6a6591abbb17d870dc8870cccde889b966cde42e16f8b70ff34be3d9e0",
+      "gui/core/r7_wrx90_a.cpp": "a867ea2cd75cc9d759c762b896eca8f1f055255c4afcdbc497e07fc86799888f",
+      "gui/core/r7_wrx90_a.h": "f9d3bceeea474be78a5d06c9ffca9ce7416bf4eaa834f750ee29661609d9d31d",
+      "gui/core/r7_wrx90_b.cpp": "1584346ec536caafb1a4668c7f3ea903b1858e002ce4b609cfcbb47119140486",
+      "gui/core/r7_wrx90_b.h": "b93a6239a6fac01e75dcbfb2b01685e94c1e31bfc9a106d44002766b0c0bfe9d",
+      "gui/core/r7_wrx90_c.cpp": "91dc5fc3d9f357e083afe6bdcd8fdf6c9fb37775c120dd75436f32509290ba63",
+      "gui/core/r7_wrx90_c.h": "57f05f9425e14966e4e48e68668d5edc8c5f77cd5607c13f30ab6a95d6b04df2",
+      "gui/core/r7_wrx90_d.cpp": "4c151df79a36bc4a6ff14195bda3d868619486dd86f55798cff3760074914734",
+      "gui/core/r7_wrx90_d.h": "6f4bbdd9874e883fd60253a7f881a66c89802fd6588cdd03a78fcfc87629c239",
+      "gui/core/r7_x870e_a.cpp": "68eec32d7313d67a0e93d1dc0b345dd4d87955006c3ab537642c872a4bf6fc65",
+      "gui/core/r7_x870e_a.h": "79d0b1459c40490a5e0fb80cb16ad1d1cfdb65eda5d7c9f088c57a3908345baf",
+      "gui/core/r7_x870e_b.cpp": "063112fde012ee94167e16d5e615a064c8b91a08ab243b5acdf32a0e64db5354",
+      "gui/core/r7_x870e_b.h": "dfda08c36f200943e9bbc95bd3c2626c007abee6d8794343b33b8db90b26051d",
+      "gui/core/r7_x870e_c.cpp": "72bf099dc22dc4b50fb58cc81946f2677365b66caf848c6ebe991f72617613a5",
+      "gui/core/r7_x870e_c.h": "81c4953439799b14aedd5aa913ea14e0ecb01770e2063656a178937aa47ea972",
+      "gui/core/r7_x870e_d.cpp": "2de4a2e667da4e2849c2cab7082d8e2428b1e69c3446f9ce984cfb741c38197f",
+      "gui/core/r7_x870e_d.h": "586b5599eae88ed608ea6dd427c2c96f98b2e6c1a986bb693c20c379b30a8ff8",
+      "gui/core/r7_z790_a.cpp": "591024a5b9e2833884382b55dbe3063193e99b94c93fbbe2c91846c8ae44b9d8",
+      "gui/core/r7_z790_a.h": "6504581c51d7e78400b1aba54a97705ccede389a9e1b7b2ca364cfb5bb52e4fd",
+      "gui/core/r7_z790_b.cpp": "0013dec2a8893c22cd2e3e187f67dced4945bb800329f5146b51e4ed47eed750",
+      "gui/core/r7_z790_b.h": "d99b8087c7d9a1c9bb3bde33bd8cfaefad3626d26c115f576d0770c328d208ff",
+      "gui/core/r7_z790_c.cpp": "9ab7a05c1802e28bd2e22bfdcf1dfd5bdf89b60470fbb4444dbf0d3a63549dde",
+      "gui/core/r7_z790_c.h": "50d3038adc6ec9fbf316c9d40d5bccbde1e5778cdefb5073bea888dc80f35e59",
+      "gui/core/r7_z790_d.cpp": "41a189d76d9200ff25be80a0c644fa0b558659394efcbf6fa4a120319d806390",
+      "gui/core/r7_z790_d.h": "b9d6d800d2eac5ab568f2976192e4dc87f30c4466ae627840ae32e9590fd7c5f",
+      "gui/core/register_update.cpp": "784a55fd5de656522ce47ae5aef8eb3d0ff6271e841f20f618c280fa7a2d1418",
+      "gui/core/register_update.h": "7b795e57b55a97a534fdd76b02db6681cefd34e8b502dc32e5ffe6946496a338",
+      "gui/core/spd.cpp": "c67a013390cb1a1659fe097bf1b3e62cf3dd6f71409754096c99f66bda829d09",
+      "gui/core/spd.h": "31afa1f1ed6eb9bd50bcf786b9c12ff205609f34226ef3fcf31a3c9ac00085b4",
+      "gui/core/tr5_first_apply.cpp": "2ece232e85184a29b77a2bb4577f96c94a6d75d05aaad077e601fa78da0eed02",
+      "gui/core/tr5_first_apply.h": "d630c31c5b8c1797b14d242f42d52e371e443f19370ce8356b7a4ca484779737",
+      "gui/core/tr5_first_enable.cpp": "21c34b1bbf6c67529a2403b7589ea892bfd082ee6eb8a9d81592b3eabf7fe37f",
+      "gui/core/tr5_first_enable.h": "534e027d13226c4b5bbf423c514e1e163a1bd540c0f4198ce6d2b0a465a999dc",
+      "gui/core/tr5_full_refresh.cpp": "7885c302c732999d171a4063167c95ee047dc0c818064e7f4bc9ef8afc2079d4",
+      "gui/core/tr5_full_refresh.h": "6ec5c770106e909fd76d2804f6fced271932b41b1986ad8251883779335d6efd",
+      "gui/core/tr5_loadline.cpp": "300dd1eae68bf6983d8f1986351b95925cd9d9b22804918ce501d12940c75cb0",
+      "gui/core/tr5_loadline.h": "3b6fc98fbfd6bccfb70c3feec1ff8408ba3367895547a023f304fe4df58bd8e7",
+      "gui/core/umc_capture.cpp": "0d7fbb9d8b28225e50d5865a53586dc95d611e2477727ac8fc6941136c2e7215",
+      "gui/core/umc_capture.h": "dbd285b85013e8dbd20be2db648fdbdbb1961a0d1cfbaa44f9a464fbfddbe6f4",
+      "gui/core/w790_vrm1528.h": "c27f97d6ce6424befbd1f28b1ba8136259c02aed6eb1910fed5d62167c4b9135",
+      "gui/core/w790_vrm152c.h": "980df92fe6f3bcfa80fa7154a66d289e053a30e096ea140fb4c3c878ac816c65",
+      "gui/platform/hardware_factory.h": "0e14be9ee836d1be5a0fe6a0e6d36ba5d521731ed906a02320106a25376a36cf",
+      "gui/platform/linux_amd_pm.cpp": "96d04e10ce4c404c351100e0bd09a226507bafe4a773c8b4f0baf1c80ec115a2",
+      "gui/platform/linux_amd_pm.h": "c509d0b5c56438d9bb2073c376aec009cc23351fe3685804a76aea80fc178568",
+      "gui/platform/linux_cpu.cpp": "d3da298424c0fd26ff1391e0986ede4fdca0353a6dd2c8ebb460834c075c2710",
+      "gui/platform/linux_cpu.h": "eb83550c5ecb7af07c1d5417f6acd3675f94a4d30c2a01af4bb122aa8626f0a3",
+      "gui/platform/linux_hwio.cpp": "25ea1f4c57c996bc1f5a14cae4569877ad4b4a4ca066284ead5cef89768e3604",
+      "gui/platform/linux_hwio.h": "3237b829107acf939d69f29d29a4534f5c20808a5d20997f0376de21b9e9edbc",
+      "gui/platform/linux_inventory_native.cpp": "9fae94ffd4973feb9a1bc3bb554e069486bacfebb7f562164d0508ccc361a8a8",
+      "gui/platform/linux_inventory_native.h": "fb7bee6dce4549f4836f19acb2e1e4f8cb6c7a28511896f3cabc8bfdb15cf0a4",
+      "gui/platform/system_info.h": "6b363545de71ba79e555a22577978eada675b3e4f8a5fc2e45d28dbf2655a44f",
+      "gui/tests/amd_9950x3d_topology_fixture.h": "71eb147c930f097ccef2857a306c9b41a293c3aaafecabf59d3d7a1c9c8592e0",
+      "gui/tests/amd_apob_comparison_fixture.h": "275757a23e2077133223bdec109409de4ce4eb8b2bc9e5a18d598432e3835a3b",
+      "gui/tests/amd_apob_fixture.h": "0c227f5a5acf86daa111f24d27c205e51804098a3e8815a050afa9cf9204c240",
+      "gui/tests/amd_curve_fixture.h": "ee56671a24971af15989ba6d2fb59d08df0f0ade0fba9a13928abfe800f40a51",
+      "gui/tests/amd_granite_core_status_vectors.h": "4de5d0ab6ba2d3fee2198a664928579aeca19b47014a780a3c69b2fdab68c675",
+      "gui/tests/amd_granite_mapping_vectors.h": "f25bdee211b1846eb22f7b392b3ae1e95c7a51d47346a5e2042f3d4131c36821",
+      "gui/tests/amd_granite_pm_fixture.h": "e948ec2cc7c4f7865a41aafe51a5b9919ac860dba08fe41dd2a1f7c54f3db1a2",
+      "gui/tests/amd_pbo_fixture.h": "8b33e111bac25f5b24f4b261538843f405b5939447c06ea77ef6302689d6c008",
+      "gui/tests/amd_pm_fixture.h": "36c66a3d0b952c9e16c247f96588002b3d03539b2056e8f11c8a997ccc7dd420",
+      "gui/tests/amd_pm_native_fixture.h": "94f97ca03f84fd1004f7e7fe75904f33cf3419cbcc9b02af76abb3b5fce58705",
+      "gui/tests/amd_topology_fixture.h": "46f2da04fd8ffcd1630228e0f5f10828c182b481b4d873c557c1b980586c635e",
+      "gui/tests/intel_avx_fixture.h": "20f73ab5d7a00a434280e627562897a6a77ccde144d4f6a27bdf7931eac89d30",
+      "gui/tests/intel_bclk_voltage_fixture.h": "c3b769b56a8c3eaa86fc0a73c7b0168cf3fe3b18658ccda708ee61fa6f0e80de",
+      "gui/tests/intel_clock_fixture.h": "db097811e0098f261b1237fe3a8220ff65a39ed70e5509643bbf2006aa5fc31f",
+      "gui/tests/intel_controls_fixture.h": "9164ac0170d2e8e0b16a5146d5f4abeb629c519bdf611bd2d4ad1782e119661a",
+      "gui/tests/intel_energy_fixture.h": "fd14a41437fb6e0e59e943ef7df86482a049a4943666fbd4595e604f4c3842d1",
+      "gui/tests/intel_iccmax_fixture.h": "b677fb74045c7f117e86fad805ae0525f2f66a611f6e6dca20d4fce0c716dbc4",
+      "gui/tests/intel_limits_fixture.h": "6cd0ee4c16d04d284c006b34b3db8bea2d61f1b2389ee3d6f47a8822d5ad3292",
+      "gui/tests/intel_memory_fixture.h": "b7a81bdb8b973da18c1823e5af044a935390d92f18abd98fbe818f143ef1cadc",
+      "gui/tests/intel_oc_fixture.h": "8f76524fe56638a5a7fb8348abf31292276e82d0f78a7cc2c8fe3911984ad91e",
+      "gui/tests/intel_thermal_fixture.h": "d8bd2b2b1ed7e86fc7535bedec674a047f1db46d467cda9a6dcd4d4e0eac14de",
+      "gui/tests/intel_turbo_fixture.h": "518202746123d1ccabf0066259fa31fbc006036da252b020576a2312934cb01e",
+      "gui/tests/intel_tvb_fixture.h": "4f4a2499f5f716f50986ad30b6425734d92a74ad1e1b9cf60dbffdbc83e92127",
+      "gui/tests/intel_tvb_table_fixture.h": "030dda926857d1658a2f87407de79732d62c79462a83d9f7feb173afeea29e4d",
+      "gui/tests/intel_uncore_fixture.h": "ad95a4cf1be55587864be32b9ff6f079f247516c935104862feea184cf04539d",
+      "gui/tests/pstates_electrical_fixture.h": "3bf92741f6126af509ade8f1d8535644b7fe4dea75ec1705dbcbf17ff1df7888",
+      "gui/tests/spd_fixture.h": "6bf80bbe91ae6b9e05eb90995f057465eac964707f34f7841c046e55e860f8ed",
+      "port/abi/octool_hwio_abi.h": "5f07bfefd2a96519756cad1567dfdf4b0c878db142f670e1b208cf39523800d8",
+      "port/abi/octool_hwio_caps.h": "a23d727f3c1e92611dcf2da13ee36dc3a5c8b9e2bab1e256fce1a019d666fe1d",
+      "port/hal/octool_hwio.c": "b4d65f07e8831a90b5a79043b0abddbbc888885eab772eb8e6d5d70837eb0a1a",
+      "port/hal/octool_hwio.h": "b1689882bb6c0bdb74a20f21ca44e2d96c9b05045bf248594da3b9daa9b64033"
+    },
+    "identical_runtime_and_release_fixtures": [
+      "analysis/fixtures/r7-global-bus-ec-w790-short-word.json",
+      "analysis/fixtures/r7-global-bus-ec-w890-publication.json",
+      "analysis/fixtures/r7-global-bus-smbus-block-late.json",
+      "analysis/fixtures/r7-global-bus-smbus-block.json",
+      "analysis/fixtures/r7-global-bus-smbus-byte.json",
+      "analysis/fixtures/r7-global-bus-smbus-word.json",
+      "analysis/fixtures/r7-global-host-caps-kernel.json",
+      "analysis/fixtures/r7-global-host-caps-short.json",
+      "analysis/fixtures/r7-global-host-caps.json",
+      "analysis/fixtures/r7-global-host-identity.json",
+      "analysis/fixtures/r7-global-host-module-version.json",
+      "analysis/fixtures/r7-global-host-thermal.json",
+      "analysis/fixtures/r7-global-host-timings.json",
+      "analysis/fixtures/r7-global-host-token.json",
+      "analysis/fixtures/r7-global-profiles-cancel.json",
+      "analysis/fixtures/r7-global-profiles-default.json",
+      "analysis/fixtures/r7-global-profiles-notice.json",
+      "analysis/fixtures/r7-global-profiles-picker.json",
+      "analysis/fixtures/r7-global-profiles-roundtrip.json",
+      "analysis/fixtures/r7-global-profiles-xoc.json",
+      "analysis/fixtures/r7-global-route-amd-independent-intel-slot.json",
+      "analysis/fixtures/r7-global-route-startup-linux.json",
+      "analysis/fixtures/r7-global-route-startup-windows.json",
+      "analysis/fixtures/r7-global-route-trx50-fallback.json",
+      "analysis/fixtures/r7-global-route-trx50-linux.json",
+      "analysis/fixtures/r7-global-route-unattached-vermeer.json",
+      "analysis/fixtures/r7-global-route-w790-linux.json",
+      "analysis/fixtures/r7-global-route-w890-windows.json",
+      "analysis/fixtures/r7-global-route-wrx90-windows.json",
+      "analysis/fixtures/r7-global-route-x870e-monitor.json",
+      "analysis/fixtures/r7-global-route-x870e-vrm.json",
+      "analysis/fixtures/r7-global-route-z790-workstation.json",
+      "analysis/fixtures/r7-trx50-a-rails-apply.json",
+      "analysis/fixtures/r7-trx50-a-rails-parents.json",
+      "analysis/fixtures/r7-trx50-a-rails-pending.json",
+      "analysis/fixtures/r7-trx50-b-fallback-first-apply.json",
+      "analysis/fixtures/r7-trx50-b-fallback-first-parent.json",
+      "analysis/fixtures/r7-trx50-c-linux-apply.json",
+      "analysis/fixtures/r7-trx50-c-linux-partial.json",
+      "analysis/fixtures/r7-trx50-c-windows-apply.json",
+      "analysis/fixtures/r7-trx50-c-windows-refresh.json",
+      "analysis/fixtures/r7-trx50-d-checkbox-pending.json",
+      "analysis/fixtures/r7-trx50-d-offsets-pending.json",
+      "analysis/fixtures/r7-trx50-d-opening.json",
+      "analysis/fixtures/r7-w790-a-faon-ehv-apply.json",
+      "analysis/fixtures/r7-w790-a-faon-ehv-refresh.json",
+      "analysis/fixtures/r7-w790-b-voltage-apply.json",
+      "analysis/fixtures/r7-w790-b-voltage-caller-limit.json",
+      "analysis/fixtures/r7-w790-b-voltage-missing-reply.json",
+      "analysis/fixtures/r7-w790-b-voltage-refresh.json",
+      "analysis/fixtures/r7-w790-c-vrm-pending.json",
+      "analysis/fixtures/r7-w790-c-vrm-retained-page.json",
+      "analysis/fixtures/r7-w790-c-vrm-startup.json",
+      "analysis/fixtures/r7-w790-d-bclk-apply.json",
+      "analysis/fixtures/r7-w790-d-bclk-pending.json",
+      "analysis/fixtures/r7-w790-d-bclk-refresh.json",
+      "analysis/fixtures/r7-w790-mb-voltage-apply.json",
+      "analysis/fixtures/r7-w790-mb-voltage-pending.json",
+      "analysis/fixtures/r7-w890-a-board-prefix.json",
+      "analysis/fixtures/r7-w890-a-board-vcore1.json",
+      "analysis/fixtures/r7-w890-a-rail-window.json",
+      "analysis/fixtures/r7-w890-b-ec-rails-partial.json",
+      "analysis/fixtures/r7-w890-b-ec-rails-refresh.json",
+      "analysis/fixtures/r7-w890-c-board-loadline-apply.json",
+      "analysis/fixtures/r7-w890-c-board-loadline-refresh.json",
+      "analysis/fixtures/r7-w890-c-board-loadline-secondary.json",
+      "analysis/fixtures/r7-w890-d-board-voltage-apply.json",
+      "analysis/fixtures/r7-w890-d-board-voltage-partial.json",
+      "analysis/fixtures/r7-wrx90-a-apply-1405.json",
+      "analysis/fixtures/r7-wrx90-a-fallback-1405.json",
+      "analysis/fixtures/r7-wrx90-a-service-1405.json",
+      "analysis/fixtures/r7-wrx90-a-startup-1405.json",
+      "analysis/fixtures/r7-wrx90-b-linux-full.json",
+      "analysis/fixtures/r7-wrx90-b-linux-pending.json",
+      "analysis/fixtures/r7-wrx90-b-windows-split.json",
+      "analysis/fixtures/r7-wrx90-c-mc-pending.json",
+      "analysis/fixtures/r7-wrx90-c-opening.json",
+      "analysis/fixtures/r7-wrx90-c-sparse.json",
+      "analysis/fixtures/r7-wrx90-d-linux-opening.json",
+      "analysis/fixtures/r7-wrx90-d-windows-overlap.json",
+      "analysis/fixtures/r7-wrx90-d-windows-reopen.json",
+      "analysis/fixtures/r7-x870e-a-cold-alternate.json",
+      "analysis/fixtures/r7-x870e-a-cold.json",
+      "analysis/fixtures/r7-x870e-a-pm-pending.json",
+      "analysis/fixtures/r7-x870e-a-pm-positive.json",
+      "analysis/fixtures/r7-x870e-a-pm-ready.json",
+      "analysis/fixtures/r7-x870e-b-policy-late-rise.bin",
+      "analysis/fixtures/r7-x870e-b-publication-oracle.json",
+      "analysis/fixtures/r7-x870e-c-counter-rates-gated.json",
+      "analysis/fixtures/r7-x870e-c-counter-rates-retained.json",
+      "analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist",
+      "analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist",
+      "analysis/fixtures/r7-x870e-platform-policy-counter.json",
+      "analysis/fixtures/r7-z790-a-core-frequency.json",
+      "analysis/fixtures/r7-z790-a-core-ratio.json",
+      "analysis/fixtures/r7-z790-a-self-refresh.json",
+      "analysis/fixtures/r7-z790-b-atom-panel.json",
+      "analysis/fixtures/r7-z790-b-ring-apply.json",
+      "analysis/fixtures/r7-z790-b-ring-atom-linux.json",
+      "analysis/fixtures/r7-z790-b-ring-atom-windows.json",
+      "analysis/fixtures/r7-z790-b-ring-report.json",
+      "analysis/fixtures/r7-z790-b-ring-vector.json",
+      "analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json",
+      "analysis/fixtures/r7-z790-c-adl-times-mc0-ch1.json",
+      "analysis/fixtures/r7-z790-c-adl-times-mc1-ch0.json",
+      "analysis/fixtures/r7-z790-c-adl-times-mc1-ch1.json",
+      "analysis/fixtures/r7-z790-c-adl-times-retained.json",
+      "analysis/fixtures/r7-z790-d-vf-points-linux.json",
+      "analysis/fixtures/r7-z790-d-vf-points-windows.json",
+      "analysis/fixtures/r7-z790-d-vf-refresh-core.json",
+      "analysis/fixtures/r7-z790-d-vf-refresh-ring.json"
+    ],
+    "identical_build_driver_and_metadata_paths": [
+      "VERSION",
+      "cli/CMakeLists.txt",
+      "cli/test_r4_platforms.py",
+      "cli/test_r5_platforms.py",
+      "cli/test_r6_platforms.py",
+      "cli/test_r7_platforms.py",
+      "cli/test_six_platforms.py",
+      "cli/tests.cpp",
+      "gui/LICENSE",
+      "gui/core/CMakeLists.txt"
+    ],
+    "release_rebuild": "The independent release-snapshot guest built and installed a byte-identical octool-cli and assertion-enabled cli_test. The only changed product path was outside the compiler dependency set.",
+    "qcow_seed_sha256": "da86d70d6b458e1c8899b49ac414ad90d9d6cdd48849e1d94431010287ef5b21",
+    "seed_source_tar_sha256": "afac9365d79bb00befd294ee9a498fee82e4ebde7a06a9eb448df791a56473b7"
+  },
+  "build": {
+    "actually_compiled_translation_units": [
+      "cli/commands.cpp",
+      "gui/core/amd_pm.cpp",
+      "gui/platform/linux_hwio.cpp",
+      "port/hal/octool_hwio.c"
+    ],
+    "all_linked_units_have_warning_flags": true,
+    "build_exit": 0,
+    "build_log_sha256": "6517e11a7d63689b86ee25d58269e2828834117803325249b3b6e25b0f900819",
+    "cli_test_assertions": "-UNDEBUG",
+    "cli_test_sha256": "92b44f6ae56a922aff88e5180778e6f1ca78466d539611de73b9c8b4c9aa8ec9",
+    "cmake_install_log_sha256": "42bcf841f3d1e057aa91974cc4c125ae8ee42d0341ca32572c06ecb862950045",
+    "compile_commands_sha256": "8f983bb4ba972a2bf5a98d060534143422e0d22656397995d8008206f75d8cab",
+    "configure_exit": 0,
+    "configure_log_sha256": "8954637984b4a499a6e9f782b00efb33c267e5d5fe47152e3ab1478562eeca18",
+    "configure_or_build_warnings": 0,
+    "elf_path": "/opt/octool-r7/cli/octool-cli",
+    "elf_sha256": "bcc04d3057aec45521c010f8ecfd5011ab88a949379fd8fa7386982266d85e78",
+    "elf_size": 6788200,
+    "file": "ELF64 little-endian, machine x86-64 (62)",
+    "installed_elf_path": "/opt/octool-r7/accept-final/install/bin/octool-cli",
+    "mandatory_target_flags": [
+      "-Wall",
+      "-Werror",
+      "-Wextra"
+    ],
+    "retained_objects": 101,
+    "source_or_header_dependencies_verified": 250,
+    "translation_units_by_target": {
+      "cli_test": 1,
+      "octool-cli": 1,
+      "octool_commands": 2,
+      "octool_core": 96,
+      "octool_linux": 5
+    },
+    "translation_units_in_linked_targets": 105,
+    "type": "CMake Debug -O0 -g0, incremental over ef08469",
+    "commands": [
+      "cmake -S /opt/octool-r7/source/cli -B /opt/octool-r7/cli -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS_DEBUG=-O0 -g0' '-DCMAKE_C_FLAGS_DEBUG=-O0 -g0' -DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+      "cmake --build /opt/octool-r7/cli --parallel 4 --target octool-cli cli_test",
+      "cmake --install /opt/octool-r7/cli --prefix /opt/octool-r7/accept-final/install"
+    ],
+    "initial_baseline_to_r7_compiled": 51,
+    "final_release_compiled": 4,
+    "final_source_units_including_cli_test": [
+      "cli/commands.cpp",
+      "cli/json.cpp",
+      "cli/main.cpp",
+      "cli/tests.cpp",
+      "gui/core/amd_curve.cpp",
+      "gui/core/amd_granite_core_status.cpp",
+      "gui/core/amd_granite_mapping.cpp",
+      "gui/core/amd_pbo.cpp",
+      "gui/core/amd_pm.cpp",
+      "gui/core/amd_pm_native.cpp",
+      "gui/core/amd_pstates.cpp",
+      "gui/core/amd_smu.cpp",
+      "gui/core/amd_topology.cpp",
+      "gui/core/amd_umc.cpp",
+      "gui/core/board_clock_generator.cpp",
+      "gui/core/board_panel.cpp",
+      "gui/core/board_tr5.cpp",
+      "gui/core/board_w790.cpp",
+      "gui/core/board_w890.cpp",
+      "gui/core/hardware.cpp",
+      "gui/core/helper_protocol.cpp",
+      "gui/core/intel_clock.cpp",
+      "gui/core/intel_controls.cpp",
+      "gui/core/intel_energy.cpp",
+      "gui/core/intel_limits.cpp",
+      "gui/core/intel_mchbar.cpp",
+      "gui/core/intel_memory.cpp",
+      "gui/core/intel_oc.cpp",
+      "gui/core/intel_thermal.cpp",
+      "gui/core/intel_turbo.cpp",
+      "gui/core/intel_uncore.cpp",
+      "gui/core/r4_trx50_a.cpp",
+      "gui/core/r4_trx50_b.cpp",
+      "gui/core/r4_w790_a.cpp",
+      "gui/core/r4_w790_b.cpp",
+      "gui/core/r4_w890_a.cpp",
+      "gui/core/r4_w890_b.cpp",
+      "gui/core/r4_wrx90_a.cpp",
+      "gui/core/r4_wrx90_b.cpp",
+      "gui/core/r4_x870e_a.cpp",
+      "gui/core/r4_x870e_b.cpp",
+      "gui/core/r4_z790_a.cpp",
+      "gui/core/r4_z790_b.cpp",
+      "gui/core/r5_trx50_a.cpp",
+      "gui/core/r5_w790_a.cpp",
+      "gui/core/r5_w790_b.cpp",
+      "gui/core/r5_w890_a.cpp",
+      "gui/core/r5_w890_b.cpp",
+      "gui/core/r5_wrx90_b.cpp",
+      "gui/core/r5_x870e_a.cpp",
+      "gui/core/r5_z790_a.cpp",
+      "gui/core/r5_z790_b.cpp",
+      "gui/core/r6_trx50_a.cpp",
+      "gui/core/r6_trx50_b.cpp",
+      "gui/core/r6_w790_a.cpp",
+      "gui/core/r6_w790_b.cpp",
+      "gui/core/r6_w890_a.cpp",
+      "gui/core/r6_w890_b.cpp",
+      "gui/core/r6_wrx90_a.cpp",
+      "gui/core/r6_wrx90_b.cpp",
+      "gui/core/r6_x870e_a.cpp",
+      "gui/core/r6_x870e_b.cpp",
+      "gui/core/r6_z790_a.cpp",
+      "gui/core/r6_z790_b.cpp",
+      "gui/core/r7_global_bus.cpp",
+      "gui/core/r7_global_host.cpp",
+      "gui/core/r7_global_profiles.cpp",
+      "gui/core/r7_global_route.cpp",
+      "gui/core/r7_trx50_a.cpp",
+      "gui/core/r7_trx50_b.cpp",
+      "gui/core/r7_trx50_c.cpp",
+      "gui/core/r7_trx50_d.cpp",
+      "gui/core/r7_w790_a.cpp",
+      "gui/core/r7_w790_b.cpp",
+      "gui/core/r7_w790_c.cpp",
+      "gui/core/r7_w790_d.cpp",
+      "gui/core/r7_w790_platform.cpp",
+      "gui/core/r7_w890_a.cpp",
+      "gui/core/r7_w890_b.cpp",
+      "gui/core/r7_w890_c.cpp",
+      "gui/core/r7_w890_d.cpp",
+      "gui/core/r7_wrx90_a.cpp",
+      "gui/core/r7_wrx90_b.cpp",
+      "gui/core/r7_wrx90_c.cpp",
+      "gui/core/r7_wrx90_d.cpp",
+      "gui/core/r7_x870e_a.cpp",
+      "gui/core/r7_x870e_b.cpp",
+      "gui/core/r7_x870e_c.cpp",
+      "gui/core/r7_x870e_d.cpp",
+      "gui/core/r7_z790_a.cpp",
+      "gui/core/r7_z790_b.cpp",
+      "gui/core/r7_z790_c.cpp",
+      "gui/core/r7_z790_d.cpp",
+      "gui/core/register_update.cpp",
+      "gui/core/spd.cpp",
+      "gui/core/tr5_first_apply.cpp",
+      "gui/core/tr5_first_enable.cpp",
+      "gui/core/tr5_full_refresh.cpp",
+      "gui/core/tr5_loadline.cpp",
+      "gui/core/umc_capture.cpp",
+      "gui/platform/linux_amd_pm.cpp",
+      "gui/platform/linux_cpu.cpp",
+      "gui/platform/linux_hwio.cpp",
+      "gui/platform/linux_inventory_native.cpp",
+      "port/hal/octool_hwio.c"
+    ],
+    "runtime_provenance": {
+      "build_log_sha256": "6517e11a7d63689b86ee25d58269e2828834117803325249b3b6e25b0f900819",
+      "compile_commands_sha256": "8f983bb4ba972a2bf5a98d060534143422e0d22656397995d8008206f75d8cab"
+    }
+  },
+  "install": {
+    "all_installed_fixtures_including_previous_rounds": 222,
+    "all_public_r7_fixtures": 110,
+    "examples": "/opt/octool-r7/accept-final/install/share/doc/octool-cli/examples",
+    "exit": 0,
+    "installed_examples_by_format": {
+      ".bin": 1,
+      ".hoblist": 2,
+      "board_panel": 103,
+      "octool-amd-pm": 3,
+      "octool-intel-adl-self-refresh-rows-v1": 1
+    },
+    "installed_r7_manifest_sha256": "66f68c0549618a90a97924213e299e8480c04ddae433afbb73a1ef8b028ef73e",
+    "native_examples": {
+      ".bin": [
+        "r7-x870e-b-policy-late-rise.bin"
+      ],
+      ".hoblist": [
+        "r7-x870e-d-mixed-dual-first.hoblist",
+        "r7-x870e-d-mixed-target1-first.hoblist"
+      ],
+      "octool-amd-pm": [
+        "r7-x870e-c-counter-rates-gated.json",
+        "r7-x870e-c-counter-rates-retained.json",
+        "r7-x870e-platform-policy-counter.json"
+      ],
+      "octool-intel-adl-self-refresh-rows-v1": [
+        "r7-z790-a-self-refresh.json"
+      ]
+    },
+    "prefix": "/opt/octool-r7/accept-final/install",
+    "source_and_installed_bytes_equal": true,
+    "test_only_fixture_excluded": [
+      "r7-x870e-b-publication-oracle.json"
+    ]
+  },
+  "strict_gcc_conversion_check": {
+    "checked_by_target": {
+      "octool-cli": [
+        "cli/main.cpp"
+      ],
+      "octool_commands": [
+        "cli/commands.cpp",
+        "cli/json.cpp"
+      ],
+      "octool_core": [
+        "gui/core/amd_curve.cpp",
+        "gui/core/amd_granite_core_status.cpp",
+        "gui/core/amd_granite_mapping.cpp",
+        "gui/core/amd_pbo.cpp",
+        "gui/core/amd_pm.cpp",
+        "gui/core/amd_pm_native.cpp",
+        "gui/core/amd_pstates.cpp",
+        "gui/core/amd_smu.cpp",
+        "gui/core/amd_topology.cpp",
+        "gui/core/amd_umc.cpp",
+        "gui/core/board_clock_generator.cpp",
+        "gui/core/board_panel.cpp",
+        "gui/core/board_tr5.cpp",
+        "gui/core/board_w790.cpp",
+        "gui/core/board_w890.cpp",
+        "gui/core/hardware.cpp",
+        "gui/core/helper_protocol.cpp",
+        "gui/core/intel_clock.cpp",
+        "gui/core/intel_controls.cpp",
+        "gui/core/intel_energy.cpp",
+        "gui/core/intel_limits.cpp",
+        "gui/core/intel_mchbar.cpp",
+        "gui/core/intel_memory.cpp",
+        "gui/core/intel_oc.cpp",
+        "gui/core/intel_thermal.cpp",
+        "gui/core/intel_turbo.cpp",
+        "gui/core/intel_uncore.cpp",
+        "gui/core/r4_trx50_a.cpp",
+        "gui/core/r4_trx50_b.cpp",
+        "gui/core/r4_w790_a.cpp",
+        "gui/core/r4_w790_b.cpp",
+        "gui/core/r4_w890_a.cpp",
+        "gui/core/r4_w890_b.cpp",
+        "gui/core/r4_wrx90_a.cpp",
+        "gui/core/r4_wrx90_b.cpp",
+        "gui/core/r4_x870e_a.cpp",
+        "gui/core/r4_x870e_b.cpp",
+        "gui/core/r4_z790_a.cpp",
+        "gui/core/r4_z790_b.cpp",
+        "gui/core/r5_trx50_a.cpp",
+        "gui/core/r5_w790_a.cpp",
+        "gui/core/r5_w790_b.cpp",
+        "gui/core/r5_w890_a.cpp",
+        "gui/core/r5_w890_b.cpp",
+        "gui/core/r5_wrx90_b.cpp",
+        "gui/core/r5_x870e_a.cpp",
+        "gui/core/r5_z790_a.cpp",
+        "gui/core/r5_z790_b.cpp",
+        "gui/core/r6_trx50_a.cpp",
+        "gui/core/r6_trx50_b.cpp",
+        "gui/core/r6_w790_a.cpp",
+        "gui/core/r6_w790_b.cpp",
+        "gui/core/r6_w890_a.cpp",
+        "gui/core/r6_w890_b.cpp",
+        "gui/core/r6_wrx90_a.cpp",
+        "gui/core/r6_wrx90_b.cpp",
+        "gui/core/r6_x870e_a.cpp",
+        "gui/core/r6_x870e_b.cpp",
+        "gui/core/r6_z790_a.cpp",
+        "gui/core/r6_z790_b.cpp",
+        "gui/core/r7_global_bus.cpp",
+        "gui/core/r7_global_host.cpp",
+        "gui/core/r7_global_profiles.cpp",
+        "gui/core/r7_global_route.cpp",
+        "gui/core/r7_trx50_a.cpp",
+        "gui/core/r7_trx50_b.cpp",
+        "gui/core/r7_trx50_c.cpp",
+        "gui/core/r7_trx50_d.cpp",
+        "gui/core/r7_w790_a.cpp",
+        "gui/core/r7_w790_b.cpp",
+        "gui/core/r7_w790_c.cpp",
+        "gui/core/r7_w790_d.cpp",
+        "gui/core/r7_w790_platform.cpp",
+        "gui/core/r7_w890_a.cpp",
+        "gui/core/r7_w890_b.cpp",
+        "gui/core/r7_w890_c.cpp",
+        "gui/core/r7_w890_d.cpp",
+        "gui/core/r7_wrx90_a.cpp",
+        "gui/core/r7_wrx90_b.cpp",
+        "gui/core/r7_wrx90_c.cpp",
+        "gui/core/r7_wrx90_d.cpp",
+        "gui/core/r7_x870e_a.cpp",
+        "gui/core/r7_x870e_b.cpp",
+        "gui/core/r7_x870e_c.cpp",
+        "gui/core/r7_x870e_d.cpp",
+        "gui/core/r7_z790_a.cpp",
+        "gui/core/r7_z790_b.cpp",
+        "gui/core/r7_z790_c.cpp",
+        "gui/core/r7_z790_d.cpp",
+        "gui/core/register_update.cpp",
+        "gui/core/spd.cpp",
+        "gui/core/tr5_first_apply.cpp",
+        "gui/core/tr5_first_enable.cpp",
+        "gui/core/tr5_full_refresh.cpp",
+        "gui/core/tr5_loadline.cpp",
+        "gui/core/umc_capture.cpp"
+      ],
+      "octool_linux": [
+        "gui/platform/linux_amd_pm.cpp",
+        "gui/platform/linux_cpu.cpp",
+        "gui/platform/linux_hwio.cpp",
+        "gui/platform/linux_inventory_native.cpp",
+        "port/hal/octool_hwio.c"
+      ]
+    },
+    "diagnostics": [],
+    "errors": 0,
+    "exit_counts": {
+      "0": 104
+    },
+    "flags_added": [
+      "-Wconversion",
+      "-Wsign-conversion",
+      "-Werror",
+      "-fdiagnostics-color=never",
+      "-fsyntax-only"
+    ],
+    "groups": {
+      "all_core": {
+        "checked": 96,
+        "diagnostic_count": 0,
+        "failed_units": [],
+        "zero_diagnostic_passes": 96
+      },
+      "all_linked_production": {
+        "checked": 104,
+        "diagnostic_count": 0,
+        "failed_units": [],
+        "zero_diagnostic_passes": 104
+      },
+      "new_r7_core": {
+        "checked": 29,
+        "diagnostic_count": 0,
+        "failed_units": [],
+        "zero_diagnostic_passes": 29
+      },
+      "shared_product_changed_from_seed_including_cli": {
+        "checked": 13,
+        "diagnostic_count": 0,
+        "failed_units": [],
+        "zero_diagnostic_passes": 13
+      }
+    },
+    "method": "GCC C/C++ compile flags from the built CMake target database. Each original compile and object output switch was replaced with -fsyntax-only and the additional diagnostic flags.",
+    "pass": 104,
+    "translation_units": 104,
+    "warnings": 0
+  },
+  "intermediate_conversion_comparison": {
+    "intermediate_product_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+    "intermediate_strict_errors": 21,
+    "original_baseline_checked": "ef0846966ca380b03d87546c1da618b506dde429",
+    "original_baseline_diagnostics_in_four_units": 22,
+    "intermediate_diagnostics_by_file": {
+      "cli/commands.cpp": [
+        "cli/commands.cpp:1912:82",
+        "cli/commands.cpp:1914:35",
+        "cli/commands.cpp:2003:77",
+        "cli/commands.cpp:2015:97"
+      ],
+      "gui/core/amd_pm.cpp": [
+        "gui/core/amd_pm.cpp:89:69",
+        "gui/core/amd_pm.cpp:90:70"
+      ],
+      "gui/platform/linux_hwio.cpp": [
+        "gui/platform/linux_hwio.cpp:35:64",
+        "gui/platform/linux_hwio.cpp:35:71",
+        "gui/platform/linux_hwio.cpp:35:81",
+        "gui/platform/linux_hwio.cpp:36:53",
+        "gui/platform/linux_hwio.cpp:37:42",
+        "gui/platform/linux_hwio.cpp:37:49",
+        "gui/platform/linux_hwio.cpp:37:59",
+        "gui/platform/linux_hwio.cpp:37:71"
+      ],
+      "port/hal/octool_hwio.c": [
+        "port/hal/octool_hwio.c:112:41",
+        "port/hal/octool_hwio.c:154:30",
+        "port/hal/octool_hwio.c:225:40",
+        "port/hal/octool_hwio.c:274:27",
+        "port/hal/octool_hwio.c:297:30",
+        "port/hal/octool_hwio.c:547:86",
+        "port/hal/octool_hwio.c:565:27"
+      ]
+    },
+    "method": "A separate GCC pass on the unchanged ef08469 CLI seed independently reproduced all 21 warnings from the four intermediate translation units. Its amd_pm.cpp also had the earlier sign conversion at baseline line 30."
+  },
+  "cli_subprocesses": {
+    "actual_launches": 366,
+    "actual_exits": {
+      "0": 335,
+      "2": 2,
+      "3": 29
+    },
+    "scenario_invocations_with_r7_repeat_counted_once": 226,
+    "count_method": "A Python audit hook counted subprocess.Popen for the exact build or installed ELF. The observer paired each launch with the actual subprocess.run exit code and stderr length. The unmodified drivers supplied independent per-scenario assertions.",
+    "repeat_scope": "The registered CTest ran the R7 scenarios with the build ELF and source examples. The second R7 execution used the installed ELF and actual installed examples.",
+    "installed_r7_paths_observed_in_arguments": 110,
+    "batches": {
+      "r7_registered": {
+        "argv": [
+          "ctest",
+          "--test-dir",
+          "/opt/octool-r7/cli",
+          "-R",
+          "^cli_r7_platforms$",
+          "--output-on-failure"
+        ],
+        "exit": 0,
+        "audited_launches": 140,
+        "completed_child_processes": 140,
+        "by_actual_exit": {
+          "0": 129,
+          "2": 1,
+          "3": 10
+        },
+        "by_actual_command": {
+          "amd-core-status-decode": 5,
+          "amd-pm-decode": 6,
+          "amd-topology-decode": 2,
+          "board-panel-decode": 122,
+          "intel-memory-decode": 5
+        },
+        "child_processes_with_stderr": 0,
+        "process_audit_sha256": "7485487d5f7d6e6571a00e95af01439a5c121c583f683f6fdb4d1dc83b6f1546"
+      },
+      "r7_installed": {
+        "argv": [
+          "/usr/bin/python3",
+          "/opt/octool-r7/source/cli/test_r7_platforms.py",
+          "/opt/octool-r7/accept-final/install/bin/octool-cli",
+          "--fixtures",
+          "/opt/octool-r7/accept-final/install/share/doc/octool-cli/examples",
+          "--scratch",
+          "/opt/octool-r7/accept-final",
+          "--output",
+          "/opt/octool-r7/accept-final/r7_installed.json"
+        ],
+        "exit": 0,
+        "audited_launches": 140,
+        "completed_child_processes": 140,
+        "by_actual_exit": {
+          "0": 129,
+          "2": 1,
+          "3": 10
+        },
+        "by_actual_command": {
+          "amd-core-status-decode": 5,
+          "amd-pm-decode": 6,
+          "amd-topology-decode": 2,
+          "board-panel-decode": 122,
+          "intel-memory-decode": 5
+        },
+        "child_processes_with_stderr": 0,
+        "process_audit_sha256": "2f6e5e64d2d38ef14525e15b36194db41194f3aede9dfaa127c7d4dcd6d9c7af"
+      },
+      "r6_compatibility": {
+        "argv": [
+          "/usr/bin/python3",
+          "/opt/octool-r7/source/cli/test_r6_platforms.py",
+          "/opt/octool-r7/cli/octool-cli",
+          "--scratch",
+          "/opt/octool-r7/accept-final",
+          "--output",
+          "/opt/octool-r7/accept-final/r6_compatibility.json"
+        ],
+        "exit": 0,
+        "audited_launches": 42,
+        "completed_child_processes": 42,
+        "by_actual_exit": {
+          "0": 39,
+          "3": 3
+        },
+        "by_actual_command": {
+          "amd-core-status-decode": 1,
+          "amd-pm-decode": 4,
+          "board-panel-decode": 35,
+          "intel-memory-decode": 2
+        },
+        "child_processes_with_stderr": 0,
+        "process_audit_sha256": "e0b0381aa16d6ff41cf2e3c40d037335cda69fd9b110d7daf30d3af730c0c3c6"
+      },
+      "r5_compatibility": {
+        "argv": [
+          "/usr/bin/python3",
+          "/opt/octool-r7/source/cli/test_r5_platforms.py",
+          "/opt/octool-r7/cli/octool-cli",
+          "--scratch",
+          "/opt/octool-r7/accept-final",
+          "--output",
+          "/opt/octool-r7/accept-final/r5_compatibility.json"
+        ],
+        "exit": 0,
+        "audited_launches": 44,
+        "completed_child_processes": 44,
+        "by_actual_exit": {
+          "0": 38,
+          "3": 6
+        },
+        "by_actual_command": {
+          "amd-core-status-decode": 1,
+          "amd-curve-shaper-preview": 2,
+          "amd-pm-decode": 2,
+          "amd-topology-decode": 1,
+          "board-panel-decode": 35,
+          "intel-memory-decode": 3
+        },
+        "child_processes_with_stderr": 0,
+        "process_audit_sha256": "8cbc5f71cd820cd7467d9b1c0d43e4f0882a9d4186d5db14e78a73a84ff56dff"
+      }
+    }
+  },
+  "separate_cli_commands_ctest": {
+    "real_time_tcg_initial": {
+      "registered_timeout_seconds": 60,
+      "ctest_exit": 8,
+      "result": "CTest reached its configured 60-second deadline.",
+      "cli_test_sha256": "452cdc2c38dac58e7d4d30e1a118ba3ad5489666b021819c27a5983dbb687781"
+    },
+    "real_time_tcg_precursor_retry": {
+      "private_ctest_timeout_seconds": 900,
+      "ctest_exit": 8,
+      "elapsed_seconds": 268.489,
+      "observation": "The simulated Shimada mapping reached the product's default ten-second operation deadline during the topology recheck after twelve of sixteen replies. The expected-success assertion stopped the run.",
+      "cli_test_sha256": "452cdc2c38dac58e7d4d30e1a118ba3ad5489666b021819c27a5983dbb687781"
+    },
+    "real_time_tcg_final_bytes": {
+      "ctest_exit": 0,
+      "emulator_budget": {
+        "private_tcg_timeout_seconds": 900,
+        "registered_command": [
+          "/opt/octool-r7/cli/cli_test"
+        ],
+        "source_timeout_seconds": 60,
+        "working_directory": "/opt/octool-r7/cli"
+      },
+      "stdout": "Internal ctest changing into directory: /opt/octool-r7/cli\nTest project /opt/octool-r7/cli\n    Start 1: cli_commands\n1/1 Test #1: cli_commands .....................   Passed  227.12 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) = 227.21 sec"
+    },
+    "instruction_clock": {
+      "initial": {
+        "argv": [
+          "ctest",
+          "--test-dir",
+          "/opt/octool-r7/cli",
+          "-R",
+          "^cli_commands$",
+          "--output-on-failure",
+          "--verbose"
+        ],
+        "assertion_enabled": true,
+        "cli_test_sha256": "92b44f6ae56a922aff88e5180778e6f1ca78466d539611de73b9c8b4c9aa8ec9",
+        "elapsed_guest_seconds": 51.049,
+        "exit": 0,
+        "guest_clocksource": "tsc",
+        "original_ctest_timeout_seconds": 60.0,
+        "product_elf_sha256": "bcc04d3057aec45521c010f8ecfd5011ab88a949379fd8fa7386982266d85e78",
+        "qemu_flags": [
+          "-accel",
+          "tcg,thread=single",
+          "-smp",
+          "1",
+          "-icount",
+          "shift=0,align=off,sleep=off",
+          "-nic",
+          "none"
+        ],
+        "registered_command": [
+          "/opt/octool-r7/cli/cli_test"
+        ],
+        "stderr": "",
+        "stdout": "Internal ctest changing into directory: /opt/octool-r7/cli\nUpdateCTestConfiguration  from :/opt/octool-r7/cli/DartConfiguration.tcl\nParse Config file:/opt/octool-r7/cli/DartConfiguration.tcl\nUpdateCTestConfiguration  from :/opt/octool-r7/cli/DartConfiguration.tcl\nParse Config file:/opt/octool-r7/cli/DartConfiguration.tcl\nTest project /opt/octool-r7/cli\nConstructing a list of tests\nDone constructing a list of tests\nUpdating test list for fixtures\nAdded 0 tests to meet fixture requirements\nChecking test dependency graph...\nChecking test dependency graph end\ntest 1\n    Start 1: cli_commands\n\n1: Test command: /opt/octool-r7/cli/cli_test\n1: Working Directory: /opt/octool-r7/cli\n1: Test timeout computed to be: 60\n1: 98 CLI scenario groups passed (invalid inputs and real core with simulated devices)\n1/1 Test #1: cli_commands .....................   Passed   51.00 sec\n\nThe following tests passed:\n\tcli_commands\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =  51.01 sec"
+      },
+      "accepted": "initial",
+      "passed_scenario_groups": 98,
+      "registered_test_count": 1,
+      "product_timeout_or_failure_assertion_changed": false
+    }
+  },
+  "scenario_details": {
+    "r7": [
+      {
+        "case": "open global-bus-ec-w790-short-word",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-bus-ec-w890-publication",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-bus-smbus-block-late",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-bus-smbus-block",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-bus-smbus-byte",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-bus-smbus-word",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-caps-kernel",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-caps-short",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-caps",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-identity",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-module-version",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-thermal",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-timings",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-host-token",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-profiles-cancel",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-profiles-default",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-profiles-notice",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-profiles-picker",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-profiles-roundtrip",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-profiles-xoc",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-amd-independent-intel-slot",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-startup-linux",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-startup-windows",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-trx50-fallback",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-trx50-linux",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-unattached-vermeer",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-w790-linux",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-w890-windows",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-wrx90-windows",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-x870e-monitor",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-x870e-vrm",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open global-route-z790-workstation",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-a-rails-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-a-rails-parents",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-a-rails-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-b-fallback-first-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-b-fallback-first-parent",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-c-linux-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-c-linux-partial",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-c-windows-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-c-windows-refresh",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-d-checkbox-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-d-offsets-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open trx50-d-opening",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-a-faon-ehv-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-a-faon-ehv-refresh",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-b-voltage-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-b-voltage-caller-limit",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-b-voltage-missing-reply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-b-voltage-refresh",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-c-vrm-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-c-vrm-retained-page",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-c-vrm-startup",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-d-bclk-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-d-bclk-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-d-bclk-refresh",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-mb-voltage-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w790-mb-voltage-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-a-board-prefix",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-a-board-vcore1",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-a-rail-window",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-b-ec-rails-partial",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-b-ec-rails-refresh",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-c-board-loadline-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-c-board-loadline-refresh",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-c-board-loadline-secondary",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-d-board-voltage-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open w890-d-board-voltage-partial",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-a-apply-1405",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-a-fallback-1405",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-a-service-1405",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-a-startup-1405",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-b-linux-full",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-b-linux-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-b-windows-split",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-c-mc-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-c-opening",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-c-sparse",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-d-linux-opening",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-d-windows-overlap",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open wrx90-d-windows-reopen",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open x870e-a-cold-alternate",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open x870e-a-cold",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open x870e-a-pm-pending",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open x870e-a-pm-positive",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open x870e-a-pm-ready",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-a-core-frequency",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-a-core-ratio",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-b-atom-panel",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-b-ring-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-b-ring-atom-linux",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-b-ring-atom-windows",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-b-ring-report",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-b-ring-vector",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-c-adl-times-mc0-ch0",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-c-adl-times-mc0-ch1",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-c-adl-times-mc1-ch0",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-c-adl-times-mc1-ch1",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-c-adl-times-retained",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-d-vf-points-linux",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-d-vf-points-windows",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-d-vf-refresh-core",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "open z790-d-vf-refresh-ring",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit wrx90-a-apply-1405",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit wrx90-c-sparse",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit w790-a-faon-ehv-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit w790-mb-voltage-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit w890-d-board-voltage-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit z790-b-ring-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit global-profiles-roundtrip",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "edit trx50-b-fallback-first-apply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "missing fourth motherboard reply",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "shared board action wrx90-c-sparse",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "shared board action trx50-d-opening",
+        "command": "board-panel-decode",
+        "exit": 0
+      },
+      {
+        "case": "refuse edit global-profiles-cancel",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "refuse edit x870e-a-pm-ready",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "refuse edit z790-c-adl-times-mc0-ch0",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "refuse edit w790-mb-voltage-apply",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "refuse x870e-a-pm-ready dmi_product",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "refuse x870e-a-pm-ready pci_vendor",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "refuse global-host-token action",
+        "command": "board-panel-decode",
+        "exit": 3
+      },
+      {
+        "case": "duplicate panel control",
+        "command": "board-panel-decode",
+        "exit": 2
+      },
+      {
+        "case": "26 self-refresh rows",
+        "command": "intel-memory-decode",
+        "exit": 0
+      },
+      {
+        "case": "reimport displayed timing rows",
+        "command": "intel-memory-decode",
+        "exit": 0
+      },
+      {
+        "case": "buffered timing prefix",
+        "command": "intel-memory-decode",
+        "exit": 0
+      },
+      {
+        "case": "reject unknown timing row",
+        "command": "intel-memory-decode",
+        "exit": 3
+      },
+      {
+        "case": "R6 refresh row group",
+        "command": "intel-memory-decode",
+        "exit": 0
+      },
+      {
+        "case": "15 SMU policy publications from raw PM",
+        "command": "amd-pm-decode",
+        "exit": 0
+      },
+      {
+        "case": "counter samples gated",
+        "command": "amd-pm-decode",
+        "exit": 0
+      },
+      {
+        "case": "counter samples retained",
+        "command": "amd-pm-decode",
+        "exit": 0
+      },
+      {
+        "case": "combined PM and counter samples",
+        "command": "amd-pm-decode",
+        "exit": 0
+      },
+      {
+        "case": "recompute PM policy and comparisons on import",
+        "command": "amd-pm-decode",
+        "exit": 0
+      },
+      {
+        "case": "reject invalid counter target",
+        "command": "amd-pm-decode",
+        "exit": 3
+      },
+      {
+        "case": "core HOB target1-first",
+        "command": "amd-core-status-decode",
+        "exit": 0
+      },
+      {
+        "case": "topology HOB target1-first",
+        "command": "amd-topology-decode",
+        "exit": 0
+      },
+      {
+        "case": "core HOB dual-first",
+        "command": "amd-core-status-decode",
+        "exit": 0
+      },
+      {
+        "case": "topology HOB dual-first",
+        "command": "amd-topology-decode",
+        "exit": 0
+      },
+      {
+        "case": "preserve first core from an incomplete list",
+        "command": "amd-core-status-decode",
+        "exit": 0
+      },
+      {
+        "case": "complete descriptor-only list",
+        "command": "amd-core-status-decode",
+        "exit": 3
+      },
+      {
+        "case": "R6 single core-status record",
+        "command": "amd-core-status-decode",
+        "exit": 0
+      }
+    ],
+    "r6": {
+      "TRX50 A": [
+        "fallback window reads voltage and loadline fields",
+        "clock edit publishes before an incomplete supply read",
+        "primary window applies the two loadline pages",
+        "editing the accepted second page changes label_27"
+      ],
+      "TRX50 B": [
+        "fallback window sources last loadline edit from lineEdit_13",
+        "editing lineEdit_13 changes page-one output",
+        "EC remains stopped after the AMD words",
+        "AMD status recheck launches a third page transfer",
+        "capture ends during the second AMD status recheck"
+      ],
+      "W790 A": [
+        "standalone FIVRA and EHV both read the updated line",
+        "second value replaces the signed edit before readback",
+        "short BC block preserves both BC loadline texts"
+      ],
+      "W790 B": [
+        "fifth edit writes the MC VCCD rail",
+        "1189 is read back in ten-millivolt increments",
+        "PE readback stops after one byte",
+        "refresh without edits"
+      ],
+      "W890 A": [
+        "B0 and AC values publish at the end of refresh",
+        "AC short block retains both labels after B0 returned"
+      ],
+      "W890 B": [
+        "FAON writes base 0x80 and refreshes controller A4",
+        "CLI edit uses the selected FAON row",
+        "partial EHV refresh retains three published rows",
+        "four constructor modes independently scale the refresh groups"
+      ],
+      "WRX90E A": [
+        "r6-wrx90-indexed-writes-1405",
+        "r6-wrx90-timer-borrow-1405",
+        "r6-wrx90-startup-gpio-1405",
+        "r6-wrx90-scheduled-index-1405",
+        "1405 peripheral capture rejects TRX50"
+      ],
+      "WRX90E B": [
+        "two independent FCH reads after partial writes",
+        "Apply uses edited CLK1 but publishes separate replies",
+        "first refresh has no setter and clears its gate at the tail",
+        "missing second FCH read retains prior text"
+      ],
+      "X870E A": [
+        "two model rebuild stages after context load",
+        "partial context restore stops before next target"
+      ],
+      "X870E B": [
+        "SMU common words and three producer mirrors",
+        "two bytes of the last common word",
+        "HOB target-row lookup keeps common prefix on a short PM file"
+      ],
+      "Z790 A": [
+        "six adjacent fields and two independently returned tREFi values",
+        "twelfth MMIO request stops window publication"
+      ],
+      "Z790 B": [
+        "bulk ratio sends a mailbox word even if rejected",
+        "invalid selector text targets core zero",
+        "independent ratio report retains the fractional part",
+        "one received byte cannot confirm the mailbox busy flag"
+      ]
+    },
+    "r5": {
+      "TRX50 A": [
+        "alternate tr5_mb window explicitly refreshes both written clock blocks",
+        "the manual Apply alone leaves the edited texts visible",
+        "normal upper-case TRX50 DMI cannot open the alternate window"
+      ],
+      "TRX50 B": [
+        "trx50 retains partial writes while second status reply is pending",
+        "wrx90e retains partial writes while second status reply is pending"
+      ],
+      "W790 A": [
+        "Windows mixes EC banks across an OCP word",
+        "Linux reselects bank zero before the high OCP byte",
+        "Windows missing high byte leaves both labels intact after Apply"
+      ],
+      "W790 B": [
+        "rejected first selector separates F2 and loadline word pages",
+        "short block aborts slot before OCP and notification",
+        "blank first edit bypasses the short block",
+        "one Apply processes eight edits across both VRM controllers",
+        "ordinary edit option overrides the eighth edit",
+        "board-w790-vrm-second-short-f2",
+        "board-w790-vrm-second-refresh-wait"
+      ],
+      "W890 A": [
+        "write and refresh target different MC controllers",
+        "accepted up-DVID edit is independent of the refresh source",
+        "MC row zero rejects row one's widget",
+        "short refresh preserves completed MC writes"
+      ],
+      "W890 B": [
+        "board OCP applies despite a rejected second page write",
+        "rejected B0 voltage page still issues the request after Apply",
+        "short second OCP word retains all prior UI labels",
+        "standalone Vmin refresh retains its own controller"
+      ],
+      "WRX90E A": [
+        "timer coalescing, phase gates and explicit slot adjustment",
+        "four pending interrupts produce one phase-zero dispatch",
+        "1405 runtime rejects TRX50 at the normal file entry",
+        "slot initialization copies its six-byte output block"
+      ],
+      "WRX90E B": [
+        "Windows BCLK applies partial edits then independently reads both rows",
+        "Windows setter uses the edited text before readback",
+        "same meta-call closes the Linux window",
+        "input buffer waits after the first Enable transfer"
+      ],
+      "X870E A": [
+        "replayed sensor producer and power tag match independent PM bytes",
+        "two independently corrupted PM words disagree",
+        "row eight on a single surviving target occupies PM slot zero"
+      ],
+      "X870E B": [
+        "seven MP5 cell matches admit a prefix of at most two tiers",
+        "missing last MP5 float rejects the offline comparison",
+        "descriptor prefix with half a pointer cannot identify an APOB buffer"
+      ],
+      "Z790 A": [
+        "five reset and power-down rows from independent MMIO reads",
+        "sixth MMIO wait preserves formatter values before publication",
+        "in-flight MMIO capture cannot assert the final GUI publication"
+      ],
+      "Z790 B": [
+        "two TVB bit edits use independent replies and acceptance",
+        "TVB report displays bit four from the unconfirmed final reply",
+        "first TVB edit survives truncation before second operand",
+        "malformed unsigned edit follows the original QString conversion"
+      ]
+    }
+  },
+  "other_acceptance_tracks": [
+    "The two Qt builds and the frozen 1,780-output acceptance run have separate receipts.",
+    "Firmware and hardware parity require physical-system evidence."
+  ]
+}

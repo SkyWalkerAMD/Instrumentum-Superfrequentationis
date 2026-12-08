@@ -1,0 +1,2127 @@
+{
+  "baseline": "ef08469",
+  "cases": [
+    {
+      "entrance": "w790-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 1,
+          "owner": "w790_mb",
+          "slot": "on_pushButton_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w790_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w790_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "acknowledge"
+    },
+    {
+      "entrance": "w790-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 1,
+          "owner": "w790_mb",
+          "slot": "on_pushButton_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w790_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w790_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        }
+      ],
+      "outcome": "waiting-for-notice",
+      "response": "hold"
+    },
+    {
+      "entrance": "w790-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 1,
+          "owner": "w790_mb",
+          "slot": "on_pushButton_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w790_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w790_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": -1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 4194304,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "exec-minus-one"
+    },
+    {
+      "entrance": "w790-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 1,
+          "owner": "w790_mb",
+          "slot": "on_pushButton_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w790_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w790_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w790_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w790_mb"
+        }
+      ],
+      "outcome": "waiting-for-refresh",
+      "response": "refresh-pending"
+    },
+    {
+      "entrance": "w890-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "w890_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w890_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w890_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "acknowledge"
+    },
+    {
+      "entrance": "w890-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "w890_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w890_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w890_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        }
+      ],
+      "outcome": "waiting-for-notice",
+      "response": "hold"
+    },
+    {
+      "entrance": "w890-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "w890_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w890_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w890_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": -1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 4194304,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "exec-minus-one"
+    },
+    {
+      "entrance": "w890-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "w890_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w890_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w890_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w890_mb"
+        }
+      ],
+      "outcome": "waiting-for-refresh",
+      "response": "refresh-pending"
+    },
+    {
+      "entrance": "w890-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "w890_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "w890_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "w890_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "boundary": "information",
+          "kind": "suspend"
+        },
+        {
+          "boundary": "information",
+          "kind": "resume"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "w890_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "hold-then-acknowledge"
+    },
+    {
+      "entrance": "tr5-fallback-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "tr5_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "tr5_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "tr5_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "acknowledge"
+    },
+    {
+      "entrance": "tr5-fallback-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "tr5_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "tr5_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "tr5_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        }
+      ],
+      "outcome": "waiting-for-notice",
+      "response": "hold"
+    },
+    {
+      "entrance": "tr5-fallback-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "tr5_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "tr5_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "tr5_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": -1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 4194304,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "refresh-return",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "temporary-box-destroy"
+        }
+      ],
+      "outcome": "presentation-complete",
+      "response": "exec-minus-one"
+    },
+    {
+      "entrance": "tr5-fallback-apply",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 2,
+          "owner": "tr5_mb",
+          "slot": "on_pushButton_2_clicked"
+        },
+        {
+          "kind": "presentation-slice",
+          "receiver": "tr5_mb"
+        },
+        {
+          "kind": "temporary-box-construct",
+          "parent": null
+        },
+        {
+          "height": 600,
+          "kind": "set-base-size",
+          "receiver": "temporary-box",
+          "width": 600
+        },
+        {
+          "body": "Applied!",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "tr5_mb",
+          "title": "Write"
+        },
+        {
+          "body": "Applied!",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "tr5_mb",
+          "title": "Write",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "refresh-enter",
+          "receiver": "tr5_mb"
+        }
+      ],
+      "outcome": "waiting-for-refresh",
+      "response": "refresh-pending"
+    },
+    {
+      "entrance": "intel-load-profile",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 16,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_12_clicked"
+        },
+        {
+          "filter": "Profiles (*.pro)",
+          "initial": "profile.pro",
+          "kind": "file-picker",
+          "options": 0,
+          "parent": "intel_ctl",
+          "selected_filter_output": false,
+          "title": "Load Profile"
+        },
+        {
+          "kind": "file-picker-return",
+          "selected": ""
+        },
+        {
+          "kind": "file-open",
+          "mode": 17,
+          "returned": false,
+          "selected": ""
+        },
+        {
+          "body": "Profile not loaded",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "intel_ctl",
+          "title": "Error"
+        },
+        {
+          "body": "Profile not loaded",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "intel_ctl",
+          "title": "Error",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "file-destroy"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "cancel"
+    },
+    {
+      "entrance": "intel-load-profile",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 16,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_12_clicked"
+        },
+        {
+          "filter": "Profiles (*.pro)",
+          "initial": "profile.pro",
+          "kind": "file-picker",
+          "options": 0,
+          "parent": "intel_ctl",
+          "selected_filter_output": false,
+          "title": "Load Profile"
+        },
+        {
+          "kind": "file-picker-return",
+          "selected": "fixture.pro"
+        },
+        {
+          "kind": "file-open",
+          "mode": 17,
+          "returned": false,
+          "selected": "fixture.pro"
+        },
+        {
+          "body": "Profile not loaded",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "intel_ctl",
+          "title": "Error"
+        },
+        {
+          "body": "Profile not loaded",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "intel_ctl",
+          "title": "Error",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "file-destroy"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "unavailable"
+    },
+    {
+      "entrance": "intel-load-profile",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 16,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_12_clicked"
+        },
+        {
+          "filter": "Profiles (*.pro)",
+          "initial": "profile.pro",
+          "kind": "file-picker",
+          "options": 0,
+          "parent": "intel_ctl",
+          "selected_filter_output": false,
+          "title": "Load Profile"
+        },
+        {
+          "kind": "file-picker-return",
+          "selected": "fixture.pro"
+        },
+        {
+          "kind": "file-open",
+          "mode": 17,
+          "returned": true,
+          "selected": "fixture.pro"
+        }
+      ],
+      "outcome": "selected-file-continuation",
+      "response": "selected"
+    },
+    {
+      "entrance": "intel-load-profile",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 16,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_12_clicked"
+        },
+        {
+          "filter": "Profiles (*.pro)",
+          "initial": "profile.pro",
+          "kind": "file-picker",
+          "options": 0,
+          "parent": "intel_ctl",
+          "selected_filter_output": false,
+          "title": "Load Profile"
+        },
+        {
+          "kind": "file-picker-return",
+          "selected": ""
+        },
+        {
+          "kind": "file-open",
+          "mode": 17,
+          "returned": false,
+          "selected": ""
+        },
+        {
+          "body": "Profile not loaded",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "intel_ctl",
+          "title": "Error"
+        },
+        {
+          "body": "Profile not loaded",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "intel_ctl",
+          "title": "Error",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        }
+      ],
+      "outcome": "waiting-for-notice",
+      "response": "cancel-hold"
+    },
+    {
+      "entrance": "intel-load-profile",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 16,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_12_clicked"
+        },
+        {
+          "filter": "Profiles (*.pro)",
+          "initial": "profile.pro",
+          "kind": "file-picker",
+          "options": 0,
+          "parent": "intel_ctl",
+          "selected_filter_output": false,
+          "title": "Load Profile"
+        }
+      ],
+      "outcome": "waiting-for-file-picker",
+      "response": "picker-pending"
+    },
+    {
+      "entrance": "intel-load-profile",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 16,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_12_clicked"
+        },
+        {
+          "filter": "Profiles (*.pro)",
+          "initial": "profile.pro",
+          "kind": "file-picker",
+          "options": 0,
+          "parent": "intel_ctl",
+          "selected_filter_output": false,
+          "title": "Load Profile"
+        },
+        {
+          "boundary": "file-picker",
+          "kind": "suspend"
+        },
+        {
+          "boundary": "file-picker",
+          "kind": "resume"
+        },
+        {
+          "kind": "file-picker-return",
+          "selected": ""
+        },
+        {
+          "kind": "file-open",
+          "mode": 17,
+          "returned": false,
+          "selected": ""
+        },
+        {
+          "body": "Profile not loaded",
+          "buttons": 1024,
+          "default_request": 0,
+          "kind": "information",
+          "parent": "intel_ctl",
+          "title": "Error"
+        },
+        {
+          "body": "Profile not loaded",
+          "icon": 1,
+          "kind": "modal-construct",
+          "parent": "intel_ctl",
+          "title": "Error",
+          "window_flags": 259
+        },
+        {
+          "button": 1024,
+          "kind": "add-button"
+        },
+        {
+          "button": 1024,
+          "kind": "set-default-button"
+        },
+        {
+          "kind": "modal-exec"
+        },
+        {
+          "boundary": "information",
+          "kind": "suspend"
+        },
+        {
+          "boundary": "information",
+          "kind": "resume"
+        },
+        {
+          "kind": "modal-exec-return",
+          "result": 1
+        },
+        {
+          "kind": "modal-destroy"
+        },
+        {
+          "button": 1024,
+          "kind": "information-return"
+        },
+        {
+          "kind": "file-destroy"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "cancel-then-acknowledge"
+    },
+    {
+      "entrance": "intel-xoc",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 13,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_9_clicked"
+        },
+        {
+          "bytes": 4184,
+          "kind": "allocate-child"
+        },
+        {
+          "kind": "construct-child",
+          "parent": null,
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "show",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 76,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 55,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "secondary-slot-return"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "open",
+      "windows_child_allocation": 4160
+    },
+    {
+      "entrance": "intel-xoc",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 13,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_9_clicked"
+        },
+        {
+          "bytes": 4184,
+          "kind": "allocate-child"
+        },
+        {
+          "kind": "construct-child",
+          "parent": null,
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "show",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 76,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 55,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "secondary-slot-return"
+        },
+        {
+          "accepted": true,
+          "kind": "close-event"
+        },
+        {
+          "accepted": true,
+          "kind": "close-handler-return",
+          "receiver": "adl_xoc"
+        },
+        {
+          "kind": "hide",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "enumerate-top-level",
+          "other_visible": true
+        },
+        {
+          "kind": "delete-later",
+          "widget": "adl_xoc"
+        },
+        {
+          "accepted": true,
+          "delete_on_close_remaining": false,
+          "kind": "close-return"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "accepted",
+      "windows_child_allocation": 4160
+    },
+    {
+      "entrance": "intel-xoc",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 13,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_9_clicked"
+        },
+        {
+          "bytes": 4184,
+          "kind": "allocate-child"
+        },
+        {
+          "kind": "construct-child",
+          "parent": null,
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "show",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 76,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 55,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "secondary-slot-return"
+        },
+        {
+          "accepted": false,
+          "kind": "close-event"
+        },
+        {
+          "accepted": false,
+          "kind": "close-handler-return",
+          "receiver": "adl_xoc"
+        },
+        {
+          "accepted": false,
+          "delete_on_close_remaining": true,
+          "kind": "close-return"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "ignored",
+      "windows_child_allocation": 4160
+    },
+    {
+      "entrance": "intel-xoc",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 13,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_9_clicked"
+        },
+        {
+          "bytes": 4184,
+          "kind": "allocate-child"
+        },
+        {
+          "kind": "construct-child",
+          "parent": null,
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "show",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 76,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 55,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "secondary-slot-return"
+        },
+        {
+          "accepted": true,
+          "kind": "close-event"
+        },
+        {
+          "accepted": true,
+          "kind": "close-handler-return",
+          "receiver": "adl_xoc"
+        },
+        {
+          "kind": "hide",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "enumerate-top-level",
+          "other_visible": false
+        },
+        {
+          "kind": "last-window-closed"
+        },
+        {
+          "kind": "maybe-quit"
+        },
+        {
+          "kind": "delete-later",
+          "widget": "adl_xoc"
+        },
+        {
+          "accepted": true,
+          "delete_on_close_remaining": false,
+          "kind": "close-return"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "last-window",
+      "windows_child_allocation": 4160
+    },
+    {
+      "entrance": "intel-xoc",
+      "events": [
+        {
+          "kind": "dispatch",
+          "method": 13,
+          "owner": "intel_ctl",
+          "slot": "on_pushButton_9_clicked"
+        },
+        {
+          "bytes": 4184,
+          "kind": "allocate-child"
+        },
+        {
+          "kind": "construct-child",
+          "parent": null,
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "show",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 76,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "attribute": 55,
+          "enabled": true,
+          "kind": "set-attribute",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "secondary-slot-return"
+        },
+        {
+          "accepted": false,
+          "kind": "close-event"
+        },
+        {
+          "accepted": false,
+          "kind": "close-handler-return",
+          "receiver": "adl_xoc"
+        },
+        {
+          "accepted": false,
+          "delete_on_close_remaining": true,
+          "kind": "close-return"
+        },
+        {
+          "accepted": true,
+          "kind": "close-event"
+        },
+        {
+          "accepted": true,
+          "kind": "close-handler-return",
+          "receiver": "adl_xoc"
+        },
+        {
+          "kind": "hide",
+          "widget": "adl_xoc"
+        },
+        {
+          "kind": "enumerate-top-level",
+          "other_visible": true
+        },
+        {
+          "kind": "delete-later",
+          "widget": "adl_xoc"
+        },
+        {
+          "accepted": true,
+          "delete_on_close_remaining": false,
+          "kind": "close-return"
+        }
+      ],
+      "outcome": "slot-returned",
+      "response": "ignore-then-accept",
+      "windows_child_allocation": 4160
+    }
+  ],
+  "delta_from_r6": [
+    "Measured the identity and lifetime of the 600-by-600 caller-local box separately from the actual modal child of the board.",
+    "Connected the two original information wrappers to their bundled Qt modal helper. Traced default OK, synchronous exec, return mapping and temporary destruction relative to refresh.",
+    "Replayed Intel Controls cancellation through attempted QFile open, parented information notice and slot return. Verified open, ignore, accepted close and last-window notification order for the nested ADL XOC widget."
+  ],
+  "hardware_accessed": false,
+  "intel_controls": {
+    "elf": {
+      "connect_slots_by_name_call": "0x843a02",
+      "pushButton_12": {
+        "caption": "Load Profile",
+        "caption_rva": "0x838fc5",
+        "object_name_rva": "0x83df8d",
+        "retranslate_load": "0x838fb8",
+        "set_text_call": "0x838fd7",
+        "setup_store": "0x83df81",
+        "ui_member": "0x278"
+      },
+      "pushButton_9": {
+        "caption": "XOC",
+        "caption_rva": "0x838e10",
+        "object_name_rva": "0x83dc7d",
+        "retranslate_load": "0x838dfb",
+        "set_text_call": "0x838e22",
+        "setup_store": "0x83dc71",
+        "ui_member": "0x248"
+      }
+    },
+    "windows": {
+      "connect_slots_by_name_call": "0x802e74",
+      "pushButton_12": {
+        "caption": "Load Profile",
+        "caption_rva": "0x7f8ae1",
+        "object_name_rva": "0x801fef",
+        "retranslate_load": "0x7f8acf",
+        "set_text_call": "0x7f8b03",
+        "setup_store": "0x801fe2",
+        "ui_member": "0x700"
+      },
+      "pushButton_9": {
+        "caption": "XOC",
+        "caption_rva": "0x7f7831",
+        "object_name_rva": "0x7fbd6f",
+        "retranslate_load": "0x7f781f",
+        "set_text_call": "0x7f7853",
+        "setup_store": "0x7fbd62",
+        "ui_member": "0x250"
+      }
+    }
+  },
+  "qt_metaobjects": {
+    "elf": {
+      "intel_ctl": {
+        "dispatcher_rva": "0xa6ec70",
+        "metaobject_rva": "0x1c1e800",
+        "methods": {
+          "on_pushButton_12_clicked": 16,
+          "on_pushButton_9_clicked": 13
+        }
+      },
+      "tr5_mb": {
+        "dispatcher_rva": "0xa797a0",
+        "metaobject_rva": "0x1c29ea0",
+        "methods": {
+          "on_pushButton_2_clicked": 2
+        }
+      },
+      "w790_mb": {
+        "dispatcher_rva": "0xa7c570",
+        "metaobject_rva": "0x1c2ce00",
+        "methods": {
+          "on_pushButton_clicked": 1
+        }
+      },
+      "w890_mb": {
+        "dispatcher_rva": "0xa7c910",
+        "metaobject_rva": "0x1c2d2c0",
+        "methods": {
+          "on_pushButton_2_clicked": 2
+        }
+      }
+    },
+    "windows": {
+      "intel_ctl": {
+        "dispatcher_rva": "0xd93e30",
+        "metaobject_rva": "0x450a3c0",
+        "methods": {
+          "on_pushButton_12_clicked": 16,
+          "on_pushButton_9_clicked": 13
+        }
+      },
+      "tr5_mb": {
+        "dispatcher_rva": "0xd9db40",
+        "metaobject_rva": "0x45176f0",
+        "methods": {
+          "on_pushButton_2_clicked": 2
+        }
+      },
+      "w790_mb": {
+        "dispatcher_rva": "0xda2770",
+        "metaobject_rva": "0x451ca80",
+        "methods": {
+          "on_pushButton_clicked": 1
+        }
+      },
+      "w890_mb": {
+        "dispatcher_rva": "0xda29f0",
+        "metaobject_rva": "0x451cdb0",
+        "methods": {
+          "on_pushButton_2_clicked": 2
+        }
+      }
+    }
+  },
+  "schema": "octool.r7.global-dialogs.v1",
+  "scope": [
+    "Original caller instructions and original Qt modal/close helpers execute in Unicorn. Qt widget creation, button roles/clicks, event delivery, top-level list, file results and refresh results are typed process-local fixtures.",
+    "All five entrances execute their edition's Qt static metacall from the original QMetaObject. Each board runs its original slot prologue and message tail, skipping the intervening numerical work. The ELF TR5 replay executes the three original stack-local address calculations needed by its tail. The refresh body is a typed boundary.",
+    "The board completion boundary follows destruction of the local caller box. Selecting an available profile stops at the first successful-open continuation before parsing.",
+    "The shared trace lists ELF events. Every PE event and outcome is compared in order, with the secondary widget's actual allocation size recorded separately.",
+    "Hold keeps a modeled synchronous boundary pending. Scripted cancel-then-acknowledge resumes the same emulated CPU and original stack across both a picker and its follow-up message. An exec result of -1 exercises Qt's Cancel return on the OK-only notice.",
+    "The returned visible child is a separate top-level QWidget with a null constructor parent. The virtual closeEvent from its original vtable preserves the acceptance supplied by mock event delivery. Accepted closes call deleteLater. Actual event-queue destruction, painting, native chooser appearance, process exit and physical hardware are unverified."
+  ],
+  "secondary_pe_rtti": {
+    "constructor_rva": "0x50db90",
+    "locator_rva": "0x43acc70",
+    "primary_vtable_rva": "0xffe700",
+    "type": ".?AVadl_xoc@@",
+    "type_descriptor_rva": "0x4522f68"
+  },
+  "sources": {
+    "elf": {
+      "anchors": {
+        "TR5 body reference": {
+          "bytes": "4c8d7c2448488bb088020000",
+          "rva": "0x9c892f"
+        },
+        "TR5 local": {
+          "bytes": "4c8d6424504c89e748894424",
+          "rva": "0x9c8992"
+        },
+        "TR5 panel": {
+          "bytes": "4889fd534881ecb80400004c",
+          "rva": "0x9c848d"
+        },
+        "TR5 title reference": {
+          "bytes": "488d5c2440488bb080020000",
+          "rva": "0x9c8889"
+        },
+        "W790 panel and stack local": {
+          "bytes": "4c8d6424104c89e7488b7018",
+          "rva": "0xa2d1a7"
+        },
+        "W890 panel and stack local": {
+          "bytes": "4c8d6424104c89e7488bb068",
+          "rva": "0xa3f9f6"
+        },
+        "deferred deletion": {
+          "bytes": "8982a0010000e847067f00e9",
+          "rva": "0xd3d3de"
+        },
+        "file failure": {
+          "bytes": "e839f4c20084c00f85c10000",
+          "rva": "0x855f62"
+        },
+        "file picker": {
+          "bytes": "e8486462005f488bbd60ffff",
+          "rva": "0x855ec3"
+        },
+        "modal constructor": {
+          "bytes": "e8fdfcffff488d0576529800",
+          "rva": "0xe9787e"
+        },
+        "modal exec": {
+          "bytes": "e85a02fdff83f8ff741b488b",
+          "rva": "0xe97951"
+        },
+        "modal with distinct parent": {
+          "bytes": "e8937b4500488b3c248b0785",
+          "rva": "0xa3fec8"
+        },
+        "profile success boundary": {
+          "bytes": "488bb5c8fcffff488bbdd8fc",
+          "rva": "0x856030"
+        },
+        "secondary attribute tail": {
+          "bytes": "e93be64e00f30f1efa4989c4",
+          "rva": "0x8470b0"
+        },
+        "secondary constructor": {
+          "bytes": "e88e74e6ff4889efe8368d4f",
+          "rva": "0x84707d"
+        }
+      },
+      "base": "0x0",
+      "ranges": {
+        "QWidget close": {
+          "instructions_executed": 30,
+          "rva": "0xd3d420",
+          "size": 38,
+          "span_sha256": "ff8d8f7377e3892b52365729c78dc0a6b83d44d07281a28a968c6b8c123ae0b3",
+          "unique_instructions_visited": 6
+        },
+        "Qt close helper": {
+          "instructions_executed": 530,
+          "rva": "0xd3d0e0",
+          "size": 787,
+          "span_sha256": "db5b3f4adff374c758e49f4bf6b4fdd9aaf7118b0a3de3a9702b88fcc3bf3963",
+          "unique_instructions_visited": 146
+        },
+        "TR5 body local": {
+          "instructions_executed": 4,
+          "rva": "0x9c892f",
+          "size": 5,
+          "span_sha256": "45a904628d99026ef2f4e0a012693362419d13419ba02f224e49e1c64978fcbf",
+          "unique_instructions_visited": 1
+        },
+        "TR5 dispatch": {
+          "instructions_executed": 44,
+          "rva": "0xa797a0",
+          "size": 93,
+          "span_sha256": "9c25ab0227cb49fe17dcaa3c692f9e5feff36c6f108ef79186712439664ac4b7",
+          "unique_instructions_visited": 11
+        },
+        "TR5 fallback notice": {
+          "instructions_executed": 130,
+          "rva": "0x9c89e2",
+          "size": 180,
+          "span_sha256": "6cbba298f1f2098c432752e316f46c3b34df3c172b98fe9af5d97d6ba0164791",
+          "unique_instructions_visited": 37
+        },
+        "TR5 message local": {
+          "instructions_executed": 4,
+          "rva": "0x9c8992",
+          "size": 5,
+          "span_sha256": "ce19542c03eb856c54d4cb70482095d114b3610213c20e9d222f8fdd7413b0df",
+          "unique_instructions_visited": 1
+        },
+        "TR5 prefix": {
+          "instructions_executed": 60,
+          "rva": "0x9c8480",
+          "size": 62,
+          "span_sha256": "71bb95f3828c8c02eb61a17a0d3eeef87a87674aff91ce5b3228528e6f85d87b",
+          "unique_instructions_visited": 15
+        },
+        "TR5 title local": {
+          "instructions_executed": 4,
+          "rva": "0x9c8889",
+          "size": 5,
+          "span_sha256": "e48ac38a30a27ad60784b2c2256f8d8868b8c449df3a5020bc6b7818e9d8aa6e",
+          "unique_instructions_visited": 1
+        },
+        "W790 dispatch": {
+          "instructions_executed": 44,
+          "rva": "0xa7c570",
+          "size": 93,
+          "span_sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15",
+          "unique_instructions_visited": 11
+        },
+        "W790 notice": {
+          "instructions_executed": 138,
+          "rva": "0xa2d696",
+          "size": 185,
+          "span_sha256": "d25922f971a6de7b6d317b4eacc5d52e57f8d81ec671cb1c05d826eda24201c7",
+          "unique_instructions_visited": 39
+        },
+        "W790 prefix": {
+          "instructions_executed": 56,
+          "rva": "0xa2d180",
+          "size": 47,
+          "span_sha256": "70911ad8d6b6cef3849f317399d5b5d11fed3a63fdf249a526f230242c8a0e2b",
+          "unique_instructions_visited": 14
+        },
+        "W890 dispatch": {
+          "instructions_executed": 55,
+          "rva": "0xa7c910",
+          "size": 101,
+          "span_sha256": "87ec413585ad7bd029057eea45610172bb819f24ffebd0dce91d0dbaca1b4e94",
+          "unique_instructions_visited": 11
+        },
+        "W890 notice": {
+          "instructions_executed": 177,
+          "rva": "0xa3fe68",
+          "size": 185,
+          "span_sha256": "be546fe70f8cc722c43bef92a8f7437f385d7092ae9a408c330baed748ea5560",
+          "unique_instructions_visited": 39
+        },
+        "W890 prefix": {
+          "instructions_executed": 65,
+          "rva": "0xa3f9d0",
+          "size": 46,
+          "span_sha256": "3e21aa1b51615c363194ccefa6ea9311322ffbcae9ff37b217b9275234293bca",
+          "unique_instructions_visited": 13
+        },
+        "information wrapper": {
+          "instructions_executed": 119,
+          "rva": "0xe97a60",
+          "size": 26,
+          "span_sha256": "826b2abd81583861e56d5098f314b8af3938d95b97b501f61d0b44dafcc7b9e3",
+          "unique_instructions_visited": 7
+        },
+        "intel dispatch": {
+          "instructions_executed": 165,
+          "rva": "0xa6eb90",
+          "size": 257,
+          "span_sha256": "6a7af7036181c7769a0e24b415b6a9d6447d42f3de1d4f0a6dd4049a9235f9ef",
+          "unique_instructions_visited": 16
+        },
+        "modal helper": {
+          "instructions_executed": 3591,
+          "rva": "0xe97830",
+          "size": 558,
+          "span_sha256": "3a9837c2234b453406a2d2c83783e91651da8c0cc7738b0eaad74be4eb94d2b4",
+          "unique_instructions_visited": 101
+        },
+        "profile picker and failure": {
+          "instructions_executed": 546,
+          "rva": "0x855e00",
+          "size": 560,
+          "span_sha256": "bd801d13049f0ed3cf718c4ddde0612f253a40a17a4889cf2312b7680157d848",
+          "unique_instructions_visited": 113
+        },
+        "secondary closeEvent": {
+          "instructions_executed": 10,
+          "rva": "0x6ade90",
+          "size": 5,
+          "span_sha256": "7d404f20c563df12c54c5be5bd63f49759a02ed5507df5d1b4f512735dc1e703",
+          "unique_instructions_visited": 2
+        },
+        "secondary window": {
+          "instructions_executed": 115,
+          "rva": "0x847060",
+          "size": 85,
+          "span_sha256": "e8a0d6264a7a800754b7bc9b416ec18cdcaf657941fbca57150fe828ca6d4ef7",
+          "unique_instructions_visited": 23
+        }
+      },
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "qtwidgets": {
+      "anchors": {
+        "deferred deletion": {
+          "bytes": "0fbaf0178981b0010000498b",
+          "rva": "0x3ba61"
+        },
+        "modal constructor": {
+          "bytes": "e864c1ffff488d4c2440ff15",
+          "rva": "0x214c67"
+        },
+        "modal exec": {
+          "bytes": "e82784fcff4c8bbc24800000",
+          "rva": "0x214d24"
+        }
+      },
+      "base": "0x180000000",
+      "ranges": {
+        "QWidget close": {
+          "instructions_executed": 15,
+          "rva": "0x3b7d0",
+          "size": 14,
+          "span_sha256": "1a84a29102c4bedff2137a32ff914d7e27a0c72d6c3b3c936a218ef24eceaeb7",
+          "unique_instructions_visited": 3
+        },
+        "Qt close helper": {
+          "instructions_executed": 538,
+          "rva": "0x3b7f0",
+          "size": 753,
+          "span_sha256": "55b02dab40b49bd6a616873bd54344c88e10015371409cfb9b739ecd1e91c1c6",
+          "unique_instructions_visited": 143
+        },
+        "information wrapper": {
+          "instructions_executed": 162,
+          "rva": "0x212bd0",
+          "size": 38,
+          "span_sha256": "fc3a9cd0c5d569109fd1269960e16caab51f1401076fb118182a506be9d373f1",
+          "unique_instructions_visited": 10
+        },
+        "modal helper": {
+          "instructions_executed": 2993,
+          "rva": "0x214bf0",
+          "size": 438,
+          "span_sha256": "3d25ad60ad37f4dbc8852bdc20502d9684e3540ed194b79e9218384f080a7bea",
+          "unique_instructions_visited": 82
+        }
+      },
+      "sha256": "9e38324e796eb66200498dbfdcda8ac92f92155a9accdc6c97f92f475ea4c8c2"
+    },
+    "windows": {
+      "anchors": {
+        "TR5 panel in RDI": {
+          "bytes": "488bf9488d8d70010000e857",
+          "rva": "0xce03da"
+        },
+        "W790 panel in RDI": {
+          "bytes": "488bf9488b4148488d552048",
+          "rva": "0xd5b4a5"
+        },
+        "W890 panel in RDI": {
+          "bytes": "488bf9488b4150488d551048",
+          "rva": "0xd65c12"
+        },
+        "file failure": {
+          "bytes": "ff15f065790084c07578ba12",
+          "rva": "0x7f10ca"
+        },
+        "file picker": {
+          "bytes": "ff15ae87790090488d8d2803",
+          "rva": "0x7f107c"
+        },
+        "modal with distinct parent": {
+          "bytes": "ff157439220090488d4d10ff",
+          "rva": "0xd65fbe"
+        },
+        "profile success boundary": {
+          "bytes": "488d9550020000488d4d08ff",
+          "rva": "0x7f114c"
+        },
+        "secondary attribute tail": {
+          "bytes": "48ff2565397900cccccccccc",
+          "rva": "0x7f5d2c"
+        },
+        "secondary constructor": {
+          "bytes": "e8917ed1ff488bd8488bc8ff",
+          "rva": "0x7f5cfa"
+        },
+        "secondary constructor vtable": {
+          "bytes": "488d05300baf00488906488d",
+          "rva": "0x50dbc9"
+        }
+      },
+      "base": "0x140000000",
+      "ranges": {
+        "TR5 dispatch": {
+          "instructions_executed": 36,
+          "rva": "0xd9db40",
+          "size": 71,
+          "span_sha256": "1c383f4a717b736dd67ec862851ca6d805f85e861974abe43e46840543bd97a9",
+          "unique_instructions_visited": 9
+        },
+        "TR5 fallback notice": {
+          "instructions_executed": 130,
+          "rva": "0xce08ba",
+          "size": 184,
+          "span_sha256": "bf27ff42dd8116a34157d72f0e793751f44d1bf7cbe996cdad099e180d85cc64",
+          "unique_instructions_visited": 36
+        },
+        "TR5 prefix": {
+          "instructions_executed": 24,
+          "rva": "0xce03c0",
+          "size": 29,
+          "span_sha256": "984fb3cc05e27ee3b60dcb12051f6369d0dabc8312704f23cce9cd3f2a546bdb",
+          "unique_instructions_visited": 6
+        },
+        "W790 dispatch": {
+          "instructions_executed": 28,
+          "rva": "0xda2770",
+          "size": 71,
+          "span_sha256": "ca69728fa2c174d6a96e094fc6e593d272d10cef4f856bb1a0897caea20350d0",
+          "unique_instructions_visited": 7
+        },
+        "W790 notice": {
+          "instructions_executed": 130,
+          "rva": "0xd5b86b",
+          "size": 160,
+          "span_sha256": "494a17d3d96c5b66598e3d0baeb1b2b0c74046638fb4bc370739cbe1dff2711a",
+          "unique_instructions_visited": 36
+        },
+        "W790 prefix": {
+          "instructions_executed": 36,
+          "rva": "0xd5b490",
+          "size": 28,
+          "span_sha256": "6ca5796f0eddf08954a547d241e366669892049593fa4355ae45331e607c74f1",
+          "unique_instructions_visited": 9
+        },
+        "W890 dispatch": {
+          "instructions_executed": 50,
+          "rva": "0xda29f0",
+          "size": 76,
+          "span_sha256": "8af1cb2fd8b95bb4be26a4f756283f265d5027f87d98ccb1702f8abf5ef2586c",
+          "unique_instructions_visited": 10
+        },
+        "W890 notice": {
+          "instructions_executed": 166,
+          "rva": "0xd65f4d",
+          "size": 160,
+          "span_sha256": "b823caf09059711a4d3dd3edb2c49949f1a2a0298fa70fa60c6e4866190e55ac",
+          "unique_instructions_visited": 36
+        },
+        "W890 prefix": {
+          "instructions_executed": 35,
+          "rva": "0xd65c00",
+          "size": 25,
+          "span_sha256": "76673acbda82000f6b14c40d9c2bd9773d22fb020090f726ee092f2f5d273347",
+          "unique_instructions_visited": 7
+        },
+        "intel dispatch": {
+          "instructions_executed": 110,
+          "rva": "0xd93e30",
+          "size": 160,
+          "span_sha256": "3077955fccaf6bc043514a3650a091db2d137f293966b84683c4e5779585685d",
+          "unique_instructions_visited": 11
+        },
+        "profile picker and failure": {
+          "instructions_executed": 407,
+          "rva": "0x7f0fc0",
+          "size": 396,
+          "span_sha256": "24002a6a44327e0de838880cbc6f866db662595daa9ec93222a26298d9cd6a7d",
+          "unique_instructions_visited": 79
+        },
+        "profile return": {
+          "instructions_executed": 57,
+          "rva": "0x7f2ec9",
+          "size": 63,
+          "span_sha256": "0c7848782a5587bac72da11546920739d59256bd93dc3491e02f49b9f3e253c5",
+          "unique_instructions_visited": 19
+        },
+        "secondary closeEvent": {
+          "instructions_executed": 5,
+          "rva": "0x1d1bc0",
+          "size": 3,
+          "span_sha256": "b6cbececf1b07e74f37d57710c68c31f0b92cb08d51093252b321b07542e177b",
+          "unique_instructions_visited": 1
+        },
+        "secondary window": {
+          "instructions_executed": 105,
+          "rva": "0x7f5ce0",
+          "size": 82,
+          "span_sha256": "55f36ac577b47e8fcbac72745fe80e26e4d897a5df4223cb058f3aa53ef538d2",
+          "unique_instructions_visited": 21
+        }
+      },
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    }
+  },
+  "totals": {
+    "numeric_backend_calls": 0,
+    "original_instruction_visits": 10914,
+    "original_scenarios": 48,
+    "paired_cases": 24,
+    "physical_file_opens": 0,
+    "typed_events_all_editions": 584,
+    "unique_original_instructions": 1132
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "platform": "W890",
+  "track": "D",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "action": "board-voltage-apply",
+  "panel": "w890_mb",
+  "editable": true,
+  "hardware_accessed": false,
+  "original_evidence": "docs/validation/r7-w890-d-rea.json",
+  "original_evidence_sha256": "976aec9470c60559f29945ac1fbf18600f47b9fffb522de6162c7afb37db62c2",
+  "sources": {
+    "linux_elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "qt_router": "0xa7c910", "w890_mb::on_pushButton_clicked": "0xa3ed30",
+      "voltage_request_sites": ["0xa3ede8", "0xa3ee7e", "0xa3ef14", "0xa3efaa", "0xa3f040", "0xa3f0d6"],
+      "write_information": "0xa3f505", "call_nested_refresh": "0xa3f551", "w890_mb::refresh": "0xa3e080"
+    },
+    "windows_pe_rva": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "qt5core_sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "image_base": "0x140000000", "qt_router": "0xda29f0", "w890_mb::on_pushButton_clicked": "0xd66010",
+      "voltage_request_sites": ["0xd6608f", "0xd660f5", "0xd6615e", "0xd661c4", "0xd66228", "0xd6628c"],
+      "write_information": "0xd6658a", "call_nested_refresh": "0xd665a9", "w890_mb::refresh": "0xd66680"
+    }
+  },
+  "implementation_sha256": {
+    "gui/core/r7_w890_d.h": "1abf5c6a6591abbb17d870dc8870cccde889b966cde42e16f8b70ff34be3d9e0",
+    "gui/core/r7_w890_d.cpp": "89e8268f5d78989bde24831ff01291157c2616d0d54eb9f2be0185e24b89259f",
+    "gui/tests/r7_w890_d_core_test.cpp": "162ef352419888a3d59fe1f692a96bf8181112c492518631c1e66411e39a16af"
+  },
+  "rows": [
+    {"edit": "lineEdit",   "label": "label_8",  "caption": "VCore_1.8V_In", "parent": "0x30", "request": "wr_vcore",  "getter": "rd_vcore",  "maximum_mv": 2800},
+    {"edit": "lineEdit_2", "label": "label_9",  "caption": "FIVRA_1.8V_In", "parent": "0x38", "request": "wr_vcore2", "getter": "rd_vcore2", "maximum_mv": 2800},
+    {"edit": "lineEdit_3", "label": "label_10", "caption": "FAON_1.0v_In", "windows_caption": "FAON_0.77v_In", "parent": "0x38", "request": "wr_vcore", "getter": "rd_vcore", "maximum_mv": 1800},
+    {"edit": "lineEdit_4", "label": "label_11", "caption": "EHV_1.8v_In",  "parent": "0x40", "request": "wr_vcore",  "getter": "rd_vcore",  "maximum_mv": 2800},
+    {"edit": "lineEdit_5", "label": "label_12", "caption": "MC_VCCD0",      "parent": "0x48", "request": "wr_vcore",  "getter": "rd_vcore",  "maximum_mv": 1800},
+    {"edit": "lineEdit_9", "label": "label_18", "caption": "MC_VCCD1",      "parent": "0x48", "request": "wr_vcore2", "getter": "rd_vcore2", "maximum_mv": 1800}
+  ],
+  "capture": {
+    "identity": {"schema": 1, "board": "w890", "pci_vendor": 32902, "gnr_sp": true},
+    "source_build": ["linux-1506", "windows-1506"],
+    "edits": "Six required original editor names map to the text present when Apply started. An empty first read skips its typed request. A nonempty first read leads to a fresh unsigned base-ten conversion and saturation at that row's caller limit.",
+    "second_edits": "Optional second reads for nonempty editors reached before the stop. Each GUI or CLI override replaces both observations for its named editor. The editor metadata shows the latest available text.",
+    "prior_labels": "Six named strings at the start of Apply.",
+    "readback_mv": "Exactly the prefix of voltage getters that returned, keyed by label. Values are independent nonnegative signed-32-bit millivolt observations. They have no per-editor upper clamp.",
+    "boundaries": {
+      "at_request": "Original nonempty editor name. The typed request has started. The dialog and refresh have not run.",
+      "dialog_open": "Literal true. The Write / Applied! dialog is visible and refresh has not started.",
+      "before_getter_return": "One-based ordinal 1..14. Five EC byte returns precede these six voltage, four load-line and four OCP getters. The named getter has started and the earlier getters have returned. All prior labels remain visible.",
+      "after_qt_setters": "Count 0..6. All fourteen typed getters returned. Only completed setters replace their previous labels.",
+      "complete": "Omit all four boundary options. The original refresh completes nineteen setters, including the six voltage labels."
+    },
+    "fields": "The editor field contains raw second text and the clamped request in display. Its _parsed field shows the complete unsigned conversion, and _first records a distinct first text. A label's _readback field appears as soon as its getter returns. The label itself gets raw and display from its independent readback only when its setter executes. Until then raw is empty and display retains the prior text.",
+    "scope": "The five remaining direct-EC editors are blank. The typed requests are in-memory observations. Lower voltage helpers, physical persistence and board calibration have no callbacks in the product model."
+  },
+  "fixtures": {
+    "analysis/fixtures/r7-w890-d-board-voltage-apply.json": {
+      "sha256": "44959f83b6ade5b5a87ee0f453ec1a8492495c86f842409a342428a3912b3019",
+      "original_case": "independent-readbacks", "source_build": "linux-1506",
+      "requested_mv": [1765, 1775, 995, 1815, 1090, 1120],
+      "staged_mv": [1699, 1837, 1007, 1763, 1151, 1093],
+      "label_raw": ["1699", "1837", "1007", "1763", "1151", "1093"],
+      "label_display": ["1699", "1837", "1007", "1763", "1151", "1093"],
+      "notice": "Applied!", "typed_getter_returns": 14, "qt_setters": 19, "outcome": "returned"
+    },
+    "analysis/fixtures/r7-w890-d-board-voltage-partial.json": {
+      "sha256": "7bbc764bab4a007823c35839423eda65b3ecb32ff6a882591d3ff2a04ae7bd8a",
+      "original_case": "continued-after-two-published", "source_build": "windows-1506",
+      "staged_mv": [1803, 1827, 1013, 1861, 1127, 1143],
+      "label_raw": ["1803", "1827", "", "", "", ""],
+      "label_display": ["1803", "1827", "987", "1799", "1079", "1103"],
+      "notice": "Applied!", "typed_getter_returns": 14, "qt_setters": 2, "outcome": "setter-2"
+    }
+  },
+  "checks": {
+    "originals": {
+      "reproducer": "analysis/tools/replay-r7-w890-d.py",
+      "original_report_byte_match": true, "paired_named_inputs": 94, "per_edition_router_entries": 94,
+      "total_router_entries": 188, "typed_request_observations": 702, "qt_decimal_parses": 702,
+      "form_translations": 2, "distinct_native_decimal_formats_across_editions": 56, "total_original_replays": 948,
+      "source_instruction_windows": 246, "source_byte_slices": 20, "physical_writes": 0
+    },
+    "differential": {
+      "method": "A fresh fixed-source instruction replay captured both editions' actual events before testing the C++ product. The full Python evidence report reproduced its archived SHA-256. Each source input went through the public capture decoder using only independent inputs available by that observation boundary. Tests compared ordered Qt conversions, typed request owners and values, notices, independent getter returns, individual setters, edition captions and prior display text.",
+      "stream_public_compares": 188, "unique_normalized_edition_captures": 182,
+      "stream_ordered_events": 3556, "stream_qt_parses": 702, "stream_typed_requests": 702, "stream_notices": 176,
+      "stream_returned_voltage_values": 1030, "stream_completed_voltage_setters": 946, "stream_all_six_visible_label_checks": 1128,
+      "observation_stream_sha256": "50a470f8fb5936fa851af1ccc63372ee237a229776622e955eee54a660dd6961",
+      "extra_overlapping_compares": "Seven durable original examples run under both editions, and the two shipped captures run through the public import. These sixteen repeat members of the 188 original cases."
+    },
+    "model": {
+      "toolchains": ["LLVM-MinGW Clang -std=c++11 -pedantic-errors -Wall -Wextra -Werror -Wconversion -Wsign-conversion", "MSVC /std:c++14 /W4 /WX /MT /DNDEBUG"],
+      "public_registration": "A private copy of the ef08469 board dispatcher adds the planned include and single editable row, linked to the baseline core archive. Both public file-content APIs run the normal validation and editing path.",
+      "full_per_toolchain": {"direct_decoder_invocations": 120, "public_imports": 195, "public_edit_calls": 67, "total_invocations": 382, "rejections": 29, "assertions": 14246},
+      "durable_default": {"direct_decoder_invocations": 120, "public_imports": 7, "public_edit_calls": 67, "total_invocations": 194, "rejections": 29, "assertions": 2058},
+      "normalization": "31 distinct original QString conversions were applied to all six callers on each edition, for 62 model inputs and 372 row comparisons.",
+      "other_inputs": "All 64 public editor-presence masks, all 14 typed-getter stops, all seven voltage-setter prefixes, mixed GUI overrides, cleared public errors and successful reimport.",
+      "counts": "The full run includes the durable default checks. Both compilers ran the same corpus. The original replay count is shared with the original-evidence report."
+    }
+  },
+  "legacy_quirk": [
+    "w890_board_primary_faon_caption_depends_on_edition",
+    "w890_board_primary_blank_apply_still_notifies_and_reads",
+    "w890_board_primary_nonempty_parse_failure_reaches_zero_argument"
+  ],
+  "limits": "Product comparisons exercise the requested six typed editors and voltage labels on synthetic storage. The source traces end at opaque controller callbacks. A hardware board, native driver, physical sensor and native GUI or CLI process are outside this track's measured executions."
+}

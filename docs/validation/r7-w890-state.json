@@ -1,0 +1,546 @@
+{
+  "actions": [
+    "board-vcore1-refresh",
+    "vrm-rail-refresh",
+    "board-ec-rails-refresh",
+    "board-loadline-refresh",
+    "board-loadline-apply",
+    "board-voltage-apply"
+  ],
+  "baseline": "ef08469",
+  "build_at_measurement": "Preintegration. The existing C++ board dispatcher was compiled with six W890 action registrations in private scratch and linked with the four generated tracks and the updated R6 rail reader. The same normal capture and edit APIs are used in both compiler builds. Shared GUI/CLI registration and device execution are outside this receipt.",
+  "count_scope": "Counts are per complete probe run. A field value comparison is one raw, display or caption comparison. Editor values, absence/presence, ordered sequences and result checks are enumerated separately. Histories feed actual prior results back into the next capture. Previously recorded original examples and executions are excluded from fresh model counts.",
+  "counts": {
+    "accepted": 909,
+    "all_assertions": 37309,
+    "caption_comparisons": 2008,
+    "capture_calls": 964,
+    "display_comparisons": 13418,
+    "edit_calls": 44,
+    "editor_comparisons": 1288,
+    "field_value_comparisons": 30801,
+    "model_calls": 1008,
+    "order_comparisons": 909,
+    "presence_checks": 1188,
+    "raw_comparisons": 15375,
+    "rejected": 99,
+    "result_checks": 3123,
+    "unique_inputs_including_overrides": 986
+  },
+  "entry_points": [
+    "decodeBoardPanelCapture",
+    "simulateBoardPanelEdit"
+  ],
+  "evidence": {
+    "A": "Both editions' matched ordered voltage samples and two fixed independent 42-setter sequences, including Qt receiver bindings, provide values for every complete/partial publication group.",
+    "B": "Five original read and setter ordinals, paired delayed/status endpoints and the recorded prior sample define the EC oracle. Single-rail endpoint cases vary the signed-magnitude byte independently.",
+    "C": "Eight original examples give returned levels and staged/publication behavior. Additional cases bracket the recorded strict slope and GNR word comparisons. Each setter ordinal comes from its widget binding.",
+    "D": "Seven original fixture examples, build-specific captions, native Qt conversion results and per-row clamps define expectations. Each finite editor mask, getter stop and voltage setter cut uses separate readbacks.",
+    "fresh_original_executions": 0,
+    "fresh_original_static_windows": 0,
+    "original_binary_sha256": {
+      "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "physical_operations": 0,
+    "source_reports_canonical_json_sha256": {
+      "r7-w890-a-rea.json": "b7d9a9ede07480e305fb83663bb782331ec5770ec40b0dcd08e24dd86a5db562",
+      "r7-w890-b-rea.json": "81082ecb09b7a85a6ee74f95b7c616baa53f8432f900b8e43c5ef0ad216fdb21",
+      "r7-w890-c-rea.json": "51cad064285fd249aab1806ff723961f566d6a6cddca4d4ad3d3755b3bbe3ec6",
+      "r7-w890-d-rea.json": "dd5a7c471ef3cbdec8c01f5623545d85c428de31cb13628fb8b73e2cba5c938a"
+    }
+  },
+  "groups": {
+    "A/board-transfer-prefix": {
+      "accepted": 148,
+      "capture_calls": 148,
+      "display_comparisons": 1036,
+      "model_calls": 148,
+      "order_comparisons": 148,
+      "raw_comparisons": 1776,
+      "result_checks": 444
+    },
+    "A/independent-old-rail-window": {
+      "accepted": 1,
+      "capture_calls": 1,
+      "display_comparisons": 19,
+      "model_calls": 1,
+      "order_comparisons": 1,
+      "raw_comparisons": 28,
+      "result_checks": 3
+    },
+    "A/independent-old-voltage": {
+      "accepted": 1,
+      "capture_calls": 1,
+      "display_comparisons": 7,
+      "model_calls": 1,
+      "order_comparisons": 1,
+      "raw_comparisons": 12,
+      "result_checks": 3
+    },
+    "A/late-ocp": {
+      "accepted": 4,
+      "capture_calls": 4,
+      "display_comparisons": 28,
+      "model_calls": 4,
+      "order_comparisons": 4,
+      "raw_comparisons": 48,
+      "result_checks": 12
+    },
+    "A/rail-group-prefix": {
+      "accepted": 154,
+      "capture_calls": 154,
+      "display_comparisons": 5278,
+      "model_calls": 154,
+      "order_comparisons": 154,
+      "raw_comparisons": 6076,
+      "result_checks": 462
+    },
+    "A/schema-rejections": {
+      "capture_calls": 27,
+      "edit_calls": 2,
+      "model_calls": 29,
+      "rejected": 29,
+      "result_checks": 116
+    },
+    "A/sparse-prior-controls": {
+      "accepted": 10,
+      "capture_calls": 10,
+      "display_comparisons": 72,
+      "model_calls": 10,
+      "order_comparisons": 10,
+      "presence_checks": 294,
+      "raw_comparisons": 118,
+      "result_checks": 30
+    },
+    "A/voltage-code-limits": {
+      "accepted": 10,
+      "capture_calls": 10,
+      "display_comparisons": 70,
+      "model_calls": 10,
+      "order_comparisons": 10,
+      "raw_comparisons": 120,
+      "result_checks": 30
+    },
+    "AD/cross-action-feedback": {
+      "accepted": 7,
+      "capture_calls": 8,
+      "display_comparisons": 42,
+      "model_calls": 8,
+      "order_comparisons": 7,
+      "raw_comparisons": 42,
+      "rejected": 1,
+      "result_checks": 25
+    },
+    "B/Qt-setter-prefix": {
+      "accepted": 38,
+      "caption_comparisons": 190,
+      "capture_calls": 38,
+      "display_comparisons": 266,
+      "model_calls": 38,
+      "order_comparisons": 38,
+      "raw_comparisons": 418,
+      "result_checks": 114
+    },
+    "B/byte-return-prefix": {
+      "accepted": 12,
+      "caption_comparisons": 60,
+      "capture_calls": 12,
+      "display_comparisons": 114,
+      "model_calls": 12,
+      "order_comparisons": 12,
+      "presence_checks": 30,
+      "raw_comparisons": 162,
+      "result_checks": 36
+    },
+    "B/getter-prefix": {
+      "accepted": 28,
+      "caption_comparisons": 140,
+      "capture_calls": 28,
+      "display_comparisons": 196,
+      "model_calls": 28,
+      "order_comparisons": 28,
+      "raw_comparisons": 308,
+      "result_checks": 84
+    },
+    "B/independent-old-EC": {
+      "accepted": 2,
+      "caption_comparisons": 10,
+      "capture_calls": 2,
+      "display_comparisons": 24,
+      "model_calls": 2,
+      "order_comparisons": 2,
+      "raw_comparisons": 32,
+      "result_checks": 6
+    },
+    "B/missing-status-data-and-ready-boundaries": {
+      "accepted": 28,
+      "caption_comparisons": 140,
+      "capture_calls": 28,
+      "display_comparisons": 296,
+      "model_calls": 28,
+      "order_comparisons": 28,
+      "presence_checks": 40,
+      "raw_comparisons": 408,
+      "result_checks": 84
+    },
+    "B/one-rail-signed-magnitude-limits": {
+      "accepted": 80,
+      "caption_comparisons": 400,
+      "capture_calls": 80,
+      "display_comparisons": 560,
+      "model_calls": 80,
+      "order_comparisons": 80,
+      "raw_comparisons": 880,
+      "result_checks": 240
+    },
+    "B/schema-rejections": {
+      "capture_calls": 19,
+      "edit_calls": 1,
+      "model_calls": 20,
+      "rejected": 20,
+      "result_checks": 80
+    },
+    "C/CD-level-boundaries": {
+      "accepted": 84,
+      "capture_calls": 84,
+      "display_comparisons": 504,
+      "model_calls": 84,
+      "order_comparisons": 84,
+      "presence_checks": 84,
+      "raw_comparisons": 420,
+      "result_checks": 252
+    },
+    "C/GNR-word-level-boundaries": {
+      "accepted": 21,
+      "capture_calls": 21,
+      "display_comparisons": 126,
+      "model_calls": 21,
+      "order_comparisons": 21,
+      "presence_checks": 21,
+      "raw_comparisons": 105,
+      "result_checks": 63
+    },
+    "C/Qt-setter-prefix": {
+      "accepted": 80,
+      "capture_calls": 80,
+      "display_comparisons": 680,
+      "editor_comparisons": 160,
+      "model_calls": 80,
+      "order_comparisons": 80,
+      "presence_checks": 40,
+      "raw_comparisons": 560,
+      "result_checks": 240
+    },
+    "C/edits-independent-of-readbacks": {
+      "accepted": 2,
+      "display_comparisons": 20,
+      "edit_calls": 2,
+      "editor_comparisons": 8,
+      "model_calls": 2,
+      "order_comparisons": 2,
+      "presence_checks": 2,
+      "raw_comparisons": 16,
+      "result_checks": 6
+    },
+    "C/final-OCP": {
+      "accepted": 4,
+      "capture_calls": 4,
+      "display_comparisons": 34,
+      "editor_comparisons": 8,
+      "model_calls": 4,
+      "order_comparisons": 4,
+      "presence_checks": 2,
+      "raw_comparisons": 28,
+      "result_checks": 12
+    },
+    "C/fixed-readback-examples": {
+      "accepted": 16,
+      "capture_calls": 16,
+      "display_comparisons": 134,
+      "editor_comparisons": 40,
+      "model_calls": 16,
+      "order_comparisons": 16,
+      "presence_checks": 18,
+      "raw_comparisons": 108,
+      "result_checks": 48
+    },
+    "C/independent-old-levels": {
+      "accepted": 1,
+      "capture_calls": 1,
+      "display_comparisons": 8,
+      "editor_comparisons": 4,
+      "model_calls": 1,
+      "order_comparisons": 1,
+      "presence_checks": 3,
+      "raw_comparisons": 6,
+      "result_checks": 3
+    },
+    "C/schema-rejections": {
+      "capture_calls": 25,
+      "edit_calls": 2,
+      "model_calls": 27,
+      "rejected": 27,
+      "result_checks": 108
+    },
+    "D/fixed-original-examples": {
+      "accepted": 14,
+      "caption_comparisons": 84,
+      "capture_calls": 14,
+      "display_comparisons": 410,
+      "editor_comparisons": 84,
+      "model_calls": 14,
+      "order_comparisons": 14,
+      "presence_checks": 48,
+      "raw_comparisons": 292,
+      "result_checks": 42
+    },
+    "D/independent-editor-presence": {
+      "accepted": 64,
+      "caption_comparisons": 384,
+      "capture_calls": 64,
+      "display_comparisons": 1216,
+      "editor_comparisons": 384,
+      "model_calls": 64,
+      "order_comparisons": 64,
+      "presence_checks": 384,
+      "raw_comparisons": 1280,
+      "result_checks": 192
+    },
+    "D/independent-old-readbacks": {
+      "accepted": 1,
+      "caption_comparisons": 6,
+      "capture_calls": 1,
+      "display_comparisons": 13,
+      "editor_comparisons": 6,
+      "model_calls": 1,
+      "order_comparisons": 1,
+      "presence_checks": 12,
+      "raw_comparisons": 17,
+      "result_checks": 3
+    },
+    "D/mixed-generation-feedback": {
+      "accepted": 5,
+      "caption_comparisons": 30,
+      "capture_calls": 5,
+      "display_comparisons": 113,
+      "editor_comparisons": 30,
+      "model_calls": 5,
+      "order_comparisons": 5,
+      "presence_checks": 12,
+      "raw_comparisons": 109,
+      "result_checks": 15
+    },
+    "D/request-getter-setter-prefix": {
+      "accepted": 58,
+      "caption_comparisons": 348,
+      "capture_calls": 58,
+      "display_comparisons": 1252,
+      "editor_comparisons": 348,
+      "model_calls": 58,
+      "order_comparisons": 58,
+      "presence_checks": 198,
+      "raw_comparisons": 1178,
+      "result_checks": 174
+    },
+    "D/schema-rejections": {
+      "capture_calls": 21,
+      "edit_calls": 1,
+      "model_calls": 22,
+      "rejected": 22,
+      "result_checks": 88
+    },
+    "D/single-editor-clamp": {
+      "accepted": 36,
+      "caption_comparisons": 216,
+      "display_comparisons": 900,
+      "edit_calls": 36,
+      "editor_comparisons": 216,
+      "model_calls": 36,
+      "order_comparisons": 36,
+      "raw_comparisons": 828,
+      "result_checks": 108
+    }
+  },
+  "input_stream_sha256": "b54a012321921f920527bc1a8a81cf57c4d99350d6b24f6adcea589dfa5f689d",
+  "limits": [
+    "Accepted read-side prefixes are finite capture endpoints. They make no prediction about an original program after the observation stops. Rejections exercise only the generated capture contract.",
+    "The A independent window compares Qt setter arguments. The requested index is used as the explicit old string for a combo; an out-of-range physical widget selection is unmeasured.",
+    "D uses typed arguments and independent readback samples. Hardware acceptance, persistence, rail units beyond the recorded display, and physical timing are unresolved. No physical writes or driver calls occurred."
+  ],
+  "method": "A single persistent C++ probe processes ordered captures and editor overrides. Every successful and rejected call receives an independent result check. Published values, wire observations, retained explicit old fields and editor state are compared by control name. The Python oracle uses saved ELF/PE observations, independent scalar arithmetic and explicit publication boundaries. No original executable, hardware backend or driver is called by this verifier.",
+  "observed_examples": {
+    "A/21-setters-and-unpublished-MC": {
+      "lineEdit": {
+        "display": "125",
+        "raw": "64"
+      },
+      "lineEdit_15": {
+        "display": "5.66406",
+        "raw": "5.66406"
+      },
+      "lineEdit_8": {
+        "display": "1507",
+        "raw": "1507"
+      },
+      "rail_published": {
+        "display": "21",
+        "raw": "21"
+      }
+    },
+    "A/all-voltage-reads-old-labels": {
+      "label_10": {
+        "display": "330",
+        "raw": "12305"
+      },
+      "label_11": {
+        "display": "4240",
+        "raw": "16759"
+      },
+      "label_12": {
+        "display": "0",
+        "raw": "20480"
+      },
+      "label_18": {
+        "display": "19445",
+        "raw": "28416"
+      },
+      "label_8": {
+        "display": "500",
+        "raw": "4097"
+      },
+      "label_9": {
+        "display": "3210",
+        "raw": "8464"
+      },
+      "qt_setters": {
+        "display": "19",
+        "raw": "19"
+      },
+      "returned_mv": {
+        "display": "500,3210,330,4240,0,19445",
+        "raw": "500,3210,330,4240,0,19445"
+      }
+    },
+    "AD/reopen-after-rejection": {
+      "label_10": {
+        "display": "1525",
+        "raw": ""
+      },
+      "label_11": {
+        "display": "3050",
+        "raw": ""
+      },
+      "label_12": {
+        "display": "1525",
+        "raw": ""
+      },
+      "label_18": {
+        "display": "1525",
+        "raw": ""
+      },
+      "label_8": {
+        "display": "1699",
+        "raw": ""
+      },
+      "label_9": {
+        "display": "1837",
+        "raw": ""
+      }
+    },
+    "B/two-EC-labels-published": {
+      "label_13": {
+        "display": "2090",
+        "raw": "127"
+      },
+      "label_14": {
+        "display": "1040",
+        "raw": "129"
+      },
+      "label_16": {
+        "display": "1350",
+        "raw": ""
+      },
+      "label_20": {
+        "display": "2970",
+        "raw": ""
+      },
+      "label_22": {
+        "display": "2460",
+        "raw": ""
+      },
+      "qt_setters": {
+        "display": "16",
+        "raw": "16"
+      },
+      "staged": {
+        "display": "1040 2090 -250 3300 1830",
+        "raw": "129 127 255 128 3"
+      }
+    },
+    "C/two-load-lines-published": {
+      "label_24": {
+        "display": "8",
+        "raw": "10"
+      },
+      "label_25": {
+        "display": "2",
+        "raw": "75"
+      },
+      "label_44": {
+        "display": "4",
+        "raw": ""
+      },
+      "label_45": {
+        "display": "6",
+        "raw": ""
+      },
+      "qt_setters": {
+        "display": "8",
+        "raw": "8"
+      },
+      "staged_levels": {
+        "display": "8 2 3 5",
+        "raw": "8 2 3 5"
+      }
+    },
+    "D/two-voltage-labels-published": {
+      "label_10": {
+        "display": "987",
+        "raw": ""
+      },
+      "label_11": {
+        "display": "1799",
+        "raw": ""
+      },
+      "label_12": {
+        "display": "1079",
+        "raw": ""
+      },
+      "label_18": {
+        "display": "1103",
+        "raw": ""
+      },
+      "label_8": {
+        "display": "1699",
+        "raw": "1699"
+      },
+      "label_9": {
+        "display": "1837",
+        "raw": "1837"
+      },
+      "qt_setters": {
+        "display": "2",
+        "raw": "2"
+      },
+      "typed_getter_returns": {
+        "display": "14",
+        "raw": "14"
+      }
+    }
+  },
+  "platform": "W890",
+  "reproduction": "Link analysis/tools/r6-workstation-boundary-probe.cpp and cli/json.cpp with a core containing the six named actions, then run python analysis/tools/check-r7-w890-state.py --probe PATH --check docs/validation/r7-w890-state.json.",
+  "result_stream_sha256": "e853958d30d63e9ce860b7fe8cbe973df5316712f411e5588ba282f6a9a55fea",
+  "schema": "octool.r7.w890.state.v1"
+}

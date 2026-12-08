@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "platform": "Ubuntu 24.04.5 LTS",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "qt": "5.15.13",
+  "qmake": "3.1",
+  "qpa": "xcb",
+  "display": ":100",
+  "uid": 1000,
+  "network_interfaces": [
+    "lo"
+  ],
+  "hardware_accessed": false,
+  "environment": {
+    "arch": "x86_64",
+    "kernel": "6.8.0-151-generic",
+    "qt_test_configuration": "Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04",
+    "qemu_acceleration": "TCG",
+    "qemu_network": "-nic none",
+    "device_passthrough": false,
+    "x_server": "Xvfb",
+    "xvfb_args": [
+      "-screen",
+      "0",
+      "1600x1000x24",
+      "-nolisten",
+      "tcp"
+    ],
+    "account": "qtcheck",
+    "home": "fresh private temporary directory",
+    "individual_empty_xdg_dirs": [
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "XDG_RUNTIME_DIR",
+      "XDG_STATE_HOME"
+    ],
+    "locale": "C.UTF-8",
+    "gui_fixture_access": "Read-only application inputs under the guest source tree. Writable per-user scratch for the PM pair and Qt's own state."
+  },
+  "build": {
+    "baseline_git": "ef0846966ca380b03d87546c1da618b506dde429",
+    "implementation_commit": "ae3f0e18e069431663eeaf993e9e42478bb10169",
+    "implementation_tree": "b28d817de4148e47b729b7d19af1f75c430bd71d",
+    "original_seed": ".tmp-codex/r7-coordinator/qt-seed/guest.qcow2",
+    "original_seed_sha256": "3752916b10a1d6a2e6cef1da7614536d1ff3111ba8e4ee7846be66945cf5c23e",
+    "base_qcow2": ".tmp-codex/r7-98_reg_qt/guest/guest.qcow2",
+    "base_qcow2_sha256": "377b444b08d369aef22b3f11eb6e267092d2481cfd9f9c191f128c8dc0ee24ba",
+    "product_and_r7_fixture_sha256": "436094b6f837b7a8f27121041145e70a37d778e3af9e17b3e3654552c5067b3a",
+    "implementation_git_blob_count": 393,
+    "validation_only_fixture_sha256": {
+      "analysis/fixtures/r7-x870e-b-publication-oracle.json": "ef58f7f9bd8d5f66f3f140a614f0db402bd1735527b0ba4497ee6ab38e7a15e9"
+    },
+    "product_and_r7_fixture_files": 394,
+    "staged_source_and_fixtures_manifest_sha256": "4e79aa61998430439f87342642e61d0e5b5382800c131f61e3f55dab7e24f019",
+    "staged_source_and_fixtures_files": 783,
+    "staged_text_line_endings": "LF",
+    "compiled_test_source": "gui/tests/regression.cpp",
+    "source_sha256": {
+      "gui/tests/regression.cpp": "c384028872269381c9ac1918eba6669529cbbd9a1dcddee91823b907cef8d963",
+      "gui/tests/regression.pro": "6070e8cd9055e8f807491b4f789d0115e2a3ff10631a9de816292881187220c0",
+      "gui/common.pri": "23c28054b5e5d52d72fe666e292b0f6d321363fcfa30683ea715c09d13d6890f"
+    },
+    "source_verification": "Every staged file was SHA-256 verified under /opt/octool-r7/source. Of the 394 product and fixture paths, 393 matched blobs in the implementation commit. The remaining X870E unit-test oracle matched the staged and final host manifest. The host rechecked the qmake project, regression source, product and fixture hashes after execution.",
+    "commands": [
+      "qmake /opt/octool-r7/source/gui/tests/regression.pro CONFIG+=release 'QMAKE_CXXFLAGS_RELEASE=-O0 -g0' 'QMAKE_CFLAGS_RELEASE=-O0 -g0'",
+      "make -j5"
+    ],
+    "approach": "Incremental qmake in a new overlay over the prior successful private Qt build. All current product and fixture bytes were staged, including CLI. The Qt target rebuilt its changed AMD PM, Linux adapter/HAL, GUI and test objects and relinked all 29 R7 objects.",
+    "cxxflags": "-pipe -O0 -g0 -std=gnu++11 -Wall -Wextra -D_REENTRANT -fPIC $(DEFINES)",
+    "cflags": "-pipe -std=gnu11 -O0 -g0 -Wall -Wextra -D_REENTRANT -fPIC $(DEFINES)",
+    "qmake_makefile_sha256": "201a495f44fa7391fe5c210610229bb7b95d636cbc26d7d07629463c4a832fce",
+    "r7_objects": 29,
+    "sorted_r7_object_manifest_sha256": "0d2aa8ca6b5804b2bbc1ada472441358f9802d0262ef98a07b074dff9aea9f0e",
+    "observed_make_passes": [
+      {
+        "name": "r7-prebuild.log",
+        "translations": 48,
+        "compiled_objects": [
+          "amd_granite_core_status.o",
+          "amd_pm.o",
+          "amd_pm_native.o",
+          "amdpmpanel.o",
+          "board_panel.o",
+          "intel_memory.o",
+          "intelmemorypanel.o",
+          "linux_amd_pm.o",
+          "platformpanels.o",
+          "r4_x870e_a.o",
+          "r4_z790_a.o",
+          "r4_z790_b.o",
+          "r5_x870e_a.o",
+          "r5_z790_a.o",
+          "r5_z790_b.o",
+          "r6_w890_b.o",
+          "r6_z790_a.o",
+          "r6_z790_b.o",
+          "r7_global_bus.o",
+          "r7_global_host.o",
+          "r7_global_profiles.o",
+          "r7_global_route.o",
+          "r7_trx50_a.o",
+          "r7_trx50_b.o",
+          "r7_trx50_c.o",
+          "r7_trx50_d.o",
+          "r7_w790_a.o",
+          "r7_w790_b.o",
+          "r7_w790_c.o",
+          "r7_w790_d.o",
+          "r7_w790_platform.o",
+          "r7_w890_a.o",
+          "r7_w890_b.o",
+          "r7_w890_c.o",
+          "r7_w890_d.o",
+          "r7_wrx90_a.o",
+          "r7_wrx90_b.o",
+          "r7_wrx90_c.o",
+          "r7_wrx90_d.o",
+          "r7_x870e_a.o",
+          "r7_x870e_b.o",
+          "r7_x870e_c.o",
+          "r7_x870e_d.o",
+          "r7_z790_a.o",
+          "r7_z790_b.o",
+          "r7_z790_c.o",
+          "r7_z790_d.o",
+          "regression.o"
+        ],
+        "r7_objects": [
+          "r7_global_bus.o",
+          "r7_global_host.o",
+          "r7_global_profiles.o",
+          "r7_global_route.o",
+          "r7_trx50_a.o",
+          "r7_trx50_b.o",
+          "r7_trx50_c.o",
+          "r7_trx50_d.o",
+          "r7_w790_a.o",
+          "r7_w790_b.o",
+          "r7_w790_c.o",
+          "r7_w790_d.o",
+          "r7_w790_platform.o",
+          "r7_w890_a.o",
+          "r7_w890_b.o",
+          "r7_w890_c.o",
+          "r7_w890_d.o",
+          "r7_wrx90_a.o",
+          "r7_wrx90_b.o",
+          "r7_wrx90_c.o",
+          "r7_wrx90_d.o",
+          "r7_x870e_a.o",
+          "r7_x870e_b.o",
+          "r7_x870e_c.o",
+          "r7_x870e_d.o",
+          "r7_z790_a.o",
+          "r7_z790_b.o",
+          "r7_z790_c.o",
+          "r7_z790_d.o"
+        ],
+        "warnings": 0,
+        "links": 1,
+        "links_all_r7": true
+      },
+      {
+        "name": "r7-first-final.log",
+        "translations": 9,
+        "compiled_objects": [
+          "amd_granite_core_status.o",
+          "amd_granite_mapping.o",
+          "amd_pm.o",
+          "hardware.o",
+          "platformpanels.o",
+          "r4_w790_a.o",
+          "r4_x870e_b.o",
+          "regression.o",
+          "spd.o"
+        ],
+        "r7_objects": [],
+        "warnings": 0,
+        "links": 1,
+        "links_all_r7": true
+      },
+      {
+        "name": "r7-build.log",
+        "translations": 5,
+        "compiled_objects": [
+          "amd_pm.o",
+          "linux_hwio.o",
+          "octool_hwio.o",
+          "platformpanels.o",
+          "regression.o"
+        ],
+        "r7_objects": [],
+        "warnings": 0,
+        "links": 1,
+        "links_all_r7": true
+      }
+    ],
+    "executable_sha256": "dfdf5ebb1b04a7a2134b63f07fbef52d54720cadf247e644b47acacc5ad6bbe1",
+    "linked_qt_libraries": [
+      "libQt5Widgets.so.5 => /lib/x86_64-linux-gnu/libQt5Widgets.so.5",
+      "libQt5Test.so.5 => /lib/x86_64-linux-gnu/libQt5Test.so.5",
+      "libQt5Core.so.5 => /lib/x86_64-linux-gnu/libQt5Core.so.5"
+    ]
+  },
+  "native_r7_cases": {
+    "r7Wrx90e": {
+      "board": "WRX90E",
+      "fixtures": [
+        "r7-wrx90-b-linux-full.json",
+        "r7-wrx90-b-linux-pending.json",
+        "r7-wrx90-c-sparse.json",
+        "r7-wrx90-c-mc-pending.json"
+      ],
+      "observations": [
+        "Compared all 256 EC cells including header, spacing and trailing newline (2,873 bytes) in the read-only, no-wrap QPlainTextEdit and the board table.",
+        "A 110-byte read retained the complete earlier grid and its saved edit. The named-refresh capture cleared the grid and restored the ordinary table column sizing.",
+        "Typed into native editor 16 (lineEdit_13). Applying selected the captured getter and changed label_27 from 4 to 6. The 15-editor pending capture removed the last input."
+      ]
+    },
+    "r7W790": {
+      "board": "W790",
+      "fixtures": [
+        "r7-w790-mb-voltage-apply.json",
+        "r7-w790-mb-voltage-pending.json",
+        "r7-w790-c-vrm-startup.json",
+        "r7-w790-d-bclk-refresh.json",
+        "r7-w790-a-faon-ehv-apply.json",
+        "r7-w790-b-voltage-apply.json"
+      ],
+      "observations": [
+        "Edited the four independent voltage requests in one Apply. Checked their order, one simulated Applied! notice, the following refresh and the four captured label values (1770, 1830, 970, 1800).",
+        "A missing EHV reply retained all four earlier labels and the three preceding replies. Seven real file selections traversed combined, pending, VRM startup, BCLK refresh, FAON/EHV, detailed VCore/FIVRA, and combined again.",
+        "In the detailed capture, the raw item, its tooltip and Ctrl+C all preserved the 429-byte event trace. The entire Display column fit in the viewport. Opening the combined capture again cleared the long trace, restored automatic raw-column sizing and reset the user edits."
+      ],
+      "detailed_trace_layout": {
+        "panel_width_px": 1100,
+        "panel_height_px": 730,
+        "raw_bytes": 429,
+        "raw_column_px": 351,
+        "display_column_left_px": 734,
+        "display_column_width_px": 63,
+        "viewport_px": 1054,
+        "tooltip_bytes": 429,
+        "native_ctrl_c_bytes": 429,
+        "trace_sha256": "0bd669afd7bc0e3b16cf80cf2081764140f4bfcc89102d4e95f7b132647ba954",
+        "original_event_count": 25,
+        "original_reference": "docs/validation/r7-w790-b-rea.json, cases[6].paired_observation.events",
+        "real_file_selections": 7,
+        "style_argument": "Fusion"
+      }
+    },
+    "r7W890": {
+      "board": "W890",
+      "fixtures": [
+        "r7-w890-d-board-voltage-apply.json",
+        "r7-w890-d-board-voltage-partial.json",
+        "r7-w890-b-ec-rails-partial.json"
+      ],
+      "observations": [
+        "Changed the sixth voltage editor to 1170. The separately captured MC_VCCD1 readback stayed 1093.",
+        "The partial voltage sample published two labels and retained the later ones. A 16-setter EC refresh showed two new rail values and three retained rail values, with the previous voltage editor cleared."
+      ]
+    },
+    "r7Trx50": {
+      "board": "TRX50",
+      "fixtures": [
+        "r7-trx50-b-fallback-first-apply.json",
+        "r7-global-profiles-roundtrip.json",
+        "r7-global-profiles-cancel.json"
+      ],
+      "observations": [
+        "Typed into every one of the twelve original edits, toggled the native Enable QCheckBox, clicked Apply and checked all twelve resulting requests, offset gating, TMC and the independent Enable readback.",
+        "Clearing the VSOC input released the last offset request. A checked requested state coexisted with a false readback.",
+        "Switching to CCX Profiles hid and cleared Enable. The sixteenth CCX editor changed the last saved profile line. A two-editor capture then hid and cleared the sixteenth input."
+      ]
+    },
+    "r7Z790": {
+      "board": "Z790",
+      "fixtures": [
+        "r7-z790-a-self-refresh.json",
+        "r7-z790-c-adl-times-mc1-ch1.json",
+        "r7-z790-c-adl-times-retained.json"
+      ],
+      "observations": [
+        "Opened the native Intel memory snapshot and checked the 26-row self-refresh display, the fixed-width tXSDLL line and the last Write_Early_ODT result.",
+        "Opened a complete 44-row MC1 CH1 ADL Times report and a seven-reply partial MC0 CH1 capture. The latter retained the supplied previous MC1 CH0 page, including its rank label.",
+        "The injected hardware transport received zero calls."
+      ]
+    },
+    "r7X870e": {
+      "board": "X870E",
+      "fixtures": [
+        "r7-x870e-platform-policy-counter.json",
+        "r6-x870e-common-prefix.json",
+        "r7-x870e-d-mixed-target1-first.hoblist",
+        "r7-x870e-d-mixed-dual-first.hoblist",
+        "granite-apob-pair-r4.apob",
+        "r7-x870e-a-pm-ready.json"
+      ],
+      "observations": [
+        "The native PM picker loaded the combined 1,828-byte capture. Checked the public policy words and status, both core/CCD table views, the gated core and 17 of 17 matching counter words over two windows. A short capture cleared the old rows.",
+        "The core-status and descriptor buttons each read both mixed HOB orders. Ordinary two-file dialogs selected the HOB list and the independent APOB file. The core-status first-match offsets were 136 and 4256, the descriptor offsets 664 and 136.",
+        "Selected the raw bytes from the same combined PM capture with each HOB list. Target row 6 read 0x3e000000 from the one-slot PM table. The incompatible dual-target list cleared the result.",
+        "The board picker exposed separate PM and mirror values and false same-boot/MP5-commit flags. The injected hardware transport received zero calls."
+      ]
+    }
+  },
+  "nearby_compatibility_cases": [
+    "r6Wrx90e",
+    "r6W790",
+    "r6W890",
+    "r6Trx50",
+    "r6Z790",
+    "r6X870e"
+  ],
+  "preceding_run": {
+    "phase": "Before the detailed W790 trace layout change",
+    "receipt_sha256": "b440c16202da40d94fb4936e09b7913e190a8f596240489a49e4a7b6413a7dd0",
+    "retained_receipt": ".tmp-codex/r7-98_reg_qt/first-pass/r7-gui-integration.json",
+    "retained_serial": ".tmp-codex/r7-98_reg_qt/guest/serial.log",
+    "source_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+    "executable_sha256": "cadd43afa36198986282e43239bdeb3f886cdb21a4b28ec1ba6c3bc618820377",
+    "test_source_sha256": "8a1d20ac5d08cb0d3899568c7c0945c15e43993d051e4c29a273b35868f16fb2",
+    "serial_sha256": "a74346861d55152c6b7d53d415dd0fef2ae220b755ab2f747c77b2dc0d2e3c16",
+    "results": {
+      "r7": {
+        "test_subprocesses": 6,
+        "named_scenarios_passed": 6,
+        "failures": 0,
+        "skipped": 0,
+        "qt_verifications_and_comparisons": 231,
+        "accepted_file_dialog_selections": 29
+      },
+      "r6_compatibility": {
+        "test_subprocesses": 6,
+        "named_scenarios_passed": 6,
+        "failures": 0,
+        "skipped": 0,
+        "qt_verifications_and_comparisons": 164,
+        "accepted_file_dialog_selections": 6
+      },
+      "combined": {
+        "test_subprocesses": 12,
+        "named_scenarios_passed": 12,
+        "failures": 0,
+        "skipped": 0,
+        "qt_verifications_and_comparisons": 395,
+        "accepted_file_dialog_selections": 35
+      }
+    },
+    "w790_file_selections": 3,
+    "comparison_source": "docs/validation/r7-w790-preintegration.json contains the separate observer's unbounded 2745-pixel raw-column measurement on a 1054-pixel viewport."
+  },
+  "invocation": {
+    "executable": "/opt/octool-r7/qt/gui-regression",
+    "arguments": [
+      "-style",
+      "Fusion",
+      "<named case>",
+      "-v2",
+      "-o",
+      "<private case log>,txt"
+    ],
+    "environment": {
+      "QT_QPA_PLATFORM": "xcb",
+      "LC_ALL": "C.UTF-8"
+    },
+    "subprocess_per_case": true,
+    "file_picker": "Each selection used the QApplication's modal QWidget QFileDialog on XCB. Two-file requests selected and accepted both chooser paths in order."
+  },
+  "results": {
+    "r7": {
+      "test_subprocesses": 6,
+      "named_scenarios_passed": 6,
+      "failures": 0,
+      "skipped": 0,
+      "qt_verifications_and_comparisons": 251,
+      "accepted_file_dialog_selections": 33
+    },
+    "r6_compatibility": {
+      "test_subprocesses": 6,
+      "named_scenarios_passed": 6,
+      "failures": 0,
+      "skipped": 0,
+      "qt_verifications_and_comparisons": 164,
+      "accepted_file_dialog_selections": 6
+    },
+    "combined": {
+      "test_subprocesses": 12,
+      "named_scenarios_passed": 12,
+      "failures": 0,
+      "skipped": 0,
+      "qt_verifications_and_comparisons": 415,
+      "accepted_file_dialog_selections": 39
+    },
+    "subprocesses": {
+      "r7Wrx90e": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 26,
+        "single_file_picker_checks": 4,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "1ed1c749b7302775496a024ba93f83b778914dc2759c3b9ed75cc7065d4f72cb"
+      },
+      "r7W790": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 59,
+        "single_file_picker_checks": 7,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "1451b0f303421aaf6973eda2f5381adb7bfbaaed28839b32e7939dcaa33f79a6"
+      },
+      "r7W890": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 20,
+        "single_file_picker_checks": 3,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "71c9c00c7d82c770099dfb536417dfacc9e881d10fb0053c8b746c21c660034d"
+      },
+      "r7Trx50": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 62,
+        "single_file_picker_checks": 3,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "9c889a7d19374da56493d6ba4c6372fdd3f580aed5bead65f6be6554382e8b78"
+      },
+      "r7Z790": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 23,
+        "single_file_picker_checks": 3,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "a03c57ee9f6b39d5eba3a2db9e1e609c33b6c1474cbe48d07b839d204b6f196a"
+      },
+      "r7X870e": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 61,
+        "single_file_picker_checks": 5,
+        "paired_file_picker_checks": 4,
+        "qt_test_log_sha256": "1cfbc770e77f0424040bf720f3570e3ea2f1ef1f4114725fe170454d1746850d"
+      },
+      "r6Wrx90e": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 22,
+        "single_file_picker_checks": 1,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "9a80bedb08e38905c01b63794a0c59e9a8d0f79307fcee67744d24c82344a84a"
+      },
+      "r6W790": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 19,
+        "single_file_picker_checks": 1,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "49708bd0ca75751eec5d4fbbb11788bbedb356b513496f669a5ce79914c61b09"
+      },
+      "r6W890": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 34,
+        "single_file_picker_checks": 1,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "a72b23f075e9d60a5f2f0a0f02f8234d9284dee52dffe2eaab6fd5c241d7f7ce"
+      },
+      "r6Trx50": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 27,
+        "single_file_picker_checks": 1,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "bc9c7616cf630b2f26af62dbfa2255b7443121d1edf1773d4fb82f66b67b07e0"
+      },
+      "r6Z790": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 46,
+        "single_file_picker_checks": 1,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "f1b16bd90e95d4622fb7d6a70bb7a99d4c8e0467f551a6dd17f107d36ea01ae5"
+      },
+      "r6X870e": {
+        "exit_code": 0,
+        "qt_verifications_and_comparisons": 16,
+        "single_file_picker_checks": 1,
+        "paired_file_picker_checks": 0,
+        "qt_test_log_sha256": "454356240da9c99ba44f37d6d53b8a4b84b1194c5de69940e5850b6e3fb8ffa6"
+      }
+    },
+    "retained_serial": ".tmp-codex/r7-98_reg_qt/guest-final/serial.log",
+    "serial_sha256": "21c41f36ce57217dad1e9a3d002c896e1695187e953a24ca27168e51d5f516dc",
+    "qt_warning_count": 0,
+    "qt_warnings": [],
+    "guest_exit": 0,
+    "qt_test_lifecycle": "Each named subprocess also passed initTestCase and cleanupTestCase. They are excluded from the named scenario counts."
+  },
+  "fixture_sha256": {
+    "granite-apob-pair-r4.apob": "34d688f17d803656c6c09f6278603a52102caf75039b61324ab9b578dccc6d27",
+    "r6-x870e-common-prefix.json": "3441daf0a204897e593d0306cca6cb8faf1ef4e013607c86550bdb2dac8e3f71",
+    "r7-global-profiles-cancel.json": "dc214a5703bce5a57282d1b21cf0faf1a71625c4bdcf614729ac2bd78d97044f",
+    "r7-global-profiles-roundtrip.json": "e3ada89963fb71e474899d46bbe2aba5c87de4fcafce5f86a56566d62c496a76",
+    "r7-trx50-b-fallback-first-apply.json": "5f2b70329ad7b14d1af428a299cdb8767e679b23bb0fda513cb937e78c9761d5",
+    "r7-w790-a-faon-ehv-apply.json": "bb0e16eb5eed0640bedd5a2627b0989ca168b17e7aed9217b74724a799ab2097",
+    "r7-w790-b-voltage-apply.json": "f5b51bc9fdcde3cd8dcf4eb9c012f09ed5347ce0a9816e870c25df5960ad8524",
+    "r7-w790-c-vrm-startup.json": "856a9c3468b185f211b14155acd318f2f7961937fd979f91d423e4f3afd1788b",
+    "r7-w790-d-bclk-refresh.json": "1646b5a557ece248267cd371dbd59a7faf88088a937177ce4e789c3e5f551d03",
+    "r7-w790-mb-voltage-apply.json": "556b5e50c294ebb63a84e7c21fa7bc45ae23a730e6aa744a20681cea8ccfd2b6",
+    "r7-w790-mb-voltage-pending.json": "0c79cc3eb6534a7b5eed41f4f191bfad071f201bed678704e1705b77b3ecfe36",
+    "r7-w890-b-ec-rails-partial.json": "1a5664929db76d9dd72e6dcf28dbb8e2fbf955231fe744143df69d5c3ac43163",
+    "r7-w890-d-board-voltage-apply.json": "44959f83b6ade5b5a87ee0f453ec1a8492495c86f842409a342428a3912b3019",
+    "r7-w890-d-board-voltage-partial.json": "7bbc764bab4a007823c35839423eda65b3ecb32ff6a882591d3ff2a04ae7bd8a",
+    "r7-wrx90-b-linux-full.json": "ac37dd84f2356a74376dd084b6964c58b4f50318b5b578c570cbff0013b3cd1d",
+    "r7-wrx90-b-linux-pending.json": "d38680da4902c20e1374a76e7d3ab74486759653b554aaa844b1a1cac2f29a43",
+    "r7-wrx90-c-mc-pending.json": "4bb50d78ce9b02458fafcdcf85afb58b9f79d3d173fc67370a1990af20d061b3",
+    "r7-wrx90-c-sparse.json": "b0a84e6c504a49300020ce77ae3ecf31ff374d3881cf271cfeeb67158f2d0c3c",
+    "r7-x870e-a-pm-ready.json": "454fafbae0d61b22833a2075e004f3276317e293aa03be08b95c8e1dad4b895c",
+    "r7-x870e-d-mixed-dual-first.hoblist": "43c547bd421afff0f3bd0551910d081e3eceaab02c458d37a595c545428e0da6",
+    "r7-x870e-d-mixed-target1-first.hoblist": "937b799c4ec8ba0a3c22e819d50633cd07b63f96083f97e67c216b5307270e73",
+    "r7-x870e-platform-policy-counter.json": "eaf05c2d9730ae201310df900b8e40aa227c4a430e5df59ce26b3e1ecd463050",
+    "r7-z790-a-self-refresh.json": "6704d056030f9603f257c5b9dbac3d9206ae1371a4099f2624d4ce2992435fc0",
+    "r7-z790-c-adl-times-mc1-ch1.json": "906d263251ea6dd1a91fa5f82d45a11b8fad6f7b6ccba5f6061b4b63bef1ab76",
+    "r7-z790-c-adl-times-retained.json": "7e7cd117ca017148ad91d7682b66e4d23b7a5398944ddf23f69181744276245f"
+  },
+  "evidence_scope": {
+    "original_executable_runs": 0,
+    "live_board_sessions": 0,
+    "scope": "Native Linux Qt Widgets presentation and interaction with fixed offline inputs for six board identities. W790's original notice is represented by one simulation result row.",
+    "unverified": [
+      "Physical hardware and firmware effects.",
+      "Windows GUI and the deferred full dual-Qt regression suite."
+    ]
+  }
+}

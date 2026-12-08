@@ -1,0 +1,1299 @@
+{
+  "schema": "octool.r7.agent-ledger.v1",
+  "base": "ef0846966ca380b03d87546c1da618b506dde429",
+  "distinct_spawned_children": 100,
+  "peak_simultaneous_children": 16,
+  "wave_sizes": [
+    32,
+    28,
+    24,
+    16
+  ],
+  "concurrency_evidence": "The live roster reached the parent and 16 distinct running children. A new child was refused at capacity and accepted as a slot became free. Retried calls and follow-up turns are excluded.",
+  "observed_running_rosters": [
+    [
+      "01_inv_wrx90",
+      "02_inv_w790",
+      "03_inv_w890",
+      "04_inv_trx50",
+      "05_inv_z790",
+      "06_inv_x870e",
+      "07_a_wrx90",
+      "08_b_wrx90",
+      "09_a_w790",
+      "10_b_w790",
+      "11_a_w890",
+      "12_b_w890",
+      "13_a_trx50",
+      "14_b_trx50",
+      "15_a_z790",
+      "16_b_z790"
+    ],
+    [
+      "47_i_z790a",
+      "54_i_trx50c",
+      "56_i_x870ec",
+      "57_i_host",
+      "58_i_bus",
+      "59_i_route",
+      "60_i_profiles",
+      "61_i_wrx90d",
+      "62_i_w790d",
+      "63_i_w890d",
+      "64_i_trx50d",
+      "65_i_z790d",
+      "66_i_x870ed",
+      "67_v_wrx90ed",
+      "68_v_wrx90st",
+      "69_v_w790ed"
+    ]
+  ],
+  "follow_up": "The second roster was at capacity until 58_i_bus finished and 70_v_w790st was admitted.",
+  "evidence_scope": "Handoff hashes identify each worker's delivery at handover. The linked reports are the project copies after final integration and independent verification.",
+  "partial_role": 23,
+  "workers": [
+    {
+      "id": 1,
+      "name": "01_inv_wrx90",
+      "wave": 1,
+      "role": "platform inventory",
+      "handoff_sha256": "af75e4765237bb54dc0a91e7b6dce9eee8f0eee74a2b69cf8b7f2c5ee5b75a9f",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-wrx90-inventory.json"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "02_inv_w790",
+      "wave": 1,
+      "role": "platform inventory",
+      "handoff_sha256": "56b569244910c63c56d34f79dd4a53974dad9db84eecaf36b60afc6368dd6ab2",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-w790-inventory.json"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "03_inv_w890",
+      "wave": 1,
+      "role": "platform inventory",
+      "handoff_sha256": "91efa890ef2e13eeeb4d80d635f8a41af5d7abf91245e91d935ee48efeb1875a",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-w890-inventory.json"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "04_inv_trx50",
+      "wave": 1,
+      "role": "platform inventory",
+      "handoff_sha256": "276cfbf1780abe4abc853ca797c3dd7cf5d96eb2118dc4d5f59b46478824f1cf",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-trx50-inventory.json"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "05_inv_z790",
+      "wave": 1,
+      "role": "platform inventory",
+      "handoff_sha256": "e123bc998ec0b92aee2018c8d233db7f3fa3572fb9300c5f1ecde5c0eab6ceab",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-z790-inventory.json"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "06_inv_x870e",
+      "wave": 1,
+      "role": "platform inventory",
+      "handoff_sha256": "b8b9162de82d616d802ca9792fe0160a57775e7f57d948f348537acdd7e5f973",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-inventory.json"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "07_a_wrx90",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "c92de482559e0ef193118548c051de4749b1ba3aea5e52f0de79632a8aac39e2",
+      "delivered_as": "reproducible offline evidence delivered",
+      "reports": [
+        "docs/validation/r7-wrx90-a-rea.json"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "08_b_wrx90",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "f3496f389b954dabf8f99218c3470877bc23bddd980ff83ecab7cf22a1e3dc7b",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-wrx90-b-rea.json"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "09_a_w790",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "a2a0b2e090a37f8d355aea3bc95744103c67370b18f59fd75b8b52cff9d8d62f",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-w790-a-rea.json"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "10_b_w790",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "f323d5ef833bc7209ef8213806089fd94760033414fde37dbd302fbbc0357097",
+      "delivered_as": "original analysis complete",
+      "reports": [
+        "docs/validation/r7-w790-b-rea.json"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "11_a_w890",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "cf38a16bfcd2b7e28f14e137e887dbec173a0d0d51225744105452091a22b952",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w890-a-rea.json"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "12_b_w890",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "4715aa336e3cba48d2fd93b69797f2973190010aed5e0f3e9674607a6ab5a416",
+      "delivered_as": "completed",
+      "reports": [
+        "docs/validation/r7-w890-b-rea.json"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "13_a_trx50",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "21215c8ad455d981f86318342cd39ba59f5946be741e5756538786c968d76314",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-trx50-a-rea.json"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "14_b_trx50",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "505efcb6c802f27e0621594ae13c7615007fbba73fb6412801c819e4c63f60d8",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-trx50-b-rea.json"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "15_a_z790",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "caaf2d4ca1bf94b9a13754580f0e82d98ee7037a631b0cd937728992e78e4d17",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-z790-a-rea.json"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "16_b_z790",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "13010de465870adc07f901780ea4d2e21c5a7df8815df590faf491d139ab5818",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-z790-b-rea.json"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "17_a_x870e",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "7dab6d660ce463a847a3fc190f633df9a8cdf57665fa24bc5d53c4b3444b0663",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-a-rea.json"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "18_b_x870e",
+      "wave": 1,
+      "role": "A/B original analysis",
+      "handoff_sha256": "af379306780e297ab1add866acffd7bedb9dfdcc924e429bc410f02048a227e6",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-b-rea.json"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "19_c_wrx90",
+      "wave": 1,
+      "role": "C original analysis",
+      "handoff_sha256": "914034cefe98317106c3875500491c8244ab516a1bedf06ceb58117f12acbb3c",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-wrx90-c-rea.json"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "20_c_w790",
+      "wave": 1,
+      "role": "C original analysis",
+      "handoff_sha256": "d549922487776779f9a20d4b35e56dd655b6329d9c805d68249614b9dc4de2e5",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-w790-c-rea.json"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "21_c_w890",
+      "wave": 1,
+      "role": "C original analysis",
+      "handoff_sha256": "9d6f226ba29329d84b642d423cd73fa16e41ebab786b5c35f07005ad1f75e47d",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-w890-c-rea.json"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "22_c_trx50",
+      "wave": 1,
+      "role": "C original analysis",
+      "handoff_sha256": "0ab60ae56e191baf6f69d18f3ff0d3728159527328a88d1f084c29ead1e930e7",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-trx50-c-rea.json"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "23_c_z790",
+      "wave": 1,
+      "role": "C original analysis",
+      "handoff_sha256": "e7f8970d7e75ed6763e6efdedae1a28e488a6867123842f8ac6bb8c45eb2caa7",
+      "delivered_as": "partial",
+      "reports": [
+        "docs/validation/r7-z790-c-rea.json"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "24_c_x870e",
+      "wave": 1,
+      "role": "C original analysis",
+      "handoff_sha256": "aca17779863aa3a2ea5a9d057e63f2bfdb6db765dc0e079c1e311bdb7d2787db",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-c-rea.json"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "25_g_ioctl",
+      "wave": 1,
+      "role": "shared transport analysis",
+      "handoff_sha256": "30e5213e91e926a3d42dbe6e56b81f99336196b9a1f427fc25c85bf42dcea9b4",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-global-ioctl-rea.json"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "26_g_ec",
+      "wave": 1,
+      "role": "shared transport analysis",
+      "handoff_sha256": "171861de685939088ca68605d8da6d20d674decc852c3d18ae38a8cb23b50a69",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-global-ec-rea.json"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "27_g_smbus",
+      "wave": 1,
+      "role": "shared transport analysis",
+      "handoff_sha256": "5bc09e7d7eb6384ef6ccae1cf4e96f023d04f54f66a4ac4fc1fa57c15b50a974",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-global-smbus-rea.json"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "28_g_registers",
+      "wave": 1,
+      "role": "shared transport analysis",
+      "handoff_sha256": "833e3a70cb9543fa8362510fd648ecffcf73943d68909e35b1a3bc39ca6d1e84",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-global-registers-rea.json"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "29_g_route",
+      "wave": 1,
+      "role": "shared UI and route analysis",
+      "handoff_sha256": "d3191e30701beed0772fa530563431a6398faedf73e8cdfc21e05082581760e5",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-global-route-rea.json"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "30_g_init",
+      "wave": 1,
+      "role": "shared UI and route analysis",
+      "handoff_sha256": "3397428566e62fd8689d55163cef975216ee20e2a51f310e41e40292e0a5464d",
+      "delivered_as": "completed and independently audited",
+      "reports": [
+        "docs/validation/r7-global-init-rea.json"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "31_g_profiles",
+      "wave": 1,
+      "role": "shared UI and route analysis",
+      "handoff_sha256": "8c0d475df2364279213ef9948411d9a4c70e7bffd40d00ba9d7d1827688a751b",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-global-profiles-rea.json"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "32_g_dialogs",
+      "wave": 1,
+      "role": "shared UI and route analysis",
+      "handoff_sha256": "e76f3539b4dcc4d1602a272ef1f6071e76e3c2cb3046140f8dfd0eceff013d29",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-global-dialogs-rea.json"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "33_d_wrx90",
+      "wave": 2,
+      "role": "D original analysis",
+      "handoff_sha256": "3d4b6caf122bd85c6fa0dd28e1952e65f7ce063641f5d2cfc0a9787fdc9e573a",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-wrx90-d-rea.json"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "34_d_w790",
+      "wave": 2,
+      "role": "D original analysis",
+      "handoff_sha256": "c44583c4431d84834f5c70e2eb5b0d58c7582e5300bf7e2502e4e3af70615518",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-route-rea.json",
+        "docs/validation/r7-w790-d-rea.json"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "35_d_w890",
+      "wave": 2,
+      "role": "D original analysis",
+      "handoff_sha256": "fd613ec3242c16fbaab404c0589a23216f872f75250272d133b978ece4728bcf",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-w890-d-rea.json"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "36_d_trx50",
+      "wave": 2,
+      "role": "D original analysis",
+      "handoff_sha256": "b3250298265c4110d3f235f3007e4fc0be47a0085e73ed1a349a6e9a3c3bd1ac",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-trx50-d-rea.json"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "37_d_z790",
+      "wave": 2,
+      "role": "D original analysis",
+      "handoff_sha256": "fc5b0fe7b3a914b6b87f71f9b55c53236dbe5a3c0df5589b86199274b4fa5c58",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-z790-d-rea.json"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "38_d_x870e",
+      "wave": 2,
+      "role": "D original analysis",
+      "handoff_sha256": "a20fd0d67083145894da972a08ae983ac8f028c7944651543629ef8137e4b5c2",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-d-rea.json"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "39_i_wrx90a",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "f2e4ced97780980fe09d61a3f0c33a92f888c0d8a91e1f3342954ed9911443bc",
+      "delivered_as": "Implemented and verified with two assertion-enabled compilers, four public files and original differential replay.",
+      "reports": [
+        "docs/validation/r7-wrx90-a-rea.json",
+        "docs/validation/r7-wrx90-a-sim.json"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "40_i_wrx90b",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "f660d87824135bde2d862312855f706bc426f54d942ce618cdc97f844793da7e",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-wrx90-b-rea.json",
+        "docs/validation/r7-wrx90-b-sim.json"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "41_i_w790a",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "799b541e883e72cd6f542ab4dc47bd900cbbfb1a454658e0282a250cd1ebfb08",
+      "delivered_as": "implemented and verified",
+      "reports": [
+        "docs/validation/r7-w790-a-rea.json",
+        "docs/validation/r7-w790-a-sim.json"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "42_i_w790b",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "5920a90bf744618614f150609be081e02d7491648486869a9b5e10ecbb82b330",
+      "delivered_as": "Implementation, original comparison and standalone public-route verification complete",
+      "reports": [
+        "docs/validation/r7-w790-b-rea.json",
+        "docs/validation/r7-w790-b-sim.json"
+      ]
+    },
+    {
+      "id": 43,
+      "name": "43_i_w890a",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "1db0de3fd3a30d12dda071485de752809d695b9a441971f2d7b67c1b9ad01534",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w890-a-rea.json",
+        "docs/validation/r7-w890-a-sim.json"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "44_i_w890b",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "6fe615cfd403206d22f9ec280cec86c2360dc7ceb46289b1e0c0e6981ef30f11",
+      "delivered_as": "Implementation, strict standalone tests, pinned original reproduction, and private registration of the actual public decoder verified.",
+      "reports": [
+        "docs/validation/r7-w890-b-rea.json",
+        "docs/validation/r7-w890-b-sim.json"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "45_i_trx50a",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "4b5c22d88de4bc04fe8a599cf66d91bb852ee5c02e9906b1fdc28d223fbdc71d",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-trx50-a-rea.json",
+        "docs/validation/r7-trx50-a-sim.json"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "46_i_trx50b",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "d4754bf26b4b9014500dbf0c56e1fc1c64434da73b3acc6ebb31e29d69a984a5",
+      "delivered_as": "verified in isolated public dispatch",
+      "reports": [
+        "docs/validation/r7-trx50-b-rea.json",
+        "docs/validation/r7-trx50-b-sim.json"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "47_i_z790a",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "83f362b3c8b8d03a4eabb16ec65bab4767baf24228b15ef0b2daedb8f94aae41",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-z790-a-rea.json",
+        "docs/validation/r7-z790-a-sim.json"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "48_i_z790b",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "a5d3ab3c6d1e1776692d00250e035c909a90b0382b2ca84a5bc042bdb04473ad",
+      "delivered_as": "Implementation, C++11 and isolated public route checks complete",
+      "reports": [
+        "docs/validation/r7-z790-b-rea.json",
+        "docs/validation/r7-z790-b-sim.json",
+        "docs/validation/r7-z790-inventory.json"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "49_i_x870ea",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "d74c263a2d4ab556c5a041a7670677a24e46e957309bd3932660b4a1a254e697",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-a-rea.json",
+        "docs/validation/r7-x870e-a-sim.json"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "50_i_x870eb",
+      "wave": 2,
+      "role": "A/B product implementation",
+      "handoff_sha256": "70c00cde4546a682b77b446f3b298694eaeb7b623220ceb69b3cfabaec6ae991",
+      "delivered_as": "implementation and isolated ordinary-entry validation complete; shared registration assigned to 89/90",
+      "reports": [
+        "docs/validation/r7-x870e-b-sim.json"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "51_i_wrx90c",
+      "wave": 2,
+      "role": "C product implementation",
+      "handoff_sha256": "3b000666a2d57112982a7d2262162dfe624f34a56ec86b87f29550a9b1083ac1",
+      "delivered_as": "Implementation complete and exercised through the project's real public decoding and edit functions with scratch registration.",
+      "reports": [
+        "docs/validation/r7-trx50-d-rea.json",
+        "docs/validation/r7-wrx90-c-rea.json",
+        "docs/validation/r7-wrx90-c-sim.json"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "52_i_w790c",
+      "wave": 2,
+      "role": "C product implementation",
+      "handoff_sha256": "b6e4acf0c668c75aa417c3e1a9013878ce9bf74b9d9c2393a49f133bfea31660",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w790-c-rea.json",
+        "docs/validation/r7-w790-c-sim.json"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "53_i_w890c",
+      "wave": 2,
+      "role": "C product implementation",
+      "handoff_sha256": "9336174b0463741f599130a35b74d85ff3bdaed9162f71b4858019d305ee4fb3",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-w890-c-rea.json",
+        "docs/validation/r7-w890-c-sim.json"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "54_i_trx50c",
+      "wave": 2,
+      "role": "C product implementation",
+      "handoff_sha256": "39bbb67fd47bac60199217680bffaa5782795065abfa0116201ebc36a102d7c1",
+      "delivered_as": "implementation verified",
+      "reports": [
+        "docs/validation/r7-trx50-c-rea.json",
+        "docs/validation/r7-trx50-c-sim.json",
+        "docs/validation/r7-trx50-inventory.json"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "55_i_z790c",
+      "wave": 2,
+      "role": "C product implementation",
+      "handoff_sha256": "a1aac840fbcc5009ac72184189e3964dbab0cfcbca834efd3c45cdafa5749f56",
+      "delivered_as": "Verified independent source report, implemented and tested read-only action in isolated public registration.",
+      "reports": [
+        "docs/validation/r7-z790-c-rea.json",
+        "docs/validation/r7-z790-c-sim.json"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "56_i_x870ec",
+      "wave": 2,
+      "role": "C product implementation",
+      "handoff_sha256": "8980a59c33dcf8b1ecd30e62f5eb709076a14f9b80a6af6d5b11c52ca1b4b4ef",
+      "delivered_as": "Isolated implementation and native-entry comparison complete",
+      "reports": [
+        "docs/validation/r7-x870e-c-sim.json"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "57_i_host",
+      "wave": 2,
+      "role": "shared product implementation",
+      "handoff_sha256": "994e2a90becdc7967ffa019db04907292c3158fd8a3ff74aa4a921bb4e3a7e1d",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-global-host-sim.json",
+        "docs/validation/r7-global-ioctl-rea.json",
+        "docs/validation/r7-global-registers-rea.json"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "58_i_bus",
+      "wave": 2,
+      "role": "shared product implementation",
+      "handoff_sha256": "8cf192cda46c955e98945c3965c4c8e3bf23b4375939d2a3baa774eaed4669b2",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-global-bus-sim.json",
+        "docs/validation/r7-global-ec-rea.json",
+        "docs/validation/r7-global-smbus-rea.json"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "59_i_route",
+      "wave": 2,
+      "role": "shared product implementation",
+      "handoff_sha256": "219fd297d836495421919e2a149836d7448533e4ee7218d1a5b370bf0c6b3b41",
+      "delivered_as": "implemented, audited, ready for final public registration",
+      "reports": [
+        "docs/validation/r7-global-route-sim.json"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "60_i_profiles",
+      "wave": 2,
+      "role": "shared product implementation",
+      "handoff_sha256": "72bff0175c44d8644ccdea663a1a4052f839bf148f072d43703ab5759cd9e151",
+      "delivered_as": "verified implementation and isolated public core registration; shared registration and integrated CLI/GUI belong to 89/90",
+      "reports": [
+        "docs/validation/r7-global-dialogs-rea.json",
+        "docs/validation/r7-global-profiles-rea.json",
+        "docs/validation/r7-global-profiles-sim.json"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "61_i_wrx90d",
+      "wave": 3,
+      "role": "D product implementation",
+      "handoff_sha256": "bd071b6a8ac10278df60b5d22b413a9690da883adea34d018429f977d1296e69",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-wrx90-d-rea.json",
+        "docs/validation/r7-wrx90-d-sim.json"
+      ]
+    },
+    {
+      "id": 62,
+      "name": "62_i_w790d",
+      "wave": 3,
+      "role": "D product implementation",
+      "handoff_sha256": "6946458bbb0df521509140dfd7ba7e8a51a456ff52ed5b51915df4958e6dcb6c",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-w790-d-rea.json",
+        "docs/validation/r7-w790-d-sim.json"
+      ]
+    },
+    {
+      "id": 63,
+      "name": "63_i_w890d",
+      "wave": 3,
+      "role": "D product implementation",
+      "handoff_sha256": "3dff0a4518e3da6fd7ad8dc831d0576ce194513870860aab337cea40b3d1e87e",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w890-d-rea.json",
+        "docs/validation/r7-w890-d-sim.json"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "64_i_trx50d",
+      "wave": 3,
+      "role": "D product implementation",
+      "handoff_sha256": "818f12d742e41851b46b45018f8282b18ec75b7ce1236b0384f4f59b20e43142",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-trx50-d-rea.json",
+        "docs/validation/r7-trx50-d-sim.json"
+      ]
+    },
+    {
+      "id": 65,
+      "name": "65_i_z790d",
+      "wave": 3,
+      "role": "D product implementation",
+      "handoff_sha256": "1bfd6992f1b75ccdf0f235ea2c7b8a1199f0f99e538b85c7b9388303d769416a",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-z790-d-rea.json",
+        "docs/validation/r7-z790-d-sim.json"
+      ]
+    },
+    {
+      "id": 66,
+      "name": "66_i_x870ed",
+      "wave": 3,
+      "role": "D product implementation",
+      "handoff_sha256": "07bb7a48bf925d41abc8abb18fd2b39e7d69235a5f7030b6697ab71ce2044534",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-d-rea.json",
+        "docs/validation/r7-x870e-d-sim.json"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "67_v_wrx90ed",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "96a35ef9487fc02acc6ef7bce019262159ea1932085dbaa575b36ff484c957a6",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-wrx90-edition.json"
+      ]
+    },
+    {
+      "id": 68,
+      "name": "68_v_wrx90st",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "25cb2fc2cbfacd8f51634972f4a0ea085ec4cf5d17fb68b9163782ec7001bdda",
+      "delivered_as": "pass",
+      "reports": [
+        "docs/validation/r7-wrx90-state.json"
+      ]
+    },
+    {
+      "id": 69,
+      "name": "69_v_w790ed",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "1028cffcaad190a2c7eff006f0c14b37b403a8f994a9c67516acd4752d2ac548",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w790-edition.json"
+      ]
+    },
+    {
+      "id": 70,
+      "name": "70_v_w790st",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "e73ea055c9ad366f793d4daac0128c14dad5b01ebc8dae29b8ddd00df3fba6dd",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-w790-a-rea.json",
+        "docs/validation/r7-w790-b-rea.json",
+        "docs/validation/r7-w790-c-rea.json",
+        "docs/validation/r7-w790-d-rea.json",
+        "docs/validation/r7-w790-state.json"
+      ]
+    },
+    {
+      "id": 71,
+      "name": "71_v_w890ed",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "f8a69b751993f2abb5aea9077022cb4be027ebc6f7413963a2a575c8fdc82f37",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-w890-edition.json"
+      ]
+    },
+    {
+      "id": 72,
+      "name": "72_v_w890st",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "5da0eecccbb97c87d4995c72c0e671df500a84cc26d8934d388b853b0971db66",
+      "delivered_as": "Complete. Both independent C++ builds verified the same deterministic receipt.",
+      "reports": [
+        "docs/validation/r7-w890-a-rea.json",
+        "docs/validation/r7-w890-b-rea.json",
+        "docs/validation/r7-w890-c-rea.json",
+        "docs/validation/r7-w890-d-rea.json",
+        "docs/validation/r7-w890-state.json"
+      ]
+    },
+    {
+      "id": 73,
+      "name": "73_v_trx50ed",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "73cf3c9bd6530c72a6052f880f036cc55e79d46fd62a729d1face76daae599d0",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-trx50-edition.json"
+      ]
+    },
+    {
+      "id": 74,
+      "name": "74_v_trx50st",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "a8a9cf9d694d588432b17a5bd1e91d3f4018a9596d73be7208536259697604db",
+      "delivered_as": "Passed compiled registered MSVC CMake octool_core and private Clang/MSVC preintegration",
+      "reports": [
+        "docs/validation/r7-trx50-state.json"
+      ]
+    },
+    {
+      "id": 75,
+      "name": "75_v_z790ed",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "263bd151db4f53abc9922a1930532495210194d95d5552a128db8189918ba099",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-z790-edition.json"
+      ]
+    },
+    {
+      "id": 76,
+      "name": "76_v_z790st",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "74546b16bd9194ee4edcae1d93d636e0d782621b049a2330e620be0e4569eb18",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-z790-a-rea.json",
+        "docs/validation/r7-z790-b-rea.json",
+        "docs/validation/r7-z790-c-rea.json",
+        "docs/validation/r7-z790-d-rea.json",
+        "docs/validation/r7-z790-state.json"
+      ]
+    },
+    {
+      "id": 77,
+      "name": "77_v_x870eed",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "66d8a5e897886d2892a7ac7379203bacf893e71c93e4e594dbc4c9417d561ee0",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-edition.json"
+      ]
+    },
+    {
+      "id": 78,
+      "name": "78_v_x870est",
+      "wave": 3,
+      "role": "edition or owned-state differential",
+      "handoff_sha256": "9be5be07b30ab0b5f7de2e37250bd9de5554c3d47e81585ca32abfbca08655d7",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-a-rea.json",
+        "docs/validation/r7-x870e-b-rea.json",
+        "docs/validation/r7-x870e-c-rea.json",
+        "docs/validation/r7-x870e-d-rea.json",
+        "docs/validation/r7-x870e-state.json"
+      ]
+    },
+    {
+      "id": 79,
+      "name": "79_p_wrx90",
+      "wave": 3,
+      "role": "platform integration",
+      "handoff_sha256": "892b53cf130dc3bb14ffc0aa5dc28dbd50723dc5526c62d38fa035ef1a9fcefb",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-trx50-d-rea.json",
+        "docs/validation/r7-wrx90-b-rea.json",
+        "docs/validation/r7-wrx90-c-rea.json",
+        "docs/validation/r7-wrx90-d-rea.json",
+        "docs/validation/r7-wrx90-preintegration.json"
+      ]
+    },
+    {
+      "id": 80,
+      "name": "80_p_w790",
+      "wave": 3,
+      "role": "platform integration",
+      "handoff_sha256": "6bdd1a1c3b5b4379a5b6e7a47c819bac3badf3d46bcaa3411f5d5d631dc88be0",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w790-preintegration.json"
+      ]
+    },
+    {
+      "id": 81,
+      "name": "81_p_w890",
+      "wave": 3,
+      "role": "platform integration",
+      "handoff_sha256": "ab9c5145a64050ede4136e0dc9edc5259a5bfe81bea46d6830caf9d1201b09ad",
+      "delivered_as": "verified",
+      "reports": [
+        "docs/validation/r7-w890-preintegration.json"
+      ]
+    },
+    {
+      "id": 82,
+      "name": "82_p_trx50",
+      "wave": 3,
+      "role": "platform integration",
+      "handoff_sha256": "c1fb27bde7ad33d1b68a0284dfa6bafa86b464e0f1695b959a21bd9321e08ec5",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-trx50-a-rea.json",
+        "docs/validation/r7-trx50-b-rea.json",
+        "docs/validation/r7-trx50-c-rea.json",
+        "docs/validation/r7-trx50-d-rea.json",
+        "docs/validation/r7-trx50-edition.json",
+        "docs/validation/r7-trx50-preintegration.json",
+        "docs/validation/r7-trx50-state.json",
+        "docs/validation/r7-wrx90-c-rea.json"
+      ]
+    },
+    {
+      "id": 83,
+      "name": "83_p_z790",
+      "wave": 3,
+      "role": "platform integration",
+      "handoff_sha256": "09a1e1af831b1347b94b4cf437f2118b6d5116e810e0dec04efe8bce41055ee2",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-z790-a-rea.json",
+        "docs/validation/r7-z790-b-rea.json",
+        "docs/validation/r7-z790-c-rea.json",
+        "docs/validation/r7-z790-d-rea.json",
+        "docs/validation/r7-z790-preintegration.json"
+      ]
+    },
+    {
+      "id": 84,
+      "name": "84_p_x870e",
+      "wave": 3,
+      "role": "platform integration",
+      "handoff_sha256": "b3dfb429550c0fa92bafa2d8544be7dc7226da99e18c2a3a89c850ec617ea550",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-x870e-a-rea.json",
+        "docs/validation/r7-x870e-b-rea.json",
+        "docs/validation/r7-x870e-c-rea.json",
+        "docs/validation/r7-x870e-d-rea.json",
+        "docs/validation/r7-x870e-preintegration.json"
+      ]
+    },
+    {
+      "id": 85,
+      "name": "85_x_w790w890",
+      "wave": 4,
+      "role": "cross-board audit",
+      "handoff_sha256": "f8c0af2178923e1dc5e4f761a819fde067cbb18766dcfdd1035fad99965c73fa",
+      "delivered_as": "complete for the recorded registered archive",
+      "reports": [
+        "docs/validation/r7-boundary-w790-w890.json"
+      ]
+    },
+    {
+      "id": 86,
+      "name": "86_x_tr5",
+      "wave": 4,
+      "role": "cross-board audit",
+      "handoff_sha256": "b2f6624be34874d1be2a6b349194a70d28588d1a00c6c67ec76c4de3444a3161",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-boundary-wrx90-trx50.json"
+      ]
+    },
+    {
+      "id": 87,
+      "name": "87_x_intel",
+      "wave": 4,
+      "role": "cross-board audit",
+      "handoff_sha256": "88a78ac7dbfbc9c7033b75cdb126c87be5b55e032b9bef0286bdbd0b2562193a",
+      "delivered_as": "passed",
+      "reports": [
+        "docs/validation/r7-boundary-intel.json",
+        "docs/validation/r7-global-ec-rea.json",
+        "docs/validation/r7-global-registers-rea.json",
+        "docs/validation/r7-route-rea.json",
+        "docs/validation/r7-w890-a-rea.json",
+        "docs/validation/r7-z790-a-rea.json"
+      ]
+    },
+    {
+      "id": 88,
+      "name": "88_x_amd",
+      "wave": 4,
+      "role": "cross-board audit",
+      "handoff_sha256": "80a11d8bc95a16c456b14d1ca5d6997048b34433b7b17d23f5cddf28dbe808d2",
+      "delivered_as": "passed",
+      "reports": [
+        "docs/validation/r7-boundary-amd.json"
+      ]
+    },
+    {
+      "id": 89,
+      "name": "89_int_gui",
+      "wave": 4,
+      "role": "public surface integration",
+      "handoff_sha256": "dd39cdc12561f8fb62198d30724686f7bbb97ad577d0dc53a987c4f3b49aaa97",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-cli-regression.json",
+        "docs/validation/r7-gui-integration.json"
+      ]
+    },
+    {
+      "id": 90,
+      "name": "90_int_cli",
+      "wave": 4,
+      "role": "public surface integration",
+      "handoff_sha256": "dd208f38b215fe30c19ed9bbafb6c6419f1909799753ab4a0d2420943b2112de",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-cli-regression.json"
+      ]
+    },
+    {
+      "id": 91,
+      "name": "91_audit_apps",
+      "wave": 4,
+      "role": "independent original verification",
+      "handoff_sha256": "d4f560ea62fa7b27bcce2c4886bc52175be85e84105b66c803c784fbe8b764a0",
+      "delivered_as": "passed",
+      "reports": [
+        "docs/validation/r7-boundary-amd.json",
+        "docs/validation/r7-boundary-intel.json",
+        "docs/validation/r7-boundary-w790-w890.json",
+        "docs/validation/r7-boundary-wrx90-trx50.json",
+        "docs/validation/r7-evidence-audit.json",
+        "docs/validation/r7-firmware-audit.json",
+        "docs/validation/r7-global-dialogs-rea.json",
+        "docs/validation/r7-global-ec-rea.json",
+        "docs/validation/r7-global-init-rea.json",
+        "docs/validation/r7-global-ioctl-rea.json",
+        "docs/validation/r7-global-profiles-rea.json",
+        "docs/validation/r7-global-registers-rea.json",
+        "docs/validation/r7-global-route-rea.json",
+        "docs/validation/r7-global-smbus-rea.json",
+        "docs/validation/r7-trx50-a-rea.json",
+        "docs/validation/r7-trx50-b-rea.json",
+        "docs/validation/r7-trx50-c-rea.json",
+        "docs/validation/r7-trx50-d-rea.json",
+        "docs/validation/r7-trx50-edition.json",
+        "docs/validation/r7-trx50-inventory.json",
+        "docs/validation/r7-trx50-state.json",
+        "docs/validation/r7-w790-a-rea.json",
+        "docs/validation/r7-w790-b-rea.json",
+        "docs/validation/r7-w790-c-rea.json",
+        "docs/validation/r7-w790-d-rea.json",
+        "docs/validation/r7-w790-edition.json",
+        "docs/validation/r7-w790-inventory.json",
+        "docs/validation/r7-w790-state.json",
+        "docs/validation/r7-w890-a-rea.json",
+        "docs/validation/r7-w890-b-rea.json",
+        "docs/validation/r7-w890-c-rea.json",
+        "docs/validation/r7-w890-d-rea.json",
+        "docs/validation/r7-w890-edition.json",
+        "docs/validation/r7-w890-inventory.json",
+        "docs/validation/r7-w890-state.json",
+        "docs/validation/r7-wrx90-a-rea.json",
+        "docs/validation/r7-wrx90-b-rea.json",
+        "docs/validation/r7-wrx90-c-rea.json",
+        "docs/validation/r7-wrx90-d-rea.json",
+        "docs/validation/r7-wrx90-edition.json",
+        "docs/validation/r7-wrx90-inventory.json",
+        "docs/validation/r7-wrx90-state.json",
+        "docs/validation/r7-x870e-a-rea.json",
+        "docs/validation/r7-x870e-b-rea.json",
+        "docs/validation/r7-x870e-c-rea.json",
+        "docs/validation/r7-x870e-d-rea.json",
+        "docs/validation/r7-x870e-edition.json",
+        "docs/validation/r7-x870e-inventory.json",
+        "docs/validation/r7-x870e-state.json",
+        "docs/validation/r7-z790-a-rea.json",
+        "docs/validation/r7-z790-b-rea.json",
+        "docs/validation/r7-z790-c-rea.json",
+        "docs/validation/r7-z790-d-rea.json",
+        "docs/validation/r7-z790-edition.json",
+        "docs/validation/r7-z790-inventory.json",
+        "docs/validation/r7-z790-state.json"
+      ]
+    },
+    {
+      "id": 92,
+      "name": "92_audit_fw",
+      "wave": 4,
+      "role": "independent original verification",
+      "handoff_sha256": "207ae798e7835a81c2ea88c48cb87d6fdecd1cb082bdb5e5cd7a05d1a99112a2",
+      "delivered_as": "complete; source audit and fresh headless round-trip passed",
+      "reports": [
+        "docs/validation/r7-firmware-audit.json",
+        "docs/validation/r7-firmware-rea.json",
+        "docs/validation/r7-route-rea.json",
+        "docs/validation/r7-shared-rea.json",
+        "docs/validation/r7-wrx90-a-rea.json",
+        "docs/validation/r7-x870e-a-rea.json",
+        "docs/validation/r7-x870e-b-rea.json",
+        "docs/validation/r7-x870e-c-rea.json",
+        "docs/validation/r7-x870e-d-rea.json"
+      ]
+    },
+    {
+      "id": 93,
+      "name": "93_risk_ui",
+      "wave": 4,
+      "role": "quirk classification",
+      "handoff_sha256": "45181e63443498f9afcbff5daaebfbab1653b04b9433ccdd50502520126d8164",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-legacy-quirks.json",
+        "docs/validation/r7-write-hazards.json",
+        "docs/validation/r7-z790-b-sim.json",
+        "docs/validation/r7-z790-state.json"
+      ]
+    },
+    {
+      "id": 94,
+      "name": "94_risk_write",
+      "wave": 4,
+      "role": "quirk classification",
+      "handoff_sha256": "94e4bf2e1ca5cffddacb572b94d9487c179da9011fcb4b0262c100b1b7e0f7d0",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-write-hazards.json"
+      ]
+    },
+    {
+      "id": 95,
+      "name": "95_reg_msvc",
+      "wave": 4,
+      "role": "integrated toolchain regression",
+      "handoff_sha256": "f37a32a6abcc350899780f2198454d0cc1bd45f57becb7e565878742a7602977",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-msvc-regression.json"
+      ]
+    },
+    {
+      "id": 96,
+      "name": "96_reg_clang",
+      "wave": 4,
+      "role": "integrated toolchain regression",
+      "handoff_sha256": "d3a470f00083ede6aad6b8598a6576cd6536522f89e372ee5709620ee6d389c4",
+      "delivered_as": "see linked receipt",
+      "reports": [
+        "docs/validation/r7-clang-regression.json"
+      ]
+    },
+    {
+      "id": 97,
+      "name": "97_reg_linux",
+      "wave": 4,
+      "role": "integrated toolchain regression",
+      "handoff_sha256": "6cae6af0f24a834f343592c4da68a0c24e873ef8dde0a847ae24ab1d4f0c335a",
+      "delivered_as": "passed",
+      "reports": [
+        "docs/validation/r7-cli-regression.json"
+      ]
+    },
+    {
+      "id": 98,
+      "name": "98_reg_qt",
+      "wave": 4,
+      "role": "integrated toolchain regression",
+      "handoff_sha256": "47e240802df1d3c42cd1c0edc7caa0cfff2abe9df7b3dcb987cf40bf1042f389",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-gui-integration.json",
+        "docs/validation/r7-w790-b-rea.json",
+        "docs/validation/r7-w790-preintegration.json"
+      ]
+    },
+    {
+      "id": 99,
+      "name": "99_coverage",
+      "wave": 4,
+      "role": "coverage and documentation",
+      "handoff_sha256": "3998ebfbd0f07cca347c2bcb14564e7fd7ae8cfd95878e39cdca2cfaa81b08d8",
+      "delivered_as": "complete",
+      "reports": [
+        "docs/validation/r7-clang-regression.json",
+        "docs/validation/r7-coverage.json",
+        "docs/validation/r7-msvc-regression.json"
+      ]
+    },
+    {
+      "id": 100,
+      "name": "100_summary",
+      "wave": 4,
+      "role": "coverage and documentation",
+      "handoff_sha256": "895c28293cfb45fe5996edb82da47d9237211dbbf54742aabc9ba69b1119639d",
+      "delivered_as": "Complete. All 24 platform and 8 shared original tracks linked to product evidence; the 11 printed commands passed against the frozen installed CLI.",
+      "reports": [
+        "docs/validation/r7-100agent-summary.md"
+      ]
+    }
+  ]
+}

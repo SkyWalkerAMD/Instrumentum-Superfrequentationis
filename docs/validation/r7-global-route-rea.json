@@ -1,0 +1,5742 @@
+{
+  "schema": "octool.r7.global-route.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "originals": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "bytes": 34184360,
+      "image_base": "0x0",
+      "spans": {
+        "main_window_setup": {
+          "rva": "0x8e09e0",
+          "size": 14219,
+          "sha256": "feef922a65a163059644c2f6cb83a760659af0b90a087f7d800b34f1656e92d1"
+        },
+        "main_window_translate": {
+          "rva": "0x8de4c0",
+          "size": 9491,
+          "sha256": "58b0882d4da386a261cba80b71c83b2b579fa7c855532f5d574b443dce3127f6"
+        },
+        "main_window_attach": {
+          "rva": "0x8e2615",
+          "size": 1836,
+          "sha256": "075f8f973c15f6082c70a81480f8964937632d97c4a614a02ec040934aaebfd4"
+        },
+        "main_window_init": {
+          "rva": "0x8e4267",
+          "size": 3828,
+          "sha256": "4267305f812b9cc66a21a5a5ebc4a765d10801a625fb6801df43e11a6edf196a"
+        },
+        "manufacturer_and_product_qualifier": {
+          "rva": "0x3b2000",
+          "size": 659,
+          "sha256": "64ed95d5123221991a45161399b13fdbe92f988474a920a095cd9e7a40cbb720"
+        },
+        "type2_table": {
+          "rva": "0x3a2f80",
+          "size": 250,
+          "sha256": "b33c20ce73057f467ebff98d57e6de5d2ee725f5ddb7c2313d97b8a3bbb1ad04"
+        },
+        "type2_field": {
+          "rva": "0x3a2f10",
+          "size": 110,
+          "sha256": "843e51da7927ae40b6c15278e07b00589c6993e1f7067372b00df0a780a55a9c"
+        },
+        "dmi_ascii": {
+          "rva": "0x3a2e50",
+          "size": 178,
+          "sha256": "f1047fd88ab1cbd5a70b38e53c58dc46763b49f5f4652ae8224ab7023445cf39"
+        },
+        "raw_vrm_route": {
+          "rva": "0x8e7e70",
+          "size": 10563,
+          "sha256": "a013456ebdb759341a78eaaded572710565022d8337bdabf80539f70597b3bcf"
+        }
+      }
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "bytes": 72948688,
+      "image_base": "0x140000000",
+      "spans": {
+        "main_window_setup": {
+          "rva": "0xbe78d0",
+          "size": 11494,
+          "sha256": "6981662be396242606a5acfb2027021702e54a0905c41397c21ae08b86da4c4c"
+        },
+        "main_window_translate": {
+          "rva": "0xbe5c40",
+          "size": 7312,
+          "sha256": "0f3d2d5f04ab40ba8c3ebd0a25f87d408236e0efc397d94669ba2b88ec1a3f85"
+        },
+        "main_window_attach": {
+          "rva": "0xbe9e61",
+          "size": 1834,
+          "sha256": "d0c435fed3e5775f4e691668df31ae11fa841282ab1476b94859b1d4d0a9e353"
+        },
+        "main_window_init": {
+          "rva": "0xbd96d1",
+          "size": 4151,
+          "sha256": "aa0faef0370ddb2c4f3d9a9c9e561306cd8c33723d0c450ff9f8dd35dae871fd"
+        },
+        "manufacturer_and_product_qualifier": {
+          "rva": "0x433fb0",
+          "size": 1669,
+          "sha256": "d51fb3ca0d49c205fd218f5b0e21b7c8185b19fe72aed8cf7d6a161579e3a504"
+        },
+        "type2_product": {
+          "rva": "0x28d440",
+          "size": 307,
+          "sha256": "5163783ffe08fde4bff55af82bd1611f50fd88878ebc22701a7ebcc19ff319bc"
+        },
+        "type2_manufacturer": {
+          "rva": "0x28d580",
+          "size": 306,
+          "sha256": "259c4d4677beec5c0a298a8ffe348e56e47ef6a2e9b2496176000f1a3d840f06"
+        },
+        "dmi_ascii": {
+          "rva": "0x28d3b0",
+          "size": 139,
+          "sha256": "c93db18871b4148fe32dbb8322ac3f3b285c136383dc778fd720c25b6b16297e"
+        },
+        "amd_board": {
+          "rva": "0xbdc3f0",
+          "size": 1089,
+          "sha256": "f7eb746317d2bf92a0a738e73f29b48fc670353654c239463a313e89f293d95d"
+        },
+        "ayw": {
+          "rva": "0x434640",
+          "size": 501,
+          "sha256": "b7e298e3b6271cfbee9d7d92e257292362a8444422b67a4a89a1b4367e9bbe7b"
+        },
+        "raw_vrm_route": {
+          "rva": "0xbe27d0",
+          "size": 10595,
+          "sha256": "d176ab8602d4e13af96f8c4c580f7272b066b88a8287725c430d541297842db3"
+        }
+      }
+    }
+  },
+  "coordinate_convention": "ELF VAs and PE RVAs. All addresses in this report are relative to the module image.",
+  "hardware_accessed": false,
+  "original_process_executed": false,
+  "counts": {
+    "attachment_instruction_runs": 2,
+    "constructor_filter_runs": 36,
+    "independent_amd_board_slot_runs": 151,
+    "independent_amd_monitor_to_first_constructor": 8,
+    "independent_intel_family_slot_runs": 112,
+    "manufacturer_predicate_runs": 40,
+    "meta_method_invocations": 16,
+    "raw_vrm_slot_prefixes": 16,
+    "smbios_field_extractions": 32,
+    "visible_amd_board_slot_runs": 6,
+    "visible_amd_monitor_to_first_constructor": 6,
+    "visible_intel_slot_runs": 24
+  },
+  "total_original_invocations": 449,
+  "count_basis": "Each category counts separate invocations of bounded original instructions. Six paired captures traverse multiple stages. Branch assertions, SHA windows, source reads and synthetic callbacks are not counted as original invocations.",
+  "method": [
+    "Use only the fixed Linux zip member and Windows PE. Read ELF PT_LOAD and PE file-backed ranges. Original QAction definitions and retranslation locate the exact visible text. Run every generated menu-attachment instruction against unique mock objects. Parse the Qt5 metadata and run the real metacall index into each selected slot.",
+    "Run the original baseboard type 2 field selector on well-formed synthetic records. Windows stops at the first assignment. Product is byte +5 and manufacturer +4. The Linux getter passes selector 1 or 0 to test_dmi_get_mb, reads the SMBIOS entry point and follows the DMI table. Windows requests RSMB via GetSystemFirmwareTable. Both string helpers preserve printable ASCII and replace a non-printable byte with '.'.",
+    "Run both original board-admission predicates with abstract VRM results. Start the constructor's ordinary branch after frontend setup, combine linked QAction/QMenu objects with each actual setVisible/removeAction receiver, and stop at the unsupported warning or successful dialog-ready epilogue. No original setup privilege code, logger implementation, VRM or hardware helper is called.",
+    "Separate direct slot scenarios vary one input independently of menu visibility. Calls to Qt, heap functions, PCI, topology and device detection use memory-backed callbacks. PE panel names come from complete object locator / type-descriptor RTTI, ELF panel names from the names attached to original calls."
+  ],
+  "risk_tiers": {
+    "low": "Read-only binary structure, action attachment, DMI identity and ordinary GUI route replay.",
+    "medium": "Original family/device-dependent branches use captured synthetic selector results.",
+    "high": "All physical device handling and privileged process startup remain outside these observations."
+  },
+  "source_comparison": {
+    "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+    "baseline_sources": {
+      "gui/core/board_panel.cpp": {
+        "sha256": "25174f6b26ebe80531bd44129a0e637e354b1ca73896d64653ee67251da43a0d",
+        "lines": {
+          "Board disagrees with the original PCI vendor / Granite Rapids selector": 114,
+          "if (result.board == \"z790\")": 128,
+          "matchTr5Board(result.pciVendor": 141
+        }
+      },
+      "gui/core/board_tr5.cpp": {
+        "sha256": "4a13f3eb1f37758a4b9221f87e863402031703f4650be713500646d337e53883",
+        "lines": {
+          "dmi.find(\"WRX90E\")": 16,
+          "dmi.find(\"TRX50\")": 17
+        }
+      },
+      "gui/core/r5_trx50_a.cpp": {
+        "sha256": "912eed24e1f7df278e202969bcc1bc8f323c07c8df1f96e57a323e33232f3ce1",
+        "lines": {
+          "void checkTr5FallbackRoute": 61,
+          "inputs.at(\"tr5_menu_flag\")": 68,
+          "inputs.at(\"tr5_bdf\")": 72
+        }
+      },
+      "gui/core/r6_z790_b.cpp": {
+        "sha256": "87cc7dca66d39308d1cfad5a96a14dc7bfc6ea655b54b7916ac6154920c3754a",
+        "lines": {
+          "Expected original Z790 A700 non-HEDT menu": 280
+        }
+      },
+      "gui/main.cpp": {
+        "sha256": "b77d759cc85e3069ec3af57025fa65e524d110ab6c555664afd38f96331437a4",
+        "lines": {
+          "\"PM telemetry\"": 118,
+          "\"Memory / Motherboard\"": 120,
+          "\"SMU / curves\"": 117
+        }
+      },
+      "gui/platformpanels.cpp": {
+        "sha256": "4d6b6639b664e1dcc1493bccb5ba8cc69940cbdadae3e6a23e8c99d5cf0147d1",
+        "lines": {
+          "\"Original board panel\"": 1876,
+          "\"boardPanelOpen\"": 1879,
+          "Compare HOB and PM table": 469
+        }
+      },
+      "gui/intelmemorypanel.cpp": {
+        "sha256": "575fc386095cd21058667ac31acc8bba7a4a3d51e7a9bfc89a3afaeb6bd4ab5e",
+        "lines": {
+          "Open snapshot": 42
+        }
+      },
+      "gui/amdpmpanel.cpp": {
+        "sha256": "05b8a1668f2abf802e96064913ea89ae85c91e5e8ba7cc3adc53a091c1cc892e",
+        "lines": {
+          "Open PM snapshot": 111
+        }
+      },
+      "cli/commands.cpp": {
+        "sha256": "e79d17cec42f3dfcb571a10e267b9bf43826c8f5caced0b7220c0f71ab0c822a",
+        "lines": {
+          "} else if (c.name == \"board-panel-decode\")": 2059,
+          "} else if (c.name == \"intel-memory-decode\")": 2132,
+          "const bool offline = c.name == \"amd-pm-decode\";": 1713,
+          "c.name == \"amd-core-status-decode\"": 159
+        }
+      }
+    },
+    "inventories": {
+      "trx50": "669891e7b347c34037ba11610f079315c843a0f3e5686604e256f3bc16278147",
+      "w790": "4317eab9a5cfe2ca95b7ebb4e89eed02e56f08234c2202740e1a012d6065359a",
+      "w890": "7dadf36f46c687e4510facbd9077b36d48472f59027ae031c52a292e082b5e9d",
+      "wrx90": "cfbf27dbe2d786c5ee2e1224a291d383b89fea501a1fc43678eb74db851db4a7",
+      "x870e": "af9e82d28d22c17fc2c68a063bc5650d35e3551dd211859f601b940214bdd959",
+      "z790": "b5b9fe2329829b5a9358dc31ea8f230da4354130ce18c0ea765a0f1e28859826"
+    },
+    "priors": [
+      "docs/validation/r6-boundary-w790-w890.json",
+      "docs/validation/r6-boundary-wrx90-trx50.json",
+      "docs/validation/r6-z790-b-rea.json",
+      "docs/validation/r6-platform-summary.md"
+    ],
+    "r6_to_r7": [
+      "R6 ran the workstation slot and stopped the Windows AMD board slot at the first constructor or at 0xbdc618. R7 reads the Qt action object name, translated caption, parent menu, parent attachment to menuBar, meta-method record, dispatch case and post-setup visibility before invoking a board route.",
+      "The Windows ordinary AMD menu returns after showing am5_mb3 or am5_mb4, or shows both TR5 auxiliary windows with member +0x38 values 0x84 and 0x90 and original titles. The AYW test rereads the baseboard product. The Linux fallback uses a PCI device search, while Windows reads the root bridge and a distinct cached DWORD.",
+      "Six independent normal product/PCI/family captures connect admission and constructor visibility to the action. The standalone Vermeer PM QAction has a translated caption and metacall slot in both editions. Executing every original generated addAction instruction and the post-setup filters finds no attachment for it in this MainWindow.",
+      "The offline application owns its own GUI tabs and file decoders. W790/W890 board captures use PCI vendor and GNR, named TR5 uses uppercase substring identity, and the alternate tr5 capture checks the edition-specific family condition. Z790 ratio captures bind Intel A700/non-HEDT. Offline snapshot files for X870E use the PM format/version and HOB inputs separately."
+    ],
+    "public_entries": {
+      "w790/w890/wrx90/trx50/z790 capture": [
+        "Memory / Motherboard > Original board panel > Open board capture",
+        "board-panel-decode --file"
+      ],
+      "z790 timing": [
+        "Intel Controls > Memory timings > Open snapshot",
+        "intel-memory-decode --file"
+      ],
+      "x870e telemetry": [
+        "AMD tuning > PM telemetry > Open PM snapshot",
+        "amd-pm-decode --file"
+      ],
+      "x870e paired files": [
+        "AMD tuning > SMU / curves > Compare HOB and PM table",
+        "amd-core-status-decode"
+      ]
+    },
+    "scope": "Source comparison is pinned for reproducibility. The public capture buttons are offline imports. Their presence does not establish a byte-for-byte replica of the original main menu or a physical machine's SMBIOS."
+  },
+  "bindings": {
+    "elf": {
+      "actionW790_MB": {
+        "name": "actionW790_MB",
+        "definition": "0x8e1bed",
+        "setObjectName": "0x8e1c02",
+        "caption": "Intel W MB",
+        "setText": "0x8df686",
+        "ui_member": "0x1e8",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2c8",
+        "addAction": "0x8e28b3",
+        "menuBar_addAction": "0x8e2630",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 59,
+        "router": "0xa72e00",
+        "method_record": "0x167ef34",
+        "case": "0xa72c08",
+        "slot": "0x8f0120"
+      },
+      "actionAM5_MB_2": {
+        "name": "actionAM5_MB_2",
+        "definition": "0x8e1a43",
+        "setObjectName": "0x8e1a58",
+        "caption": "AM5/TR5 MB",
+        "setText": "0x8df4d5",
+        "ui_member": "0x1b8",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2c8",
+        "addAction": "0x8e2874",
+        "menuBar_addAction": "0x8e2630",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 54,
+        "router": "0xa72e00",
+        "method_record": "0x167eed0",
+        "case": "0xa72c30",
+        "slot": "0x8ee5f0"
+      },
+      "actionADL_MB": {
+        "name": "actionADL_MB",
+        "definition": "0x8e1736",
+        "setObjectName": "0x8e174b",
+        "caption": "Intel Z MB",
+        "setText": "0x8df187",
+        "ui_member": "0x160",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2c8",
+        "addAction": "0x8e280b",
+        "menuBar_addAction": "0x8e2630",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 44,
+        "router": "0xa72e00",
+        "method_record": "0x167ee08",
+        "case": "0xa72c80",
+        "slot": "0x8e6550"
+      },
+      "actionMemory_Timings": {
+        "name": "actionMemory_Timings",
+        "definition": "0x8e1535",
+        "setObjectName": "0x8e154a",
+        "caption": "Memory Timings",
+        "setText": "0x8def69",
+        "ui_member": "0x128",
+        "menu": "menuIntel",
+        "menu_caption": "Intel",
+        "menu_member": "0x2e0",
+        "addAction": "0x8e2c01",
+        "menuBar_addAction": "0x8e2690",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 37,
+        "router": "0xa72e00",
+        "method_record": "0x167ed7c",
+        "case": "0xa72cb8",
+        "slot": "0x8ebd10"
+      },
+      "actionControls": {
+        "name": "actionControls",
+        "definition": "0x8e15d3",
+        "setObjectName": "0x8e15e8",
+        "caption": "Controls",
+        "setText": "0x8df003",
+        "ui_member": "0x138",
+        "menu": "menuIntel",
+        "menu_caption": "Intel",
+        "menu_member": "0x2e0",
+        "addAction": "0x8e2c2b",
+        "menuBar_addAction": "0x8e2690",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 39,
+        "router": "0xa72e00",
+        "method_record": "0x167eda4",
+        "case": "0xa72ca8",
+        "slot": "0x8ec1e0"
+      },
+      "actionVRM": {
+        "name": "actionVRM",
+        "definition": "0x8e0b49",
+        "setObjectName": "0x8e0b5e",
+        "caption": "Raw VRM",
+        "setText": "0x8de588",
+        "ui_member": "0x8",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2c8",
+        "addAction": "0x8e26d3",
+        "menuBar_addAction": "0x8e2630",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 1,
+        "router": "0xa72e00",
+        "method_record": "0x167eaac",
+        "case": "0xa72de0",
+        "slot": "0x8e7e70"
+      },
+      "actionAMD_Monitor": {
+        "name": "actionAMD_Monitor",
+        "definition": "0x8e107e",
+        "setObjectName": "0x8e1093",
+        "caption": "AMD Monitor",
+        "setText": "0x8dea7e",
+        "ui_member": "0xa0",
+        "menu": "menuAMD",
+        "menu_caption": "CPU",
+        "menu_member": "0x2d0",
+        "addAction": "0x8e29cd",
+        "menuBar_addAction": "0x8e2650",
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 19,
+        "router": "0xa72e00",
+        "method_record": "0x167ec14",
+        "case": "0xa72d50",
+        "slot": "0x8e5c50"
+      },
+      "actionAMD_Vermeer_PM": {
+        "name": "actionAMD_Vermeer_PM",
+        "definition": "0x8e138b",
+        "setObjectName": "0x8e13a0",
+        "caption": "AMD Vermeer PM",
+        "setText": "0x8ded9b",
+        "ui_member": "0xf8",
+        "menu": null,
+        "connectSlotsByName": "0x8e2d4f",
+        "index": 31,
+        "router": "0xa72e00",
+        "method_record": "0x167ed04",
+        "case": "0xa72ce8",
+        "slot": "0x8e6310"
+      }
+    },
+    "pe": {
+      "actionW790_MB": {
+        "name": "actionW790_MB",
+        "definition": "0xbe8fb5",
+        "setObjectName": "0xbe8fcd",
+        "caption": "Intel W MB",
+        "setText": "0xbe6c4b",
+        "ui_member": "0x1e8",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2e8",
+        "addAction": "0xbea0e4",
+        "menuBar_addAction": "0xbe9e7b",
+        "connectSlotsByName": "0xbea5af",
+        "index": 59,
+        "router": "0xd97800",
+        "method_record": "0x109cc74",
+        "case": "0xd97956",
+        "slot": "0xbe5960"
+      },
+      "actionAM5_MB_2": {
+        "name": "actionAM5_MB_2",
+        "definition": "0xbe8d9f",
+        "setObjectName": "0xbe8db7",
+        "caption": "AM5/TR5 MB",
+        "setText": "0xbe6abf",
+        "ui_member": "0x1b8",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2e8",
+        "addAction": "0xbea0a8",
+        "menuBar_addAction": "0xbe9e7b",
+        "connectSlotsByName": "0xbea5af",
+        "index": 54,
+        "router": "0xd97800",
+        "method_record": "0x109cc10",
+        "case": "0xd9793d",
+        "slot": "0xbdc3f0"
+      },
+      "actionADL_MB": {
+        "name": "actionADL_MB",
+        "definition": "0xbe89b8",
+        "setObjectName": "0xbe89d1",
+        "caption": "Intel Z MB",
+        "setText": "0xbe67e9",
+        "ui_member": "0x160",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2e8",
+        "addAction": "0xbea044",
+        "menuBar_addAction": "0xbe9e7b",
+        "connectSlotsByName": "0xbea5af",
+        "index": 44,
+        "router": "0xd97800",
+        "method_record": "0x109cb48",
+        "case": "0xd9790b",
+        "slot": "0xbdc040"
+      },
+      "actionMemory_Timings": {
+        "name": "actionMemory_Timings",
+        "definition": "0xbe871f",
+        "setObjectName": "0xbe873a",
+        "caption": "Memory Timings",
+        "setText": "0xbe661b",
+        "ui_member": "0x128",
+        "menu": "menuIntel",
+        "menu_caption": "Intel",
+        "menu_member": "0x300",
+        "addAction": "0xbea445",
+        "menuBar_addAction": "0xbe9edb",
+        "connectSlotsByName": "0xbea5af",
+        "index": 37,
+        "router": "0xd97800",
+        "method_record": "0x109cabc",
+        "case": "0xd978e8",
+        "slot": "0xbe0900"
+      },
+      "actionControls": {
+        "name": "actionControls",
+        "definition": "0xbe87dd",
+        "setObjectName": "0xbe87f8",
+        "caption": "Controls",
+        "setText": "0xbe669f",
+        "ui_member": "0x138",
+        "menu": "menuIntel",
+        "menu_caption": "Intel",
+        "menu_member": "0x300",
+        "addAction": "0xbea46d",
+        "menuBar_addAction": "0xbe9edb",
+        "connectSlotsByName": "0xbea5af",
+        "index": 39,
+        "router": "0xd97800",
+        "method_record": "0x109cae4",
+        "case": "0xd978f2",
+        "slot": "0xbddae0"
+      },
+      "actionVRM": {
+        "name": "actionVRM",
+        "definition": "0xbe79ed",
+        "setObjectName": "0xbe7a08",
+        "caption": "Raw VRM",
+        "setText": "0xbe5cfd",
+        "ui_member": "0x8",
+        "menu": "menuECMSBUS",
+        "menu_caption": "Board Functions",
+        "menu_member": "0x2e8",
+        "addAction": "0xbe9f1c",
+        "menuBar_addAction": "0xbe9e7b",
+        "connectSlotsByName": "0xbea5af",
+        "index": 1,
+        "router": "0xd97800",
+        "method_record": "0x109c7ec",
+        "case": "0xd9782e",
+        "slot": "0xbe27d0"
+      },
+      "actionAMD_Monitor": {
+        "name": "actionAMD_Monitor",
+        "definition": "0xbe80d0",
+        "setObjectName": "0xbe80eb",
+        "caption": "AMD Monitor",
+        "setText": "0xbe61b9",
+        "ui_member": "0xa0",
+        "menu": "menuAMD",
+        "menu_caption": "CPU",
+        "menu_member": "0x2f0",
+        "addAction": "0xbea218",
+        "menuBar_addAction": "0xbe9e9b",
+        "connectSlotsByName": "0xbea5af",
+        "index": 19,
+        "router": "0xd97800",
+        "method_record": "0x109c954",
+        "case": "0xd97888",
+        "slot": "0xbdc9c0"
+      },
+      "actionAMD_Vermeer_PM": {
+        "name": "actionAMD_Vermeer_PM",
+        "definition": "0xbe84e5",
+        "setObjectName": "0xbe8500",
+        "caption": "AMD Vermeer PM",
+        "setText": "0xbe648f",
+        "ui_member": "0xf8",
+        "menu": null,
+        "connectSlotsByName": "0xbea5af",
+        "index": 31,
+        "router": "0xd97800",
+        "method_record": "0x109ca44",
+        "case": "0xd978ca",
+        "slot": "0xbdce60"
+      }
+    }
+  },
+  "meta_original_instructions": {
+    "elf": {
+      "actionW790_MB": 15,
+      "actionAM5_MB_2": 15,
+      "actionADL_MB": 15,
+      "actionMemory_Timings": 15,
+      "actionControls": 15,
+      "actionVRM": 15,
+      "actionAMD_Monitor": 15,
+      "actionAMD_Vermeer_PM": 15
+    },
+    "pe": {
+      "actionW790_MB": 10,
+      "actionAM5_MB_2": 10,
+      "actionADL_MB": 10,
+      "actionMemory_Timings": 10,
+      "actionControls": 10,
+      "actionVRM": 10,
+      "actionAMD_Monitor": 10,
+      "actionAMD_Vermeer_PM": 10
+    }
+  },
+  "menu_attachment_original_instructions": {
+    "elf": 276,
+    "pe": 288
+  },
+  "pe_constructor_types": {
+    "0x53ede0": {
+      "panel": "am5_mb4",
+      "vtable_lea": "0x53edfe",
+      "type_descriptor": "0x45233f0"
+    },
+    "0x53b350": {
+      "panel": "am5_mb3",
+      "vtable_lea": "0x53b36e",
+      "type_descriptor": "0x45233d0"
+    },
+    "0xce5520": {
+      "panel": "tr5_mb2",
+      "vtable_lea": "0xce553e",
+      "type_descriptor": "0x45264a0"
+    },
+    "0xce0000": {
+      "panel": "tr5_mb",
+      "vtable_lea": "0xce001c",
+      "type_descriptor": "0x4526480"
+    },
+    "0x545dc0": {
+      "panel": "am5_vrm_module",
+      "vtable_lea": "0x545ded",
+      "type_descriptor": "0x4523438"
+    },
+    "0xd5acb0": {
+      "panel": "w790_mb",
+      "vtable_lea": "0xd5acd7",
+      "type_descriptor": "0x4527208"
+    },
+    "0xd5f260": {
+      "panel": "w790_vrm_module",
+      "vtable_lea": "0xd5f291",
+      "type_descriptor": "0x4527228"
+    },
+    "0xd65920": {
+      "panel": "w890_mb",
+      "vtable_lea": "0xd65947",
+      "type_descriptor": "0x4527250"
+    },
+    "0xd6a820": {
+      "panel": "w890_vrm_module",
+      "vtable_lea": "0xd6a851",
+      "type_descriptor": "0x4527270"
+    },
+    "0x7a6330": {
+      "panel": "gnr_tuners",
+      "vtable_lea": "0x7a634c",
+      "type_descriptor": "0x45241c0"
+    },
+    "0xc30290": {
+      "panel": "nvl_memtime",
+      "vtable_lea": "0xc302bb",
+      "type_descriptor": "0x4525790"
+    },
+    "0x5d17f0": {
+      "panel": "arl_memtime",
+      "vtable_lea": "0x5d181c",
+      "type_descriptor": "0x4523860"
+    },
+    "0x7a0600": {
+      "panel": "gnr_memtime",
+      "vtable_lea": "0x7a0635",
+      "type_descriptor": "0x4524150"
+    },
+    "0x9346b0": {
+      "panel": "intel_memtime",
+      "vtable_lea": "0x9346c7",
+      "type_descriptor": "0x45250a0"
+    },
+    "0x50b660": {
+      "panel": "adl_timings",
+      "vtable_lea": "0x50b685",
+      "type_descriptor": "0x4522f20"
+    },
+    "0x8e9440": {
+      "panel": "intel_ctl6",
+      "vtable_lea": "0x8e94aa",
+      "type_descriptor": "0x4524d48"
+    },
+    "0x8cfbf0": {
+      "panel": "intel_ctl5",
+      "vtable_lea": "0x8cfc6d",
+      "type_descriptor": "0x4524cb8"
+    },
+    "0x85eed0": {
+      "panel": "intel_ctl3",
+      "vtable_lea": "0x85ef27",
+      "type_descriptor": "0x4524bd0"
+    },
+    "0x8030c0": {
+      "panel": "intel_ctl2",
+      "vtable_lea": "0x80311a",
+      "type_descriptor": "0x4524b40"
+    },
+    "0x7eb760": {
+      "panel": "intel_ctl",
+      "vtable_lea": "0x7eb7a6",
+      "type_descriptor": "0x4524ab8"
+    },
+    "0xc28040": {
+      "panel": "nvl_mb2",
+      "vtable_lea": "0xc28057",
+      "type_descriptor": "0x4525750"
+    },
+    "0xc2d350": {
+      "panel": "nvl_mb3",
+      "vtable_lea": "0xc2d383",
+      "type_descriptor": "0x4525770"
+    },
+    "0xc21240": {
+      "panel": "nvl_mb",
+      "vtable_lea": "0xc21272",
+      "type_descriptor": "0x4525730"
+    },
+    "0xc34a70": {
+      "panel": "nvl_tuners",
+      "vtable_lea": "0xc34a87",
+      "type_descriptor": "0x45257b8"
+    },
+    "0x5cbda0": {
+      "panel": "arl_mb",
+      "vtable_lea": "0x5cbdd9",
+      "type_descriptor": "0x4523840"
+    },
+    "0x5453d0": {
+      "panel": "am5_vrm_module",
+      "vtable_lea": "0x545409",
+      "type_descriptor": "0x4523438"
+    },
+    "0x5d6f20": {
+      "panel": "arl_tuners",
+      "vtable_lea": "0x5d6f37",
+      "type_descriptor": "0x45238d8"
+    },
+    "0x507570": {
+      "panel": "adl_mb",
+      "vtable_lea": "0x5075a7",
+      "type_descriptor": "0x4522ee0"
+    },
+    "0xd4b370": {
+      "panel": "vrmread_free_ecram",
+      "vtable_lea": "0xd4b3c6",
+      "type_descriptor": "0x4527138"
+    },
+    "0x54fa70": {
+      "panel": "amd_am3",
+      "vtable_lea": "0x54fac8",
+      "type_descriptor": "0x4523460"
+    },
+    "0x5522a0": {
+      "panel": "amd_am4",
+      "vtable_lea": "0x5522f8",
+      "type_descriptor": "0x4523480"
+    }
+  },
+  "platform_matrix": [
+    {
+      "input": {
+        "id": "w790",
+        "product": "Pro WS W790-ACE",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 32902,
+        "vrm": 1,
+        "gnr": false,
+        "adl": false,
+        "device": 0,
+        "cores": 24,
+        "pe_gnr_at_filter": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "granite": false
+      },
+      "elf": {
+        "identity": {
+          "product": "Pro WS W790-ACE",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": true
+            },
+            "actionAM5_MB_2": {
+              "reachable": false,
+              "action_visibility_call": "0x8e514d"
+            },
+            "actionADL_MB": {
+              "reachable": true
+            },
+            "actionMemory_Timings": {
+              "reachable": true
+            },
+            "actionControls": {
+              "reachable": true
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": false,
+              "action_visibility_call": "0x8e50cf"
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionW790_MB": [
+            "w790_mb",
+            "w790_vrm_module"
+          ],
+          "actionADL_MB": [
+            "adl_mb"
+          ],
+          "actionControls": [
+            "intel_ctl"
+          ],
+          "actionMemory_Timings": []
+        }
+      },
+      "pe": {
+        "identity": {
+          "product": "Pro WS W790-ACE",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": true
+            },
+            "actionAM5_MB_2": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9e0f"
+            },
+            "actionADL_MB": {
+              "reachable": true
+            },
+            "actionMemory_Timings": {
+              "reachable": true
+            },
+            "actionControls": {
+              "reachable": true
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9d8a"
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionW790_MB": [
+            "w790_mb",
+            "w790_vrm_module"
+          ],
+          "actionADL_MB": [
+            "adl_mb"
+          ],
+          "actionControls": [
+            "intel_ctl"
+          ],
+          "actionMemory_Timings": []
+        }
+      }
+    },
+    {
+      "input": {
+        "id": "w890",
+        "product": "Pro WS W890E-SAGE SE",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 32902,
+        "vrm": 1,
+        "gnr": true,
+        "adl": false,
+        "device": 12888,
+        "cores": 24,
+        "pe_gnr_at_filter": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "granite": false
+      },
+      "elf": {
+        "identity": {
+          "product": "Pro WS W890E-SAGE SE",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": true
+            },
+            "actionAM5_MB_2": {
+              "reachable": false,
+              "action_visibility_call": "0x8e514d"
+            },
+            "actionADL_MB": {
+              "reachable": true
+            },
+            "actionMemory_Timings": {
+              "reachable": true
+            },
+            "actionControls": {
+              "reachable": true
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": false,
+              "action_visibility_call": "0x8e50cf"
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionW790_MB": [
+            "w890_mb",
+            "w890_vrm_module"
+          ],
+          "actionADL_MB": [
+            "adl_mb"
+          ],
+          "actionControls": [
+            "intel_ctl5"
+          ],
+          "actionMemory_Timings": [
+            "gnr_memtime"
+          ]
+        }
+      },
+      "pe": {
+        "identity": {
+          "product": "Pro WS W890E-SAGE SE",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": true
+            },
+            "actionAM5_MB_2": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9e0f"
+            },
+            "actionADL_MB": {
+              "reachable": true
+            },
+            "actionMemory_Timings": {
+              "reachable": true
+            },
+            "actionControls": {
+              "reachable": true
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9d8a"
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionW790_MB": [
+            "w890_mb",
+            "w890_vrm_module",
+            "gnr_tuners"
+          ],
+          "actionADL_MB": [
+            "adl_mb"
+          ],
+          "actionControls": [
+            "intel_ctl5"
+          ],
+          "actionMemory_Timings": [
+            "gnr_memtime"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "id": "wrx90",
+        "product": "Pro WS WRX90E-SAGE SE",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "gnr": false,
+        "adl": false,
+        "device": 5284,
+        "cores": 24,
+        "pe_gnr_at_filter": 0,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_tr5_flag": 0,
+        "granite": false
+      },
+      "elf": {
+        "identity": {
+          "product": "Pro WS WRX90E-SAGE SE",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4905"
+            },
+            "actionAM5_MB_2": {
+              "reachable": true
+            },
+            "actionADL_MB": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4ae7"
+            },
+            "actionMemory_Timings": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4b6e",
+              "menu_visibility_call": "0x8e48ca"
+            },
+            "actionControls": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4b92",
+              "menu_visibility_call": "0x8e48ca"
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": true
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionAM5_MB_2": [
+            "tr5_mb2"
+          ],
+          "actionAMD_Monitor": "amd_am3"
+        }
+      },
+      "pe": {
+        "identity": {
+          "product": "Pro WS WRX90E-SAGE SE",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9f56"
+            },
+            "actionAM5_MB_2": {
+              "reachable": true
+            },
+            "actionADL_MB": {
+              "reachable": false,
+              "action_visibility_call": "0xbda14e"
+            },
+            "actionMemory_Timings": {
+              "reachable": false,
+              "action_visibility_call": "0xbda1dd",
+              "menu_visibility_call": "0xbd9f18"
+            },
+            "actionControls": {
+              "reachable": false,
+              "action_visibility_call": "0xbda203",
+              "menu_visibility_call": "0xbd9f18"
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": true
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionAM5_MB_2": [
+            "tr5_mb2"
+          ],
+          "actionAMD_Monitor": "amd_am3"
+        }
+      }
+    },
+    {
+      "input": {
+        "id": "trx50",
+        "product": "Pro WS TRX50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "gnr": false,
+        "adl": false,
+        "device": 5284,
+        "cores": 24,
+        "pe_gnr_at_filter": 0,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_tr5_flag": 0,
+        "granite": false
+      },
+      "elf": {
+        "identity": {
+          "product": "Pro WS TRX50-SAGE WIFI",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4905"
+            },
+            "actionAM5_MB_2": {
+              "reachable": true
+            },
+            "actionADL_MB": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4ae7"
+            },
+            "actionMemory_Timings": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4b6e",
+              "menu_visibility_call": "0x8e48ca"
+            },
+            "actionControls": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4b92",
+              "menu_visibility_call": "0x8e48ca"
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": true
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionAM5_MB_2": [
+            "tr5_mb2"
+          ],
+          "actionAMD_Monitor": "amd_am3"
+        }
+      },
+      "pe": {
+        "identity": {
+          "product": "Pro WS TRX50-SAGE WIFI",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9f56"
+            },
+            "actionAM5_MB_2": {
+              "reachable": true
+            },
+            "actionADL_MB": {
+              "reachable": false,
+              "action_visibility_call": "0xbda14e"
+            },
+            "actionMemory_Timings": {
+              "reachable": false,
+              "action_visibility_call": "0xbda1dd",
+              "menu_visibility_call": "0xbd9f18"
+            },
+            "actionControls": {
+              "reachable": false,
+              "action_visibility_call": "0xbda203",
+              "menu_visibility_call": "0xbd9f18"
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": true
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionAM5_MB_2": [
+            "tr5_mb2"
+          ],
+          "actionAMD_Monitor": "amd_am3"
+        }
+      }
+    },
+    {
+      "input": {
+        "id": "z790",
+        "product": "ROG MAXIMUS Z790 HERO",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 32902,
+        "vrm": 1,
+        "gnr": false,
+        "adl": true,
+        "device": 42752,
+        "cores": 24,
+        "pe_gnr_at_filter": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "granite": false
+      },
+      "elf": {
+        "identity": {
+          "product": "ROG MAXIMUS Z790 HERO",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product"
+          ],
+          "vrm_probes": 0
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": true
+            },
+            "actionAM5_MB_2": {
+              "reachable": false,
+              "action_visibility_call": "0x8e514d"
+            },
+            "actionADL_MB": {
+              "reachable": true
+            },
+            "actionMemory_Timings": {
+              "reachable": true
+            },
+            "actionControls": {
+              "reachable": true
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": false,
+              "action_visibility_call": "0x8e50cf"
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionW790_MB": [
+            "w790_mb",
+            "w790_vrm_module"
+          ],
+          "actionADL_MB": [
+            "adl_mb"
+          ],
+          "actionControls": [
+            "intel_ctl"
+          ],
+          "actionMemory_Timings": [
+            "intel_memtime",
+            "adl_timings"
+          ]
+        }
+      },
+      "pe": {
+        "identity": {
+          "product": "ROG MAXIMUS Z790 HERO",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product"
+          ],
+          "vrm_probes": 0
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": true
+            },
+            "actionAM5_MB_2": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9e0f"
+            },
+            "actionADL_MB": {
+              "reachable": true
+            },
+            "actionMemory_Timings": {
+              "reachable": true
+            },
+            "actionControls": {
+              "reachable": true
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9d8a"
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionW790_MB": [
+            "w790_mb",
+            "w790_vrm_module"
+          ],
+          "actionADL_MB": [
+            "adl_mb"
+          ],
+          "actionControls": [
+            "intel_ctl"
+          ],
+          "actionMemory_Timings": [
+            "intel_memtime",
+            "adl_timings"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "id": "x870e",
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "gnr": false,
+        "adl": false,
+        "device": 5336,
+        "cores": 24,
+        "pe_gnr_at_filter": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "granite": true
+      },
+      "elf": {
+        "identity": {
+          "product": "ProArt X870E-CREATOR WIFI",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4905"
+            },
+            "actionAM5_MB_2": {
+              "reachable": true
+            },
+            "actionADL_MB": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4ae7"
+            },
+            "actionMemory_Timings": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4b6e",
+              "menu_visibility_call": "0x8e48ca"
+            },
+            "actionControls": {
+              "reachable": false,
+              "action_visibility_call": "0x8e4b92",
+              "menu_visibility_call": "0x8e48ca"
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": true
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionAM5_MB_2": [
+            "am5_mb3"
+          ],
+          "actionVRM": "four X670/X870 labels",
+          "actionAMD_Monitor": "amd_am3"
+        }
+      },
+      "pe": {
+        "identity": {
+          "product": "ProArt X870E-CREATOR WIFI",
+          "manufacturer": "ASUSTeK COMPUTER INC."
+        },
+        "identity_predicate": {
+          "accepted": true,
+          "identity_reads": [
+            "product",
+            "manufacturer"
+          ],
+          "vrm_probes": 1
+        },
+        "constructor": {
+          "outcome": "ready",
+          "actions": {
+            "actionW790_MB": {
+              "reachable": false,
+              "action_visibility_call": "0xbd9f56"
+            },
+            "actionAM5_MB_2": {
+              "reachable": true
+            },
+            "actionADL_MB": {
+              "reachable": false,
+              "action_visibility_call": "0xbda14e"
+            },
+            "actionMemory_Timings": {
+              "reachable": false,
+              "action_visibility_call": "0xbda1dd",
+              "menu_visibility_call": "0xbd9f18"
+            },
+            "actionControls": {
+              "reachable": false,
+              "action_visibility_call": "0xbda203",
+              "menu_visibility_call": "0xbd9f18"
+            },
+            "actionVRM": {
+              "reachable": true
+            },
+            "actionAMD_Monitor": {
+              "reachable": true
+            },
+            "actionAMD_Vermeer_PM": {
+              "reachable": false
+            }
+          }
+        },
+        "visible_board_and_intel_routes": {
+          "actionAM5_MB_2": [
+            "am5_mb3"
+          ],
+          "actionVRM": "four X670/X870 labels",
+          "actionAMD_Monitor": "amd_am3"
+        }
+      }
+    }
+  ],
+  "admission_cases": [
+    {
+      "product": "ordinary",
+      "manufacturer": "unlisted",
+      "vrm": 1,
+      "elf": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "ordinary",
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "vrm": 0,
+      "elf": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 1
+      },
+      "pe": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 1
+      }
+    },
+    {
+      "product": "ordinary",
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "vrm": 1,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 1
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 1
+      }
+    },
+    {
+      "product": "ordinary",
+      "manufacturer": "rog",
+      "vrm": 1,
+      "elf": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "ordinary",
+      "manufacturer": "STRIX",
+      "vrm": 1,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 1
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 1
+      }
+    },
+    {
+      "product": "ROG MANGO",
+      "manufacturer": "",
+      "vrm": 0,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "MANGO GNR",
+      "manufacturer": "ASUS",
+      "vrm": 1,
+      "elf": {
+        "accepted": false,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": false,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "OHTANI",
+      "manufacturer": "",
+      "vrm": 0,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "GNR",
+      "manufacturer": "",
+      "vrm": 0,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "STRIX",
+      "manufacturer": "",
+      "vrm": 0,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "ASUS",
+      "manufacturer": "",
+      "vrm": 0,
+      "elf": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": true,
+        "identity_reads": [
+          "product"
+        ],
+        "vrm_probes": 0
+      }
+    },
+    {
+      "product": "ASus",
+      "manufacturer": "ASus",
+      "vrm": 1,
+      "elf": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 0
+      },
+      "pe": {
+        "accepted": false,
+        "identity_reads": [
+          "product",
+          "manufacturer"
+        ],
+        "vrm_probes": 0
+      }
+    }
+  ],
+  "pe_admission_cases": [
+    {
+      "pe_initial_block": 1,
+      "pe_nvl": 0,
+      "product": "ROG",
+      "manufacturer": "ASUS",
+      "vrm": 1,
+      "accepted": false,
+      "identity_reads": [],
+      "vrm_probes": 0
+    },
+    {
+      "pe_initial_block": 0,
+      "pe_nvl": 1,
+      "product": "ordinary",
+      "manufacturer": "ASUS",
+      "vrm": 0,
+      "accepted": true,
+      "identity_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "vrm_probes": 0
+    },
+    {
+      "pe_initial_block": 0,
+      "pe_nvl": 1,
+      "product": "ordinary",
+      "manufacturer": "unknown",
+      "vrm": 1,
+      "accepted": false,
+      "identity_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "vrm_probes": 0
+    },
+    {
+      "pe_initial_block": 0,
+      "pe_nvl": 0,
+      "product": "ordinary",
+      "manufacturer": "ASUS",
+      "vrm": 0,
+      "accepted": false,
+      "identity_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "vrm_probes": 1
+    }
+  ],
+  "additional_constructor_visibility": [
+    {
+      "platform": "w790",
+      "admitted": false,
+      "pe_gnr_before_filter": 0,
+      "elf": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "w790",
+      "admitted": true,
+      "pe_gnr_before_filter": 1,
+      "elf": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": true
+          },
+          "actionAM5_MB_2": {
+            "reachable": false,
+            "action_visibility_call": "0x8e514d"
+          },
+          "actionADL_MB": {
+            "reachable": true
+          },
+          "actionMemory_Timings": {
+            "reachable": true
+          },
+          "actionControls": {
+            "reachable": true
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": false,
+            "action_visibility_call": "0x8e50cf"
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": true
+          },
+          "actionAM5_MB_2": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9e0f"
+          },
+          "actionADL_MB": {
+            "reachable": true
+          },
+          "actionMemory_Timings": {
+            "reachable": true
+          },
+          "actionControls": {
+            "reachable": true
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9d8a"
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "w890",
+      "admitted": false,
+      "pe_gnr_before_filter": 0,
+      "elf": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "w890",
+      "admitted": true,
+      "pe_gnr_before_filter": 1,
+      "elf": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": true
+          },
+          "actionAM5_MB_2": {
+            "reachable": false,
+            "action_visibility_call": "0x8e514d"
+          },
+          "actionADL_MB": {
+            "reachable": true
+          },
+          "actionMemory_Timings": {
+            "reachable": true
+          },
+          "actionControls": {
+            "reachable": true
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": false,
+            "action_visibility_call": "0x8e50cf"
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": true
+          },
+          "actionAM5_MB_2": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9e0f"
+          },
+          "actionADL_MB": {
+            "reachable": true
+          },
+          "actionMemory_Timings": {
+            "reachable": true
+          },
+          "actionControls": {
+            "reachable": true
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9d8a"
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "wrx90",
+      "admitted": false,
+      "pe_gnr_before_filter": 0,
+      "elf": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "wrx90",
+      "admitted": true,
+      "pe_gnr_before_filter": 1,
+      "elf": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4905"
+          },
+          "actionAM5_MB_2": {
+            "reachable": true
+          },
+          "actionADL_MB": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4ae7"
+          },
+          "actionMemory_Timings": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4b6e",
+            "menu_visibility_call": "0x8e48ca"
+          },
+          "actionControls": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4b92",
+            "menu_visibility_call": "0x8e48ca"
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": true
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9f56"
+          },
+          "actionAM5_MB_2": {
+            "reachable": true
+          },
+          "actionADL_MB": {
+            "reachable": false,
+            "action_visibility_call": "0xbda14e"
+          },
+          "actionMemory_Timings": {
+            "reachable": false,
+            "action_visibility_call": "0xbda1dd",
+            "menu_visibility_call": "0xbd9f18"
+          },
+          "actionControls": {
+            "reachable": false,
+            "action_visibility_call": "0xbda203",
+            "menu_visibility_call": "0xbd9f18"
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": true
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "trx50",
+      "admitted": false,
+      "pe_gnr_before_filter": 0,
+      "elf": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "trx50",
+      "admitted": true,
+      "pe_gnr_before_filter": 1,
+      "elf": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4905"
+          },
+          "actionAM5_MB_2": {
+            "reachable": true
+          },
+          "actionADL_MB": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4ae7"
+          },
+          "actionMemory_Timings": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4b6e",
+            "menu_visibility_call": "0x8e48ca"
+          },
+          "actionControls": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4b92",
+            "menu_visibility_call": "0x8e48ca"
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": true
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9f56"
+          },
+          "actionAM5_MB_2": {
+            "reachable": true
+          },
+          "actionADL_MB": {
+            "reachable": false,
+            "action_visibility_call": "0xbda14e"
+          },
+          "actionMemory_Timings": {
+            "reachable": false,
+            "action_visibility_call": "0xbda1dd",
+            "menu_visibility_call": "0xbd9f18"
+          },
+          "actionControls": {
+            "reachable": false,
+            "action_visibility_call": "0xbda203",
+            "menu_visibility_call": "0xbd9f18"
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": true
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "z790",
+      "admitted": false,
+      "pe_gnr_before_filter": 0,
+      "elf": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "z790",
+      "admitted": true,
+      "pe_gnr_before_filter": 1,
+      "elf": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": true
+          },
+          "actionAM5_MB_2": {
+            "reachable": false,
+            "action_visibility_call": "0x8e514d"
+          },
+          "actionADL_MB": {
+            "reachable": true
+          },
+          "actionMemory_Timings": {
+            "reachable": true
+          },
+          "actionControls": {
+            "reachable": true
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": false,
+            "action_visibility_call": "0x8e50cf"
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": true
+          },
+          "actionAM5_MB_2": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9e0f"
+          },
+          "actionADL_MB": {
+            "reachable": true
+          },
+          "actionMemory_Timings": {
+            "reachable": true
+          },
+          "actionControls": {
+            "reachable": true
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9d8a"
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "x870e",
+      "admitted": false,
+      "pe_gnr_before_filter": 0,
+      "elf": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "unsupported warning and exit",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false
+          },
+          "actionAM5_MB_2": {
+            "reachable": false
+          },
+          "actionADL_MB": {
+            "reachable": false
+          },
+          "actionMemory_Timings": {
+            "reachable": false
+          },
+          "actionControls": {
+            "reachable": false
+          },
+          "actionVRM": {
+            "reachable": false
+          },
+          "actionAMD_Monitor": {
+            "reachable": false
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    },
+    {
+      "platform": "x870e",
+      "admitted": true,
+      "pe_gnr_before_filter": 1,
+      "elf": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4905"
+          },
+          "actionAM5_MB_2": {
+            "reachable": true
+          },
+          "actionADL_MB": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4ae7"
+          },
+          "actionMemory_Timings": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4b6e",
+            "menu_visibility_call": "0x8e48ca"
+          },
+          "actionControls": {
+            "reachable": false,
+            "action_visibility_call": "0x8e4b92",
+            "menu_visibility_call": "0x8e48ca"
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": true
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      },
+      "pe": {
+        "outcome": "ready",
+        "actions": {
+          "actionW790_MB": {
+            "reachable": false,
+            "action_visibility_call": "0xbd9f56"
+          },
+          "actionAM5_MB_2": {
+            "reachable": true
+          },
+          "actionADL_MB": {
+            "reachable": false,
+            "action_visibility_call": "0xbda14e"
+          },
+          "actionMemory_Timings": {
+            "reachable": false,
+            "action_visibility_call": "0xbda1dd",
+            "menu_visibility_call": "0xbd9f18"
+          },
+          "actionControls": {
+            "reachable": false,
+            "action_visibility_call": "0xbda203",
+            "menu_visibility_call": "0xbd9f18"
+          },
+          "actionVRM": {
+            "reachable": true
+          },
+          "actionAMD_Monitor": {
+            "reachable": true
+          },
+          "actionAMD_Vermeer_PM": {
+            "reachable": false
+          }
+        }
+      }
+    }
+  ],
+  "direct_amd_board_cases": [
+    {
+      "product": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS WRX90E-SAGE SE",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "prefix TRX50 suffix",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "prefix TRX50 suffix",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "prefix TRX50 suffix",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "prefix TRX50 suffix",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "prefix TRX50 suffix",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "TRX50 / WRX90E",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "TRX50 / WRX90E",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "TRX50 / WRX90E",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "TRX50 / WRX90E",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "TRX50 / WRX90E",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WRX90EX",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WRX90EX",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WRX90EX",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WRX90EX",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb2"
+      ],
+      "pe": [
+        "tr5_mb2"
+      ],
+      "elf_searches": [
+        "WRX90E"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WRX90EX",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WRX90",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "WRX90",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "WRX90",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "WRX90",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "WRX90",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "trx50",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "trx50",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "trx50",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "trx50",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "trx50",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "WrX90E",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "WrX90E",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "WrX90E",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "WrX90E",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "WrX90E",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "ProArt X870E-CREATOR WIFI",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "ProArt X870E-CREATOR WIFI",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "ProArt X870E-CREATOR WIFI",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "ProArt X870E-CREATOR WIFI",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "ProArt X870E-CREATOR WIFI",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "850 AYW OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb4"
+      ],
+      "pe": [
+        "am5_mb4"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850",
+        "AYW",
+        "OC"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 AYW OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 AYW OC",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb4"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "850 AYW OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 AYW OC",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "OC.AYW.850",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb4"
+      ],
+      "pe": [
+        "am5_mb4"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850",
+        "AYW",
+        "OC"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "OC.AYW.850",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "OC.AYW.850",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb4"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "OC.AYW.850",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "OC.AYW.850",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "850 ayw OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850",
+        "AYW"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 ayw OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 ayw OC",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "850 ayw OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 ayw OC",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "850 AYW oc",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850",
+        "AYW",
+        "OC"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 AYW oc",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 AYW oc",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "850 AYW oc",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 AYW oc",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "850 OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850",
+        "AYW"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 OC",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "850 OC",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "850 OC",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    },
+    {
+      "product": "",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [
+        "am5_mb3"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50",
+        "850"
+      ],
+      "elf_product_reads": 2,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "",
+      "pci_vendor": "0x1022",
+      "elf_bdf": 0,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "",
+      "pci_vendor": "0x1002",
+      "elf_bdf": 256,
+      "elf_shimada": false,
+      "pe_device": "0x14a4",
+      "pe_flag": 0,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "am5_mb3"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product",
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0
+      ]
+    },
+    {
+      "product": "",
+      "pci_vendor": "0x1022",
+      "elf_bdf": -1,
+      "elf_shimada": true,
+      "pe_device": "0x0",
+      "pe_flag": 256,
+      "elf": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "elf_searches": [
+        "WRX90E",
+        "TRX50"
+      ],
+      "elf_product_reads": 1,
+      "pe_identity_reads": [
+        "product"
+      ],
+      "pe_pci_offsets": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "product": "",
+      "pci_vendor": "0x8086",
+      "elf_bdf": -1,
+      "elf_shimada": false,
+      "pe_device": "0x0",
+      "pe_flag": 0,
+      "elf": [],
+      "pe": [],
+      "elf_searches": [],
+      "elf_product_reads": 0,
+      "pe_identity_reads": [],
+      "pe_pci_offsets": [
+        0
+      ]
+    }
+  ],
+  "direct_intel_family_cases": [
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 42881,
+        "vrm": 1,
+        "name": "Z790 label outside ADL device set",
+        "cores": 32
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings": []
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings": []
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 42752,
+        "vrm": 1,
+        "name": "ADL with HEDT observation",
+        "adl": true,
+        "hedt_bdf": 0
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings": [
+          "intel_memtime",
+          "adl_timings"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings": [
+          "intel_memtime",
+          "adl_timings"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "ARL",
+        "arl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "arl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl3"
+        ],
+        "actionMemory_Timings": [
+          "arl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "arl_mb",
+          "arl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl3"
+        ],
+        "actionMemory_Timings": [
+          "arl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 19,
+        "name": "ARL with secondary VRM probe",
+        "arl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "arl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl3"
+        ],
+        "actionMemory_Timings": [
+          "arl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "arl_mb",
+          "am5_vrm_module",
+          "arl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl3"
+        ],
+        "actionMemory_Timings": [
+          "arl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "ordinary NVL",
+        "nvl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "prefix VZEDC suffix",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "NVL VZEDC",
+        "nvl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb2"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb2"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "vzedc",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "NVL lower-case",
+        "nvl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "NVL extra PE board probe",
+        "nvl": true,
+        "pe_extra_probe": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb3"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 23,
+        "name": "NVL secondary VRM probe",
+        "nvl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb3"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "NVL + ARL + GNR",
+        "nvl": true,
+        "arl": true,
+        "gnr": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w890_mb",
+          "w890_vrm_module"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w890_mb",
+          "w890_vrm_module",
+          "gnr_tuners"
+        ],
+        "actionADL_MB": [
+          "nvl_mb",
+          "nvl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl6"
+        ],
+        "actionMemory_Timings": [
+          "nvl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "GNR + ARL",
+        "arl": true,
+        "gnr": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w890_mb",
+          "w890_vrm_module"
+        ],
+        "actionADL_MB": [
+          "arl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings": [
+          "arl_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w890_mb",
+          "w890_vrm_module",
+          "gnr_tuners"
+        ],
+        "actionADL_MB": [
+          "arl_mb",
+          "arl_tuners"
+        ],
+        "actionControls": [
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings": [
+          "arl_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 65535,
+        "device": 0,
+        "vrm": 1,
+        "name": "all non-AMD identifiers share the workstation gate",
+        "gnr": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w890_mb",
+          "w890_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings": [
+          "gnr_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w890_mb",
+          "w890_vrm_module",
+          "gnr_tuners"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings": [
+          "gnr_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 4098,
+        "device": 0,
+        "vrm": 1,
+        "name": "cross-vendor W action",
+        "gnr": true
+      },
+      "elf": {
+        "actionW790_MB": [],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [],
+        "actionMemory_Timings": [
+          "gnr_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [],
+        "actionMemory_Timings": [
+          "gnr_memtime"
+        ]
+      }
+    },
+    {
+      "input": {
+        "product": "ROG MAXIMUS Z790 HERO",
+        "vendor": 32902,
+        "device": 0,
+        "vrm": 1,
+        "name": "Rocket Lake timing response",
+        "rkl": true
+      },
+      "elf": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl"
+        ],
+        "actionMemory_Timings": [
+          "intel_memtime"
+        ]
+      },
+      "pe": {
+        "actionW790_MB": [
+          "w790_mb",
+          "w790_vrm_module"
+        ],
+        "actionADL_MB": [
+          "adl_mb"
+        ],
+        "actionControls": [
+          "intel_ctl"
+        ],
+        "actionMemory_Timings": [
+          "intel_memtime"
+        ]
+      }
+    }
+  ],
+  "raw_vrm_prefix_cases": [
+    {
+      "inputs": {
+        "product": "X870",
+        "vrm": 1,
+        "tr5_bdf": -1,
+        "device": 0,
+        "pe_tr5_flag": 0
+      },
+      "elf": "four X670/X870 labels",
+      "pe": "four X670/X870 labels"
+    },
+    {
+      "inputs": {
+        "product": "X670",
+        "vrm": 1,
+        "tr5_bdf": -1,
+        "device": 0,
+        "pe_tr5_flag": 0
+      },
+      "elf": "four X670/X870 labels",
+      "pe": "four X670/X870 labels"
+    },
+    {
+      "inputs": {
+        "product": "X870E",
+        "vrm": 1,
+        "tr5_bdf": -1,
+        "device": 0,
+        "pe_tr5_flag": 0
+      },
+      "elf": "four X670/X870 labels",
+      "pe": "four X670/X870 labels"
+    },
+    {
+      "inputs": {
+        "product": "x870e",
+        "vrm": 1,
+        "tr5_bdf": -1,
+        "device": 0,
+        "pe_tr5_flag": 0
+      },
+      "elf": "next board test",
+      "pe": "next board test"
+    },
+    {
+      "inputs": {
+        "product": "X870 / 850 AYW OC",
+        "vrm": 1,
+        "tr5_bdf": -1,
+        "device": 0,
+        "pe_tr5_flag": 0
+      },
+      "elf": "AYW branch",
+      "pe": "AYW branch"
+    },
+    {
+      "inputs": {
+        "product": "ProArt X870E",
+        "vrm": 0,
+        "tr5_bdf": -1,
+        "device": 0,
+        "pe_tr5_flag": 0
+      },
+      "elf": "unsupported VRM",
+      "pe": "unsupported VRM"
+    },
+    {
+      "inputs": {
+        "product": "ProArt X870E",
+        "vrm": 1,
+        "tr5_bdf": 0,
+        "device": 5284,
+        "pe_tr5_flag": 1
+      },
+      "elf": "TR5 branch",
+      "pe": "TR5 branch"
+    }
+  ],
+  "pe_fallback_windows": {
+    "windows": [
+      {
+        "panel": "tr5_mb",
+        "constructor_call": "0xbdc6a6",
+        "attributes": [
+          [
+            76,
+            1
+          ],
+          [
+            55,
+            1
+          ]
+        ]
+      },
+      {
+        "panel": "am5_vrm_module",
+        "constructor_call": "0xbdc6ec",
+        "attributes": [
+          [
+            76,
+            1
+          ],
+          [
+            55,
+            1
+          ]
+        ],
+        "title": "TR5 VCore0 Tuners",
+        "member_38": 132
+      },
+      {
+        "panel": "am5_vrm_module",
+        "constructor_call": "0xbdc764",
+        "attributes": [
+          [
+            76,
+            1
+          ],
+          [
+            55,
+            1
+          ]
+        ],
+        "title": "TR5 VCore1 Tuners",
+        "member_38": 144
+      }
+    ],
+    "outcome": "returned",
+    "identity_reads": [
+      "product"
+    ],
+    "pci_offsets": [
+      0,
+      0,
+      2
+    ]
+  },
+  "monitor_prefix_cases": [
+    {
+      "inputs": {
+        "vendor": 4130,
+        "device": 0,
+        "pe_tr5_flag": 0,
+        "tr5_bdf": -1
+      },
+      "topology_vector_span_bytes": 24,
+      "elf": "amd_am3",
+      "pe": "amd_am3"
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "device": 5284,
+        "pe_tr5_flag": 0,
+        "tr5_bdf": 0
+      },
+      "topology_vector_span_bytes": 16,
+      "elf": "amd_am3",
+      "pe": "amd_am3"
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "device": 5284,
+        "pe_tr5_flag": 0,
+        "tr5_bdf": 0
+      },
+      "topology_vector_span_bytes": 20,
+      "elf": "amd_am4",
+      "pe": "amd_am4"
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "device": 0,
+        "pe_tr5_flag": 1,
+        "tr5_bdf": -1
+      },
+      "topology_vector_span_bytes": 20,
+      "elf": "amd_am3",
+      "pe": "amd_am4"
+    }
+  ],
+  "other_slot_instruction_anchors": {
+    "elf": {
+      "MainWindow in QApplication": [
+        {
+          "rva": "0x217d44",
+          "bytes": "e827c46c00",
+          "instruction": "call 0x8e4170"
+        },
+        {
+          "rva": "0x217d4c",
+          "bytes": "e86f80b200",
+          "instruction": "call 0xd3fdc0"
+        },
+        {
+          "rva": "0x217d51",
+          "bytes": "e8aa30af00",
+          "instruction": "call 0xd0ae00"
+        },
+        {
+          "rva": "0x8e421d",
+          "bytes": "e8bec7ffff",
+          "instruction": "call 0x8e09e0"
+        }
+      ],
+      "DMI primary source": [
+        {
+          "rva": "0x3a2c1c",
+          "bytes": "e86f070000",
+          "instruction": "call 0x3a3390"
+        },
+        {
+          "rva": "0x3a2d09",
+          "bytes": "e882060000",
+          "instruction": "call 0x3a3390"
+        },
+        {
+          "rva": "0x3a33ee",
+          "bytes": "e84d040000",
+          "instruction": "call 0x3a3840"
+        },
+        {
+          "rva": "0x3a35e9",
+          "bytes": "e8e2fcffff",
+          "instruction": "call 0x3a32d0"
+        },
+        {
+          "rva": "0x3a3031",
+          "bytes": "4080fe02",
+          "instruction": "cmp sil, 2"
+        },
+        {
+          "rva": "0x3a305a",
+          "bytes": "e8b1feffff",
+          "instruction": "call 0x3a2f10"
+        },
+        {
+          "rva": "0x3a2f60",
+          "bytes": "0fb67005",
+          "instruction": "movzx esi, byte ptr [rax + 5]"
+        },
+        {
+          "rva": "0x3a2f70",
+          "bytes": "0fb67004",
+          "instruction": "movzx esi, byte ptr [rax + 4]"
+        }
+      ],
+      "AMD Monitor": [
+        {
+          "rva": "0x8e5c80",
+          "bytes": "e88b8593ff",
+          "instruction": "call 0x21e210"
+        },
+        {
+          "rva": "0x8e5cce",
+          "bytes": "e83d1c9eff",
+          "instruction": "call 0x2c7910"
+        },
+        {
+          "rva": "0x8e5cdb",
+          "bytes": "e8e00895ff",
+          "instruction": "call 0x2365c0"
+        },
+        {
+          "rva": "0x8e5d01",
+          "bytes": "e87ad4ddff",
+          "instruction": "call 0x6c3180"
+        },
+        {
+          "rva": "0x8e5eff",
+          "bytes": "e84cfeddff",
+          "instruction": "call 0x6c5d50"
+        }
+      ],
+      "Z client board": [
+        {
+          "rva": "0x8e6597",
+          "bytes": "e854f5dbff",
+          "instruction": "call 0x6a5af0"
+        },
+        {
+          "rva": "0x8e65fa",
+          "bytes": "e841e2c1ff",
+          "instruction": "call 0x504840"
+        },
+        {
+          "rva": "0x8e6660",
+          "bytes": "e86b9fd7ff",
+          "instruction": "call 0x6605d0"
+        }
+      ],
+      "Intel Controls": [
+        {
+          "rva": "0x8ec1e0",
+          "bytes": "f30f1efa",
+          "instruction": "endbr64 "
+        }
+      ],
+      "X870 Raw VRM": [
+        {
+          "rva": "0x8e83ab",
+          "bytes": "e8f09eacff",
+          "instruction": "call 0x3b22a0"
+        },
+        {
+          "rva": "0x8e83b8",
+          "bytes": "e85338b5ff",
+          "instruction": "call 0x43bc10"
+        },
+        {
+          "rva": "0x8e83d7",
+          "bytes": "e8345e93ff",
+          "instruction": "call 0x21e210"
+        },
+        {
+          "rva": "0x8e9ea3",
+          "bytes": "e8488dabff",
+          "instruction": "call 0x3a2bf0"
+        },
+        {
+          "rva": "0x8e9eb9",
+          "bytes": "e8820f86ff",
+          "instruction": "call 0x14ae40"
+        },
+        {
+          "rva": "0x8ea013",
+          "bytes": "e8880486ff",
+          "instruction": "call 0x14a4a0"
+        },
+        {
+          "rva": "0x8e9fab",
+          "bytes": "e8503a1300",
+          "instruction": "call 0xa1da00"
+        },
+        {
+          "rva": "0x8e9fbb",
+          "bytes": "e8005e4500",
+          "instruction": "call 0xd3fdc0"
+        }
+      ],
+      "Raw VRM original board keys and rail captions": [
+        {
+          "lea": "0x8e9eb2",
+          "literal_rva": "0x1662b10",
+          "value": "X670"
+        },
+        {
+          "lea": "0x8ea009",
+          "literal_rva": "0x1662b2f",
+          "value": "X870"
+        },
+        {
+          "lea": "0x8e9ed0",
+          "literal_rva": "0x1662b0a",
+          "value": "VCore"
+        },
+        {
+          "lea": "0x8e9ee7",
+          "literal_rva": "0x15ea992",
+          "value": "SOC"
+        },
+        {
+          "lea": "0x8e9efb",
+          "literal_rva": "0x1662b23",
+          "value": "VDDIO"
+        },
+        {
+          "lea": "0x8e9f0f",
+          "literal_rva": "0x162db60",
+          "value": "VMisc"
+        }
+      ]
+    },
+    "pe": {
+      "MainWindow in QApplication": [
+        {
+          "rva": "0xbd8a58",
+          "bytes": "e8d30b0000",
+          "instruction": "call 0xbd9630"
+        },
+        {
+          "rva": "0xbd8a65",
+          "bytes": "ff15450c3b00",
+          "instruction": "call qword ptr [rip + 0x3b0c45]"
+        },
+        {
+          "rva": "0xbd8a6b",
+          "bytes": "ff1597fe3a00",
+          "instruction": "call qword ptr [rip + 0x3afe97]"
+        },
+        {
+          "rva": "0xbd96a0",
+          "bytes": "e82be20000",
+          "instruction": "call 0xbe78d0"
+        }
+      ],
+      "SMBIOS firmware table": [
+        {
+          "rva": "0x28d497",
+          "bytes": "ff15d38dcf00",
+          "instruction": "call qword ptr [rip + 0xcf8dd3]"
+        },
+        {
+          "rva": "0x28d4ac",
+          "bytes": "ff15be8dcf00",
+          "instruction": "call qword ptr [rip + 0xcf8dbe]"
+        },
+        {
+          "rva": "0x28d4f5",
+          "bytes": "803b02",
+          "instruction": "cmp byte ptr [rbx], 2"
+        },
+        {
+          "rva": "0x28d4fa",
+          "bytes": "0fb65305",
+          "instruction": "movzx edx, byte ptr [rbx + 5]"
+        },
+        {
+          "rva": "0x28d501",
+          "bytes": "e8aafeffff",
+          "instruction": "call 0x28d3b0"
+        },
+        {
+          "rva": "0x28d5d7",
+          "bytes": "ff15938ccf00",
+          "instruction": "call qword ptr [rip + 0xcf8c93]"
+        },
+        {
+          "rva": "0x28d5ec",
+          "bytes": "ff157e8ccf00",
+          "instruction": "call qword ptr [rip + 0xcf8c7e]"
+        },
+        {
+          "rva": "0x28d63a",
+          "bytes": "0fb65304",
+          "instruction": "movzx edx, byte ptr [rbx + 4]"
+        }
+      ],
+      "AMD Monitor": [
+        {
+          "rva": "0xbdc9d4",
+          "bytes": "e8973848ff",
+          "instruction": "call 0x60270"
+        },
+        {
+          "rva": "0xbdcac2",
+          "bytes": "e899e949ff",
+          "instruction": "call 0x7b460"
+        },
+        {
+          "rva": "0xbdcad3",
+          "bytes": "e8887566ff",
+          "instruction": "call 0x244060"
+        },
+        {
+          "rva": "0xbdcb0b",
+          "bytes": "e8602f97ff",
+          "instruction": "call 0x54fa70"
+        },
+        {
+          "rva": "0xbdca7e",
+          "bytes": "e81d5897ff",
+          "instruction": "call 0x5522a0"
+        }
+      ],
+      "Z client board": [
+        {
+          "rva": "0xbdc040",
+          "bytes": "48895c2408",
+          "instruction": "mov qword ptr [rsp + 8], rbx"
+        }
+      ],
+      "Intel Controls": [
+        {
+          "rva": "0xbddd1a",
+          "bytes": "e8a1a68eff",
+          "instruction": "call 0x4c83c0"
+        },
+        {
+          "rva": "0xbddd25",
+          "bytes": "e876a369ff",
+          "instruction": "call 0x2780a0"
+        },
+        {
+          "rva": "0xbddd2e",
+          "bytes": "e89daa90ff",
+          "instruction": "call 0x4e87d0"
+        },
+        {
+          "rva": "0xbddd4b",
+          "bytes": "e87053c2ff",
+          "instruction": "call 0x8030c0"
+        },
+        {
+          "rva": "0xbddd68",
+          "bytes": "e8f3d9c0ff",
+          "instruction": "call 0x7eb760"
+        }
+      ],
+      "X870 Raw VRM": [
+        {
+          "rva": "0xbe4132",
+          "bytes": "e8090585ff",
+          "instruction": "call 0x434640"
+        },
+        {
+          "rva": "0xbe429f",
+          "bytes": "e8bcba8cff",
+          "instruction": "call 0x4afd60"
+        },
+        {
+          "rva": "0xbe4c11",
+          "bytes": "e85ab647ff",
+          "instruction": "call 0x60270"
+        },
+        {
+          "rva": "0xbe4c32",
+          "bytes": "e809886aff",
+          "instruction": "call 0x28d440"
+        },
+        {
+          "rva": "0xbe4c75",
+          "bytes": "e8065746ff",
+          "instruction": "call 0x4a380"
+        },
+        {
+          "rva": "0xbe4ca4",
+          "bytes": "e8d75646ff",
+          "instruction": "call 0x4a380"
+        },
+        {
+          "rva": "0xbe5064",
+          "bytes": "e807631600",
+          "instruction": "call 0xd4b370"
+        },
+        {
+          "rva": "0xbe506f",
+          "bytes": "ff153b463a00",
+          "instruction": "call qword ptr [rip + 0x3a463b]"
+        }
+      ],
+      "Raw VRM original board keys and rail captions": [
+        {
+          "lea": "0xbe4c61",
+          "literal_rva": "0x1077704",
+          "value": "X670"
+        },
+        {
+          "lea": "0xbe4c97",
+          "literal_rva": "0x107770c",
+          "value": "X870"
+        },
+        {
+          "lea": "0xbe4f7b",
+          "literal_rva": "0xffe958",
+          "value": "VCore"
+        },
+        {
+          "lea": "0xbe4f8d",
+          "literal_rva": "0x1043844",
+          "value": "SOC"
+        },
+        {
+          "lea": "0xbe4f9f",
+          "literal_rva": "0x1077604",
+          "value": "VDDIO"
+        },
+        {
+          "lea": "0xbe4fb1",
+          "literal_rva": "0x1013644",
+          "value": "VMisc"
+        }
+      ]
+    }
+  },
+  "interpretation": [
+    "Board names in the six-profile table are named synthetic type 2 records. Family flags, host-bridge values, VRM responses and topology are separate input columns. A W790/W890 DMI name alone cannot select the workstation constructors. The visible Intel W MB action also opens W790 panels on the simulated Z790 with its GNR flag clear.",
+    "Both editions search WRX90E first, TRX50 second as case-sensitive substrings. Either result selects the same tr5_mb2 only. The separate family fallback opens tr5_mb and two auxiliary am5_vrm_module windows. The first auxiliary window uses title TR5 VCore0 Tuners with member +0x38 set to 0x84, and the second uses TR5 VCore1 Tuners with 0x90.",
+    "With neither main TR5 test nor alternate-family fallback, AMD board selection reads product again and requires substrings 850, AYW and OC, in any order, for am5_mb4. Remaining inputs open am5_mb3. In the six-profile X870E capture, CPU > AMD Monitor opens a generic AMD logger and amd_am3. Separate Board Functions > Raw VRM reaches the shared X670/X870 branch with VCore, SOC, VDDIO and VMisc. This branch is distinct from a physical ProArt SKU/rail claim or a registered PM snapshot importer.",
+    "ASUS, ROG and STRIX in the product are tested before MANGO. MANGO rejects before OHTANI/GNR. Otherwise a matching manufacturer substring and a nonzero abstract checkvrm result can admit the board. The PE predicate has an earlier nonzero DWORD rejection and can admit a matching manufacturer on the cached NVL branch without checkvrm. Product and manufacturer spelling is case-sensitive.",
+    "VRM and family inputs can change the route before an X870 search. Firmware capture 2503, SMU/MP5 version, physical core correspondence and same-boot association do not follow from a Qt name, menu visibility or a substring."
+  ],
+  "unresolved": [
+    "All six physical boards' actual SMBIOS strings, host-bridge captures, family flags, VRM recognition and device initialization are unverified. A topology-vector span is an explicit fixture and has no inferred physical-core count.",
+    "The PE admission DWORD 0x4527e9c, early GNR state at the constructor filters and separate TR5 DWORD 0x4527e98 are explicit observations. Their complete runtime producer history is outside this report.",
+    "Raw VRM is shown on all six synthetic profiles. The instrumented menu prefix is the X670/X870 or competing ordinary branch. The remaining device-specific Raw VRM windows and their electrical effects are not attributed to a motherboard by name.",
+    "Windows SMBIOS observations stop at the ordinary first type 2 field assignment. End-to-end firmware table acquisition and physical devices were not exercised. Firmware decoders and current offline GUI/CLI imports are covered by their own platform inventories."
+  ]
+}

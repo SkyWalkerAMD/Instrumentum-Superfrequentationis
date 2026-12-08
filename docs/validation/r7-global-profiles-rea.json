@@ -1,0 +1,3282 @@
+{
+  "schema": "octool.r7.global-ccx-profile-evidence.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "surface": "AMD menu action / CPU Functions / CCX Profiles",
+  "operation_ids": {
+    "save": 11,
+    "load": 12
+  },
+  "field_order": [
+    "cx0",
+    "cx1",
+    "cx2",
+    "cx3",
+    "cx4",
+    "cx5",
+    "cx6",
+    "cx7",
+    "cx8",
+    "cx9",
+    "cx10",
+    "cx11",
+    "cx12",
+    "cx13",
+    "cx14",
+    "cx15"
+  ],
+  "source_artifacts": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "address_unit": "ELF virtual address",
+      "coordinates": {
+        "save": {
+          "rva": "0x765f00",
+          "bytes": 4233,
+          "sha256": "dc403856e0bef9f7e42a102c9cc24e88c1f9c5254d97f1c734aebc065e21829e"
+        },
+        "load": {
+          "rva": "0x765670",
+          "bytes": 2182,
+          "sha256": "22665ceabcb1b82b46cde1f1910b1d67d798ba7f58fb98ea6e77572030c19c88"
+        },
+        "metacall": {
+          "rva": "0xa67400",
+          "bytes": 903,
+          "sha256": "d5ed17f288075d9248683869fd2c86194bb653b91c0efbe7fce15947ed2bd35b"
+        },
+        "metacall_entry": {
+          "rva": "0xa67790",
+          "bytes": 33,
+          "sha256": "3508387bc55e155a1f4076317d3e06e98a17a6d69d3d076f0864888eced6642d"
+        },
+        "method_table": {
+          "rva": "0x166f808",
+          "bytes": 200,
+          "sha256": "25605ceabe7a74fcfcba713f3c2687835bc513534e247a54b449f896edb1f37b"
+        },
+        "saved_path_init": {
+          "rva": "0x76182d",
+          "bytes": 21,
+          "sha256": "916583b91a51f25f73d0b69a00665b5e4745cb1abc6fc1b9e2a3d6701966fd4b"
+        },
+        "amd_menu_action": {
+          "rva": "0x8e5490",
+          "bytes": 85,
+          "sha256": "d1b50a4212a011d7c3b6d135030a640b0e00c0109dc9a2a26bf68554f2674558"
+        },
+        "dialog_title_and_tab": {
+          "rva": "0x76189e",
+          "bytes": 69,
+          "sha256": "f80ec654bbc0a445774255d5c69d112c84f9e16a231d8b3cf6615f46954e0740"
+        },
+        "qlineedit_default": {
+          "rva": "0xddc650",
+          "bytes": 118,
+          "sha256": "15d679191445e3eadd3b850bb5790b741871462ae515ea50d931f75a74b859c6"
+        },
+        "shared_null": {
+          "rva": "0x181cb00",
+          "bytes": 24,
+          "sha256": "27eb4bf7628515f53872bc2b276ce6ed90c1a81623d4ee728636518b558f11a9"
+        },
+        "visibility_suffix": {
+          "rva": "0x7637c8",
+          "bytes": 855,
+          "sha256": "88375d2685aa4afb134c83f80a486e9a8a4894da603dc8b3dd91ce6665d085ab"
+        }
+      },
+      "widget_bindings": {
+        "cx0": {
+          "member_offset": "0x5c8",
+          "name_load": "0x744c2d",
+          "member_store": "0x744c26",
+          "binding": {
+            "rva": "0x744c15",
+            "bytes": 48,
+            "sha256": "53d7bd3f915afa440a6ecdb2ad9654d4f3782ed72bc1041d470d20d75cbaba5e"
+          }
+        },
+        "cx1": {
+          "member_offset": "0x5d8",
+          "name_load": "0x744d29",
+          "member_store": "0x744d22",
+          "binding": {
+            "rva": "0x744d11",
+            "bytes": 48,
+            "sha256": "934b92180f01e94658fa357b1a89ef4c25a2168751e5a067dc43dbfdc4fbab57"
+          }
+        },
+        "cx10": {
+          "member_offset": "0x548",
+          "name_load": "0x74444f",
+          "member_store": "0x744448",
+          "binding": {
+            "rva": "0x744437",
+            "bytes": 48,
+            "sha256": "bad6a8189a92331e7c703d612b921e85b58e74f293d82eef68405511aa4d503a"
+          }
+        },
+        "cx11": {
+          "member_offset": "0x560",
+          "name_load": "0x7445ca",
+          "member_store": "0x7445c3",
+          "binding": {
+            "rva": "0x7445b2",
+            "bytes": 48,
+            "sha256": "a01d405319f7458052648aa3242f8847db7f397cc24aec2abf26bcdec0f3248b"
+          }
+        },
+        "cx12": {
+          "member_offset": "0x568",
+          "name_load": "0x744647",
+          "member_store": "0x744640",
+          "binding": {
+            "rva": "0x74462f",
+            "bytes": 48,
+            "sha256": "ca57362d942d35dc0ed216bc31e5935eccb18ce53d60cdbb6f80a96a88f7e0a1"
+          }
+        },
+        "cx13": {
+          "member_offset": "0x588",
+          "name_load": "0x74483f",
+          "member_store": "0x744838",
+          "binding": {
+            "rva": "0x744827",
+            "bytes": 48,
+            "sha256": "acc60f1ddbb22bad8b903e9b984b04ce054e368d7e41f15aef2490e990932f1e"
+          }
+        },
+        "cx14": {
+          "member_offset": "0x580",
+          "name_load": "0x7447c2",
+          "member_store": "0x7447bb",
+          "binding": {
+            "rva": "0x7447aa",
+            "bytes": 48,
+            "sha256": "6645159619430df78d5a6fa5dd1619c8baac3ad99e25f2594566f2aea3afdcd7"
+          }
+        },
+        "cx15": {
+          "member_offset": "0x520",
+          "name_load": "0x7441da",
+          "member_store": "0x7441d3",
+          "binding": {
+            "rva": "0x7441c2",
+            "bytes": 48,
+            "sha256": "9b61ba79d12c3762091a43670eb3e1072dad1d8fbc292e7a2cef21097cbc681d"
+          }
+        },
+        "cx2": {
+          "member_offset": "0x5e8",
+          "name_load": "0x744e25",
+          "member_store": "0x744e1e",
+          "binding": {
+            "rva": "0x744e0d",
+            "bytes": 48,
+            "sha256": "205b72b490bbc381ba579b5e37778ae7261de4ff4d325e68f973949d2e731e37"
+          }
+        },
+        "cx3": {
+          "member_offset": "0x5f8",
+          "name_load": "0x744f21",
+          "member_store": "0x744f1a",
+          "binding": {
+            "rva": "0x744f09",
+            "bytes": 48,
+            "sha256": "39549028b0f2770d06f2808809e0497058f22e945c32ed1ea4e86fc2fe606900"
+          }
+        },
+        "cx4": {
+          "member_offset": "0x600",
+          "name_load": "0x744f9e",
+          "member_store": "0x744f97",
+          "binding": {
+            "rva": "0x744f86",
+            "bytes": 48,
+            "sha256": "3b7753b94bd7e014b2e77f1e9390b17cd52cdc524b13f68ab4388f4b307600c9"
+          }
+        },
+        "cx5": {
+          "member_offset": "0x628",
+          "name_load": "0x745215",
+          "member_store": "0x74520e",
+          "binding": {
+            "rva": "0x7451fd",
+            "bytes": 48,
+            "sha256": "0729b98a67e4c2fd6645b8a3870850a822e4dbc17771df52ae2df6a5ba2349da"
+          }
+        },
+        "cx6": {
+          "member_offset": "0x618",
+          "name_load": "0x745119",
+          "member_store": "0x745112",
+          "binding": {
+            "rva": "0x745101",
+            "bytes": 48,
+            "sha256": "86272cacce32b23909065a515ed2e69f1e4358835f3782582896056995cdca40"
+          }
+        },
+        "cx7": {
+          "member_offset": "0x5b0",
+          "name_load": "0x744ab2",
+          "member_store": "0x744aab",
+          "binding": {
+            "rva": "0x744a9a",
+            "bytes": 48,
+            "sha256": "dca8c400d1535b094880e22bf3d786db1c8babf009800d5fb04422e786bbb464"
+          }
+        },
+        "cx8": {
+          "member_offset": "0x538",
+          "name_load": "0x744355",
+          "member_store": "0x74434e",
+          "binding": {
+            "rva": "0x74433d",
+            "bytes": 48,
+            "sha256": "b1a6c8f379e226276b7d6e2a11fa9afa9fc5e7b4603d02f2377419c1b86ac907"
+          }
+        },
+        "cx9": {
+          "member_offset": "0x540",
+          "name_load": "0x7443d2",
+          "member_store": "0x7443cb",
+          "binding": {
+            "rva": "0x7443ba",
+            "bytes": 48,
+            "sha256": "5674316623ffa4cac93df6ede487c7943e5bc22df87452f6887e57b020b0ff45"
+          }
+        },
+        "load_profile": {
+          "member_offset": "0x5a0",
+          "name_load": "0x7449b8",
+          "member_store": "0x7449b1",
+          "binding": {
+            "rva": "0x7449b1",
+            "bytes": 31,
+            "sha256": "8415e5bc85e58f3584999bc3de39ae2ceaad70d097638bd27122cf16d94c186e"
+          }
+        },
+        "save_profile": {
+          "member_offset": "0x5a8",
+          "name_load": "0x744a35",
+          "member_store": "0x744a2e",
+          "binding": {
+            "rva": "0x744a2e",
+            "bytes": 31,
+            "sha256": "ba30986fed29366967c518c16cf6b5f16cdb4b524c32059a6312c5fb738e342c"
+          }
+        }
+      },
+      "captions": {
+        "page": {
+          "value": "CCX Profiles",
+          "code": {
+            "rva": "0x73cb24",
+            "bytes": 7,
+            "sha256": "f2592ecae61f7f4b04187df37bd8dc5bf02e2c9b447f26b66788bd134cbadc7b"
+          },
+          "string": {
+            "rva": "0x164c62e",
+            "bytes": 13,
+            "sha256": "8c671423652d88238fcf9214fba5f9a2a94e258c4f3e8b947316c0d52b58a61e"
+          }
+        },
+        "load": {
+          "value": "Load Profile",
+          "code": {
+            "rva": "0x73c923",
+            "bytes": 7,
+            "sha256": "8f74bf28f0fd247157af0a03ba66415733f6cb816e6ce122d6f92e8ffafbc7ce"
+          },
+          "string": {
+            "rva": "0x162e1b2",
+            "bytes": 13,
+            "sha256": "0a37b4f37044eda84b4afd3cd5641ee5fe60dff9f5b065ceb38ef2e0b3dd6965"
+          }
+        },
+        "save": {
+          "value": "Save Profile",
+          "code": {
+            "rva": "0x73c957",
+            "bytes": 7,
+            "sha256": "4e3e69a4a6117dfcda11711a106f4536ca35d5f56119f696beea86c811bff8ae"
+          },
+          "string": {
+            "rva": "0x162e1d7",
+            "bytes": 13,
+            "sha256": "b5621635b1847239add741f111dffd1f5c9ad5cd2a0255fc4a4803eb8cf17c04"
+          }
+        },
+        "action_object": {
+          "value": "AMDcpu",
+          "code": {
+            "rva": "0x8e0b8d",
+            "bytes": 7,
+            "sha256": "b2432aa0d520c2c5c5bc7c5a17cefc7b23165b2c8ac852d5b67ee769a528ec6e"
+          },
+          "string": {
+            "rva": "0x1662459",
+            "bytes": 7,
+            "sha256": "813c1fa676c08bcce516a5f687b6459bcba29f0938e45458bdd4c90ff4def4d2"
+          }
+        },
+        "action_caption": {
+          "value": "AMD",
+          "code": {
+            "rva": "0x8de5a7",
+            "bytes": 7,
+            "sha256": "afaa5428acd81f029e0c9bbb4f921baf08d07af9015354e68e1528c0af155507"
+          },
+          "string": {
+            "rva": "0x15cd8ef",
+            "bytes": 4,
+            "sha256": "f7ebfed94b01ddba4d0621513c3b777089f473219a5391408707321eb61e090c"
+          }
+        },
+        "perf_bias_default": {
+          "value": "Defaults",
+          "code": {
+            "rva": "0x73c2f9",
+            "bytes": 7,
+            "sha256": "c790287e485e40ddf814eef5fe163007f2b50f4029f6f5a0436bbf6398353af3"
+          },
+          "string": {
+            "rva": "0x17c629b",
+            "bytes": 9,
+            "sha256": "7b90f86f400a2642437e639c10f083a89ad7ed6ebd4888c6ba7428bbe5d97924"
+          }
+        },
+        "perf_bias_tab": {
+          "value": "Perf Bias",
+          "code": {
+            "rva": "0x73c5ca",
+            "bytes": 7,
+            "sha256": "3db9d573a0cdf0994cf4ffaf3162e994be0756b00fadb7f3b43a9a60f364645b"
+          },
+          "string": {
+            "rva": "0x162e191",
+            "bytes": 10,
+            "sha256": "efdb4fccabb20fd37e203cdd877b614b09978c322d6392e2ec1c1f3a863c55bf"
+          }
+        }
+      }
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "address_unit": "PE RVA",
+      "coordinates": {
+        "save": {
+          "rva": "0x654250",
+          "bytes": 2703,
+          "sha256": "17f469d4a79bdc24e562d55c61edc82e2151bc03717c425027e75217b23b9b51"
+        },
+        "load": {
+          "rva": "0x648e50",
+          "bytes": 1682,
+          "sha256": "e0071bbc44a28e3b77cc2a209a7d2b5f7fa64278ce7e0b3d7646fdd162988108"
+        },
+        "metacall": {
+          "rva": "0xd8eab0",
+          "bytes": 760,
+          "sha256": "aaf4fca9498e56eb5de11b4678c0a86bda844b023d53fcd65be4f25712f12063"
+        },
+        "method_table": {
+          "rva": "0xd8ef44",
+          "bytes": 204,
+          "sha256": "be50d5ae309d42ccaabe3ac71eea3a38946c72dd20efbae51191d41653917169"
+        },
+        "saved_path_init": {
+          "rva": "0x641c00",
+          "bytes": 13,
+          "sha256": "61c8c79052a5310af4a9bf0e48320344d954c43f8d12abd804de11f8fd27ca7e"
+        },
+        "amd_menu_action": {
+          "rva": "0xbdbfe0",
+          "bytes": 82,
+          "sha256": "503d125abe40505fc20b9e03436256990e1189e34ba87c715a650eb7ffaae4eb"
+        },
+        "dialog_title_and_tab": {
+          "rva": "0x641e0c",
+          "bytes": 67,
+          "sha256": "e470ed527215827daa3e4e1e288baa59c5f195eaec9260540c43f17aabb6a843"
+        }
+      },
+      "widget_bindings": {
+        "cx0": {
+          "member_offset": "0x5b8",
+          "name_load": "0x663309",
+          "member_store": "0x6632fc",
+          "binding": {
+            "rva": "0x6632e1",
+            "bytes": 73,
+            "sha256": "2ae7fb1912f113f457c8f0d0a45567697e0ca0925c47f5f89246338346ea2b4c"
+          }
+        },
+        "cx1": {
+          "member_offset": "0x5c8",
+          "name_load": "0x66345c",
+          "member_store": "0x66344f",
+          "binding": {
+            "rva": "0x663434",
+            "bytes": 73,
+            "sha256": "48a54dd5f018a0a5a12871ceacb3ce4a7490e61176f44f1b00ceac2edea225e1"
+          }
+        },
+        "cx10": {
+          "member_offset": "0x538",
+          "name_load": "0x662861",
+          "member_store": "0x662854",
+          "binding": {
+            "rva": "0x662839",
+            "bytes": 73,
+            "sha256": "4848cb3d8897f0f9453749f242339664c587240fe19e297bb36811b73dbd4348"
+          }
+        },
+        "cx11": {
+          "member_offset": "0x550",
+          "name_load": "0x662a5f",
+          "member_store": "0x662a52",
+          "binding": {
+            "rva": "0x662a37",
+            "bytes": 73,
+            "sha256": "2a1fe075ade5f6024731512e99a8f8cabefb578becb0c3932905ea5b8dc2ffdb"
+          }
+        },
+        "cx12": {
+          "member_offset": "0x558",
+          "name_load": "0x662b07",
+          "member_store": "0x662afa",
+          "binding": {
+            "rva": "0x662adf",
+            "bytes": 73,
+            "sha256": "be09266aa5f33be51c5d4f0f70f2fc9c12efeb36598feb6662e73060bdc98b9b"
+          }
+        },
+        "cx13": {
+          "member_offset": "0x578",
+          "name_load": "0x662db3",
+          "member_store": "0x662da6",
+          "binding": {
+            "rva": "0x662d8b",
+            "bytes": 73,
+            "sha256": "7384cee126d03079623b625da644234b5f8300344d931ab3134056bc8503d322"
+          }
+        },
+        "cx14": {
+          "member_offset": "0x570",
+          "name_load": "0x662d09",
+          "member_store": "0x662cfc",
+          "binding": {
+            "rva": "0x662ce1",
+            "bytes": 73,
+            "sha256": "0e0bce979651c7d8d891b3f766d2cbf61ba6eb7283a6f287a0e00d4510398def"
+          }
+        },
+        "cx15": {
+          "member_offset": "0x510",
+          "name_load": "0x662512",
+          "member_store": "0x662505",
+          "binding": {
+            "rva": "0x6624ea",
+            "bytes": 73,
+            "sha256": "78b62c03274586d900ff7cef695ace28b4e20739a3de8fb17ae78eb055507031"
+          }
+        },
+        "cx2": {
+          "member_offset": "0x5d8",
+          "name_load": "0x6635af",
+          "member_store": "0x6635a2",
+          "binding": {
+            "rva": "0x663587",
+            "bytes": 73,
+            "sha256": "232fdafaf867ae376efcf5a75a360f9c60865633f42a9b9b930653c6232e81b2"
+          }
+        },
+        "cx3": {
+          "member_offset": "0x5e8",
+          "name_load": "0x663702",
+          "member_store": "0x6636f5",
+          "binding": {
+            "rva": "0x6636da",
+            "bytes": 73,
+            "sha256": "39c200fc0a970e853f593371296d03535b9bdabd231f6b5cf9eec0b8f1362be2"
+          }
+        },
+        "cx4": {
+          "member_offset": "0x5f0",
+          "name_load": "0x6637aa",
+          "member_store": "0x66379d",
+          "binding": {
+            "rva": "0x663782",
+            "bytes": 73,
+            "sha256": "c7fe68137ebb3a8f5bbfbb40021bca7bab06f063c72e0b21ebdb4d36e7ac8b8b"
+          }
+        },
+        "cx5": {
+          "member_offset": "0x618",
+          "name_load": "0x663b03",
+          "member_store": "0x663af6",
+          "binding": {
+            "rva": "0x663adb",
+            "bytes": 73,
+            "sha256": "d91440a39752eb387330dd7659726be0c3287e7523be0eb8999d345bef4f5af7"
+          }
+        },
+        "cx6": {
+          "member_offset": "0x608",
+          "name_load": "0x6639ac",
+          "member_store": "0x66399f",
+          "binding": {
+            "rva": "0x663984",
+            "bytes": 73,
+            "sha256": "524e6a884507feb5538904acb258b77d062278eadfff8b6e8500525c5bd87caa"
+          }
+        },
+        "cx7": {
+          "member_offset": "0x5a0",
+          "name_load": "0x663108",
+          "member_store": "0x6630fb",
+          "binding": {
+            "rva": "0x6630e0",
+            "bytes": 73,
+            "sha256": "b6183dec8cd73b7ae471a427c03b8daa2a9d3a0c48574e1fbf84d3739cfc561a"
+          }
+        },
+        "cx8": {
+          "member_offset": "0x528",
+          "name_load": "0x662711",
+          "member_store": "0x662704",
+          "binding": {
+            "rva": "0x6626e9",
+            "bytes": 73,
+            "sha256": "6c9f2f81fe1b32c5d75434918f165d310e5a2c64a31aba33494d629f6e694a43"
+          }
+        },
+        "cx9": {
+          "member_offset": "0x530",
+          "name_load": "0x6627b9",
+          "member_store": "0x6627ac",
+          "binding": {
+            "rva": "0x662791",
+            "bytes": 73,
+            "sha256": "866d25ba9c8d42c2e170e7fa1994964a0f26b74f84e74f7afc8c69d120dd42f0"
+          }
+        },
+        "load_profile": {
+          "member_offset": "0x590",
+          "name_load": "0x662fb4",
+          "member_store": "0x662fa7",
+          "binding": {
+            "rva": "0x662fa7",
+            "bytes": 46,
+            "sha256": "615a6afb848adc9e6bffbd27c5b7e3013229f3367e6cf7a8b2605dcaae853b7e"
+          }
+        },
+        "save_profile": {
+          "member_offset": "0x598",
+          "name_load": "0x66305e",
+          "member_store": "0x663051",
+          "binding": {
+            "rva": "0x663051",
+            "bytes": 46,
+            "sha256": "a66fc1bf55bba1e90f6d8024d371f2f65f66b86ea12a99bc72d37866f6c35fa1"
+          }
+        }
+      },
+      "captions": {
+        "page": {
+          "value": "CCX Profiles",
+          "code": {
+            "rva": "0x65a415",
+            "bytes": 7,
+            "sha256": "eac61da39cb7450bb3b921e1b37e6c4fb5c7c8c74f2d16905af948bc7c0e4c3f"
+          },
+          "string": {
+            "rva": "0x1028840",
+            "bytes": 13,
+            "sha256": "8c671423652d88238fcf9214fba5f9a2a94e258c4f3e8b947316c0d52b58a61e"
+          }
+        },
+        "load": {
+          "value": "Load Profile",
+          "code": {
+            "rva": "0x65a149",
+            "bytes": 7,
+            "sha256": "5815223cf5080532b19d74daa9ce2817c8d96f003a0d3553e8c572bf5fc60261"
+          },
+          "string": {
+            "rva": "0xffe488",
+            "bytes": 13,
+            "sha256": "0a37b4f37044eda84b4afd3cd5641ee5fe60dff9f5b065ceb38ef2e0b3dd6965"
+          }
+        },
+        "save": {
+          "value": "Save Profile",
+          "code": {
+            "rva": "0x65a191",
+            "bytes": 7,
+            "sha256": "e2dc9faf88bdf373dfc6951521cf6df31ade73994de7fdf8a20ed509db0fe50f"
+          },
+          "string": {
+            "rva": "0xffe478",
+            "bytes": 13,
+            "sha256": "b5621635b1847239add741f111dffd1f5c9ad5cd2a0255fc4a4803eb8cf17c04"
+          }
+        },
+        "action_object": {
+          "value": "AMDcpu",
+          "code": {
+            "rva": "0xbe7a49",
+            "bytes": 7,
+            "sha256": "a2f8a24d42d8a9503857a2b65a1711db626002237e98189f3e3686f594851eec"
+          },
+          "string": {
+            "rva": "0x1076adc",
+            "bytes": 7,
+            "sha256": "813c1fa676c08bcce516a5f687b6459bcba29f0938e45458bdd4c90ff4def4d2"
+          }
+        },
+        "action_caption": {
+          "value": "AMD",
+          "code": {
+            "rva": "0xbe5d1d",
+            "bytes": 7,
+            "sha256": "0e980f1e7f9a49efeb742b17bd400707c4c4f41985d975752517c2d0d0ed2cdd"
+          },
+          "string": {
+            "rva": "0x1036168",
+            "bytes": 4,
+            "sha256": "f7ebfed94b01ddba4d0621513c3b777089f473219a5391408707321eb61e090c"
+          }
+        },
+        "perf_bias_default": {
+          "value": "Defaults",
+          "code": {
+            "rva": "0x659829",
+            "bytes": 7,
+            "sha256": "ee485d567ee437ea675066d21684aca5c1581980e19cdc93923e6a9872a91e62"
+          },
+          "string": {
+            "rva": "0x1028680",
+            "bytes": 9,
+            "sha256": "7b90f86f400a2642437e639c10f083a89ad7ed6ebd4888c6ba7428bbe5d97924"
+          }
+        },
+        "perf_bias_tab": {
+          "value": "Perf Bias",
+          "code": {
+            "rva": "0x659ca5",
+            "bytes": 7,
+            "sha256": "a583e4f26e73023d1e1a597cd4ed81c4b7948076a35508c91092e35964f09132"
+          },
+          "string": {
+            "rva": "0x10287a0",
+            "bytes": 10,
+            "sha256": "efdb4fccabb20fd37e203cdd877b614b09978c322d6392e2ec1c1f3a863c55bf"
+          }
+        }
+      }
+    }
+  },
+  "windows_qt_core": {
+    "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "signed_conversion_rva": "0xb5ff0",
+    "default_ctor_rva": "0x4190",
+    "default_shared_data_rva": "0x2e2300"
+  },
+  "behavior": [
+    "Save and Load open independent QFileDialogs. Both offer profile.sav with filter Profiles (*.sav) on every invocation.",
+    "Save assigns the selected path to the instance before trying to open it. Load leaves that stored path alone.",
+    "Save requests WriteOnly|Text (0x12); empty edits emit 0, other edits emit their original spelling. All 16 rows have a trailing logical LF.",
+    "Load requests ReadOnly|Text (0x11). Each input line advances the field position. A nonzero signed decimal conversion publishes the unmodified line. Missing, zero, and unparseable rows retain their previous edits.",
+    "An empty selection reaches QFile::open. A failed save displays the informational title '..' and body 'File not saved'; a failed load displays 'Error' and 'Profile not loaded'. Both request button 0x400 and no default override.",
+    "The save slot calls QFileDevice::flush, then close, then the stream destructor. A false mock flush return still reaches close without a notice. Mock output records the logical stream text.",
+    "Constructor visibility can hide editor/label pairs. The save/load slots enumerate all 16 controls without consulting visibility."
+  ],
+  "baseline_comparison": {
+    "paths": [
+      "gui/core/board_panel.cpp",
+      "gui/intelmemorypanel.cpp",
+      "gui/amdpmpanel.cpp"
+    ],
+    "observation": "The baseline board capture parser consumes schema-tagged JSON; Intel memory snapshot Save uses QSaveFile and returns on an empty selection; AMD PM opens snapshots or raw telemetry. Those capture formats do not implement this positional editor file."
+  },
+  "execution": {
+    "elf": {
+      "initialization": {
+        "amd_menu_events": [
+          [
+            "menu_constructor"
+          ],
+          [
+            "show"
+          ],
+          [
+            "attribute",
+            76,
+            true
+          ],
+          [
+            "attribute",
+            55,
+            true
+          ]
+        ],
+        "window_title": "CPU Functions",
+        "tab_index_at_initial_selection": 0,
+        "editor_count": 16,
+        "initial_text": "",
+        "initial_save_path": "",
+        "qt_default_boundary": "original ELF QLineEdit default delegates to the original shared-null QString"
+      },
+      "visibility": [
+        {
+          "constructor_count_operand": 2,
+          "hidden_editors_in_order": [
+            "cx15",
+            "cx14",
+            "cx13",
+            "cx12",
+            "cx11",
+            "cx10",
+            "cx9",
+            "cx8",
+            "cx7",
+            "cx6",
+            "cx5",
+            "cx4",
+            "cx3",
+            "cx2"
+          ],
+          "hidden_editor_and_label_calls": 28
+        },
+        {
+          "constructor_count_operand": 8,
+          "hidden_editors_in_order": [
+            "cx15",
+            "cx14",
+            "cx13",
+            "cx12",
+            "cx11",
+            "cx10",
+            "cx9",
+            "cx8"
+          ],
+          "hidden_editor_and_label_calls": 16
+        },
+        {
+          "constructor_count_operand": 10,
+          "hidden_editors_in_order": [
+            "cx15",
+            "cx14",
+            "cx13",
+            "cx12",
+            "cx11",
+            "cx10"
+          ],
+          "hidden_editor_and_label_calls": 12
+        },
+        {
+          "constructor_count_operand": 14,
+          "hidden_editors_in_order": [
+            "cx15",
+            "cx14"
+          ],
+          "hidden_editor_and_label_calls": 4
+        }
+      ],
+      "counts": {
+        "amd_menu_runs": 1,
+        "title_and_initial_tab_slices": 1,
+        "form_field_binding_slices": 16,
+        "saved_path_init_slices": 1,
+        "visibility_suffix_runs": 4,
+        "save_slots": 10,
+        "load_slots": 12,
+        "qt_signed_conversions": 99,
+        "ui_set_text_calls": 53,
+        "ui_text_getters": 236,
+        "model_action_comparisons": 22,
+        "cross_edition_action_comparisons": 0
+      }
+    },
+    "pe": {
+      "initialization": {
+        "amd_menu_events": [
+          [
+            "menu_constructor"
+          ],
+          [
+            "show"
+          ],
+          [
+            "attribute",
+            76,
+            true
+          ],
+          [
+            "attribute",
+            55,
+            true
+          ]
+        ],
+        "window_title": "CPU Functions",
+        "tab_index_at_initial_selection": 0,
+        "editor_count": 16,
+        "initial_text": "",
+        "initial_save_path": "",
+        "qt_default_boundary": "PE calls imported QLineEdit(QWidget*) with a mock default; the original Qt5Core default QString was replayed separately"
+      },
+      "visibility": [],
+      "counts": {
+        "amd_menu_runs": 1,
+        "title_and_initial_tab_slices": 1,
+        "form_field_binding_slices": 16,
+        "saved_path_init_slices": 1,
+        "visibility_suffix_runs": 0,
+        "save_slots": 10,
+        "load_slots": 12,
+        "qt_signed_conversions": 99,
+        "ui_set_text_calls": 53,
+        "ui_text_getters": 236,
+        "model_action_comparisons": 22,
+        "cross_edition_action_comparisons": 22
+      }
+    }
+  },
+  "fixture_count": 12,
+  "fixtures": {
+    "new-form-save-and-reopen": {
+      "initial_editor_text": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "initial_files": {},
+      "actions": [
+        [
+          "save",
+          "blank.sav",
+          true
+        ],
+        [
+          "load",
+          "blank.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "blank.sav"
+            ],
+            [
+              "remember",
+              "blank.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx1",
+            "cx2",
+            "cx3",
+            "cx4",
+            "cx5",
+            "cx6",
+            "cx7",
+            "cx8",
+            "cx9",
+            "cx10",
+            "cx11",
+            "cx12",
+            "cx13",
+            "cx14",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "blank.sav",
+          "editor_text": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "files": {
+            "blank.sav": "0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "blank.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ]
+          ],
+          "field_writes": [],
+          "last_save_path": "blank.sav",
+          "editor_text": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "files": {
+            "blank.sav": "0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n"
+          }
+        }
+      ]
+    },
+    "all-sixteen-positions": {
+      "initial_editor_text": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "initial_files": {
+        "sixteen.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015"
+      },
+      "actions": [
+        [
+          "load",
+          "sixteen.sav",
+          true
+        ],
+        [
+          "save",
+          "copy.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "sixteen.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "4000",
+              4000
+            ],
+            [
+              "4001",
+              4001
+            ],
+            [
+              "4002",
+              4002
+            ],
+            [
+              "4003",
+              4003
+            ],
+            [
+              "4004",
+              4004
+            ],
+            [
+              "4005",
+              4005
+            ],
+            [
+              "4006",
+              4006
+            ],
+            [
+              "4007",
+              4007
+            ],
+            [
+              "4008",
+              4008
+            ],
+            [
+              "4009",
+              4009
+            ],
+            [
+              "4010",
+              4010
+            ],
+            [
+              "4011",
+              4011
+            ],
+            [
+              "4012",
+              4012
+            ],
+            [
+              "4013",
+              4013
+            ],
+            [
+              "4014",
+              4014
+            ],
+            [
+              "4015",
+              4015
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx0",
+              "4000"
+            ],
+            [
+              "cx1",
+              "4001"
+            ],
+            [
+              "cx2",
+              "4002"
+            ],
+            [
+              "cx3",
+              "4003"
+            ],
+            [
+              "cx4",
+              "4004"
+            ],
+            [
+              "cx5",
+              "4005"
+            ],
+            [
+              "cx6",
+              "4006"
+            ],
+            [
+              "cx7",
+              "4007"
+            ],
+            [
+              "cx8",
+              "4008"
+            ],
+            [
+              "cx9",
+              "4009"
+            ],
+            [
+              "cx10",
+              "4010"
+            ],
+            [
+              "cx11",
+              "4011"
+            ],
+            [
+              "cx12",
+              "4012"
+            ],
+            [
+              "cx13",
+              "4013"
+            ],
+            [
+              "cx14",
+              "4014"
+            ],
+            [
+              "cx15",
+              "4015"
+            ]
+          ],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "sixteen.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "copy.sav"
+            ],
+            [
+              "remember",
+              "copy.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "copy.sav",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "copy.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015\n",
+            "sixteen.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015"
+          }
+        }
+      ]
+    },
+    "selected-path-then-both-cancels": {
+      "initial_editor_text": [
+        "4000",
+        "4001",
+        "4002",
+        "4003",
+        "4004",
+        "4005",
+        "4006",
+        "4007",
+        "4008",
+        "4009",
+        "4010",
+        "4011",
+        "4012",
+        "4013",
+        "4014",
+        "4015"
+      ],
+      "initial_files": {},
+      "actions": [
+        [
+          "save",
+          "custom.sav",
+          true
+        ],
+        [
+          "load",
+          "",
+          true
+        ],
+        [
+          "save",
+          "",
+          true
+        ],
+        [
+          "load",
+          "custom.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "custom.sav"
+            ],
+            [
+              "remember",
+              "custom.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "custom.sav",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "custom.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015\n"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              ""
+            ],
+            [
+              "open",
+              17,
+              false
+            ],
+            [
+              "notice",
+              "Error",
+              "Profile not loaded",
+              1024,
+              0
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "custom.sav",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "custom.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015\n"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              ""
+            ],
+            [
+              "remember",
+              ""
+            ],
+            [
+              "open",
+              18,
+              false
+            ],
+            [
+              "notice",
+              "..",
+              "File not saved",
+              1024,
+              0
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "custom.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015\n"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "custom.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "4000",
+              4000
+            ],
+            [
+              "4001",
+              4001
+            ],
+            [
+              "4002",
+              4002
+            ],
+            [
+              "4003",
+              4003
+            ],
+            [
+              "4004",
+              4004
+            ],
+            [
+              "4005",
+              4005
+            ],
+            [
+              "4006",
+              4006
+            ],
+            [
+              "4007",
+              4007
+            ],
+            [
+              "4008",
+              4008
+            ],
+            [
+              "4009",
+              4009
+            ],
+            [
+              "4010",
+              4010
+            ],
+            [
+              "4011",
+              4011
+            ],
+            [
+              "4012",
+              4012
+            ],
+            [
+              "4013",
+              4013
+            ],
+            [
+              "4014",
+              4014
+            ],
+            [
+              "4015",
+              4015
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx0",
+              "4000"
+            ],
+            [
+              "cx1",
+              "4001"
+            ],
+            [
+              "cx2",
+              "4002"
+            ],
+            [
+              "cx3",
+              "4003"
+            ],
+            [
+              "cx4",
+              "4004"
+            ],
+            [
+              "cx5",
+              "4005"
+            ],
+            [
+              "cx6",
+              "4006"
+            ],
+            [
+              "cx7",
+              "4007"
+            ],
+            [
+              "cx8",
+              "4008"
+            ],
+            [
+              "cx9",
+              "4009"
+            ],
+            [
+              "cx10",
+              "4010"
+            ],
+            [
+              "cx11",
+              "4011"
+            ],
+            [
+              "cx12",
+              "4012"
+            ],
+            [
+              "cx13",
+              "4013"
+            ],
+            [
+              "cx14",
+              "4014"
+            ],
+            [
+              "cx15",
+              "4015"
+            ]
+          ],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "custom.sav": "4000\n4001\n4002\n4003\n4004\n4005\n4006\n4007\n4008\n4009\n4010\n4011\n4012\n4013\n4014\n4015\n"
+          }
+        }
+      ]
+    },
+    "failed-open-with-nonempty-path": {
+      "initial_editor_text": [
+        "4000",
+        "4001",
+        "4002",
+        "4003",
+        "4004",
+        "4005",
+        "4006",
+        "4007",
+        "4008",
+        "4009",
+        "4010",
+        "4011",
+        "4012",
+        "4013",
+        "4014",
+        "4015"
+      ],
+      "initial_files": {},
+      "actions": [
+        [
+          "save",
+          "denied.sav",
+          false
+        ],
+        [
+          "load",
+          "missing.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "denied.sav"
+            ],
+            [
+              "remember",
+              "denied.sav"
+            ],
+            [
+              "open",
+              18,
+              false
+            ],
+            [
+              "notice",
+              "..",
+              "File not saved",
+              1024,
+              0
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "denied.sav",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {}
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "missing.sav"
+            ],
+            [
+              "open",
+              17,
+              false
+            ],
+            [
+              "notice",
+              "Error",
+              "Profile not loaded",
+              1024,
+              0
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "denied.sav",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {}
+        }
+      ]
+    },
+    "existing-rejected-load": {
+      "initial_editor_text": [
+        "4000",
+        "4001",
+        "4002",
+        "4003",
+        "4004",
+        "4005",
+        "4006",
+        "4007",
+        "4008",
+        "4009",
+        "4010",
+        "4011",
+        "4012",
+        "4013",
+        "4014",
+        "4015"
+      ],
+      "initial_files": {
+        "kept.sav": "12\n"
+      },
+      "actions": [
+        [
+          "load",
+          "kept.sav",
+          false
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "kept.sav"
+            ],
+            [
+              "open",
+              17,
+              false
+            ],
+            [
+              "notice",
+              "Error",
+              "Profile not loaded",
+              1024,
+              0
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "kept.sav": "12\n"
+          }
+        }
+      ]
+    },
+    "existing-file-overwrite": {
+      "initial_editor_text": [
+        "",
+        "0",
+        "  +0042 ",
+        "-7",
+        "3.5",
+        "000",
+        "auto",
+        "2147483647",
+        "-2147483648",
+        "4100",
+        "0x10",
+        "4 1",
+        "+0",
+        " ",
+        "8",
+        "１５"
+      ],
+      "initial_files": {
+        "profile.sav": "outdated\n"
+      },
+      "actions": [
+        [
+          "save",
+          "profile.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "profile.sav"
+            ],
+            [
+              "remember",
+              "profile.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "profile.sav",
+          "editor_text": [
+            "",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "profile.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+          }
+        }
+      ]
+    },
+    "flush-error-at-mock-device": {
+      "initial_editor_text": [
+        "",
+        "0",
+        "  +0042 ",
+        "-7",
+        "3.5",
+        "000",
+        "auto",
+        "2147483647",
+        "-2147483648",
+        "4100",
+        "0x10",
+        "4 1",
+        "+0",
+        " ",
+        "8",
+        "１５"
+      ],
+      "initial_files": {},
+      "actions": [
+        [
+          "save",
+          "flush.sav",
+          true,
+          false
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "flush.sav"
+            ],
+            [
+              "remember",
+              "flush.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              false
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "flush.sav",
+          "editor_text": [
+            "",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "flush.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+          }
+        }
+      ]
+    },
+    "short-file-and-empty-file": {
+      "initial_editor_text": [
+        "4000",
+        "4001",
+        "4002",
+        "4003",
+        "4004",
+        "4005",
+        "4006",
+        "4007",
+        "4008",
+        "4009",
+        "4010",
+        "4011",
+        "4012",
+        "4013",
+        "4014",
+        "4015"
+      ],
+      "initial_files": {
+        "short.sav": "0\r\n -0042 \r\n",
+        "empty.sav": ""
+      },
+      "actions": [
+        [
+          "load",
+          "short.sav",
+          true
+        ],
+        [
+          "load",
+          "empty.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "short.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "0",
+              0
+            ],
+            [
+              " -0042 ",
+              -42
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx1",
+              " -0042 "
+            ]
+          ],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            " -0042 ",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "empty.sav": "",
+            "short.sav": "0\r\n -0042 \r\n"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "empty.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            " -0042 ",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "4007",
+            "4008",
+            "4009",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "4014",
+            "4015"
+          ],
+          "files": {
+            "empty.sav": "",
+            "short.sav": "0\r\n -0042 \r\n"
+          }
+        }
+      ]
+    },
+    "save-and-load-into-same-edits": {
+      "initial_editor_text": [
+        "",
+        "0",
+        "  +0042 ",
+        "-7",
+        "3.5",
+        "000",
+        "auto",
+        "2147483647",
+        "-2147483648",
+        "4100",
+        "0x10",
+        "4 1",
+        "+0",
+        " ",
+        "8",
+        "１５"
+      ],
+      "initial_files": {},
+      "actions": [
+        [
+          "save",
+          "mixed.sav",
+          true
+        ],
+        [
+          "load",
+          "mixed.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "mixed.sav"
+            ],
+            [
+              "remember",
+              "mixed.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "mixed.sav",
+          "editor_text": [
+            "",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "mixed.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "mixed.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "  +0042 ",
+              42
+            ],
+            [
+              "-7",
+              -7
+            ],
+            [
+              "3.5",
+              0
+            ],
+            [
+              "000",
+              0
+            ],
+            [
+              "auto",
+              0
+            ],
+            [
+              "2147483647",
+              2147483647
+            ],
+            [
+              "-2147483648",
+              -2147483648
+            ],
+            [
+              "4100",
+              4100
+            ],
+            [
+              "0x10",
+              0
+            ],
+            [
+              "4 1",
+              0
+            ],
+            [
+              "+0",
+              0
+            ],
+            [
+              " ",
+              0
+            ],
+            [
+              "8",
+              8
+            ],
+            [
+              "１５",
+              0
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx2",
+              "  +0042 "
+            ],
+            [
+              "cx3",
+              "-7"
+            ],
+            [
+              "cx7",
+              "2147483647"
+            ],
+            [
+              "cx8",
+              "-2147483648"
+            ],
+            [
+              "cx9",
+              "4100"
+            ],
+            [
+              "cx14",
+              "8"
+            ]
+          ],
+          "last_save_path": "mixed.sav",
+          "editor_text": [
+            "",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "mixed.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+          }
+        }
+      ]
+    },
+    "load-into-different-edits": {
+      "initial_editor_text": [
+        "4000",
+        "4001",
+        "4002",
+        "4003",
+        "4004",
+        "4005",
+        "4006",
+        "4007",
+        "4008",
+        "4009",
+        "4010",
+        "4011",
+        "4012",
+        "4013",
+        "4014",
+        "4015"
+      ],
+      "initial_files": {
+        "mixed.sav": "\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+      },
+      "actions": [
+        [
+          "load",
+          "mixed.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "mixed.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "  +0042 ",
+              42
+            ],
+            [
+              "-7",
+              -7
+            ],
+            [
+              "3.5",
+              0
+            ],
+            [
+              "000",
+              0
+            ],
+            [
+              "auto",
+              0
+            ],
+            [
+              "2147483647",
+              2147483647
+            ],
+            [
+              "-2147483648",
+              -2147483648
+            ],
+            [
+              "4100",
+              4100
+            ],
+            [
+              "0x10",
+              0
+            ],
+            [
+              "4 1",
+              0
+            ],
+            [
+              "+0",
+              0
+            ],
+            [
+              " ",
+              0
+            ],
+            [
+              "8",
+              8
+            ],
+            [
+              "１５",
+              0
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx2",
+              "  +0042 "
+            ],
+            [
+              "cx3",
+              "-7"
+            ],
+            [
+              "cx7",
+              "2147483647"
+            ],
+            [
+              "cx8",
+              "-2147483648"
+            ],
+            [
+              "cx9",
+              "4100"
+            ],
+            [
+              "cx14",
+              "8"
+            ]
+          ],
+          "last_save_path": "",
+          "editor_text": [
+            "4000",
+            "4001",
+            "  +0042 ",
+            "-7",
+            "4004",
+            "4005",
+            "4006",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "4010",
+            "4011",
+            "4012",
+            "4013",
+            "8",
+            "4015"
+          ],
+          "files": {
+            "mixed.sav": "\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+          }
+        }
+      ]
+    },
+    "decimal-spelling": {
+      "initial_editor_text": [
+        "4000",
+        "4001",
+        "4002",
+        "4003",
+        "4004",
+        "4005",
+        "4006",
+        "4007",
+        "4008",
+        "4009",
+        "4010",
+        "4011",
+        "4012",
+        "4013",
+        "4014",
+        "4015"
+      ],
+      "initial_files": {
+        "syntax.sav": "+0001\n-0\n0\n\ntext\n1.25\n0x10\n  -17  \n2147483647\n-2147483648\n2147483648\n-2147483649\n 7　\n−8\n７\n21\n"
+      },
+      "actions": [
+        [
+          "load",
+          "syntax.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "syntax.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "+0001",
+              1
+            ],
+            [
+              "-0",
+              0
+            ],
+            [
+              "0",
+              0
+            ],
+            [
+              "",
+              0
+            ],
+            [
+              "text",
+              0
+            ],
+            [
+              "1.25",
+              0
+            ],
+            [
+              "0x10",
+              0
+            ],
+            [
+              "  -17  ",
+              -17
+            ],
+            [
+              "2147483647",
+              2147483647
+            ],
+            [
+              "-2147483648",
+              -2147483648
+            ],
+            [
+              "2147483648",
+              0
+            ],
+            [
+              "-2147483649",
+              0
+            ],
+            [
+              " 7　",
+              7
+            ],
+            [
+              "−8",
+              -8
+            ],
+            [
+              "７",
+              0
+            ],
+            [
+              "21",
+              21
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx0",
+              "+0001"
+            ],
+            [
+              "cx7",
+              "  -17  "
+            ],
+            [
+              "cx8",
+              "2147483647"
+            ],
+            [
+              "cx9",
+              "-2147483648"
+            ],
+            [
+              "cx12",
+              " 7　"
+            ],
+            [
+              "cx13",
+              "−8"
+            ],
+            [
+              "cx15",
+              "21"
+            ]
+          ],
+          "last_save_path": "",
+          "editor_text": [
+            "+0001",
+            "4001",
+            "4002",
+            "4003",
+            "4004",
+            "4005",
+            "4006",
+            "  -17  ",
+            "2147483647",
+            "-2147483648",
+            "4010",
+            "4011",
+            " 7　",
+            "−8",
+            "4014",
+            "21"
+          ],
+          "files": {
+            "syntax.sav": "+0001\n-0\n0\n\ntext\n1.25\n0x10\n  -17  \n2147483647\n-2147483648\n2147483648\n-2147483649\n 7　\n−8\n７\n21\n"
+          }
+        }
+      ]
+    },
+    "independent-default-filename": {
+      "initial_editor_text": [
+        "",
+        "0",
+        "  +0042 ",
+        "-7",
+        "3.5",
+        "000",
+        "auto",
+        "2147483647",
+        "-2147483648",
+        "4100",
+        "0x10",
+        "4 1",
+        "+0",
+        " ",
+        "8",
+        "１５"
+      ],
+      "initial_files": {
+        "second.sav": "123"
+      },
+      "actions": [
+        [
+          "save",
+          "first.sav",
+          true
+        ],
+        [
+          "load",
+          "second.sav",
+          true
+        ],
+        [
+          "save",
+          "third.sav",
+          true
+        ]
+      ],
+      "observations": [
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "first.sav"
+            ],
+            [
+              "remember",
+              "first.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "first.sav",
+          "editor_text": [
+            "",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "first.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n",
+            "second.sav": "123"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Load Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "second.sav"
+            ],
+            [
+              "open",
+              17,
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [],
+          "signed_conversions": [
+            [
+              "123",
+              123
+            ]
+          ],
+          "field_writes": [
+            [
+              "cx0",
+              "123"
+            ]
+          ],
+          "last_save_path": "first.sav",
+          "editor_text": [
+            "123",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "first.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n",
+            "second.sav": "123"
+          }
+        },
+        {
+          "events": [
+            [
+              "dialog",
+              "Save Profile",
+              "profile.sav",
+              "Profiles (*.sav)"
+            ],
+            [
+              "file",
+              "third.sav"
+            ],
+            [
+              "remember",
+              "third.sav"
+            ],
+            [
+              "open",
+              18,
+              true
+            ],
+            [
+              "flush",
+              true
+            ],
+            [
+              "close"
+            ]
+          ],
+          "field_reads": [
+            "cx0",
+            "cx0",
+            "cx1",
+            "cx1",
+            "cx2",
+            "cx2",
+            "cx3",
+            "cx3",
+            "cx4",
+            "cx4",
+            "cx5",
+            "cx5",
+            "cx6",
+            "cx6",
+            "cx7",
+            "cx7",
+            "cx8",
+            "cx8",
+            "cx9",
+            "cx9",
+            "cx10",
+            "cx10",
+            "cx11",
+            "cx11",
+            "cx12",
+            "cx12",
+            "cx13",
+            "cx13",
+            "cx14",
+            "cx14",
+            "cx15",
+            "cx15"
+          ],
+          "signed_conversions": [],
+          "field_writes": [],
+          "last_save_path": "third.sav",
+          "editor_text": [
+            "123",
+            "0",
+            "  +0042 ",
+            "-7",
+            "3.5",
+            "000",
+            "auto",
+            "2147483647",
+            "-2147483648",
+            "4100",
+            "0x10",
+            "4 1",
+            "+0",
+            " ",
+            "8",
+            "１５"
+          ],
+          "files": {
+            "first.sav": "0\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n",
+            "second.sav": "123",
+            "third.sav": "123\n0\n  +0042 \n-7\n3.5\n000\nauto\n2147483647\n-2147483648\n4100\n0x10\n4 1\n+0\n \n8\n１５\n"
+          }
+        }
+      ]
+    }
+  },
+  "boundaries": {
+    "hardware_accessed": false,
+    "private_profiles_read": false,
+    "originals_executed_natively": false,
+    "native": "Original x86-64 Qt dispatch and complete original save/load slots, plus signed QString conversion on each edition. All external I/O and widget state stay in memory.",
+    "initialization": "Field-binding islands end at QObject::setObjectName. The ELF parser and constructor data are original; PE QLineEdit(QWidget*) is an import boundary. The visibility runs enter a bounded ELF constructor suffix with a supplied count. Global platform identification, complete constructor execution and board-to-count routing remain unresolved.",
+    "model": "Qt file dialogs, file open/status, stream I/O and widgets are in-memory stand-ins. The stored value is logical text; OS codecs, physical line endings, delayed I/O errors and filesystem durability were not verified. The selected fixture files contain at most 16 logical lines.",
+    "defaults": "Verified defaults are empty new editors, the empty last-save path, suggested filename, and empty-to-zero save behavior. A CCX Profiles reset-to-defaults action is unresolved. The Defaults radio on the separate Perf Bias tab has a different owner.",
+    "scope": "CCX Profiles only. Other controls' profiles, device application, and startup auto-restore remain unverified."
+  }
+}

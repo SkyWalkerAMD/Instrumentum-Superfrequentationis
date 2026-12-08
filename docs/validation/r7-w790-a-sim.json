@@ -1,0 +1,99 @@
+{
+  "platform": "W790",
+  "track": "R7 A",
+  "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "physical_writes": 0,
+  "panel": "w790_mb",
+  "actions": ["faon-ehv-voltage-apply", "faon-ehv-voltage-refresh"],
+  "controls": [
+    {"rail": "FAON_1.0v_In", "editor": "lineEdit_3", "label": "label_10", "reply": "faon", "unit": "mV", "base": 250, "step": 5, "normal_apply_mv": [950, 1100], "windows_caller_limit_mv": 1800},
+    {"rail": "EHV_1.8v_In", "editor": "lineEdit_4", "label": "label_11", "reply": "ehv", "unit": "mV", "base": 500, "step": 10, "normal_apply_mv": [1700, 1900], "windows_caller_limit_mv": 2800}
+  ],
+  "capture": {
+    "route": "W790 motherboard pane selected by a non-AMD PCI vendor and gnr_sp false. Samples use Intel 0x8086. The original route does not consult DMI.",
+    "source_build": ["linux-1506", "windows-1506"],
+    "readbacks": "Required faon and ehv members accept four captured bytes or null for a reply still awaited. A complete member supplies the two header bytes and the little-endian word. Bits 0..11 of that word select the label value. Code zero displays zero.",
+    "edits": "Apply requires an object. Missing lineEdit_3 or lineEdit_4 means empty text. The Qt decimal conversion accepts padded input. GUI and CLI overrides use the same widget names and retain untouched values. Refresh has no editors.",
+    "prior_labels": "An optional object containing label_10 and label_11 as strings. An incomplete capture keeps both previous strings. If they are absent, the result omits the two unknown labels.",
+    "state": {
+      "returned": "Each nonempty normal edit reports its simulated caller argument and grid index in FAON, EHV order. Apply then shows Write / Applied! even when no edit was entered. Both independent replies arrive in order before either QLabel is updated.",
+      "awaiting_capture": "Refresh stopped at the rail named by capture_state.raw. A first reply can be observed while both labels still retain their old text.",
+      "caller_handoff": "The observation stops at the first caller argument outside its recovered normal grid window. Windows uses unsigned caps of 1800 and 2800 mV. Linux passes through the converted unsigned value. capture_state.raw identifies the editor."
+    },
+    "field_values": "An editor field carries the entered string in raw and the original caller argument in display. A grid field carries that argument in raw and the pre-transport index in display. The reply fields carry the exact four bytes in hexadecimal and the 12-bit code. Each label carries its code and the decimal millivolt display. A retained prior label has an empty raw value."
+  },
+  "entry_points": {
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-w790-a-faon-ehv-apply.json --panel-edit lineEdit_4=1810",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture. Import the Apply fixture to edit lineEdit_3 and lineEdit_4.",
+    "sample_edit": {"lineEdit_4": "1810", "ehv_grid_index": "132", "label_11": "1800"}
+  },
+  "samples": [
+    {
+      "file": "analysis/fixtures/r7-w790-a-faon-ehv-apply.json",
+      "original_case": "apply-both-rounded",
+      "caller_mv": [1004, 1809],
+      "grid_indices": [151, 131],
+      "reply_hex": ["31ce91b0", "58a783e0"],
+      "label_raw": ["145", "131"],
+      "label_display_mv": ["970", "1800"]
+    },
+    {
+      "file": "analysis/fixtures/r7-w790-a-faon-ehv-refresh.json",
+      "original_case": "refresh-zero-faon",
+      "reply_hex": ["31ce00f0", "58a78370"],
+      "label_raw": ["0", "131"],
+      "label_display_mv": ["0", "1800"]
+    }
+  ],
+  "legacy_quirk": ["w790_mb_numeric_caller_limits_differ_by_os", "applied_after_discard"],
+  "original_report": "docs/validation/r7-w790-a-rea.json",
+  "original_report_sha256": "bedbb3dacc778cd576cf8b6671d34c682c8210321f6f77481bbd5b8f81999abb",
+  "original_comparison": {
+    "report_cases": 43,
+    "panel_runs_compared": 86,
+    "ordered_faon_ehv_and_ui_events": 654,
+    "normal_grid_observations_compared": 76,
+    "caller_boundaries_compared": 12,
+    "neighbor_events_excluded_per_run": 4,
+    "method": "The standalone test reads the tracked dual-edition original report and checks submitted text, caller argument, grid index, modal, independent bytes and decimal QLabel events against the implementation, in order. The two VCore/FIVRA reads and two neighboring QLabel events belong to W790 B."
+  },
+  "supplemental_original_checks": {
+    "method": "The pinned original Qt dispatch and normal Apply are executed with the two setter entries suppressed. Each normal mV value runs through the original decimal parser, the nested refresh and a separate pre-transport arithmetic slice. The bounded original FAON and EHV read-conversion windows are separately evaluated for every 12-bit code with changing headers and high nibbles. A third run pauses an immutable reply provider at either getter and compares the original event prefix.",
+    "normal_apply_and_grid_runs": 704,
+    "detached_read_conversion_slices": 16384,
+    "complete_panel_runs_for_prefix_reference": 6,
+    "missing_reply_panel_prefixes": 12,
+    "edition_count": 2,
+    "original_read_windows": {"elf_va": ["0x3c80e6+24", "0x3c8429+28"], "windows_rva": ["0x43df90+27", "0x43cb70+29"]},
+    "original_grid_windows": {"elf_va": ["0x3c68a3..0x3c68bf", "0x3c6676..0x3c6692"], "windows_rva": ["0x44e9f9..0x44ea11", "0x44d6a9..0x44d6c2"]},
+    "identical_per_edition_compact_json_array_sha256": {
+      "faon_grid_inclusive_950_1100": "e9b829c49467c2c5ebf94d50a973e330874e89c1ee6a68dd265926c8bf87c1e2",
+      "ehv_grid_inclusive_1700_1900": "6b7926f5e3f6a0fa444e6844ff53736a76c401342906fd6d8f75a999d1daae80",
+      "faon_display_codes_0_4095": "9134dd4f7430b32d700527ddd093a199433f55825648ea73355622a22476d322",
+      "ehv_display_codes_0_4095": "bf111f566aeef22718ee312770ea5c621ad24a2389a2e39554e9ad7620a64748"
+    },
+    "observation_sha256": "96053b8b107cd5dcd020ae69d085d96a1d2bf0330401a0c07b1f9967c24a3ad4"
+  },
+  "standalone_simulation": {
+    "ordered_two_row_examples": 2,
+    "normal_grid_cases": 704,
+    "independent_readback_cases": 8192,
+    "missing_reply_cases": 16,
+    "edition_caller_boundaries": 12,
+    "additional_edit_transitions": 6,
+    "accepted_total": 8932,
+    "malformed_cases_rejected": 27,
+    "entry_point_checks": "Both supplied capture files, one successful partial override and one rejected read-only override went through decodeBoardPanelCapture / simulateBoardPanelEdit using a private copy of the baseline public dispatcher with the two proposed registrations.",
+    "verified_builds": ["MSVC x64 /std:c++14 /W4 /WX", "LLVM-MinGW x64 -std=c++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion"]
+  },
+  "reproduce_with_registered_build": [
+    "r7_w790_a_core_test",
+    "r7_w790_a_core_test --original-report docs/validation/r7-w790-a-rea.json",
+    "r7_w790_a_core_test --public-fixtures analysis/fixtures/r7-w790-a-faon-ehv-apply.json analysis/fixtures/r7-w790-a-faon-ehv-refresh.json"
+  ],
+  "scope_limits": [
+    "This view projects the two FAON/EHV rows from the first motherboard Apply. VCore, FIVRA, MC_VCCD, EC rails and the independent VRM window have separate decoders.",
+    "Physical voltage programming, acceptance, settling, calibration and unused reply flags remain unmeasured. The capture-only simulation does not emit a voltage payload."
+  ]
+}

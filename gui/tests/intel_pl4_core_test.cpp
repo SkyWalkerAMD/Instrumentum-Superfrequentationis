@@ -52,7 +52,7 @@ void boundsAndGates() {
     for (double invalid : {-1.0,0.0,0.124,1024.0,std::numeric_limits<double>::infinity(),std::numeric_limits<double>::quiet_NaN()}) {
         assert(t.apply(old,invalid).error && !t.device->writes);
     }
-    for (unsigned model : {0x55,0x97,0xba,0xbf,0x8f,0xcf,0xff}) {
+    for (unsigned model : {0x55u,0x97u,0xbau,0xbfu,0x8fu,0xcfu,0xffu}) {
         Test other; other.device->model=model; const auto snapshot=other.read();
         assert(!snapshot.pl4 && other.apply(snapshot).error && !other.device->writes);
         for (const auto &r:other.device->requests) assert(r.address!=0x601);

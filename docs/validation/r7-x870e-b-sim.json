@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "R7 B",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "reference_bios": "2503",
+  "reference_smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "original_evidence": {
+    "path": "docs/validation/r7-x870e-b-rea.json",
+    "sha256": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1",
+    "reproducer": "analysis/tools/replay-r7-x870e-b.py",
+    "reproducer_sha256": "d83a4985df9f1c80e9d3c4abd0646d16b7f69911440503a8706b46beee3b89ee",
+    "source_sha256": {
+      "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "capsule": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+      "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "smu_ghidra_listing": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1"
+    },
+    "reexecuted_publications": 84,
+    "distinct_reexecuted_instruction_offsets": 699
+  },
+  "source_sha256": {
+    "gui/core/r7_x870e_b.h": "dfda08c36f200943e9bbc95bd3c2626c007abee6d8794343b33b8db90b26051d",
+    "gui/core/r7_x870e_b.cpp": "063112fde012ee94167e16d5e615a064c8b91a08ab243b5acdf32a0e64db5354",
+    "gui/tests/r7_x870e_b_core_test.cpp": "30f4d634b9bf02a66479a9e5c4e6c13c89fc5dc1fb19463850e32cd56b79e931"
+  },
+  "entries": {
+    "raw_cli": "amd-pm-decode --file analysis/fixtures/r7-x870e-b-policy-late-rise.bin --version 0x620105",
+    "capture_cli": "amd-pm-decode --file <octool-amd-pm JSON or CLI report>",
+    "raw_gui": "AMD tuning / PM telemetry / Raw table version 0x00620105 / Open raw table... / common fields",
+    "capture_gui": "AMD tuning / PM telemetry / Open PM snapshot... / common fields"
+  },
+  "new_indices": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    63,
+    64,
+    270,
+    271,
+    272
+  ],
+  "control_indices": [
+    19,
+    50
+  ],
+  "publication": {
+    "direct": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      63
+    ],
+    "sample_mean": [
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "sample_maximum_from_zero": [
+      64,
+      270,
+      271,
+      272
+    ]
+  },
+  "fixtures": {
+    "binary": "analysis/fixtures/r7-x870e-b-policy-late-rise.bin",
+    "bytes": 1828,
+    "sha256": "3c3f0a5dd0f4257f371e7359b6e7c0aea58222c058d6a91eb43099d9dff8e252",
+    "public_prefix_bytes": 1204,
+    "public_prefix_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d",
+    "origin": "SMU replay on presence mask 1, capped_half / late_rise. All 301 public words are original replay output, followed by 624 zero-filled MP5 bytes.",
+    "test_matrix": "analysis/fixtures/r7-x870e-b-publication-oracle.json",
+    "test_matrix_sha256": "ef58f7f9bd8d5f66f3f140a614f0db402bd1735527b0ba4497ee6ab38e7a15e9",
+    "original_cases_sha256": "a99daaf977b90d59b97506f7f6aed031a9ea04d170b3958704e0a1c7e47f7482",
+    "encoding": "For each prefix, wire_le_hex contains the four original bytes at each wire_word_indices entry. All omitted words are zero. expected_raw follows expected_word_indices. Every expanded 1204-byte prefix was checked against its SHA-256 in the original case results.",
+    "layouts": [
+      {
+        "mask": 1,
+        "version": "0x620105",
+        "bytes": 1828
+      },
+      {
+        "mask": 2,
+        "version": "0x620105",
+        "bytes": 1828
+      },
+      {
+        "mask": 3,
+        "version": "0x620205",
+        "bytes": 2452
+      }
+    ],
+    "distinct_complete_prefixes": 21,
+    "profile_sequence_combinations": 28,
+    "original_cases": 84
+  },
+  "independent_simulated_cases": 122,
+  "independent_groups": {
+    "fixed_original_publication_cases": 84,
+    "binary32_encoding_tables": 22,
+    "length_version_and_provenance_cases": 16
+  },
+  "verification": {
+    "platform": "Windows x64, ordinary PM decode and serialization with proposed hook applied to a private copy of amd_pm.cpp and linked against the fixed baseline core.",
+    "clang": {
+      "standard": "C++11",
+      "new_source_flags": "-Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+      "core_test_exit": 0
+    },
+    "msvc": {
+      "standard": "C++14",
+      "new_source_flags": "/W4 /WX /EHsc /MT",
+      "core_test_exit": 0
+    },
+    "counts_per_compiler": {
+      "distinct_scenarios": 122,
+      "groups": {
+        "fixed_original_publication_cases": 84,
+        "binary32_encoding_tables": 22,
+        "length_version_and_provenance_cases": 16
+      },
+      "matched_public_words": 1428,
+      "new_named_field_encodings": 330,
+      "encoding_import_export_roundtrips": 22,
+      "new_oracle_fields_per_original_publication": 15,
+      "preexisting_mean_controls_per_original_publication": 2
+    },
+    "cli": {
+      "source": "private ordinary cli/main.cpp + commands.cpp with a regular-file reader and abort-on-hardware platform stubs",
+      "subprocesses": 87,
+      "original_publication_cases": 84,
+      "original_word_comparisons": 1428,
+      "tracked_binary_reads": 1,
+      "forged_capture_reimports": 1,
+      "cross_layout_rejections": 1,
+      "short_capture_error": -115
+    },
+    "cli_entry": "Unmodified cli/main.cpp, cli/commands.cpp and cli/json.cpp linked against the privately integrated core. The fixture reader is local; any hardware factory/inventory call aborts this test binary.",
+    "final_shared_product_run": "Shared registration, Linux CLI and Qt acceptance belong to the coordinated integration run."
+  },
+  "tracked_binary_fields": {
+    "2": {
+      "stored_value": 20,
+      "unit": "unverified",
+      "raw": "0x41a00000"
+    },
+    "3": {
+      "stored_value": 16,
+      "unit": "unverified",
+      "raw": "0x41800000"
+    },
+    "4": {
+      "stored_value": 24,
+      "unit": "unverified",
+      "raw": "0x41c00000"
+    },
+    "5": {
+      "stored_value": 18.25,
+      "unit": "unverified",
+      "raw": "0x41920000"
+    },
+    "6": {
+      "stored_value": 28,
+      "unit": "unverified",
+      "raw": "0x41e00000"
+    },
+    "7": {
+      "stored_value": 24.000001907348633,
+      "unit": "unverified",
+      "raw": "0x41c00001"
+    },
+    "8": {
+      "stored_value": 81,
+      "unit": "unverified",
+      "raw": "0x42a20000"
+    },
+    "9": {
+      "stored_value": 46.000003814697266,
+      "unit": "unverified",
+      "raw": "0x42380001"
+    },
+    "10": {
+      "stored_value": 90,
+      "unit": "unverified",
+      "raw": "0x42b40000"
+    },
+    "11": {
+      "stored_value": 67,
+      "unit": "unverified",
+      "raw": "0x42860000"
+    },
+    "63": {
+      "stored_value": 99,
+      "unit": "unverified",
+      "raw": "0x42c60000"
+    },
+    "64": {
+      "stored_value": 34,
+      "unit": "A",
+      "raw": "0x42080000"
+    },
+    "270": {
+      "stored_value": 9,
+      "unit": "unverified",
+      "raw": "0x41100000"
+    },
+    "271": {
+      "stored_value": 1.125,
+      "unit": "V",
+      "raw": "0x3f900000"
+    },
+    "272": {
+      "stored_value": 17,
+      "unit": "unverified",
+      "raw": "0x41880000"
+    }
+  },
+  "legacy_quirks": [
+    {
+      "id": "granite_pm_policy_direct_word_can_postdate_companion_samples",
+      "fixture": "analysis/fixtures/r7-x870e-b-policy-late-rise.bin",
+      "effect": "Word 2 publishes 20 while the preceding sampling window leaves word 3 at 16. Both units are unverified."
+    }
+  ],
+  "scope": [
+    "Exact Granite standard PM versions 0x620105 and 0x620205. Source mapping is tied to ASUS ProArt X870E-CREATOR WIFI 2503 / SMU 98.84.0.",
+    "The sampled channel-0 current maximum uses A and the shared software-request maximum uses V. No physical units were assigned to the other 13 added fields.",
+    "A file alone cannot establish sample count, freshness, publication status, command timing, applied settings, physical rail identity, installed firmware or same-boot MP5 provenance.",
+    "The original empty-window return 0xfd occurs before any output transfer. The offline decoder displays the bytes present in the file without inferring a successful acquisition."
+  ]
+}

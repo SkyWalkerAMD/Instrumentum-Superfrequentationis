@@ -1,0 +1,1223 @@
+{
+  "archived_samples": {
+    "Intel memory timing text": {
+      "coordinate": "bank 0, mapped, independent words at every row",
+      "file": "docs/validation/r7-z790-a-rea.json"
+    },
+    "Linux channel 1": {
+      "coordinate": "mailbox_layouts, target 1",
+      "file": "docs/validation/r6-z790-a-rea.json"
+    },
+    "Linux channel 2": {
+      "coordinate": "mailbox_layouts, target 2",
+      "file": "docs/validation/r6-z790-a-rea.json"
+    },
+    "Linux channel 3": {
+      "coordinate": "mailbox_layouts, target 3",
+      "file": "docs/validation/r6-z790-a-rea.json"
+    },
+    "Linux channel 4": {
+      "coordinate": "mailbox_layouts, target 4",
+      "file": "docs/validation/r6-z790-a-rea.json"
+    },
+    "W890 board": {
+      "coordinate": "code-40-1-f100, paired ELF and PE observations",
+      "file": "docs/validation/r7-w890-a-rea.json"
+    },
+    "W890 rail": {
+      "coordinate": "variant 0, 76 events, paired ELF and PE observations",
+      "file": "docs/validation/r7-w890-a-rea.json"
+    },
+    "w790 EC reads": {
+      "coordinate": "cases.w790.ordinary, paired ELF and PE observations",
+      "file": "docs/validation/r7-global-ec-rea.json"
+    },
+    "w890 EC reads": {
+      "coordinate": "cases.w890.ordinary, paired ELF and PE observations",
+      "file": "docs/validation/r7-global-ec-rea.json"
+    }
+  },
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "comparisons": {
+    "assertions": {
+      "field_absence": 163,
+      "field_equality": 10730
+    },
+    "basis_of_cpp_expectation": {
+      "application contract": 108,
+      "archived original": 19,
+      "fresh original": 509,
+      "legacy fixture": 29
+    },
+    "groups": {
+      "Intel memory publication": {
+        "assertions": 290,
+        "case_and_field_values_sha256": "0cf7014ff6b0fb968765e3308a3fea7633bb4b321893048cee8f5f4afa6d5223",
+        "expected_rejections": 0,
+        "invocations": 5
+      },
+      "channel page": {
+        "assertions": 3880,
+        "case_and_field_values_sha256": "4407a220f7293832b754d21c9b4d4cc9ea96f641d754bfb8f11bc3bbb7f4e753",
+        "expected_rejections": 0,
+        "invocations": 32
+      },
+      "classic memory captures": {
+        "assertions": 180,
+        "case_and_field_values_sha256": "cd10337e319e36de6d8fa6b541d549b8e2e2d95ad8d7e5e014ea5146ff52676e",
+        "expected_rejections": 0,
+        "invocations": 12
+      },
+      "controller capture state": {
+        "assertions": 45,
+        "case_and_field_values_sha256": "477f462a4c85fbd4dade9966b30d8603558055c626f215ac86f36e969c21924c",
+        "expected_rejections": 0,
+        "invocations": 4
+      },
+      "controller windows": {
+        "assertions": 274,
+        "case_and_field_values_sha256": "b69d85eb78696052e83e44e403e35dc19a7e4176fd1811f8c97b84d333e53160",
+        "expected_rejections": 0,
+        "invocations": 16
+      },
+      "earlier ADL memory formats": {
+        "assertions": 94,
+        "case_and_field_values_sha256": "deced9d2d2ec4114311ba8fdea430d69f5a3ad3ea61e6541b2ba5e01ba035004",
+        "expected_rejections": 0,
+        "invocations": 12
+      },
+      "host identity": {
+        "assertions": 2610,
+        "case_and_field_values_sha256": "5140cd7425ff5db4c48372183a0d37a7fc82d583a87bf6143cb26113e3d28179",
+        "expected_rejections": 0,
+        "invocations": 290
+      },
+      "incompatible capture": {
+        "assertions": 195,
+        "case_and_field_values_sha256": "9ac689d718b2366409201b987d02553a1fc57c78ebd190319b0c457a0aa2d8b7",
+        "expected_rejections": 39,
+        "invocations": 39
+      },
+      "legacy board captures": {
+        "assertions": 36,
+        "case_and_field_values_sha256": "814ad2caec40afa66666e845f7d0c3dc5c28490883ff64a10c71fb589b0020e0",
+        "expected_rejections": 0,
+        "invocations": 5
+      },
+      "menu vs slot": {
+        "assertions": 1895,
+        "case_and_field_values_sha256": "99aab314316646c803f1a61962ecea5250c5e578970776d96b3261d91229ea40",
+        "expected_rejections": 0,
+        "invocations": 112
+      },
+      "per-core capture state": {
+        "assertions": 38,
+        "case_and_field_values_sha256": "1bddbcbf7ea9cfcd744cba407fe96de480ef5d27b9d6928046802eb924ddc165",
+        "expected_rejections": 0,
+        "invocations": 3
+      },
+      "per-core projection": {
+        "assertions": 93,
+        "case_and_field_values_sha256": "b20b73e56439ea4a8823ecc76d2d420393a2e8d1d49e7eca9470bcaa52a9cebc",
+        "expected_rejections": 0,
+        "invocations": 6
+      },
+      "read-only controls": {
+        "assertions": 45,
+        "case_and_field_values_sha256": "67243891be02721a097d3d64ed99c62acaf6edf9064649a904f5e5ebbfe22667",
+        "expected_rejections": 9,
+        "invocations": 9
+      },
+      "shared EC report": {
+        "assertions": 66,
+        "case_and_field_values_sha256": "dea3ff81d60376955eeaa51161f49679534847e8f55b8e055ecf020e7090e6d4",
+        "expected_rejections": 0,
+        "invocations": 6
+      },
+      "startup action": {
+        "assertions": 968,
+        "case_and_field_values_sha256": "fb8b32e56e14c6ec30b61129385fd70c1614e12ef9ad2b2a92c36a1c949e83a2",
+        "expected_rejections": 0,
+        "invocations": 88
+      },
+      "unobserved identity": {
+        "assertions": 54,
+        "case_and_field_values_sha256": "c56027c760bebde09ac79676e7bd2f3bab0768a91b3f6d7baea9f18c121f7173",
+        "expected_rejections": 0,
+        "invocations": 6
+      },
+      "unobserved route": {
+        "assertions": 60,
+        "case_and_field_values_sha256": "3e1b260fe01d06be7eca8a5ae7b4ccb4c7ef8ee4f92a873be862651285229af0",
+        "expected_rejections": 0,
+        "invocations": 6
+      },
+      "wrong decoder": {
+        "assertions": 70,
+        "case_and_field_values_sha256": "ff1a9e0f442550476c3e49700b65da75ec9ada1c3e0e96b883137f1b184fd42d",
+        "expected_rejections": 14,
+        "invocations": 14
+      }
+    },
+    "probe_subprocesses": 1,
+    "public_entries": {
+      "decodeBoardPanelCapture": 614,
+      "parseIntelMemoryCapture": 42,
+      "simulateBoardPanelEdit": 9
+    },
+    "unique_public_inputs": 660
+  },
+  "counts": {
+    "archived_original_samples": 9,
+    "field_assertions": 10893,
+    "fresh_original_calls": 486,
+    "native_original_process_runs": 0,
+    "physical_hardware_accesses": 0,
+    "public_core_invocations": 665,
+    "static_original_windows": 22
+  },
+  "fresh_original_by_entry": {
+    "elf/constructor_admission": 11,
+    "elf/constructor_visibility": 11,
+    "elf/controller_constructor": 2,
+    "elf/core_frequency_table": 4,
+    "elf/core_ratio_report": 2,
+    "elf/host_identity": 145,
+    "elf/menu_attachment": 1,
+    "elf/slot/actionADL_MB": 11,
+    "elf/slot/actionControls": 11,
+    "elf/slot/actionMemory_Timings": 11,
+    "elf/slot/actionW790_MB": 11,
+    "elf/type2_getter": 22,
+    "elf/w790_apply": 2,
+    "elf/w790_refresh": 2,
+    "pe/constructor_admission": 11,
+    "pe/constructor_visibility": 11,
+    "pe/controller_constructor": 2,
+    "pe/host_identity": 145,
+    "pe/menu_attachment": 1,
+    "pe/slot/actionADL_MB": 11,
+    "pe/slot/actionControls": 11,
+    "pe/slot/actionMemory_Timings": 11,
+    "pe/slot/actionW790_MB": 11,
+    "pe/type2_getter": 22,
+    "pe/w790_apply": 2,
+    "pe/w790_refresh": 2
+  },
+  "limits": [
+    "The four archived ADL Times pages and the fresh per-core report projections have Linux observations. PE row-level formatter parity remains unresolved. Native setter sites in both editions are byte-checked.",
+    "The original normal workstation menu accepts non-AMD vendors. Individual offline schemas can require a narrower Intel or 8086:A700 identity. A window result alone cannot authorize a capture.",
+    "The controller read replies are fixed offline observations. Electrical accuracy, physical write/readback, USB transport and live host acquisition were outside this comparison. The private numeric ADL editor was excluded."
+  ],
+  "method": [
+    "Each fresh entry counts one executed original selector, getter, constructor, Qt attachment/filter, explicit slot or complete report scenario. Nested helper calls are not also counted. The host predicate instruction count comes from the two executing application consumers.",
+    "The original host-identity verdict feeds the PE timing/controls callback. The ELF menu executes its pinned PCI predicates. Baseboard getter results feed admission and the constructor filter. Qt and ordinary device observations are in-memory inputs. The PE startup GNR filter latch was zero.",
+    "The archived count is by distinct source scenario. Paired ELF/PE observations are counted once. Finite missing read, prior state, wrong envelope and read-only checks exercise the new C++ parser only.",
+    "One repeated-use C++ process handles all captures. Per-group digests cover case names, public input bytes and actual asserted values. Empty fields, absent controls and action ownership are compared.",
+    "The six classic memory schema fixtures and six older ADL format fixtures are application compatibility checks. Full, absent and incomplete memory publication and separate board pages use separate entries."
+  ],
+  "original_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "original_windows": {
+    "elf": {
+      "actionADL_MB": {
+        "rva": "0x8e6550",
+        "sha256": "5815382b85c18c6436f6d93b1c8d622c31ef00a395b790961ab625d7f24f35ab",
+        "size": 32
+      },
+      "actionControls": {
+        "rva": "0x8ec1e0",
+        "sha256": "d658fc54d2e1394a3a58b0107cd1851dae61848ac5a97d6e0ce8403e7c3ee106",
+        "size": 32
+      },
+      "actionMemory_Timings": {
+        "rva": "0x8ebd10",
+        "sha256": "d8beb93d6175333204799ff95e2fd8a2e703ba206290904a7cfe5ab26bfaeed4",
+        "size": 32
+      },
+      "actionW790_MB": {
+        "rva": "0x8f0120",
+        "sha256": "3f690d5b5b9fa423a9597ea2da0ad32ac1d9a36dec110734c80642d1e80856cc",
+        "size": 32
+      },
+      "action_attachment": {
+        "rva": "0x8e2615",
+        "sha256": "075f8f973c15f6082c70a81480f8964937632d97c4a614a02ec040934aaebfd4",
+        "size": 1836
+      },
+      "channel_text_publication": {
+        "rva": "0x6a85a2",
+        "sha256": "baaa8d9a76aed470bc66163f2a2399156f4d16d938b03076c295cdbada04ebd7",
+        "size": 16
+      },
+      "constructor_admission": {
+        "rva": "0x3b2000",
+        "sha256": "64ed95d5123221991a45161399b13fdbe92f988474a920a095cd9e7a40cbb720",
+        "size": 659
+      },
+      "constructor_visibility": {
+        "rva": "0x8e4267",
+        "sha256": "4267305f812b9cc66a21a5a5ebc4a765d10801a625fb6801df43e11a6edf196a",
+        "size": 3828
+      },
+      "core_frequency_report": {
+        "rva": "0x3251f8",
+        "sha256": "805fdb4d90b660892c9b7340fca4b1d913567731e952cfb0b6f1cf7bb7e12a24",
+        "size": 489
+      },
+      "core_ratio_report": {
+        "rva": "0x263f02",
+        "sha256": "beaff76419a69ab23c1fac37657d855fc299515d17fe2f7263a59159a400eb58",
+        "size": 574
+      },
+      "identity": {
+        "rva": "0x378b30",
+        "sha256": "d4249c5e54aa482b71aa1fedbb4819366617b9550cfc30149af9372c5c86a78e",
+        "size": 112
+      },
+      "w790_mb_refresh": {
+        "rva": "0xa2c390",
+        "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce",
+        "size": 2377
+      }
+    },
+    "pe": {
+      "actionADL_MB": {
+        "rva": "0xbdc040",
+        "sha256": "bd538bd0a22e06c8bfb16b5da513a0f4f26d4519b5c554db5decc1a6e8cce54d",
+        "size": 32
+      },
+      "actionControls": {
+        "rva": "0xbddae0",
+        "sha256": "73bfd466b21e14d50478836d58d7b040351f4627fc2eae11fa5b3e0617ef50a2",
+        "size": 32
+      },
+      "actionMemory_Timings": {
+        "rva": "0xbe0900",
+        "sha256": "444ca569368e02a0b67e484f8a06e900eabe86325af3be6f7fd86eeb3767d943",
+        "size": 32
+      },
+      "actionW790_MB": {
+        "rva": "0xbe5960",
+        "sha256": "40b558d2c6c50938bc25ec4ef8004babd3d5be2976f812cd95bbf92a6b535d86",
+        "size": 32
+      },
+      "action_attachment": {
+        "rva": "0xbe9e61",
+        "sha256": "d0c435fed3e5775f4e691668df31ae11fa841282ab1476b94859b1d4d0a9e353",
+        "size": 1834
+      },
+      "channel_text_publication": {
+        "rva": "0x50d2e8",
+        "sha256": "4b9919cd08b758920773cf13c9029618a5b8305f3c989a05cdeb67fc6b91fd1e",
+        "size": 16
+      },
+      "constructor_admission": {
+        "rva": "0x433fb0",
+        "sha256": "506e2e1324d8783321138535ba75bf0b6880d9cb4b7f3a0227f91b55b06fb54d",
+        "size": 1670
+      },
+      "constructor_visibility": {
+        "rva": "0xbd96d1",
+        "sha256": "aa0faef0370ddb2c4f3d9a9c9e561306cd8c33723d0c450ff9f8dd35dae871fd",
+        "size": 4151
+      },
+      "identity": {
+        "rva": "0x2780a0",
+        "sha256": "5d24ed8150dbacb384cfbdc405344599b9f86f4ef925295e78c552496dd35f09",
+        "size": 97
+      },
+      "w790_mb_refresh": {
+        "rva": "0xd5b990",
+        "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b",
+        "size": 1318
+      }
+    }
+  },
+  "reference_sha256_lf": {
+    "analysis/fixtures/board-w790-loadline-refresh.json": "4cd2e7e137a43a92f41a59daaeec0cfe750427400259958a51c5b883749494f8",
+    "analysis/fixtures/board-w890-vrm-address-probe.json": "1d7e12654f5561e99792c427187bff964bbbe72f0844ed3534b48512f9ceee04",
+    "analysis/fixtures/r6-z790-ocmb-report.json": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64",
+    "analysis/fixtures/r6-z790-refresh-rows.json": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+    "analysis/fixtures/r7-w790-a-faon-ehv-refresh.json": "e51e61ef874ccff8250b316ad28bfa090f678a4daf8b918984a329a5812fc26f",
+    "analysis/fixtures/r7-w890-a-board-vcore1.json": "66200b80f59094536e358d30800d99b66e510912ca3ef3f14e6a1d151a4f4e61",
+    "analysis/fixtures/r7-w890-a-rail-window.json": "fc5392c5579c94e37be9e0624b18f9e0a94728f1ee3f5a6a6696685128b18878",
+    "analysis/fixtures/r7-w890-b-ec-rails-refresh.json": "6d4c58148f42df1e132e4ce593861f74979f068564e821ebd193733021e78033",
+    "analysis/fixtures/r7-z790-a-self-refresh.json": "6704d056030f9603f257c5b9dbac3d9206ae1371a4099f2624d4ce2992435fc0",
+    "analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json": "064328192afff263bcf99848a0f12cd23d55424e9799b2c58cec61ca844f33c2",
+    "analysis/fixtures/r7-z790-c-adl-times-mc0-ch1.json": "68be4e6cbcc5170c3f6c28158085e628c4476dac9fdd4cafba4921bd2b9fb61e",
+    "analysis/fixtures/r7-z790-c-adl-times-mc1-ch0.json": "16aac6d237f144ac2d6951c456bf9a50987b9adfb0d69d1e238a74a30075b568",
+    "analysis/fixtures/r7-z790-c-adl-times-mc1-ch1.json": "906d263251ea6dd1a91fa5f82d45a11b8fad6f7b6ccba5f6061b4b63bef1ab76",
+    "analysis/fixtures/z790-adl-mmio-rows-simulated.json": "a479fe7897f504bf779a39be8af71e31038a3debbaf02ec8ec5c6a9e1064e471",
+    "analysis/fixtures/z790-adl-primary-simulated.json": "9dfba0844c20325e12815543e695f2eaea14006e1956b58a46e32a96d6b2b377",
+    "analysis/fixtures/z790-adl-reset-rows-simulated.json": "81a849cdc4f654ce2d0fb3c1073ac9b277dffd1025bb29bf2b246572cacbaab2",
+    "analysis/fixtures/z790-adl-timings-simulated.json": "c1d9633aa65abfa36014dc6bcac7ff0805934432992751ac0ad39de71f079473",
+    "analysis/fixtures/z790-tppd-sources-simulated.json": "60b79c1ffe1a1675d8950eedf7de2cc0f7e15f03017e5b3722591d4f23bbff6f",
+    "docs/validation/r6-z790-a-rea.json": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+    "docs/validation/r7-global-ec-rea.json": "59afbcf30021bad8073be03c447a6577f6e687f7fdb66c8f2922b68a36cfddb0",
+    "docs/validation/r7-global-registers-rea.json": "75fef60bb1c0b5528903769426c16d2c0d22117a28e869199a1e1e6a8f9e616e",
+    "docs/validation/r7-route-rea.json": "1aad24230e8f18e545ed98261ae1d4e9ce5c41fe4b597ad3b389e180e936472a",
+    "docs/validation/r7-w890-a-rea.json": "2dc1d152c40d69c783e138a876607e2032a4ac351040e5979523e327ba059851",
+    "docs/validation/r7-z790-a-rea.json": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059"
+  },
+  "reproduce": {
+    "check": "python -B analysis/tools/check-r7-boundary-intel.py --probe PROBE --check docs/validation/r7-boundary-intel.json",
+    "link": "C++11, -Igui/core and the integrated liboctool_core.a",
+    "original_inputs": [
+      "dist/octool-linux.zip::octool-linux/octool",
+      "../octool-windows/Tool.exe"
+    ],
+    "probe_sources": [
+      "analysis/tools/r7-boundary-intel-probe.cpp",
+      "cli/json.cpp"
+    ]
+  },
+  "schema": "octool.r7.intel-cross-boundary.v1",
+  "status": "passed",
+  "witnesses": {
+    "archived_channel_targets": {
+      "1": {
+        "channel": "MC0 CH0",
+        "published_rows": 44
+      },
+      "2": {
+        "channel": "MC1 CH0",
+        "published_rows": 44
+      },
+      "3": {
+        "channel": "MC0 CH1",
+        "published_rows": 44
+      },
+      "4": {
+        "channel": "MC1 CH1",
+        "published_rows": 44
+      }
+    },
+    "core_report": {
+      "frequency_independent_of_ratio_capture": {
+        "frequency_0": "P 4147",
+        "frequency_1": "E 4147",
+        "frequency_2": "E 4196",
+        "frequency_3": "P 4345",
+        "topology_0": "P / group 0 / target 17",
+        "topology_1": "E / group 1 / target 6",
+        "topology_2": "E / group 0 / target 23",
+        "topology_3": "P / group 1 / target 2"
+      },
+      "targets_by_ordinal": [
+        17,
+        6,
+        23,
+        2
+      ],
+      "types": [
+        64,
+        32,
+        32,
+        64
+      ]
+    },
+    "host_identity": {
+      "input_pairs_per_edition": 145,
+      "instruction_dispatches": {
+        "elf": 3718,
+        "pe": 3302
+      },
+      "non_intel_device_read": false,
+      "pairs_absent_from_r7_register_archive": 140,
+      "selected_intel_device_ids": [
+        "4648",
+        "4660",
+        "4668",
+        "a700",
+        "a701",
+        "a702",
+        "a703",
+        "a704",
+        "a705",
+        "a706",
+        "a707",
+        "a708",
+        "a709",
+        "a70a",
+        "a70b",
+        "a70c",
+        "a70d",
+        "a70e",
+        "a70f",
+        "a710",
+        "a711",
+        "a712",
+        "a713",
+        "a714",
+        "a715",
+        "a716",
+        "a717",
+        "a718",
+        "a719",
+        "a71a",
+        "a71b",
+        "a71c",
+        "a71d",
+        "a71e",
+        "a71f",
+        "a720",
+        "a721",
+        "a722",
+        "a723",
+        "a724",
+        "a725",
+        "a726",
+        "a727",
+        "a728",
+        "a729",
+        "a72a",
+        "a72b",
+        "a72c",
+        "a72d",
+        "a72e",
+        "a72f",
+        "a730",
+        "a731",
+        "a732",
+        "a733",
+        "a734",
+        "a735",
+        "a736",
+        "a737",
+        "a738",
+        "a739",
+        "a73a",
+        "a73b",
+        "a73c",
+        "a73d",
+        "a73e",
+        "a73f",
+        "a740",
+        "a741",
+        "a742",
+        "a743",
+        "a744",
+        "a745",
+        "a746",
+        "a747",
+        "a748",
+        "a749",
+        "a74a",
+        "a74b",
+        "a74c",
+        "a74d",
+        "a74e",
+        "a74f",
+        "a750",
+        "a751",
+        "a752",
+        "a753",
+        "a754",
+        "a755",
+        "a756",
+        "a757",
+        "a758",
+        "a759",
+        "a75a",
+        "a75b",
+        "a75c",
+        "a75d",
+        "a75e",
+        "a75f",
+        "a760",
+        "a761",
+        "a762",
+        "a763",
+        "a764",
+        "a765",
+        "a766",
+        "a767",
+        "a768",
+        "a769",
+        "a76a",
+        "a76b",
+        "a76c",
+        "a76d",
+        "a76e",
+        "a76f",
+        "a770",
+        "a771",
+        "a772",
+        "a773",
+        "a774",
+        "a775",
+        "a776",
+        "a777",
+        "a778",
+        "a779",
+        "a77a",
+        "a77b",
+        "a77c",
+        "a77d",
+        "a77e",
+        "a77f",
+        "a780"
+      ]
+    },
+    "menu_profiles": {
+      "elf/AMD vendor": {
+        "actionADL_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionADL_MB/slot": [
+          "hidden",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionControls/slot": [
+          "hidden",
+          "unsupported"
+        ],
+        "actionMemory_Timings/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionMemory_Timings/slot": [
+          "hidden",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionW790_MB/slot": [
+          "hidden",
+          "unsupported"
+        ]
+      },
+      "elf/ATI vendor": {
+        "actionADL_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionADL_MB/slot": [
+          "hidden",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionControls/slot": [
+          "hidden",
+          "unsupported"
+        ],
+        "actionMemory_Timings/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionMemory_Timings/slot": [
+          "hidden",
+          "unsupported"
+        ],
+        "actionW790_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionW790_MB/slot": [
+          "hidden",
+          "unsupported"
+        ]
+      },
+      "elf/W790": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "unsupported"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "elf/W790 isolated ADL ID": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "elf/W890": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w890_mb",
+          "w890_vrm_module"
+        ]
+      },
+      "elf/W890 name without GNR": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "elf/Z790": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "elf/Z790 neighboring ID": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "unsupported"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "elf/Z790 with GNR and ADL": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w890_mb",
+          "w890_vrm_module"
+        ]
+      },
+      "elf/other non-AMD vendor": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "constructor boundary",
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w890_mb",
+          "w890_vrm_module"
+        ]
+      },
+      "elf/startup rejects manufacturer": {
+        "actionADL_MB/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionADL_MB/slot": [
+          "startup rejected",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionControls/slot": [
+          "startup rejected",
+          "constructor boundary",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionMemory_Timings/slot": [
+          "startup rejected",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionW790_MB/slot": [
+          "startup rejected",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "pe/AMD vendor": {
+        "actionADL_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionADL_MB/slot": [
+          "hidden",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionControls/slot": [
+          "hidden",
+          "unsupported"
+        ],
+        "actionMemory_Timings/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionMemory_Timings/slot": [
+          "hidden",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionW790_MB/slot": [
+          "hidden",
+          "unsupported"
+        ]
+      },
+      "pe/ATI vendor": {
+        "actionADL_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionADL_MB/slot": [
+          "hidden",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionControls/slot": [
+          "hidden",
+          "unsupported"
+        ],
+        "actionMemory_Timings/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionMemory_Timings/slot": [
+          "hidden",
+          "unsupported"
+        ],
+        "actionW790_MB/menu": [
+          "hidden",
+          "not invoked"
+        ],
+        "actionW790_MB/slot": [
+          "hidden",
+          "unsupported"
+        ]
+      },
+      "pe/W790": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "unsupported"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "pe/W790 isolated ADL ID": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "pe/W890": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w890_mb",
+          "w890_vrm_module",
+          "gnr_tuners"
+        ]
+      },
+      "pe/W890 name without GNR": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "pe/Z790": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "pe/Z790 neighboring ID": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl2"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "unsupported"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      },
+      "pe/Z790 with GNR and ADL": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w890_mb",
+          "w890_vrm_module",
+          "gnr_tuners"
+        ]
+      },
+      "pe/other non-AMD vendor": {
+        "actionADL_MB/menu": [
+          "reachable",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "reachable",
+          "windows shown",
+          "intel_ctl5"
+        ],
+        "actionMemory_Timings/menu": [
+          "reachable",
+          "windows shown",
+          "gnr_memtime"
+        ],
+        "actionW790_MB/menu": [
+          "reachable",
+          "windows shown",
+          "w890_mb",
+          "w890_vrm_module",
+          "gnr_tuners"
+        ]
+      },
+      "pe/startup rejects manufacturer": {
+        "actionADL_MB/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionADL_MB/slot": [
+          "startup rejected",
+          "windows shown",
+          "adl_mb"
+        ],
+        "actionControls/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionControls/slot": [
+          "startup rejected",
+          "windows shown",
+          "intel_ctl"
+        ],
+        "actionMemory_Timings/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionMemory_Timings/slot": [
+          "startup rejected",
+          "windows shown",
+          "intel_memtime",
+          "adl_timings"
+        ],
+        "actionW790_MB/menu": [
+          "startup rejected",
+          "not invoked"
+        ],
+        "actionW790_MB/slot": [
+          "startup rejected",
+          "windows shown",
+          "w790_mb",
+          "w790_vrm_module"
+        ]
+      }
+    },
+    "same_read_reply_across_windows": {
+      "four_bytes": [
+        145,
+        241,
+        0,
+        241
+      ],
+      "w790": {
+        "label_10": "1525",
+        "label_11": "3050",
+        "label_8": "3050",
+        "label_9": "3050"
+      },
+      "w890": {
+        "label_10": "1525",
+        "label_11": "3050",
+        "label_12": "1525",
+        "label_18": "1525",
+        "label_8": "3050",
+        "label_9": "3050"
+      }
+    },
+    "w790_pch": {
+      "first_two_reads": [
+        131,
+        4
+      ],
+      "labels_mV": {
+        "label_12": "1201",
+        "label_13": "790",
+        "label_14": "1090",
+        "label_16": "1000"
+      },
+      "publication_order": [
+        "label_12",
+        "label_13",
+        "label_14",
+        "label_16"
+      ]
+    },
+    "w890_pch": {
+      "first_two_reads": [
+        131,
+        4
+      ],
+      "labels_mV": {
+        "label_13": "860",
+        "label_14": "1020",
+        "label_16": "1080",
+        "label_20": "3300",
+        "label_22": "1810"
+      },
+      "publication_order": [
+        "label_13",
+        "label_14",
+        "label_16",
+        "label_20",
+        "label_22"
+      ]
+    }
+  }
+}

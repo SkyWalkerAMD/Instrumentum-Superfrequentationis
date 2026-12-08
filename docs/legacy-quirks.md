@@ -1,4 +1,6 @@
-# R1–R6 原版行为与真机安全模式建议
+# R1–R7 原版行为与真机安全模式建议
+
+[R7 原版行为与平台计数](#r7-原版行为) · [R7 写入风险](validation/r7-write-hazards.json)
 
 前六平台表记录截至 `506235e` 的 R1–R4 行为。R4 的 12 条轨道有 29 个 `legacy_quirk` 源码见证项，Curve Shaper 专项另有 1 项。其中两块 TR5 的 FD 选页拒绝共用同一段指令，下表合列。R5 从 `33c1619` 继续，R6 从 `a21e034` 继续。两轮新增见证按窗口和固件地址分别列出。右栏供未来真机模式设计，现有回放均使用模拟输入。[R4 审计](validation/r4-evidence-audit.json) · [R5 审计](validation/r5-evidence-audit.json) · [R6 审计](validation/r6-evidence-audit.json) · [原版面板与复验入口](original-board-panels.md)
 
@@ -184,3 +186,134 @@ R6 从 `a21e034` 接续，新增 35 个独立标记，并复现 17 个已有标�
 | ProArt X870E 2503 MP5 | `x870e_mp5_short_fuse_prefix_uses_preceding_anchor` | 第二次重建 `0x29f9c` 调用 `0x297a0` 时，若有效熔丝对前缀只有 0 或 1 组，原插值按带符号下标 `n-2` 读各槽锚值数组起点之前的字。不同旧字能改变输出。 | 记录有效前缀和依赖的前置字，缺少前置字时保留模型输出的未知状态。[重建及旧字对照](validation/r6-x870e-a-rea.json) |
 | ProArt X870E 2503 SMU | `granite_smu_common_294_zero_reply_hides_fallback` | `0x37db8` 状态 3 的成功回复若最高字节为零，`0x37f05` 路径使公共 PM 字 294 发布 `+0.0`，三个固件内部镜像却可按后备索引取到非零值。 | 分别保留公共字、回复字节、后备索引和内部镜像。跨文件保持各自的采样身份。[原 SMU 发布与回退](validation/r6-x870e-b-rea.json) |
 | ProArt X870E 2503 MP5 | `x870e_mp5_temperature_selector_three_reads_reciprocal` | 第一次模型重建 `0x29b14` 接受两位温度选择器。模拟熔丝给出值 3 时，`0x29b74/0x29b77` 的索引越过三个温点，读取相邻 `0x19aec` 的温差倒数，并把它写进目标槽的温点字段。该值在实板上是否出现仍待证。 | 核对选择器范围和实际来源，保留索引 3 与相邻字的原始位型，并区分固件模型输入与板级采样。[选择器与邻接字反例](validation/r6-x870e-adversarial.json) |
+
+## R7 原版行为
+
+R7 复核了 49 项独立行为，其中 **35 项新增**（29 项显示或读回差异，6 项设置请求或控制器状态风险），**14 项此前已观察**（12 项显示或读回，2 项写入风险）。同一行为跨轨道、版本或主板出现时，只计一个总数。[逐项记录、原件坐标与报告散列](validation/r7-legacy-quirks.json) · [写入风险复核](validation/r7-write-hazards.json)
+
+本次审阅覆盖 24 份平台原件报告、8 份通用原件报告、28 份模拟器报告、6 份平台清单，以及 12 份版本和状态报告。固定 ELF、PE 及固件的原指令观察与独立模拟分开记录。`display_only` 对应界面、文件提示、读回或遥测投影的差异。`write_hazard` 对应已观察到的设置请求差异或控制器协议状态变化。实板接受、落盘结果、电气后果与固件同时性均有独立的证据边界。
+
+新增写入风险中，W890 的无效文本转为零值请求、Z790 的隐藏核心选择列为高风险。W790 的三种请求差异与 W890 的访问状态未恢复列为中风险。两项既有 TR5 风险中，使用另一编辑框数值为高风险，依平台版本选择控制器对象为中风险。分级只依据原软件发出的设置请求和可观察的协议状态。[独立复核与分级](validation/r7-write-hazards.json)
+
+### 平台计数
+
+| 平台 | 新增显示 | 新增写入 | 既有显示 | 既有写入 | 独立归属合计 | 含共用项的适用数 |
+|---|---:|---:|---:|---:|---:|---:|
+| WRX90E | 4 | 0 | 1 | 0 | 5 | 6 |
+| W790 | 2 | 3 | 6 | 0 | 11 | 11 |
+| W890 | 3 | 2 | 3 | 0 | 8 | 10 |
+| TRX50 | 3 | 0 | 1 | 2 | 6 | 8 |
+| Z790 | 8 | 1 | 0 | 0 | 9 | 9 |
+| X870E | 4 | 0 | 1 | 0 | 5 | 5 |
+| 通用窗口 | 5 | 0 | 0 | 0 | 5 | 5 |
+| **全局去重** | **29** | **6** | **12** | **2** | **49** | — |
+
+前五个数值列各项只归属一次。最后一列在每个有原件证据的平台各计一次，存在交叠。两块 TR5 对完整板名共用 `tr5_mb2` 主窗口，家族备用窗口另有路由。通用菜单与文件行为单列。
+
+| 共用记录 | 适用平台 | 去重依据 |
+|---|---|---|
+| `tr5_windows_refresh_samples_only_nonempty_edits_after_first` | WRX90E、TRX50 | Windows TR5 后续刷新按编辑框内容决定是否取样。[wrx90-c-rea](validation/r7-wrx90-c-rea.json) · [trx50-d-rea](validation/r7-trx50-d-rea.json) |
+| `tr5_named_offset_readouts_initially_say_tmc` | WRX90E、TRX50 | TR5 主窗口的四个偏移读数初值均为 TMC。[trx50-d-rea](validation/r7-trx50-d-rea.json) · [wrx90-c-sim](validation/r7-wrx90-c-sim.json) |
+| `applied_after_discard` | W790、W890、TRX50 | Apply 通知与实际接收、独立回读分开。[w790-a-rea](validation/r7-w790-a-rea.json) · [w890-d-rea](validation/r7-w890-d-rea.json) |
+| `w790_rail_ec_byte_timeout` | W790、W890 | 同一 EC 字节读取器在到期后仍可返回并显示数值。[w890-b-rea](validation/r7-w890-b-rea.json) · [global-ec-rea](validation/r7-global-ec-rea.json) |
+
+### WRX90E 与 TR5 共用主窗口 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `rw_ecram_first_byte_seeds_value_once`<br>新增 `display_only` | 独立 EC 查看器把首次可用字节填入 Value Hex。Linux 等待其余字节时，旧网格与新编辑值可并存。以后切换银行也保留已有编辑值。 | [wrx90-b-rea](validation/r7-wrx90-b-rea.json) · [wrx90-b-sim](validation/r7-wrx90-b-sim.json) |
+| `rw_ecram_windows_grid_can_mix_bank_captures`<br>新增 `display_only` | 后台逐字节覆盖同一缓冲区。窗口在两笔采样之间刷新，可在新选中的银行下显示新前缀及旧后缀，直至本轮读完整页。 | [wrx90-b-rea](validation/r7-wrx90-b-rea.json) · [wrx90-b-sim](validation/r7-wrx90-b-sim.json) |
+| `rw_ecram_windows_reopen_keeps_reader_stopped`<br>新增 `display_only` | Windows 查看器共用进程内的读取标志。一次正常关闭后，重开时窗口和定时器仍启动，读取线程会在首轮采样前返回。另一扇已打开的窗口也可只剩刷新回调。 | [wrx90-d-rea](validation/r7-wrx90-d-rea.json) · [wrx90-d-sim](validation/r7-wrx90-d-sim.json) |
+| `rw_ecram_linux_title_rw_ioport`<br>既有 `display_only` | 同一菜单在 Windows 打开标题为 RW ECRAM 的窗口。R3 已记录 Linux 菜单、窗口和网格的这组名称。 | [r3-wrx90-tmc](validation/r3-wrx90-tmc.json) · [wrx90-b-rea](validation/r7-wrx90-b-rea.json) |
+| `tr5_windows_refresh_samples_only_nonempty_edits_after_first`<br>新增 `display_only` | 主窗口首次取齐 13 个字段。后续刷新只为有文本的字段采样，随后仍发布所有缓存值。清空编辑框后，对应标签可继续显示上一次的读数。 WRX90E 与 TRX50 的完整大写板名均进入 tr5_mb2。R6 已知首轮时钟门控，本条新证据覆盖后续各编辑框的取样条件。 | [wrx90-c-rea](validation/r7-wrx90-c-rea.json) · [trx50-d-rea](validation/r7-trx50-d-rea.json) |
+
+### W790 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `w790_mb_numeric_caller_limits_differ_by_os`<br>新增 `write_hazard` | 四个编辑框中，Windows 在调用设置函数前按路限幅，Linux 将转换结果传给函数。相同文本可以形成不同的设置请求。A、B 两轨分别覆盖其中两路。 与 R6 的 MC_VCCD、R4 的三路 EC 编辑采用不同控件与调用点。本条只确认传入参数。 | [w790-a-rea](validation/r7-w790-a-rea.json) · [w790-b-rea](validation/r7-w790-b-rea.json) |
+| `w790_board_bclk_clk0_equal_and_falling_single_request`<br>新增 `write_hazard` | 相等时 CLK1 跳过设置，CLK0 仍提出一次请求。方向向下时 CLK1 使用分步请求，CLK0 只提出一次目标请求。模拟记录了调用次序。 物理时钟、稳定时间和设备是否接受均待实板验证。 | [w790-d-rea](validation/r7-w790-d-rea.json) · [w790-d-sim](validation/r7-w790-d-sim.json) |
+| `w790_board_bclk_rounded_readback_changes_request`<br>新增 `write_hazard` | 刷新把读数格式化为六位有效数字。用户直接点击 Apply 时，原版重新解析这段文本，与首次读取的完整精度值比较，可产生微小的校正请求。 本条归因于显示精度。计算斜坡时出现的相邻浮点数另列为执行细节。 | [w790-d-rea](validation/r7-w790-d-rea.json) · [w790-d-sim](validation/r7-w790-d-sim.json) |
+| `w790_dialog_vout_exponent_always_negative`<br>新增 `display_only` | 构造阶段把低五位转换为 −32 至 −1，再用该值从原始字换算电压。改变模式字的高三位而保留低五位，所得指数及换算结果相同。 | [w790-c-rea](validation/r7-w790-c-rea.json) · [w790-c-sim](validation/r7-w790-c-sim.json) |
+| `w790_dialog_single_mode_scales_both_pages`<br>新增 `display_only` | 原窗口为每个器件只采集一次模式，两页的最小和最大电压都使用该指数。在独立输入中只改变另一页的模式，两个显示值均不会重新标定。 | [w790-c-rea](validation/r7-w790-c-rea.json) · [w790-c-sim](validation/r7-w790-c-sim.json) |
+| `w790_dialog_bc_rows_display_be`<br>既有 `display_only` | FAON、EHV 的实际读取已经完成，发布控件时却再次选取 VCore、FIVRA 所用的值，因而两组显示可重复。R7 将两个控制器的首次构造读数接入同一刷新。 | [r6-w790-a-rea](validation/r6-w790-a-rea.json) · [w790-c-rea](validation/r7-w790-c-rea.json) |
+| `applied_after_discard`<br>既有 `display_only`<br>同项标记 `w890_board_primary_blank_apply_still_notifies_and_reads` | W790 空编辑或 R4 模拟拒绝仍出现 Applied!。W890 主板首枚 Apply 与 TR5 备用窗口第二枚 Apply 在全空时也先给出通知，再跑读回。W890 的六路回读可各自更新。 W890 D 的全部编辑为空。这组输入没有提交设置。三处按用户可见的同一无条件通知归并，原按钮和回读目标各自保留。 | [r4-w790-a-rea](validation/r4-w790-a-rea.json) · [w790-a-rea](validation/r7-w790-a-rea.json) · [w890-d-rea](validation/r7-w890-d-rea.json) · [trx50-c-rea](validation/r7-trx50-c-rea.json) |
+| `w790_rail_ec_byte_timeout`<br>既有 `display_only` | W790 与 W890 的具名电压行共用这一读取器。到期仍可取得旧数据，特定的就绪次序还会重发请求。未取得载荷则保留此前显示。 R7 只观察固定读事务。R4 同时记录了另一写入路径，不能将它当成本轮的实体写入。 | [r4-w790-b-rea](validation/r4-w790-b-rea.json) · [w890-b-rea](validation/r7-w890-b-rea.json) |
+| `word_ready_on_poll_51_reissues`<br>既有 `display_only` | 在已证实的轮询边界，字读取器重新发起同一读取。后续来自新一轮请求的结果可以进入具名回读行。 历史标记同时涉及读写。R7 的新观察只覆盖读。块与字节有各自实际执行的函数。 | [r4-w790-a-rea](validation/r4-w790-a-rea.json) · [global-ec-rea](validation/r7-global-ec-rea.json) |
+| `word_timeout_uses_return_registers`<br>既有 `display_only` | 两字节都已到达时，窗口仍可发布数值，完成状态却未被确认。缺少高字节时，依赖这次读回的标签继续显示旧值。 | [r4-w790-a-rea](validation/r4-w790-a-rea.json) · [global-ec-rea](validation/r7-global-ec-rea.json) |
+| `w790_pe_ocp_read_reuses_ec_bank`<br>既有 `display_only` | Linux 在各寄存器访问时携带银行选择，Windows 在同一次读字中复用入口选择。R5 的独立字节来源可产生不同显示。R7 复核了具名读取器的选择时机。 本轮没有重建外部切换银行的过程。 | [r5-w790-a-rea](validation/r5-w790-a-rea.json) · [global-smbus-rea](validation/r7-global-smbus-rea.json) |
+
+### W890 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `w890_a4_b0_page0_gnr_vcore_half_page1`<br>新增 `display_only` | A4、B0 的两页接收相同非零代码时，页 0 的显示电压为页 1 的一半。同一组例子中 AC 的两页显示一致。实际电源轨标定仍待测量。 | [w890-a-rea](validation/r7-w890-a-rea.json) · [w890-a-sim](validation/r7-w890-a-sim.json) |
+| `w890_board_a0_ll_quantization_changes_levels_one_and_two`<br>新增 `display_only` | 在非 GNR 的普通路径，原按钮产生的斜率代码经整数截断。将这两个代码作为独立读回分别提供给原显示函数，档位 1 和 2 分别显示为 2 和 3。 独立供给的回字验证显示换算。实板接受、保存及随后返回的数值均未测量。 | [w890-c-rea](validation/r7-w890-c-rea.json) · [w890-c-sim](validation/r7-w890-c-sim.json) |
+| `w890_board_a0_low_ll_extra_read_can_leave_gate_closed`<br>新增 `write_hazard` | 同一额外读取在不同正常回复下走不同返回路径。其中一条返回时尚未恢复本次访问状态，须到后续行自己的处理阶段再观察。 风险来自读取器改变并留下控制器协议状态。对电压设定与物理电源轨的影响尚无证据。 | [w890-c-rea](validation/r7-w890-c-rea.json) · [w890-c-sim](validation/r7-w890-c-sim.json) |
+| `w890_board_primary_faon_caption_depends_on_edition`<br>新增 `display_only` | Linux 标为 FAON_1.0v_In，Windows 标为 FAON_0.77v_In。两版的编辑位置、设置调用、输入上限与读回标签相同，实际电压名称仍需板级证据。 | [w890-d-rea](validation/r7-w890-d-rea.json) · [w890-d-sim](validation/r7-w890-d-sim.json) |
+| `w890_board_primary_nonempty_parse_failure_reaches_zero_argument`<br>新增 `write_hazard` | 原主板首枚 Apply 先检查文本长度，再次取文本并转换。转换失败时，所选行的设置函数仍收到数值零。空框则跳过该行。 本按钮使用六个具名调用边界，记录止于参数。R4 的 W790 OCP 老标记属于另一按钮和设置路径。 | [w890-d-rea](validation/r7-w890-d-rea.json) · [w890-d-sim](validation/r7-w890-d-sim.json) |
+| `w890_cd_block_ready_ignores_status_code`<br>既有 `display_only` | 就绪位和其余状态位独立。原读取器只测试就绪位，仍收取四字节并可用于 FIVRA 读数。 | [r6-w890-a-rea](validation/r6-w890-a-rea.json) · [global-smbus-rea](validation/r7-global-smbus-rea.json) |
+| `w890_cd_block_ready_on_poll_51_reissues`<br>既有 `display_only` | 固定四字节块读取器在该次就绪时开始新一轮。其控制流与字读取器相似，源码是另一函数，R6 已独立建档。 | [r6-w890-a-rea](validation/r6-w890-a-rea.json) · [global-smbus-rea](validation/r7-global-smbus-rea.json) |
+| `w890_cd_block_timeout_reads_four`<br>既有 `display_only` | 固定块读取器耗尽轮询后仍尝试读取四字节。依赖该返回的电压标签可得到具有完整外观的数值，数据的新鲜度仍未知。 | [r6-w890-a-rea](validation/r6-w890-a-rea.json) · [global-smbus-rea](validation/r7-global-smbus-rea.json) |
+
+### TRX50 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `tr5_named_offset_readouts_initially_say_tmc`<br>新增 `display_only` | 两版布局为四个不同的偏移读数填入相同文本 TMC。首次刷新的中途，Qt 控件仍保留这些文本，随后分别改为各自的数值。 证据是构造函数返回前的控件内容。正常桌面是否绘出这段中间状态尚未测量。 | [trx50-d-rea](validation/r7-trx50-d-rea.json) · [wrx90-c-sim](validation/r7-wrx90-c-sim.json) |
+| `tr5_fallback_core1_offset_overwrites_caption`<br>新增 `display_only`<br>同项标记 `tr5_fallback_pe_last_offset_overwrites_label_47` | Linux 将该值填入 Core1 Offset 标题。Windows 将它再次填入刚显示另一偏移值的控件。两版都保留了相邻数值控件先前的内容。 B 的初始及提交后刷新和 C 的跨版本刷新均可区分最终接收控件。 | [trx50-b-rea](validation/r7-trx50-b-rea.json) · [trx50-c-rea](validation/r7-trx50-c-rea.json) · [trx50-c-sim](validation/r7-trx50-c-sim.json) |
+| `tr5_fallback_vddio_ll_readback_object_differs_by_os`<br>新增 `display_only` | 同一探测结果下，Linux 从长期存在的第二个父对象读取，Windows 从局部对象读取。两份独立回复分别使同一 VDDIO LL 标签显示 6 和 4。 | [trx50-c-rea](validation/r7-trx50-c-rea.json) · [trx50-c-sim](validation/r7-trx50-c-sim.json) |
+| `tr5_fallback_ll2_reads_other_edit`<br>既有 `write_hazard` | 该路检查自身输入框是否有文字，但在已证实的设备分支上，从另一个输入框取得设置参数。R7 在两个版本的备用窗口均确认同一关系。 | [r6-trx50-b-rea](validation/r6-trx50-b-rea.json) · [trx50-c-rea](validation/r7-trx50-c-rea.json) |
+| `tr5_fallback_loadline_uses_fixed_88_a0`<br>既有 `write_hazard`<br>同项标记 `tr5_fallback_pe_local_ll_addresses_follow_6c` | R6 确认 Linux 的两个局部负载线对象使用固定选择。Windows 的相应选择随探测结果变化。R7 将此前的固定选择限定为 Linux，并保留 Windows 的对应分支。 观察止于所选对象。实际设备身份与物理寻址结果仍待确认。 | [r6-trx50-a-rea](validation/r6-trx50-a-rea.json) · [trx50-c-rea](validation/r7-trx50-c-rea.json) |
+| `tr5_fallback_zero_offset_displays_out_of_range_vcore`<br>既有 `display_only` | R6 以第一对电压及偏移控件观察到该选择规则。R7 的 VSOC 读回也会在偏移为零时显示电压，即使它超出同一显示检查区间。 | [r6-trx50-a-rea](validation/r6-trx50-a-rea.json) · [trx50-a-rea](validation/r7-trx50-a-rea.json) |
+
+### Z790 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `z790_granular_minus_changes_sign_by_core_class`<br>新增 `display_only` | 以相同倍率和相同修正回复计算，P 核报告可显示 60.5，E 核报告显示 59.5。来源是原程序按核心类别选择的符号规则。 | [z790-a-rea](validation/r7-z790-a-rea.json) · [z790-a-sim](validation/r7-z790-a-sim.json) |
+| `z790_granular_zero_remainder_selector_zero`<br>新增 `display_only` | 在已执行的 P 核行，两个选择器对应相同的 100 MHz 步长。相同的计数经各自分支分别给出 −100 MHz 和负零，报告中的修正倍率随之变化。 | [z790-a-rea](validation/r7-z790-a-rea.json) · [z790-a-sim](validation/r7-z790-a-sim.json) |
+| `z790_ratio_report_granular_read_gates_differ`<br>新增 `display_only` | 详细报告逐个核心读取修正，总表还要求处理器分支标志及第一个配置字同时满足条件。同一组核心的两处显示可因少一次修正而不同。 | [z790-a-rea](validation/r7-z790-a-rea.json) · [z790-a-sim](validation/r7-z790-a-sim.json) |
+| `z790_ocmb_ring_atom_pe_reads_after_ready`<br>新增 `display_only` | Linux 发布首个就绪回复的低字节，Windows 再读取一次。即使收到相同的初次就绪回复，两个报告也可显示不同倍率。 | [z790-b-rea](validation/r7-z790-b-rea.json) · [z790-b-sim](validation/r7-z790-b-sim.json) |
+| `z790_ring_limits_pe_uses_hidden_core`<br>新增 `write_hazard` | 这两项显示时第二编辑框已经隐藏。Windows 仍读取其中的核心编号并用于对应的具名读写请求。Linux 同一行采用无核心编号的调用。 R6 记录的是另一选项忽略核心输入。R7 在正常有效编号上确认请求目标，实际写入与持久化未测量。 | [z790-b-rea](validation/r7-z790-b-rea.json) · [z790-b-sim](validation/r7-z790-b-sim.json) |
+| `z790_vf_ready_sample_depends_on_edition_and_domain`<br>新增 `display_only` | Linux Core 取首个就绪回复。Linux Ring 和 Windows 的两张表还读取下一次回复，并用这次状态和数据发布列表。两次回复不同时，会改变显示的点。 | [z790-d-rea](validation/r7-z790-d-rea.json) · [z790-d-sim](validation/r7-z790-d-sim.json) |
+| `z790_vf_negative_one_step_displayed_positive`<br>新增 `display_only` | 同一个负一格偏移在 Linux Ring 和两张 Windows 表中显示 +1 mV，Linux Core 显示 0 mV。既有资料记载了整数舍入差异，R7 执行了这项符号反例并补齐 Windows。 以前版本的静态资料已说明 Core 与 Cache 的整数舍入不同，尚未给出此跨版本正号显示的对照。 | [z790-d-rea](validation/r7-z790-d-rea.json) · [z790-d-sim](validation/r7-z790-d-sim.json) · [intel-vf-recovery](intel-vf-recovery.md) |
+| `z790_vf_points_menu_resamples_before_display`<br>新增 `display_only` | 菜单判断有可用行后，列表取数仍使用独立采样。两域均打开时 Linux 进行四轮，Windows 进行五轮。最终显示可以不同于令菜单开窗的取样。 | [z790-d-rea](validation/r7-z790-d-rea.json) · [z790-d-sim](validation/r7-z790-d-sim.json) |
+| `z790_vf_points_refresh_uses_two_show_calls`<br>新增 `display_only`<br>同项标记 `z790_vf_refresh_from_empty_ends_empty` | 对于已有行的列表，首次调用清空，第二次重新填充。对于初始空表，首次调用填入并选择行，第二次立即清空，最后没有选中项。两版的 Core 和 Ring 都有这一结果。 | [z790-d-rea](validation/r7-z790-d-rea.json) · [z790-d-sim](validation/r7-z790-d-sim.json) |
+
+### X870E 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `x870e_smu_selector_first_match_shadows_alias`<br>新增 `display_only` | 同一标识同时满足较早的范围与较后的别名时，五行查找先选到前面的行。两组见证分别产生行 0、1，后列出的行 3、4 未被这两个输入选中。 | [x870e-a-rea](validation/r7-x870e-a-rea.json) · [x870e-a-sim](validation/r7-x870e-a-sim.json) |
+| `x870e_smu_pending_reply_uses_current_selector`<br>新增 `display_only` | 请求等待期间改变选择，返回时内部后备读数来自新行。选择失效也可以与上一笔仍待处理的回调并存。 仅证实 SMU 内部选择与镜像来源。物理对象身份和实际电压均未测量。 | [x870e-a-rea](validation/r7-x870e-a-rea.json) · [x870e-a-sim](validation/r7-x870e-a-sim.json) |
+| `granite_pm_policy_direct_word_can_postdate_companion_samples`<br>新增 `display_only` | 最后一次采样与发布之间发生更新时，直接发布的策略字可已为 20，而按先前采样发布的配对字仍为 16。仅凭同一表无法证明两者在同一时刻测得。 这里的数值用于识别来源，相关物理单位与实板设定回读仍未确认。 | [x870e-b-rea](validation/r7-x870e-b-rea.json) · [x870e-b-sim](validation/r7-x870e-b-sim.json) |
+| `x870e_mp5_core_counter_recovery_averages_gated_zero`<br>新增 `display_only` | 被门控时两项计数输出零，但保留上次有效计数及累积间隔。恢复后的数值使用跨两轮的间隔，平均结果还包含先前的零。目标汇总行有自己的锁存状态。 核心事件、计时频率和物理单位仍待确认。R5 的目标行 8 保留计数是另一项历史记录。 | [x870e-c-rea](validation/r7-x870e-c-rea.json) · [x870e-c-sim](validation/r7-x870e-c-sim.json) |
+| `x870e_apob_descriptor_size_ignored`<br>既有 `display_only` | 两个原提供者先选择符合条件的描述符。离线对照可看到描述符的声明长度与另行提供的完整容器不同。解析按实际文件长度检查，保留跨文件来源。 仅核对受支持的查找片段与已提供的容器。指针不解引用，安装中的提供者和同次开机状态仍未确认。 | [r4-x870e-b-rea](validation/r4-x870e-b-rea.json) · [x870e-d-rea](validation/r7-x870e-d-rea.json) |
+
+### 通用菜单与配置窗口 的 R7 记录
+
+| 标记、类别和历史 | 原程序中能观察到的结果 | 证据 |
+|---|---|---|
+| `startup_remove_action_targets_central_widget`<br>新增 `display_only` | 启动筛选把移除请求交给中央控件，菜单仍保留该动作的归属。是否出现在菜单中还取决于独立的可见性操作。Windows 的私有 QAction 最终状态未读取。 | [global-init-rea](validation/r7-global-init-rea.json) · [global-route-sim](validation/r7-global-route-sim.json) |
+| `windows_nvl_asus_manufacturer_skips_vrm`<br>新增 `display_only` | 当产品名未命中较早规则，Windows 的已缓存 NVL 分支可凭厂商字段中的 ASUS 产生肯定判断。相邻品牌分支仍需要独立的 VRM 回复，因而相似的机器信息可走不同菜单路径。 这是原程序的菜单准入条件。六块板的真实身份字段和 VRM 响应均未在硬件上测量。 | [global-route-rea](validation/r7-global-route-rea.json) · [global-route-sim](validation/r7-global-route-sim.json) |
+| `ccx_profile_zero_row_retains_prior_edit`<br>新增 `display_only` | 保存时空框写成零。加载到已有非零值的表单时，零行、空行、无效行或缺行都会保留该位置旧文字。后续行仍按原位置读取。故一次存取可留下旧设置文本。 这里只涉及内存文件与编辑框。未提交实际 CCX 设置。 | [global-profiles-rea](validation/r7-global-profiles-rea.json) · [global-profiles-sim](validation/r7-global-profiles-sim.json) |
+| `profile_cancel_shows_file_error`<br>新增 `display_only` | AMD CCX 的保存/加载和 Intel Controls 的加载均将取消产生的空路径交给文件打开操作。随后分别出现 File not saved 或 Profile not loaded，需要关闭提示。 三处有独立的原槽。这里归并的是同一取消操作对用户产生的相同错误提示，保留 AMD 和 Intel 各自的文件格式与来源。 | [global-profiles-rea](validation/r7-global-profiles-rea.json) · [global-dialogs-rea](validation/r7-global-dialogs-rea.json) · [global-profiles-sim](validation/r7-global-profiles-sim.json) |
+| `ccx_profile_flush_failure_has_no_notice`<br>新增 `display_only` | 在独立的文件接口返回刷新失败时，原槽仍关闭文件并返回，没有显示无法保存提示。用户仅凭窗口反馈无法确认这次保存结果。 观察覆盖文件接口返回值与界面提示，未测量真实文件的落盘结果。 | [global-profiles-rea](validation/r7-global-profiles-rea.json) · [global-profiles-sim](validation/r7-global-profiles-sim.json) |
+
+### 有明确边界的候选项
+
+原件或模拟器报告给出 48 个不同的标记，代码另标出 W790 的一个时钟请求行为。这 49 个名称中，4 个归入同一行为的别名，5 个归于下表的正常契约或未证实后果。另外 9 项有原件证据或既有记录，包括文件操作提示、时钟读回精度和 R6 已确认的块读取。本节中的 8 项均保留来源，独立于风险计数。[逐名核对表](validation/r7-legacy-quirks.json)
+
+| 标记 | 判定与证据 |
+|---|---|
+| `wrx90e_gpio_startup_replaces_listed_group_bytes` | 固件在正常启动时按表替换列出的寄存器字节，未列出的字节在该路径上保留。R6 已涵盖第一组，R7 补齐第二组。引脚用途和实际板级后果仍待验证。 [wrx90-a-rea](validation/r7-wrx90-a-rea.json) |
+| `wrx90e_tmc_service_clears_pending_before_active_pair` | 固件在单次服务中确有这项顺序。尚无外部观察者在两条操作之间读取状态、产生错误完成提示或得到错误活动值的证据。队列、镜像与活动字各自保留。 [wrx90-a-rea](validation/r7-wrx90-a-rea.json) |
+| `tr5_fallback_6c_offset_write_read_methods_differ` | 原调用名及所属对象已核对。读写方法名的尾号不同，尚不足以证明实际寄存器或电源轨错配。独立供给的回读不能证实发生了误写。 [trx50-b-rea](validation/r7-trx50-b-rea.json) |
+| `z790_legacy_ring_limit_read_keeps_eight_bits` | 该具名旧报告与项目通用 Uncore 页各自具有已知的八位及七位显示契约。高位可使两处数值不同。证据未表明原报告复制错位或实际倍率错误。 [z790-b-rea](validation/r7-z790-b-rea.json) |
+| `startup_missing_sdk_files_skip_invalid_dll_diagnostic` | Windows 区分文件不存在和 DLL 缺少入口。Invalid DLL 仅在后一路写到标准输出。系统是否附有可见控制台及随后实际启动结果均未确认。 [global-init-rea](validation/r7-global-init-rea.json) |
+| `w790_bclk_near_final_binary64_step` | 反复加法及末尾单独提交精确目标解释了相邻数值。已有时钟风险记录分别跟踪方向不对称和显示精度。这里没有额外的用户可见误差或实板后果。 [w790-d-rea](validation/r7-w790-d-rea.json) |
+| `z790_adl_times_row_metadata` | 176 个 Linux 标签和值有旧捕获和固定输入。R7 另核对两版的文本发布点。Windows 各行含义、数值编辑器及成员名称的后续用途均待证。 [z790-c-rea](validation/r7-z790-c-rea.json) |
+| `shared_io_protocol_and_dialog_order` | 固定模块的版本与令牌、PCI 身份谓词、独立采样、QMessageBox 的模态返回及正常子窗口关闭均有契约证据。模块的真实 errno、内核执行、板级 I/O 与设备设置结果并未验证。 [global-ioctl-rea](validation/r7-global-ioctl-rea.json) |
+
+对实际运行的解释应保留原始请求、独立回读、错误或等待状态，以及各自的数据来源。W790、W890 与 Z790 的写侧记录止于相应的调用或协议状态。WRX90E 的内部计数尚无真实时间与电气换算依据。X870E 的独立文件继续保留 `same_boot_verified=false` 和 `mp5_commit_verified=false`。物理证据的范围可以按逐项报告核查。[WRX90E 固件](validation/r7-wrx90-a-rea.json) · [X870E 固件审计](validation/r7-firmware-audit.json) · [设置请求的证据边界](validation/r7-write-hazards.json)

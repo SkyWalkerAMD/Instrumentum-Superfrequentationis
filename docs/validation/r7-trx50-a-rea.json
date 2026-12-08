@@ -1,0 +1,1935 @@
+{
+  "schema": "octool.r7.trx50.a.original.v1",
+  "platform": "TRX50",
+  "track": "A",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "source": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "image_base": "0x0",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "spans": [
+      {
+        "symbol": "RW_MMIO_AMD::SMB_RD_WORD",
+        "rva": "0x2328f0",
+        "size": 468,
+        "sha256": "7ca9cd2cddcd4c1e87c463a65825de0ab8fb06181f00aafdc39946f4e36156f3"
+      },
+      {
+        "symbol": "RW_MMIO_AMD::SMB_WR_WORD",
+        "rva": "0x232ad0",
+        "size": 408,
+        "sha256": "66284baf22f530d26cb240467b6afc62e4c5ccb6bc89e4728e0433662992fe29"
+      },
+      {
+        "symbol": "RW_MMIO_AMD::SMB_WR_Byte",
+        "rva": "0x232c70",
+        "size": 376,
+        "sha256": "83e7aa20aba885bb474f89274174b2588a5122727cafab1863a012229c6c0f17"
+      },
+      {
+        "symbol": "vrm1928::wr_vcore",
+        "rva": "0x235510",
+        "size": 83,
+        "sha256": "41c451090fabeb366f921b3b883cb769ea5c92eeafec4314e59a4ca6653135be"
+      },
+      {
+        "symbol": "vrm1928::wr_vcore2",
+        "rva": "0x2358f0",
+        "size": 86,
+        "sha256": "0c842fc97d13c656790e072b2a4e48d9c0d4d2451242aa067ded5f40be80fca3"
+      },
+      {
+        "symbol": "vrm1928::rd_vcore2",
+        "rva": "0x235950",
+        "size": 133,
+        "sha256": "3ab4b54a81931586d8d3833ebdb5048e342f91252f07352e0fd81795bae8c515"
+      },
+      {
+        "symbol": "RW_MMIO_AMD::RW_MMIO_AMD",
+        "rva": "0x25d070",
+        "size": 4432,
+        "sha256": "3113c13d71cb4ab9c4dbf5897ecf80e9c6dd63aeb54139ea6b50b06a7696aa52"
+      },
+      {
+        "symbol": "vrm1928::rd_vcore",
+        "rva": "0x29de00",
+        "size": 542,
+        "sha256": "779d43233bd02ad970c080382325f04a861414e455750871f87e404ab67fba78"
+      },
+      {
+        "symbol": "vrm1928::rd_offset",
+        "rva": "0x29e020",
+        "size": 752,
+        "sha256": "f5c50252b7e4aafe8463b19c4858b42e71b46b6eeefb7689b1020fcc659b9051"
+      },
+      {
+        "symbol": "vrm1929::vrm1929",
+        "rva": "0x3ba1f0",
+        "size": 314,
+        "sha256": "7d2874cac9371b6c6bc9258fb6434c480938682ffb46d2873d28a40790e37857"
+      },
+      {
+        "symbol": "VRM_PARENT::VRM_PARENT",
+        "rva": "0x3becb0",
+        "size": 2334,
+        "sha256": "99ee63a919a1f5a9e0ee8456c6fd8d385f0d373f67a6f3562dea79cefa936f42"
+      },
+      {
+        "symbol": "vrm1929::rd_offset2",
+        "rva": "0x3cd380",
+        "size": 1034,
+        "sha256": "85b7ed0b4c20d63030309b61b7623b4f46b1f883ebe6dc3ed45967adf844e097"
+      },
+      {
+        "symbol": "VRM_PARENT::rd_offset2",
+        "rva": "0x3cd790",
+        "size": 281,
+        "sha256": "a27d014aba8f62e18c0bef01c54e1cdf871e0a97230df6a3896efa1a885a79ab"
+      },
+      {
+        "symbol": "vrm1929::rd_vcore",
+        "rva": "0x3cdd50",
+        "size": 823,
+        "sha256": "88df250aaf95ede47966f95a4b67ca91b083859d43f39ac1c57b7834c1eba485"
+      },
+      {
+        "symbol": "VRM_PARENT::rd_voltage",
+        "rva": "0x3ce090",
+        "size": 782,
+        "sha256": "a8b7e338648a093e8455115a455c417168beede3956f24d91107c0d17a59680f"
+      },
+      {
+        "symbol": "VRM_PARENT::rd_vcore",
+        "rva": "0x3ce3a0",
+        "size": 9,
+        "sha256": "c54829d0e4bde1600eeed56624de7e58f25da1cb52c95c8fd51dcca6607baa51"
+      },
+      {
+        "symbol": "tr5_mb::refresh",
+        "rva": "0x9c63d0",
+        "size": 3362,
+        "sha256": "716c5bccf4e42d77c486e13d36dd2635aa4845f64fbf10f6518a7aa5a405d7f0"
+      },
+      {
+        "symbol": "tr5_mb::tr5_mb",
+        "rva": "0x9c7100",
+        "size": 849,
+        "sha256": "417794e048620a826ecdd6ddf75aa20a72407d216a2ae7ed8fcd4a0200c7e26f"
+      },
+      {
+        "symbol": "tr5_mb::on_pushButton_clicked",
+        "rva": "0x9c7460",
+        "size": 4128,
+        "sha256": "f2674da3620f567876d7718f6cad97f92b859586560e3be489ef530813dfc0ed"
+      },
+      {
+        "symbol": "tr5_mb::qt_static_metacall",
+        "rva": "0xa797a0",
+        "size": 93,
+        "sha256": "9c25ab0227cb49fe17dcaa3c692f9e5feff36c6f108ef79186712439664ac4b7"
+      }
+    ],
+    "instruction_anchors": [
+      {
+        "rva": "0x23291a",
+        "bytes": "837f5801",
+        "instruction": "cmp dword ptr [rdi + 0x58], 1"
+      },
+      {
+        "rva": "0x232aaf",
+        "bytes": "e86cefffff",
+        "instruction": "call 0x231a20"
+      },
+      {
+        "rva": "0x232afc",
+        "bytes": "837f5801",
+        "instruction": "cmp dword ptr [rdi + 0x58], 1"
+      },
+      {
+        "rva": "0x232c54",
+        "bytes": "e8c7edffff",
+        "instruction": "call 0x231a20"
+      },
+      {
+        "rva": "0x232c9b",
+        "bytes": "837f5801",
+        "instruction": "cmp dword ptr [rdi + 0x58], 1"
+      },
+      {
+        "rva": "0x232dd4",
+        "bytes": "e847ecffff",
+        "instruction": "call 0x231a20"
+      },
+      {
+        "rva": "0x235546",
+        "bytes": "f20f5e05c2b33e01",
+        "instruction": "divsd xmm0, qword ptr [rip + 0x13eb3c2]"
+      },
+      {
+        "rva": "0x235554",
+        "bytes": "f20f2cc8",
+        "instruction": "cvttsd2si ecx, xmm0"
+      },
+      {
+        "rva": "0x235929",
+        "bytes": "f20f5e05dfaf3e01",
+        "instruction": "divsd xmm0, qword ptr [rip + 0x13eafdf]"
+      },
+      {
+        "rva": "0x235937",
+        "bytes": "f20f2cc8",
+        "instruction": "cvttsd2si ecx, xmm0"
+      },
+      {
+        "rva": "0x235959",
+        "bytes": "b901000000",
+        "instruction": "mov ecx, 1"
+      },
+      {
+        "rva": "0x23599b",
+        "bytes": "e850cfffff",
+        "instruction": "call 0x2328f0"
+      },
+      {
+        "rva": "0x2359ad",
+        "bytes": "f20f59055baf3e01",
+        "instruction": "mulsd xmm0, qword ptr [rip + 0x13eaf5b]"
+      },
+      {
+        "rva": "0x2359c9",
+        "bytes": "f20f2cc0",
+        "instruction": "cvttsd2si eax, xmm0"
+      },
+      {
+        "rva": "0x25d1f1",
+        "bytes": "49c7442454000b000b",
+        "instruction": "mov qword ptr [r12 + 0x54], 0xb000b00"
+      },
+      {
+        "rva": "0x25e029",
+        "bytes": "e8e201fcff",
+        "instruction": "call 0x21e210"
+      },
+      {
+        "rva": "0x25e09c",
+        "bytes": "41c684249000000002",
+        "instruction": "mov byte ptr [r12 + 0x90], 2"
+      },
+      {
+        "rva": "0x29de39",
+        "bytes": "e8324ef9ff",
+        "instruction": "call 0x232c70"
+      },
+      {
+        "rva": "0x29de52",
+        "bytes": "e8994af9ff",
+        "instruction": "call 0x2328f0"
+      },
+      {
+        "rva": "0x29de64",
+        "bytes": "f20f5905a42a3801",
+        "instruction": "mulsd xmm0, qword ptr [rip + 0x1382aa4]"
+      },
+      {
+        "rva": "0x29de6c",
+        "bytes": "f2440f2ce8",
+        "instruction": "cvttsd2si r13d, xmm0"
+      },
+      {
+        "rva": "0x29e06e",
+        "bytes": "ba23000000",
+        "instruction": "mov edx, 0x23"
+      },
+      {
+        "rva": "0x29e080",
+        "bytes": "0f88a2010000",
+        "instruction": "js 0x29e228"
+      },
+      {
+        "rva": "0x29e08e",
+        "bytes": "f20f5983c8000000",
+        "instruction": "mulsd xmm0, qword ptr [rbx + 0xc8]"
+      },
+      {
+        "rva": "0x29e096",
+        "bytes": "f2440f2cf0",
+        "instruction": "cvttsd2si r14d, xmm0"
+      },
+      {
+        "rva": "0x29e267",
+        "bytes": "31c5",
+        "instruction": "xor ebp, eax"
+      },
+      {
+        "rva": "0x29e278",
+        "bytes": "660f570de02c3801",
+        "instruction": "xorpd xmm1, xmmword ptr [rip + 0x1382ce0]"
+      },
+      {
+        "rva": "0x3ba22b",
+        "bytes": "66898509020000",
+        "instruction": "mov word ptr [rbp + 0x209], ax"
+      },
+      {
+        "rva": "0x3ba30a",
+        "bytes": "48898530020000",
+        "instruction": "mov qword ptr [rbp + 0x230], rax"
+      },
+      {
+        "rva": "0x3bf288",
+        "bytes": "e863afffff",
+        "instruction": "call 0x3ba1f0"
+      },
+      {
+        "rva": "0x3bf28d",
+        "bytes": "c6850902000001",
+        "instruction": "mov byte ptr [rbp + 0x209], 1"
+      },
+      {
+        "rva": "0x3cd3dd",
+        "bytes": "0f84dd010000",
+        "instruction": "je 0x3cd5c0"
+      },
+      {
+        "rva": "0x3cd5c0",
+        "bytes": "ba01000000",
+        "instruction": "mov edx, 1"
+      },
+      {
+        "rva": "0x3cd5d8",
+        "bytes": "e8736cfdff",
+        "instruction": "call 0x3a4250"
+      },
+      {
+        "rva": "0x3cd5f1",
+        "bytes": "f20f598530020000",
+        "instruction": "mulsd xmm0, qword ptr [rbp + 0x230]"
+      },
+      {
+        "rva": "0x3cd8a4",
+        "bytes": "e9d7faffff",
+        "instruction": "jmp 0x3cd380"
+      },
+      {
+        "rva": "0x3cddb0",
+        "bytes": "0f8592000000",
+        "instruction": "jne 0x3cde48"
+      },
+      {
+        "rva": "0x3cde57",
+        "bytes": "0f85b3010000",
+        "instruction": "jne 0x3ce010"
+      },
+      {
+        "rva": "0x3cde8d",
+        "bytes": "c70000000020",
+        "instruction": "mov dword ptr [rax], 0x20000000"
+      },
+      {
+        "rva": "0x3cdf79",
+        "bytes": "4181e4ff0f0000",
+        "instruction": "and r12d, 0xfff"
+      },
+      {
+        "rva": "0x3cdf8a",
+        "bytes": "440f44e0",
+        "instruction": "cmove r12d, eax"
+      },
+      {
+        "rva": "0x3ce22a",
+        "bytes": "e821fbffff",
+        "instruction": "call 0x3cdd50"
+      },
+      {
+        "rva": "0x9c64e7",
+        "bytes": "80bbf000000000",
+        "instruction": "cmp byte ptr [rbx + 0xf0], 0"
+      },
+      {
+        "rva": "0x9c64f8",
+        "bytes": "e803798dff",
+        "instruction": "call 0x29de00"
+      },
+      {
+        "rva": "0x9c6504",
+        "bytes": "e8177b8dff",
+        "instruction": "call 0x29e020"
+      },
+      {
+        "rva": "0x9c6514",
+        "bytes": "3d0c060000",
+        "instruction": "cmp eax, 0x60c"
+      },
+      {
+        "rva": "0x9c6525",
+        "bytes": "0f8470080000",
+        "instruction": "je 0x9c6d9b"
+      },
+      {
+        "rva": "0x9c6532",
+        "bytes": "e819f486ff",
+        "instruction": "call 0x235950"
+      },
+      {
+        "rva": "0x9c654c",
+        "bytes": "e84f7ea0ff",
+        "instruction": "call 0x3ce3a0"
+      },
+      {
+        "rva": "0x9c6559",
+        "bytes": "e83272a0ff",
+        "instruction": "call 0x3cd790"
+      },
+      {
+        "rva": "0x9c66fa",
+        "bytes": "e811ff4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c6747",
+        "bytes": "e8c4fe4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c682e",
+        "bytes": "e8ddfd4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c6963",
+        "bytes": "e8a8fc4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c69b0",
+        "bytes": "e85bfc4000",
+        "instruction": "call 0xdd6610"
+      },
+      {
+        "rva": "0x9c6d74",
+        "bytes": "e8a756a0ff",
+        "instruction": "call 0x3cc420"
+      },
+      {
+        "rva": "0x9c6d80",
+        "bytes": "e80b6aa0ff",
+        "instruction": "call 0x3cd790"
+      },
+      {
+        "rva": "0x9c6d9b",
+        "bytes": "c744240c00000000",
+        "instruction": "mov dword ptr [rsp + 0xc], 0"
+      },
+      {
+        "rva": "0x9c71d7",
+        "bytes": "bf6c000000",
+        "instruction": "mov edi, 0x6c"
+      },
+      {
+        "rva": "0x9c71dc",
+        "bytes": "e8cfca9dff",
+        "instruction": "call 0x3a3cb0"
+      },
+      {
+        "rva": "0x9c71e5",
+        "bytes": "c685f000000001",
+        "instruction": "mov byte ptr [rbp + 0xf0], 1"
+      },
+      {
+        "rva": "0x9c7272",
+        "bytes": "c60000",
+        "instruction": "mov byte ptr [rax], 0"
+      },
+      {
+        "rva": "0x9c727c",
+        "bytes": "e8ef5d89ff",
+        "instruction": "call 0x25d070"
+      },
+      {
+        "rva": "0x9c72db",
+        "bytes": "41c68424a000000040",
+        "instruction": "mov byte ptr [r12 + 0xa0], 0x40"
+      },
+      {
+        "rva": "0x9c72e4",
+        "bytes": "49898424c8000000",
+        "instruction": "mov qword ptr [r12 + 0xc8], rax"
+      },
+      {
+        "rva": "0x9c72f8",
+        "bytes": "be89070000",
+        "instruction": "mov esi, 0x789"
+      },
+      {
+        "rva": "0x9c756e",
+        "bytes": "0f853c0a0000",
+        "instruction": "jne 0x9c7fb0"
+      },
+      {
+        "rva": "0x9c7778",
+        "bytes": "e873e186ff",
+        "instruction": "call 0x2358f0"
+      },
+      {
+        "rva": "0x9c7ea0",
+        "bytes": "e8bbfb4c00",
+        "instruction": "call 0xe97a60"
+      },
+      {
+        "rva": "0x9c7eee",
+        "bytes": "e8dde4ffff",
+        "instruction": "call 0x9c63d0"
+      },
+      {
+        "rva": "0x9c7fd0",
+        "bytes": "e83bd586ff",
+        "instruction": "call 0x235510"
+      }
+    ],
+    "qt_strings": [
+      {
+        "rva": "0x9c0728",
+        "string_rva": "0x162db51",
+        "text": "MV"
+      },
+      {
+        "rva": "0x9c0801",
+        "string_rva": "0x162db5b",
+        "text": "VSOC"
+      },
+      {
+        "rva": "0x9c085e",
+        "string_rva": "0x1662b23",
+        "text": "VDDIO"
+      },
+      {
+        "rva": "0x9c0948",
+        "string_rva": "0x162db6e",
+        "text": "MC Volt"
+      },
+      {
+        "rva": "0x9c0a95",
+        "string_rva": "0x162db87",
+        "text": "Soc Offset"
+      },
+      {
+        "rva": "0x9c0aeb",
+        "string_rva": "0x162db92",
+        "text": "Misc Offset"
+      },
+      {
+        "rva": "0x9c2a38",
+        "string_rva": "0x162dd46",
+        "text": "label_9"
+      },
+      {
+        "rva": "0x9c2ac5",
+        "string_rva": "0x162dd4e",
+        "text": "label_10"
+      },
+      {
+        "rva": "0x9c2c6c",
+        "string_rva": "0x162dd60",
+        "text": "label_14"
+      },
+      {
+        "rva": "0x9c2ea0",
+        "string_rva": "0x162dd7b",
+        "text": "label_42"
+      },
+      {
+        "rva": "0x9c2f2d",
+        "string_rva": "0x162dd84",
+        "text": "label_47"
+      },
+      {
+        "rva": "0x9c31e9",
+        "string_rva": "0x162dbfb",
+        "text": "lineEdit_2"
+      },
+      {
+        "rva": "0x9c3415",
+        "string_rva": "0x162dc1c",
+        "text": "lineEdit_7"
+      },
+      {
+        "rva": "0x9c7e5e",
+        "string_rva": "0x162e2fd",
+        "text": "Applied!"
+      },
+      {
+        "rva": "0x9c7e6f",
+        "string_rva": "0x15ea1e4",
+        "text": "Write"
+      }
+    ],
+    "factor": {
+      "rva": "0x1620910",
+      "bytes": "0000000000400f40",
+      "mV_per_count": 3.90625
+    }
+  },
+  "scope": "Fallback tr5_mb on the pinned Linux image. The original selector, readers, first Apply and refresh consume named in-memory telemetry and ordinary voltage edits.",
+  "original_voltage_layout": {
+    "VSOC": {
+      "zero_based_row": 1,
+      "readback": "label_9",
+      "caption_ui": "0x68",
+      "value_ui": "0xd8",
+      "edit_ui": "0x148",
+      "add_widget_rvas": [
+        "0x9c232f",
+        "0x9c2a96",
+        "0x9c3247"
+      ],
+      "translate_widget_range": [
+        "0x9c07fd",
+        "0x9c0824"
+      ]
+    },
+    "VDDIO": {
+      "zero_based_row": 2,
+      "readback": "label_10",
+      "caption_ui": "0x70",
+      "value_ui": "0xe0",
+      "edit_ui": "0x150",
+      "add_widget_rvas": [
+        "0x9c23ad",
+        "0x9c2b23",
+        "0x9c32d2"
+      ],
+      "translate_widget_range": [
+        "0x9c084c",
+        "0x9c0870"
+      ]
+    },
+    "MC Volt": {
+      "zero_based_row": 5,
+      "readback": "label_14",
+      "caption_ui": "0x88",
+      "value_ui": "0xf8",
+      "edit_ui": "0x168",
+      "add_widget_rvas": [
+        "0x9c2539",
+        "0x9c2cca",
+        "0x9c3473"
+      ],
+      "translate_widget_range": [
+        "0x9c0933",
+        "0x9c095a"
+      ]
+    },
+    "Soc Offset": {
+      "zero_based_row": 9,
+      "readback": "label_42",
+      "caption_ui": "0xa8",
+      "value_ui": "0x118",
+      "edit_ui": "0x188",
+      "add_widget_rvas": [
+        "0x9c2755",
+        "0x9c2efe",
+        "0x9c369f"
+      ],
+      "translate_widget_range": [
+        "0x9c0a80",
+        "0x9c0aae"
+      ]
+    },
+    "Misc Offset": {
+      "zero_based_row": 10,
+      "readback": "label_47",
+      "caption_ui": "0xb0",
+      "value_ui": "0x120",
+      "edit_ui": "0x190",
+      "add_widget_rvas": [
+        "0x9c27dc",
+        "0x9c2f8b",
+        "0x9c372a"
+      ],
+      "translate_widget_range": [
+        "0x9c0ad6",
+        "0x9c0b04"
+      ]
+    }
+  },
+  "findings": {
+    "source_selection": "Probe 0x6c gates an independent parent class 0x789 at 0x6c. The standalone vrm1928 always has AMD address 0x40, word mode and offset factor 3.90625. Presence selects standalone page 0 for VSOC/Soc Offset. Absence selects the first parent second-rail getters. Both routes read standalone page 1 for MC Volt.",
+    "backend": "The original constructor store at 0x25d1f1 zeroes the +0x58 dword on both AMD objects. Across both ordinary and engineering-sample identity replies the complete constructor returns mode zero. The engineering-sample branch changes +0x90 to 2, distinct from +0x58. Exactly 1 at +0x58 selects RW_MMIO_AMD::SmbusExecute at 0x231a20. The page-byte write, voltage/offset word read and voltage word write carry operation IDs 5/6/7 and lengths 1/2/2. A zero service status gives wrapper success. Slots trust the supplied ordinary telemetry word.",
+    "display": "The original voltage area has an MV caption. Each selected numeric readback is rendered in base 10 without a suffix. Voltage words scale by 125/32 mV/count and truncate toward zero. A high-bit offset uses the complement of its low 16 bits and negates before scaling; 0xffff gives 0, 0xfffe gives -3. The VSOC pair displays voltage with zero offset if voltage is 751..2299 or the decoded offset is zero. Otherwise it displays zero voltage and the decoded offset. MC Volt directly displays its independent page-1 word.",
+    "third_controller": "The 0x789 wrapper forces the third device at 0x6c into CD mode. With the ordinary AMD zero GNR flag, VDDIO uses page 0, CD reply bytes 2:4, low 12 bits, zero maps to zero and other codes map to (code+49)*5 mV. Misc Offset instead reads page 1 word 0x23, uses the constructed 125/32 mV/count and the complement for negative raw values. Both reach their own Qt decimal setters without the VSOC suppression.",
+    "apply": "The 0x6c-present first Apply reads lineEdit_2 (VSOC) and lineEdit_7 (MC Volt). Each nonempty normal edit writes trunc(mV*32/125) on its own page. The original 'Applied!' acknowledgement precedes refresh. The refreshed number is truncated again from the stored word; e.g. 1001 mV becomes word 256 and reads back 1000 mV. MC Volt is displayed directly even when the SoC pair suppresses its voltage."
+  },
+  "labels": {
+    "label_9": {
+      "ui_offset": "0xd8",
+      "caption": "VSOC"
+    },
+    "label_10": {
+      "ui_offset": "0xe0",
+      "caption": "VDDIO"
+    },
+    "label_14": {
+      "ui_offset": "0xf8",
+      "caption": "MC Volt"
+    },
+    "label_42": {
+      "ui_offset": "0x118",
+      "caption": "Soc Offset"
+    },
+    "label_47": {
+      "ui_offset": "0x120",
+      "caption": "Misc Offset"
+    }
+  },
+  "constructor_observations": [
+    {
+      "probe_6c": false,
+      "is_tr5_es": false,
+      "panel_and_standalone_mode": [
+        0,
+        0
+      ],
+      "panel_and_standalone_field_90": [
+        255,
+        255
+      ]
+    },
+    {
+      "probe_6c": false,
+      "is_tr5_es": true,
+      "panel_and_standalone_mode": [
+        0,
+        0
+      ],
+      "panel_and_standalone_field_90": [
+        2,
+        2
+      ]
+    },
+    {
+      "probe_6c": true,
+      "is_tr5_es": false,
+      "panel_and_standalone_mode": [
+        0,
+        0
+      ],
+      "panel_and_standalone_field_90": [
+        255,
+        255
+      ]
+    },
+    {
+      "probe_6c": true,
+      "is_tr5_es": true,
+      "panel_and_standalone_mode": [
+        0,
+        0
+      ],
+      "panel_and_standalone_field_90": [
+        2,
+        2
+      ]
+    }
+  ],
+  "service_status_observations": [
+    {
+      "operation": "select",
+      "service_status": "0x0",
+      "wrapper_boolean": true
+    },
+    {
+      "operation": "select",
+      "service_status": "0x1",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "select",
+      "service_status": "0x5",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "select",
+      "service_status": "0x8000000000000001",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "read-voltage",
+      "service_status": "0x0",
+      "wrapper_boolean": true
+    },
+    {
+      "operation": "read-voltage",
+      "service_status": "0x1",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "read-voltage",
+      "service_status": "0x5",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "read-voltage",
+      "service_status": "0x8000000000000001",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "write-voltage",
+      "service_status": "0x0",
+      "wrapper_boolean": true
+    },
+    {
+      "operation": "write-voltage",
+      "service_status": "0x1",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "write-voltage",
+      "service_status": "0x5",
+      "wrapper_boolean": false
+    },
+    {
+      "operation": "write-voltage",
+      "service_status": "0x8000000000000001",
+      "wrapper_boolean": false
+    }
+  ],
+  "groups": {
+    "probe_and_exact_backend": {
+      "cases": 8,
+      "typed_amd_callbacks_completed": 32,
+      "typed_third_events": 24,
+      "selected_label_setters": 40
+    },
+    "independent_readback_words": {
+      "cases": 112,
+      "typed_amd_callbacks_completed": 672,
+      "typed_third_events": 672,
+      "selected_label_setters": 560
+    },
+    "absent_parent_returns": {
+      "cases": 16,
+      "typed_amd_callbacks_completed": 32,
+      "typed_third_events": 0,
+      "selected_label_setters": 80
+    },
+    "ordinary_first_apply": {
+      "cases": 22,
+      "typed_amd_callbacks_completed": 200,
+      "typed_third_events": 132,
+      "selected_label_setters": 110
+    },
+    "typed_normal_prefix": {
+      "cases": 10,
+      "typed_amd_callbacks_completed": 38,
+      "typed_third_events": 0,
+      "selected_label_setters": 0
+    }
+  },
+  "examples": {
+    "route-0-0": {
+      "case": "route-0-0",
+      "present_6c": false,
+      "backend_selector": 0,
+      "input": {
+        "soc_word": 257,
+        "soc_offset_word": 2,
+        "mc_word": 346,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "1051",
+          "label_10": "1175",
+          "label_14": "1351",
+          "label_42": "0",
+          "label_47": "-11"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "register",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "register",
+            "read-voltage",
+            1,
+            346
+          ]
+        ],
+        "typed_third": [],
+        "final_voltage_words": [
+          257,
+          346
+        ],
+        "held": null
+      }
+    },
+    "route-1-1": {
+      "case": "route-1-1",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 257,
+        "soc_offset_word": 2,
+        "mc_word": 346,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "1003",
+          "label_10": "1300",
+          "label_14": "1351",
+          "label_42": "0",
+          "label_47": "-3"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            257
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            2
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            1,
+            346
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            41171
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            65534
+          ]
+        ],
+        "final_voltage_words": [
+          257,
+          346
+        ],
+        "held": null
+      }
+    },
+    "words-1-192-65534-233": {
+      "case": "words-1-192-65534-233",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 192,
+        "soc_offset_word": 65534,
+        "mc_word": 233,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65528,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "0",
+          "label_10": "1300",
+          "label_14": "910",
+          "label_42": "-3",
+          "label_47": "-27"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            192
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            65534
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            1,
+            233
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            41171
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            65528
+          ]
+        ],
+        "final_voltage_words": [
+          192,
+          233
+        ],
+        "held": null
+      }
+    },
+    "words-1-193-1-347": {
+      "case": "words-1-193-1-347",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 193,
+        "soc_offset_word": 1,
+        "mc_word": 347,
+        "vddio_reply_word": 0,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "753",
+          "label_10": "0",
+          "label_14": "1355",
+          "label_42": "0",
+          "label_47": "-3"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            193
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            1,
+            347
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            0
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            65534
+          ]
+        ],
+        "final_voltage_words": [
+          193,
+          347
+        ],
+        "held": null
+      }
+    },
+    "words-1-588-1-233": {
+      "case": "words-1-588-1-233",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 588,
+        "soc_offset_word": 1,
+        "mc_word": 233,
+        "vddio_reply_word": 0,
+        "misc_offset_word": 0,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "2296",
+          "label_10": "0",
+          "label_14": "910",
+          "label_42": "0",
+          "label_47": "0"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            588
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            1,
+            233
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            0
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            0
+          ]
+        ],
+        "final_voltage_words": [
+          588,
+          233
+        ],
+        "held": null
+      }
+    },
+    "words-1-589-65535-347": {
+      "case": "words-1-589-65535-347",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 589,
+        "soc_offset_word": 65535,
+        "mc_word": 347,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 1,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "2300",
+          "label_10": "1300",
+          "label_14": "1355",
+          "label_42": "0",
+          "label_47": "3"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            589
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            65535
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            1,
+            347
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            41171
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            1
+          ]
+        ],
+        "final_voltage_words": [
+          589,
+          347
+        ],
+        "held": null
+      }
+    },
+    "apply-0-None-1000": {
+      "case": "apply-0-None-1000",
+      "present_6c": true,
+      "backend_selector": 0,
+      "input": {
+        "soc_word": 257,
+        "soc_offset_word": 2,
+        "mc_word": 346,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        1000
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "1003",
+          "label_10": "1300",
+          "label_14": "1000",
+          "label_42": "0",
+          "label_47": "-3"
+        },
+        "sequence": [
+          "Applied!",
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "apply",
+            "register",
+            "select",
+            0,
+            1
+          ],
+          [
+            "apply",
+            "register",
+            "write-voltage",
+            1,
+            256
+          ],
+          [
+            "refresh",
+            "register",
+            "select",
+            1,
+            0
+          ],
+          [
+            "refresh",
+            "register",
+            "read-voltage",
+            0,
+            257
+          ],
+          [
+            "refresh",
+            "register",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "register",
+            "read-offset",
+            0,
+            2
+          ],
+          [
+            "refresh",
+            "register",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "register",
+            "read-voltage",
+            1,
+            256
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            41171
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            65534
+          ]
+        ],
+        "final_voltage_words": [
+          257,
+          256
+        ],
+        "held": null
+      }
+    },
+    "apply-1-1001-1301": {
+      "case": "apply-1-1001-1301",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 257,
+        "soc_offset_word": 2,
+        "mc_word": 346,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        1001,
+        1301
+      ],
+      "pause_before": null,
+      "observed": {
+        "labels": {
+          "label_9": "1000",
+          "label_10": "1300",
+          "label_14": "1300",
+          "label_42": "0",
+          "label_47": "-3"
+        },
+        "sequence": [
+          "Applied!",
+          "refresh",
+          "clock1",
+          "clock0",
+          "label_9",
+          "label_10",
+          "label_14",
+          "label_42",
+          "label_47"
+        ],
+        "typed_amd": [
+          [
+            "apply",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "apply",
+            "SmbusExecute",
+            "write-voltage",
+            0,
+            256
+          ],
+          [
+            "apply",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "apply",
+            "SmbusExecute",
+            "write-voltage",
+            1,
+            333
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            1,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            256
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            2
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            1,
+            333
+          ]
+        ],
+        "typed_third": [
+          [
+            "select",
+            0
+          ],
+          [
+            "request"
+          ],
+          [
+            "read-voltage",
+            41171
+          ],
+          [
+            "clear"
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "read-offset",
+            65534
+          ]
+        ],
+        "final_voltage_words": [
+          256,
+          333
+        ],
+        "held": null
+      }
+    },
+    "hold-1-read-offset-0": {
+      "case": "hold-1-read-offset-0",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 257,
+        "soc_offset_word": 2,
+        "mc_word": 346,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        null,
+        null
+      ],
+      "pause_before": [
+        "read-offset",
+        0
+      ],
+      "observed": {
+        "labels": {
+          "label_9": "previous",
+          "label_10": "previous",
+          "label_14": "previous",
+          "label_42": "previous",
+          "label_47": "previous"
+        },
+        "sequence": [
+          "refresh",
+          "clock1",
+          "clock0"
+        ],
+        "typed_amd": [
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            257
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ]
+        ],
+        "typed_third": [],
+        "final_voltage_words": [
+          257,
+          346
+        ],
+        "held": [
+          "refresh",
+          "SmbusExecute",
+          "read-offset",
+          0
+        ]
+      }
+    },
+    "apply-hold-1": {
+      "case": "apply-hold-1",
+      "present_6c": true,
+      "backend_selector": 1,
+      "input": {
+        "soc_word": 257,
+        "soc_offset_word": 2,
+        "mc_word": 346,
+        "vddio_reply_word": 41171,
+        "misc_offset_word": 65534,
+        "alternate_soc_mv": 1051,
+        "alternate_offset_mv": 17,
+        "alternate_vddio_mv": 1175,
+        "alternate_misc_offset_mv": -11
+      },
+      "edit_mv": [
+        1001,
+        1301
+      ],
+      "pause_before": [
+        "read-voltage",
+        1
+      ],
+      "observed": {
+        "labels": {
+          "label_9": "previous",
+          "label_10": "previous",
+          "label_14": "previous",
+          "label_42": "previous",
+          "label_47": "previous"
+        },
+        "sequence": [
+          "Applied!",
+          "refresh",
+          "clock1",
+          "clock0"
+        ],
+        "typed_amd": [
+          [
+            "apply",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "apply",
+            "SmbusExecute",
+            "write-voltage",
+            0,
+            256
+          ],
+          [
+            "apply",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ],
+          [
+            "apply",
+            "SmbusExecute",
+            "write-voltage",
+            1,
+            333
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            1,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-voltage",
+            0,
+            256
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            0
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "read-offset",
+            0,
+            2
+          ],
+          [
+            "refresh",
+            "SmbusExecute",
+            "select",
+            0,
+            1
+          ]
+        ],
+        "typed_third": [],
+        "final_voltage_words": [
+          256,
+          333
+        ],
+        "held": [
+          "refresh",
+          "SmbusExecute",
+          "read-voltage",
+          1
+        ]
+      }
+    }
+  },
+  "counts": {
+    "original_window_scenarios": 168,
+    "original_complete_slot_runs": 158,
+    "original_paused_slot_prefixes": 10,
+    "original_panel_constructors": 4,
+    "nested_original_amd_constructors": 8,
+    "original_selector_initializer": 1,
+    "original_status_tail_runs": 12,
+    "instruction_anchors": 71,
+    "verified_function_spans": 20,
+    "verified_qt_strings": 15,
+    "selected_row_triplets": 5
+  },
+  "comparison_sha256": "5c2fcad613e08777feca9ac3277d1b2cbd66abcbef548a5781654f16700112d4",
+  "boundaries": [
+    "No original executable process or driver was started. The service and register backend receive typed memory-only operations on the fixed 0x40 object. The original mode-one wrapper executes before and after the mocked service; the register path ends at its first taken body boundary and resumes the caller from that abstract completion.",
+    "The sparse replay runs the original panel, AMD, parent and third-controller constructors. Qt setup, the AMD base-class initializer, constructor configuration containers, board-identity replies, unrelated parent initializers/address setting, other sensors, allocation, log2 and string formatting are bounded fixtures. The embedded and standalone AMD constructors both run through return with each ES reply. The selector store also executes once in isolation. The 6c-present readers, normal voltage conversions, controller choices, numeric arguments and downstream label destinations execute their original instructions.",
+    "The five label setters are observed with simulated Qt objects. The two bounded positive decimal edit values are parsed at the Qt conversion boundary. Empty or individual edits are separately visited. The previous label state during an unreturned typed callback is a replay prefix, independent of hardware error semantics.",
+    "Real-board activation of mode one, device identity, voltage calibration, transport timing and faults require operator evidence. The absent-route parent voltage and offset replies are fixture inputs. Third-controller data and the GNR flag are inputs on the AMD startup path. The third-controller voltage block is always four bytes. The main tr5_mb2 window and Windows PE have distinct ownership."
+  ]
+}

@@ -1,0 +1,4520 @@
+{
+  "schema": "octool.r7.w790-c.original.v1",
+  "platform": "W790",
+  "track": "C",
+  "baseline": "ef08469",
+  "panel": "w790_vrm_module",
+  "sources": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "image_base": "0x0",
+      "spans": {
+        "dialog": {
+          "rva": "0xa353f0",
+          "bytes": 7526,
+          "sha256": "a8d25e5af240195b4de61322a1402c2b1029894d38f9beb6f766a1c6825b2e03"
+        },
+        "vrm152c": {
+          "rva": "0x3b6da0",
+          "bytes": 1026,
+          "sha256": "7c91a15be45dc85b7f8b6816e70d32ea08077666d5b67d861c261f584a970c2e"
+        },
+        "vrm1528": {
+          "rva": "0x3b7e80",
+          "bytes": 1026,
+          "sha256": "8c7dfef0f2865ab1e01b81e9fdf7cc0f858922dcc3c1bfbdfc7df9ce8053aba1"
+        },
+        "mode_byte_reader": {
+          "rva": "0x3a4180",
+          "bytes": 207,
+          "sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49"
+        },
+        "refresh": {
+          "rva": "0xa34860",
+          "bytes": 2959,
+          "sha256": "95c79ba537b60b84be3b9d670df5d0f2543115cc142a751c81010e882ea5734f"
+        },
+        "read_settings_152c": {
+          "rva": "0x3d3690",
+          "bytes": 2523,
+          "sha256": "972daf4a8eff0ed02f8e1038fa0275b4b0cdb147cf0d5745e2600d8ab617d03c"
+        },
+        "read_settings_1528": {
+          "rva": "0x3d2cb0",
+          "bytes": 2523,
+          "sha256": "e01b4c691ed8fcd196b96f483182ec3b577a3b7b9927975521faff4e5c030cab"
+        }
+      },
+      "instruction_windows": {
+        "0xa35440": {
+          "role": "construct",
+          "hex": "e85b1998ff",
+          "asm": "call 0x3b6da0"
+        },
+        "0xa35454": {
+          "role": "construct",
+          "hex": "e8272a98ff",
+          "asm": "call 0x3b7e80"
+        },
+        "0xa35459": {
+          "role": "after_controllers",
+          "hex": "bf30030000",
+          "asm": "mov edi, 0x330"
+        },
+        "0xa3695a": {
+          "role": "first_refresh",
+          "hex": "e801dfffff",
+          "asm": "call 0xa34860"
+        },
+        "0x3b716d": {
+          "role": "select",
+          "hex": "e8fed5feff",
+          "asm": "call 0x3a4770"
+        },
+        "0x3b824d": {
+          "role": "select",
+          "hex": "e81ec5feff",
+          "asm": "call 0x3a4770"
+        },
+        "0x3b717a": {
+          "role": "read",
+          "hex": "e801d0feff",
+          "asm": "call 0x3a4180"
+        },
+        "0x3b825a": {
+          "role": "read",
+          "hex": "e821bffeff",
+          "asm": "call 0x3a4180"
+        },
+        "0x3b7187": {
+          "role": "exponent",
+          "hex": "83cae0",
+          "asm": "or edx, 0xffffffe0"
+        },
+        "0x3b8267": {
+          "role": "exponent",
+          "hex": "83cae0",
+          "asm": "or edx, 0xffffffe0"
+        },
+        "0x3b7193": {
+          "role": "store_exponent",
+          "hex": "8993d0010000",
+          "asm": "mov dword ptr [rbx + 0x1d0], edx"
+        },
+        "0x3b8273": {
+          "role": "store_exponent",
+          "hex": "8993d0010000",
+          "asm": "mov dword ptr [rbx + 0x1d0], edx"
+        },
+        "0x3b718a": {
+          "role": "store_format",
+          "hex": "8903",
+          "asm": "mov dword ptr [rbx], eax"
+        },
+        "0x3b826a": {
+          "role": "store_format",
+          "hex": "8903",
+          "asm": "mov dword ptr [rbx], eax"
+        },
+        "0x3b71a1": {
+          "role": "ret",
+          "hex": "c3",
+          "asm": "ret"
+        },
+        "0x3b8281": {
+          "role": "ret",
+          "hex": "c3",
+          "asm": "ret"
+        },
+        "0x3d37e3": {
+          "role": "scaled_mv",
+          "hex": "f20f11442410",
+          "asm": "movsd qword ptr [rsp + 0x10], xmm0"
+        },
+        "0x3d388b": {
+          "role": "scaled_mv",
+          "hex": "f20f11442418",
+          "asm": "movsd qword ptr [rsp + 0x18], xmm0"
+        },
+        "0x3d2e03": {
+          "role": "scaled_mv",
+          "hex": "f20f11442410",
+          "asm": "movsd qword ptr [rsp + 0x10], xmm0"
+        },
+        "0x3d2eab": {
+          "role": "scaled_mv",
+          "hex": "f20f11442418",
+          "asm": "movsd qword ptr [rsp + 0x18], xmm0"
+        }
+      },
+      "voltage_widgets": [
+        [
+          {
+            "name": "lineEdit",
+            "ui_offset": "0xe0",
+            "store_rva": "0xa3020f",
+            "name_rva": "0xa3021b",
+            "literal_rva": "0x162dbf2"
+          },
+          {
+            "name": "lineEdit_2",
+            "ui_offset": "0xf8",
+            "store_rva": "0xa3039a",
+            "name_rva": "0xa303a6",
+            "literal_rva": "0x162dbfb"
+          }
+        ],
+        [
+          {
+            "name": "lineEdit_4",
+            "ui_offset": "0x28",
+            "store_rva": "0xa2f6d7",
+            "name_rva": "0xa2f6e0",
+            "literal_rva": "0x162dc11"
+          },
+          {
+            "name": "lineEdit_5",
+            "ui_offset": "0x40",
+            "store_rva": "0xa2f83b",
+            "name_rva": "0xa2f844",
+            "literal_rva": "0x162deaa"
+          }
+        ],
+        [
+          {
+            "name": "lineEdit_10",
+            "ui_offset": "0x280",
+            "store_rva": "0xa31dc4",
+            "name_rva": "0xa31dd0",
+            "literal_rva": "0x162de89"
+          },
+          {
+            "name": "lineEdit_11",
+            "ui_offset": "0x298",
+            "store_rva": "0xa31f4f",
+            "name_rva": "0xa31f5b",
+            "literal_rva": "0x162de95"
+          }
+        ],
+        [
+          {
+            "name": "lineEdit_7",
+            "ui_offset": "0x1b8",
+            "store_rva": "0xa310a2",
+            "name_rva": "0xa310ae",
+            "literal_rva": "0x162dc1c"
+          },
+          {
+            "name": "lineEdit_8",
+            "ui_offset": "0x1d0",
+            "store_rva": "0xa3122d",
+            "name_rva": "0xa31239",
+            "literal_rva": "0x162dcb1"
+          }
+        ]
+      ]
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "spans": {
+        "dialog": {
+          "rva": "0xd5f260",
+          "bytes": 4655,
+          "sha256": "6fe9750a3cdddeba34ec3db583d2971f9fa761038c5fddf44ccb974c449df0e1"
+        },
+        "vrm152c": {
+          "rva": "0x3f4700",
+          "bytes": 1155,
+          "sha256": "d34cc104c1271b3dd6742304d2a9de3d6eb3fe4e7fe377e0143c91f0e19164fc"
+        },
+        "vrm1528": {
+          "rva": "0x3f4270",
+          "bytes": 1155,
+          "sha256": "23205b6c4b4f59ec83c56644d4563941e0ad4ccf0671b3be8d9d336a8d3e122a"
+        },
+        "mode_byte_reader": {
+          "rva": "0x28db10",
+          "bytes": 235,
+          "sha256": "9a53312216754a3a61dce6ce191adde8793b985cbd3ba8d565d95209747cdb0d"
+        },
+        "refresh": {
+          "rva": "0xd61090",
+          "bytes": 2033,
+          "sha256": "86cbe809b6861d83ca605dd3f07e45de95c51e73e2fa366902afa7b4eda9eab0"
+        },
+        "read_settings": {
+          "rva": "0x441270",
+          "bytes": 3143,
+          "sha256": "b8ed8e4ec4a992f11f5c098869617336f10fe0772afe44511e854a3d49811ca2"
+        }
+      },
+      "instruction_windows": {
+        "0xd5f2aa": {
+          "role": "construct",
+          "hex": "e8515469ff",
+          "asm": "call 0x1403f4700"
+        },
+        "0xd5f2b7": {
+          "role": "construct",
+          "hex": "e8b44f69ff",
+          "asm": "call 0x1403f4270"
+        },
+        "0xd5f2bc": {
+          "role": "after_controllers",
+          "hex": "90",
+          "asm": "nop"
+        },
+        "0xd60467": {
+          "role": "first_refresh",
+          "hex": "e8240c0000",
+          "asm": "call 0x140d61090"
+        },
+        "0x3f4b41": {
+          "role": "select",
+          "hex": "e8aa99e9ff",
+          "asm": "call 0x14028e4f0"
+        },
+        "0x3f46b1": {
+          "role": "select",
+          "hex": "e83a9ee9ff",
+          "asm": "call 0x14028e4f0"
+        },
+        "0x3f4b4e": {
+          "role": "read",
+          "hex": "e8bd8fe9ff",
+          "asm": "call 0x14028db10"
+        },
+        "0x3f46be": {
+          "role": "read",
+          "hex": "e84d94e9ff",
+          "asm": "call 0x14028db10"
+        },
+        "0x3f4b5b": {
+          "role": "exponent",
+          "hex": "83e820",
+          "asm": "sub eax, 0x20"
+        },
+        "0x3f46cb": {
+          "role": "exponent",
+          "hex": "83e820",
+          "asm": "sub eax, 0x20"
+        },
+        "0x3f4b5e": {
+          "role": "store_exponent",
+          "hex": "8983d0010000",
+          "asm": "mov dword ptr [rbx + 0x1d0], eax"
+        },
+        "0x3f46ce": {
+          "role": "store_exponent",
+          "hex": "8983d0010000",
+          "asm": "mov dword ptr [rbx + 0x1d0], eax"
+        },
+        "0x3f4b71": {
+          "role": "store_format",
+          "hex": "890b",
+          "asm": "mov dword ptr [rbx], ecx"
+        },
+        "0x3f46e1": {
+          "role": "store_format",
+          "hex": "890b",
+          "asm": "mov dword ptr [rbx], ecx"
+        },
+        "0x3f4b82": {
+          "role": "ret",
+          "hex": "c3",
+          "asm": "ret"
+        },
+        "0x3f46f2": {
+          "role": "ret",
+          "hex": "c3",
+          "asm": "ret"
+        },
+        "0x4413dd": {
+          "role": "scaled_mv",
+          "hex": "f20f1145af",
+          "asm": "movsd qword ptr [rbp - 0x51], xmm0"
+        },
+        "0x441479": {
+          "role": "scaled_mv",
+          "hex": "f20f1145af",
+          "asm": "movsd qword ptr [rbp - 0x51], xmm0"
+        }
+      },
+      "voltage_widgets": [
+        [
+          {
+            "name": "lineEdit",
+            "ui_offset": "0xe0",
+            "store_rva": "0xd6315c",
+            "name_rva": "0xd63167",
+            "literal_rva": "0xffdef8"
+          },
+          {
+            "name": "lineEdit_2",
+            "ui_offset": "0xf8",
+            "store_rva": "0xd632e8",
+            "name_rva": "0xd632f3",
+            "literal_rva": "0xffdf08"
+          }
+        ],
+        [
+          {
+            "name": "lineEdit_4",
+            "ui_offset": "0x28",
+            "store_rva": "0xd625a5",
+            "name_rva": "0xd625ad",
+            "literal_rva": "0xffdf28"
+          },
+          {
+            "name": "lineEdit_5",
+            "ui_offset": "0x40",
+            "store_rva": "0xd6271e",
+            "name_rva": "0xd62726",
+            "literal_rva": "0xffdf38"
+          }
+        ],
+        [
+          {
+            "name": "lineEdit_10",
+            "ui_offset": "0x280",
+            "store_rva": "0xd64ceb",
+            "name_rva": "0xd64cf6",
+            "literal_rva": "0xffddd8"
+          },
+          {
+            "name": "lineEdit_11",
+            "ui_offset": "0x298",
+            "store_rva": "0xd64e7e",
+            "name_rva": "0xd64e89",
+            "literal_rva": "0xffdde8"
+          }
+        ],
+        [
+          {
+            "name": "lineEdit_7",
+            "ui_offset": "0x1b8",
+            "store_rva": "0xd63fd2",
+            "name_rva": "0xd63fdd",
+            "literal_rva": "0xffdf58"
+          },
+          {
+            "name": "lineEdit_8",
+            "ui_offset": "0x1d0",
+            "store_rva": "0xd6415a",
+            "name_rva": "0xd64165",
+            "literal_rva": "0xffddb8"
+          }
+        ]
+      ]
+    }
+  },
+  "hardware_accessed": false,
+  "new_over_r6": "R6 supplied two exponent members. These runs construct both controllers and consume those same objects in the first refresh.",
+  "mode_probe": {
+    "device_order": [
+      190,
+      188
+    ],
+    "object_offsets": [
+      "0x30",
+      "0x230"
+    ],
+    "command": 32,
+    "requested_page": 0,
+    "format": "byte >> 5",
+    "exponent": "(byte & 31) - 32",
+    "range": [
+      -32,
+      -1
+    ],
+    "storage": {
+      "format": "this+0x0",
+      "exponent": "this+0x1d0"
+    },
+    "page_behavior": "One mode sample per device before setupUi. Each refresh page consumes the stored device exponent.",
+    "refusal": "After the selector returns, both original callers read VOUT_MODE without testing a success result. A typed refusal keeps the modeled device's selected page.",
+    "missing_scalar": "An unreturned typed byte suspends the replay before the helper's data register returns. There is no byte-vector length at this boundary."
+  },
+  "first_refresh": {
+    "read_commands_min_max": [
+      43,
+      36
+    ],
+    "row_titles": [
+      "VCore_1.8V_In",
+      "FIVRA_1.8V_In",
+      "FAON_1.0v_In",
+      "EHV_1.8v_In"
+    ],
+    "widget_pairs_min_max": [
+      [
+        "lineEdit",
+        "lineEdit_2"
+      ],
+      [
+        "lineEdit_4",
+        "lineEdit_5"
+      ],
+      [
+        "lineEdit_10",
+        "lineEdit_11"
+      ],
+      [
+        "lineEdit_7",
+        "lineEdit_8"
+      ]
+    ],
+    "calibrated_values": "Unsigned word times 2**exponent, times 1000, with scalar float multiplications then widening. The readout records that original intermediate before formatting.",
+    "display": "The original UI truncates mV to integer text. FAON and EHV publish VCore and FIVRA values after their own device's read completes."
+  },
+  "legacy_quirk": [
+    "w790_dialog_vout_exponent_always_negative",
+    "w790_dialog_single_mode_scales_both_pages",
+    "w790_dialog_bc_rows_display_be"
+  ],
+  "differential_witnesses": {
+    "change_only_BE_probe_page": [
+      "normal-distinct",
+      "page-selection-01"
+    ],
+    "change_only_BC_probe_page": [
+      "normal-distinct",
+      "page-selection-10"
+    ],
+    "change_only_unused_page_one_modes": [
+      "normal-distinct",
+      "page-one-modes-do-not-recalibrate"
+    ],
+    "vary_format_preserving_exponents": [
+      "format-0",
+      "format-1",
+      "format-2",
+      "format-3",
+      "format-4",
+      "format-5",
+      "format-6",
+      "format-7"
+    ]
+  },
+  "counts": {
+    "builds": 2,
+    "paired_prefix_inputs": 256,
+    "paired_lifecycle_inputs": 23,
+    "original_entry_runs": 558,
+    "original_prefix_runs": 512,
+    "original_completed_dialogs": 40,
+    "original_waiting_mode_runs": 6,
+    "original_completed_controller_constructors": 1108,
+    "original_mode_byte_reader_entries": 1114,
+    "original_mode_status_reads": 1120,
+    "original_voltage_word_conversions": 320,
+    "original_named_voltage_setters": 320,
+    "ordered_refresh_events_across_builds": 3080
+  },
+  "byte_sweep": {
+    "be": "0..255",
+    "bc": "(73*be+19)&255",
+    "paired_observations_sha256": "73098ef617b118ef69ca2363dc0ff0ab4cb14945ff91b035d2f1307c297a3ab0"
+  },
+  "cases": [
+    {
+      "input": {
+        "name": "normal-distinct",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "normal-reversed-chip-calibration",
+        "mode_by_chip_and_page": [
+          [
+            23,
+            22
+          ],
+          [
+            24,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -9
+          ],
+          [
+            188,
+            0,
+            -8
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -9
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -8
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            500.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            750.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            533.203125
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            900.390625
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            1953.125
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            3035.15625
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            2738.28125
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            3171.875
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "500",
+          "lineEdit_2": "750",
+          "lineEdit_4": "533",
+          "lineEdit_5": "900",
+          "lineEdit_10": "500",
+          "lineEdit_11": "750",
+          "lineEdit_7": "533",
+          "lineEdit_8": "900"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "8b75f04e8d2210feebcd89b5903dcafaf7c2828fca29854299e8e7b7d958c940"
+      }
+    },
+    {
+      "input": {
+        "name": "page-one-modes-do-not-recalibrate",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            0
+          ],
+          [
+            23,
+            255
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "zero-low-five",
+        "mode_by_chip_and_page": [
+          [
+            0,
+            22
+          ],
+          [
+            96,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -32
+          ],
+          [
+            188,
+            3,
+            -32
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            0
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -32
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            96
+          ],
+          [
+            "calibrated",
+            188,
+            3,
+            -32
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            5.9604644775390625e-05
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            8.940696716308594e-05
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            6.356276571750641e-05
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            0.0001073349267244339
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            0.00011641532182693481
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            0.0001809094101190567
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            0.0001632142812013626
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            0.00018905848264694214
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "0",
+          "lineEdit_2": "0",
+          "lineEdit_4": "0",
+          "lineEdit_5": "0",
+          "lineEdit_10": "0",
+          "lineEdit_11": "0",
+          "lineEdit_7": "0",
+          "lineEdit_8": "0"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "b11bd22bbc459fdec72b8b33b2340bbd253b4c1b0e3b29b4d5f5c5a21c48e149"
+      }
+    },
+    {
+      "input": {
+        "name": "largest-negative-step",
+        "mode_by_chip_and_page": [
+          [
+            31,
+            22
+          ],
+          [
+            255,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -1
+          ],
+          [
+            188,
+            7,
+            -1
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            31
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -1
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            255
+          ],
+          [
+            "calibrated",
+            188,
+            7,
+            -1
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            2,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            3,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            3,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            36,
+            4,
+            2000.0
+          ],
+          [
+            188,
+            0,
+            43,
+            1,
+            500.0
+          ],
+          [
+            188,
+            0,
+            36,
+            2,
+            1000.0
+          ],
+          [
+            188,
+            1,
+            43,
+            2,
+            1000.0
+          ],
+          [
+            188,
+            1,
+            36,
+            4,
+            2000.0
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1500",
+          "lineEdit_5": "2000",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1500",
+          "lineEdit_8": "2000"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "6b9aa0c24c4f2fe7484072d9bf3a72cf1c5376751cdb0ee3d6ef47a1d25bf96b"
+      }
+    },
+    {
+      "input": {
+        "name": "fractional-millivolts",
+        "mode_by_chip_and_page": [
+          [
+            22,
+            0
+          ],
+          [
+            23,
+            0
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            1023,
+            1025
+          ],
+          [
+            1100,
+            1600
+          ],
+          [
+            512,
+            513
+          ],
+          [
+            691,
+            800
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -10
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            22
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -10
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            1023,
+            999.0234375
+          ],
+          [
+            190,
+            0,
+            36,
+            1025,
+            1000.9765625
+          ],
+          [
+            190,
+            1,
+            43,
+            1100,
+            1074.21875
+          ],
+          [
+            190,
+            1,
+            36,
+            1600,
+            1562.5
+          ],
+          [
+            188,
+            0,
+            43,
+            512,
+            1000.0
+          ],
+          [
+            188,
+            0,
+            36,
+            513,
+            1001.953125
+          ],
+          [
+            188,
+            1,
+            43,
+            691,
+            1349.609375
+          ],
+          [
+            188,
+            1,
+            36,
+            800,
+            1562.5
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "999",
+          "lineEdit_2": "1000",
+          "lineEdit_4": "1074",
+          "lineEdit_5": "1562",
+          "lineEdit_10": "999",
+          "lineEdit_11": "1000",
+          "lineEdit_7": "1074",
+          "lineEdit_8": "1562"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "6a558436d306a98220965423c4b02e21065f4d0016b577a5c805b1ffde5261e2"
+      }
+    },
+    {
+      "input": {
+        "name": "zero-and-full-words",
+        "mode_by_chip_and_page": [
+          [
+            17,
+            0
+          ],
+          [
+            18,
+            0
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            0,
+            65535
+          ],
+          [
+            32768,
+            65534
+          ],
+          [
+            0,
+            32767
+          ],
+          [
+            16384,
+            23803
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -15
+          ],
+          [
+            188,
+            0,
+            -14
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            17
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -15
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            18
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -14
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            0,
+            0.0
+          ],
+          [
+            190,
+            0,
+            36,
+            65535,
+            1999.969482421875
+          ],
+          [
+            190,
+            1,
+            43,
+            32768,
+            1000.0
+          ],
+          [
+            190,
+            1,
+            36,
+            65534,
+            1999.93896484375
+          ],
+          [
+            188,
+            0,
+            43,
+            0,
+            0.0
+          ],
+          [
+            188,
+            0,
+            36,
+            32767,
+            1999.93896484375
+          ],
+          [
+            188,
+            1,
+            43,
+            16384,
+            1000.0
+          ],
+          [
+            188,
+            1,
+            36,
+            23803,
+            1452.81982421875
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "0",
+          "lineEdit_2": "1999",
+          "lineEdit_4": "1000",
+          "lineEdit_5": "1999",
+          "lineEdit_10": "0",
+          "lineEdit_11": "1999",
+          "lineEdit_7": "1000",
+          "lineEdit_8": "1999"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "d89ae0f9ee510acd1c2e04ca431b13d47da19247d33f98f2976e95d87a26d9d3"
+      }
+    },
+    {
+      "input": {
+        "name": "ordinary-delayed-completion",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          1,
+          2
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          2,
+          3
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-0",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            247,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            7,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            247
+          ],
+          [
+            "calibrated",
+            188,
+            7,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-1",
+        "mode_by_chip_and_page": [
+          [
+            56,
+            22
+          ],
+          [
+            215,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            1,
+            -8
+          ],
+          [
+            188,
+            6,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            56
+          ],
+          [
+            "calibrated",
+            190,
+            1,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            215
+          ],
+          [
+            "calibrated",
+            188,
+            6,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-2",
+        "mode_by_chip_and_page": [
+          [
+            88,
+            22
+          ],
+          [
+            183,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            2,
+            -8
+          ],
+          [
+            188,
+            5,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            88
+          ],
+          [
+            "calibrated",
+            190,
+            2,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            183
+          ],
+          [
+            "calibrated",
+            188,
+            5,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-3",
+        "mode_by_chip_and_page": [
+          [
+            120,
+            22
+          ],
+          [
+            151,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            3,
+            -8
+          ],
+          [
+            188,
+            4,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            120
+          ],
+          [
+            "calibrated",
+            190,
+            3,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            151
+          ],
+          [
+            "calibrated",
+            188,
+            4,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-4",
+        "mode_by_chip_and_page": [
+          [
+            152,
+            22
+          ],
+          [
+            119,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            4,
+            -8
+          ],
+          [
+            188,
+            3,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            152
+          ],
+          [
+            "calibrated",
+            190,
+            4,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            119
+          ],
+          [
+            "calibrated",
+            188,
+            3,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-5",
+        "mode_by_chip_and_page": [
+          [
+            184,
+            22
+          ],
+          [
+            87,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            5,
+            -8
+          ],
+          [
+            188,
+            2,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            184
+          ],
+          [
+            "calibrated",
+            190,
+            5,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            87
+          ],
+          [
+            "calibrated",
+            188,
+            2,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-6",
+        "mode_by_chip_and_page": [
+          [
+            216,
+            22
+          ],
+          [
+            55,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            6,
+            -8
+          ],
+          [
+            188,
+            1,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            216
+          ],
+          [
+            "calibrated",
+            190,
+            6,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            55
+          ],
+          [
+            "calibrated",
+            188,
+            1,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "format-7",
+        "mode_by_chip_and_page": [
+          [
+            248,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            7,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            248
+          ],
+          [
+            "calibrated",
+            190,
+            7,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "page-selection-01",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          false,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -10
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            false,
+            1
+          ],
+          [
+            "read_mode",
+            190,
+            1,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            1,
+            22
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -10
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            250.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            375.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            266.6015625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            450.1953125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "250",
+          "lineEdit_2": "375",
+          "lineEdit_4": "266",
+          "lineEdit_5": "450",
+          "lineEdit_10": "250",
+          "lineEdit_11": "375",
+          "lineEdit_7": "266",
+          "lineEdit_8": "450"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "e57c4af51d2eeca46e1786308ca7042581740a60bf2dc78c8bc0ddb36bd274de"
+      }
+    },
+    {
+      "input": {
+        "name": "page-selection-10",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          false
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -7
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            false,
+            1
+          ],
+          [
+            "read_mode",
+            188,
+            1,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            1,
+            25
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -7
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            3906.25
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            6070.3125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            5476.5625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            6343.75
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "page-selection-00",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          false,
+          false
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -10
+          ],
+          [
+            188,
+            0,
+            -7
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            false,
+            1
+          ],
+          [
+            "read_mode",
+            190,
+            1,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            1,
+            22
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -10
+          ],
+          [
+            "select_zero",
+            188,
+            false,
+            1
+          ],
+          [
+            "read_mode",
+            188,
+            1,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            1,
+            25
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -7
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            250.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            375.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            266.6015625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            450.1953125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            3906.25
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            6070.3125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            5476.5625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            6343.75
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "250",
+          "lineEdit_2": "375",
+          "lineEdit_4": "266",
+          "lineEdit_5": "450",
+          "lineEdit_10": "250",
+          "lineEdit_11": "375",
+          "lineEdit_7": "266",
+          "lineEdit_8": "450"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "e57c4af51d2eeca46e1786308ca7042581740a60bf2dc78c8bc0ddb36bd274de"
+      }
+    },
+    {
+      "input": {
+        "name": "refusal-with-zero-already-selected",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          false,
+          false
+        ],
+        "initial_page": [
+          0,
+          0
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "returned",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            false,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            false,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            188,
+            0,
+            23
+          ],
+          [
+            "calibrated",
+            188,
+            0,
+            -9
+          ]
+        ],
+        "first_refresh_reached": true,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [
+          [
+            190,
+            0,
+            43,
+            256,
+            1000.0
+          ],
+          [
+            190,
+            0,
+            36,
+            384,
+            1500.0
+          ],
+          [
+            190,
+            1,
+            43,
+            273,
+            1066.40625
+          ],
+          [
+            190,
+            1,
+            36,
+            461,
+            1800.78125
+          ],
+          [
+            188,
+            0,
+            43,
+            500,
+            976.5625
+          ],
+          [
+            188,
+            0,
+            36,
+            777,
+            1517.578125
+          ],
+          [
+            188,
+            1,
+            43,
+            701,
+            1369.140625
+          ],
+          [
+            188,
+            1,
+            36,
+            812,
+            1585.9375
+          ]
+        ],
+        "voltage_edits": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        },
+        "refresh_events": 77,
+        "refresh_sha256": "1d154b867947eb78c9ddd294924ee49bf1d10de405c3983f1ccccb76021add95"
+      }
+    },
+    {
+      "input": {
+        "name": "await-first-mode",
+        "mode_by_chip_and_page": [
+          [
+            null,
+            22
+          ],
+          [
+            23,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "waiting-mode",
+        "controllers_device_format_exponent": [],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "waiting_mode",
+            190,
+            0
+          ]
+        ],
+        "first_refresh_reached": false,
+        "mode_status_reads": [
+          1
+        ],
+        "physical_device_page_command_word_mV": [],
+        "voltage_edits": {},
+        "refresh_events": 0,
+        "refresh_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "input": {
+        "name": "await-second-mode",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            null,
+            25
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          true
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "waiting-mode",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            188,
+            0,
+            32
+          ],
+          [
+            "waiting_mode",
+            188,
+            0
+          ]
+        ],
+        "first_refresh_reached": false,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [],
+        "voltage_edits": {},
+        "refresh_events": 0,
+        "refresh_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "input": {
+        "name": "await-retained-page",
+        "mode_by_chip_and_page": [
+          [
+            24,
+            22
+          ],
+          [
+            23,
+            null
+          ]
+        ],
+        "constructor_page_accepted": [
+          true,
+          false
+        ],
+        "initial_page": [
+          1,
+          1
+        ],
+        "busy_before_ready": [
+          0,
+          0
+        ],
+        "voltage_words": [
+          [
+            256,
+            384
+          ],
+          [
+            273,
+            461
+          ],
+          [
+            500,
+            777
+          ],
+          [
+            701,
+            812
+          ]
+        ]
+      },
+      "observation": {
+        "outcome": "waiting-mode",
+        "controllers_device_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ]
+        ],
+        "calibration_events": [
+          [
+            "select_zero",
+            190,
+            true,
+            0
+          ],
+          [
+            "read_mode",
+            190,
+            0,
+            32
+          ],
+          [
+            "mode_data",
+            190,
+            0,
+            24
+          ],
+          [
+            "calibrated",
+            190,
+            0,
+            -8
+          ],
+          [
+            "select_zero",
+            188,
+            false,
+            1
+          ],
+          [
+            "read_mode",
+            188,
+            1,
+            32
+          ],
+          [
+            "waiting_mode",
+            188,
+            1
+          ]
+        ],
+        "first_refresh_reached": false,
+        "mode_status_reads": [
+          1,
+          1
+        ],
+        "physical_device_page_command_word_mV": [],
+        "voltage_edits": {},
+        "refresh_events": 0,
+        "refresh_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  ],
+  "boundaries": [
+    "Fixed original ELF/PE bytes in Unicorn; no native driver, hardware, or output-voltage writes.",
+    "The original scalar byte reader runs to typed EC request/status/data callbacks. Busy waits use a clock callback.",
+    "Retaining a page on refusal and a missing mode byte are transport fixture conditions; the physical board's response is unknown.",
+    "setupUi supplies memory widgets at the offsets rechecked in both source images. Post-setup title, combo bootstrap, primary refresh and original setters' caller instructions execute. Qt widget methods and string formatting use typed callbacks.",
+    "Voltage word / CD telemetry, gate and page helpers are typed in-memory boundaries. Ordinary CD read requests return a complete four-byte reply.",
+    "Physical values here are binary computations from fixture words, not measurements; W790 board acceptance is pending."
+  ]
+}

@@ -1,0 +1,843 @@
+{
+  "schema": "octool.r7.x870e-c.v1",
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "R7 C",
+  "compared_baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "physical_core_binding_verified": false,
+  "counter_event_verified": false,
+  "timer_hz_verified": false,
+  "physical_units_verified": false,
+  "new_physical_units": {},
+  "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+  "sources": {
+    "smu": {
+      "file": "smu-62-54-body.bin",
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "ghidra_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+      "packed_sha256": "200a11e739ef49d29b7f58e728ec6b30e66f43da5672b4bf23e2e1ccce543413",
+      "capsule_offsets": [
+        "0x100200",
+        "0x5d0200"
+      ],
+      "windows": [
+        {
+          "purpose": "startup packet width",
+          "rva": "0x1d8aa",
+          "end_exclusive": "0x1d8ce",
+          "instructions": 12,
+          "sha256": "78ba5d2859501e977fd8e2d5086709ccccaf70fb7cd68b66ba4a52b3e131ca7f"
+        },
+        {
+          "purpose": "compact target ordinal",
+          "rva": "0x1d8e7",
+          "end_exclusive": "0x1d8f9",
+          "instructions": 6,
+          "sha256": "5ae2a569ee4278c5b0744eb6be732b89b8aa965fa2f903d45167ea863f2c5db6"
+        }
+      ]
+    },
+    "mp5": {
+      "file": "mp5-62-54-body.bin",
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "ghidra_listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf",
+      "packed_sha256": "332ab181f66b72203fe797e6119bab9215a11690cfe9b20aa214c3d4c09607ce",
+      "capsule_offsets": [
+        "0x184700",
+        "0x654700"
+      ],
+      "windows": [
+        {
+          "purpose": "per-core timer",
+          "rva": "0x2c1f4",
+          "end_exclusive": "0x2c203",
+          "instructions": 5,
+          "sha256": "03761819e2ae025fec4fb8761c8c60ceeff0b1a311eda4a094eff5ad7e8db993"
+        },
+        {
+          "purpose": "completion gates",
+          "rva": "0x2c258",
+          "end_exclusive": "0x2c267",
+          "instructions": 5,
+          "sha256": "b5a74b7a4b872623a31ebf951ef970d73c8f1b55bbe0d6b854690bdda8136b10"
+        },
+        {
+          "purpose": "30-word emptiness scan",
+          "rva": "0x2c2d0",
+          "end_exclusive": "0x2c2fd",
+          "instructions": 19,
+          "sha256": "7c0f4f325df3b3cb086b6c96b58135042c586660c55e0d8995d125c8072e2bcf"
+        },
+        {
+          "purpose": "nonempty scan branch",
+          "rva": "0x2c388",
+          "end_exclusive": "0x2c38e",
+          "instructions": 2,
+          "sha256": "9ebac050cea1141102837849e9fb80a74799941613bea6de5836c5b81e375080"
+        },
+        {
+          "purpose": "producer constants",
+          "rva": "0x2c39c",
+          "end_exclusive": "0x2c3e0",
+          "instructions": 24,
+          "sha256": "ebb6f54859beeed73e9c113477e6cfb95dbf64c1362cc46fb2c58fae20626460"
+        },
+        {
+          "purpose": "elapsed and gates",
+          "rva": "0x2c474",
+          "end_exclusive": "0x2c4d4",
+          "instructions": 33,
+          "sha256": "00c1e8930d5894abfce4d882d681d358bdd029e64273890892fe55885245a672"
+        },
+        {
+          "purpose": "counter deltas and output stores",
+          "rva": "0x2c54b",
+          "end_exclusive": "0x2c5ed",
+          "instructions": 54,
+          "sha256": "3d96f4cb594b705e5a3bc5d4ddebaa8c3c59bcd823375b641df9d731b602bae9"
+        },
+        {
+          "purpose": "gated zeros",
+          "rva": "0x2c61a",
+          "end_exclusive": "0x2c638",
+          "instructions": 10,
+          "sha256": "f2d7330f0734c043193b161fa0a3d6a6ce382daa5670761722ec07cc93e6b173"
+        },
+        {
+          "purpose": "target counter latch",
+          "rva": "0x2d59c",
+          "end_exclusive": "0x2d695",
+          "instructions": 86,
+          "sha256": "2fbec0c3cbf501bf8792f35936f9307becd51cf9845ffa95958f0a96b0dc399d"
+        },
+        {
+          "purpose": "target row 6 rate",
+          "rva": "0x2cae8",
+          "end_exclusive": "0x2cb6a",
+          "instructions": 45,
+          "sha256": "cafcd7d2598a22aad4b85854b93f45002fbd249968598ce203765346bceeb62b"
+        },
+        {
+          "purpose": "collection and one sample increment",
+          "rva": "0x2f370",
+          "end_exclusive": "0x2f536",
+          "instructions": 154,
+          "sha256": "c625095e9bf207d2ad5be3d53d1275d7a3241389df951a216f06f9f528cc79bb"
+        },
+        {
+          "purpose": "shared sample-count reciprocal",
+          "rva": "0x2f54c",
+          "end_exclusive": "0x2f56b",
+          "instructions": 11,
+          "sha256": "970d8f50fdc925d93b0c180212d21f1d5cec39b52f4967df4111975943a463d2"
+        },
+        {
+          "purpose": "shared normalization loop",
+          "rva": "0x2f56c",
+          "end_exclusive": "0x2f581",
+          "instructions": 7,
+          "sha256": "72ed6595111d427d88e4f01752567a9f7fc3f4d15856f46b46fdddded732eec0"
+        },
+        {
+          "purpose": "fixed core scatter",
+          "rva": "0x2f5db",
+          "end_exclusive": "0x2f604",
+          "instructions": 17,
+          "sha256": "ba89439a971152fd7c560c828ef6480705ab98661d493251d944b95110e0cd6a"
+        },
+        {
+          "purpose": "target scatter",
+          "rva": "0x2f604",
+          "end_exclusive": "0x2f657",
+          "instructions": 32,
+          "sha256": "60620d0ded867f5130a6ba051a6bf3785792bb554fa8b68d3b50f2331a75f6ff"
+        }
+      ],
+      "anchors": [
+        {
+          "rva": "0x2c285",
+          "bytes": "653101",
+          "instruction": "call8 0x0002d59c"
+        },
+        {
+          "rva": "0x2c2ec",
+          "bytes": "f22a4e",
+          "instruction": "l32i a15,a10,0x138"
+        },
+        {
+          "rva": "0x2c388",
+          "bytes": "d24c89",
+          "instruction": "s8i a13,a12,0x89"
+        },
+        {
+          "rva": "0x2c474",
+          "bytes": "d2242d",
+          "instruction": "l32i a13,a4,0xb4"
+        },
+        {
+          "rva": "0x2c482",
+          "bytes": "d2642e",
+          "instruction": "s32i a13,a4,0xb8"
+        },
+        {
+          "rva": "0x2c499",
+          "bytes": "56df17",
+          "instruction": "bnez a15,0x0002c61a"
+        },
+        {
+          "rva": "0x2c49f",
+          "bytes": "567217",
+          "instruction": "bnez a2,0x0002c61a"
+        },
+        {
+          "rva": "0x2c4b0",
+          "bytes": "a2642e",
+          "instruction": "s32i a10,a4,0xb8"
+        },
+        {
+          "rva": "0x2c566",
+          "bytes": "226444",
+          "instruction": "s32i a2,a4,0x110"
+        },
+        {
+          "rva": "0x2c569",
+          "bytes": "b3443d",
+          "instruction": "ssi f11,a4,0xf4"
+        },
+        {
+          "rva": "0x2c5c0",
+          "bytes": "226445",
+          "instruction": "s32i a2,a4,0x114"
+        },
+        {
+          "rva": "0x2c5ea",
+          "bytes": "b3443e",
+          "instruction": "ssi f11,a4,0xf8"
+        },
+        {
+          "rva": "0x2c623",
+          "bytes": "03443d",
+          "instruction": "ssi f0,a4,0xf4"
+        },
+        {
+          "rva": "0x2c626",
+          "bytes": "03443e",
+          "instruction": "ssi f0,a4,0xf8"
+        },
+        {
+          "rva": "0x2d5c8",
+          "bytes": "e224cd",
+          "instruction": "l32i a14,a4,0x334"
+        },
+        {
+          "rva": "0x2d637",
+          "bytes": "f262e0",
+          "instruction": "s32i a15,a2,0x380"
+        },
+        {
+          "rva": "0x2d63a",
+          "bytes": "e262e2",
+          "instruction": "s32i a14,a2,0x388"
+        },
+        {
+          "rva": "0x2cb67",
+          "bytes": "1345e4",
+          "instruction": "ssi f1,a5,0x390"
+        },
+        {
+          "rva": "0x2f3a9",
+          "bytes": "f3063d",
+          "instruction": "lsi f15,a6,0xf4"
+        },
+        {
+          "rva": "0x2f40a",
+          "bytes": "53471f",
+          "instruction": "ssi f5,a7,0x7c"
+        },
+        {
+          "rva": "0x2f419",
+          "bytes": "63063e",
+          "instruction": "lsi f6,a6,0xf8"
+        },
+        {
+          "rva": "0x2f464",
+          "bytes": "d3475f",
+          "instruction": "ssi f13,a7,0x17c"
+        },
+        {
+          "rva": "0x2f509",
+          "bytes": "730894",
+          "instruction": "lsi f7,a8,0x250"
+        },
+        {
+          "rva": "0x2f524",
+          "bytes": "434c96",
+          "instruction": "ssi f4,a12,0x258"
+        },
+        {
+          "rva": "0x2f575",
+          "bytes": "76ab08",
+          "instruction": "loopgtz a11,0x0002f581"
+        },
+        {
+          "rva": "0x2f57e",
+          "bytes": "13c901",
+          "instruction": "ssip f1,a9,0x4"
+        },
+        {
+          "rva": "0x2f5ea",
+          "bytes": "726880",
+          "instruction": "s32i a7,a8,0x200"
+        },
+        {
+          "rva": "0x2f62f",
+          "bytes": "e908",
+          "instruction": "s32i.n a14,a8,0x0"
+        }
+      ],
+      "literal_words": [
+        {
+          "rva": "0x18d48",
+          "bytes": "6f12833a",
+          "value": "0x3a83126f"
+        },
+        {
+          "rva": "0x18dd8",
+          "bytes": "cdcccc3d",
+          "value": "0x3dcccccd"
+        },
+        {
+          "rva": "0x18e40",
+          "bytes": "20780000",
+          "value": "0x00007820"
+        },
+        {
+          "rva": "0x19134",
+          "bytes": "181a0100",
+          "value": "0x00011a18"
+        },
+        {
+          "rva": "0x1949c",
+          "bytes": "0000c842",
+          "value": "0x42c80000"
+        },
+        {
+          "rva": "0x19774",
+          "bytes": "84af0100",
+          "value": "0x0001af84"
+        }
+      ]
+    },
+    "application": {
+      "elf": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "pm_monitor_lea_rva": "0x259a7f",
+        "bytes": "488d358e6e3701",
+        "label_rva": "0x15d0914",
+        "label": "CPPC Max Freq"
+      },
+      "windows": {
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "pm_monitor_lea_rva": "0x71a74",
+        "bytes": "488d15f57cf200",
+        "label_rva": "0xf99770",
+        "label": "CPPC Max Freq"
+      }
+    }
+  },
+  "coordinates": "ELF/PE use RVAs. Firmware instruction offsets and descriptor coordinates use the flat pinned image. PM file offsets include the 0x4b4-byte common prefix.",
+  "descriptors": [
+    {
+      "local_slot": 0,
+      "descriptor": "0x15c00",
+      "source": "0x160010c",
+      "destination": "0x11b50",
+      "byte_count": 120,
+      "core4_response_address": "0x1600134",
+      "core12_response_address": "0x160013c"
+    },
+    {
+      "local_slot": 1,
+      "descriptor": "0x15d80",
+      "source": "0x162010c",
+      "destination": "0x11d0c",
+      "byte_count": 120,
+      "core4_response_address": "0x1620134",
+      "core12_response_address": "0x162013c"
+    },
+    {
+      "local_slot": 2,
+      "descriptor": "0x15c60",
+      "source": "0x164010c",
+      "destination": "0x11ec8",
+      "byte_count": 120,
+      "core4_response_address": "0x1640134",
+      "core12_response_address": "0x164013c"
+    },
+    {
+      "local_slot": 3,
+      "descriptor": "0x15de0",
+      "source": "0x166010c",
+      "destination": "0x12084",
+      "byte_count": 120,
+      "core4_response_address": "0x1660134",
+      "core12_response_address": "0x166013c"
+    },
+    {
+      "local_slot": 4,
+      "descriptor": "0x15cc0",
+      "source": "0x168010c",
+      "destination": "0x12240",
+      "byte_count": 120,
+      "core4_response_address": "0x1680134",
+      "core12_response_address": "0x168013c"
+    },
+    {
+      "local_slot": 5,
+      "descriptor": "0x15e40",
+      "source": "0x16a010c",
+      "destination": "0x123fc",
+      "byte_count": 120,
+      "core4_response_address": "0x16a0134",
+      "core12_response_address": "0x16a013c"
+    },
+    {
+      "local_slot": 6,
+      "descriptor": "0x15d20",
+      "source": "0x16c010c",
+      "destination": "0x125b8",
+      "byte_count": 120,
+      "core4_response_address": "0x16c0134",
+      "core12_response_address": "0x16c013c"
+    },
+    {
+      "local_slot": 7,
+      "descriptor": "0x15ea0",
+      "source": "0x16e010c",
+      "destination": "0x12774",
+      "byte_count": 120,
+      "core4_response_address": "0x16e0134",
+      "core12_response_address": "0x16e013c"
+    }
+  ],
+  "rows": {
+    "core4": {
+      "response_word": 10,
+      "prior_offset": "0x110",
+      "current_offset": "0x160",
+      "producer_offset": "0xf4",
+      "collector_load": "0x2f3a9",
+      "collector_store": "0x2f40a",
+      "accumulator_offset": "0x80 + 4*local_slot",
+      "formula": "f32(f32(f32(delta_u32) * f32(recip(elapsed) * 100)) * 0.001f)"
+    },
+    "core12": {
+      "response_word": 12,
+      "prior_offset": "0x114",
+      "current_offset": "0x168",
+      "producer_offset": "0xf8",
+      "collector_load": "0x2f419",
+      "collector_store": "0x2f464",
+      "accumulator_offset": "0x180 + 4*local_slot",
+      "formula": "f32(f32(delta_u32) * f32(recip(elapsed) * 100))"
+    },
+    "target6": {
+      "timer": "0x32001c0",
+      "counter": "0x187f134",
+      "snapshot_timer": "0x12898",
+      "snapshot_counter": "0x128a0",
+      "prior_timer": "0x1289c",
+      "prior_counter": "0x128a4",
+      "producer": "0x128a8",
+      "collector_load": "0x2f509",
+      "collector_store": "0x2f524",
+      "accumulator_offset": "0x258",
+      "formula": "f32(f32(f32(delta_u32) * 0.1f) * recip(elapsed))"
+    }
+  },
+  "publication": "The collector adds one binary32 sample per row and increments a common sample count once. Export normalizes both core rows and target row 6 by that count. There is no late scale on these three rows.",
+  "layout": {
+    "core_file_offset": "0x4b4 + 4*(row*8*width + compact_ordinal*8 + local_slot)",
+    "target_file_offset": "0x4b4 + 4*((144+row)*width + compact_ordinal)",
+    "width": "count of present firmware targets",
+    "local_slots_per_target": 8
+  },
+  "legacy_quirk": [
+    {
+      "id": "x870e_mp5_core_counter_recovery_averages_gated_zero",
+      "producer": "0x2c474/0x2c490/0x2c61a",
+      "collector": "0x2f370/0x2f54c",
+      "effect": "A gated core publishes zero for both counters. Its elapsed sum and last accepted counter words survive. The next valid sample uses the combined interval. The final mean includes the first zero and the valid recovery rate. Target row 6 follows its separate latch."
+    }
+  ],
+  "baseline_evidence": [
+    "analysis/tools/firmware-granite-producers.py (separate arithmetic tails)",
+    "analysis/tools/firmware-granite-transfers.py (eight completed-block descriptor coordinates)",
+    "analysis/tools/firmware-granite-counter-reference.py and firmware-granite-counter-reset.py (target latch and baselines)",
+    "analysis/tools/firmware-granite-r4-target-rows.py (SMU packet, collection and scatter)"
+  ],
+  "replay_case_counts": {
+    "smu_presence_layouts": 3,
+    "equal_period": 4,
+    "single_core_gate_sequence": 32,
+    "single_increment_changed": 136,
+    "u32_wrapping": 4,
+    "unequal_period": 4,
+    "total": 183
+  },
+  "original_cases": {
+    "layouts": [
+      {
+        "presence_mask": 1,
+        "targets": [
+          {
+            "target": 0,
+            "width": 1,
+            "compact_ordinal": 0,
+            "core0_row4_12_and_target6_offsets": [
+              "0x534",
+              "0x634",
+              "0x70c"
+            ],
+            "unequal_period_export_words": [
+              "0x3cd9999a",
+              "0x42dde000",
+              "0x3dd9999a"
+            ],
+            "endpoint_pooled_model_words": [
+              "0x3ce147af",
+              "0x42480000",
+              "0x3d4ccccd"
+            ],
+            "endpoint_pooled_model_differs": [
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "disjoint_export_words": 156
+      },
+      {
+        "presence_mask": 2,
+        "targets": [
+          {
+            "target": 1,
+            "width": 1,
+            "compact_ordinal": 0,
+            "core0_row4_12_and_target6_offsets": [
+              "0x534",
+              "0x634",
+              "0x70c"
+            ],
+            "unequal_period_export_words": [
+              "0x3da9999a",
+              "0x435f7000",
+              "0x3dcccccd"
+            ],
+            "endpoint_pooled_model_words": [
+              "0x3d6b851f",
+              "0x42dc0000",
+              "0x3dcccccd"
+            ],
+            "endpoint_pooled_model_differs": [
+              true,
+              true,
+              false
+            ]
+          }
+        ],
+        "disjoint_export_words": 156
+      },
+      {
+        "presence_mask": 3,
+        "targets": [
+          {
+            "target": 0,
+            "width": 2,
+            "compact_ordinal": 0,
+            "core0_row4_12_and_target6_offsets": [
+              "0x5b4",
+              "0x7b4",
+              "0x964"
+            ],
+            "unequal_period_export_words": [
+              "0x3cd9999a",
+              "0x42dde000",
+              "0x3dd9999a"
+            ],
+            "endpoint_pooled_model_words": [
+              "0x3ce147af",
+              "0x42480000",
+              "0x3d4ccccd"
+            ],
+            "endpoint_pooled_model_differs": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "target": 1,
+            "width": 2,
+            "compact_ordinal": 1,
+            "core0_row4_12_and_target6_offsets": [
+              "0x5d4",
+              "0x7d4",
+              "0x968"
+            ],
+            "unequal_period_export_words": [
+              "0x3da9999a",
+              "0x435f7000",
+              "0x3dcccccd"
+            ],
+            "endpoint_pooled_model_words": [
+              "0x3d6b851f",
+              "0x42dc0000",
+              "0x3dcccccd"
+            ],
+            "endpoint_pooled_model_differs": [
+              true,
+              true,
+              false
+            ]
+          }
+        ],
+        "disjoint_export_words": 312
+      }
+    ],
+    "gated_witnesses": [
+      {
+        "target": 1,
+        "width": 1,
+        "compact_ordinal": 0,
+        "local_slot": 0,
+        "gates": [
+          "status27",
+          null
+        ],
+        "elapsed_per_sample": [
+          16,
+          16
+        ],
+        "core4_and_12_counter_deltas": [
+          [
+            10,
+            33
+          ],
+          [
+            13,
+            11
+          ]
+        ],
+        "ticks_used_by_core_rate": [
+          0,
+          32
+        ],
+        "core4_and_12_before_collect": [
+          [
+            "0x00000000",
+            "0x00000000"
+          ],
+          [
+            "0x3d933334",
+            "0x43098000"
+          ]
+        ],
+        "core4_and_12_file_offsets": [
+          "0x534",
+          "0x634"
+        ],
+        "exported_core4_and_12": [
+          "0x3d133334",
+          "0x42898000"
+        ],
+        "other_changed_file_offsets": [
+          "0x6d4"
+        ],
+        "exported_target6": "0x3e000000"
+      },
+      {
+        "target": 1,
+        "width": 1,
+        "compact_ordinal": 0,
+        "local_slot": 0,
+        "gates": [
+          "empty",
+          null
+        ],
+        "elapsed_per_sample": [
+          16,
+          16
+        ],
+        "core4_and_12_counter_deltas": [
+          [
+            10,
+            33
+          ],
+          [
+            13,
+            11
+          ]
+        ],
+        "ticks_used_by_core_rate": [
+          0,
+          32
+        ],
+        "core4_and_12_before_collect": [
+          [
+            "0x00000000",
+            "0x00000000"
+          ],
+          [
+            "0x3d933334",
+            "0x43098000"
+          ]
+        ],
+        "core4_and_12_file_offsets": [
+          "0x534",
+          "0x634"
+        ],
+        "exported_core4_and_12": [
+          "0x3d133334",
+          "0x42898000"
+        ],
+        "other_changed_file_offsets": [
+          "0x6d4"
+        ],
+        "exported_target6": "0x3e000000"
+      },
+      {
+        "target": 1,
+        "width": 1,
+        "compact_ordinal": 0,
+        "local_slot": 0,
+        "gates": [
+          null,
+          "status28"
+        ],
+        "elapsed_per_sample": [
+          16,
+          16
+        ],
+        "core4_and_12_counter_deltas": [
+          [
+            10,
+            33
+          ],
+          [
+            13,
+            11
+          ]
+        ],
+        "ticks_used_by_core_rate": [
+          16,
+          0
+        ],
+        "core4_and_12_before_collect": [
+          [
+            "0x3d800000",
+            "0x434e4000"
+          ],
+          [
+            "0x00000000",
+            "0x00000000"
+          ]
+        ],
+        "core4_and_12_file_offsets": [
+          "0x534",
+          "0x634"
+        ],
+        "exported_core4_and_12": [
+          "0x3d000000",
+          "0x42ce4000"
+        ],
+        "other_changed_file_offsets": [
+          "0x6d4"
+        ],
+        "exported_target6": "0x3e000000"
+      },
+      {
+        "target": 1,
+        "width": 1,
+        "compact_ordinal": 0,
+        "local_slot": 0,
+        "gates": [
+          "empty",
+          "status28"
+        ],
+        "elapsed_per_sample": [
+          16,
+          16
+        ],
+        "core4_and_12_counter_deltas": [
+          [
+            10,
+            33
+          ],
+          [
+            13,
+            11
+          ]
+        ],
+        "ticks_used_by_core_rate": [
+          0,
+          0
+        ],
+        "core4_and_12_before_collect": [
+          [
+            "0x00000000",
+            "0x00000000"
+          ],
+          [
+            "0x00000000",
+            "0x00000000"
+          ]
+        ],
+        "core4_and_12_file_offsets": [
+          "0x534",
+          "0x634"
+        ],
+        "exported_core4_and_12": [
+          "0x00000000",
+          "0x00000000"
+        ],
+        "other_changed_file_offsets": [
+          "0x6d4"
+        ],
+        "exported_target6": "0x3e000000"
+      }
+    ],
+    "sequence_counts": {
+      "equal_period": 4,
+      "single_core_gate_sequence": 32,
+      "single_increment_changed": 136,
+      "u32_wrapping": 4,
+      "unequal_period": 4
+    },
+    "two_sample_sequences": 180,
+    "collected_samples": 360,
+    "exported_words": 28080,
+    "selected_export_words_checked": 3060,
+    "mp5_interpreted_instructions": 1150952,
+    "mp5_distinct_interpreted_pcs": 579,
+    "target_latches": 360,
+    "per_core_timer_samples": 2880,
+    "target6_rate_stores": 360,
+    "core4_valid_stores": 2840,
+    "core4_gated_zero_stores": 40,
+    "core12_valid_stores": 2840,
+    "core12_gated_zero_stores": 40,
+    "sorted_offset_word_stream_sha256": "6022ca5878ecf41812354275ad52f1eb796c3869bc58c911c6eca218220a6733"
+  },
+  "limits": [
+    "Synthetic complete 30-word core responses, completion status, timer and target counter replies. Descriptor copies are supplied into local RAM. Controller, DMA, interrupt delivery, cache operations and coherent sampling are unverified.",
+    "Selected elapsed and target-counter reciprocals in original replay have positive power-of-two denominators. Reciprocal estimates and the reciprocal-of-sample-count helper use supplied results. The neighboring ratio uses a rounded binary32 reciprocal fixture. Its accuracy is unverified.",
+    "The core enable loop, timer and two gate slices, arithmetic, target latch and accumulation/scatter are replayed at separate original instruction boundaries. The privileged original binaries are never invoked. The application monitor label anchors identify UI context only. A specific 2503 row-to-monitor signal callback remains unresolved.",
+    "Both durations and counter deltas are synthetic. Physical event identities, units, timer frequency, physical/OS identity and capture provenance remain unverified."
+  ]
+}

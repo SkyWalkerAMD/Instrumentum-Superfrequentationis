@@ -1,0 +1,3838 @@
+{
+  "schema": "octool.r7.z790-d.v1",
+  "platform": "Z790",
+  "track": "D",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "original_process_started": false,
+  "editions": {
+    "elf": {
+      "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "meta": [
+        {
+          "qt_class": "MainWindow",
+          "metadata_rva": "0x167ea60",
+          "string_table_rva": "0x167f2a0",
+          "method_index": 9,
+          "method": "on_actionVF_Points_triggered"
+        },
+        {
+          "qt_class": "vfpoints",
+          "metadata_rva": "0x168c460",
+          "string_table_rva": "0x168c500",
+          "method_index": 0,
+          "method": "on_pushButton_2_clicked"
+        },
+        {
+          "qt_class": "vfpoints_ring",
+          "metadata_rva": "0x168c620",
+          "string_table_rva": "0x168c700",
+          "method_index": 0,
+          "method": "on_pushButton_2_clicked"
+        }
+      ],
+      "window_labels": {
+        "core": {
+          "operand_rva": "0xa01c5b",
+          "string_rva": "0x1667e08",
+          "text": "<html><head/><body><p><span style=\" color:#aa0000;\">Core Domain</span></p><p><br/></p></body></html>"
+        },
+        "ring": {
+          "operand_rva": "0xa0322b",
+          "string_rva": "0x1667e98",
+          "text": "<html><head/><body><p><span style=\" color:#aa0000;\">Ring Domain</span></p><p><br/></p></body></html>"
+        },
+        "refresh": {
+          "operand_rva": "0xa01bd9",
+          "string_rva": "0x15df87e",
+          "text": "Refresh"
+        },
+        "list": {
+          "operand_rva": "0xa01f22",
+          "string_rva": "0x164cf5f",
+          "text": "listWidget"
+        },
+        "refresh_object": {
+          "operand_rva": "0xa020e9",
+          "string_rva": "0x162dc6d",
+          "text": "pushButton_2"
+        },
+        "title": {
+          "operand_rva": "0xa02ce5",
+          "string_rva": "0x1662216",
+          "text": "VF Points"
+        }
+      },
+      "instruction_windows": {
+        "core_ready_and_operand": {
+          "rva": "0x393cf0",
+          "bytes": "448b7c240c4585ff78e6448b642408",
+          "instructions": [
+            "mov r15d, dword ptr [rsp + 0xc]",
+            "test r15d, r15d",
+            "js 0x393ce0",
+            "mov r12d, dword ptr [rsp + 8]"
+          ]
+        },
+        "core_status_exit": {
+          "rva": "0x393d2d",
+          "bytes": "4584ff0f8512010000",
+          "instructions": [
+            "test r15b, r15b",
+            "jne 0x393e48"
+          ]
+        },
+        "ring_ready_and_operand": {
+          "rva": "0x393fe5",
+          "bytes": "8b44240c4c89e24889eebf5001000085c078e8e8d3b7fdff448b642408",
+          "instructions": [
+            "mov eax, dword ptr [rsp + 0xc]",
+            "mov rdx, r12",
+            "mov rsi, rbp",
+            "mov edi, 0x150",
+            "test eax, eax",
+            "js 0x393fe0",
+            "call 0x36f7d0",
+            "mov r12d, dword ptr [rsp + 8]"
+          ]
+        },
+        "ring_status_exit": {
+          "rva": "0x394039",
+          "bytes": "807c240c000f850c010000",
+          "instructions": [
+            "cmp byte ptr [rsp + 0xc], 0",
+            "jne 0x394150"
+          ]
+        },
+        "ring_rounded_status_exit": {
+          "rva": "0x394140",
+          "bytes": "83c001807c240c000f84f6feffff6690",
+          "instructions": [
+            "add eax, 1",
+            "cmp byte ptr [rsp + 0xc], 0",
+            "je 0x394044",
+            "nop"
+          ]
+        },
+        "core_menu_gate": {
+          "rva": "0x8eaa95",
+          "bytes": "488b44241048394424187453",
+          "instructions": [
+            "mov rax, qword ptr [rsp + 0x10]",
+            "cmp qword ptr [rsp + 0x18], rax",
+            "je 0x8eaaf4"
+          ]
+        },
+        "ring_menu_gate": {
+          "rva": "0x8eabc8",
+          "bytes": "488b6c241048396c2418747f",
+          "instructions": [
+            "mov rbp, qword ptr [rsp + 0x10]",
+            "cmp qword ptr [rsp + 0x18], rbp",
+            "je 0x8eac53"
+          ]
+        },
+        "core_insert": {
+          "rva": "0xa026b2",
+          "bytes": "498b4538488b68084889efe89e764f0089c64c89fa4889efe811934f00",
+          "instructions": [
+            "mov rax, qword ptr [r13 + 0x38]",
+            "mov rbp, qword ptr [rax + 8]",
+            "mov rdi, rbp",
+            "call 0xef9d60",
+            "mov esi, eax",
+            "mov rdx, r15",
+            "mov rdi, rbp",
+            "call 0xefb9e0"
+          ]
+        },
+        "ring_insert": {
+          "rva": "0xa041b6",
+          "bytes": "498b442438488b68084889efe8995b4f0089c64c89fa4889efe80c784f00",
+          "instructions": [
+            "mov rax, qword ptr [r12 + 0x38]",
+            "mov rbp, qword ptr [rax + 8]",
+            "mov rdi, rbp",
+            "call 0xef9d60",
+            "mov esi, eax",
+            "mov rdx, r15",
+            "mov rdi, rbp",
+            "call 0xefb9e0"
+          ]
+        }
+      },
+      "spans": {
+        "menu_meta": {
+          "rva": "0xa72e00",
+          "size": 22,
+          "sha256": "36cb1f01ceca751d1ec0eff59a7f4eec28196eeb6e0fd25387be9dad1964ce93"
+        },
+        "menu_meta_dispatch": {
+          "rva": "0xa72b30",
+          "size": 28,
+          "sha256": "7a0547bd1c7f565e49235c45b138ee8dc183733e0b59098116017302e6f8675b"
+        },
+        "menu_meta_case": {
+          "rva": "0xa72da0",
+          "size": 5,
+          "sha256": "34bc8d2b64a8614cee7cd1c1de03a08e89810b5a46dd65487816a6c70ab09e06"
+        },
+        "menu_meta_table_entry": {
+          "rva": "0x167e924",
+          "size": 4,
+          "sha256": "145eaf270dc4141adaeb018e99396acf5e751bd060da473ddaeaf94487ac03b6"
+        },
+        "menu": {
+          "rva": "0x8ea930",
+          "size": 1593,
+          "sha256": "9f31ba991596fa44a3539fa9654ce38fc7c5d06ed358a446abd3764f538a3339"
+        },
+        "core_enum": {
+          "rva": "0x393be0",
+          "size": 761,
+          "sha256": "d3baa1abc65a00ffd315bbb341914a4e5448d6ff471a593f22305b97e6da8043"
+        },
+        "ring_enum": {
+          "rva": "0x393ee0",
+          "size": 854,
+          "sha256": "4480156b757dde2bcf2f363a6b640c2454f6fde7e899600a24e1894a2156eefb"
+        },
+        "core_ctor": {
+          "rva": "0xa02c80",
+          "size": 238,
+          "sha256": "719c1ea993e8cd18eb212e336bba8a87fb7e543184c05322d73f72afc0b2074f"
+        },
+        "ring_ctor": {
+          "rva": "0xa04ba0",
+          "size": 254,
+          "sha256": "523c8de3bfa7979559bc7454996b2af42dfc0b2fcf5c3d47827ff88cb3c65e03"
+        },
+        "core_show": {
+          "rva": "0xa023f0",
+          "size": 2188,
+          "sha256": "72966ebc7e95c932612c10bd2ebbf3cea6d715aeda8cdcb027edcc932235c648"
+        },
+        "ring_show": {
+          "rva": "0xa03b80",
+          "size": 4113,
+          "sha256": "74314d21026890cc155b846fc1fdbf2b3c390b2ee239ab548da79ddd660dc0c0"
+        },
+        "core_refresh": {
+          "rva": "0xa02e30",
+          "size": 22,
+          "sha256": "bf55e74eec6482c85821b0cffe856f97abd150b5f6d94e5351bbbcfe8cf1bbae"
+        },
+        "ring_refresh": {
+          "rva": "0xa04ff0",
+          "size": 22,
+          "sha256": "e7ac4285a9802fafc1bda3c2717c286fab4c1340e7d1029b3f7c952e4efb017e"
+        },
+        "core_meta": {
+          "rva": "0xa7b1d0",
+          "size": 69,
+          "sha256": "a378ff97c8062324ed80cd16e5a1b519324eba94e9d2abcfd6ce57a85fdeb264"
+        },
+        "ring_meta": {
+          "rva": "0xa7b310",
+          "size": 99,
+          "sha256": "ce466beb5c5a413d4b8372b33ec7f385820f2dba0fdac911aa7a07dc0fa3d541"
+        },
+        "ring_meta_table": {
+          "rva": "0x168c5e0",
+          "size": 20,
+          "sha256": "d46d2a43e1428a336405e96c7bac9781f50dcc5d67161801fee33d5903c6ed24"
+        },
+        "signed_helper": {
+          "rva": "0x38d450",
+          "size": 73,
+          "sha256": "f4b70987d1ef2dae74470ce923242e2ece8eb7ee72e03027223661c0399c2b15"
+        }
+      },
+      "counts": {
+        "complete_menu_or_refresh_invocations": 3,
+        "full_path_menu_calls": 1,
+        "refresh_slot_calls": 2,
+        "enumerator_invocations": 6,
+        "point_requests": 90,
+        "synthetic_response_reads": 225,
+        "list_publications": 4,
+        "additional_typed_menu_gate_runs": 4,
+        "total_original_entry_runs": 7,
+        "list_insertions": 60,
+        "detach_first": 30,
+        "delete_first": 30
+      },
+      "events": [
+        [
+          "menu",
+          "core",
+          "enumerate",
+          "menu"
+        ],
+        [
+          "menu",
+          "core",
+          "title",
+          "VF Points"
+        ],
+        [
+          "menu",
+          "core",
+          "show_me",
+          0
+        ],
+        [
+          "menu",
+          "core",
+          "enumerate",
+          "list"
+        ],
+        [
+          "menu",
+          "core",
+          "select",
+          0
+        ],
+        [
+          "menu",
+          "core",
+          "show_window"
+        ],
+        [
+          "menu",
+          "core",
+          "attribute",
+          "0x4c"
+        ],
+        [
+          "menu",
+          "core",
+          "attribute",
+          "0x37"
+        ],
+        [
+          "menu",
+          "ring",
+          "enumerate",
+          "menu"
+        ],
+        [
+          "menu",
+          "ring",
+          "title",
+          "VF Points"
+        ],
+        [
+          "menu",
+          "ring",
+          "combo_hidden",
+          true
+        ],
+        [
+          "menu",
+          "ring",
+          "show_me",
+          0
+        ],
+        [
+          "menu",
+          "ring",
+          "enumerate",
+          "list"
+        ],
+        [
+          "menu",
+          "ring",
+          "select",
+          0
+        ],
+        [
+          "menu",
+          "ring",
+          "show_window"
+        ],
+        [
+          "menu",
+          "ring",
+          "attribute",
+          "0x4c"
+        ],
+        [
+          "menu",
+          "ring",
+          "attribute",
+          "0x37"
+        ],
+        [
+          "refresh",
+          "core",
+          "show_me",
+          15
+        ],
+        [
+          "refresh",
+          "core",
+          "show_me",
+          0
+        ],
+        [
+          "refresh",
+          "core",
+          "enumerate",
+          "list"
+        ],
+        [
+          "refresh",
+          "core",
+          "select",
+          0
+        ],
+        [
+          "refresh",
+          "ring",
+          "show_me",
+          15
+        ],
+        [
+          "refresh",
+          "ring",
+          "show_me",
+          0
+        ],
+        [
+          "refresh",
+          "ring",
+          "enumerate",
+          "list"
+        ],
+        [
+          "refresh",
+          "ring",
+          "select",
+          0
+        ]
+      ],
+      "enumerations": [
+        {
+          "domain": "core",
+          "origin": "menu",
+          "caller": "0x8eaa90",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a08",
+              null,
+              2,
+              8,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0c",
+              null,
+              3,
+              12,
+              0
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a10",
+              null,
+              1,
+              16,
+              0
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a14",
+              null,
+              2,
+              20,
+              1
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a18",
+              null,
+              3,
+              24,
+              -1
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1c",
+              null,
+              1,
+              28,
+              8
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a20",
+              null,
+              2,
+              32,
+              -8
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a24",
+              null,
+              3,
+              36,
+              31
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a28",
+              null,
+              1,
+              40,
+              -31
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2c",
+              null,
+              2,
+              44,
+              49
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a2e",
+              null,
+              3,
+              46,
+              -49
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a30",
+              null,
+              1,
+              48,
+              62
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a32",
+              null,
+              2,
+              50,
+              -62
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a32",
+              null,
+              3,
+              50,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a34",
+              null,
+              1,
+              52,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              8,
+              0
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              16,
+              0
+            ],
+            [
+              20,
+              1
+            ],
+            [
+              24,
+              -1
+            ],
+            [
+              28,
+              8
+            ],
+            [
+              32,
+              -8
+            ],
+            [
+              36,
+              31
+            ],
+            [
+              40,
+              -31
+            ],
+            [
+              44,
+              49
+            ],
+            [
+              46,
+              -49
+            ],
+            [
+              48,
+              62
+            ],
+            [
+              50,
+              -62
+            ],
+            [
+              50,
+              125
+            ],
+            [
+              52,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "core",
+          "origin": "list",
+          "caller": "0xa0243b",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a09",
+              null,
+              3,
+              9,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0d",
+              null,
+              1,
+              13,
+              0
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a11",
+              null,
+              2,
+              17,
+              0
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a15",
+              null,
+              3,
+              21,
+              1
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a19",
+              null,
+              1,
+              25,
+              -1
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1d",
+              null,
+              2,
+              29,
+              8
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a21",
+              null,
+              3,
+              33,
+              -8
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a25",
+              null,
+              1,
+              37,
+              31
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a29",
+              null,
+              2,
+              41,
+              -31
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2d",
+              null,
+              3,
+              45,
+              49
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a2f",
+              null,
+              1,
+              47,
+              -49
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a31",
+              null,
+              2,
+              49,
+              62
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a33",
+              null,
+              3,
+              51,
+              -62
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a33",
+              null,
+              1,
+              51,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a35",
+              null,
+              2,
+              53,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              9,
+              0
+            ],
+            [
+              13,
+              0
+            ],
+            [
+              17,
+              0
+            ],
+            [
+              21,
+              1
+            ],
+            [
+              25,
+              -1
+            ],
+            [
+              29,
+              8
+            ],
+            [
+              33,
+              -8
+            ],
+            [
+              37,
+              31
+            ],
+            [
+              41,
+              -31
+            ],
+            [
+              45,
+              49
+            ],
+            [
+              47,
+              -49
+            ],
+            [
+              49,
+              62
+            ],
+            [
+              51,
+              -62
+            ],
+            [
+              51,
+              125
+            ],
+            [
+              53,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "ring",
+          "origin": "menu",
+          "caller": "0x8eaaf9",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010210",
+              "0x00002a06",
+              "0x00003507",
+              3,
+              7,
+              0
+            ],
+            [
+              2,
+              "0x80020210",
+              "0x00202a0a",
+              "0x0020350b",
+              4,
+              11,
+              1
+            ],
+            [
+              3,
+              "0x80030210",
+              "0xffe02a0e",
+              "0xffe0350f",
+              2,
+              15,
+              1
+            ],
+            [
+              4,
+              "0x80040210",
+              "0x00402a12",
+              "0x00403513",
+              3,
+              19,
+              2
+            ],
+            [
+              5,
+              "0x80050210",
+              "0xffc02a16",
+              "0xffc03517",
+              4,
+              23,
+              -2
+            ],
+            [
+              6,
+              "0x80060210",
+              "0x01202a1a",
+              "0x0120351b",
+              2,
+              27,
+              9
+            ],
+            [
+              7,
+              "0x80070210",
+              "0xfee02a1e",
+              "0xfee0351f",
+              3,
+              31,
+              -9
+            ],
+            [
+              8,
+              "0x80080210",
+              "0x04002a22",
+              "0x04003523",
+              4,
+              35,
+              32
+            ],
+            [
+              9,
+              "0x80090210",
+              "0xfc002a26",
+              "0xfc003527",
+              2,
+              39,
+              -32
+            ],
+            [
+              10,
+              "0x800a0210",
+              "0x06602a2a",
+              "0x0660352b",
+              3,
+              43,
+              50
+            ],
+            [
+              11,
+              "0x800b0210",
+              "0xf9a02a2c",
+              "0xf9a0352d",
+              4,
+              45,
+              -50
+            ],
+            [
+              12,
+              "0x800c0210",
+              "0x08002a2e",
+              "0x0800352f",
+              2,
+              47,
+              63
+            ],
+            [
+              13,
+              "0x800d0210",
+              "0xf8002a30",
+              "0xf8003531",
+              3,
+              49,
+              -63
+            ],
+            [
+              14,
+              "0x800e0210",
+              "0x10002a30",
+              "0x10003531",
+              4,
+              49,
+              125
+            ],
+            [
+              15,
+              "0x800f0210",
+              "0xf0002a32",
+              "0xf0003533",
+              2,
+              51,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              7,
+              0
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              19,
+              2
+            ],
+            [
+              23,
+              -2
+            ],
+            [
+              27,
+              9
+            ],
+            [
+              31,
+              -9
+            ],
+            [
+              35,
+              32
+            ],
+            [
+              39,
+              -32
+            ],
+            [
+              43,
+              50
+            ],
+            [
+              45,
+              -50
+            ],
+            [
+              47,
+              63
+            ],
+            [
+              49,
+              -63
+            ],
+            [
+              49,
+              125
+            ],
+            [
+              51,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "ring",
+          "origin": "list",
+          "caller": "0xa03fce",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010210",
+              "0x00002a07",
+              "0x00003508",
+              4,
+              8,
+              0
+            ],
+            [
+              2,
+              "0x80020210",
+              "0x00202a0b",
+              "0x0020350c",
+              2,
+              12,
+              1
+            ],
+            [
+              3,
+              "0x80030210",
+              "0xffe02a0f",
+              "0xffe03510",
+              3,
+              16,
+              1
+            ],
+            [
+              4,
+              "0x80040210",
+              "0x00402a13",
+              "0x00403514",
+              4,
+              20,
+              2
+            ],
+            [
+              5,
+              "0x80050210",
+              "0xffc02a17",
+              "0xffc03518",
+              2,
+              24,
+              -2
+            ],
+            [
+              6,
+              "0x80060210",
+              "0x01202a1b",
+              "0x0120351c",
+              3,
+              28,
+              9
+            ],
+            [
+              7,
+              "0x80070210",
+              "0xfee02a1f",
+              "0xfee03520",
+              4,
+              32,
+              -9
+            ],
+            [
+              8,
+              "0x80080210",
+              "0x04002a23",
+              "0x04003524",
+              2,
+              36,
+              32
+            ],
+            [
+              9,
+              "0x80090210",
+              "0xfc002a27",
+              "0xfc003528",
+              3,
+              40,
+              -32
+            ],
+            [
+              10,
+              "0x800a0210",
+              "0x06602a2b",
+              "0x0660352c",
+              4,
+              44,
+              50
+            ],
+            [
+              11,
+              "0x800b0210",
+              "0xf9a02a2d",
+              "0xf9a0352e",
+              2,
+              46,
+              -50
+            ],
+            [
+              12,
+              "0x800c0210",
+              "0x08002a2f",
+              "0x08003530",
+              3,
+              48,
+              63
+            ],
+            [
+              13,
+              "0x800d0210",
+              "0xf8002a31",
+              "0xf8003532",
+              4,
+              50,
+              -63
+            ],
+            [
+              14,
+              "0x800e0210",
+              "0x10002a31",
+              "0x10003532",
+              2,
+              50,
+              125
+            ],
+            [
+              15,
+              "0x800f0210",
+              "0xf0002a33",
+              "0xf0003534",
+              3,
+              52,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              8,
+              0
+            ],
+            [
+              12,
+              1
+            ],
+            [
+              16,
+              1
+            ],
+            [
+              20,
+              2
+            ],
+            [
+              24,
+              -2
+            ],
+            [
+              28,
+              9
+            ],
+            [
+              32,
+              -9
+            ],
+            [
+              36,
+              32
+            ],
+            [
+              40,
+              -32
+            ],
+            [
+              44,
+              50
+            ],
+            [
+              46,
+              -50
+            ],
+            [
+              48,
+              63
+            ],
+            [
+              50,
+              -63
+            ],
+            [
+              50,
+              125
+            ],
+            [
+              52,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "core",
+          "origin": "list",
+          "caller": "0xa0243b",
+          "stage": "refresh",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a0a",
+              null,
+              1,
+              10,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0e",
+              null,
+              2,
+              14,
+              0
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a12",
+              null,
+              3,
+              18,
+              0
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a16",
+              null,
+              1,
+              22,
+              1
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a1a",
+              null,
+              2,
+              26,
+              -1
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1e",
+              null,
+              3,
+              30,
+              8
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a22",
+              null,
+              1,
+              34,
+              -8
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a26",
+              null,
+              2,
+              38,
+              31
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a2a",
+              null,
+              3,
+              42,
+              -31
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2e",
+              null,
+              1,
+              46,
+              49
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a30",
+              null,
+              2,
+              48,
+              -49
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a32",
+              null,
+              3,
+              50,
+              62
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a34",
+              null,
+              1,
+              52,
+              -62
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a34",
+              null,
+              2,
+              52,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a36",
+              null,
+              3,
+              54,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              10,
+              0
+            ],
+            [
+              14,
+              0
+            ],
+            [
+              18,
+              0
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              26,
+              -1
+            ],
+            [
+              30,
+              8
+            ],
+            [
+              34,
+              -8
+            ],
+            [
+              38,
+              31
+            ],
+            [
+              42,
+              -31
+            ],
+            [
+              46,
+              49
+            ],
+            [
+              48,
+              -49
+            ],
+            [
+              50,
+              62
+            ],
+            [
+              52,
+              -62
+            ],
+            [
+              52,
+              125
+            ],
+            [
+              54,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "ring",
+          "origin": "list",
+          "caller": "0xa03fce",
+          "stage": "refresh",
+          "points": [
+            [
+              1,
+              "0x80010210",
+              "0x00002a08",
+              "0x00003509",
+              2,
+              9,
+              0
+            ],
+            [
+              2,
+              "0x80020210",
+              "0x00202a0c",
+              "0x0020350d",
+              3,
+              13,
+              1
+            ],
+            [
+              3,
+              "0x80030210",
+              "0xffe02a10",
+              "0xffe03511",
+              4,
+              17,
+              1
+            ],
+            [
+              4,
+              "0x80040210",
+              "0x00402a14",
+              "0x00403515",
+              2,
+              21,
+              2
+            ],
+            [
+              5,
+              "0x80050210",
+              "0xffc02a18",
+              "0xffc03519",
+              3,
+              25,
+              -2
+            ],
+            [
+              6,
+              "0x80060210",
+              "0x01202a1c",
+              "0x0120351d",
+              4,
+              29,
+              9
+            ],
+            [
+              7,
+              "0x80070210",
+              "0xfee02a20",
+              "0xfee03521",
+              2,
+              33,
+              -9
+            ],
+            [
+              8,
+              "0x80080210",
+              "0x04002a24",
+              "0x04003525",
+              3,
+              37,
+              32
+            ],
+            [
+              9,
+              "0x80090210",
+              "0xfc002a28",
+              "0xfc003529",
+              4,
+              41,
+              -32
+            ],
+            [
+              10,
+              "0x800a0210",
+              "0x06602a2c",
+              "0x0660352d",
+              2,
+              45,
+              50
+            ],
+            [
+              11,
+              "0x800b0210",
+              "0xf9a02a2e",
+              "0xf9a0352f",
+              3,
+              47,
+              -50
+            ],
+            [
+              12,
+              "0x800c0210",
+              "0x08002a30",
+              "0x08003531",
+              4,
+              49,
+              63
+            ],
+            [
+              13,
+              "0x800d0210",
+              "0xf8002a32",
+              "0xf8003533",
+              2,
+              51,
+              -63
+            ],
+            [
+              14,
+              "0x800e0210",
+              "0x10002a32",
+              "0x10003533",
+              3,
+              51,
+              125
+            ],
+            [
+              15,
+              "0x800f0210",
+              "0xf0002a34",
+              "0xf0003535",
+              4,
+              53,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              9,
+              0
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              25,
+              -2
+            ],
+            [
+              29,
+              9
+            ],
+            [
+              33,
+              -9
+            ],
+            [
+              37,
+              32
+            ],
+            [
+              41,
+              -32
+            ],
+            [
+              45,
+              50
+            ],
+            [
+              47,
+              -50
+            ],
+            [
+              49,
+              63
+            ],
+            [
+              51,
+              -63
+            ],
+            [
+              51,
+              125
+            ],
+            [
+              53,
+              -125
+            ]
+          ]
+        }
+      ],
+      "publications": [
+        {
+          "stage": "menu",
+          "domain": "core",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 900MHz : 0mv",
+            "VF Point 2 : 1300MHz : 0mv",
+            "VF Point 3 : 1700MHz : 0mv",
+            "VF Point 4 : 2100MHz : 1mv",
+            "VF Point 5 : 2500MHz : -1mv",
+            "VF Point 6 : 2900MHz : 8mv",
+            "VF Point 7 : 3300MHz : -8mv",
+            "VF Point 8 : 3700MHz : 31mv",
+            "VF Point 9 : 4100MHz : -31mv",
+            "VF Point 10 : 4500MHz : 49mv",
+            "VF Point 11 : 4700MHz : -49mv",
+            "VF Point 12 : 4900MHz : 62mv",
+            "VF Point 13 : 5100MHz : -62mv",
+            "VF Point 14 : 5100MHz : 125mv",
+            "VF Point 15 : 5300MHz : -125mv"
+          ]
+        },
+        {
+          "stage": "menu",
+          "domain": "ring",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 800MHz : 0mv",
+            "VF Point 2 : 1200MHz : 1mv",
+            "VF Point 3 : 1600MHz : 1mv",
+            "VF Point 4 : 2000MHz : 2mv",
+            "VF Point 5 : 2400MHz : -2mv",
+            "VF Point 6 : 2800MHz : 9mv",
+            "VF Point 7 : 3200MHz : -9mv",
+            "VF Point 8 : 3600MHz : 32mv",
+            "VF Point 9 : 4000MHz : -32mv",
+            "VF Point 10 : 4400MHz : 50mv",
+            "VF Point 11 : 4600MHz : -50mv",
+            "VF Point 12 : 4800MHz : 63mv",
+            "VF Point 13 : 5000MHz : -63mv",
+            "VF Point 14 : 5000MHz : 125mv",
+            "VF Point 15 : 5200MHz : -125mv"
+          ]
+        },
+        {
+          "stage": "refresh",
+          "domain": "core",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 1000MHz : 0mv",
+            "VF Point 2 : 1400MHz : 0mv",
+            "VF Point 3 : 1800MHz : 0mv",
+            "VF Point 4 : 2200MHz : 1mv",
+            "VF Point 5 : 2600MHz : -1mv",
+            "VF Point 6 : 3000MHz : 8mv",
+            "VF Point 7 : 3400MHz : -8mv",
+            "VF Point 8 : 3800MHz : 31mv",
+            "VF Point 9 : 4200MHz : -31mv",
+            "VF Point 10 : 4600MHz : 49mv",
+            "VF Point 11 : 4800MHz : -49mv",
+            "VF Point 12 : 5000MHz : 62mv",
+            "VF Point 13 : 5200MHz : -62mv",
+            "VF Point 14 : 5200MHz : 125mv",
+            "VF Point 15 : 5400MHz : -125mv"
+          ]
+        },
+        {
+          "stage": "refresh",
+          "domain": "ring",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 900MHz : 0mv",
+            "VF Point 2 : 1300MHz : 1mv",
+            "VF Point 3 : 1700MHz : 1mv",
+            "VF Point 4 : 2100MHz : 2mv",
+            "VF Point 5 : 2500MHz : -2mv",
+            "VF Point 6 : 2900MHz : 9mv",
+            "VF Point 7 : 3300MHz : -9mv",
+            "VF Point 8 : 3700MHz : 32mv",
+            "VF Point 9 : 4100MHz : -32mv",
+            "VF Point 10 : 4500MHz : 50mv",
+            "VF Point 11 : 4700MHz : -50mv",
+            "VF Point 12 : 4900MHz : 63mv",
+            "VF Point 13 : 5100MHz : -63mv",
+            "VF Point 14 : 5100MHz : 125mv",
+            "VF Point 15 : 5300MHz : -125mv"
+          ]
+        }
+      ],
+      "typed_menu_gate_runs": [
+        {
+          "typed_vector_row_counts": [
+            0,
+            0
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [],
+          "shown_windows": []
+        },
+        {
+          "typed_vector_row_counts": [
+            0,
+            1
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [
+            "ring"
+          ],
+          "shown_windows": [
+            "ring"
+          ]
+        },
+        {
+          "typed_vector_row_counts": [
+            1,
+            0
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [
+            "core"
+          ],
+          "shown_windows": [
+            "core"
+          ]
+        },
+        {
+          "typed_vector_row_counts": [
+            1,
+            1
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [
+            "core",
+            "ring"
+          ],
+          "shown_windows": [
+            "core",
+            "ring"
+          ]
+        }
+      ]
+    },
+    "pe": {
+      "source_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "meta": [
+        {
+          "qt_class": "MainWindow",
+          "metadata_rva": "0x109c7a0",
+          "string_table_rva": "0x450e8b0",
+          "method_index": 9,
+          "method": "on_actionVF_Points_triggered"
+        },
+        {
+          "qt_class": "vfpoints",
+          "metadata_rva": "0x10a33c0",
+          "string_table_rva": "0x451b6e0",
+          "method_index": 0,
+          "method": "on_pushButton_2_clicked"
+        },
+        {
+          "qt_class": "vfpoints_ring",
+          "metadata_rva": "0x10a3600",
+          "string_table_rva": "0x451bab0",
+          "method_index": 0,
+          "method": "on_pushButton_2_clicked"
+        }
+      ],
+      "window_labels": {
+        "core": {
+          "operand_rva": "0xd34f4a",
+          "string_rva": "0x108ea70",
+          "text": "<html><head/><body><p><span style=\" color:#aa0000;\">Core Domain</span></p><p><br/></p></body></html>"
+        },
+        "ring": {
+          "operand_rva": "0xd3735e",
+          "string_rva": "0x108ecf0",
+          "text": "<html><head/><body><p><span style=\" color:#aa0000;\">Ring Domain</span></p><p><br/></p></body></html>"
+        },
+        "refresh": {
+          "operand_rva": "0xd34ee5",
+          "string_rva": "0x1027360",
+          "text": "Refresh"
+        },
+        "list": {
+          "operand_rva": "0xd34b43",
+          "string_rva": "0x1022ce0",
+          "text": "listWidget"
+        },
+        "refresh_object": {
+          "operand_rva": "0xd34cf8",
+          "string_rva": "0xffdd28",
+          "text": "pushButton_2"
+        },
+        "title": {
+          "operand_rva": "0xd34554",
+          "string_rva": "0x10772a0",
+          "text": "VF Points"
+        }
+      },
+      "instruction_windows": {
+        "core_ready_and_operand": {
+          "rva": "0x26df92",
+          "bytes": "f745500000008075e54c8d4550488d5558b950010000e8e3a7dfff448b4558",
+          "instructions": [
+            "test dword ptr [rbp + 0x50], 0x80000000",
+            "jne 0x26df80",
+            "lea r8, [rbp + 0x50]",
+            "lea rdx, [rbp + 0x58]",
+            "mov ecx, 0x150",
+            "call 0x68790",
+            "mov r8d, dword ptr [rbp + 0x58]"
+          ]
+        },
+        "core_status_exit": {
+          "rva": "0x26e030",
+          "bytes": "807d50000f85fc000000",
+          "instructions": [
+            "cmp byte ptr [rbp + 0x50], 0",
+            "jne 0x26e136"
+          ]
+        },
+        "ring_ready_and_operand": {
+          "rva": "0x26eed2",
+          "bytes": "f745500000008075e54c8d4550488d5558b950010000e8a398dfff448b4558",
+          "instructions": [
+            "test dword ptr [rbp + 0x50], 0x80000000",
+            "jne 0x26eec0",
+            "lea r8, [rbp + 0x50]",
+            "lea rdx, [rbp + 0x58]",
+            "mov ecx, 0x150",
+            "call 0x68790",
+            "mov r8d, dword ptr [rbp + 0x58]"
+          ]
+        },
+        "ring_status_exit": {
+          "rva": "0x26ef70",
+          "bytes": "807d50000f85fc000000",
+          "instructions": [
+            "cmp byte ptr [rbp + 0x50], 0",
+            "jne 0x26f076"
+          ]
+        },
+        "core_menu_gate": {
+          "rva": "0xbe2500",
+          "bytes": "498bc648f7e948c1fa02488bc248c1e83f4803d0746c",
+          "instructions": [
+            "mov rax, r14",
+            "imul rcx",
+            "sar rdx, 2",
+            "mov rax, rdx",
+            "shr rax, 0x3f",
+            "add rdx, rax",
+            "je 0xbe2582"
+          ]
+        },
+        "ring_menu_gate": {
+          "rva": "0xbe269a",
+          "bytes": "498bc648f7e948c1fa02488bc248c1e83f4803d0744e",
+          "instructions": [
+            "mov rax, r14",
+            "imul rcx",
+            "sar rdx, 2",
+            "mov rax, rdx",
+            "shr rax, 0x3f",
+            "add rdx, rax",
+            "je 0xbe26fe"
+          ]
+        },
+        "core_insert": {
+          "rva": "0xd353b9",
+          "bytes": "498b4650488b5808488bcbff150e4a25008bd04c8d442428488bcbff15363c2500",
+          "instructions": [
+            "mov rax, qword ptr [r14 + 0x50]",
+            "mov rbx, qword ptr [rax + 8]",
+            "mov rcx, rbx",
+            "call qword ptr [rip + 0x254a0e]",
+            "mov edx, eax",
+            "lea r8, [rsp + 0x28]",
+            "mov rcx, rbx",
+            "call qword ptr [rip + 0x253c36]"
+          ]
+        },
+        "ring_insert": {
+          "rva": "0xd37b31",
+          "bytes": "488b4638488b5808488bcbff15962225008bd04c8d4577488bcbff15bf142500",
+          "instructions": [
+            "mov rax, qword ptr [rsi + 0x38]",
+            "mov rbx, qword ptr [rax + 8]",
+            "mov rcx, rbx",
+            "call qword ptr [rip + 0x252296]",
+            "mov edx, eax",
+            "lea r8, [rbp + 0x77]",
+            "mov rcx, rbx",
+            "call qword ptr [rip + 0x2514bf]"
+          ]
+        }
+      },
+      "spans": {
+        "menu_meta": {
+          "rva": "0xd97800",
+          "size": 41,
+          "sha256": "1b457246bbcde6bc43b0f3f38a1bd8fbac6b8efe0cda1ccc9bd0936ceb99aeef"
+        },
+        "menu_meta_case": {
+          "rva": "0xd97856",
+          "size": 5,
+          "sha256": "b6bcb96ea3dbbd2d98636b20d90936a2a1ed43ffb6072c776d78c9f35ea9f07e"
+        },
+        "menu_meta_table_entry": {
+          "rva": "0xd97a14",
+          "size": 4,
+          "sha256": "fae2c8bcbbb1b6a8c084c898fb27f3ff4f61d5b123080aac870a89ca9fa68ac5"
+        },
+        "menu": {
+          "rva": "0xbe2200",
+          "size": 1474,
+          "sha256": "62e11ea288f2517f4247fc9fbc5405ef0f5a54527d180a0a761b6a46b2b695e2"
+        },
+        "core_enum": {
+          "rva": "0x26de80",
+          "size": 732,
+          "sha256": "5049c194c7eba64463a091995d0dd8c5f9a2b9e57f81da7c3962c04ba4e9f87a"
+        },
+        "ring_enum": {
+          "rva": "0x26edc0",
+          "size": 732,
+          "sha256": "2aba3ddca56fe31e186d174a4a444282044ea98468101695574883f1ee1efa10"
+        },
+        "core_ctor": {
+          "rva": "0xd344f0",
+          "size": 797,
+          "sha256": "fb1c53e30d3e785e6b3c3a9a73f92001217c6ecc0c97aa9576f6a0a7c91ad4f8"
+        },
+        "ring_ctor": {
+          "rva": "0xd368b0",
+          "size": 156,
+          "sha256": "6e4daa5a28530f96862b90337fc00a67cdb219106a479dd335bb77472122f2fe"
+        },
+        "core_show": {
+          "rva": "0xd34fb0",
+          "size": 1413,
+          "sha256": "fe9a93baa7be491212424c0a30356439532dc650725a1ead85eb26a4379247e2"
+        },
+        "ring_show": {
+          "rva": "0xd373c0",
+          "size": 2487,
+          "sha256": "995a655ade84660fa74c75f317af8023748dd7156c290c4793150e1d3faa2fb1"
+        },
+        "core_refresh": {
+          "rva": "0xd34890",
+          "size": 27,
+          "sha256": "97682485531314dc41078c2bb650710cde77d04083c777ba91adcca28d9d820e"
+        },
+        "ring_refresh": {
+          "rva": "0xd36be0",
+          "size": 27,
+          "sha256": "ea955530d372e35988876804e7b5080d8fc0c09cc85be5428ff89a1be8b56d7f"
+        },
+        "core_meta": {
+          "rva": "0xda1460",
+          "size": 60,
+          "sha256": "b0979103780503b7baa06cf064acd282cba87b5f6d1ddf49dbd380b766310520"
+        },
+        "ring_meta": {
+          "rva": "0xda17a0",
+          "size": 77,
+          "sha256": "b87413b7adb3198c225cebfb0131a940becc34ab7214c61f56c1de77ed6dcc00"
+        }
+      },
+      "counts": {
+        "complete_menu_or_refresh_invocations": 3,
+        "full_path_menu_calls": 1,
+        "refresh_slot_calls": 2,
+        "enumerator_invocations": 7,
+        "point_requests": 105,
+        "synthetic_response_reads": 315,
+        "list_publications": 4,
+        "additional_typed_menu_gate_runs": 4,
+        "total_original_entry_runs": 7,
+        "list_insertions": 60,
+        "detach_first": 30,
+        "delete_first": 30
+      },
+      "events": [
+        [
+          "menu",
+          "core",
+          "enumerate",
+          "menu"
+        ],
+        [
+          "menu",
+          "core",
+          "title",
+          "VF Points"
+        ],
+        [
+          "menu",
+          "core",
+          "enumerate",
+          "constructor"
+        ],
+        [
+          "menu",
+          "core",
+          "show_me",
+          0
+        ],
+        [
+          "menu",
+          "core",
+          "enumerate",
+          "list"
+        ],
+        [
+          "menu",
+          "core",
+          "select",
+          0
+        ],
+        [
+          "menu",
+          "core",
+          "show_window"
+        ],
+        [
+          "menu",
+          "core",
+          "attribute",
+          "0x4c"
+        ],
+        [
+          "menu",
+          "core",
+          "attribute",
+          "0x37"
+        ],
+        [
+          "menu",
+          "ring",
+          "enumerate",
+          "menu"
+        ],
+        [
+          "menu",
+          "ring",
+          "title",
+          "VF Points"
+        ],
+        [
+          "menu",
+          "ring",
+          "combo_hidden",
+          true
+        ],
+        [
+          "menu",
+          "ring",
+          "show_me",
+          0
+        ],
+        [
+          "menu",
+          "ring",
+          "enumerate",
+          "list"
+        ],
+        [
+          "menu",
+          "ring",
+          "select",
+          0
+        ],
+        [
+          "menu",
+          "ring",
+          "show_window"
+        ],
+        [
+          "menu",
+          "ring",
+          "attribute",
+          "0x4c"
+        ],
+        [
+          "menu",
+          "ring",
+          "attribute",
+          "0x37"
+        ],
+        [
+          "refresh",
+          "core",
+          "show_me",
+          15
+        ],
+        [
+          "refresh",
+          "core",
+          "show_me",
+          0
+        ],
+        [
+          "refresh",
+          "core",
+          "enumerate",
+          "list"
+        ],
+        [
+          "refresh",
+          "core",
+          "select",
+          0
+        ],
+        [
+          "refresh",
+          "ring",
+          "show_me",
+          15
+        ],
+        [
+          "refresh",
+          "ring",
+          "show_me",
+          0
+        ],
+        [
+          "refresh",
+          "ring",
+          "enumerate",
+          "list"
+        ],
+        [
+          "refresh",
+          "ring",
+          "select",
+          0
+        ]
+      ],
+      "enumerations": [
+        {
+          "domain": "core",
+          "origin": "menu",
+          "caller": "0xbe24e8",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a08",
+              "0x00003509",
+              3,
+              9,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0c",
+              "0x0020350d",
+              4,
+              13,
+              1
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a10",
+              "0xffe03511",
+              2,
+              17,
+              1
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a14",
+              "0x00403515",
+              3,
+              21,
+              2
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a18",
+              "0xffc03519",
+              4,
+              25,
+              -2
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1c",
+              "0x0120351d",
+              2,
+              29,
+              9
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a20",
+              "0xfee03521",
+              3,
+              33,
+              -9
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a24",
+              "0x04003525",
+              4,
+              37,
+              32
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a28",
+              "0xfc003529",
+              2,
+              41,
+              -32
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2c",
+              "0x0660352d",
+              3,
+              45,
+              50
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a2e",
+              "0xf9a0352f",
+              4,
+              47,
+              -50
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a30",
+              "0x08003531",
+              2,
+              49,
+              63
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a32",
+              "0xf8003533",
+              3,
+              51,
+              -63
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a32",
+              "0x10003533",
+              4,
+              51,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a34",
+              "0xf0003535",
+              2,
+              53,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              9,
+              0
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              25,
+              -2
+            ],
+            [
+              29,
+              9
+            ],
+            [
+              33,
+              -9
+            ],
+            [
+              37,
+              32
+            ],
+            [
+              41,
+              -32
+            ],
+            [
+              45,
+              50
+            ],
+            [
+              47,
+              -50
+            ],
+            [
+              49,
+              63
+            ],
+            [
+              51,
+              -63
+            ],
+            [
+              51,
+              125
+            ],
+            [
+              53,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "core",
+          "origin": "constructor",
+          "caller": "0xd3458e",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a09",
+              "0x0000350a",
+              4,
+              10,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0d",
+              "0x0020350e",
+              2,
+              14,
+              1
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a11",
+              "0xffe03512",
+              3,
+              18,
+              1
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a15",
+              "0x00403516",
+              4,
+              22,
+              2
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a19",
+              "0xffc0351a",
+              2,
+              26,
+              -2
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1d",
+              "0x0120351e",
+              3,
+              30,
+              9
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a21",
+              "0xfee03522",
+              4,
+              34,
+              -9
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a25",
+              "0x04003526",
+              2,
+              38,
+              32
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a29",
+              "0xfc00352a",
+              3,
+              42,
+              -32
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2d",
+              "0x0660352e",
+              4,
+              46,
+              50
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a2f",
+              "0xf9a03530",
+              2,
+              48,
+              -50
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a31",
+              "0x08003532",
+              3,
+              50,
+              63
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a33",
+              "0xf8003534",
+              4,
+              52,
+              -63
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a33",
+              "0x10003534",
+              2,
+              52,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a35",
+              "0xf0003536",
+              3,
+              54,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              10,
+              0
+            ],
+            [
+              14,
+              1
+            ],
+            [
+              18,
+              1
+            ],
+            [
+              22,
+              2
+            ],
+            [
+              26,
+              -2
+            ],
+            [
+              30,
+              9
+            ],
+            [
+              34,
+              -9
+            ],
+            [
+              38,
+              32
+            ],
+            [
+              42,
+              -32
+            ],
+            [
+              46,
+              50
+            ],
+            [
+              48,
+              -50
+            ],
+            [
+              50,
+              63
+            ],
+            [
+              52,
+              -63
+            ],
+            [
+              52,
+              125
+            ],
+            [
+              54,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "core",
+          "origin": "list",
+          "caller": "0xd35005",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a0a",
+              "0x0000350b",
+              2,
+              11,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0e",
+              "0x0020350f",
+              3,
+              15,
+              1
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a12",
+              "0xffe03513",
+              4,
+              19,
+              1
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a16",
+              "0x00403517",
+              2,
+              23,
+              2
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a1a",
+              "0xffc0351b",
+              3,
+              27,
+              -2
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1e",
+              "0x0120351f",
+              4,
+              31,
+              9
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a22",
+              "0xfee03523",
+              2,
+              35,
+              -9
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a26",
+              "0x04003527",
+              3,
+              39,
+              32
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a2a",
+              "0xfc00352b",
+              4,
+              43,
+              -32
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2e",
+              "0x0660352f",
+              2,
+              47,
+              50
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a30",
+              "0xf9a03531",
+              3,
+              49,
+              -50
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a32",
+              "0x08003533",
+              4,
+              51,
+              63
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a34",
+              "0xf8003535",
+              2,
+              53,
+              -63
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a34",
+              "0x10003535",
+              3,
+              53,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a36",
+              "0xf0003537",
+              4,
+              55,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              11,
+              0
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              19,
+              1
+            ],
+            [
+              23,
+              2
+            ],
+            [
+              27,
+              -2
+            ],
+            [
+              31,
+              9
+            ],
+            [
+              35,
+              -9
+            ],
+            [
+              39,
+              32
+            ],
+            [
+              43,
+              -32
+            ],
+            [
+              47,
+              50
+            ],
+            [
+              49,
+              -50
+            ],
+            [
+              51,
+              63
+            ],
+            [
+              53,
+              -63
+            ],
+            [
+              53,
+              125
+            ],
+            [
+              55,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "ring",
+          "origin": "menu",
+          "caller": "0xbe2586",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010210",
+              "0x00002a06",
+              "0x00003507",
+              3,
+              7,
+              0
+            ],
+            [
+              2,
+              "0x80020210",
+              "0x00202a0a",
+              "0x0020350b",
+              4,
+              11,
+              1
+            ],
+            [
+              3,
+              "0x80030210",
+              "0xffe02a0e",
+              "0xffe0350f",
+              2,
+              15,
+              1
+            ],
+            [
+              4,
+              "0x80040210",
+              "0x00402a12",
+              "0x00403513",
+              3,
+              19,
+              2
+            ],
+            [
+              5,
+              "0x80050210",
+              "0xffc02a16",
+              "0xffc03517",
+              4,
+              23,
+              -2
+            ],
+            [
+              6,
+              "0x80060210",
+              "0x01202a1a",
+              "0x0120351b",
+              2,
+              27,
+              9
+            ],
+            [
+              7,
+              "0x80070210",
+              "0xfee02a1e",
+              "0xfee0351f",
+              3,
+              31,
+              -9
+            ],
+            [
+              8,
+              "0x80080210",
+              "0x04002a22",
+              "0x04003523",
+              4,
+              35,
+              32
+            ],
+            [
+              9,
+              "0x80090210",
+              "0xfc002a26",
+              "0xfc003527",
+              2,
+              39,
+              -32
+            ],
+            [
+              10,
+              "0x800a0210",
+              "0x06602a2a",
+              "0x0660352b",
+              3,
+              43,
+              50
+            ],
+            [
+              11,
+              "0x800b0210",
+              "0xf9a02a2c",
+              "0xf9a0352d",
+              4,
+              45,
+              -50
+            ],
+            [
+              12,
+              "0x800c0210",
+              "0x08002a2e",
+              "0x0800352f",
+              2,
+              47,
+              63
+            ],
+            [
+              13,
+              "0x800d0210",
+              "0xf8002a30",
+              "0xf8003531",
+              3,
+              49,
+              -63
+            ],
+            [
+              14,
+              "0x800e0210",
+              "0x10002a30",
+              "0x10003531",
+              4,
+              49,
+              125
+            ],
+            [
+              15,
+              "0x800f0210",
+              "0xf0002a32",
+              "0xf0003533",
+              2,
+              51,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              7,
+              0
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              19,
+              2
+            ],
+            [
+              23,
+              -2
+            ],
+            [
+              27,
+              9
+            ],
+            [
+              31,
+              -9
+            ],
+            [
+              35,
+              32
+            ],
+            [
+              39,
+              -32
+            ],
+            [
+              43,
+              50
+            ],
+            [
+              45,
+              -50
+            ],
+            [
+              47,
+              63
+            ],
+            [
+              49,
+              -63
+            ],
+            [
+              49,
+              125
+            ],
+            [
+              51,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "ring",
+          "origin": "list",
+          "caller": "0xd378b7",
+          "stage": "menu",
+          "points": [
+            [
+              1,
+              "0x80010210",
+              "0x00002a07",
+              "0x00003508",
+              4,
+              8,
+              0
+            ],
+            [
+              2,
+              "0x80020210",
+              "0x00202a0b",
+              "0x0020350c",
+              2,
+              12,
+              1
+            ],
+            [
+              3,
+              "0x80030210",
+              "0xffe02a0f",
+              "0xffe03510",
+              3,
+              16,
+              1
+            ],
+            [
+              4,
+              "0x80040210",
+              "0x00402a13",
+              "0x00403514",
+              4,
+              20,
+              2
+            ],
+            [
+              5,
+              "0x80050210",
+              "0xffc02a17",
+              "0xffc03518",
+              2,
+              24,
+              -2
+            ],
+            [
+              6,
+              "0x80060210",
+              "0x01202a1b",
+              "0x0120351c",
+              3,
+              28,
+              9
+            ],
+            [
+              7,
+              "0x80070210",
+              "0xfee02a1f",
+              "0xfee03520",
+              4,
+              32,
+              -9
+            ],
+            [
+              8,
+              "0x80080210",
+              "0x04002a23",
+              "0x04003524",
+              2,
+              36,
+              32
+            ],
+            [
+              9,
+              "0x80090210",
+              "0xfc002a27",
+              "0xfc003528",
+              3,
+              40,
+              -32
+            ],
+            [
+              10,
+              "0x800a0210",
+              "0x06602a2b",
+              "0x0660352c",
+              4,
+              44,
+              50
+            ],
+            [
+              11,
+              "0x800b0210",
+              "0xf9a02a2d",
+              "0xf9a0352e",
+              2,
+              46,
+              -50
+            ],
+            [
+              12,
+              "0x800c0210",
+              "0x08002a2f",
+              "0x08003530",
+              3,
+              48,
+              63
+            ],
+            [
+              13,
+              "0x800d0210",
+              "0xf8002a31",
+              "0xf8003532",
+              4,
+              50,
+              -63
+            ],
+            [
+              14,
+              "0x800e0210",
+              "0x10002a31",
+              "0x10003532",
+              2,
+              50,
+              125
+            ],
+            [
+              15,
+              "0x800f0210",
+              "0xf0002a33",
+              "0xf0003534",
+              3,
+              52,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              8,
+              0
+            ],
+            [
+              12,
+              1
+            ],
+            [
+              16,
+              1
+            ],
+            [
+              20,
+              2
+            ],
+            [
+              24,
+              -2
+            ],
+            [
+              28,
+              9
+            ],
+            [
+              32,
+              -9
+            ],
+            [
+              36,
+              32
+            ],
+            [
+              40,
+              -32
+            ],
+            [
+              44,
+              50
+            ],
+            [
+              46,
+              -50
+            ],
+            [
+              48,
+              63
+            ],
+            [
+              50,
+              -63
+            ],
+            [
+              50,
+              125
+            ],
+            [
+              52,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "core",
+          "origin": "list",
+          "caller": "0xd35005",
+          "stage": "refresh",
+          "points": [
+            [
+              1,
+              "0x80010010",
+              "0x00002a0b",
+              "0x0000350c",
+              3,
+              12,
+              0
+            ],
+            [
+              2,
+              "0x80020010",
+              "0x00202a0f",
+              "0x00203510",
+              4,
+              16,
+              1
+            ],
+            [
+              3,
+              "0x80030010",
+              "0xffe02a13",
+              "0xffe03514",
+              2,
+              20,
+              1
+            ],
+            [
+              4,
+              "0x80040010",
+              "0x00402a17",
+              "0x00403518",
+              3,
+              24,
+              2
+            ],
+            [
+              5,
+              "0x80050010",
+              "0xffc02a1b",
+              "0xffc0351c",
+              4,
+              28,
+              -2
+            ],
+            [
+              6,
+              "0x80060010",
+              "0x01202a1f",
+              "0x01203520",
+              2,
+              32,
+              9
+            ],
+            [
+              7,
+              "0x80070010",
+              "0xfee02a23",
+              "0xfee03524",
+              3,
+              36,
+              -9
+            ],
+            [
+              8,
+              "0x80080010",
+              "0x04002a27",
+              "0x04003528",
+              4,
+              40,
+              32
+            ],
+            [
+              9,
+              "0x80090010",
+              "0xfc002a2b",
+              "0xfc00352c",
+              2,
+              44,
+              -32
+            ],
+            [
+              10,
+              "0x800a0010",
+              "0x06602a2f",
+              "0x06603530",
+              3,
+              48,
+              50
+            ],
+            [
+              11,
+              "0x800b0010",
+              "0xf9a02a31",
+              "0xf9a03532",
+              4,
+              50,
+              -50
+            ],
+            [
+              12,
+              "0x800c0010",
+              "0x08002a33",
+              "0x08003534",
+              2,
+              52,
+              63
+            ],
+            [
+              13,
+              "0x800d0010",
+              "0xf8002a35",
+              "0xf8003536",
+              3,
+              54,
+              -63
+            ],
+            [
+              14,
+              "0x800e0010",
+              "0x10002a35",
+              "0x10003536",
+              4,
+              54,
+              125
+            ],
+            [
+              15,
+              "0x800f0010",
+              "0xf0002a37",
+              "0xf0003538",
+              2,
+              56,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              12,
+              0
+            ],
+            [
+              16,
+              1
+            ],
+            [
+              20,
+              1
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              28,
+              -2
+            ],
+            [
+              32,
+              9
+            ],
+            [
+              36,
+              -9
+            ],
+            [
+              40,
+              32
+            ],
+            [
+              44,
+              -32
+            ],
+            [
+              48,
+              50
+            ],
+            [
+              50,
+              -50
+            ],
+            [
+              52,
+              63
+            ],
+            [
+              54,
+              -63
+            ],
+            [
+              54,
+              125
+            ],
+            [
+              56,
+              -125
+            ]
+          ]
+        },
+        {
+          "domain": "ring",
+          "origin": "list",
+          "caller": "0xd378b7",
+          "stage": "refresh",
+          "points": [
+            [
+              1,
+              "0x80010210",
+              "0x00002a08",
+              "0x00003509",
+              2,
+              9,
+              0
+            ],
+            [
+              2,
+              "0x80020210",
+              "0x00202a0c",
+              "0x0020350d",
+              3,
+              13,
+              1
+            ],
+            [
+              3,
+              "0x80030210",
+              "0xffe02a10",
+              "0xffe03511",
+              4,
+              17,
+              1
+            ],
+            [
+              4,
+              "0x80040210",
+              "0x00402a14",
+              "0x00403515",
+              2,
+              21,
+              2
+            ],
+            [
+              5,
+              "0x80050210",
+              "0xffc02a18",
+              "0xffc03519",
+              3,
+              25,
+              -2
+            ],
+            [
+              6,
+              "0x80060210",
+              "0x01202a1c",
+              "0x0120351d",
+              4,
+              29,
+              9
+            ],
+            [
+              7,
+              "0x80070210",
+              "0xfee02a20",
+              "0xfee03521",
+              2,
+              33,
+              -9
+            ],
+            [
+              8,
+              "0x80080210",
+              "0x04002a24",
+              "0x04003525",
+              3,
+              37,
+              32
+            ],
+            [
+              9,
+              "0x80090210",
+              "0xfc002a28",
+              "0xfc003529",
+              4,
+              41,
+              -32
+            ],
+            [
+              10,
+              "0x800a0210",
+              "0x06602a2c",
+              "0x0660352d",
+              2,
+              45,
+              50
+            ],
+            [
+              11,
+              "0x800b0210",
+              "0xf9a02a2e",
+              "0xf9a0352f",
+              3,
+              47,
+              -50
+            ],
+            [
+              12,
+              "0x800c0210",
+              "0x08002a30",
+              "0x08003531",
+              4,
+              49,
+              63
+            ],
+            [
+              13,
+              "0x800d0210",
+              "0xf8002a32",
+              "0xf8003533",
+              2,
+              51,
+              -63
+            ],
+            [
+              14,
+              "0x800e0210",
+              "0x10002a32",
+              "0x10003533",
+              3,
+              51,
+              125
+            ],
+            [
+              15,
+              "0x800f0210",
+              "0xf0002a34",
+              "0xf0003535",
+              4,
+              53,
+              -125
+            ]
+          ],
+          "native_returned_ratio_mv": [
+            [
+              9,
+              0
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              25,
+              -2
+            ],
+            [
+              29,
+              9
+            ],
+            [
+              33,
+              -9
+            ],
+            [
+              37,
+              32
+            ],
+            [
+              41,
+              -32
+            ],
+            [
+              45,
+              50
+            ],
+            [
+              47,
+              -50
+            ],
+            [
+              49,
+              63
+            ],
+            [
+              51,
+              -63
+            ],
+            [
+              51,
+              125
+            ],
+            [
+              53,
+              -125
+            ]
+          ]
+        }
+      ],
+      "publications": [
+        {
+          "stage": "menu",
+          "domain": "core",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 1100MHz : 0mv",
+            "VF Point 2 : 1500MHz : 1mv",
+            "VF Point 3 : 1900MHz : 1mv",
+            "VF Point 4 : 2300MHz : 2mv",
+            "VF Point 5 : 2700MHz : -2mv",
+            "VF Point 6 : 3100MHz : 9mv",
+            "VF Point 7 : 3500MHz : -9mv",
+            "VF Point 8 : 3900MHz : 32mv",
+            "VF Point 9 : 4300MHz : -32mv",
+            "VF Point 10 : 4700MHz : 50mv",
+            "VF Point 11 : 4900MHz : -50mv",
+            "VF Point 12 : 5100MHz : 63mv",
+            "VF Point 13 : 5300MHz : -63mv",
+            "VF Point 14 : 5300MHz : 125mv",
+            "VF Point 15 : 5500MHz : -125mv"
+          ]
+        },
+        {
+          "stage": "menu",
+          "domain": "ring",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 800MHz : 0mv",
+            "VF Point 2 : 1200MHz : 1mv",
+            "VF Point 3 : 1600MHz : 1mv",
+            "VF Point 4 : 2000MHz : 2mv",
+            "VF Point 5 : 2400MHz : -2mv",
+            "VF Point 6 : 2800MHz : 9mv",
+            "VF Point 7 : 3200MHz : -9mv",
+            "VF Point 8 : 3600MHz : 32mv",
+            "VF Point 9 : 4000MHz : -32mv",
+            "VF Point 10 : 4400MHz : 50mv",
+            "VF Point 11 : 4600MHz : -50mv",
+            "VF Point 12 : 4800MHz : 63mv",
+            "VF Point 13 : 5000MHz : -63mv",
+            "VF Point 14 : 5000MHz : 125mv",
+            "VF Point 15 : 5200MHz : -125mv"
+          ]
+        },
+        {
+          "stage": "refresh",
+          "domain": "core",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 1200MHz : 0mv",
+            "VF Point 2 : 1600MHz : 1mv",
+            "VF Point 3 : 2000MHz : 1mv",
+            "VF Point 4 : 2400MHz : 2mv",
+            "VF Point 5 : 2800MHz : -2mv",
+            "VF Point 6 : 3200MHz : 9mv",
+            "VF Point 7 : 3600MHz : -9mv",
+            "VF Point 8 : 4000MHz : 32mv",
+            "VF Point 9 : 4400MHz : -32mv",
+            "VF Point 10 : 4800MHz : 50mv",
+            "VF Point 11 : 5000MHz : -50mv",
+            "VF Point 12 : 5200MHz : 63mv",
+            "VF Point 13 : 5400MHz : -63mv",
+            "VF Point 14 : 5400MHz : 125mv",
+            "VF Point 15 : 5600MHz : -125mv"
+          ]
+        },
+        {
+          "stage": "refresh",
+          "domain": "ring",
+          "selected_row": 0,
+          "rows": [
+            "VF Point 1 : 900MHz : 0mv",
+            "VF Point 2 : 1300MHz : 1mv",
+            "VF Point 3 : 1700MHz : 1mv",
+            "VF Point 4 : 2100MHz : 2mv",
+            "VF Point 5 : 2500MHz : -2mv",
+            "VF Point 6 : 2900MHz : 9mv",
+            "VF Point 7 : 3300MHz : -9mv",
+            "VF Point 8 : 3700MHz : 32mv",
+            "VF Point 9 : 4100MHz : -32mv",
+            "VF Point 10 : 4500MHz : 50mv",
+            "VF Point 11 : 4700MHz : -50mv",
+            "VF Point 12 : 4900MHz : 63mv",
+            "VF Point 13 : 5100MHz : -63mv",
+            "VF Point 14 : 5100MHz : 125mv",
+            "VF Point 15 : 5300MHz : -125mv"
+          ]
+        }
+      ],
+      "typed_menu_gate_runs": [
+        {
+          "typed_vector_row_counts": [
+            0,
+            0
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [],
+          "shown_windows": []
+        },
+        {
+          "typed_vector_row_counts": [
+            0,
+            1
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [
+            "ring"
+          ],
+          "shown_windows": [
+            "ring"
+          ]
+        },
+        {
+          "typed_vector_row_counts": [
+            1,
+            0
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [
+            "core"
+          ],
+          "shown_windows": [
+            "core"
+          ]
+        },
+        {
+          "typed_vector_row_counts": [
+            1,
+            1
+          ],
+          "original_probe_order": [
+            "core",
+            "ring"
+          ],
+          "original_constructors_invoked": [
+            "core",
+            "ring"
+          ],
+          "shown_windows": [
+            "core",
+            "ring"
+          ]
+        }
+      ]
+    }
+  },
+  "fixed_sources": {
+    "elf": "dist/octool-linux.zip!octool-linux/octool",
+    "pe": "../octool-windows/Tool.exe"
+  },
+  "point_columns": [
+    "selector",
+    "original query high dword",
+    "first ready low",
+    "post-ready low if read",
+    "observed response reads including busy",
+    "reference ratio",
+    "reference integer mV (compared with native_returned_ratio_mv)"
+  ],
+  "counts": {
+    "complete_menu_or_refresh_invocations": 6,
+    "full_path_menu_calls": 2,
+    "refresh_slot_calls": 4,
+    "enumerator_invocations": 13,
+    "point_requests": 195,
+    "synthetic_response_reads": 540,
+    "list_publications": 8,
+    "additional_typed_menu_gate_runs": 8,
+    "total_original_entry_runs": 14,
+    "list_insertions": 120,
+    "detach_first": 60,
+    "delete_first": 60
+  },
+  "scope": "The two original client menu functions run from their Qt metaobject's named method 9 to return. Both original constructors, enumerators and publishers run against finite status-zero synthetic responses, with NVL/ARL flags clear. Each refresh dispatch starts at its own edition's Qt static metacall, method 0.",
+  "legacy_quirks": {
+    "z790_vf_ready_sample_depends_on_edition_and_domain": "For the same successful command, ELF core consumes its first ready reply; ELF ring and both PE domains read again and use that later reply for both payload and status.",
+    "z790_vf_negative_one_step_displayed_positive": "A raw offset of -1/1024 V yields +1mv in the ELF ring and both PE lists; ELF core yields 0mv.",
+    "z790_vf_points_menu_resamples_before_display": "Four complete scans on the ELF and five on the PE when both domains open, including the additional PE core constructor pass. Each publisher consumes an independent scan.",
+    "z790_vf_points_refresh_uses_two_show_calls": "The named Refresh slot executes the same publisher twice. A populated first pass deletes row zero repeatedly. The second pass reads and republishes the rows."
+  },
+  "findings": [
+    "The ordinary action probes core and ring independently. A nonempty result enters its window. The ELF probes each domain twice including the list read. The PE core adds a constructor probe; its list still uses a new scan. Each new scan in the fixture has different ratios. A separate 0/1-row typed-vector matrix executes the menu gate and shows just the domains with rows.",
+    "Both enumerate selectors 1 through 15 in order. Every successful pair is included, including equal adjacent ratios. The application attaches the 1-based displayed ordinal when formatting.",
+    "ELF core consumes the first ready observation and truncates toward zero. ELF ring and both PE enumerators perform another read and consume its data. They round nonintegral results away from zero using the truncated quotient sign. Encoded -1 consequently displays +1 mV on those three paths and 0 mV on ELF core. Encoded ±128 produces ±125 mV everywhere.",
+    "Both windows append at the current list count, print the ratio byte multiplied by 100 with the literal MHz, then the offset with lowercase mv. Row zero is selected after all appends. Both windows have the same title. Their original labels read Core Domain and Ring Domain. The normal ring constructor hides its combo box.",
+    "Refresh calls show_me twice. Given populated lists the first pass removes each current row zero, then returns. The second pass enumerates, publishes the new list and selects row zero."
+  ],
+  "limits": [
+    "Qt allocation, strings, widgets, vector growth/disposal, log2 and transport are in-memory boundaries. The optional core UEFI-variable lookup reports unavailable. The ELF/PE normal list code, integer calculations, selectors, call order and insertion operands execute. The additional typed-vector menu cases stop at the enumerator and constructor boundaries.",
+    "Both domains use successful complete sequences. The source branches at ELF 0x393d2d, 0x394039 and PE 0x26e030, 0x26ef70 exit on nonzero status before insertion. The meaning of individual firmware statuses or the number supported by physical hardware was not tested. The signed units tested span -128 through +128. The original signed path flips bits through the most significant set bit of its low ten-bit operand before its fixed mask and inversion. The observed integer conversion is qualified by this fixture range.",
+    "Baseline IntelVfPanel/readIntelVf expose configured ratio, precise signed mV, raw reply and per-point status. The legacy list has its own integer display and selection semantics. The compiled non-NVL/non-ARL route is shared; B7 is the recovered application's explicit supported profile. Original CPUID detection, live BCLK, silicon results, the settings action and NVL/ARL routes were outside these experiments."
+  ]
+}

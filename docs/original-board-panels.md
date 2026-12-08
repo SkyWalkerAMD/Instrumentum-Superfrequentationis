@@ -1,10 +1,46 @@
 # 原版主板面板的离线回放
 
+R7 可用同一份文件在 GUI 和 CLI 对照原控件的编辑值、提示与独立回读。W790 的四路电压共用一次 Apply，TR5 保留原生复选框，WRX90E 的 EC 窗口可以完整查看 256 格，X870E 可在既有 PM 与 HOB 入口查看新的固件字段。[第七轮操作样例](#第七轮操作样例) · [六平台原函数、覆盖与验证](validation/r7-100agent-summary.md)
+
 R6 可在原面板查看 WRX90E 的两个槽 5 请求源、W790 独立 VRM 与 MC_VCCD、W890 四个电源行与 B0 电压、TRX50 备用窗口的供电和八框 Apply。Z790 新增时序与逐核倍频，X870E 的 PM 快照可呈现两次模型重建和三个公共字。[第六轮双线复验](#第六轮双线复验) · [十二轨原件与验证](validation/r6-platform-summary.md)
 
 R5 的可导入样本覆盖两种原版 TR5 窗口、W790 两台控制器的八框 Apply、W890 双地址写入与刷新、Z790 两套时序入口和 X870E 固件文件比较。[第五轮双线复验](#第五轮双线复验) · [R5 原函数和验证结果](validation/r5-platform-summary.md)
 
 在 **Memory / Motherboard → Original board panel → Open board capture…** 打开 JSON，或给 `octool-cli board-panel-decode --file` 传入同一文件。两个入口调用同一个核心解码器。每行保留原 Qt 控件名、字段名、原始输入、显示文本和原窗口可见性。CLI 的 `data.hardware_accessed` 为 `false`。导入失败会清除上一个文件的字段。
+
+## 第七轮操作样例
+
+下表中的主板和共享 JSON 都可在 **Original board panel** 打开。对可编辑样本，修改表格下方与原控件同名的输入框或 **Enable** 复选框，然后点击 **Simulate Apply**。CLI 可重复使用 `--panel-edit 控件名=值`。每次回放从文件里的原始状态开始。查看请求、模态提示和后续采样时，可分别比较 `data.panel_inputs` 与 `data.fields` 中的 `control`、`raw`、`display` 和 `visible`。[真实 XCB 操作](validation/r7-gui-integration.json) · [CLI 对照及返回值](../cli/test_r7_platforms.py)
+
+| 平台 | 在 GUI 中操作 | 文件中的独立观测 |
+|---|---|---|
+| WRX90E | 打开 EC RAM 完整样本，横向查看 16 列，再打开短读样本。另开命名刷新样本，改第 16 个输入框 `lineEdit_13` 为 `1` 后 Apply。 | 256 格加表头共 17 行、2,873 个 ASCII 字节。采到第 110 字节时保留旧网格。后一个样本的 `label_27` 从 4 变为 6。槽 5 的另一个样本把 `lineEdit_17` 改为 2400 后，独立回读为 `0x0180`，一次定时服务后的活动字为 `0x0158`。[完整网格](../analysis/fixtures/r7-wrx90-b-linux-full.json) · [短读](../analysis/fixtures/r7-wrx90-b-linux-pending.json) · [第 16 个编辑框](../analysis/fixtures/r7-wrx90-c-sparse.json) · [槽 5](../analysis/fixtures/r7-wrx90-a-apply-1405.json) |
+| W790 | 打开四路合并样本，将 VCore 的 `lineEdit` 设为 1790、FAON 的 `lineEdit_3` 设为 995，点击一次 Apply。 | 一次 `Applied!` 之后，VCore、FIVRA、FAON、EHV 四个标签依序显示 1770、1830、970、1800。短读样本只收到前三个回复，四个旧标签仍是 1760、1820、965、1790。[四路合并](../analysis/fixtures/r7-w790-mb-voltage-apply.json) · [缺 EHV 回读](../analysis/fixtures/r7-w790-mb-voltage-pending.json) |
+| W890 | 打开主板电压样本，把第三框 `lineEdit_3` 改为 1150，点击 Apply。另开负载线刷新样本。 | 电压页独立回读的 `label_10` 为 1007。负载线页的 `label_24/25/44/45` 依次为 3、8、5、1。电压前缀样本可查看已发布和仍保留旧值的行。[电压 Apply](../analysis/fixtures/r7-w890-d-board-voltage-apply.json) · [负载线](../analysis/fixtures/r7-w890-c-board-loadline-refresh.json) · [部分刷新](../analysis/fixtures/r7-w890-d-board-voltage-partial.json) |
+| TRX50 | 打开备用窗口第一枚 Apply 样本，查看 12 个编辑框和 **Enable**。再打开命名主窗口在复选框发布前停住的样本。 | 备用样本的请求复选框为真，独立回读为假，`label_49` 是 −15。命名窗口已读到 Enable 字节、14 个数值标签均已发布，`checkBox` 仍显示假。原版在捕获的下一次 setter 返回后才显示真。[备用窗口](../analysis/fixtures/r7-trx50-b-fallback-first-apply.json) · [命名窗口](../analysis/fixtures/r7-trx50-d-checkbox-pending.json) |
+| Z790 | 打开 ADL Times 的 MC0 CH0 样本，再打开保留上一页的样本。在 **Intel Controls → Memory timings → Open snapshot…** 另开 26 行自刷新时序。 | MC0 CH0 的 TCL、tPPD、第一项 rank 数值分别为 20、9、190。只收到 7 行的新请求保留上一页 44 行。自刷新样本可见 tXSDLL=6808、tZQOPER=418、tMOD=109。Windows 四通道逐行显示和 ADL 数字编辑仍待验证。[MC0 CH0](../analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json) · [旧页](../analysis/fixtures/r7-z790-c-adl-times-retained.json) · [自刷新时序](../analysis/fixtures/r7-z790-a-self-refresh.json) |
+| X870E | 在 **AMD tuning → PM telemetry → Open PM snapshot...** 打开策略与计数器组合 JSON。要看二进制 PM，选版本 `0x00620105`，点 **Open raw table...**。在 **AMD tuning → SMU / curves** 选择 **HOB list → Open firmware core status…**，打开混排列表。 | PM 表附加 15 个策略字段。示例软件请求最大值 1.125 V，目标行 6 与捕获值一致。目标 1 在先的 HOB 列表中，核心状态记录位于 136，APOB 描述符位于 664。交换顺序的列表对应 4256 和 136。两项启动与提交标志保持 `false`。[组合 PM](../analysis/fixtures/r7-x870e-platform-policy-counter.json) · [原始 PM](../analysis/fixtures/r7-x870e-b-policy-late-rise.bin) · [目标 1 在先](../analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist) · [双目标在先](../analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist) |
+| 跨平台 | 打开 CCX Profile 往返样本，在第 16 个框 `cx15` 输入 `+0015` 后 Apply。打开 Windows W890 菜单样本或独立的 EC 短读样本。 | Profile 输出的第 16 行保留加号与前导零，`cx1` 保留空格。Windows 菜单顺序到达 `w890_mb`、`w890_vrm_module`、`gnr_tuners`。W790 的双字节读数只采到 1 字节时，旧标签保持 1180。[配置文件](../analysis/fixtures/r7-global-profiles-roundtrip.json) · [菜单](../analysis/fixtures/r7-global-route-w890-windows.json) · [短读](../analysis/fixtures/r7-global-bus-ec-w790-short-word.json) |
+
+W790 的 VCore/FIVRA 明细样本可用于逐笔看 25 个事件。在 `vcore_fivra_trace` 行单击 **Raw** 单元格，悬停可查看全文，按 **Ctrl+C** 可复制完整的 429 个 ASCII 字节。**Display** 列单独显示事件数 25。[VCore/FIVRA 明细](../analysis/fixtures/r7-w790-b-voltage-apply.json) · [原生 Qt 测试](validation/r7-gui-integration.json)
+
+以下命令使用源码根目录的样本。安装后的默认目录是 `/usr/share/doc/octool-cli/examples/`。
+
+```sh
+octool-cli board-panel-decode --file analysis/fixtures/r7-wrx90-c-sparse.json --panel-edit lineEdit_13=1
+octool-cli board-panel-decode --file analysis/fixtures/r7-w790-mb-voltage-apply.json --panel-edit lineEdit=1790 --panel-edit lineEdit_3=995
+octool-cli board-panel-decode --file analysis/fixtures/r7-w890-d-board-voltage-apply.json --panel-edit lineEdit_3=1150
+octool-cli board-panel-decode --file analysis/fixtures/r7-trx50-b-fallback-first-apply.json --panel-edit checkBox=0
+octool-cli board-panel-decode --file analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json
+octool-cli intel-memory-decode --file analysis/fixtures/r7-z790-a-self-refresh.json
+octool-cli amd-pm-decode --file analysis/fixtures/r7-x870e-b-policy-late-rise.bin --version 0x620105
+octool-cli amd-pm-decode --file analysis/fixtures/r7-x870e-platform-policy-counter.json
+octool-cli amd-core-status-decode --hob-list analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist
+octool-cli amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --apob-instance 0x102 --descriptor-hob analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist
+octool-cli board-panel-decode --file analysis/fixtures/r7-global-profiles-roundtrip.json --panel-edit cx15=+0015
+```
+
+在 GUI 对照最后一个拓扑命令时，先将 **APOB instance** 设为 `0x102`，点 **Compare APOB descriptor HOB…**，依次选择 HOB 列表和 APOB 容器。软件会选取每种 GUID 的首个匹配，再比较捕获长度。真实 DXE 提供者、描述符地址指向的内存及各文件是否来自同次启动仍待实测。[样例 APOB](../analysis/fixtures/granite-apob-pair-r4.apob) · [固件查找行为](validation/r7-x870e-d-rea.json)
 
 ## R1–R4 收口验证
 
