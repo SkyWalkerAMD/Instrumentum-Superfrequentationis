@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "board-vcore2-refresh",
+  "inputs": {
+    "b4_probe_status": 64,
+    "vout_modes": [248, 65],
+    "prior_labels": ["prior B0", "prior AC"],
+    "devices": [
+      {
+        "address": 176, "selected_page": 0, "transport": "registers",
+        "statuses": [159],
+        "pages": [[0, 0, 255, 15], [238, 15, 35, 241]]
+      },
+      {
+        "address": 172, "selected_page": 0, "transport": "vector",
+        "pages": [[], [17, 34, 1, 0]]
+      }
+    ]
+  }
+}

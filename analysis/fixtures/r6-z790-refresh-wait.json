@@ -1,0 +1,23 @@
+{
+  "format": "octool-intel-adl-refresh-rows-v1",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": ["0xffffffffffffffff","0xffffffffffffffff","0x1919191919191900","0xffffffffffffffff"],
+  "simulated_d800_type": 0,
+  "mmio_reads": [
+    {"field":"reset_on_command","offset":"0x0001e0bc","raw":"0x00000000"},
+    {"field":"reset_delay","offset":"0x0001e0bc","raw":"0x00000000"},
+    {"field":"tCAL","offset":"0x0001e088","raw":"0x00000000"},
+    {"field":"tXPDLL","offset":"0x0001e050","raw":"0x00000000"},
+    {"field":"tXP","offset":"0x0001e050","raw":"0x00000000"},
+    {"field":"tAONPD","offset":"0x0001e074","raw":"0xffffffcb"},
+    {"field":"tZQCS","offset":"0x0001e448","raw":"0xfff557ff"},
+    {"field":"oref_ri","offset":"0x0001e438","raw":"0xffffff82"},
+    {"field":"refresh_hp_wm","offset":"0x0001e438","raw":"0xfffff6ff"},
+    {"field":"refresh_panic_wm","offset":"0x0001e438","raw":"0xffffbfff"},
+    {"field":"tREFIx9","offset":"0x0001e438","raw":"0x39ffffff"}
+  ],
+  "following_read": {"offset":"0x0001e440","kmod_result":{"completion_reads":["0x0000000000000000","0x0000000100000001"]}},
+  "capture_timeout": true,
+  "set_text_observed": false
+}

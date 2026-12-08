@@ -34,6 +34,12 @@ SOURCES += $$PWD/core/r5_w790_a.cpp $$PWD/core/r5_w790_b.cpp $$PWD/core/r5_w890_
 HEADERS += $$PWD/core/r5_w790_a.h $$PWD/core/r5_w790_b.h $$PWD/core/r5_w890_a.h $$PWD/core/r5_w890_b.h \
            $$PWD/core/r5_wrx90_b.h $$PWD/core/r5_trx50_a.h $$PWD/core/r5_z790_a.h $$PWD/core/r5_z790_b.h \
            $$PWD/core/r5_x870e_a.h $$PWD/core/w790_vrm1528.h $$PWD/core/w790_vrm152c.h
+SOURCES += $$PWD/core/r6_wrx90_a.cpp $$PWD/core/r6_wrx90_b.cpp $$PWD/core/r6_w790_a.cpp $$PWD/core/r6_w790_b.cpp \
+           $$PWD/core/r6_w890_a.cpp $$PWD/core/r6_w890_b.cpp $$PWD/core/r6_trx50_a.cpp $$PWD/core/r6_trx50_b.cpp \
+           $$PWD/core/r6_z790_a.cpp $$PWD/core/r6_z790_b.cpp $$PWD/core/r6_x870e_a.cpp $$PWD/core/r6_x870e_b.cpp
+HEADERS += $$PWD/core/r6_wrx90_a.h $$PWD/core/r6_wrx90_b.h $$PWD/core/r6_w790_a.h $$PWD/core/r6_w790_b.h \
+           $$PWD/core/r6_w890_a.h $$PWD/core/r6_w890_b.h $$PWD/core/r6_trx50_a.h $$PWD/core/r6_trx50_b.h \
+           $$PWD/core/r6_z790_a.h $$PWD/core/r6_z790_b.h $$PWD/core/r6_x870e_a.h $$PWD/core/r6_x870e_b.h
 SOURCES += $$PWD/core/amd_umc.cpp $$PWD/umcpanel.cpp
 HEADERS += $$PWD/core/amd_umc.h $$PWD/umcpanel.h
 SOURCES += $$PWD/core/umc_capture.cpp

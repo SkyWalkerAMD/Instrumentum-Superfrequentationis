@@ -4,6 +4,7 @@
 #include "board_qt_number.h"
 #include "bounded_json.h"
 #include "r5_trx50_a.h"
+#include "r6_wrx90_b.h"
 
 #include <cstdint>
 #include <iomanip>
@@ -82,8 +83,16 @@ void programClocks(const Json &inputs, bool d2, BoardPanelResult &result,
     // The PE slot converts the CLK1 edit with a null success pointer even when empty.
     const double value1 = boardQtToDouble(clk1.value);
     if (!d2) {
-        setter(inputs, result, "clk1_setter", "clk1", "Alternate CLK1 setter", value1);
-        readReply(replies, "clk1", "Alternate CLK1 readback", "clk1_readback", &clk1, result);
+        const bool traceSetter = inputs.has("fch_readback") && inputs.has("fch");
+        std::uint32_t register10 = 0;
+        if (traceSetter) {
+            result.fields.emplace_back("clk1_setter", "Alternate CLK1 setter", argument(value1), "Entered");
+            register10 = tr5ProgramInternalClock(value1, inputs, result);
+        } else setter(inputs, result, "clk1_setter", "clk1", "Alternate CLK1 setter", value1);
+        if (inputs.has("fch_readback"))
+            clk1.updated = publishTr5FchClock(inputs.at("fch_readback"), result, clk1.value,
+                                             traceSetter ? &register10 : nullptr);
+        else readReply(replies, "clk1", "Alternate CLK1 readback", "clk1_readback", &clk1, result);
         return;
     }
     if (!readReply(replies, "before_clk1", "FD1 pre-read", "clk1_before", nullptr, result)) return;
@@ -121,6 +130,7 @@ void decodeR5Wrx90B(const capture_json::Json &inputs, BoardPanelResult &result,
                     const std::map<std::string, std::string> *overrides) {
     const auto &os = inputs.at("original_os");
     result.panel = "tr5_mb2";
+    if (inputs.has("fch_readback")) validateTr5FchApply(inputs);
     if (capture_json::equals(os, Json::String, "linux")) {
         check(!overrides || overrides->empty(), "The Linux close event has no clock edits");
         result.fields.emplace_back("qt_metacall", "Qt slot 3", "ELF 0xa79978", "closeEvent");

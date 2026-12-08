@@ -2,6 +2,7 @@
 #include "amd_pm.h"
 #include "bounded_json.h"
 #include "r4_x870e_a.h"
+#include "r6_x870e_a.h"
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -37,11 +38,12 @@ std::string word(std::uint32_t value) {
     std::ostringstream s; s.imbue(std::locale::classic()); s << "\"0x" << std::hex << std::setw(8) << std::setfill('0') << value << '"'; return s.str();
 }
 void field(AmdPmSnapshot &out, std::vector<AmdPmField> &target, const char *name,
-           const char *unit, unsigned offset, bool clock = false, const char *group = "") {
+           const char *unit, unsigned offset, bool clock = false, const char *group = "", bool unsignedCount = false) {
     AmdPmField v; v.name = name; v.unit = unit; v.offset = offset; v.clock = clock; v.group = group;
     v.raw = std::uint32_t(little(out.raw, offset, 4));
     // Classify both quiet and signalling NaNs before touching the FPU.
-    if ((v.raw & 0x7f800000u) == 0x7f800000u) v.error = -EDOM;
+    if (unsignedCount) v.value = static_cast<double>(v.raw);
+    else if ((v.raw & 0x7f800000u) == 0x7f800000u) v.error = -EDOM;
     else {
         static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559, "PM tables require IEEE binary32");
         float stored = 0; std::memcpy(&stored, &v.raw, sizeof(stored)); v.value = stored;
@@ -133,7 +135,10 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
     out.graniteRidge = isGranitePm(version);
     out.capturedBytes = bytes.size(); out.expectedBytes = amdPmTableSize(version);
     if (bytes.size() <= maximumBytes) out.raw = bytes;
-    if (out.graniteRidge) out.commonPowerTag = decodeGranitePmPowerTag(bytes);
+    if (out.graniteRidge) {
+        out.commonPowerTag = decodeGranitePmPowerTag(bytes);
+        out.commonServiceWords = decodeGranitePmCommonWords(bytes);
+    }
     if (!validOptions(options)) { out.error = -EINVAL; out.detail = "Supplied BCLK must be positive and finite"; return out; }
     if (!out.expectedBytes) { out.error = -ENOTSUP; out.detail = "Unsupported exact PM table version"; return out; }
     if (bytes.size() != out.expectedBytes) { out.error = -EMSGSIZE; out.detail = "PM table length does not match its version"; return out; }
@@ -267,8 +272,12 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
             v.alternativeConfigurationInputs = row == 2;
             if((row>=3 && row<=5) || row==7 || row>=9) v.unitEvidence="granite-mp5-98.84.0-static";
         }
-        for (unsigned offset = 0; offset < bytes.size(); offset += 4)
-            field(out,out.graniteRaw,("Word " + std::to_string(offset/4)).c_str(),"unverified",offset,false,"granite_storage");
+        for (unsigned offset = 0; offset < bytes.size(); offset += 4) {
+            const auto index = offset / 4;
+            const bool count = index == 288 || index == 289;
+            field(out, out.graniteRaw, ("Word " + std::to_string(index)).c_str(), count ? "count" : "unverified",
+                  offset, false, "granite_storage", count);
+        }
         out.detail = out.error ? "Some Granite Ridge stored words are non-finite; raw bits and other values are retained" :
             "Granite Ridge storage decoded using the 98.84.0 reference. DPM states contain software clock/voltage policies and sampling shares, not measured frequency/voltage or elapsed-time residency. Clock policies use nominal 100 MHz reference arithmetic; physical clock identities remain candidates. Command mirrors are averaged software values, not voltage measurements or setting readback. SVI telemetry can retain old values after failed reads; current scale mode 0 produces zero and validity flags are absent here. Channel numbers do not identify physical rails. Core model voltage is not measured rail voltage. GHz fields describe frequency models or policies, not measured clocks or setting readback. Disabled core models can retain old values. Request policy A/B use the GHz Fmax scale; both-zero requests retain old values, and B can exceed A. Conditional sensors and counters may retain old values; CCD counter percentage retains its old value on a zero denominator and can exceed 100. Code and counter meanings and freshness are unverified; averaged codes may be fractional. Stored values are not rescaled or clamped. CCD/core slots describe storage only. The checked core-command path uses a separate sparse remap based on active-target/core ranks; command indexes cannot be inferred from PM slots or OS CPU IDs. Other units, physical CCD/OS CPU mapping and capture provenance remain unverified.";
         return out;
@@ -495,6 +504,7 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
     out += "],\"platform\":" + quote(s.graniteRidge ? "granite-ridge" : "shimada");
     if (s.graniteRidge) {
         const auto &tag = s.commonPowerTag;
+        out += ",\"common_service_words\":" + granitePmCommonWordsJson(s.commonServiceWords);
         out += ",\"common_word_295\":{\"byte_offset\":" + std::to_string(GranitePmPowerTagOffset) +
             ",\"byte_count\":" + std::to_string(tag.byteCount) + ",\"raw_bytes\":" + quote(tag.bytesHex) +
             ",\"firmware_label\":" + (tag.label.empty() ? "null" : quote(tag.label)) +
@@ -505,6 +515,12 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
         if (!s.powerTagComparison.inputJson.empty())
             out += ",\"granite_power_tag_input\":" + s.powerTagComparison.inputJson +
                 ",\"granite_power_tag_comparison\":" + s.powerTagComparison.resultJson;
+        if (!s.commonServiceComparison.inputJson.empty())
+            out += ",\"granite_common_services_input\":" + s.commonServiceComparison.inputJson +
+                ",\"granite_common_services_comparison\":" + s.commonServiceComparison.resultJson;
+        if (!s.contextModelComparison.inputJson.empty())
+            out += ",\"granite_context_model_input\":" + s.contextModelComparison.inputJson +
+                ",\"granite_context_model\":" + s.contextModelComparison.resultJson;
     }
     if(s.graniteRidge) out += ",\"core_command_mapping\":{\"evidence\":\"granite-smu-98.84.0-static\","
         "\"smt_target_stride\":32,\"non_smt_target_stride\":16,\"enabled_core_ranks_compacted\":true,"
@@ -546,6 +562,19 @@ AmdPmSnapshot parseAmdPmCapture(const std::string &input) {
             check(bool(n >> options.bclkMHz) && n.eof() && validOptions(options), "BCLK must be positive and finite");
         }
         out = decodeAmdPm(bytes, version, options);
+        if (record->has("granite_common_services_input") || record->has("granite_context_model_input")) {
+            check(out.graniteRidge, "The supplied service or context inputs require a Granite PM table");
+            if (out.error && out.error != -EDOM && out.error != -EMSGSIZE) return out;
+            if (record->has("granite_common_services_input")) {
+                out.commonServiceComparison = compareGranitePmCommonServices(record->at("granite_common_services_input"),
+                                                                              out.commonServiceWords);
+                out.detail += " " + out.commonServiceComparison.summary;
+            }
+            if (record->has("granite_context_model_input") && out.error != -EMSGSIZE) {
+                out.contextModelComparison = compareGraniteContextModel(record->at("granite_context_model_input"));
+                out.detail += " " + out.contextModelComparison.summary;
+            }
+        }
         if (record->has("granite_row8_input") || record->has("granite_power_tag_input")) {
             check(out.graniteRidge, "The supplied producer inputs require a Granite PM table");
             // Unrelated non-finite PM words retain their original per-field

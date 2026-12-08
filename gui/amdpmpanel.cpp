@@ -307,6 +307,8 @@ void AmdPmPanel::present(const AmdPmSnapshot &s, const QString &source) {
             .arg(QString::fromStdString(tag.bytesHex),
                  tag.label.empty() ? QString("unknown") : QString("'%1'").arg(QString::fromStdString(tag.label)));
     }
+    const auto services = granitePmCommonWordsSummary(s.commonServiceWords);
+    if (!services.empty()) metadata += " | " + QString::fromStdString(services);
     metadata_->setText(metadata);
     showFields(); copy_->setEnabled(!s.fields.empty());
     QString status = source;

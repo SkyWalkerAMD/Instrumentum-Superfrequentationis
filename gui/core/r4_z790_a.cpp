@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r4_z790_a.h"
 #include "r5_z790_a.h"
+#include "r6_z790_a.h"
 #include <cerrno>
 #include <iomanip>
 #include <locale>
@@ -79,6 +80,7 @@ std::string observationJson(const IntelAdlTimingMmio &mmio, const char *field) {
 const char GroupFormat[] = "octool-intel-adl-mmio-rows-v1";
 
 const std::vector<Field> &fields(unsigned version) {
+    if (version == adl_refresh::Version) return adl_refresh::fields();
     if (version == adl_reset::Version) return adl_reset::fields();
     // intel_memtime::timings_adl builds these descriptors at ELF 0x8ac9c8..0x8aca4b.
     static const std::vector<Field> definitions{
@@ -185,18 +187,19 @@ void decodeGroup(IntelMemorySnapshot &s) {
         r.originalDisplayReached = capture.mmioSetTextObserved;
     }
     check(!capture.mmioSetTextObserved || reads.size() == count, "Final setText requires a complete ordered call group");
-    if (capture.version == adl_reset::Version) adl_reset::decode(s);
+    if (capture.version == adl_reset::Version || capture.version == adl_refresh::Version) adl_reset::decode(s);
     check(!capture.mmioCaptureTimedOut || (!reads.empty() && pending(reads.back())) ||
-          pending(capture.followingMmio) || pending(capture.trefsbrdMmio),
+          pending(capture.followingMmio) || pending(capture.trefsbrdMmio) || pending(capture.trefiMmio),
           "Capture timeout requires a final pending kmod observation");
 }
 
 const char *rowStatus(const IntelMemorySnapshot &s, unsigned row) {
     const auto &reads = s.adl.mmioRows;
     if (row >= reads.size()) {
-        const bool reset = s.version == adl_reset::Version;
-        const bool earlierStopped = reset && adl_reset::stops(s.adl.trefsbrdMmio);
-        const bool groupStopped = !reads.empty() && (reset ? adl_reset::stops(reads.back()) : pending(reads.back()));
+        const bool refresh = s.version == adl_refresh::Version;
+        const bool extended = refresh || s.version == adl_reset::Version;
+        const bool earlierStopped = extended && adl_reset::stops(refresh ? s.adl.trefiMmio : s.adl.trefsbrdMmio);
+        const bool groupStopped = !reads.empty() && (extended ? adl_reset::stops(reads.back()) : pending(reads.back()));
         return earlierStopped || groupStopped ? "not_reached_in_trace" : "unobserved";
     }
     const auto &read = reads[row];
@@ -216,8 +219,10 @@ const char *rowStatus(const IntelMemorySnapshot &s, unsigned row) {
 std::string groupJson(const IntelMemorySnapshot &s) {
     const auto &c = s.adl;
     const bool reset = c.version == adl_reset::Version;
+    const bool refresh = c.version == adl_refresh::Version;
     const auto &layout = fields(c.version);
-    std::string out = std::string("{\"format\":\"") + (reset ? adl_reset::Format : GroupFormat) + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
+    const char *format = refresh ? adl_refresh::Format : reset ? adl_reset::Format : GroupFormat;
+    std::string out = std::string("{\"format\":\"") + format + "\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[";
     for (unsigned i = 0; i < c.rtl.size(); ++i) {
         if (i) out += ',';
         out += hex(c.rtl[i], 16);
@@ -229,7 +234,7 @@ std::string groupJson(const IntelMemorySnapshot &s) {
     }
     out += std::string("],\"capture_timeout\":") + (c.mmioCaptureTimedOut ? "true" : "false") +
         ",\"set_text_observed\":" + (c.mmioSetTextObserved ? "true" : "false") +
-        (reset ? adl_reset::captureJson(c) : "") +
+        (reset || refresh ? adl_reset::captureJson(c) : "") +
         ",\"source\":\"intel_memtime::timings_adl\",\"offline\":true,\"origin_verified\":false,\"presence_mask\":" +
         std::to_string(s.adlPresenceMask) + ",\"controller\":" + (s.adlTppdOffset == 0xe000 ? "0" : "1") + ",\"channel\":0,\"fields\":[";
     for (unsigned i = 0; i < layout.size(); ++i) {
@@ -252,8 +257,10 @@ std::string groupJson(const IntelMemorySnapshot &s) {
         }
         out += '}';
     }
-    if (reset && c.hasTrefsbrdSources)
-        return out + adl_reset::fieldsJson(s) + "],\"trefsbrd_comparison\":\"" + adl_reset::comparison(s) + "\"}";
+    if ((reset && c.hasTrefsbrdSources) || (refresh && c.hasTrefiSources)) {
+        const char *key = refresh ? "trefi_comparison" : "trefsbrd_comparison";
+        return out + adl_reset::fieldsJson(s) + "],\"" + key + "\":\"" + adl_reset::comparison(s) + "\"}";
+    }
     return out + "]}";
 }
 } } }

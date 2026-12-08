@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "mb2-apply-bclk",
+  "inputs": {
+    "original_os": "windows",
+    "responds_at_d2": false,
+    "edits": {"d1_5": "126.625", "d1_6": "87.25"},
+    "fch": {"08": "0x00000001", "10": "0x1e000050", "40": "0x00000004"},
+    "refused_mmio_writes": [4, 6],
+    "fch_readback": [
+      {"status": 0, "word": "0x1e000050"},
+      {"status": "0x80000005", "word": "0x06000370"}
+    ]
+  }
+}

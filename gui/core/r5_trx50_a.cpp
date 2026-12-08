@@ -56,7 +56,9 @@ bool hasLinuxBdf(const Json &v) {
     return rawWord(v) != 0xffffffffu;
 }
 
-void checkRoute(const Json &inputs, const BoardPanelResult &result, bool windows) {
+}
+
+void checkTr5FallbackRoute(const Json &inputs, const BoardPanelResult &result, bool windows) {
     check(result.board == "tr5" && (result.pciVendor == 0x1022 || result.pciVendor == 0x1002) &&
           matchTr5Board(result.pciVendor, result.dmiProduct) == Tr5Board::Unsupported,
           "The original vendor and case-sensitive DMI route did not select the fallback TR5 window");
@@ -72,6 +74,7 @@ void checkRoute(const Json &inputs, const BoardPanelResult &result, bool windows
     }
 }
 
+namespace {
 struct ClockPage {
     std::uint8_t fd1, fd0;
     std::uint32_t fraction;
@@ -203,7 +206,9 @@ public:
     }
 };
 
-void internalClock(double clock, const Json &inputs, BoardPanelResult &result) {
+}
+
+std::uint32_t tr5ProgramInternalClock(double clock, const Json &inputs, BoardPanelResult &result) {
     const auto &initial = inputs.at("fch");
     std::map<unsigned, std::uint32_t> regs{{8, rawWord(initial.at("08"))}, {16, rawWord(initial.at("10"))},
                                            {64, rawWord(initial.at("40"))}};
@@ -241,8 +246,10 @@ void internalClock(double clock, const Json &inputs, BoardPanelResult &result) {
     for (const auto &r : regs)
         result.fields.emplace_back("fch_" + hexWord(r.first, 2).substr(2), "Final FCH register",
                                    hexWord(r.first, 2), hexWord(r.second));
+    return regs.at(0x10);
 }
 
+namespace {
 bool externalClock(const Json &inputs, const std::array<std::string, 2> &edits,
                    Generator &device, BoardPanelResult &result) {
     const double clk1 = boardQtToDouble(edits[0]);
@@ -321,7 +328,7 @@ void decodeTr5ManualClock(const Json &inputs, BoardPanelResult &result,
     check(apply || result.action == "manual-bclk-refresh", "Unknown fallback TR5 clock action");
     const auto source = text(inputs.at("source"));
     check(source == "linux" || source == "windows", "Expected the Linux or Windows fallback TR5 slot");
-    checkRoute(inputs, result, source == "windows");
+    checkTr5FallbackRoute(inputs, result, source == "windows");
     const bool external = (capture_json::uint(inputs.at("d2_status"), 255) & 0x1fu) == 0;
     const auto &initial = inputs.at("edits");
     std::array<std::string, 2> edits{{text(initial.at("d1_5")), text(initial.at("d1_6"))}};
@@ -345,7 +352,7 @@ void decodeTr5ManualClock(const Json &inputs, BoardPanelResult &result,
     bool returned = true;
     if (apply) {
         if (external) returned = externalClock(inputs, edits, device, result);
-        else internalClock(boardQtToDouble(edits[0]), inputs, result);
+        else tr5ProgramInternalClock(boardQtToDouble(edits[0]), inputs, result);
         result.fields.emplace_back("pushButton_7", "Apply BCLK", source == "windows" ? "0xce09a0" : "0x9c6140",
                                    returned ? "Returned" : "Waiting");
     }

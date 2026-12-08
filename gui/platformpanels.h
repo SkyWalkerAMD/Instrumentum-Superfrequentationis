@@ -116,6 +116,7 @@ private:
     void refresh();
     void showSpd(const QString &path, const QByteArray &bytes, const QString &error = QString());
     void clearBoardEditors();
+    void updateBoardCoreEdit();
     void showBoardPanelResult(const octool::core::BoardPanelResult &result);
     QTableWidget *table_;
     QLabel *status_;
@@ -129,8 +130,9 @@ private:
     std::vector<std::string> boardPanelControls_;
     QWidget *boardMcSelectors_;
     std::array<QComboBox *, 4> boardMcCombos_;
-    int boardMcRow_ = -1;
-    std::map<std::string, std::string> boardMcOriginal_;
+    std::array<QLabel *, 4> boardChoiceLabels_;
+    std::vector<std::string> boardChoiceControls_;
+    std::map<std::string, std::string> boardOriginalValues_;
     QWidget *boardFirstEditor_;
     QCheckBox *boardFirstEnable_, *boardReadTmcGrid_;
     std::map<std::string, QLineEdit *> boardFirstFields_;

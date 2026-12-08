@@ -25,6 +25,7 @@ AmdGraniteHobPmTargetRow compareAmdGraniteHobPmTargetRow(const AmdGraniteCoreSta
         result.detail = "The Granite firmware target row must be between 0 and 11";
         return result;
     }
+    result.commonServiceWords = decodeGranitePmCommonWords(pm);
     if (pm.size() != amdPmTableSize(version)) {
         result.error = -EMSGSIZE;
         result.detail = "The raw PM file length must match the supplied table version";

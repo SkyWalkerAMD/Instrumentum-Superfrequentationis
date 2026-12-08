@@ -184,6 +184,18 @@ unsigned w890BaseVoltageWord(const std::string &edit, int exponent) {
     return lowWord(volts / std::ldexp(1.0f, exponent));
 }
 
+unsigned w890GamerLoadlineWord(const std::string &edit) {
+    const double ll = boardQtToDouble(edit);
+    return ll > 19.98 ? 0x03feu : lowWord(ll * 256.0 / 5.0);
+}
+
+std::array<unsigned, 3> w890GamerComboWords(const std::array<int, 4> &indices) {
+    // legacy_quirk w890_mc_apply_negative_combo_serializes_ffff: the base
+    // writers cap only the upper IOut/Temp index. A cleared combo sends ffff.
+    return {{static_cast<std::uint16_t>(std::min(indices[0], 3)), static_cast<std::uint16_t>(std::min(indices[1], 1)),
+             (static_cast<unsigned>(indices[2]) & 15u) | ((static_cast<unsigned>(indices[3]) & 15u) << 4)}};
+}
+
 void decodeR5W890A(const Json &inputs, BoardPanelResult &result,
                    const std::map<std::string, std::string> *overrides) {
     check(inputs.kind == Json::Object && inputs.members.size() == 5, "Expected an MC Apply capture");
@@ -199,21 +211,13 @@ void decodeR5W890A(const Json &inputs, BoardPanelResult &result,
     result.fields.emplace_back("mc_write_address", "Base writer address", "128", "0x80");
     for (std::size_t i = 0; i < form.edits.size(); ++i) {
         if (form.edits[i].empty()) continue;
-        unsigned encoded = 0;
-        if (i < 2) encoded = w890BaseVoltageWord(form.edits[i], device.exponent);
-        else {
-            const double ll = boardQtToDouble(form.edits[i]);
-            encoded = ll > 19.98 ? 0x03feu : lowWord(ll * 256.0 / 5.0);
-        }
+        const unsigned encoded = i < 2 ? w890BaseVoltageWord(form.edits[i], device.exponent)
+                                       : w890GamerLoadlineWord(form.edits[i]);
         writeField(device, row, i, encoded, result);
     }
-    // legacy_quirk w890_mc_apply_negative_combo_serializes_ffff: signed
-    // IOut/Temp indices have only an upper bound. A cleared combo sends ffff.
-    writeField(device, row, 3, static_cast<std::uint16_t>(std::min(form.combos[0], 3)), result);
-    writeField(device, row, 4, static_cast<std::uint16_t>(std::min(form.combos[1], 1)), result);
-    const auto up = static_cast<unsigned>(form.combos[2]) & 15u;
-    const auto down = static_cast<unsigned>(form.combos[3]) & 15u;
-    writeField(device, row, 5, up | (down << 4), result);
+    const auto encoded = w890GamerComboWords(form.combos);
+    for (std::size_t i = 0; i < encoded.size(); ++i)
+        writeField(device, row, i + 3, encoded[i], result);
     for (unsigned p = 0; p < 2; ++p)
         result.fields.emplace_back("mc_base_page_" + std::to_string(p), "0x80 page " + std::to_string(p),
                                    pageWords(device.pages[p]), "VMin, VMax, LL, IOut, Temp, DVID");

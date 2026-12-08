@@ -16,8 +16,9 @@ namespace {
 constexpr std::uint16_t levelWords[] = {
     0xc8e1, 0xc8c3, 0xc8a7, 0xc88c, 0xc870, 0xc835, 0xc81c, 0xc801
 };
+}
 
-unsigned readLevel(std::uint16_t raw) {
+unsigned tr5LoadlineLevel(std::uint16_t raw) {
     // rd_ll_tr5 uses these inclusive lower bounds. Level 8 includes zero.
     for (unsigned i = 0; i < 7; ++i) {
         if (raw >= levelWords[i]) return i + 1;
@@ -25,10 +26,11 @@ unsigned readLevel(std::uint16_t raw) {
     return 8;
 }
 
-std::uint16_t requestedWord(const std::string &text) {
+std::uint16_t tr5LoadlineWord(const std::string &text) {
     return levelWords[boardQtLoadlineLevel(text) - 1];
 }
 
+namespace {
 Tr5LoadlineDevice captureDevice(const capture_json::Json &item) {
     using namespace capture_json;
     const auto option = [&](const char *name) {
@@ -217,7 +219,7 @@ void Tr5LoadlineSimulation::transfer(std::size_t channel, bool write, std::uint1
         reading.available = device.readable;
         if (device.readable) {
             reading.rawWord = device.rawWord;
-            reading.level = readLevel(device.rawWord);
+            reading.level = tr5LoadlineLevel(device.rawWord);
         }
         log.push_back({Tr5LoadlineOp::ReadWord, address, 0x28, reading.rawWord, device.readable});
     }
@@ -247,7 +249,7 @@ Tr5LoadlineResult Tr5LoadlineSimulation::writeEdits(const std::string &vcore0Tex
     for (std::size_t channel = 0; channel < devices_.size(); ++channel) {
         if (texts[channel]->empty()) continue;
         const auto phase = channel == wait.channel ? wait.phase : Tr5LoadlineWritePhase::None;
-        transfer(channel, true, requestedWord(*texts[channel]), result, -1, phase);
+        transfer(channel, true, tr5LoadlineWord(*texts[channel]), result, -1, phase);
         if (result.pendingWrite.phase != Phase::None) return result;
         if (phase != Phase::None) {
             result.pendingWrite = wait;

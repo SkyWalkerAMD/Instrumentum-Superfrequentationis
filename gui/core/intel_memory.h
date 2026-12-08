@@ -61,6 +61,10 @@ struct IntelAdlTimingCapture {
     bool hasTrefsbrdSources = false;
     IntelAdlTimingMmio trefsbrdMmio;
     std::array<std::uint64_t, 4> trefsbrdMailboxRtl{};
+    bool hasTrefiSources = false;
+    IntelAdlTimingMmio trefiMmio;
+    std::array<std::uint64_t, 4> trefiMailboxRtl{};
+    int madD800Type = -1;
 };
 struct IntelAdlTimingField {
     const char *name;
@@ -88,7 +92,7 @@ struct IntelMemorySnapshot {
     bool adlMailbox = false, adlMmioGroup = false;
     IntelAdlTimingCapture adl;
     unsigned adlPresenceMask = 0, adlTargetId = 0;
-    std::array<IntelAdlTimingResult, 7> adlResults{};
+    std::array<IntelAdlTimingResult, 13> adlResults{};
     std::uint32_t adlTppdOffset = 0;
     bool adlTppdPreviousRowIncomplete = false;
 };

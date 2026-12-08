@@ -3,6 +3,7 @@
 #include "core/r4_z790_a.h"
 #include "core/r4_z790_b.h"
 #include "core/r5_z790_a.h"
+#include "core/r6_z790_a.h"
 #include "platform/linux_inventory_native.h"
 #include <QApplication>
 #include <QClipboard>
@@ -38,7 +39,7 @@ IntelMemoryPanel::IntelMemoryPanel(std::shared_ptr<HardwareAccess> access, QWidg
     channel_->setObjectName("imcChannel"); target->addWidget(channel_); target->addStretch(); layout->addLayout(target);
     auto *buttons = new QHBoxLayout;
     auto *readButton = new QPushButton("Read once",this); readButton->setObjectName("imcRead"); buttons->addWidget(readButton);
-    auto *open = new QPushButton("Open snapshot…",this); buttons->addWidget(open);
+    auto *open = new QPushButton("Open snapshot…",this); open->setObjectName("imcOpen"); buttons->addWidget(open);
     copy_ = new QPushButton("Copy snapshot",this); copy_->setObjectName("imcCopy"); copy_->setEnabled(false); buttons->addWidget(copy_);
     save_ = new QPushButton("Save snapshot…",this); save_->setObjectName("imcSave"); save_->setEnabled(false); buttons->addWidget(save_);
     layout->addLayout(buttons);
@@ -136,10 +137,13 @@ void IntelMemoryPanel::presentAdlTimings(const IntelMemorySnapshot &s) {
         "Offline mailbox trace. The original formats the last payload after completion or the poll limit. Incomplete traces show the last captured value. Physical timing units are unverified.");
 }
 void IntelMemoryPanel::presentAdlMmioRows(const IntelMemorySnapshot &s) {
+    const bool refresh = s.version == adl_refresh::Version;
     table_->setColumnCount(7);
-    table_->setHorizontalHeaderLabels({"Field","Buffered value","Published value","Offset","Bits","Accessor return","Trace status"});
+    table_->setHorizontalHeaderLabels({"Field","Buffered value",refresh ? "Original text" : "Published value",
+        "Offset","Bits","Accessor return","Trace status"});
     const auto &fields = adl_mmio::fields(s.version);
-    const bool paired = s.version == adl_reset::Version && s.adl.hasTrefsbrdSources;
+    const bool paired = (s.version == adl_reset::Version && s.adl.hasTrefsbrdSources) ||
+                        (refresh && s.adl.hasTrefiSources);
     table_->setRowCount(int(fields.size()) + (paired ? 2 : 0));
     for (unsigned i = 0; i < fields.size(); ++i) {
         const auto &field = fields[i];
@@ -154,21 +158,27 @@ void IntelMemoryPanel::presentAdlMmioRows(const IntelMemorySnapshot &s) {
     QString context = QString("intel_memtime::timings_adl · controller %1 / channel 0 · %2 of %3 MMIO calls recorded")
         .arg(s.adlTppdOffset == 0xe000 ? 0 : 1).arg(unsigned(s.adl.mmioRows.size())).arg(unsigned(fields.size()));
     if (paired) {
+        const QString name = refresh ? "tREFi" : "trefsbrd";
+        const QString mailbox = refresh ? "Mailbox 0x01" : "Mailbox 0x08";
+        const auto offset = s.adlTppdOffset + (refresh ? 0x43cu : 8u);
         for (unsigned source = 0; source < 2; ++source) {
             const auto i = fields.size() + source;
             const auto &r = s.adlResults[i];
             const auto &decoded = s.values[i];
             const QString value = adl_reset::trefsbrdBuffered(r, source == 1) ? QString::number(decoded.encoded) : QString("—");
-            const QStringList cells{source ? "trefsbrd (ADL Times)" : "trefsbrd (MMIO)", value,
-                r.originalDisplayReached ? value : QString("—"), source ? QString("Mailbox 0x08") : hexValue(s.adlTppdOffset + 8, 4),
-                "31:24", r.hasReply ? hexValue(r.lastReply, source ? 8 : 4) : QString("—"),
+            const QStringList cells{name + (source ? " (ADL Times)" : " (MMIO)"), value,
+                r.originalDisplayReached ? value : QString("—"), source ? mailbox : hexValue(offset, 4),
+                refresh ? "17:0" : "31:24", r.hasReply ? hexValue(r.lastReply, source ? 8 : 4) : QString("—"),
                 !r.hasReply ? "No payload" : decoded.error ? "Unconfirmed reply" : "Confirmed reply"};
             for (int col = 0; col < cells.size(); ++col) table_->setItem(int(i), col, new QTableWidgetItem(cells[col]));
         }
-        context += " · trefsbrd comparison " + QString::fromLatin1(adl_reset::comparison(s)).replace('_', ' ');
+        context += " · " + name + " comparison " + QString::fromLatin1(adl_reset::comparison(s)).replace('_', ' ');
+        if (refresh && s.adl.hasSelection) context += " · ADL Times formatter: 44 formatted rows, 41 stored labels";
     }
     context_->setText(context);
     status_->setText(s.adl.mmioSetTextObserved ? "The capture records the final text update." :
+        refresh && s.adl.followingMmio.state != IntelAdlTimingMmio::Missing
+            ? "The following E440 tXSDLL read is recorded. The final text update is unobserved." :
         s.version == adl_reset::Version && s.adl.followingMmio.state != IntelAdlTimingMmio::Missing
             ? "The sixth MMIO read is recorded. The final text update is unobserved." :
         s.adl.mmioCaptureTimedOut ? "The capture timed out in the completion poll. Earlier buffered values are shown." :

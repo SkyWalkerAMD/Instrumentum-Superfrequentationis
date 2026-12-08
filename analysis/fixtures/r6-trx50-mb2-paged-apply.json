@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "board": "trx50",
+  "action": "paged-loadline-apply",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS TRX50-SAGE WIFI",
+  "inputs": {
+    "source": "linux",
+    "probe_status": 1,
+    "clock_snapshot": {
+      "responds_at_d2": true,
+      "fd1": [16, 0, 0, 0, 99],
+      "fd0": [16, 0, 0, 0, 49]
+    },
+    "edits": {
+      "lineEdit_8": "4",
+      "lineEdit_13": "8"
+    },
+    "initial_ec_mode": 165,
+    "initial_pages": {
+      "88": 1,
+      "a0": 1
+    },
+    "words": {
+      "88": [
+        51425,
+        51395
+      ],
+      "a0": [
+        51253,
+        51228
+      ]
+    },
+    "refuse": {
+      "w0/page": [
+        1
+      ]
+    },
+    "prior_display": {
+      "label_20": "previous label_20",
+      "label_27": "previous label_27"
+    }
+  }
+}

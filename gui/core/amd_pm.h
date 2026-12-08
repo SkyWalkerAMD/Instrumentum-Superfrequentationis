@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "r5_x870e_a.h"
+#include "r6_x870e_b.h"
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -95,7 +96,8 @@ struct AmdPmSnapshot {
     // labels, units, live core identities and physical rail identities are not certified.
     std::vector<AmdPmField> graniteRaw;
     GranitePmPowerTag commonPowerTag;
-    GranitePmProducerComparison row8Comparison, powerTagComparison;
+    GranitePmCommonWords commonServiceWords;
+    GranitePmProducerComparison row8Comparison, powerTagComparison, commonServiceComparison, contextModelComparison;
 };
 // Exact version and length; no prefix fallback or inferred CPU/core identity.
 // IEEE binary32 little endian. Invalid fields retain their bits, not a fake 0.

@@ -1762,6 +1762,7 @@ std::string hobPmTargetRowJson(const AmdGraniteHobPmTargetRow &row, std::uint32_
     return object({{"table_version", hex(version)}, {"row", number(row.row)}, {"cells", array(cells)},
         {"mp5_source_address", hex(row.mp5SourceAddress)}, {"accumulator_offset", number(row.accumulatorOffset)},
         {"source_operation", quote(row.sourceOperation)}, {"post_average_multiplier", number(row.postAverageMultiplier)},
+        {"common_service_words", granitePmCommonWordsJson(row.commonServiceWords)},
         {"common_word_295", object({{"byte_offset", number(GranitePmPowerTagOffset)}, {"byte_count", number(row.commonPowerTag.byteCount)},
             {"raw_bytes", quote(row.commonPowerTag.bytesHex)},
             {"firmware_label", row.commonPowerTag.label.empty() ? "null" : quote(row.commonPowerTag.label)},
@@ -2007,9 +2008,11 @@ Result execute(const Command &c, const BackendFactory &factory) {
         if (c.coreStatusHobList) out.data.emplace_back("record_offset", r.valid ? number(lookup.recordOffset) : "null");
         if (hasPmFile) {
             out.data.emplace_back("pm_path", quote(c.otherPath));
-            if (c.coreStatusTargetRow)
+            if (c.coreStatusTargetRow) {
                 out.data.emplace_back("pm_target_row_comparison", valid ? hobPmTargetRowJson(targetRow,c.pmVersion) : "null");
-            else out.data.emplace_back("pm_row_comparison", valid ? hobPmComparisonJson(r,comparison,c.pmVersion) : "null");
+                if (!valid && targetRow.error == -EMSGSIZE && targetRow.commonServiceWords.word288.byteCount)
+                    out.data.emplace_back("pm_target_common_service_words", granitePmCommonWordsJson(targetRow.commonServiceWords));
+            } else out.data.emplace_back("pm_row_comparison", valid ? hobPmComparisonJson(r,comparison,c.pmVersion) : "null");
         }
         if(c.coreStatusPmProjection) {
             std::string value="null";

@@ -40,6 +40,11 @@ const std::vector<W790EditControl> &w790EditControls();
 
 struct BoardPanelTextEdit {
     std::string control, label, value;
+    // Qt serializes a combo selection as an index. A negative maximum denotes a text edit.
+    int maximumIndex, minimumIndex;
+    BoardPanelTextEdit(const std::string &control, const std::string &label,
+                       const std::string &value, int maximumIndex = -1, int minimumIndex = -1)
+        : control(control), label(label), value(value), maximumIndex(maximumIndex), minimumIndex(minimumIndex) {}
 };
 
 struct BoardPanelResult {

@@ -9,6 +9,8 @@ const std::vector<adl_mmio::Field> &fields();
 void parse(const capture_json::Json &data, IntelAdlTimingCapture &capture);
 void decode(IntelMemorySnapshot &snapshot);
 bool stops(const IntelAdlTimingMmio &read);
+// Both timing pairs buffer a mailbox value only after the original formatter
+// receives a return. A busy sample alone can still populate lastReply.
 bool trefsbrdBuffered(const IntelAdlTimingResult &result, bool mailbox);
 const char *comparison(const IntelMemorySnapshot &snapshot);
 std::string captureJson(const IntelAdlTimingCapture &capture);

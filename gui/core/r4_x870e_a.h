@@ -2,6 +2,7 @@
 #pragma once
 #include "amd_granite_core_status.h"
 #include "r5_x870e_a.h"
+#include "r6_x870e_b.h"
 
 namespace octool { namespace core {
 constexpr unsigned GraniteHobPmTargetRowCount = 12;
@@ -20,6 +21,7 @@ struct AmdGraniteHobPmTargetRow {
     const char *sourceOperation = "";
     const char *legacyQuirk = "";
     GranitePmPowerTag commonPowerTag;
+    GranitePmCommonWords commonServiceWords;
     std::array<AmdGraniteHobPmCell, 2> targets{};
 };
 

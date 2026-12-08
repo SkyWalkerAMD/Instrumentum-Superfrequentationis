@@ -10,6 +10,8 @@ namespace octool { namespace core {
 namespace capture_json { struct Json; }
 struct BoardPanelResult;
 struct BoardPanelField;
+unsigned tr5LoadlineLevel(std::uint16_t raw);
+std::uint16_t tr5LoadlineWord(const std::string &text);
 
 struct Tr5LoadlineDevice {
     std::uint16_t rawWord;

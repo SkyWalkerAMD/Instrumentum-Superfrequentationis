@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "ocmb-ratio-write",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "option": 6,
+    "value_text": "291",
+    "core_text": "999",
+    "core_count": 2,
+    "groups": [
+      0,
+      1
+    ],
+    "targets": [
+      7,
+      3
+    ],
+    "reads": [
+      "0x0000000000001111",
+      "0x00000000123456ab",
+      "0x00000000aaaaaaaa",
+      "0x0000000087654321"
+    ],
+    "set_accepts": [
+      false,
+      true
+    ]
+  }
+}
