@@ -98,6 +98,72 @@ bool cellIs(QTableWidget *table, int row, int column, const QString &expected) {
     return false;
 }
 
+int earlierSamples(QTabWidget *tabs, QWidget *board, const QString &dir, const QString &run) {
+    auto *open = board->findChild<QPushButton *>("boardPanelOpen");
+    auto *fields = board->findChild<QTableWidget *>("boardPanelFields");
+    auto *boardStatus = board->findChild<QLabel *>("boardPanelStatus");
+    if (!fields || !boardStatus) return 75;
+    struct Sample { const char *file; int row; const char *value; };
+    const Sample samples[] = {
+        {"board-trx50-enable-refresh.json", 0, "true"},
+        {"board-trx50-first-apply.json", -1, "true"},
+        {"board-trx50-full-refresh-wait.json", -1, "Waiting for data"},
+        {"board-w790-faon-ehv-loadline-apply-rejected.json", 1, "Rejected by simulation"},
+        {"board-w790-faon-ehv-loadline-refresh.json", 1, "6"},
+        {"board-w890-ehv-refresh.json", -1, "1.25"},
+        {"board-w890-rails-refresh.json", 2, "-250"},
+        {"board-w890-vrm-dual-refresh.json", -1, "2.5"},
+        {"board-w890-vrm-refresh.json", -1, "1.23457"},
+        {"board-wrx90e-vcore0-refresh.json", 0, "1535"}
+    };
+    for (const auto &s : samples) {
+        if (!choose(open, dir+s.file, run)) return 76;
+        if (!cellIs(fields, s.row < 0 ? fields->rowCount()+s.row : s.row, 3, s.value)) return 77;
+        log("LOADED " + run + " | " + s.file + " | " + s.value);
+    }
+    const QString all = "board-wrx90e-first-apply-all.json";
+    if (!choose(open, dir+all, run)) return 78;
+    auto *vsoc = board->findChild<QLineEdit *>("boardFirst_lineEdit_2");
+    if (!vsoc || !vsoc->isVisible() || vsoc->text() != "1250") return 79;
+    log("LOADED " + run + " | " + all + " | VSOC editor = 1250");
+    for (const QString &file : QStringList{"board-w890-ehv-ec-short.json", "legacy-tr5-first-apply.json", "legacy-wrx90e-panel.json"}) {
+        if (!choose(open, dir+file, run) || fields->rowCount()!=0 || boardStatus->text().isEmpty() ||
+            boardStatus->text().startsWith("Simulation")) return 80;
+        log("REJECTED " + run + " | " + file + " | " + boardStatus->text());
+    }
+
+    tabs->setCurrentIndex(6);
+    auto *amdTabs = qobject_cast<QTabWidget *>(tabs->currentWidget());
+    if (!amdTabs) return 81;
+    amdTabs->setCurrentIndex(0);
+    auto *amd = amdTabs->currentWidget();
+    auto *status = amd->findChild<QLabel *>("smuStatus");
+    auto *table = amd->findChild<QTableWidget *>("smuTable");
+    auto *version = amd->findChild<QComboBox *>("smuCoreStatusPmVersion");
+    auto *kind = amd->findChild<QComboBox *>("smuCoreStatusPmRowType");
+    auto *row = amd->findChild<QSpinBox *>("smuCoreStatusPmRow");
+    if (!table || !status || !row || !version || !kind || version->findData(0x620105u)<0 || kind->findData(true)<0) return 82;
+    version->setCurrentIndex(version->findData(0x620105u));
+    kind->setCurrentIndex(kind->findData(true));
+    if (!chooseFiles(amd->findChild<QPushButton *>("smuCoreStatusPmFile"),
+                     {dir+"granite-hob-pm-target1.hob", dir+"granite-hob-pm-target1.pm"}, run)) return 83;
+    row->setValue(11);
+    if (!cellIs(table, 0, 1, "No") || !cellIs(table, 1, 3, "0x00000720") || !cellIs(table, 1, 4, "0x4631D500")) return 84;
+    log("LOADED " + run + " | granite-hob-pm-target1.hob + granite-hob-pm-target1.pm | target 0 absent, target 1 offset 0x720");
+    if (!choose(amd->findChild<QPushButton *>("pboShaperPreview"), dir+"x870e-reversed-save-area.bin", run) ||
+        table->rowCount()!=15 || !status->text().contains("8000000100000100") || !status->text().contains("bit 8 set")) return 85;
+    log("LOADED " + run + " | x870e-reversed-save-area.bin | 15 points, saved bit 8 set");
+    auto *format = amd->findChild<QComboBox *>("pboShaperFileFormat");
+    if (!format || format->findData(true)<0) return 86;
+    format->setCurrentIndex(format->findData(true));
+    if (!chooseFiles(amd->findChild<QPushButton *>("pboShaperMp5Compare"),
+                     {dir+"x870e-smu-local.bin", dir+"x870e-mp5-table.bin"}, run) ||
+        table->rowCount()!=15 || !status->text().contains("15 of 15 points match") ||
+        !status->text().contains("Capture identity, commit state and actual hardware effect are unverified")) return 87;
+    log("LOADED " + run + " | x870e-smu-local.bin + x870e-mp5-table.bin | 15/15 receiver points match, origin unverified");
+    return 0;
+}
+
 int roundFour(QTabWidget *tabs, QWidget *board, const QString &dir, const QString &run) {
     auto *open = board->findChild<QPushButton *>("boardPanelOpen");
     auto *fields = board->findChild<QTableWidget *>("boardPanelFields");
@@ -196,6 +262,7 @@ int runChecks() {
     boardPages->setCurrentIndex(1);
     QApplication::processEvents();
     if (suite == "round4") return roundFour(tabs, board, dir, run);
+    if (suite == "earlier-samples") return earlierSamples(tabs, board, dir, run);
     auto *open = board->findChild<QPushButton *>("boardPanelOpen");
     auto *fields = board->findChild<QTableWidget *>("boardPanelFields");
     struct BoardCase { const char *file; int row; const char *value; };
