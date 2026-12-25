@@ -1,0 +1,1388 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include "r84_s05_octvb_vf.h"
+#include "board_panel.h"
+#include "bounded_json.h"
+
+#include <atomic>
+#include <cassert>
+#include <cerrno>
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <limits>
+#include <map>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace octool::core;
+
+namespace {
+
+bool approxEq(double a, double b, double eps = 1e-6) {
+    return std::fabs(a - b) <= eps;
+}
+
+const BoardPanelField *findField(const BoardPanelResult &res, const std::string &control) {
+    for (std::size_t i = 0; i < res.fields.size(); ++i) {
+        if (res.fields[i].control == control) return &res.fields[i];
+    }
+    return nullptr;
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic Virtual Clock & Scripted Intel MSR/MMIO/PCI Mock Bus
+// ---------------------------------------------------------------------------
+class MockClock final : public R8Clock {
+public:
+    std::uint64_t now = 0;
+    std::size_t delayCalls = 0;
+    std::uint64_t totalDelayUs = 0;
+    std::size_t cancelAtDelayCall = 0; // 1-based; 0 = disabled
+    std::atomic<bool> *cancelFlagOnTrigger = nullptr;
+    int forceDelayError = 0;
+
+    std::uint64_t nowUs() const override { return now; }
+    int delayUs(std::uint32_t us) override {
+        ++delayCalls;
+        totalDelayUs += us;
+        now += us;
+        if (cancelAtDelayCall > 0 && delayCalls == cancelAtDelayCall) {
+            if (cancelFlagOnTrigger) cancelFlagOnTrigger->store(true);
+            return -ECANCELED;
+        }
+        return forceDelayError;
+    }
+};
+
+struct OcmbWriteLog {
+    unsigned cpu;
+    std::uint32_t cmdHi;
+    std::uint32_t dataLo;
+};
+
+VfPointEntry makeVfPoint(int idx, int ratio, int offMv, std::uint32_t rawLo) {
+    VfPointEntry e;
+    e.pointIndex = idx;
+    e.ratio = ratio;
+    e.offsetMv = offMv;
+    e.rawLo32 = rawLo;
+    return e;
+}
+
+VfCurveSample makeCurveSample(int coreIdx, int ratio, int freqMhz, int voltMv) {
+    VfCurveSample s;
+    s.coreIndex = coreIdx;
+    s.ratio = ratio;
+    s.freqMhz = freqMhz;
+    s.voltMv = voltMv;
+    return s;
+}
+
+class MockS05Bus final : public R8LowLevelBus {
+public:
+    MockClock clk;
+    int forceCheckpointError = 0;
+
+    // Configurable OC Mailbox (MSR 0x150) behavior
+    unsigned busyPollsBeforeClear = 0;
+    unsigned pendingBusyPolls = 0;
+    std::uint32_t lastOcmbCmdHi = 0;
+    std::uint32_t lastOcmbDataLo = 0;
+    std::uint8_t lastOcmbStatus = 0;
+    bool octvbSupported = true;
+    std::uint32_t ocmbMisc18 = 0;
+    std::uint32_t ocmbPerCore14 = 0;
+    std::uint32_t ocmbBclkKhz = 100250u;
+    std::size_t msr150ReadCount = 0;
+    std::vector<OcmbWriteLog> ocmbWrites;
+
+    // Stateful simulated tables
+    // Legacy/ADL OCTVB: key = (core << 8) | idx -> dataLo
+    std::map<std::uint32_t, std::uint32_t> legacyOctvb;
+    // ARL OCTVB: key = (isTrl << 24) | (isTempB << 16) | id -> (bins << 8) | temp
+    std::map<std::uint32_t, std::uint32_t> arlOctvb;
+    // NVL TRL OCTVB: key = (cu << 16) | (isTempB << 8) | idx -> (bins << 8) | temp
+    std::map<std::uint32_t, std::uint32_t> nvlTrlOctvb;
+    // NVL PerCore OCTVB: key = (isTempB << 16) | cid -> (bins << 8) | temp
+    std::map<std::uint32_t, std::uint32_t> nvlPcOctvb;
+
+    // Legacy/ARL VF points: key = (cpu << 16) | (dom << 8) | pt -> lo32
+    std::map<std::uint32_t, std::uint32_t> legacyVfPoints;
+    // NVL VF points: key = (cid << 16) | (dom << 8) | pt -> lo32
+    std::map<std::uint32_t, std::uint32_t> nvlVfPoints;
+
+    // NVL OC Turbo Ratio Limits: key = (isEcore << 16) | (cu << 8) | slot -> (cnt << 8) | ratio
+    std::map<std::uint32_t, std::uint32_t> nvlTurboLimits;
+    std::size_t nvlTurboGetCount = 0;
+    std::size_t nvlTurboSetCount = 0;
+    std::size_t nvlTurboCommitBitSeen = 0;
+
+    // PCode mailbox (0x607 -> 0x608)
+    std::map<std::uint32_t, std::uint32_t> pcodeData;
+    std::uint32_t lastPcodeCmd = 0;
+
+    // Generic MSRs & MMIO & PCI
+    std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
+    std::map<std::uint64_t, std::uint64_t> mmio;
+    std::map<std::uint16_t, std::uint32_t> pciHost;
+
+    // Optional scripted MSR 0x198 / 0x196 / 0x621 sequence indexed by write of 0x199 / 0x620
+    std::map<int, std::uint64_t> perfStatusByRatio;
+    std::map<int, std::uint64_t> pll196ByRatio;
+    std::map<int, std::uint64_t> ring621ByRatio;
+    int lastWrittenRatio = 0;
+    int lastWrittenRingRatio = 0;
+
+    int checkpoint() const override { return forceCheckpointError; }
+    R8Clock &clock() override { return clk; }
+
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return 0; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0; return 0; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
+
+    int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+        const auto it = mmio.find(phys);
+        out = (it == mmio.end()) ? 0u : it->second;
+        return 0;
+    }
+    int memWrite(std::uint64_t phys, int, std::uint64_t value) override {
+        mmio[phys] = value;
+        return 0;
+    }
+    int pciRead(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t &out) override {
+        const auto it = pciHost.find(off);
+        out = (it == pciHost.end()) ? 0u : it->second;
+        return 0;
+    }
+    int pciWrite(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t value) override {
+        pciHost[off] = value;
+        return 0;
+    }
+    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+        return CpuIdReply{};
+    }
+
+    int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
+        if (reg == 0x150u) {
+            handleOcmbWrite(cpu,
+                            static_cast<std::uint32_t>((value >> 32) & 0xffffffffu),
+                            static_cast<std::uint32_t>(value & 0xffffffffu));
+            return 0;
+        }
+        if (reg == 0x607u) {
+            lastPcodeCmd = static_cast<std::uint32_t>(value & 0xffffffffu);
+            return 0;
+        }
+        if (reg == 0x199u) {
+            lastWrittenRatio = static_cast<int>((value >> 8) & 0xffu);
+        }
+        if (reg == 0x620u) {
+            lastWrittenRingRatio = static_cast<int>(value & 0x7fu);
+        }
+        msrs[{cpu, reg}] = value;
+        return 0;
+    }
+
+    int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        if (reg == 0x150u) {
+            ++msr150ReadCount;
+            if (pendingBusyPolls > 0u) {
+                --pendingBusyPolls;
+                out = (static_cast<std::uint64_t>(0x80000000u) << 32) | lastOcmbDataLo;
+                return 0;
+            }
+            out = (static_cast<std::uint64_t>(lastOcmbStatus) << 32) | lastOcmbDataLo;
+            return 0;
+        }
+        if (reg == 0x608u) {
+            const auto it = pcodeData.find(lastPcodeCmd);
+            out = (it == pcodeData.end()) ? 0u : it->second;
+            return 0;
+        }
+        if (reg == 0x198u && perfStatusByRatio.count(lastWrittenRatio) != 0u) {
+            out = perfStatusByRatio[lastWrittenRatio];
+            return 0;
+        }
+        if (reg == 0x196u && pll196ByRatio.count(lastWrittenRatio) != 0u) {
+            out = pll196ByRatio[lastWrittenRatio];
+            return 0;
+        }
+        if (reg == 0x621u && ring621ByRatio.count(lastWrittenRingRatio) != 0u) {
+            out = ring621ByRatio[lastWrittenRingRatio];
+            return 0;
+        }
+        auto it = msrs.find({cpu, reg});
+        if (it == msrs.end() && cpu != 0u) it = msrs.find({0u, reg});
+        out = (it == msrs.end()) ? 0u : it->second;
+        return 0;
+    }
+
+private:
+    void handleOcmbWrite(unsigned cpu, std::uint32_t cmdHi, std::uint32_t dataLo) {
+        ocmbWrites.push_back(OcmbWriteLog{cpu, cmdHi, dataLo});
+        lastOcmbCmdHi = cmdHi;
+        lastOcmbDataLo = 0u;
+        lastOcmbStatus = 0u;
+        pendingBusyPolls = busyPollsBeforeClear;
+
+        const std::uint8_t op = static_cast<std::uint8_t>(cmdHi & 0xffu);
+        if (op == 0x05u) { // Rd_intel_bclk_ocmb
+            lastOcmbDataLo = ocmbBclkKhz;
+            return;
+        }
+        if (op == 0x14u) {
+            lastOcmbDataLo = ocmbPerCore14;
+            return;
+        }
+        if (op == 0x15u) {
+            ocmbPerCore14 = dataLo;
+            lastOcmbDataLo = dataLo;
+            return;
+        }
+        if (op == 0x18u) {
+            lastOcmbDataLo = ocmbMisc18;
+            return;
+        }
+        if (op == 0x19u) {
+            ocmbMisc18 = dataLo;
+            lastOcmbDataLo = dataLo;
+            return;
+        }
+        if (op == 0x2au) { // NVL Get_OcTurboRatioLimits (CU at bit 21: (cu<<8)<<13)
+            ++nvlTurboGetCount;
+            assert((cmdHi & 0x001fe000u) == 0u); // bits [20:13] including bit 13 MUST be clear
+            const std::uint32_t isEcore = (cmdHi >> 26) & 1u;
+            const std::uint32_t cu = (cmdHi >> 21) & 0x7u;
+            const std::uint32_t slot = (cmdHi >> 8) & 0x1fu;
+            const std::uint32_t key = (isEcore << 16) | (cu << 8) | slot;
+            const auto it = nvlTurboLimits.find(key);
+            lastOcmbDataLo = (it == nvlTurboLimits.end()) ? 0u : it->second;
+            return;
+        }
+        if (op == 0x2bu) { // NVL Set_OcTurboRatioLimits (CU at bit 21: (cu<<8)<<13)
+            ++nvlTurboSetCount;
+            assert((cmdHi & 0x001fe000u) == 0u); // bits [20:13] including bit 13 MUST be clear
+            if ((cmdHi & (1u << 28)) != 0u) ++nvlTurboCommitBitSeen;
+            const std::uint32_t isEcore = (cmdHi >> 26) & 1u;
+            const std::uint32_t cu = (cmdHi >> 21) & 0x7u;
+            const std::uint32_t slot = (cmdHi >> 8) & 0x1fu;
+            const std::uint32_t key = (isEcore << 16) | (cu << 8) | slot;
+            nvlTurboLimits[key] = dataLo;
+            lastOcmbDataLo = dataLo;
+            return;
+        }
+        if (op == 0x24u) { // OCTVB Read (Legacy/ADL/ARL/NVL)
+            if (cmdHi == 0x80000124u) { // octvb_support() probe OR ARL TRL id=0
+                lastOcmbStatus = octvbSupported ? 0u : 1u;
+                return;
+            }
+            if ((cmdHi & 0x04000000u) != 0u) { // NVL TRL
+                const std::uint32_t cu = (cmdHi & 0x00200000u) ? 1u : 0u;
+                const std::uint32_t isB = (cmdHi & 0x10000000u) ? 1u : 0u;
+                const std::uint32_t idx = (cmdHi >> 8) & 0x1fu;
+                const std::uint32_t key = (cu << 16) | (isB << 8) | idx;
+                const auto it = nvlTrlOctvb.find(key);
+                if (it == nvlTrlOctvb.end()) { lastOcmbStatus = 1u; return; }
+                lastOcmbDataLo = it->second;
+                return;
+            }
+            if ((cmdHi & 0x10000000u) != 0u || nvlPcOctvb.count((cmdHi >> 13) & 0x1fffu) != 0u) {
+                const std::uint32_t isB = (cmdHi & 0x10000000u) ? 1u : 0u;
+                const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+                const std::uint32_t key = (isB << 16) | cid;
+                const auto it = nvlPcOctvb.find(key);
+                if (it != nvlPcOctvb.end()) {
+                    lastOcmbDataLo = it->second;
+                    return;
+                }
+            }
+            if ((cmdHi & 0x00001100u) == 0x00000100u || (cmdHi & 0x00001100u) == 0x00001100u) {
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                const std::uint32_t key = (1u << 24) | (isB << 16) | id;
+                const auto it = arlOctvb.find(key);
+                if (it != arlOctvb.end()) { lastOcmbDataLo = it->second; return; }
+                if (!arlOctvb.empty()) { lastOcmbStatus = 1u; return; }
+            }
+            if ((cmdHi & 0x00001000u) != 0u || arlOctvb.count((cmdHi >> 16) & 0xffu) != 0u) {
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                const std::uint32_t key = (isB << 16) | id;
+                const auto it = arlOctvb.find(key);
+                if (it != arlOctvb.end()) { lastOcmbDataLo = it->second; return; }
+            }
+            const std::uint32_t core = (cmdHi >> 16) & 0xffu;
+            const std::uint32_t idx = (cmdHi >> 8) & 0xffu;
+            const std::uint32_t key = (core << 8) | idx;
+            const auto it = legacyOctvb.find(key);
+            if (it == legacyOctvb.end()) { lastOcmbStatus = 1u; return; }
+            lastOcmbDataLo = it->second;
+            return;
+        }
+        if (op == 0x25u) { // OCTVB Write (Legacy/ADL/ARL/NVL)
+            if ((cmdHi & 0x04000000u) != 0u) { // NVL TRL
+                const std::uint32_t cu = (cmdHi & 0x00200000u) ? 1u : 0u;
+                const std::uint32_t isB = (cmdHi & 0x10000000u) ? 1u : 0u;
+                const std::uint32_t idx = (cmdHi >> 8) & 0x1fu;
+                nvlTrlOctvb[(cu << 16) | (isB << 8) | idx] = dataLo;
+                return;
+            }
+            if ((cmdHi & 0x10000000u) != 0u || ((cmdHi & 0x03ffe000u) != 0u && (cmdHi & 0x00001f00u) == 0u && !nvlPcOctvb.empty())) {
+                const std::uint32_t isB = (cmdHi & 0x10000000u) ? 1u : 0u;
+                const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+                nvlPcOctvb[(isB << 16) | cid] = dataLo;
+                return;
+            }
+            if ((cmdHi & 0x00001000u) != 0u || ((cmdHi & 0x00000f00u) == 0x00000100u && ((cmdHi >> 16) & 0xffu) != 0u)) {
+                const std::uint32_t isTrl = (cmdHi & 0x00000100u) ? 1u : 0u;
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                arlOctvb[(isTrl << 24) | (isB << 16) | id] = dataLo;
+                return;
+            }
+            const std::uint32_t core = (cmdHi >> 16) & 0xffu;
+            const std::uint32_t idx = (cmdHi >> 8) & 0xffu;
+            legacyOctvb[(core << 8) | idx] = dataLo;
+            return;
+        }
+        if (op == 0x10u) { // Legacy/ARL VF Point Read
+            const std::uint32_t pt = (cmdHi >> 16) & 0xffu;
+            const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
+            const std::uint32_t key = (cpu << 16) | (dom << 8) | pt;
+            const auto it = legacyVfPoints.find(key);
+            if (it == legacyVfPoints.end()) { lastOcmbStatus = 1u; return; }
+            lastOcmbDataLo = it->second;
+            return;
+        }
+        if (op == 0x11u) { // Legacy/ARL VF Point Write
+            const std::uint32_t pt = (cmdHi >> 16) & 0xffu;
+            const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
+            const std::uint32_t key = (cpu << 16) | (dom << 8) | pt;
+            legacyVfPoints[key] = dataLo;
+            return;
+        }
+        if (op == 0x32u) { // NVL VF Point Read
+            const std::uint32_t pt = (cmdHi >> 27) & 0xfu;
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            const std::uint32_t dom = (cmdHi >> 8) & 0x1fu;
+            const std::uint32_t key = (cid << 16) | (dom << 8) | pt;
+            const auto it = nvlVfPoints.find(key);
+            if (it == nvlVfPoints.end()) { lastOcmbStatus = 1u; return; }
+            lastOcmbDataLo = it->second;
+            return;
+        }
+        if (op == 0x33u) { // NVL VF Point Write
+            const std::uint32_t pt = (cmdHi >> 27) & 0xfu;
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            const std::uint32_t dom = (cmdHi >> 8) & 0x1fu;
+            const std::uint32_t key = (cid << 16) | (dom << 8) | pt;
+            nvlVfPoints[key] = dataLo;
+            return;
+        }
+    }
+};
+
+// ---------------------------------------------------------------------------
+// Test Group 1: All 19 Decode + 16 Round-Trip S11.0.10 VF Offset Vectors
+// ---------------------------------------------------------------------------
+void testVfCodecAll35Vectors() {
+    // Direct elf_invertBits verification
+    assert(s05ElfInvertBits(0) == -1);
+    assert(s05ElfInvertBits(1) == 0);
+    assert(s05ElfInvertBits(0x100) == 0xff);
+    assert(s05ElfInvertBits(0x1ff) == 0);
+    assert(s05ElfInvertBits(0x200) == 0x1ff);
+    assert(s05ElfInvertBits(0x3ff) == 0);
+
+    struct DecodeVec {
+        std::uint32_t lo32;
+        int safeMv;
+        int elfTruncMv;
+        int elfRndMv;
+    };
+    static const DecodeVec decodeVecs[19] = {
+        {0x80000000u, -1000, -1000, -1000}, // 0x400
+        {0x80200000u,  -999,     0,     1}, // 0x401 (invertBits bug + sign-flip!)
+        {0xa0000000u,  -750,  -250,  -250}, // 0x500 (invertBits bug!)
+        {0xbfe00000u,  -501,     0,     1}, // 0x5ff (invertBits bug + sign-flip!)
+        {0xc0000000u,  -500,  -500,  -500}, // 0x600
+        {0xe0000000u,  -250,  -250,  -250}, // 0x700
+        {0xf3200000u,  -101,  -100,  -101}, // 0x799
+        {0xfea00000u,   -11,   -10,   -11}, // 0x7f5
+        {0xffa00000u,    -3,    -2,    -3}, // 0x7fd
+        {0xffc00000u,    -2,    -1,    -2}, // 0x7fe
+        {0xffe00000u,    -1,     0,     1}, // 0x7ff (sign-flip to +1 mV in ELF!)
+        {0x00000000u,     0,     0,     0}, // 0x000
+        {0x00200000u,     1,     0,     1}, // 0x001
+        {0x00400000u,     2,     1,     2}, // 0x002
+        {0x01400000u,    10,     9,    10}, // 0x00a
+        {0x06600000u,    50,    49,    50}, // 0x033
+        {0x0cc00000u,   100,    99,   100}, // 0x066
+        {0x40000000u,   500,   500,   500}, // 0x200
+        {0x7fe00000u,   999,   999,  1000}  // 0x3ff
+    };
+    for (std::size_t i = 0; i < 19u; ++i) {
+        assert(s05DecodeVfOffsetMv(decodeVecs[i].lo32, VfCodecVariant::SafeExact) == decodeVecs[i].safeMv);
+        assert(s05DecodeVfOffsetMv(decodeVecs[i].lo32, VfCodecVariant::ElfLegacyCoreTrunc) == decodeVecs[i].elfTruncMv);
+        assert(s05DecodeVfOffsetMv(decodeVecs[i].lo32, VfCodecVariant::ElfRoundingWithSub1) == decodeVecs[i].elfRndMv);
+    }
+
+    struct RoundTripVec {
+        int mv;
+        std::uint32_t coreLo;
+        int coreToTrunc;
+        int coreToRnd;
+        std::uint32_t otherLo;
+        int otherToRnd;
+        std::uint32_t arlNvlLo;
+        int arlNvlToRnd;
+    };
+    static const RoundTripVec rtVecs[16] = {
+        {-1000, 0xffe00000u,    0,    1, 0x80000000u, -1000, 0x80000000u, -1000},
+        { -750, 0x9fe00000u,    0,    1, 0x9fe00000u,     1, 0x9fe00000u,     1},
+        { -501, 0xbfc00000u,   -1,   -2, 0xbfc00000u,    -2, 0xbfc00000u,    -2},
+        { -500, 0xbfe00000u,    0,    1, 0xbfe00000u,     1, 0xbfe00000u,     1},
+        { -100, 0xf3200000u, -100, -101, 0xf3200000u,  -101, 0xf3200000u,  -101},
+        {  -50, 0xf9800000u,  -50,  -51, 0xf9800000u,   -51, 0xf9800000u,   -51},
+        {  -10, 0xfea00000u,  -10,  -11, 0xfea00000u,   -11, 0xfea00000u,   -11},
+        {   -2, 0xffa00000u,   -2,   -3, 0xffa00000u,    -3, 0xffa00000u,    -3},
+        {   -1, 0xffc00000u,   -1,   -2, 0xffc00000u,    -2, 0xffc00000u,    -2},
+        {    0, 0x00000000u,    0,    0, 0x00000000u,     0, 0x00000000u,     0},
+        {    1, 0x00200000u,    0,    1, 0x00000000u,     0, 0x00200000u,     1},
+        {    2, 0x00400000u,    1,    2, 0x00200000u,     1, 0x00400000u,     2},
+        {   10, 0x01400000u,    9,   10, 0x01200000u,     9, 0x01400000u,    10},
+        {   50, 0x06600000u,   49,   50, 0x06400000u,    49, 0x06600000u,    50},
+        {  100, 0x0cc00000u,   99,  100, 0x0ca00000u,    99, 0x0cc00000u,   100},
+        {  500, 0x40000000u,  500,  500, 0x3fe00000u,   500, 0x40000000u,   500}
+    };
+    for (std::size_t i = 0; i < 16u; ++i) {
+        std::uint32_t lo = 0;
+        assert(s05EncodeVfOffsetLo32(rtVecs[i].mv, VfCodecVariant::ElfLegacyCoreTrunc, lo) == 0);
+        assert(lo == rtVecs[i].coreLo);
+        assert(s05DecodeVfOffsetMv(lo, VfCodecVariant::ElfLegacyCoreTrunc) == rtVecs[i].coreToTrunc);
+        assert(s05DecodeVfOffsetMv(lo, VfCodecVariant::ElfRoundingWithSub1) == rtVecs[i].coreToRnd);
+
+        assert(s05EncodeVfOffsetLo32(rtVecs[i].mv, VfCodecVariant::ElfRoundingWithSub1, lo) == 0);
+        assert(lo == rtVecs[i].otherLo);
+        assert(s05DecodeVfOffsetMv(lo, VfCodecVariant::ElfRoundingWithSub1) == rtVecs[i].otherToRnd);
+
+        assert(s05EncodeVfOffsetLo32(rtVecs[i].mv, VfCodecVariant::ElfRoundingWithCallerP1, lo) == 0);
+        assert(lo == rtVecs[i].arlNvlLo);
+        assert(s05DecodeVfOffsetMv(lo, VfCodecVariant::ElfRoundingWithSub1) == rtVecs[i].arlNvlToRnd);
+    }
+
+    // SafeExact: exact identity round-trip across ALL 2000 integers [-1000, +999] + out-of-range guards
+    std::uint32_t lo = 0;
+    assert(s05EncodeVfOffsetLo32(-1000, VfCodecVariant::SafeExact, lo) == 0);
+    assert(lo == 0x80000000u);
+    assert(s05EncodeVfOffsetLo32(1, VfCodecVariant::SafeExact, lo) == 0);
+    assert(lo == 0x00200000u);
+    for (int mv = -1000; mv <= 999; ++mv) {
+        assert(s05EncodeVfOffsetLo32(mv, VfCodecVariant::SafeExact, lo) == 0);
+        assert(s05DecodeVfOffsetMv(lo, VfCodecVariant::SafeExact) == mv);
+    }
+    assert(s05EncodeVfOffsetLo32(-1001, VfCodecVariant::SafeExact, lo) == -ERANGE);
+    assert(s05EncodeVfOffsetLo32(1000, VfCodecVariant::SafeExact, lo) == -ERANGE);
+}
+
+// ---------------------------------------------------------------------------
+// Test Group 2: Bounded OCMB Polling, PCode, BCLK, ACDCLL & MSR 0x196
+// ---------------------------------------------------------------------------
+void testOcmbAndTelemetry() {
+    MockS05Bus bus;
+    bus.busyPollsBeforeClear = 3;
+    OcmbLimits lim;
+    lim.maxBusyPolls = 10;
+    lim.pollDelayUs = 10;
+
+    // Normal completion after 3 busy polls (4 total reads, 3 delays = 30 us)
+    OcmbReply rep = s05OcmbTransfer(bus, 0u, 0x80000018u, 0u, true, lim);
+    assert(rep.error == 0);
+    assert(rep.polls == 4u);
+    assert(bus.clk.totalDelayUs == 30u);
+
+    // Hazard #1: hung RUN_BUSY must terminate with -ETIMEDOUT (never infinite spin!)
+    bus.busyPollsBeforeClear = 1000;
+    lim.maxBusyPolls = 5;
+    rep = s05OcmbTransfer(bus, 0u, 0x80000018u, 0u, true, lim);
+    assert(rep.error == -ETIMEDOUT);
+    assert(rep.polls == 5u);
+
+    // Cancel mid-poll via virtual clock
+    bus.clk.delayCalls = 0;
+    bus.clk.cancelAtDelayCall = 2;
+    rep = s05OcmbTransfer(bus, 0u, 0x80000018u, 0u, true, lim);
+    assert(rep.error == -ECANCELED);
+    bus.clk.cancelAtDelayCall = 0;
+    bus.busyPollsBeforeClear = 0;
+
+    // Bitwise OCMB helpers: octvb_support, set_tvb_clip, disable_ringdownbin, disable_volt_opt, percoreoverride
+    bool supported = false;
+    bus.octvbSupported = true;
+    assert(s05ReadOctvbSupport(bus, supported) == 0 && supported);
+    bus.octvbSupported = false;
+    assert(s05ReadOctvbSupport(bus, supported) == 0 && !supported);
+
+    bus.ocmbMisc18 = 0x04u;
+    assert(s05SetTvbClip(bus, true) == 0 && (bus.ocmbMisc18 & 0x04u) == 0u);
+    assert(s05SetTvbClip(bus, false) == 0 && (bus.ocmbMisc18 & 0x04u) == 0x04u);
+    assert(s05SetRingDownbinDisable(bus, true) == 0 && (bus.ocmbMisc18 & 0x02u) == 0x02u);
+    assert(s05SetVoltOptDisable(bus, true) == 0 && (bus.ocmbMisc18 & 0x08u) == 0x08u);
+    assert(s05SetPerCoreOverride(bus, true) == 0 && (bus.ocmbPerCore14 & 0x08u) == 0x08u);
+    assert(s05SetPerCoreOverride(bus, false) == 0 && (bus.ocmbPerCore14 & 0x08u) == 0u);
+
+    // Rd_intel_bclk_ocmb (0x37e460: 1000.0f)
+    double bclk = 0.0;
+    bus.ocmbBclkKhz = 100250u;
+    assert(s05ReadIntelBclkOcmb(bus, bclk, S05ExecutionMode::SafeHardwareWrite) == 0);
+    assert(approxEq(bclk, 100.25, 1e-4));
+    const std::uint64_t tBefore = bus.clk.totalDelayUs;
+    assert(s05ReadIntelBclkOcmb(bus, bclk, S05ExecutionMode::FaithfulElfReplay) == 0);
+    assert(approxEq(bclk, 100.25, 1e-4));
+    assert(bus.clk.totalDelayUs - tBefore == 1000u);
+
+    // Rd_intel_socbclk (MMIO 0x5f60)
+    bus.mmio[0x100000u + 0x5f60u] = 102500u;
+    assert(s05ReadIntelSocBclk(bus, 0x100000u, bclk) == 0 && approxEq(bclk, 102.5));
+    bus.mmio[0x100000u + 0x5f60u] = 10000u; // < 20 MHz -> fallback 100.0
+    assert(s05ReadIntelSocBclk(bus, 0x100000u, bclk) == 0 && approxEq(bclk, 100.0));
+
+    // Get_ACDCLL (PCode 0x80000118 -> 1000 * 2^-20)
+    bus.pcodeData[0x80000118u] = (2048u << 16) | 1024u;
+    double ac = 0.0, dc = 0.0;
+    assert(s05ReadAcDcLoadlineMohm(bus, ac, dc) == 0);
+    assert(approxEq(ac, 0.9765625) && approxEq(dc, 1.953125));
+
+    // Rd_Core_Pll_Ratio_Voltage_New (MSR 0x196: lo[15:0]*16.67 MHz, lo[31:16]*2.5 mV)
+    double fMhz = 0.0;
+    int mv = 0;
+    bus.msrs[{2u, 0x196u}] = (480u << 16) | 330u;
+    assert(s05ReadCorePllRatioVoltage(bus, 2u, fMhz, mv) == 0);
+    assert(approxEq(fMhz, 330.0 * 16.67, 1e-6) && mv == 1200);
+}
+
+// ---------------------------------------------------------------------------
+// Test Group 3: All 3 R8 OLD -> NEW Semantic Deltas & Launch/Audit Guards
+// ---------------------------------------------------------------------------
+void testR8DeltasAndLaunchGuards() {
+    // R8 Deltas #1 & #2: actionOCTVB + octvb5 unconditionally open on NVL even when octvbSupported == false
+    const S05LaunchDecision nvlR8 = s05EvaluateOctvbLaunch(S05IntelGen::NovaLake, false, true);
+    assert(nvlR8.error == 0 && nvlR8.opened && nvlR8.primaryWindow == "octvb5");
+    assert(!nvlR8.octvbSupportChecked && nvlR8.nvlMemCfgAllocated);
+
+    const S05LaunchDecision nvlOld = s05EvaluateOctvbLaunch(S05IntelGen::NovaLake, false, false);
+    assert(nvlOld.error == -ENOTSUP && !nvlOld.opened && nvlOld.octvbSupportChecked);
+    assert(nvlOld.dialogMessage == "OCTVB Not Supported!");
+
+    const S05LaunchDecision arlBlocked = s05EvaluateOctvbLaunch(S05IntelGen::ArrowLake, false, true);
+    assert(arlBlocked.error == -ENOTSUP && !arlBlocked.opened && arlBlocked.octvbSupportChecked);
+    assert(s05EvaluateOctvbLaunch(S05IntelGen::ArrowLake, true, true).primaryWindow == "octvb4");
+    assert(s05EvaluateOctvbLaunch(S05IntelGen::AdlRplRkl, true, true).primaryWindow == "octvb3");
+    assert(s05EvaluateOctvbLaunch(S05IntelGen::LegacyCml, true, true).primaryWindow == "octvb");
+
+    // R8 Delta #3: vf_points_nvl drops NVL_ADC_READER in R8 (forces MSR 0x196) vs OLD
+    OcGateStatus okGate;
+    okGate.ocLock = false;
+    okGate.ocEnable = true;
+    okGate.ocOptIn = true;
+    okGate.ok = true;
+
+    const S05LaunchDecision vfpNvlR8 = s05EvaluateVfPointsLaunch(
+        S05IntelGen::NovaLake, okGate, true, true, 0x00u, true, false, true, S05ExecutionMode::SafeHardwareWrite);
+    assert(vfpNvlR8.opened && vfpNvlR8.primaryWindow == "vf_points_nvl");
+    assert(vfpNvlR8.openedSecondaryRing && vfpNvlR8.secondaryWindow == "vfpoints_ring");
+    assert(!vfpNvlR8.usesNvlAdc); // R8 Delta #3!
+    assert(vfpNvlR8.slotDispatchCount == 1u); // Hazard #17 fixed in Safe!
+
+    const S05LaunchDecision vfpNvlOld = s05EvaluateVfPointsLaunch(
+        S05IntelGen::NovaLake, okGate, true, false, 0x00u, true, false, false, S05ExecutionMode::FaithfulElfReplay);
+    assert(vfpNvlOld.opened && vfpNvlOld.usesNvlAdc); // Pre-R8 allocated NVL_ADC_READER
+    assert(vfpNvlOld.slotDispatchCount == 2u);        // Hazard #17 double-connect quirk in Faithful
+
+    // R8 Contrast: intel_vf_curve STILL allocates NVL_ADC_READER in R8 when (misc&0x44)!=0x44 && ec && !VZEDC
+    const S05LaunchDecision vfcR8Adc = s05EvaluateVfCurveLaunch(
+        false, S05IntelGen::NovaLake, okGate, 0x00u, true, false, S05ExecutionMode::SafeHardwareWrite);
+    assert(vfcR8Adc.opened && vfcR8Adc.usesNvlAdc);
+    const S05LaunchDecision vfcR8Vzedc = s05EvaluateVfCurveLaunch(
+        false, S05IntelGen::NovaLake, okGate, 0x00u, true, true, S05ExecutionMode::SafeHardwareWrite);
+    assert(vfcR8Vzedc.opened && !vfcR8Vzedc.usesNvlAdc);
+
+    // Hazard #19: NVL VF Curve blocks on ocLock/!ocEnable in Safe vs still opens in Faithful when optin==true
+    OcGateStatus lockedGate;
+    lockedGate.ocLock = true;
+    lockedGate.ocEnable = false;
+    lockedGate.ocOptIn = true;
+    lockedGate.ok = false;
+    lockedGate.warningText = "OC Lock! OC Dis! ";
+    const S05LaunchDecision vfcSafeBlocked = s05EvaluateVfCurveLaunch(
+        false, S05IntelGen::NovaLake, lockedGate, 0u, false, false, S05ExecutionMode::SafeHardwareWrite);
+    assert(vfcSafeBlocked.error == -EACCES && !vfcSafeBlocked.opened);
+    const S05LaunchDecision vfcFaithfulOpens = s05EvaluateVfCurveLaunch(
+        false, S05IntelGen::NovaLake, lockedGate, 0u, false, false, S05ExecutionMode::FaithfulElfReplay);
+    assert(vfcFaithfulOpens.opened && vfcFaithfulOpens.dialogMessage == "OC Lock! OC Dis! ");
+
+    // AMD rejected by VF Curve
+    const S05LaunchDecision vfcAmd = s05EvaluateVfCurveLaunch(
+        true, S05IntelGen::AdlRplRkl, okGate, 0u, false, false, S05ExecutionMode::SafeHardwareWrite);
+    assert(vfcAmd.error == -ENOTSUP && !vfcAmd.opened && vfcAmd.dialogMessage == "Not Supported!");
+
+    // Hazards #8 & #18
+    assert(s05PopulateVfPointsNvlGuard(false, S05ExecutionMode::SafeHardwareWrite) == -EINVAL);
+    assert(s05PopulateVfPointsNvlGuard(false, S05ExecutionMode::FaithfulElfReplay) == -EFAULT);
+    assert(s05PopulateVfPointsNvlGuard(true, S05ExecutionMode::SafeHardwareWrite) == 0);
+    const S05ScrollBarAudit sbSafe = s05AuditOctvbScrollSafety(S05ExecutionMode::SafeHardwareWrite);
+    assert(sbSafe.usesSafeScrollArea && !sbSafe.mutatesChildGeometryInPaint);
+    const S05ScrollBarAudit sbFaithful = s05AuditOctvbScrollSafety(S05ExecutionMode::FaithfulElfReplay);
+    assert(!sbFaithful.usesSafeScrollArea && sbFaithful.mutatesChildGeometryInPaint);
+}
+
+// ---------------------------------------------------------------------------
+// Test Group 4: OCTVB Multi-Gen & Auto-Boost (Hazards #2, #3, #4, #5, #6, #7, #9, #10)
+// ---------------------------------------------------------------------------
+void testOctvbMultiGenAndBoost() {
+    // 4a. Legacy CML octvb: dynamic 6-row & 10-row (Hazard #3) + binsB omitted (Hazard #4)
+    {
+        MockS05Bus bus;
+        std::vector<OctvbEntry> sixRows(6u);
+        for (std::size_t i = 0; i < 6u; ++i) {
+            sixRows[i].index = static_cast<int>(i + 1u);
+            sixRows[i].tempA = 70 + static_cast<int>(i);
+            sixRows[i].binsA = 1;
+            sixRows[i].tempB = 90;
+            sixRows[i].binsB = 2; // dropped on CML
+        }
+        assert(s05WriteOctvb(bus, S05IntelGen::LegacyCml, 0, 0, {}, sixRows,
+                             S05ExecutionMode::FaithfulElfReplay) == -ERANGE);
+        assert(bus.ocmbWrites.empty());
+
+        assert(s05WriteOctvb(bus, S05IntelGen::LegacyCml, 0, 0, {}, sixRows,
+                             S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(bus.ocmbWrites.size() == 6u);
+        // Verify binsB (bits 31:24) is 0 on CML
+        assert(((bus.ocmbWrites[0].dataLo >> 24) & 0xffu) == 0u);
+
+        std::vector<OctvbEntry> tenRows(10u);
+        for (std::size_t i = 0; i < 10u; ++i) {
+            tenRows[i].index = static_cast<int>(i + 1u);
+            tenRows[i].tempA = 65 + static_cast<int>(i);
+            tenRows[i].binsA = 1;
+            tenRows[i].tempB = 85;
+        }
+        bus.ocmbWrites.clear();
+        bus.legacyOctvb.clear();
+        assert(s05WriteOctvb(bus, S05IntelGen::LegacyCml, 0, 0, {}, tenRows,
+                             S05ExecutionMode::FaithfulElfReplay) == 0);
+        assert(bus.ocmbWrites.size() == 8u); // drops rows 8-9 in Faithful!
+
+        bus.ocmbWrites.clear();
+        bus.legacyOctvb.clear();
+        assert(s05WriteOctvb(bus, S05IntelGen::LegacyCml, 0, 0, {}, tenRows,
+                             S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(bus.ocmbWrites.size() == 10u);
+        std::vector<OctvbEntry> rb;
+        assert(s05ReadOctvb(bus, S05IntelGen::LegacyCml, 0, 0, {}, rb) == 0);
+        assert(rb.size() == 10u && rb[9].tempA == 74 && rb[9].binsA == 1);
+    }
+
+    // 4b. ADL/RPL octvb3: Hazard #5 double-write + RPL/ADL boost curves
+    {
+        MockS05Bus bus;
+        std::vector<OctvbEntry> eightRows(8u);
+        for (std::size_t i = 0; i < 8u; ++i) {
+            eightRows[i].index = static_cast<int>(i + 1u);
+            eightRows[i].tempA = 70;
+            eightRows[i].binsA = 1;
+            eightRows[i].tempB = 90;
+            eightRows[i].binsB = 1;
+        }
+        assert(s05WriteOctvb(bus, S05IntelGen::AdlRplRkl, 0, 0, {}, eightRows,
+                             S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(bus.ocmbWrites.size() == 8u && bus.clk.totalDelayUs == 0u);
+        assert(((bus.ocmbWrites[0].dataLo >> 24) & 0xffu) == 1u); // binsB preserved on ADL+
+
+        bus.ocmbWrites.clear();
+        assert(s05WriteOctvb(bus, S05IntelGen::AdlRplRkl, 0, 0, {}, eightRows,
+                             S05ExecutionMode::FaithfulElfReplay) == 0);
+        assert(bus.ocmbWrites.size() == 16u && bus.clk.totalDelayUs == 8u * 3000u); // Hazard #5
+
+        // RPL (+30C) vs ADL (+0C) +1/+2/Until MHz
+        OctvbBoostRequest req;
+        req.kind = OctvbBoostRequest::Kind::Plus1;
+        req.bclkMhz = 100.0;
+        req.isRpl = false;
+        const std::vector<int> trl = {55, 55, 53, 53, 52, 52, 51, 51};
+        const OctvbBoostPlan adlP1 = s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, req);
+        req.isRpl = true;
+        const OctvbBoostPlan rplP1 = s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, req);
+        assert(adlP1.error == 0 && rplP1.error == 0);
+        assert(rplP1.entries[0].tempA - adlP1.entries[0].tempA == 30);
+        assert(adlP1.entries[0].tempB == 115 && adlP1.entries[0].binsB == 0);
+
+        req.kind = OctvbBoostRequest::Kind::UntilMhz;
+        req.targetMhz = 0.0;
+        assert(s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, req).dialogMessage == "No Target!");
+        req.bclkMhz = 99.8; // normalizes to 100.0
+        req.targetMhz = 5400.0;
+        const OctvbBoostPlan noNeed = s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, req);
+        assert(noNeed.error == -EALREADY && noNeed.dialogMessage == "No Need!" && approxEq(noNeed.normalizedBclkMhz, 100.0));
+        req.targetMhz = 5600.0; // delta == 1 -> tempB = 127
+        const OctvbBoostPlan until1 = s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, req);
+        assert(until1.error == 0 && until1.entries[0].tempB == 127 && until1.entries[0].binsA == 1 && until1.entries[0].binsB == 0);
+    }
+
+    // 4c. ARL octvb4 / OCTVB_ARL: Hazard #2 (unpolled back-to-back), Hazard #6 (+1 adds +2), Hazard #10 (tempB 100 vs 105)
+    {
+        MockS05Bus bus;
+        std::vector<OctvbEntry> rows(2u);
+        rows[0].index = 1; rows[0].tempA = 80; rows[0].binsA = 1; rows[0].tempB = 95; rows[0].binsB = 1;
+        rows[1].index = 2; rows[1].tempA = 75; rows[1].binsA = 1; rows[1].tempB = 90; rows[1].binsB = 1;
+
+        assert(s05WriteOctvb(bus, S05IntelGen::ArrowLake, 0, 0, {}, rows,
+                             S05ExecutionMode::FaithfulElfReplay) == 0);
+        assert(bus.ocmbWrites.size() == 4u && bus.msr150ReadCount == 0u); // Unpolled in Faithful!
+
+        bus.ocmbWrites.clear();
+        bus.msr150ReadCount = 0;
+        assert(s05WriteOctvb(bus, S05IntelGen::ArrowLake, 0, 0, {}, rows,
+                             S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(bus.ocmbWrites.size() == 4u && bus.msr150ReadCount == 4u); // Polled after EVERY write in Safe!
+        assert(bus.ocmbWrites[0].cmdHi == (0x80000125u | (1u << 16)));
+        assert(bus.ocmbWrites[1].cmdHi == (0x80001125u | (1u << 16)));
+
+        // Hazard #6: octvb4 +1 Boost adds +1 in Safe vs +2 to Rd1AD in Faithful!
+        OctvbBoostRequest req;
+        req.kind = OctvbBoostRequest::Kind::Plus1;
+        req.bclkMhz = 100.0;
+        const std::vector<int> trl = {55, 54, 52, 52};
+        req.mode = S05ExecutionMode::SafeHardwareWrite;
+        const OctvbBoostPlan arlSafe = s05ComputeOctvbBoost(S05IntelGen::ArrowLake, trl, trl, {}, req);
+        assert(arlSafe.newTrlRatios[0] == 56 && arlSafe.newPerCoreRatios[0] == 56);
+
+        req.mode = S05ExecutionMode::FaithfulElfReplay;
+        const OctvbBoostPlan arlFaithful = s05ComputeOctvbBoost(S05IntelGen::ArrowLake, trl, trl, {}, req);
+        assert(arlFaithful.newTrlRatios[0] == 57 && arlFaithful.newPerCoreRatios[0] == 56);
+
+        // Hazard #10: OCTVB_ARL::set_trl2 scalar tempB clamp 105 (Safe) vs 100 (Faithful)
+        bus.ocmbWrites.clear();
+        assert(s05WriteOctvbArlGlobal2(bus, true, {1u}, 80, 104, {1}, {1}, S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert((bus.ocmbWrites[1].dataLo & 0xffu) == 104u);
+        bus.ocmbWrites.clear();
+        assert(s05WriteOctvbArlGlobal2(bus, true, {1u}, 80, 104, {1}, {1}, S05ExecutionMode::FaithfulElfReplay) == 0);
+        assert((bus.ocmbWrites[1].dataLo & 0xffu) == 100u);
+    }
+
+    // 4d. NVL octvb5 / OCTVB_NVL: CU0/CU1 bit-21, per-core cid<<13, Hazard #7 (+2 CU ratios), 3-tier piecewise & Hazard #9
+    {
+        MockS05Bus bus;
+        std::vector<OctvbEntry> cu1Rows(2u);
+        cu1Rows[0].index = 0; cu1Rows[0].tempA = 72; cu1Rows[0].binsA = 1; cu1Rows[0].tempB = 88; cu1Rows[0].binsB = 1;
+        cu1Rows[1].index = 1; cu1Rows[1].tempA = 68; cu1Rows[1].binsA = 2; cu1Rows[1].tempB = 84; cu1Rows[1].binsB = 1;
+        assert(s05WriteOctvb(bus, S05IntelGen::NovaLake, 0, 1, {}, cu1Rows, S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(bus.ocmbWrites[0].cmdHi == 0x84200025u); // CU1 Temp A slot 0
+        assert(bus.ocmbWrites[1].cmdHi == 0x94200025u); // CU1 Temp B slot 0
+        std::vector<OctvbEntry> rb;
+        assert(s05ReadOctvb(bus, S05IntelGen::NovaLake, 0, 1, {}, rb) == 0);
+        assert(rb.size() == 2u && rb[0].tempA == 72 && rb[0].tempB == 88 && rb[1].binsA == 2);
+
+        // Per-core cid << 13
+        bus.ocmbWrites.clear();
+        bus.nvlPcOctvb[0x15u] = 0u; // enable routing in mock
+        const std::vector<std::uint32_t> cids = {0x15u, 0x2au};
+        assert(s05WriteOctvb(bus, S05IntelGen::NovaLake, 1, 0, cids, {cu1Rows[0]}, S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(bus.ocmbWrites[0].cmdHi == (0x80000025u | (0x15u << 13)));
+        assert(bus.ocmbWrites[1].cmdHi == (0x90000025u | (0x15u << 13)));
+
+        // Hazard #7: octvb5 +2 Boost updates ratios_cu by +2 in Safe vs unmodified in Faithful!
+        OctvbBoostRequest req;
+        req.kind = OctvbBoostRequest::Kind::Plus2;
+        req.bclkMhz = 100.0;
+        req.computeUnit = 1;
+        const std::vector<int> cuRatios = {56, 56, 54, 54};
+        req.mode = S05ExecutionMode::SafeHardwareWrite;
+        const OctvbBoostPlan nvlSafe = s05ComputeOctvbBoost(S05IntelGen::NovaLake, cuRatios, cuRatios, {}, req);
+        assert(nvlSafe.newTrlRatios[0] == 58 && nvlSafe.newPerCoreRatios[0] == 58);
+
+        req.mode = S05ExecutionMode::FaithfulElfReplay;
+        const OctvbBoostPlan nvlFaithful = s05ComputeOctvbBoost(S05IntelGen::NovaLake, cuRatios, cuRatios, {}, req);
+        assert(nvlFaithful.newTrlRatios[0] == 56 && nvlFaithful.newPerCoreRatios[0] == 58);
+
+        // 3-tier piecewise Boost Until MHz (<6050 / 6050..6150 / >=6150) + Hazard #9 popup
+        req.kind = OctvbBoostRequest::Kind::UntilMhz;
+        req.bclkMhz = 100.0;
+        const std::vector<int> baseCores = {58, 57, 56};
+
+        req.mode = S05ExecutionMode::SafeHardwareWrite;
+        req.targetMhz = 6000.0; // Tier 1: base 405.928569 -> tA=47, tB=57
+        const OctvbBoostPlan tier1 = s05ComputeOctvbBoost(S05IntelGen::NovaLake, baseCores, baseCores, {}, req);
+        assert(tier1.error == 0 && tier1.entries[0].tempA == 47 && tier1.entries[0].tempB == 57);
+        assert(tier1.dialogMessage == "Applied");
+
+        req.targetMhz = 6100.0; // Tier 2: base 400.0 -> tA=35, tB=45
+        const OctvbBoostPlan tier2 = s05ComputeOctvbBoost(S05IntelGen::NovaLake, baseCores, baseCores, {}, req);
+        assert(tier2.error == 0 && tier2.entries[0].tempA == 35 && tier2.entries[0].tempB == 45);
+
+        req.targetMhz = 6200.0; // Tier 3: base 396.0 -> tA=25, tB=35
+        const OctvbBoostPlan tier3 = s05ComputeOctvbBoost(S05IntelGen::NovaLake, baseCores, baseCores, {}, req);
+        assert(tier3.error == 0 && tier3.entries[0].tempA == 25 && tier3.entries[0].tempB == 35);
+
+        req.mode = S05ExecutionMode::FaithfulElfReplay;
+        const OctvbBoostPlan noPopup = s05ComputeOctvbBoost(S05IntelGen::NovaLake, baseCores, baseCores, {}, req);
+        assert(noPopup.error == 0 && noPopup.dialogTitle.empty() && noPopup.dialogMessage.empty()); // Hazard #9
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Test Group 5: VF Points, NVL Ring Critical Fixes & Target DieSense
+// ---------------------------------------------------------------------------
+void testVfPointsAndDieSense() {
+    // 5a. Hazard #15 (vfpoints_ring NVL 0-based vs row+1 wraparound onto Point 0)
+    {
+        MockS05Bus bus;
+        const std::vector<std::uint32_t> tileCids = {0x04u, 0x08u};
+        for (int pt = 0; pt < 16; ++pt) {
+            bus.nvlVfPoints[(0x04u << 16) | (2u << 8) | static_cast<std::uint32_t>(pt)] = static_cast<std::uint32_t>(30 + pt);
+        }
+
+        // Safe: editing row 15 writes 0-based pt=15 with domain=2, leaving pt=0 untouched!
+        assert(s05WriteVfPointOffset(bus, S05IntelGen::NovaLake, 2, 0, false, 15, -50, tileCids,
+                                     S05ExecutionMode::SafeHardwareWrite) == 0);
+        const OcmbWriteLog &safeWr = bus.ocmbWrites.back();
+        assert(((safeWr.cmdHi >> 27) & 0xfu) == 15u);
+        assert(((safeWr.cmdHi >> 8) & 0x1fu) == 2u);
+        assert(((safeWr.cmdHi >> 13) & 0x1fffu) == 0x04u);
+        assert((bus.nvlVfPoints[(0x04u << 16) | (2u << 8) | 0u] >> 21) == 0u); // Point 0 UNTOUCHED!
+
+        // Faithful: editing row 15 wraps (15+1)&0xf == 0 onto Point 0!
+        assert(s05WriteVfPointOffset(bus, S05IntelGen::NovaLake, 2, 0, false, 15, -50, tileCids,
+                                     S05ExecutionMode::FaithfulElfReplay) == 0);
+        const OcmbWriteLog &faithWr = bus.ocmbWrites.back();
+        assert(((faithWr.cmdHi >> 27) & 0xfu) == 0u); // Wrapped onto Point 0!
+        assert((bus.nvlVfPoints[(0x04u << 16) | (2u << 8) | 0u] >> 21) != 0u); // Corrupted Point 0!
+
+        // Readback check & out-of-range rejection
+        std::vector<VfPointEntry> pts;
+        assert(s05ReadVfPoints(bus, S05IntelGen::NovaLake, 2, 0, false, tileCids, pts,
+                               S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(pts.size() == 16u && pts[15].pointIndex == 15 && pts[15].offsetMv == -50);
+        assert(s05WriteVfPointOffset(bus, S05IntelGen::NovaLake, 2, 0, false, 16, 0, tileCids,
+                                     S05ExecutionMode::SafeHardwareWrite) == -EINVAL);
+    }
+
+    // 5b. Hazard #16 (Wr_VFPoint_offset_ring drops domain 2 on NVL)
+    {
+        MockS05Bus bus;
+        bus.nvlVfPoints[(0x03u << 16) | (2u << 8) | 4u] = 45u;
+        bus.nvlVfPoints[(0x03u << 16) | (0u << 8) | 5u] = 45u;
+
+        assert(s05WriteVfPointOffsetRingLegacy(bus, S05IntelGen::NovaLake, 4, 25, 0x03u,
+                                               S05ExecutionMode::SafeHardwareWrite) == 0);
+        assert(((bus.ocmbWrites.back().cmdHi >> 8) & 0x1fu) == 2u); // Domain 2 preserved!
+        assert(((bus.ocmbWrites.back().cmdHi >> 27) & 0xfu) == 4u); // 0-based pt 4!
+
+        assert(s05WriteVfPointOffsetRingLegacy(bus, S05IntelGen::NovaLake, 4, 25, 0x03u,
+                                               S05ExecutionMode::FaithfulElfReplay) == 0);
+        assert(((bus.ocmbWrites.back().cmdHi >> 8) & 0x1fu) == 0u); // Domain 2 dropped in ELF!
+    }
+
+    // 5c. R8 vf_points_nvl vf_update always uses MSR 0x196 when nvlAdcEnabled == false
+    {
+        MockS05Bus bus;
+        bus.msrs[{0u, 0x196u}] = (500u << 16) | 300u; // 300*16.67 MHz, 500*2.5 = 1250 mV
+        double freq = 0.0;
+        int volt = 0;
+        bool used196 = false;
+        assert(s05ReadVfUpdateTelemetry(bus, S05IntelGen::NovaLake, 0u, false, 999, freq, volt, used196) == 0);
+        assert(used196 && approxEq(freq, 300.0 * 16.67) && volt == 1250);
+    }
+
+    // 5d. target_diesense rd_ll jump table (1..8) + proposal back-solve + proposed_vfpt format
+    {
+        static const double expectedMohm[8] = {1.7, 1.46, 1.1, 0.98, 0.73, 0.49, 0.24, 0.01};
+        double v = -1.0;
+        assert(!s05LookupLlcLoadlineMohm(0, v));
+        assert(!s05LookupLlcLoadlineMohm(-1, v));
+        assert(!s05LookupLlcLoadlineMohm(9, v));
+        for (int lvl = 1; lvl <= 8; ++lvl) {
+            assert(s05LookupLlcLoadlineMohm(lvl, v));
+            assert(approxEq(v, expectedMohm[lvl - 1]));
+        }
+
+        std::vector<VfPointEntry> pts;
+        pts.push_back(makeVfPoint(1, 40, 0, 40u));
+        pts.push_back(makeVfPoint(2, 50, -10, 50u));
+        pts.push_back(makeVfPoint(3, 55, 0, 55u));
+        std::vector<DieSenseProposalRow> propLlc1;
+        std::vector<DieSenseProposalRow> propLlc7;
+        assert(s05ComputeDieSenseProposal(pts, 1, 0.5, 0.9, 2, 1300, propLlc1) == 0);
+        assert(s05ComputeDieSenseProposal(pts, 7, 0.5, 0.9, 2, 1300, propLlc7) == 0);
+        // LLC 1 (1.7 mOhm droop) requires higher VF offset than LLC 7 (0.24 mOhm droop) for same die-sense!
+        assert(propLlc1[2].proposedOffsetMv > propLlc7[2].proposedOffsetMv);
+        assert(propLlc1[0].proposedOffsetMv == 0 && propLlc1[1].proposedOffsetMv == -10);
+        const std::string formatted = s05FormatProposedVfTable(propLlc1);
+        assert(formatted.find("VF Point 3") != std::string::npos);
+        assert(s05ComputeDieSenseProposal(pts, 9, 0.5, 0.9, 2, 1300, propLlc1) == -EINVAL);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Test Group 6: VF Curve Sweep, Cancel+Restore, Paired Sort, ARL CSV & Trace
+// ---------------------------------------------------------------------------
+void testVfCurveSweepAndTrace() {
+    // 6a. Paired sort (Safe) vs decoupled sortit (Faithful) -- Hazard #21a
+    {
+        std::vector<VfCurveSample> input;
+        input.push_back(makeCurveSample(-1, 52, 5200, 1250));
+        input.push_back(makeCurveSample(-1, 48, 4800, 1300));
+        input.push_back(makeCurveSample(-1, 50, 5000, 1180));
+        std::vector<VfCurveSample> safeVec = input;
+        s05SortVfCurveSamples(safeVec, S05ExecutionMode::SafeHardwareWrite);
+        assert(safeVec[0].freqMhz == 4800 && safeVec[0].voltMv == 1300);
+        assert(safeVec[1].freqMhz == 5000 && safeVec[1].voltMv == 1180);
+        assert(safeVec[2].freqMhz == 5200 && safeVec[2].voltMv == 1250);
+
+        std::vector<VfCurveSample> faithVec = input;
+        s05SortVfCurveSamples(faithVec, S05ExecutionMode::FaithfulElfReplay);
+        assert(faithVec[0].freqMhz == 4800 && faithVec[0].voltMv == 1180); // Pair broken!
+        assert(faithVec[1].freqMhz == 5000 && faithVec[1].voltMv == 1250);
+        assert(faithVec[2].freqMhz == 5200 && faithVec[2].voltMv == 1300);
+    }
+
+    // alignit_freq<int> (0x8e90a0)
+    assert(s05AlignFreq(5) == "   5");
+    assert(s05AlignFreq(50) == "  50");
+    assert(s05AlignFreq(500) == " 500");
+    assert(s05AlignFreq(5000) == "5000");
+
+    // 6b. NVL OC Gate (Hazard #19) + NVL Turbo Restore (Hazard #20) + Mid-Sweep Cancel Restore
+    {
+        MockS05Bus bus;
+        bus.pciHost[0xe8u] = (1u << 29); // OC enabled
+        bus.msrs[{0u, 0x194u}] = (1u << 20); // OC LOCKED!
+        VfCurveSweepConfig cfg;
+        cfg.gen = S05IntelGen::NovaLake;
+        cfg.perCoreMode = false;
+        cfg.includeRing = false;
+        cfg.includeAtom = false;
+        cfg.sweepRatios = {52, 50, 48};
+        cfg.mode = S05ExecutionMode::SafeHardwareWrite;
+
+        VfCurveSweepResult lockedSafe = s05RunVfCurveSweep(bus, cfg);
+        assert(lockedSafe.error == -EACCES && bus.ocmbWrites.empty());
+
+        // Populate initial NVL P-core and E-core turbo limits
+        for (std::uint32_t s = 0; s < 8u; ++s) {
+            bus.nvlTurboLimits[(0u << 16) | s] = ((s + 1u) << 8) | (55u - s);
+            bus.nvlTurboLimits[(1u << 16) | s] = ((s + 1u) << 8) | (42u - s);
+        }
+        bus.pll196ByRatio[52] = (500u << 16) | 312u; // ~5201 MHz, 1250 mV
+        bus.pll196ByRatio[50] = (472u << 16) | 300u; // ~5001 MHz, 1180 mV
+        bus.pll196ByRatio[48] = (520u << 16) | 288u; // ~4801 MHz, 1300 mV
+
+        // Faithful mode ignores OC lock (Hazard #19) AND runs 3x Get with 0 Set (Hazard #20)!
+        cfg.mode = S05ExecutionMode::FaithfulElfReplay;
+        VfCurveSweepResult faithRes = s05RunVfCurveSweep(bus, cfg);
+        assert(faithRes.error == 0);
+        assert(!faithRes.turboLimitsRestored);
+        assert(faithRes.nvlTurboGetCallsInFinish == 3u && faithRes.nvlTurboSetCallsInFinish == 0u);
+
+        // Unlock OC for Safe mode: verifies Set_OcTurboRatioLimits (with bit 28 commit) & restore!
+        bus.msrs[{0u, 0x194u}] = 0u;
+        bus.nvlTurboSetCount = 0;
+        bus.nvlTurboCommitBitSeen = 0;
+        cfg.mode = S05ExecutionMode::SafeHardwareWrite;
+        VfCurveSweepResult safeRes = s05RunVfCurveSweep(bus, cfg);
+        assert(safeRes.error == 0 && safeRes.turboLimitsRestored);
+        assert(safeRes.nvlTurboSetCallsInFinish == 2u && safeRes.nvlTurboGetCallsInFinish == 0u);
+        assert(bus.nvlTurboSetCount == 16u && bus.nvlTurboCommitBitSeen == 2u);
+        assert(safeRes.csvFilename == "VF_Curve.csv" && safeRes.csvContent.find("Big,") != std::string::npos);
+
+        // Mid-sweep atomic cancel MUST STILL restore saved NVL P-core & E-core turbo limits!
+        std::atomic<bool> cancelFlag(false);
+        bus.clk.delayCalls = 0;
+        bus.clk.cancelAtDelayCall = 2;
+        bus.clk.cancelFlagOnTrigger = &cancelFlag;
+        bus.nvlTurboSetCount = 0;
+        VfCurveSweepResult cancelRes = s05RunVfCurveSweep(bus, cfg, &cancelFlag);
+        assert(cancelRes.error == -ECANCELED);
+        assert(cancelRes.turboLimitsRestored);
+        assert(cancelRes.nvlTurboSetCallsInFinish == 2u && bus.nvlTurboSetCount == 16u);
+        bus.clk.cancelAtDelayCall = 0;
+        bus.clk.cancelFlagOnTrigger = nullptr;
+
+        // Regression test for NVL Get/Set_OcTurboRatioLimits CU1 bit 21 (0x00200000, bit 13 clear)
+        bus.ocmbWrites.clear();
+        const std::vector<int> cu1Ratios = {58, 57, 56, 55, 54, 53, 52, 51};
+        const std::vector<int> cu1Counts = {1, 2, 3, 4, 5, 6, 7, 8};
+        assert(s05SetNvlOcTurboRatioLimits(bus, false, 1, cu1Ratios, cu1Counts) == 0);
+        assert(bus.ocmbWrites.size() == 8u);
+        for (std::size_t s = 0; s < 8u; ++s) {
+            const std::uint32_t cmd = bus.ocmbWrites[s].cmdHi;
+            assert((cmd & 0x00200000u) == 0x00200000u); // CU1 bit 21 set
+            assert((cmd & 0x00002000u) == 0u);          // bit 13 MUST be clear
+            assert(((cmd >> 8) & 0x1fu) == static_cast<std::uint32_t>(s));
+            assert(((cmd & 0x10000000u) != 0u) == (s == 7u));
+        }
+        bus.ocmbWrites.clear();
+        std::vector<int> cu1ReadRatios, cu1ReadCounts;
+        assert(s05GetNvlOcTurboRatioLimits(bus, false, 1, cu1ReadRatios, cu1ReadCounts) == 0);
+        assert(cu1ReadRatios == cu1Ratios && cu1ReadCounts == cu1Counts);
+        assert((bus.ocmbWrites[0].cmdHi & 0x00200000u) == 0x00200000u);
+        assert((bus.ocmbWrites[0].cmdHi & 0x00002000u) == 0u);
+    }
+
+    // 6c. ARL Per-Core CSV emitted in Safe vs discarded in Faithful (Hazard #21b) + ADL Ring+Atom
+    {
+        MockS05Bus bus;
+        bus.msrs[{0u, 0x1ADu}] = 0x3232333334343535ULL;
+        bus.pll196ByRatio[50] = (460u << 16) | 300u;
+        bus.pll196ByRatio[52] = (490u << 16) | 312u;
+
+        VfCurveSweepConfig arlCfg;
+        arlCfg.gen = S05IntelGen::ArrowLake;
+        arlCfg.perCoreMode = true;
+        arlCfg.coreIds = {0, 1};
+        arlCfg.sweepRatios = {52, 50};
+        arlCfg.mode = S05ExecutionMode::SafeHardwareWrite;
+
+        VfCurveSweepResult arlSafe = s05RunVfCurveSweep(bus, arlCfg);
+        assert(arlSafe.error == 0 && arlSafe.turboLimitsRestored);
+        assert(arlSafe.csvFilename == "PC_VF_Curve.csv");
+        assert(arlSafe.csvContent.find("Core,Freq,Volt\n") == 0u);
+        assert(arlSafe.perCoreSamples.size() == 4u);
+
+        arlCfg.mode = S05ExecutionMode::FaithfulElfReplay;
+        VfCurveSweepResult arlFaithful = s05RunVfCurveSweep(bus, arlCfg);
+        assert(arlFaithful.error == 0 && arlFaithful.csvFilename.empty() && arlFaithful.csvContent.empty());
+
+        // ADL Big + Ring + Atom sweep
+        bus.msrs[{0u, 0x650u}] = 0x2828282828282828ULL;
+        bus.perfStatusByRatio[50] = (static_cast<std::uint64_t>(9830u) << 32) | (50u << 8); // ~1200 mV
+        bus.ring621ByRatio[50] = (static_cast<std::uint64_t>(9011u) << 16) | 50u;           // ~1100 mV
+        VfCurveSweepConfig adlCfg;
+        adlCfg.gen = S05IntelGen::AdlRplRkl;
+        adlCfg.perCoreMode = false;
+        adlCfg.includeRing = true;
+        adlCfg.includeAtom = true;
+        adlCfg.sweepRatios = {50};
+        VfCurveSweepResult adlRes = s05RunVfCurveSweep(bus, adlCfg);
+        assert(adlRes.error == 0 && adlRes.turboLimitsRestored);
+        assert(adlRes.bigSamples.size() == 1u && adlRes.ringSamples.size() == 1u && adlRes.atomSamples.size() == 1u);
+        assert((bus.ocmbMisc18 & 0x02u) == 0u); // ring downbin re-enabled by guard!
+    }
+
+    // 6d. Non-blocking VF Trace Session & Clean Shutdown (Hazard #22)
+    {
+        MockS05Bus bus;
+        bus.msrs[{0u, 0x196u}] = (480u << 16) | 300u;
+
+        S05VfTraceSession safeSess(S05IntelGen::NovaLake, 0u, 100.0, S05ExecutionMode::SafeHardwareWrite);
+        VfCurveSample s;
+        assert(safeSess.step(bus, s) == -EAGAIN);
+        assert(bus.clk.totalDelayUs == 0u); // Zero 1s UI-thread stall!
+
+        safeSess.setCanStart(true);
+        assert(safeSess.step(bus, s) == 0 && s.voltMv == 1200);
+        safeSess.requestStop();
+        assert(safeSess.stopRequested());
+        assert(safeSess.step(bus, s) == -ECANCELED && !safeSess.isRunning());
+
+        S05VfTraceSession faithSess(S05IntelGen::NovaLake, 0u, 100.0, S05ExecutionMode::FaithfulElfReplay);
+        assert(faithSess.step(bus, s) == -EAGAIN);
+        assert(bus.clk.totalDelayUs == 1000000u); // Faithful reproduces 1s UI stall
+        faithSess.shutdown();
+        assert(!faithSess.isRunning());
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Test Group 7: All 11 r84S05Actions() Decoders & Negative Security Guards
+// ---------------------------------------------------------------------------
+BoardPanelResult runActionDirect(const char *board, const char *name,
+                                 std::uint16_t pciVendor, const std::string &inputsJson,
+                                 const std::map<std::string, std::string> *edits = nullptr) {
+    const PanelActionTable tbl = r84S05Actions();
+    const PanelAction *act = findPanelActionInTable(tbl, board, name);
+    assert(act != nullptr);
+
+    BoardPanelResult res;
+    res.board = board;
+    res.action = name;
+    res.pciVendor = pciVendor;
+    try {
+        const capture_json::Json parsed = capture_json::Parser(inputsJson).parse();
+        act->decode(parsed, res, edits);
+    } catch (const std::invalid_argument &e) {
+        res.error = -EINVAL;
+        res.detail = e.what();
+    }
+    return res;
+}
+
+void testAll11PanelActions() {
+    const PanelActionTable tbl = r84S05Actions();
+    using RegistryFn = PanelActionTable (*)();
+    const RegistryFn registryFn = &r84S05Actions;
+    assert(registryFn().count == 11u);
+    assert(tbl.entries != nullptr && tbl.count == 11u);
+
+    struct ExpectedAction {
+        const char *board;
+        const char *name;
+        bool editable;
+    };
+    static const ExpectedAction expected[11] = {
+        {"z790",   "s05-octvb-cml-apply",          true},
+        {"z790",   "s05-octvb3-apply",             true},
+        {"arl",    "s05-octvb4-apply",             true},
+        {"nvl",    "s05-octvb5-apply",             true},
+        {"z790",   "s05-vfpoints-core-apply",      true},
+        {"global", "s05-vfpoints-ring-apply",      true},
+        {"arl",    "s05-vfpoints-arl-apply",       true},
+        {"nvl",    "s05-vfpoints-nvl-apply",       true},
+        {"z790",   "s05-target-diesense-propose",  true},
+        {"global", "s05-vf-curve-sweep",           false},
+        {"global", "s05-vf-trace-poll",            false}
+    };
+    for (std::size_t i = 0; i < 11u; ++i) {
+        const PanelAction *a = findPanelActionInTable(tbl, expected[i].board, expected[i].name);
+        assert(a != nullptr && a->editable == expected[i].editable && a->decode != nullptr);
+    }
+
+    // 1. s05-octvb-cml-apply
+    {
+        const std::string json = "{\"rows\":[{\"tempA\":70,\"binsA\":1,\"tempB\":90},"
+                                 "{\"tempA\":72,\"binsA\":1,\"tempB\":92}]}";
+        BoardPanelResult r = runActionDirect("z790", "s05-octvb-cml-apply", 0x8086u, json);
+        assert(r.error == 0 && findField(r, "written_rows")->raw == "2");
+        const std::map<std::string, std::string> fEdit = {{"mode", "faithful"}};
+        BoardPanelResult rf = runActionDirect("z790", "s05-octvb-cml-apply", 0x8086u, json, &fEdit);
+        assert(rf.error == 0 && findField(rf, "hardcoded_8row_throw")->raw == "true");
+    }
+
+    // 2. s05-octvb3-apply
+    {
+        const std::string json = "{\"selector_idx\":0,\"is_rpl\":true,\"bclk_mhz\":100.0,"
+                                 "\"boost_action\":\"+1\",\"trl_ratios\":[55,55,53,53]}";
+        BoardPanelResult r = runActionDirect("z790", "s05-octvb3-apply", 0x8086u, json);
+        assert(r.error == 0 && findField(r, "boost.trl.0")->raw == "56");
+    }
+
+    // 3. s05-octvb4-apply (+1 Safe vs Faithful)
+    {
+        const std::string json = "{\"selector_idx\":0,\"bclk_mhz\":100.0,\"boost_action\":\"+1\","
+                                 "\"trl_ratios\":[55,54],\"percore_ratios\":[55,54]}";
+        BoardPanelResult rs = runActionDirect("arl", "s05-octvb4-apply", 0x8086u, json);
+        assert(rs.error == 0 && findField(rs, "boost.trl.0")->raw == "56");
+        assert(findField(rs, "run_busy_polled")->raw == "true");
+        const std::map<std::string, std::string> fEdit = {{"mode", "faithful"}};
+        BoardPanelResult rf = runActionDirect("arl", "s05-octvb4-apply", 0x8086u, json, &fEdit);
+        assert(rf.error == 0 && findField(rf, "boost.trl.0")->raw == "57");
+        assert(findField(rf, "run_busy_polled")->raw == "false");
+    }
+
+    // 4. s05-octvb5-apply (+2 Safe vs Faithful & CU1)
+    {
+        const std::string json = "{\"compute_unit\":1,\"selector_idx\":0,\"bclk_mhz\":100.0,"
+                                 "\"boost_action\":\"+2\",\"trl_ratios_cu\":[56,56],\"percore_ratios\":[56,56]}";
+        BoardPanelResult rs = runActionDirect("nvl", "s05-octvb5-apply", 0x8086u, json);
+        assert(rs.error == 0 && findField(rs, "boost.trl.0")->raw == "58");
+        assert(findField(rs, "trl_cmd_base_a")->raw == "0x84200024");
+        const std::map<std::string, std::string> fEdit = {{"mode", "faithful"}};
+        BoardPanelResult rf = runActionDirect("nvl", "s05-octvb5-apply", 0x8086u, json, &fEdit);
+        assert(rf.error == 0 && findField(rf, "boost.trl.0")->raw == "56");
+    }
+
+    // 5. s05-vfpoints-core-apply (-1000 mV wraparound Safe vs Faithful)
+    {
+        const std::string json = "{\"raw_lo32_list\":[\"0x80200032\",\"0xffe00037\"],"
+                                 "\"selected_row\":0,\"offset_mv\":-1000}";
+        BoardPanelResult rs = runActionDirect("z790", "s05-vfpoints-core-apply", 0x8086u, json);
+        assert(rs.error == 0 && findField(rs, "write.encoded_lo32")->raw == "0x80000000");
+        const std::map<std::string, std::string> fEdit = {{"mode", "faithful"}};
+        BoardPanelResult rf = runActionDirect("z790", "s05-vfpoints-core-apply", 0x8086u, json, &fEdit);
+        assert(rf.error == 0 && findField(rf, "write.encoded_lo32")->raw == "0xffe00000");
+    }
+
+    // 6. s05-vfpoints-ring-apply (NVL row 15 wraparound + AMD rejection)
+    {
+        const std::string json = "{\"gen\":\"nvl\",\"tile\":0,"
+                                 "\"raw_lo32_list\":[\"0x00000020\",\"0x00000021\",\"0x00000022\",\"0x00000023\","
+                                 "\"0x00000024\",\"0x00000025\",\"0x00000026\",\"0x00000027\","
+                                 "\"0x00000028\",\"0x00000029\",\"0x0000002a\",\"0x0000002b\","
+                                 "\"0x0000002c\",\"0x0000002d\",\"0x0000002e\",\"0x0000002f\"],"
+                                 "\"selected_row\":15,\"offset_mv\":-25}";
+        BoardPanelResult rs = runActionDirect("global", "s05-vfpoints-ring-apply", 0x8086u, json);
+        assert(rs.error == 0 && findField(rs, "write.point_index")->raw == "15");
+        assert(findField(rs, "write.domain")->raw == "2");
+        const std::map<std::string, std::string> fEdit = {{"mode", "faithful"}};
+        BoardPanelResult rf = runActionDirect("global", "s05-vfpoints-ring-apply", 0x8086u, json, &fEdit);
+        assert(rf.error == 0 && findField(rf, "write.point_index")->raw == "0");
+
+        // Non-Intel vendor MUST be rejected!
+        BoardPanelResult amdBad = runActionDirect("global", "s05-vfpoints-ring-apply", 0x1022u, json);
+        assert(amdBad.error == -EINVAL);
+        // Non-numeric edit MUST be rejected!
+        const std::map<std::string, std::string> badNum = {{"offset_mv", "abc"}};
+        assert(runActionDirect("global", "s05-vfpoints-ring-apply", 0x8086u, json, &badNum).error == -EINVAL);
+        // Out-of-range row edit MUST be rejected!
+        const std::map<std::string, std::string> badRow = {{"selected_row", "16"}};
+        assert(runActionDirect("global", "s05-vfpoints-ring-apply", 0x8086u, json, &badRow).error == -EINVAL);
+    }
+
+    // 7. s05-vfpoints-arl-apply
+    {
+        const std::string json = "{\"domain\":0,\"per_core\":true,\"core_mask\":\"0x00000001\","
+                                 "\"point_idx\":2,\"offset_mv\":10,\"drag_delta_mv\":5,"
+                                 "\"msr196_ratio\":55.0,\"msr196_mv\":1280}";
+        BoardPanelResult r = runActionDirect("arl", "s05-vfpoints-arl-apply", 0x8086u, json);
+        assert(r.error == 0 && findField(r, "write.point_index")->raw == "3");
+        assert(findField(r, "vf_update.msr196") != nullptr);
+    }
+
+    // 8. s05-vfpoints-nvl-apply (R8 nullptr ADC, single-connect, OC lock rejection)
+    {
+        const std::string jsonOk = "{\"oc_lock\":false,\"oc_enable\":true,\"oc_optin\":true,"
+                                   "\"domain\":0,\"tile\":0,\"per_core\":true,\"core_idx\":3,"
+                                   "\"point_idx\":5,\"offset_mv\":-20,\"msr196_ratio\":56.0,\"msr196_mv\":1240}";
+        BoardPanelResult r = runActionDirect("nvl", "s05-vfpoints-nvl-apply", 0x8086u, jsonOk);
+        assert(r.error == 0 && findField(r, "r8.nvl_adc_ptr")->raw == "nullptr");
+        assert(findField(r, "slot_dispatch_count")->raw == "1");
+        assert(findField(r, "write.point_index")->raw == "5");
+
+        const std::string jsonLocked = "{\"oc_lock\":true,\"oc_enable\":true,\"oc_optin\":true,"
+                                       "\"point_idx\":0,\"offset_mv\":0}";
+        BoardPanelResult rLocked = runActionDirect("nvl", "s05-vfpoints-nvl-apply", 0x8086u, jsonLocked);
+        assert(rLocked.error == -EACCES);
+    }
+
+    // 9. s05-target-diesense-propose
+    {
+        const std::string json = "{\"vf_points\":[{\"point_index\":1,\"ratio\":45,\"offset_mv\":0},"
+                                 "{\"point_index\":2,\"ratio\":55,\"offset_mv\":0}],"
+                                 "\"llc_level\":4,\"ac_ll_mohm\":0.5,\"dc_ll_mohm\":0.98,"
+                                 "\"selected_row\":1,\"target_diesense_mv\":1280}";
+        BoardPanelResult r = runActionDirect("z790", "s05-target-diesense-propose", 0x8086u, json);
+        assert(r.error == 0 && findField(r, "llc.mohm")->raw == "0.98");
+        assert(findField(r, "proposed_vfpt.text") != nullptr);
+    }
+
+    // 10. s05-vf-curve-sweep (read-only + AMD rejection + OC lock + NVL/ARL quirks)
+    {
+        const std::string json = "{\"gen\":\"nvl\",\"per_core\":false,"
+                                 "\"oc_gate\":{\"oc_lock\":false,\"oc_enable\":true,\"oc_optin\":true},"
+                                 "\"sweep_samples\":[{\"freq_mhz\":5200,\"volt_mv\":1250},{\"freq_mhz\":4800,\"volt_mv\":1300}]}";
+        BoardPanelResult r = runActionDirect("global", "s05-vf-curve-sweep", 0x8086u, json);
+        assert(r.error == 0 && findField(r, "turbo_limits_restored")->raw == "true");
+        assert(findField(r, "sample.0")->raw == "4800,1300");
+
+        const std::map<std::string, std::string> badEdit = {{"mode", "safe"}};
+        assert(runActionDirect("global", "s05-vf-curve-sweep", 0x8086u, json, &badEdit).error == -EINVAL);
+        assert(runActionDirect("global", "s05-vf-curve-sweep", 0x1022u, json).error == -EINVAL);
+    }
+
+    // 11. s05-vf-trace-poll (read-only + AMD rejection + non-blocking)
+    {
+        const std::string json = "{\"gen\":\"nvl\",\"bclk_mhz\":100.0,\"can_start\":false,"
+                                 "\"samples\":[{\"msr196\":\"0x01e0012c\"}]}";
+        BoardPanelResult r = runActionDirect("global", "s05-vf-trace-poll", 0x8086u, json);
+        assert(r.error == 0 && findField(r, "ui_block_us")->raw == "0");
+
+        const std::string jsonReady = "{\"gen\":\"nvl\",\"bclk_mhz\":100.0,\"can_start\":true,"
+                                      "\"samples\":[{\"msr196\":\"0x01e0012c\"}]}";
+        BoardPanelResult rr = runActionDirect("global", "s05-vf-trace-poll", 0x8086u, jsonReady);
+        assert(rr.error == 0 && findField(rr, "trace.0")->raw == "5001,1200");
+
+        const std::map<std::string, std::string> badEdit = {{"can_start", "true"}};
+        assert(runActionDirect("global", "s05-vf-trace-poll", 0x8086u, json, &badEdit).error == -EINVAL);
+        assert(runActionDirect("global", "s05-vf-trace-poll", 0x1022u, json).error == -EINVAL);
+    }
+
+    // 12. UBSan float-cast-overflow & NaN/Inf/tiny-BCLK guards (Core + JSON decoders)
+    {
+        const double kNan = std::numeric_limits<double>::quiet_NaN();
+        const double kInf = std::numeric_limits<double>::infinity();
+        const std::vector<int> trl = {55, 54, 53, 52};
+
+        OctvbBoostRequest badReq;
+        badReq.kind = OctvbBoostRequest::Kind::UntilMhz;
+        badReq.bclkMhz = 1e30;
+        badReq.targetMhz = 6000.0;
+        assert(s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, badReq).error == -EINVAL);
+        badReq.bclkMhz = kNan;
+        assert(s05ComputeOctvbBoost(S05IntelGen::ArrowLake, trl, trl, {}, badReq).error == -EINVAL);
+        badReq.bclkMhz = 1e-300;
+        assert(s05ComputeOctvbBoost(S05IntelGen::NovaLake, trl, trl, {}, badReq).error == -EINVAL);
+        badReq.bclkMhz = 100.0;
+        badReq.targetMhz = 1e30;
+        assert(s05ComputeOctvbBoost(S05IntelGen::AdlRplRkl, trl, trl, {}, badReq).error == -EINVAL);
+        assert(s05ComputeOctvbBoost(S05IntelGen::ArrowLake, trl, trl, {}, badReq).error == -EINVAL);
+        assert(s05ComputeOctvbBoost(S05IntelGen::NovaLake, trl, trl, {}, badReq).error == -EINVAL);
+        badReq.targetMhz = kNan;
+        assert(s05ComputeOctvbBoost(S05IntelGen::NovaLake, trl, trl, {}, badReq).error == -EINVAL);
+        badReq.targetMhz = kInf;
+        assert(s05ComputeOctvbBoost(S05IntelGen::NovaLake, trl, trl, {}, badReq).error == -EINVAL);
+        badReq.targetMhz = 6100.0;
+        assert(s05ComputeOctvbBoost(S05IntelGen::NovaLake, trl, trl, {1e30}, badReq).error == -EINVAL);
+        assert(s05ComputeOctvbBoost(S05IntelGen::NovaLake, trl, trl, {kNan}, badReq).error == -EINVAL);
+
+        // JSON capture decoders reject huge target_mhz / bclk_mhz / ac_ll_mohm cleanly
+        assert(runActionDirect("z790", "s05-octvb3-apply", 0x8086u,
+                               "{\"boost_action\":\"until_mhz\",\"bclk_mhz\":1e30,\"target_mhz\":6000}").error == -EINVAL);
+        assert(runActionDirect("arl", "s05-octvb4-apply", 0x8086u,
+                               "{\"boost_action\":\"until_mhz\",\"trl_ratios\":[55],\"target_mhz\":1e30}").error == -EINVAL);
+        assert(runActionDirect("nvl", "s05-octvb5-apply", 0x8086u,
+                               "{\"boost_action\":\"until_mhz\",\"trl_ratios_cu\":[55],\"target_mhz\":1e30}").error == -EINVAL);
+        assert(runActionDirect("global", "s05-vf-trace-poll", 0x8086u,
+                               "{\"gen\":\"z790\",\"bclk_mhz\":1e30,\"can_start\":true,"
+                               "\"samples\":[{\"msr198_lo\":\"0x00003200\",\"msr198_hi\":\"0x00002000\"}]}").error == -EINVAL);
+        assert(runActionDirect("z790", "s05-target-diesense-propose", 0x8086u,
+                               "{\"vf_points\":[{\"point_index\":1,\"ratio\":55,\"offset_mv\":0}],"
+                               "\"llc_level\":4,\"ac_ll_mohm\":1e30,\"dc_ll_mohm\":0.5,"
+                               "\"selected_row\":0,\"target_diesense_mv\":1280}").error == -EINVAL);
+
+        // s05ComputeDieSenseProposal rejects huge/NaN AC/DC loadline directly
+        std::vector<VfPointEntry> pts;
+        pts.push_back(makeVfPoint(1, 55, 0, 55u));
+        std::vector<DieSenseProposalRow> prop;
+        assert(s05ComputeDieSenseProposal(pts, 4, 1e30, 0.5, 0, 1280, prop) == -EINVAL);
+        assert(s05ComputeDieSenseProposal(pts, 4, kNan, 0.5, 0, 1280, prop) == -EINVAL);
+
+        // s05RunVfCurveSweep & s05PollVfTraceSample safely normalize tiny 1e-300 / NaN / 1e30 BCLK to 100.0
+        MockS05Bus bus;
+        bus.msrs[{0u, 0x1ADu}] = 0x3232323232323232ULL;
+        bus.msrs[{0u, 0x196u}] = (480u << 16) | 300u;
+        bus.pll196ByRatio[50] = (480u << 16) | 300u;
+        VfCurveSample ts;
+        assert(s05PollVfTraceSample(bus, S05IntelGen::NovaLake, 0u, 1e-300, ts) == 0);
+        assert(ts.freqMhz == 5001 && ts.ratio == 50 && ts.voltMv == 1200);
+        assert(s05PollVfTraceSample(bus, S05IntelGen::NovaLake, 0u, kNan, ts) == 0 && ts.ratio == 50);
+        assert(s05PollVfTraceSample(bus, S05IntelGen::NovaLake, 0u, 1e30, ts) == 0 && ts.ratio == 50);
+
+        VfCurveSweepConfig tinyCfg;
+        tinyCfg.gen = S05IntelGen::ArrowLake;
+        tinyCfg.perCoreMode = false;
+        tinyCfg.includeRing = false;
+        tinyCfg.bclkMhz = 1e-300;
+        tinyCfg.sweepRatios = {50};
+        VfCurveSweepResult tinyRes = s05RunVfCurveSweep(bus, tinyCfg);
+        assert(tinyRes.error == 0 && tinyRes.bigSamples.size() == 1u && tinyRes.bigSamples[0].ratio == 50);
+    }
+}
+
+} // namespace
+
+int main() {
+    testVfCodecAll35Vectors();
+    testOcmbAndTelemetry();
+    testR8DeltasAndLaunchGuards();
+    testOctvbMultiGenAndBoost();
+    testVfPointsAndDieSense();
+    testVfCurveSweepAndTrace();
+    testAll11PanelActions();
+    std::cout << "r84_s05_core_test: 7 scenario groups passed (35 VF codec vectors, 3 R8 deltas, 22 hazards, 11 panel actions)\n";
+    return 0;
+}

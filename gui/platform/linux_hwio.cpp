@@ -42,6 +42,22 @@ public:
             value = pci;
             break;
         }
+        case core::Space::Io: {
+            std::uint32_t ioVal = 0;
+            const auto port = static_cast<std::uint16_t>(r.address);
+            result.error = r.write ? hwio_io_write(handle_, port, r.width, static_cast<std::uint32_t>(r.value)) :
+                hwio_io_read(handle_, port, r.width, &ioVal);
+            value = ioVal;
+            break;
+        }
+        case core::Space::Ec: {
+            std::uint8_t ecVal = 0;
+            const auto index = static_cast<std::uint8_t>(r.address);
+            result.error = r.write ? hwio_ec_write(handle_, index, static_cast<std::uint8_t>(r.value)) :
+                hwio_ec_read(handle_, index, &ecVal);
+            value = ecVal;
+            break;
+        }
         }
         if (!result.error) result.value = r.write ? r.value : value;
         return result;
@@ -63,8 +79,14 @@ public:
 
     core::Backend backend(core::Space space) const override {
         if (!handle_) return core::Backend::Unavailable;
-        const auto family = space == core::Space::Msr ? HWIO_FAM_MSR :
-            space == core::Space::Memory ? HWIO_FAM_MMIO : HWIO_FAM_PCI;
+        enum hwio_family family = HWIO_FAM_PCI;
+        switch (space) {
+        case core::Space::Msr: family = HWIO_FAM_MSR; break;
+        case core::Space::Memory: family = HWIO_FAM_MMIO; break;
+        case core::Space::Pci: family = HWIO_FAM_PCI; break;
+        case core::Space::Io: family = HWIO_FAM_IO; break;
+        case core::Space::Ec: family = HWIO_FAM_EC; break;
+        }
         switch (hwio_backend_for(handle_, family)) {
         case HWIO_BE_MODULE: return core::Backend::Module;
         case HWIO_BE_DIRECT: return core::Backend::Direct;

@@ -4,6 +4,8 @@
 #error "Core regression assertions must stay enabled"
 #endif
 #include "../core/hardware.h"
+#include "../core/r8_hw_transport.h"
+#include "../core/board_panel_registry.h"
 #include <cassert>
 #include <cerrno>
 #include <atomic>
@@ -52,7 +54,7 @@ static void invalidRequestsDoNotReachBackend()
     Request r;
     r.space = static_cast<Space>(99); reject(r, ValidationError::InvalidSpace);
     assert(service.backend(r.space) == Backend::Unavailable && reference.backendCalls == 0);
-    for (auto space : {Space::Msr, Space::Memory, Space::Pci}) {
+    for (auto space : {Space::Msr, Space::Memory, Space::Pci, Space::Io, Space::Ec}) {
         for (int width : {-1, 0, 3, 9}) {
             r = Request{}; r.space = space; r.width = width;
             reject(r, ValidationError::InvalidWidth);
@@ -70,6 +72,16 @@ static void invalidRequestsDoNotReachBackend()
         if (field == 5) r.width = 8;
         reject(r, ValidationError::InvalidPci);
     }
+    r = Request{}; r.space = Space::Io; r.width = 8; r.address = 0x62; reject(r, ValidationError::InvalidIo);
+    r = Request{}; r.space = Space::Io; r.width = 1; r.address = 0x10000; reject(r, ValidationError::InvalidIo);
+    r = Request{}; r.space = Space::Io; r.width = 2; r.address = 0xffff; reject(r, ValidationError::InvalidIo);
+    r = Request{}; r.space = Space::Io; r.width = 4; r.address = 0xfffd; reject(r, ValidationError::InvalidIo);
+    r = Request{}; r.space = Space::Io; r.width = 1; r.write = true; r.address = 0x66; r.value = 0x100;
+    reject(r, ValidationError::ValueOverflow);
+    r = Request{}; r.space = Space::Ec; r.width = 2; r.address = 0x00; reject(r, ValidationError::InvalidEc);
+    r = Request{}; r.space = Space::Ec; r.width = 1; r.address = 0x100; reject(r, ValidationError::InvalidEc);
+    r = Request{}; r.space = Space::Ec; r.width = 1; r.write = true; r.address = 0x20; r.value = 0x100;
+    reject(r, ValidationError::ValueOverflow);
     r = Request{}; r.space = Space::Pci; r.width = 4; r.address = 2;
     reject(r, ValidationError::UnalignedAddress);
     r = Request{}; r.space = Space::Memory; r.address = UINT64_MAX;
@@ -106,10 +118,85 @@ static void validRequestsRetainAllFields()
         assert(reference.last.bus == 255 && reference.last.device == 31 && reference.last.function == 7);
         assert(reference.last.address == r.address && reference.last.width == width);
     }
+    for (int width : {1, 2, 4}) {
+        r = Request{}; r.space = Space::Io; r.width = width;
+        r.address = static_cast<std::uint64_t>(0x10000 - width);
+        assert(service.execute(r).error == 0);
+        assert(reference.last.space == Space::Io && reference.last.address == r.address && reference.last.width == width);
+        r.write = true; r.value = width == 4 ? UINT32_MAX : (std::uint64_t(1) << (8 * width)) - 1;
+        assert(service.execute(r).value == r.value);
+    }
+    // Unaligned x86 I/O ports (e.g. 0x61 word) remain valid.
+    r = Request{}; r.space = Space::Io; r.width = 2; r.address = 0x61;
+    assert(service.execute(r).error == 0 && reference.last.address == 0x61);
+    r = Request{}; r.space = Space::Ec; r.width = 1; r.address = 0xff;
+    assert(service.execute(r).error == 0 && reference.last.space == Space::Ec && reference.last.address == 0xff);
+    r.write = true; r.value = 0xab;
+    assert(service.execute(r).value == 0xab && reference.last.write && reference.last.value == 0xab);
     const auto id = service.cpuid(513, 0x8000001e, 7);
     assert(id.error == 0 && id.words[3] == UINT32_MAX);
     assert(reference.lastCpu == 513 && reference.lastLeaf == 0x8000001e && reference.lastSubleaf == 7);
-    for (auto space : {Space::Msr, Space::Memory, Space::Pci}) assert(service.backend(space) == Backend::Module);
+    for (auto space : {Space::Msr, Space::Memory, Space::Pci, Space::Io, Space::Ec})
+        assert(service.backend(space) == Backend::Module);
+    // Exercise R8SessionBus, r8MmioRead/Write, R8EcArbitrationGuard, R8VrmController, and PanelActionTable.
+    struct VirtualClock final : R8Clock {
+        std::uint64_t t = 0;
+        std::uint64_t nowUs() const override { return t; }
+        int delayUs(std::uint32_t us) override { t += us; return 0; }
+    } vclock;
+    assert(service.transaction([&](HardwareSession &session) {
+        R8SessionBus bus(session, vclock);
+        std::uint32_t ioOut = 0;
+        assert(bus.ioRead(0x62, 1, ioOut) == 0 && ioOut == 0x76543210u);
+        assert(bus.ioWrite(0x66, 1, 0x80u) == 0);
+        std::uint8_t ecOut = 0;
+        assert(bus.ecRead(0x20, ecOut) == 0 && ecOut == 0x10u);
+        assert(bus.ecWrite(0x20, 0x5au) == 0);
+        std::uint64_t mmioOut = 0;
+        assert(r8MmioRead(bus, 0x2000029b000ULL, 0x10, 4, mmioOut) == 0);
+        assert(reference.last.address == 0x2000029b010ULL);
+        assert(r8MmioWrite(bus, 0x2000029b000ULL, 0x14, 4, 0x12345678ULL) == 0);
+        assert(reference.last.address == 0x2000029b014ULL && reference.last.value == 0x12345678ULL);
+        assert(r8MmioRead(bus, UINT64_MAX, 1, 4, mmioOut) == -EINVAL && mmioOut == 0);
+        assert(r8MmioWrite(bus, UINT64_MAX, 1, 4, 0) == -EINVAL);
+        return 0;
+    }) == 0);
+    struct FakeEc final : R8EcTransport {
+        int stops = 0, starts = 0, startRc = 0;
+        int readEcRamByte(std::uint8_t, std::uint8_t, std::uint8_t &out) override { out = 0; return 0; }
+        int writeEcRamByte(std::uint8_t, std::uint8_t, std::uint8_t) override { return 0; }
+        int readEcRamWord(std::uint8_t, std::uint8_t, std::uint16_t &out) override { out = 0; return 0; }
+        int writeEcRamWord(std::uint8_t, std::uint8_t, std::uint16_t) override { return 0; }
+        int stopEc() override { ++stops; return 0; }
+        int startEc() override { ++starts; return startRc; }
+        int readEcI2c(std::uint8_t, std::uint8_t, std::uint8_t *, std::size_t) override { return 0; }
+        int writeEcI2c(std::uint8_t, std::uint8_t, const std::uint8_t *, std::size_t) override { return 0; }
+    } ec;
+    ec.startRc = -ETIMEDOUT;
+    int resumeErr = 0;
+    {
+        R8EcArbitrationGuard guard(&ec, &resumeErr);
+        assert(guard.held() && guard.acquireError() == 0);
+    }
+    assert(ec.stops == 1 && ec.starts == 1 && resumeErr == -ETIMEDOUT);
+    struct FakeVrm final : R8VrmController {
+        R8VrmFamily family() const override { return R8VrmFamily::Vrm1356; }
+        std::uint8_t address() const override { return 0x40; }
+        int setLoopOrPage(std::uint8_t) override { return 0; }
+        R8VrmTransferResult readWord(std::uint16_t) override { return {}; }
+        R8VrmTransferResult writeWord(std::uint16_t, std::uint16_t) override { return {}; }
+        R8VrmTransferResult readDword(std::uint16_t) override { return {}; }
+        R8VrmTransferResult writeDword(std::uint16_t, std::uint32_t) override { return {}; }
+        R8VrmTransferResult disableOcp(unsigned) override { return {}; }
+        R8VrmTransferResult writeSvidCmd(std::uint8_t page, std::uint8_t cmd, std::uint32_t data) override {
+            R8VrmTransferResult res;
+            res.rawValue = (std::uint32_t(page) << 16) | (std::uint32_t(cmd) << 8) | (data & 0xffu);
+            return res;
+        }
+    } vrm;
+    assert(vrm.writeSvidCmd(0, 0x33, 0).rawValue == 0x3300u);
+    const PanelActionTable emptyTable{nullptr, 0};
+    assert(findPanelActionInTable(emptyTable, "gpt", "none") == nullptr);
 }
 
 static void failedOutputsAreDiscarded()

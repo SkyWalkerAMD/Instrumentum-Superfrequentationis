@@ -11,7 +11,7 @@ namespace core {
 
 // Application requests, not the kernel wire format. Each OS backend owns its
 // transport encoding; no Qt or OS types belong in this interface.
-enum class Space { Msr, Memory, Pci };
+enum class Space { Msr, Memory, Pci, Io, Ec };
 struct Request {
     Space space = Space::Msr;
     bool write = false;
@@ -25,6 +25,7 @@ struct CpuIdReply { int error = 0; std::uint32_t words[4]{}; };
 
 enum class ValidationError {
     None, InvalidSpace, InvalidWidth, InvalidMsr, InvalidPci,
+    InvalidIo, InvalidEc,
     UnalignedAddress, AddressOverflow, ValueOverflow
 };
 ValidationError validateRequest(const Request &request);

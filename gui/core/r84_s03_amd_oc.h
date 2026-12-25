@@ -1,0 +1,508 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#pragma once
+
+#include "board_panel_registry.h"
+#include "r8_hw_transport.h"
+
+#include <array>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace octool { namespace core {
+
+// ============================================================================
+// Execution Mode: Safe Live Hardware vs Faithful Linux R8 ELF Replay
+// ============================================================================
+enum class R84S03Mode {
+    // Default for live hardware: fixes all 15 verified legacy quirks, enforces
+    // strict bounds/divisor checks, and propagates every transport error.
+    SafeHardwareWrite,
+    // Offline audit/parity mode: witnesses exact original Linux R8 ELF quirks
+    // for differential and mutation-verification proofs.
+    FaithfulElfReplay
+};
+
+// ============================================================================
+// AMD Platform Context, SMU Transport Facade & MainWindow Launch Guards
+// ============================================================================
+struct R8AmdSmuReply {
+    int transportError = 0;       // 0 or negative errno (-ETIMEDOUT, -EIO, -EACCES, -EINVAL)
+    std::uint8_t smuStatus = 0;   // 0x01=OK, 0xfc..0xff=SMU error code
+    std::uint32_t data = 0;
+};
+
+class R8AmdSmuTransport {
+public:
+    virtual ~R8AmdSmuTransport() = default;
+    virtual R8AmdSmuReply biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) = 0;             // smu_cmd2
+    virtual R8AmdSmuReply mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) = 0;              // MP1_C2PMSG
+    virtual R8AmdSmuReply testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool flag) = 0; // TEST_SMC_MSG_Generic
+    virtual int setOcMode(bool enable) = 0;
+    virtual int setOcVidMv(int mv) = 0;
+    virtual int setAllCoreFreqMhz(int mhz) = 0;
+    virtual int setPerCcxFreqMhz(int ccx, int mhz) = 0;
+    virtual int setPerCoreFreqMhz(int ccd, int ccx, int core, int mhz) = 0;
+    virtual int setPboFmaxOffset(std::uint32_t offsetMhz) = 0;
+    virtual int setCurveOptAllCore(int value) = 0;
+    virtual int setCurveOptPerCore(int ccd, int core, int value) = 0;
+    virtual int toggleDynamicMem(bool enable) = 0;
+    // Mockable seam for flush_cache_x3d (0x4cfd40): live runs bounded checked
+    // scratch flush; tests count invocations without allocating 208 MB.
+    virtual int flushCacheX3d() = 0;
+};
+
+struct R8AmdPlatformContext {
+    bool isAmd = true;
+    bool isStrixHalo = false;     // PCI 1022:1507 (NEW R8 is_strix_halo)
+    bool isGpt = false;           // 1022:1122 || 1022:1507 || (fam==0xb && 1022:1122)
+    bool isShimada = false;       // Shimada Peak (TR5 Zen5)
+    bool isGranite = false;       // Granite Ridge (AM5 Zen5)
+    bool isPhoenix = false;       // Phoenix APU (1022:14b5)
+    bool isRaphael = false;       // Raphael / AM5 (1022:14d8)
+    bool isTr5 = false;           // Storm Peak / Shimada Peak TR5 (1022:14a4)
+    std::uint8_t familyType = 0;
+    unsigned logicalCpus = 16;
+    unsigned physicalCores = 8;
+    unsigned ccxCount = 2;
+    std::string cpuBrand;
+};
+
+// Probes PCI 00:00.0 (and optional PCI slots) on R8LowLevelBus to populate
+// R8 platform flags (is_strix_halo 1022:1507, is_gpt 1022:1122/1507,
+// Raphael 1022:14d8, TR5 1022:14a4, Phoenix 1022:14b5).
+int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out);
+
+// Bounded, allocation-checked replacement for legacy flush_cache_x3d (0x4cfd40).
+// In SafeHardwareWrite, caps scratch words and rejects invalid/OOM counts with
+// -EINVAL/-ENOMEM (never dereferences nullptr).
+int flushCacheX3dBounded(std::size_t words, R84S03Mode mode, std::int32_t &checksumOut);
+
+// Exact get_amd_smu_failure_code (0x2286c0) strings (preserving trailing spaces
+// on 0xfd "BIOSSMC_Result_CmdRejectedPrereq " and 0xfe "BIOSSMC_Result_UnknownCmd ").
+std::string formatAmdSmuFailureCode(std::uint8_t status);
+
+// Exact ASUS legacy DRAM voltage 10 mV/step encoder (on_Write_button_{2,3,4}):
+// Crosshair VIII (0x22:03), Zenith II AB (0x28:03), Zenith II CD (0x22:02).
+std::uint8_t encodeAsusAmdDramVoltageMv(std::uint32_t mv);
+
+// MainWindow S03 launch slot audit (models all 8 slots + mw_prealloc_leak_*).
+struct R8MainWindowLaunchResult {
+    int error = 0;
+    std::string targetPanel;
+    bool visibleInMenu = false;
+    bool launched = false;
+    bool preallocLeakWitnessed = false;
+    std::string warningTitle;
+    std::string warningText;
+};
+R8MainWindowLaunchResult evaluateMainWindowS03Launch(const R8AmdPlatformContext &ctx,
+                                                     const std::string &actionName,
+                                                     R84S03Mode mode);
+
+// ============================================================================
+// Strix Halo AMD_PM_LOG (12-Group Raw Decoder) & amd_am3 View Projection
+// ============================================================================
+struct R8StrixHaloPmSnapshot {
+    bool isStrixHalo = false;
+    bool versionStoredInCtor = false;      // false in FaithfulElfReplay (skips [rbx+0xcf0]), true in Safe
+    bool same_boot_verified = false;       // MUST remain false until live Strix Halo capture
+    bool physical_unit_verified = false;   // MUST remain false until live Strix Halo calibration
+    std::uint32_t tableVersion = 0;
+    std::vector<float> powerThermalRails;  // Group  1: 69 floats @ 0x000..0x114
+    std::vector<float> vddCcdTelemetry;    // Group  2: 10 floats @ 0x114..0x13c
+    std::vector<float> socTelemetry;       // Group  3:  5 floats @ 0x13c..0x150 (+4B gap at 0x150)
+    std::vector<float> residencyThrottle;  // Group  4: 47 floats @ 0x154..0x210 (+0x90B gap 0x210..0x29f)
+    std::vector<float> voltageLimits;      // Group  5: 24 floats @ 0x2a0..0x300
+    std::vector<float> dfPstatesFabric;    // Group  6: 31 floats @ 0x300..0x37c
+    std::vector<float> clocksTarget;       // Group 7a: 14 floats @ 0x4e0..0x518
+    std::vector<float> clocksActual;       // Group 7b: 14 floats @ 0x544..0x57c
+    std::vector<float> gfxDpm;             // Group  8:  8 floats @ 0x694..0x6b4
+    std::vector<float> npuclkDpm;          // Group  9:  8 floats @ 0x6d4..0x6f4
+    std::vector<float> peakAggregate;      // Group 10:  5 floats @ 0x8f4..0x908
+    std::vector<float> perCcx;             // Group 11:  9 floats @ 0xb6c..0xb90
+    std::vector<std::vector<float>> perCore; // Group 12: 17 rows x numCores @ 0xbb0
+};
+
+int readStrixHaloPmTable(R8LowLevelBus &bus, std::uint64_t pmPhysBase, unsigned numCores,
+                         R84S03Mode mode, R8StrixHaloPmSnapshot &out,
+                         std::uint32_t layoutVersion = 0);
+
+struct R8AmdAm3View {
+    static constexpr std::size_t kThrottleCap = 32; // cmp rbp, 0x1f; je (0x6e1150)
+    bool isDualRailStrixHalo = false;
+    bool same_boot_verified = false;
+    bool physical_unit_verified = false;
+    std::vector<std::string> railLabels;
+    std::vector<float> railValues;
+    std::vector<float> throttleResidencies; // capped at 32 (CCD0 0..15 + CCD1 16..31; GFX 32..46 excluded)
+};
+
+R8AmdAm3View projectAmdAm3View(const R8StrixHaloPmSnapshot &pm);
+
+// R8 GPT Curve Optimizer mailbox helpers (AMD_PM_LOG::set_curve_opt / set_curve_opt_percore)
+std::uint32_t packGptPerCoreCurveOptArg(int ccd, int core, int value);
+R8AmdSmuReply applyGptCurveOptAllCore(const R8AmdPlatformContext &ctx, int value, R8AmdSmuTransport &smu);
+R8AmdSmuReply applyGptCurveOptPerCore(int ccd, int core, int value, R8AmdSmuTransport &smu);
+
+// ============================================================================
+// 1. cpufunctions (All 12 Tabs + All 14 R8 Diffs)
+// ============================================================================
+enum class PerfBiasPreset {
+    Defaults,
+    Aida,                 // NEW in R8 (0xC00110E9 / 0xC00110EA)
+    CinebenchGentle,
+    CinebenchAggressive,
+    GeekBench3,
+    FinalFantasy14,
+    Wukong,
+    Cyberpunk,
+    GpuPi,
+    YCruncher25B4Dimm,
+    YCruncher25B8Dimm,
+    SevenZip4Dimm,
+    SevenZip8Dimm,        // NEW in R8 (flush_cache_x3d x2 + 13 MSRs)
+    ThreeDMarkCpu,
+    YCruncher1B8Dimm,
+    YCruncher1B4Dimm
+};
+
+enum class AmdHotkeyId { AltA, AltB, AltC };
+
+struct CpuFunctionsStatus {
+    int error = 0;
+    std::string dialogTitle;
+    std::string dialogBody;
+    std::vector<std::string> appliedActions;
+    bool legacyQuirkWitnessed = false;
+    std::string legacyQuirkId;
+};
+
+struct PerfBiasMsrWrite {
+    std::uint32_t msr;
+    std::uint64_t value;
+};
+
+// Returns the filtered SMN command list (R8 removes "GfxVidMargin" and appends
+// "Strix Halo TDC VDD 0x38").
+std::vector<std::string> buildCpuFunctionsSmnCmdList(const std::vector<std::string> &rawList);
+
+// Tab 1: Per CCX OC R8 diffs (apply_3 PPT/TDC/EDC, apply_4 Strix Halo TDC 0x38,
+// apply_5 GPT CO 0x4c/0x4b, apply_7 Fmax guard, apply_19 0x56, pushButton_10 dynamic mem).
+CpuFunctionsStatus applyPerCcxOcTdcThm(const R8AmdPlatformContext &ctx,
+                                       bool isThmPath, std::uint32_t value,
+                                       R8AmdSmuTransport &smu);
+CpuFunctionsStatus applyPerCcxOcCurveOpt(const R8AmdPlatformContext &ctx,
+                                         bool perCore, int ccd, int core, int value,
+                                         R8AmdSmuTransport &smu);
+CpuFunctionsStatus applyPerCcxOcFmax(const R8AmdPlatformContext &ctx,
+                                     std::uint32_t offsetMhz,
+                                     R8AmdSmuTransport &smu);
+CpuFunctionsStatus toggleCpuFunctionsDynamicMem(bool &currentState, R8AmdSmuTransport &smu);
+
+// Tab 2: One Core Valid
+CpuFunctionsStatus applyOneCoreValid(int ccd, int ccx, int core, int freqMhz,
+                                     bool setVid, int vidMv, R8AmdSmuTransport &smu);
+
+// Tab 3: SMN Mailbox (subpanel 0=smu_cmd2, 1=MP1_C2PMSG, 2=TEST_SMC_MSG, 3=per-core CSWTCH.945)
+CpuFunctionsStatus applySmnMailbox(int tabSubpanel, int comboIdx, const std::string &customCmdHex,
+                                   std::uint64_t arg, bool flag, int ccd, int ccx, int core,
+                                   R8AmdSmuTransport &smu, R84S03Mode mode);
+
+// Tab 4: Frequency Hot Key (R8 on_amdhk_start_clicked 50ms timer + Linux no-op quirk)
+CpuFunctionsStatus triggerAmdHotkey(AmdHotkeyId key, int freqMhz,
+                                    R8AmdSmuTransport &smu, R84S03Mode mode);
+
+// Tab 5: Perf Bias (all 16 radio presets incl. R8 AIDA, 7 Zip 8-Dimm, Zen5 Defaults)
+std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ctx,
+                                                  PerfBiasPreset preset,
+                                                  bool &needsX3dFlush);
+CpuFunctionsStatus applyPerfBiasPreset(const R8AmdPlatformContext &ctx, PerfBiasPreset preset,
+                                       R8LowLevelBus &bus, R8AmdSmuTransport &smu, R84S03Mode mode);
+
+// Tab 6: Skew Ratios (4 quadrant MHz targets across CCX groups)
+CpuFunctionsStatus applyQuadrantSkewRatios(const std::array<int, 4> &quadrantMhz,
+                                           unsigned ccxCount, R8AmdSmuTransport &smu);
+
+// Tab 7: CCX Profiles (16 CCX MHz + cpufunctions_ccx0_double_write quirk + .sav codec)
+CpuFunctionsStatus applyCcxProfile(const std::array<int, 16> &ccxMhz,
+                                   R8AmdSmuTransport &smu, R84S03Mode mode);
+int parseCcxProfileLines(const std::vector<std::string> &lines, R84S03Mode mode,
+                         std::array<int, 16> &outMhz);
+std::vector<std::string> serializeCcxProfileLines(const std::array<int, 16> &ccxMhz);
+
+// Tab 8: FCH CGPLL (3 backends: 0=FCH MMIO, 1=FD0 ClockGen, 2=EC-SMBus 0xd2:0x10)
+int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
+                R84S03Mode mode, double &mhzOut);
+CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double currentMhz,
+                                R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *ecSmb,
+                                R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
+
+// Tab 9: PStates (MSR 0xC0010064..6B + MSR_HWCR 0xC0010015 bit 25 CpbDis)
+struct AmdPStateConfig {
+    unsigned pstateIndex = 0; // 0..7 -> MSR 0xC0010064 + index
+    bool enable = true;
+    std::uint8_t fid = 0x80;
+    std::uint8_t did = 8;
+    std::uint8_t vid = 0x40;
+    bool cpbEnable = true;
+};
+CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
+                                  const AmdPStateConfig &cfg, R8LowLevelBus &bus);
+
+// Tab 10: SMUIO (bitfield PCI cfg write)
+CpuFunctionsStatus applySmuioField(const std::string &valueText,
+                                   unsigned busNum, unsigned dev, unsigned fn,
+                                   std::uint16_t regOff, unsigned bitPos, unsigned bitWidth,
+                                   R8LowLevelBus &bus);
+
+// Tab 11 & 12: CPU SMB & CPU I2C (R8 FCH SMBus controller selector port 0 vs 1 + ASUS DRAM MV)
+CpuFunctionsStatus applyCpuSmbusPortOp(int portIndex, bool isWrite, std::uint8_t addr, std::uint8_t reg,
+                                       std::uint8_t &value, R8SmbusI2cTransport &smb0, R8SmbusI2cTransport &smb1,
+                                       R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
+CpuFunctionsStatus applyLegacyAsusDramMv(int railKind, std::uint32_t mv, R8SmbusI2cTransport &smb0);
+
+// Tab-bar refresh dispatcher witnessing cpufunctions_tabbar_noop_slot in Replay
+CpuFunctionsStatus dispatchCpuFunctionsTabRefresh(int tabIndex, R84S03Mode mode);
+
+// ============================================================================
+// 2. percore_cppc (MSR 0xC0010064 + 0xC00102B3, did==0 guard, dfs==9 fix)
+// ============================================================================
+struct PercoreCppcState {
+    std::uint32_t p0FreqMhz = 0;
+    std::uint32_t freqMhz = 0;    // Decoded per-core CPPC Max Freq (25 MHz quantized)
+    std::uint8_t maxPerf = 0;     // 0xC00102B3[7:0]
+    std::uint8_t nomPerf = 0;     // 0xC00102B3[15:8] (also minPerf in generic CPPC layouts)
+    std::uint8_t desPerf = 0;     // 0xC00102B3[23:16]
+    std::uint8_t epp = 0;         // 0xC00102B3[31:24]
+    bool dfsEq9BugWitnessed = false;
+};
+
+int decodePState0FreqMhz(std::uint64_t msrC0010064, R84S03Mode mode,
+                         std::uint32_t &mhzOut, bool *dfsEq9BugOut = nullptr);
+int readPercoreCppc(unsigned cpu, R8LowLevelBus &bus, R84S03Mode mode, PercoreCppcState &out);
+int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bus, R84S03Mode mode);
+
+// ============================================================================
+// 3. clkstretch (20-Sample Stretch Detector + Untracked QTimer Leak Fix)
+// ============================================================================
+struct ClkStretchSample {
+    float c0Pct = 0.0f;
+    float setGhz = 0.0f;
+    float effGhz = 0.0f;
+    ClkStretchSample() = default;
+    ClkStretchSample(float c0, float set, float eff) : c0Pct(c0), setGhz(set), effGhz(eff) {}
+};
+
+class ClkStretchDetector {
+public:
+    static constexpr std::size_t kTargetSamples = 20;
+    enum class State { Idle, Sampling, Complete, Stopped };
+
+    explicit ClkStretchDetector(R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
+    void start();
+    void stop();
+    void reset();
+    bool ingest(const ClkStretchSample &sample); // returns true once 20 valid stretch samples collected
+
+    State state() const { return state_; }
+    std::size_t sampleCount() const { return deltasGhz_.size(); }
+    unsigned activeTimerCount() const { return activeTimers_; }
+    unsigned leakedTimerCount() const { return leakedTimers_; }
+    double averageStretchMhz() const;
+
+private:
+    R84S03Mode mode_;
+    State state_;
+    unsigned activeTimers_;
+    unsigned leakedTimers_;
+    std::vector<double> deltasGhz_;
+};
+
+// ============================================================================
+// 4. slip (16-CCX OC Slipper: Linux Load Hook + 18-vs-19 Line .sav Fix)
+// ============================================================================
+struct SlipProfile {
+    std::array<int, 16> ccxMhz{{}};
+    int loadThresholdPct = 0;
+    int tempThresholdC = 0;
+    bool manualVoltageMode = false;
+    int voltageMv = 0;
+    bool legacy18LineBugWitnessed = false;
+};
+
+std::vector<std::string> serializeSlipProfileLines(const SlipProfile &cfg, bool includeTempLine = false);
+int parseSlipProfileLines(const std::vector<std::string> &lines, R84S03Mode mode, SlipProfile &out);
+int stepSlipGovernor(const SlipProfile &cfg, float cpuLoadPct, float tempC,
+                     R8AmdSmuTransport &smu, R84S03Mode mode, bool &ocActive,
+                     bool *linuxStubTriggeredOut = nullptr);
+
+// ============================================================================
+// 5. amd_bycore (3-Tab CoreCount / Power / CCX-Temp Governor + CSV Codec)
+// ============================================================================
+struct ByCoreRuleRow {
+    int threshold = 0;
+    std::array<int, 4> ccxMhz{{}};
+    int ocVidMv = 0;
+};
+
+struct ByCoreTelemetry {
+    std::vector<float> coreC0Pct;   // loaded if > 30.0f
+    float packagePowerW = 0.0f;
+    std::array<float, 16> coreTempC{{}};
+    unsigned coreCount = 8;
+};
+
+int parseByCoreCsv(const std::string &csvText, std::vector<ByCoreRuleRow> &rowsOut);
+std::string serializeByCoreCsv(const std::vector<ByCoreRuleRow> &rows);
+int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
+                       const std::vector<ByCoreRuleRow> &powerRules,
+                       const std::vector<ByCoreRuleRow> &tempRules,
+                       const ByCoreTelemetry &tele,
+                       R8AmdSmuTransport &smu, std::string &logOut);
+
+// ============================================================================
+// 6. xfr_sim (92.0C temp_guard, 41/29-LD calculate_vid, closeEvent Fix)
+// ============================================================================
+struct XfrSimState {
+    bool ocEnabled = false;
+    bool xfrLoopConnected = false;
+    bool xfrLoop2Connected = false;
+    bool thermalTripped = false;
+    bool legacyLoop2LeakWitnessed = false;
+};
+
+int stepXfrTempGuard(float tempC, XfrSimState &state, R8AmdSmuTransport &smu);
+double evaluateXfrVidModel(const std::vector<double> &features, bool gt8Cores, bool &empiricalUnverifiedOut);
+double evaluateXfrFreqcModel(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+double evaluateXfrVoltcModel(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+double evaluateXfrFreq2Model(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+void closeXfrSim(XfrSimState &state, R84S03Mode mode, R8AmdSmuTransport *smu = nullptr);
+
+// ============================================================================
+// 7-17. amdvf + All 10 QThread Workers
+// ============================================================================
+enum class AmdVfButton {
+    GetMaxFreq = 1,
+    GetVolt,
+    GetScaling,
+    GetSp,
+    GetBoostCurve,
+    LoopBoostCurve,
+    GetAllRoundPerf,
+    GetVfBeforeStretch,
+    GetVf,
+    GetBoth,
+    SaveCsv,
+    LoopFocusCores,
+    TraceVf
+};
+
+struct AmdVfButtonDispatch {
+    AmdVfButton button = AmdVfButton::GetMaxFreq;
+    const char *label = "";
+    bool usesRaphaelPath = false;
+    bool usesTr5Path = false;
+    bool requiresLiveThreads = false;
+    const char *helperName = "";
+};
+AmdVfButtonDispatch resolveAmdVfButtonDispatch(const R8AmdPlatformContext &ctx, AmdVfButton button);
+bool isKnownRaphaelBrandSku(const std::string &brand);
+
+struct AmdVfCoreSample {
+    std::uint64_t freqMhz = 0;
+    std::uint64_t vidMv = 0;
+    bool empirical_model_unverified = true;
+};
+
+int decodeAmdMsrC0010293(std::uint64_t rawMsr, AmdVfCoreSample &out); // rejects did == 0 (-EINVAL)
+std::int64_t scaleitFixedPoint(std::int64_t a, std::int64_t b, std::int64_t x);
+std::int64_t evalAmdVfLut(const std::vector<std::int64_t> &flatTable,
+                          std::size_t rows, std::size_t cols,
+                          const std::vector<std::int64_t> &features,
+                          std::int64_t key, bool normalized);
+double computeAllRoundPerfStepScore(double elapsedSec);               // 1100.431 - 24.34 * elapsedSec
+double computeAmdVfCurrentThresh(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+double computeAmdVfFreq2c(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+double computeAmdVfVoltc(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+double computeAmdVfSilQuality(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+double computeAmdVfScaling(const std::vector<double> &features, bool &empiricalUnverifiedOut);
+std::string serializeAmdVfCsv(const std::vector<std::vector<std::string>> &rows);
+
+struct AmdVfCsvExportResult {
+    int error = 0;
+    std::string dialogTitle;
+    std::string dialogBody;
+    std::vector<std::string> writtenFilenames;
+    std::vector<std::string> writtenPayloads;
+};
+AmdVfCsvExportResult exportAmdVfCsvBundle(const std::vector<std::vector<std::string>> &allCoreRows,
+                                          const std::vector<std::vector<std::string>> &coRows,
+                                          const std::vector<std::vector<std::string>> &perCoreRows);
+
+// All 10 amdvf-owned QThread worker contracts & safe shutdown
+enum class AmdVfWorkerKind {
+    GroupThread,               // 8:  AMD_VF_Group_Thread (Linux no-op)
+    WorkingThread,             // 9:  AMD_VF_Working_Thread (factor64_sievee + atomic threadsLeft)
+    WorkingThread2,            // 10: AMD_VF_Working_Thread2 (ICF stressit_cmdstop)
+    PercoreReadingThread,      // 11: AMD_VF_percore_Reading_Thread (c0>99, 2 floats)
+    PercoreReadingThread2,     // 12: AMD_VF_percore_Reading_Thread2 (c0>99, 3 floats)
+    ReaderThread,              // 13: Reader_Thread (c0>92, max freq, dostopit*1000)
+    ReaderThreadAff,           // 14: Reader_Thread_aff (c0>92 core list)
+    TraceThread,               // 15: Trace_Thread (c0>50, BCLK (0,200), d1.csv)
+    WorkingThreadBase,         // 16: Working_Thread (ICF stressit_cmdstop)
+    WorkingThreadAff           // 17: Working_Thread_aff (ICF stressit_cmdstop)
+};
+
+struct AmdVfWorkerRecord {
+    AmdVfWorkerKind kind = AmdVfWorkerKind::WorkingThread;
+    bool running = false;
+    bool deleted = false;
+    bool linuxNoOp = false;
+};
+
+struct AmdVfWorkerPool {
+    std::vector<AmdVfWorkerRecord> workers;
+    std::atomic<int> threadsLeft{0};
+    bool primerStopRequested = false;
+    unsigned selfDeleteLaterCount = 0;
+    unsigned deletedWorkerCount = 0;
+    unsigned leakedWorkerCount = 0;
+
+    AmdVfWorkerPool() = default;
+    AmdVfWorkerPool(const AmdVfWorkerPool &) = delete;
+    AmdVfWorkerPool &operator=(const AmdVfWorkerPool &) = delete;
+};
+
+// Executes one deterministic worker step for reading/trace/working threads.
+struct AmdVfReaderStepResult {
+    bool sampleAccepted = false;
+    std::vector<float> tuple;            // {set, eff} or {set, eff, scalar}
+    std::vector<unsigned> activeCores;   // for Reader_Thread_aff / Trace_Thread
+    double maxFreqMhz = 0.0;             // for Reader_Thread -> dostopit (*1000)
+    double clampedBclkMhz = 100.0;       // for Trace_Thread (clamped (0,200))
+};
+AmdVfReaderStepResult stepAmdVfReaderWorker(AmdVfWorkerKind kind,
+                                            const std::vector<float> &coreC0Pct,
+                                            const std::vector<float> &coreSetGhz,
+                                            const std::vector<float> &coreEffGhz,
+                                            unsigned targetCore,
+                                            float scalarMetric,
+                                            double rawBclkMhz);
+
+// Decrements threadsLeft atomically (fixing amdvf_nonatomic_threads_left).
+int completeAmdVfWorkingThread(AmdVfWorkerPool &pool);
+
+// Shuts down all workers: SafeHardwareWrite deletes every worker cleanly
+// (leakedWorkerCount==0, selfDeleteLaterCount==0); FaithfulElfReplay witnesses
+// amdvf_closeevent_this_deletelater_bug (selfDeleteLaterCount==N, leakedWorkerCount==N).
+void shutdownAmdVfWorkers(AmdVfWorkerPool &pool, R84S03Mode mode);
+
+// ============================================================================
+// Board Panel Registry Export (matches board_panel_registry.h & board_panel.cpp)
+// ============================================================================
+PanelActionTable r84S03Actions();
+
+} } // namespace octool::core

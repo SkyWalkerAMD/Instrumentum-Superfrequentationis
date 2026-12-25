@@ -62,21 +62,25 @@ struct octool_hwio_req {
 #define OCTOOL_OP_RD_MEM8   0x10ULL
 #define OCTOOL_OP_WR_MEM8   0x11ULL
 
-/* Non-MMIO opcodes - this project's numbering (kept clear of 0x0a-0x11) */
-#define OCTOOL_OP_RD_MSR    0x20ULL
-#define OCTOOL_OP_WR_MSR    0x21ULL
-#define OCTOOL_OP_RD_TSC    0x22ULL
-#define OCTOOL_OP_CPUID     0x23ULL
-#define OCTOOL_OP_IN_8      0x30ULL
-#define OCTOOL_OP_IN_16     0x31ULL
-#define OCTOOL_OP_IN_32     0x32ULL
-#define OCTOOL_OP_OUT_8     0x33ULL
-#define OCTOOL_OP_OUT_16    0x34ULL
-#define OCTOOL_OP_OUT_32    0x35ULL
-#define OCTOOL_OP_PCI_RD    0x40ULL
-#define OCTOOL_OP_PCI_WR    0x41ULL
-#define OCTOOL_OP_EC_RD     0x50ULL
-#define OCTOOL_OP_EC_WR     0x51ULL
-#define OCTOOL_OP_CPU_CORES 0x60ULL
+/* Non-MMIO opcodes - this project's numbering (kept clear of 0x0a-0x11).
+ * Legacy opcode 0x19 (amd_read_special_address32) is unused in the shipped GUI
+ * and intentionally unexposed (raw MSR #GP/write hazard). */
+#define OCTOOL_OP_RD_MSR     0x20ULL
+#define OCTOOL_OP_WR_MSR     0x21ULL
+#define OCTOOL_OP_RD_TSC     0x22ULL
+#define OCTOOL_OP_CPUID      0x23ULL
+#define OCTOOL_OP_IN_8       0x30ULL
+#define OCTOOL_OP_IN_16      0x31ULL
+#define OCTOOL_OP_IN_32      0x32ULL
+#define OCTOOL_OP_OUT_8      0x33ULL
+#define OCTOOL_OP_OUT_16     0x34ULL
+#define OCTOOL_OP_OUT_32     0x35ULL
+#define OCTOOL_OP_PCI_RD     0x40ULL
+#define OCTOOL_OP_PCI_WR     0x41ULL
+#define OCTOOL_OP_EC_RD      0x50ULL
+#define OCTOOL_OP_EC_WR      0x51ULL
+#define OCTOOL_OP_EC_BANK_RD 0x52ULL /* data0=reg(u8), data1=bank(u8) */
+#define OCTOOL_OP_EC_BANK_WR 0x53ULL /* data0=reg(u8), data1=bank(u8), data2=val(u8) */
+#define OCTOOL_OP_CPU_CORES  0x60ULL
 
 #endif /* OCTOOL_HWIO_ABI_H */

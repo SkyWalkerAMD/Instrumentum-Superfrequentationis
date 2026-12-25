@@ -10,7 +10,8 @@ namespace core {
 
 static bool validSpace(Space space)
 {
-    return space == Space::Msr || space == Space::Memory || space == Space::Pci;
+    return space == Space::Msr || space == Space::Memory || space == Space::Pci ||
+           space == Space::Io || space == Space::Ec;
 }
 
 ValidationError validateRequest(const Request &r)
@@ -23,7 +24,12 @@ ValidationError validateRequest(const Request &r)
     if (r.space == Space::Pci && (r.width > 4 || r.bus > 255 || r.device > 31 ||
         r.function > 7 || r.address > 255 || r.address + static_cast<std::uint64_t>(r.width) > 256))
         return ValidationError::InvalidPci;
-    if (r.space != Space::Msr && r.address % std::uint64_t(r.width))
+    if (r.space == Space::Io && (r.width > 4 || r.address > 0xffffu ||
+        r.address + static_cast<std::uint64_t>(r.width) > 0x10000u))
+        return ValidationError::InvalidIo;
+    if (r.space == Space::Ec && (r.width != 1 || r.address > 0xffu))
+        return ValidationError::InvalidEc;
+    if ((r.space == Space::Memory || r.space == Space::Pci) && r.address % std::uint64_t(r.width))
         return ValidationError::UnalignedAddress;
     if (r.address > std::numeric_limits<std::uint64_t>::max() - std::uint64_t(r.width - 1))
         return ValidationError::AddressOverflow;

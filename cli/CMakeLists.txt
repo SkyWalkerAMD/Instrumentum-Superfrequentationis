@@ -14,7 +14,7 @@ add_library(octool_linux STATIC ../gui/platform/linux_cpu.cpp ../gui/platform/li
     ../gui/platform/linux_inventory_native.cpp ../gui/platform/linux_amd_pm.cpp ../port/hal/octool_hwio.c)
 target_include_directories(octool_linux PUBLIC ../gui)
 target_link_libraries(octool_linux PUBLIC octool_core)
-add_library(octool_commands STATIC commands.cpp json.cpp)
+add_library(octool_commands STATIC commands.cpp json.cpp r8_commands.cpp)
 target_link_libraries(octool_commands PUBLIC octool_linux)
 target_compile_definitions(octool_commands PRIVATE OCTOOL_VERSION="${OCTOOL_VERSION}")
 add_executable(octool-cli main.cpp)

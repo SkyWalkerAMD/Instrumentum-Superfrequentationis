@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QJsonArray>
 #include "umcpanel.h"
+#include "r8_panels_mount.h"
 #include "intelocpanel.h"
 #include "intelvfpanel.h"
 #include "intelturbopanel.h"
@@ -119,6 +120,7 @@ int main(int argc, char **argv)
     tabs->addTab(amd, "AMD tuning");
     tabs->addTab(new MemoryBoardPanel(tabs), "Memory / Motherboard");
     tabs->addTab(new UmcPanel(access,tabs,initialCpu), "AMD UMC");
+    octool::gui::mountR8Panels(window, tabs, access, initialCpu);
     window.setCentralWidget(tabs);
     window.show();
     // CI requests snapshots of these real windows for visual inspection.

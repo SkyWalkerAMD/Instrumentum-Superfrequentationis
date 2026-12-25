@@ -44,6 +44,20 @@ static void wireAndWidth()
     assert(ipc::decodeCommand(frame, decoded));
     assert(decoded.request.cpu == 513 && decoded.request.address == 0xc0010064);
     assert(decoded.request.value == 0xfedcba9876543210ULL && decoded.request.write);
+    // Space::Io (3) and Space::Ec (4) wire round-trip; Space 5 must be rejected.
+    for (auto space : {core::Space::Io, core::Space::Ec}) {
+        ipc::Command c; c.operation = ipc::Operation::Execute;
+        c.request.space = space; c.request.width = 1; c.request.address = 0x62;
+        const auto f = ipc::encodeCommand(c);
+        assert(f[52] == unsigned(space));
+        ipc::Command out;
+        assert(ipc::decodeCommand(f, out) && out.request.space == space && out.request.address == 0x62);
+    }
+    ipc::Command badSpace; badSpace.operation = ipc::Operation::Backend;
+    badSpace.request.space = core::Space::Ec;
+    auto badFrame = ipc::encodeCommand(badSpace);
+    badFrame[52] = 5;
+    assert(!ipc::decodeCommand(badFrame, decoded));
 }
 
 static void malformedFrames()
@@ -111,6 +125,13 @@ static void dispatchAndErrors()
     assert(ipc::dispatch(backend, command).value == unsigned(core::Backend::Module));
     command.request.space = core::Space::Memory;
     assert(ipc::dispatch(backend, command).value == unsigned(core::Backend::Unavailable));
+    for (auto space : {core::Space::Io, core::Space::Ec}) {
+        command.operation = ipc::Operation::Backend; command.request.space = space;
+        assert(ipc::dispatch(backend, command).value == unsigned(core::Backend::Module));
+        command.operation = ipc::Operation::Execute; command.request.width = 1;
+        command.request.address = 0x62; command.request.write = false;
+        assert(ipc::dispatch(backend, command).error == 0 && backend.last.space == space);
+    }
 }
 
 int main()

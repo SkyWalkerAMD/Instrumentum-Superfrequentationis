@@ -78,6 +78,33 @@ hwio_t *hwio_open_transport(const struct hwio_transport *t);
 
 void hwio_close(hwio_t *h);
 
+/* Separated open/handshake stages so diagnostics and acceptance checks keep
+ * device open ("load-ok"), capability query ("caps-ok"), mailbox mapping/token
+ * setup ("ready"), and per-operation read/write success ("rw-ok") distinct. */
+enum hwio_module_stage {
+	HWIO_MOD_NOT_TRIED = 0,	/* explicit transport injected */
+	HWIO_MOD_OPEN_FAILED,	/* open(dev) failed (absent or denied) */
+	HWIO_MOD_CAPS_FAILED,	/* open succeeded; GET_CAPS_V1 failed/invalid */
+	HWIO_MOD_MAP_FAILED,	/* open+caps succeeded; mmap() failed */
+	HWIO_MOD_TOKEN_FAILED,	/* open+caps+mmap succeeded; token read failed */
+	HWIO_MOD_READY,		/* device open, caps verified (or legacy), mailbox ready */
+};
+
+struct hwio_diag {
+	enum hwio_module_stage module_stage;
+	int module_error;		/* 0 on READY/NOT_TRIED, else negative errno */
+	int legacy_mmio_only;		/* non-zero if opened via hwio_open_legacy_mmio */
+	int locked_down;		/* cached hwio_is_locked_down() state */
+	uint64_t module_features;	/* verified OCTOOL_CAP_* mask (0 if caps failed) */
+};
+
+/* Populate diagnostic state for this handle. Returns 0 or -EINVAL. */
+int hwio_get_diag(const hwio_t *h, struct hwio_diag *out);
+
+/* Override the mailbox completion poll bound on a module handle (0 restores
+ * the default bound). Used for bounded timeout testing and slow legacy hops. */
+void hwio_set_poll_limit(hwio_t *h, unsigned long max_polls);
+
 /* True if the running kernel is in any lockdown mode (integrity/confidentiality). */
 int hwio_is_locked_down(void);
 
@@ -99,8 +126,11 @@ int hwio_mem_write(hwio_t *h, uint64_t phys, int width, uint64_t val);
 int hwio_io_read(hwio_t *h, uint16_t port, int width, uint32_t *val);
 int hwio_io_write(hwio_t *h, uint16_t port, int width, uint32_t val);
 
-/* PCI domain 0, conventional 256-byte config space. width is 1,2,4; naturally
- * aligned offset, device 0..31, function 0..7. Invalid inputs return -EINVAL. */
+/* PCI domain 0, conventional (0x00..0xff) and PCIe extended (0x100..0xfff)
+ * config space. width is 1,2,4; naturally aligned offset, device 0..31,
+ * function 0..7. Extended offsets require device cfg_size >= off + width in
+ * the module (or corresponding sysfs config length on direct fallback).
+ * Invalid inputs return -EINVAL. */
 int hwio_pci_read(hwio_t *h, uint8_t bus, uint8_t dev, uint8_t fn,
 		  uint16_t off, int width, uint32_t *val);
 int hwio_pci_write(hwio_t *h, uint8_t bus, uint8_t dev, uint8_t fn,
@@ -111,6 +141,12 @@ int hwio_pci_write(hwio_t *h, uint8_t bus, uint8_t dev, uint8_t fn,
  * Register meanings must be confirmed for the actual target before use. */
 int hwio_ec_read(hwio_t *h, uint8_t index, uint8_t *val);
 int hwio_ec_write(hwio_t *h, uint8_t index, uint8_t val);
+
+/* Atomic banked EC RAM access: writes bank selector register 0xFF and then
+ * reads/writes index under the kernel module's EC mutex. Never falls back to
+ * raw fixed ports 0x62/0x66. */
+int hwio_ec_bank_read(hwio_t *h, uint8_t bank, uint8_t index, uint8_t *val);
+int hwio_ec_bank_write(hwio_t *h, uint8_t bank, uint8_t index, uint8_t val);
 
 /* CPU info. On the direct backend CPUID/TSC run on the calling CPU; callers
  * needing a specific CPU must pin and restore their thread's affinity. */

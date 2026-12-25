@@ -34,6 +34,7 @@
 #include <linux/module.h>
 #include <linux/kernel.h>
 #include <linux/init.h>
+#include <linux/version.h>
 #include <linux/fs.h>
 #include <linux/cdev.h>
 #include <linux/device.h>
@@ -47,6 +48,8 @@
 #include <linux/smp.h>
 #include <linux/cpumask.h>
 #include <linux/atomic.h>
+#include <linux/kref.h>
+#include <linux/mutex.h>
 #include <asm/msr.h>
 #include <asm/cpufeature.h>
 #include <asm/tsc.h>
@@ -58,6 +61,64 @@
 
 #define DRV_NAME	"octool_hwio"
 #define DEFAULT_DEVNAME	"mydev"		/* octool opens /dev/mydev */
+
+/* Legacy opcode 0x19 (amd_read_special_address32: raw rdmsr 0xC0011012 with
+ * RBX=addr, RSI=0) is unused in the shipped GUI and intentionally unexposed
+ * due to ring-0 #GP/write hazard on non-AMD or unsupported families. */
+#define OCTOOL_LEGACY_UNEXPOSED_AMD_SPECIAL 0x19ULL
+
+#ifndef WRITE_ONCE
+#define WRITE_ONCE(x, val) do { (*(volatile typeof(x) *)&(x) = (val)); } while (0)
+#endif
+
+/*
+ * Multi-kernel source compatibility adapters covering Linux 6.2, 6.8, 6.17
+ * (plus EL7-EL10 / Debian / Ubuntu backports):
+ *  - class_create(): 2-arg (THIS_MODULE, name) on <=6.3 (incl. 6.2),
+ *    1-arg (name) on >=6.4 (incl. 6.8, 6.17) and vendor backports probed via
+ *    Kbuild's PK_CLASS_CREATE_1ARG.
+ *  - vm_flags_set(): vma->vm_flags became const in Linux 6.3 (and RHEL 9.5,
+ *    5.14.0-503.11.1.el9_5; RHEL 9.4 5.14.0-427 does NOT declare vm_flags_set),
+ *    requiring vm_flags_set() on 6.8/6.17/RHEL 9.5+ while 6.2/RHEL <=9.4 use
+ *    vma->vm_flags |=.
+ *  - Struct layouts (file->private_data 0xc8->0x18 in 6.17, vm_area_struct
+ *    member shifts, cpuinfo_x86 cpu_core_id->topo.core_id in 6.7+, and 6.17
+ *    _noprof allocation macros) are handled strictly through kernel headers,
+ *    never hardcoded offsets or raw page-refcount vm_fault paths.
+ */
+static inline struct class *octool_class_create(const char *name)
+{
+#if defined(PK_CLASS_CREATE_1ARG)
+	return class_create(name);
+#elif defined(PK_CLASS_CREATE_2ARG)
+	return class_create(THIS_MODULE, name);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
+	return class_create(name);
+#else
+	return class_create(THIS_MODULE, name);
+#endif
+}
+
+#if defined(RHEL_RELEASE_CODE) && defined(RHEL_RELEASE_VERSION)
+#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 5)
+#define OCTOOL_USE_VM_FLAGS_SET 1
+#endif
+#endif
+#if defined(PK_HAS_VM_FLAGS_SET) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
+#ifndef OCTOOL_USE_VM_FLAGS_SET
+#define OCTOOL_USE_VM_FLAGS_SET 1
+#endif
+#endif
+
+static inline void octool_vm_flags_set(struct vm_area_struct *vma,
+				       vm_flags_t flags)
+{
+#ifdef OCTOOL_USE_VM_FLAGS_SET
+	vm_flags_set(vma, flags);
+#else
+	vma->vm_flags |= flags;
+#endif
+}
 
 static char *devname = DEFAULT_DEVNAME;
 module_param(devname, charp, 0444);
@@ -75,8 +136,14 @@ MODULE_PARM_DESC(allow_unpriv, "permit any opener holding CAP_SYS_RAWIO (default
  * the scalar result from slot[1] (byte offset 8). CPUID returns four dwords in
  * slot[1..4]. Do not change slot[0]/slot[1] - the shipped binary depends on
  * them.
+ *
+ * Lifetime: ctx is refcounted via kref across the open file handle AND every
+ * mapped VMA (including fork-duplicated VMAs), preventing any dangling pointer,
+ * UAF, or double-free on release/unmap/exit.
  */
 struct hwio_ctx {
+	struct kref	ref;
+	struct mutex	lock;		/* serializes requests on this open */
 	unsigned long	*mbox;		/* one zeroed page */
 	u64		id;
 };
@@ -87,21 +154,67 @@ static struct cdev hwio_cdev;
 static struct class *hwio_class;
 static atomic64_t id_ctr = ATOMIC64_INIT(1);
 
+static void hwio_ctx_release(struct kref *kref)
+{
+	struct hwio_ctx *ctx = container_of(kref, struct hwio_ctx, ref);
+
+	if (ctx->mbox) {
+		free_page((unsigned long)ctx->mbox);
+		ctx->mbox = NULL;
+	}
+	kfree(ctx);
+}
+
 /* ---- MMIO --------------------------------------------------------------- */
+/*
+ * Compute a page-aligned mapping covering [phys, phys + width - 1] without
+ * wrapping 64-bit physical address space and without OOB page faults when an
+ * access crosses a 4 KiB page boundary (fixing the single-page ioremap OOB
+ * regression observed in legacy 6.8/6.17 peter_kernel*.ko). 64-bit reads
+ * execute a single readq() (never split into two readl() calls).
+ */
+static int mmio_map_bounds(u64 phys, int width, u64 *page_base,
+			   size_t *page_off, size_t *map_len)
+{
+	u64 base;
+	size_t off;
+	size_t len;
+
+	if (width != 1 && width != 2 && width != 4 && width != 8)
+		return -EINVAL;
+	if (phys > (~(u64)0) - (u64)(width - 1))
+		return -EINVAL;
+	base = phys & ~((u64)PAGE_SIZE - 1);
+	off = (size_t)(phys & ((u64)PAGE_SIZE - 1));
+	len = (off + (size_t)width > PAGE_SIZE) ? (2UL * PAGE_SIZE) : PAGE_SIZE;
+	if (base > (~(u64)0) - (u64)(len - 1) || off + (size_t)width > len)
+		return -EINVAL;
+	*page_base = base;
+	*page_off = off;
+	*map_len = len;
+	return 0;
+}
+
 static int mmio_read(u64 phys, int width, u64 *out)
 {
 	void __iomem *base;
+	void __iomem *addr;
+	u64 page_base = 0;
+	size_t page_off = 0, map_len = 0;
+	int rc;
 
-	/* Let ioremap cover the entire access, including a possible page boundary.
-	 * Its returned pointer already includes the physical address's offset. */
-	base = ioremap(phys, width);
+	rc = mmio_map_bounds(phys, width, &page_base, &page_off, &map_len);
+	if (rc)
+		return rc;
+	base = ioremap(page_base, map_len);
 	if (!base)
 		return -ENOMEM;
+	addr = (u8 __iomem *)base + page_off;
 	switch (width) {
-	case 1: *out = readb(base); break;
-	case 2: *out = readw(base); break;
-	case 4: *out = readl(base); break;
-	case 8: *out = readq(base); break;
+	case 1: *out = readb(addr); break;
+	case 2: *out = readw(addr); break;
+	case 4: *out = readl(addr); break;
+	case 8: *out = readq(addr); break;
 	default: iounmap(base); return -EINVAL;
 	}
 	iounmap(base);
@@ -111,15 +224,23 @@ static int mmio_read(u64 phys, int width, u64 *out)
 static int mmio_write(u64 phys, int width, u64 val)
 {
 	void __iomem *base;
+	void __iomem *addr;
+	u64 page_base = 0;
+	size_t page_off = 0, map_len = 0;
+	int rc;
 
-	base = ioremap(phys, width);
+	rc = mmio_map_bounds(phys, width, &page_base, &page_off, &map_len);
+	if (rc)
+		return rc;
+	base = ioremap(page_base, map_len);
 	if (!base)
 		return -ENOMEM;
+	addr = (u8 __iomem *)base + page_off;
 	switch (width) {
-	case 1: writeb((u8)val, base); break;
-	case 2: writew((u16)val, base); break;
-	case 4: writel((u32)val, base); break;
-	case 8: writeq(val, base); break;
+	case 1: writeb((u8)val, addr); break;
+	case 2: writew((u16)val, addr); break;
+	case 4: writel((u32)val, addr); break;
+	case 8: writeq(val, addr); break;
 	default: iounmap(base); return -EINVAL;
 	}
 	iounmap(base);
@@ -162,7 +283,10 @@ static void dispatch(struct hwio_ctx *ctx, struct octool_hwio_req *r)
 	     r->cmd == OCTOOL_OP_CPUID || r->cmd == OCTOOL_OP_RD_TSC) &&
 	    (r->user_id >= nr_cpu_ids || !cpu_online(cpu))) {
 		rc = -EINVAL;
-		mbox[OCTOOL_MBOX_RESULT] = 0;
+		mbox[OCTOOL_MBOX_RESULT]  = 0;
+		mbox[OCTOOL_MBOX_RESULT2] = 0;
+		mbox[OCTOOL_MBOX_RESULT3] = 0;
+		mbox[OCTOOL_MBOX_RESULT4] = 0;
 		goto done;
 	}
 
@@ -181,11 +305,19 @@ static void dispatch(struct hwio_ctx *ctx, struct octool_hwio_req *r)
 	case OCTOOL_OP_RD_MSR: {
 		u32 lo, hi;
 
+		if (r->data0 > 0xffffffffULL) {
+			rc = -EINVAL;
+			break;
+		}
 		rc = rdmsr_safe_on_cpu(cpu, (u32)r->data0, &lo, &hi);
 		res = rc ? 0 : ((u64)hi << 32) | lo;
 		break;
 	}
 	case OCTOOL_OP_WR_MSR:
+		if (r->data0 > 0xffffffffULL) {
+			rc = -EINVAL;
+			break;
+		}
 		rc = wrmsr_safe_on_cpu(cpu, (u32)r->data0,
 				       (u32)r->data1, (u32)(r->data1 >> 32));
 		break;
@@ -193,30 +325,61 @@ static void dispatch(struct hwio_ctx *ctx, struct octool_hwio_req *r)
 		struct tsc_arg a = { 0 };
 
 		rc = smp_call_function_single(cpu, do_rdtsc, &a, 1);
-		res = a.v;
+		res = rc ? 0 : a.v;
 		break;
 	}
 	case OCTOOL_OP_CPUID: {
-		struct cpuid_arg a = { .leaf = (u32)r->data0, .sub = (u32)r->data1 };
+		struct cpuid_arg a;
 
+		if (r->data0 > 0xffffffffULL || r->data1 > 0xffffffffULL) {
+			rc = -EINVAL;
+			mbox[OCTOOL_MBOX_RESULT]  = 0;
+			mbox[OCTOOL_MBOX_RESULT2] = 0;
+			mbox[OCTOOL_MBOX_RESULT3] = 0;
+			mbox[OCTOOL_MBOX_RESULT4] = 0;
+			goto done;
+		}
+		memset(&a, 0, sizeof(a));
+		a.leaf = (u32)r->data0;
+		a.sub = (u32)r->data1;
 		rc = smp_call_function_single(cpu, do_cpuid, &a, 1);
-		mbox[OCTOOL_MBOX_RESULT]  = a.a;
-		mbox[OCTOOL_MBOX_RESULT2] = a.b;
-		mbox[OCTOOL_MBOX_RESULT3] = a.c;
-		mbox[OCTOOL_MBOX_RESULT4] = a.d;
-		res = a.a;
+		mbox[OCTOOL_MBOX_RESULT]  = rc ? 0 : a.a;
+		mbox[OCTOOL_MBOX_RESULT2] = rc ? 0 : a.b;
+		mbox[OCTOOL_MBOX_RESULT3] = rc ? 0 : a.c;
+		mbox[OCTOOL_MBOX_RESULT4] = rc ? 0 : a.d;
+		res = rc ? 0 : a.a;
 		goto done;	/* multi-word result already stored */
 	}
 
-	/* Port I/O */
-	case OCTOOL_OP_IN_8:  res = inb((u16)r->data0); break;
-	case OCTOOL_OP_IN_16: res = inw((u16)r->data0); break;
-	case OCTOOL_OP_IN_32: res = inl((u16)r->data0); break;
-	case OCTOOL_OP_OUT_8:  outb((u8)r->data1,  (u16)r->data0); break;
-	case OCTOOL_OP_OUT_16: outw((u16)r->data1, (u16)r->data0); break;
-	case OCTOOL_OP_OUT_32: outl((u32)r->data1, (u16)r->data0); break;
+	/* Port I/O: validate 16-bit x86 I/O port range before narrowing so high
+	 * bits never alias lower ports and 16/32-bit accesses cannot wrap 0xFFFF. */
+	case OCTOOL_OP_IN_8:
+		if (r->data0 > 0x10000ULL - 1) { rc = -EINVAL; break; }
+		res = inb((u16)r->data0);
+		break;
+	case OCTOOL_OP_IN_16:
+		if (r->data0 > 0x10000ULL - 2) { rc = -EINVAL; break; }
+		res = inw((u16)r->data0);
+		break;
+	case OCTOOL_OP_IN_32:
+		if (r->data0 > 0x10000ULL - 4) { rc = -EINVAL; break; }
+		res = inl((u16)r->data0);
+		break;
+	case OCTOOL_OP_OUT_8:
+		if (r->data0 > 0x10000ULL - 1) { rc = -EINVAL; break; }
+		outb((u8)r->data1, (u16)r->data0);
+		break;
+	case OCTOOL_OP_OUT_16:
+		if (r->data0 > 0x10000ULL - 2) { rc = -EINVAL; break; }
+		outw((u16)r->data1, (u16)r->data0);
+		break;
+	case OCTOOL_OP_OUT_32:
+		if (r->data0 > 0x10000ULL - 4) { rc = -EINVAL; break; }
+		outl((u32)r->data1, (u16)r->data0);
+		break;
 
-	/* PCI config through the core; domain 0, conventional 256-byte space. */
+	/* PCI config through the core; domain 0, conventional + PCIe extended
+	 * space validated against pdev->cfg_size (up to 4096 bytes). */
 	case OCTOOL_OP_PCI_RD:
 	case OCTOOL_OP_PCI_WR:
 		rc = octool_pci_access(r->data0, r->data1, r->data2, r->data3,
@@ -230,29 +393,74 @@ static void dispatch(struct hwio_ctx *ctx, struct octool_hwio_req *r)
 				      r->cmd == OCTOOL_OP_EC_WR, &res);
 		break;
 
+	/* Atomic banked EC RAM: reg 0xFF bank select + reg access under mutex. */
+	case OCTOOL_OP_EC_BANK_RD:
+	case OCTOOL_OP_EC_BANK_WR:
+		rc = octool_ec_bank_access(r->data0, r->data1, r->data2,
+					   r->cmd == OCTOOL_OP_EC_BANK_WR, &res);
+		break;
+
 	case OCTOOL_OP_CPU_CORES:
 		res = num_online_cpus();
 		break;
 
+	/* Explicitly refuse legacy opcode 0x19 (amd_read_special_address32):
+	 * unused in shipped GUI and intentionally unexposed unless separately
+	 * authorized and exception-table protected. */
+	case OCTOOL_LEGACY_UNEXPOSED_AMD_SPECIAL:
+		rc = -EOPNOTSUPP;
+		res = 0;
+		break;
+
+	/* All other unknown/legacy-isolated opcodes (including >= 0x1a outside
+	 * the defined extension table) complete with explicit -EINVAL rather
+	 * than hanging silently or faking success. */
 	default:
 		rc = -EINVAL;
+		res = 0;
 		break;
 	}
 
-	mbox[OCTOOL_MBOX_RESULT] = res;
+	mbox[OCTOOL_MBOX_RESULT] = rc ? 0 : res;
 done:
-	/* Success is exactly 1. The HAL understands negative errno in the high
+	/* Publish result words BEFORE the completion word with a write memory
+	 * barrier (fixing legacy 6.8/6.17 mem_read32's pt[0]-before-pt[1] race).
+	 * Success is exactly 1. The HAL understands negative errno in the high
 	 * half; the original GUI waits for the entire word to equal 1 and will
 	 * hang on errors. Do not erase errno to manufacture a successful reading. */
 	smp_wmb();
-	mbox[OCTOOL_MBOX_DONE] = rc ? (u64)(u32)rc << 32 | 1 : 1;
+	WRITE_ONCE(mbox[OCTOOL_MBOX_DONE], rc ? (u64)(u32)rc << 32 | 1 : 1);
 }
+
+/* ---- VMA ops ------------------------------------------------------------ */
+static void hwio_vma_open(struct vm_area_struct *vma)
+{
+	struct hwio_ctx *ctx = vma->vm_private_data;
+
+	if (ctx)
+		kref_get(&ctx->ref);
+}
+
+static void hwio_vma_close(struct vm_area_struct *vma)
+{
+	struct hwio_ctx *ctx = vma->vm_private_data;
+
+	vma->vm_private_data = NULL;
+	if (ctx)
+		kref_put(&ctx->ref, hwio_ctx_release);
+}
+
+static const struct vm_operations_struct hwio_vm_ops = {
+	.open  = hwio_vma_open,
+	.close = hwio_vma_close,
+};
 
 /* ---- file ops ----------------------------------------------------------- */
 static int hwio_open(struct inode *ino, struct file *f)
 {
 	struct hwio_ctx *ctx;
 
+	(void)ino;
 	if (!capable(CAP_SYS_RAWIO))
 		return -EPERM;
 	if (!allow_unpriv && !capable(CAP_SYS_ADMIN))
@@ -266,6 +474,8 @@ static int hwio_open(struct inode *ino, struct file *f)
 		kfree(ctx);
 		return -ENOMEM;
 	}
+	kref_init(&ctx->ref);
+	mutex_init(&ctx->lock);
 	ctx->id = atomic64_inc_return(&id_ctr);
 	f->private_data = ctx;
 	return 0;
@@ -275,19 +485,23 @@ static int hwio_release(struct inode *ino, struct file *f)
 {
 	struct hwio_ctx *ctx = f->private_data;
 
-	if (ctx) {
-		free_page((unsigned long)ctx->mbox);
-		kfree(ctx);
-	}
+	(void)ino;
+	f->private_data = NULL;
+	if (ctx)
+		kref_put(&ctx->ref, hwio_ctx_release);
 	return 0;
 }
 
 /* read() hands userspace an 8-byte per-open token; octool stores it and echoes
- * it back in request.user_id. Any value is accepted. */
+ * it back in request.user_id. Accepts len >= 8 (8 for HAL, 4096 for legacy GUI)
+ * without legacy scaled-offset OOB indexing. */
 static ssize_t hwio_read(struct file *f, char __user *buf, size_t len, loff_t *off)
 {
 	struct hwio_ctx *ctx = f->private_data;
 
+	(void)off;
+	if (!ctx)
+		return -EINVAL;
 	if (len < sizeof(ctx->id))
 		return -EINVAL;
 	if (copy_to_user(buf, &ctx->id, sizeof(ctx->id)))
@@ -300,25 +514,47 @@ static ssize_t hwio_write(struct file *f, const char __user *buf, size_t len, lo
 	struct hwio_ctx *ctx = f->private_data;
 	struct octool_hwio_req r;
 
-	if (len < sizeof(r))
+	(void)off;
+	if (!ctx)
+		return -EINVAL;
+	if (len != sizeof(r))
 		return -EINVAL;
 	if (copy_from_user(&r, buf, sizeof(r)))
 		return -EFAULT;
+	mutex_lock(&ctx->lock);
 	dispatch(ctx, &r);
-	return len;
+	mutex_unlock(&ctx->lock);
+	return (ssize_t)sizeof(r);
 }
 
 static int hwio_mmap(struct file *f, struct vm_area_struct *vma)
 {
 	struct hwio_ctx *ctx = f->private_data;
-	unsigned long pfn = virt_to_phys(ctx->mbox) >> PAGE_SHIFT;
+	unsigned long size;
+	unsigned long pfn;
+	int rc;
 
-	if (vma->vm_end - vma->vm_start > PAGE_SIZE)
+	if (!ctx || !ctx->mbox)
 		return -EINVAL;
-	if (vma->vm_pgoff)
+	if (vma->vm_end <= vma->vm_start)
 		return -EINVAL;
-	return remap_pfn_range(vma, vma->vm_start, pfn,
-			       vma->vm_end - vma->vm_start, vma->vm_page_prot);
+	size = vma->vm_end - vma->vm_start;
+	if (size == 0 || size > PAGE_SIZE)
+		return -EINVAL;
+	if (vma->vm_pgoff != 0)
+		return -EINVAL;
+	if (!(vma->vm_flags & VM_SHARED))
+		return -EINVAL;
+
+	octool_vm_flags_set(vma, VM_DONTDUMP | VM_DONTEXPAND);
+	pfn = virt_to_phys(ctx->mbox) >> PAGE_SHIFT;
+	rc = remap_pfn_range(vma, vma->vm_start, pfn, size, vma->vm_page_prot);
+	if (rc)
+		return rc;
+	kref_get(&ctx->ref);
+	vma->vm_private_data = ctx;
+	vma->vm_ops = &hwio_vm_ops;
+	return 0;
 }
 
 /* Query supported command families without sending a hardware request. Old
@@ -369,13 +605,10 @@ static int __init hwio_init(void)
 	if (rc)
 		goto err_region;
 
-#if defined(PK_CLASS_CREATE_1ARG)
-	hwio_class = class_create(DRV_NAME);
-#else
-	hwio_class = class_create(THIS_MODULE, DRV_NAME);
-#endif
+	hwio_class = octool_class_create(DRV_NAME);
 	if (IS_ERR(hwio_class)) {
 		rc = PTR_ERR(hwio_class);
+		hwio_class = NULL;
 		goto err_cdev;
 	}
 	dev = device_create(hwio_class, NULL, hwio_devt, NULL, "%s", devname);
@@ -388,6 +621,7 @@ static int __init hwio_init(void)
 
 err_class:
 	class_destroy(hwio_class);
+	hwio_class = NULL;
 err_cdev:
 	cdev_del(&hwio_cdev);
 err_region:
@@ -397,8 +631,11 @@ err_region:
 
 static void __exit hwio_exit(void)
 {
-	device_destroy(hwio_class, hwio_devt);
-	class_destroy(hwio_class);
+	if (hwio_class) {
+		device_destroy(hwio_class, hwio_devt);
+		class_destroy(hwio_class);
+		hwio_class = NULL;
+	}
 	cdev_del(&hwio_cdev);
 	unregister_chrdev_region(hwio_devt, 1);
 }

@@ -35,6 +35,10 @@ QString validate(const Request &r)
         return "MSR index must fit 32 bits; the value is 64 bits.";
     case Error::InvalidPci:
         return "PCI supports domain 0000, bus 00-FF, device 00-1F, function 0-7 and offsets 00-FF.";
+    case Error::InvalidIo:
+        return "I/O ports support addresses 0000-FFFF and widths 8, 16 or 32 bits without wraparound.";
+    case Error::InvalidEc:
+        return "ACPI EC access supports 8-bit offsets 00-FF with 8-bit width.";
     case Error::UnalignedAddress:
         return "Address / offset must be aligned to the selected width.";
     case Error::AddressOverflow:
@@ -53,6 +57,8 @@ QString targetText(const Request &r)
     if (r.space == Space::Msr)
         return QString("MSR %1 on logical CPU %2").arg(hexValue(r.address, 4)).arg(r.cpu);
     if (r.space == Space::Memory) return "MMIO " + hexValue(r.address, 8);
+    if (r.space == Space::Io) return "I/O Port " + hexValue(r.address, 2);
+    if (r.space == Space::Ec) return "EC " + hexValue(r.address, 1);
     return QString("PCI 0000:%1:%2.%3 + %4")
         .arg(r.bus, 2, 16, QChar('0')).arg(r.device, 2, 16, QChar('0'))
         .arg(r.function).arg(hexValue(r.address, 1));

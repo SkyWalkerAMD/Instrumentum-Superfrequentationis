@@ -8,7 +8,7 @@ import tarfile
 from pathlib import Path
 from build_packages import ROOT, version
 
-SKIP_DIRS = {".git", ".tmp-codex", "build", "dist", "__pycache__", ".tmp_versions"}
+SKIP_DIRS = {".git", ".tmp-codex", "build", "dist", "octool-linux", "__pycache__", ".tmp_versions"}
 SKIP_SUFFIXES = {".pyc", ".o", ".a", ".so", ".ko", ".mod", ".zip", ".key", ".der", ".pem",
                  ".img", ".qcow2", ".vhd", ".vhdx"}
 SKIP_NAMES = {"loopback", "transport", "bus-acpi", "bus-noacpi", "port-thread",

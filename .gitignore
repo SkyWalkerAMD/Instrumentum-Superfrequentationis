@@ -1,5 +1,7 @@
 /build/
 /dist/
+/octool-linux/
+/.tmp-codex/
 *.zip
 *.key
 *.pem

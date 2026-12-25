@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "board_panel.h"
+#include "board_panel_registry.h"
 #include "board_tr5.h"
 #include "bounded_json.h"
 #include "r4_w790_a.h"
@@ -49,20 +50,68 @@
 #include "r7_global_bus.h"
 #include "r7_global_route.h"
 #include "r7_global_profiles.h"
+#include "r8_route_actions.h"
+#include "r8_bus_vrm.h"
+#include "r8_new_panels.h"
+#include "r8_unported_panels.h"
+#include "r8_intel_gaps.h"
+#include "r8_amd_gaps.h"
+#include "r84_s01_rw_debug.h"
+#include "r84_s02a_board_vrm.h"
+#include "r84_s02b_board_eng.h"
+#include "r84_s03_amd_oc.h"
+#include "r84_s04a_intel_ctl.h"
+#include "r84_s04b_xoc_pm_tools.h"
+#include "r84_s05_octvb_vf.h"
+#include "r84_s06_ddr5_mem.h"
+#include "r84_s07_ui_util.h"
+#include "r84_s08_s09_db_bt.h"
+#include "r84_s10_i3c.h"
 #include "tr5_first_apply.h"
 #include "tr5_loadline.h"
 #include <cerrno>
 
 namespace octool { namespace core {
 namespace {
-struct PanelAction {
-    const char *board, *name;
-    bool editable;
-    void (*decode)(const capture_json::Json &, BoardPanelResult &,
-                   const std::map<std::string, std::string> *);
-};
+using RegistryFn = PanelActionTable (*)();
 
-const PanelAction *findPanelAction(const std::string &board, const std::string &name) {
+PanelActionTable r8BusVrmActionsByValue() { return r8BusVrmActions(); }
+
+const RegistryFn *r8RegistryTable(std::size_t &count) {
+    static const RegistryFn registries[] = {
+        r8RouteActions,
+        r8BusVrmActionsByValue,
+        r8NewPanelsActions,
+        r8UnportedActions,
+        r8IntelGapsActions,
+        r8AmdGapsActions,
+        r84S01Actions,
+        r84S02aActions,
+        r84S02bActions,
+        r84S03Actions,
+        r84S04aActions,
+        r84S04bActions,
+        r84S05Actions,
+        r84S06Actions,
+        r84S07Actions,
+        r84S08Actions,
+        r84S09Actions,
+        r84S10Actions
+    };
+    count = sizeof(registries) / sizeof(registries[0]);
+    return registries;
+}
+
+const PanelAction *findR8PanelAction(const std::string &board, const std::string &name) {
+    std::size_t count = 0;
+    const RegistryFn *registries = r8RegistryTable(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (const auto *hit = findPanelActionInTable(registries[i](), board, name)) return hit;
+    }
+    return nullptr;
+}
+
+PanelActionTable legacyPanelActionTable() {
     static const PanelAction actions[] = {
         {"w790", "vrm-second-apply", true, decodeW790SecondApply},
         {"w790", "vrm-loadline-apply", true, decodeR6W790A},
@@ -139,9 +188,12 @@ const PanelAction *findPanelAction(const std::string &board, const std::string &
         {"global", "intel-profile-picker", false, decodeR7GlobalProfiles},
         {"global", "intel-xoc-window", false, decodeR7GlobalProfiles}
     };
-    for (const auto &entry : actions)
-        if (board == entry.board && name == entry.name) return &entry;
-    return nullptr;
+    return {actions, sizeof(actions) / sizeof(actions[0])};
+}
+
+const PanelAction *findPanelAction(const std::string &board, const std::string &name) {
+    if (const auto *hit = findPanelActionInTable(legacyPanelActionTable(), board, name)) return hit;
+    return findR8PanelAction(board, name);
 }
 
 BoardPanelResult decodeCapture(const std::string &json, const std::array<std::string, 2> *loadline,
@@ -213,6 +265,12 @@ BoardPanelResult decodeCapture(const std::string &json, const std::array<std::st
             panelAction->decode(inputs, result, panelEdits);
         } else if (result.board == "z790") {
             check(result.pciVendor == 0x8086 && panelAction, "Expected an Intel Z790 panel capture");
+            panelAction->decode(inputs, result, panelEdits);
+        } else if (result.board == "gpt") {
+            check(amd && panelAction, "Expected an AMD Strix Halo (GPT) panel capture");
+            panelAction->decode(inputs, result, panelEdits);
+        } else if (result.board == "nvl" || result.board == "arl") {
+            check(result.pciVendor == 0x8086 && panelAction, "Expected an Intel client panel capture");
             panelAction->decode(inputs, result, panelEdits);
         } else {
             check(result.board == "wrx90e" || result.board == "trx50" || result.board == "tr5", "Unsupported board capture");
@@ -301,5 +359,29 @@ BoardPanelResult simulateW790PanelEdit(const std::string &json, const std::strin
 
 BoardPanelResult simulateBoardPanelEdit(const std::string &json, const std::map<std::string, std::string> &edits) {
     return decodeCapture(json, nullptr, nullptr, nullptr, {}, &edits);
+}
+
+std::vector<RegisteredPanelAction> listLegacyPanelActions() {
+    std::vector<RegisteredPanelAction> out;
+    const PanelActionTable table = legacyPanelActionTable();
+    out.reserve(table.count);
+    for (std::size_t i = 0; i < table.count; ++i) {
+        out.push_back({table.entries[i].board, table.entries[i].name, table.entries[i].editable});
+    }
+    return out;
+}
+
+std::vector<RegisteredPanelAction> listR8PanelActions() {
+    std::vector<RegisteredPanelAction> out;
+    std::size_t regCount = 0;
+    const RegistryFn *registries = r8RegistryTable(regCount);
+    for (std::size_t r = 0; r < regCount; ++r) {
+        const PanelActionTable table = registries[r]();
+        if (!table.entries) continue;
+        for (std::size_t i = 0; i < table.count; ++i) {
+            out.push_back({table.entries[i].board, table.entries[i].name, table.entries[i].editable});
+        }
+    }
+    return out;
 }
 } }

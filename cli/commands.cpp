@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "commands.h"
 #include "json.h"
+#include "r8_commands.h"
 #include "core/amd_curve.h"
 #include "core/amd_pbo.h"
 #include "core/amd_pm.h"
@@ -2372,8 +2373,9 @@ tuning application concurrently; transaction locks are local to this process.
 )HELP";
 }
 int run(const std::vector<std::string> &args, std::ostream &out, const BackendFactory &factory) {
-    if (args.empty() || (args.size() == 1 && (args[0] == "--help" || args[0] == "help"))) { out << help; return 0; }
+    if (args.empty() || (args.size() == 1 && (args[0] == "--help" || args[0] == "help"))) { out << help << r8HelpAppendix(); return 0; }
     if (args.size() == 1 && args[0] == "--version") { out << OCTOOL_VERSION << '\n'; return 0; }
+    if (isR8Command(args[0])) return runR8Command(args, out);
     Result result; std::string detail; int code = 0;
     try {
         const auto command = parse(args); result = execute(command, factory);

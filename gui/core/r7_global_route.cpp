@@ -21,10 +21,21 @@ bool ayw(const std::string &product) {
 }
 bool isAmd(std::uint16_t vendor) { return vendor == 0x1022 || vendor == 0x1002; }
 bool windows(const MenuRouteCapture &c) { return c.edition == MenuEdition::WindowsPe; }
+bool isLinuxR8(const MenuRouteCapture &c) { return c.edition == MenuEdition::LinuxElfR8; }
+
+bool forceSensorBoardVisible(MenuEdition edition, const std::string &product) {
+    if (edition == MenuEdition::LinuxElf) return contains(product, "EDITION 20");
+    if (edition == MenuEdition::LinuxElfR8) {
+        return contains(product, "Z990") && (contains(product, "APEX") || contains(product, "EXTREME"));
+    }
+    return true;
+}
 
 std::string type2String(MenuEdition edition, unsigned index, const std::vector<std::string> &strings) {
     if (!index) return "Not Specified";
-    if (index > strings.size()) return edition == MenuEdition::LinuxElf ? "<BAD INDEX>" : "BAD_INDEX";
+    if (index > strings.size()) {
+        return edition == MenuEdition::WindowsPe ? "BAD_INDEX" : "<BAD INDEX>";
+    }
     std::string text = strings[index - 1];
     for (char &c : text) {
         const auto byte = static_cast<unsigned char>(c);
@@ -66,25 +77,42 @@ void admit(const MenuRouteCapture &c, OriginalMenuResult &r) {
 
 struct SlotBinding {
     OriginalMenuAction action;
-    const char *name, *elfSlot, *peSlot;
-    unsigned methodIndex;
+    const char *name, *elfSlot, *peSlot, *elfR8Slot;
+    int methodIndex; // -1 when QAction has zero connected Qt slots (actionStress_Mem)
 };
 const SlotBinding bindings[] = {
-    {OriginalMenuAction::IntelWBoard, "actionW790_MB", "0x8f0120", "0xbe5960", 59},
-    {OriginalMenuAction::AmdBoard, "actionAM5_MB_2", "0x8ee5f0", "0xbdc3f0", 54},
-    {OriginalMenuAction::IntelZBoard, "actionADL_MB", "0x8e6550", "0xbdc040", 44},
-    {OriginalMenuAction::MemoryTimings, "actionMemory_Timings", "0x8ebd10", "0xbe0900", 37},
-    {OriginalMenuAction::IntelControls, "actionControls", "0x8ec1e0", "0xbddae0", 39},
-    {OriginalMenuAction::RawVrm, "actionVRM", "0x8e7e70", "0xbe27d0", 1},
-    {OriginalMenuAction::AmdMonitor, "actionAMD_Monitor", "0x8e5c50", "0xbdc9c0", 19},
-    {OriginalMenuAction::VermeerPm, "actionAMD_Vermeer_PM", "0x8e6310", "0xbdce60", 31},
+    {OriginalMenuAction::IntelWBoard, "actionW790_MB", "0x8f0120", "0xbe5960", "0x911450", 59},
+    {OriginalMenuAction::AmdBoard, "actionAM5_MB_2", "0x8ee5f0", "0xbdc3f0", "0x90f8a0", 54},
+    {OriginalMenuAction::IntelZBoard, "actionADL_MB", "0x8e6550", "0xbdc040", "0x907070", 44},
+    {OriginalMenuAction::MemoryTimings, "actionMemory_Timings", "0x8ebd10", "0xbe0900", "0x90cf80", 37},
+    {OriginalMenuAction::IntelControls, "actionControls", "0x8ec1e0", "0xbddae0", "0x90d450", 39},
+    {OriginalMenuAction::RawVrm, "actionVRM", "0x8e7e70", "0xbe27d0", "0x908bf0", 1},
+    {OriginalMenuAction::AmdMonitor, "actionAMD_Monitor", "0x8e5c50", "0xbdc9c0", "0x906770", 19},
+    {OriginalMenuAction::VermeerPm, "actionAMD_Vermeer_PM", "0x8e6310", "0xbdce60", "0x906e30", 31},
+    {OriginalMenuAction::ForceSensor, "actionForce_Sensor", "0x8e7540", nullptr, "0x908150", 81},
+    {OriginalMenuAction::Octvb, "actionOCTVB", "0x8eb690", nullptr, "0x90c920", 33},
+    {OriginalMenuAction::VfPoints, "actionVF_Points", "0x8ea930", nullptr, "0x90bb50", 9},
+    {OriginalMenuAction::VClamp, "actionV_Clamp", "0x8ed510", nullptr, "0x90e780", 46},
+    {OriginalMenuAction::StressMem, "actionStress_Mem", nullptr, nullptr, nullptr, -1},
 };
 
-MenuAvailability availability(MenuAdmission admission, OriginalMenuAction action, bool amd) {
+MenuAvailability availability(MenuAdmission admission, OriginalMenuAction action,
+                              const MenuRouteCapture &c) {
     if (action == OriginalMenuAction::VermeerPm) return MenuAvailability::Unattached;
     if (admission == MenuAdmission::Rejected) return MenuAvailability::StartupRejected;
     if (admission == MenuAdmission::Unobserved) return MenuAvailability::Unobserved;
-    if (action == OriginalMenuAction::RawVrm) return MenuAvailability::Reachable;
+    if (action == OriginalMenuAction::RawVrm ||
+        action == OriginalMenuAction::VClamp ||
+        action == OriginalMenuAction::StressMem) {
+        return MenuAvailability::Reachable;
+    }
+    if (action == OriginalMenuAction::ForceSensor) {
+        if (!c.baseboard.present) return MenuAvailability::Unobserved;
+        return forceSensorBoardVisible(c.edition, c.baseboard.value.product)
+                   ? MenuAvailability::Reachable
+                   : MenuAvailability::Hidden;
+    }
+    const bool amd = isAmd(c.pciVendor);
     const bool amdAction = action == OriginalMenuAction::AmdBoard || action == OriginalMenuAction::AmdMonitor;
     return amdAction == amd ? MenuAvailability::Reachable : MenuAvailability::Hidden;
 }
@@ -102,8 +130,30 @@ bool adl(const MenuRouteCapture &c) {
     return c.pciVendor == 0x8086 && hostBridgeSelectsAdl(c.pciVendor, need(c.pciDevice, "pci_device"));
 }
 
+SmbusProbeOutcome needNvlSmbus20Probe(const MenuRouteCapture &c, bool forRawVrm) {
+    if (forRawVrm && c.rawVrmSmbusProbe.present) {
+        if (c.rawVrmSmbusAddr.present && c.rawVrmSmbusAddr.value != 0x20u) {
+            return SmbusProbeOutcome::BusError;
+        }
+        return c.rawVrmSmbusProbe.value;
+    }
+    return need(c.nvlSmbusProbe20, "nvl_smbus_probe_20");
+}
+
 void amdBoard(const MenuRouteCapture &c, OriginalMenuResult &r) {
-    if (!isAmd(c.pciVendor)) { r.boundary = MenuBoundary::Unsupported; return; }
+    if (!isAmd(c.pciVendor)) {
+        r.boundary = MenuBoundary::Unsupported;
+        if (isLinuxR8(c)) r.detail = "Not Supported!";
+        return;
+    }
+    if (isLinuxR8(c)) {
+        r.probeEvents.emplace_back("is_strix_halo");
+        if (need(c.linuxStrixHalo, "linux_strix_halo")) {
+            r.windows.emplace_back("gpt_mb", "GPT MB");
+            return;
+        }
+        r.probeEvents.emplace_back("board_lookup");
+    }
     const auto &product = need(c.baseboard, "baseboard identity").product;
     if (matchTr5Board(c.pciVendor, product) != Tr5Board::Unsupported) {
         r.windows.emplace_back("tr5_mb2");
@@ -128,6 +178,30 @@ void clientBoard(const MenuRouteCapture &c, OriginalMenuResult &r) {
     if (need(c.nvl, "nvl")) {
         if (contains(need(c.baseboard, "baseboard identity").product, "VZEDC")) {
             r.windows.emplace_back("nvl_mb2");
+        } else if (isLinuxR8(c)) {
+            r.probeEvents.emplace_back("valid_address(0x20)");
+            const auto probe = need(c.nvlSmbusProbe20, "nvl_smbus_probe_20");
+            if (probe == SmbusProbeOutcome::BusError) {
+                r.boundary = MenuBoundary::BusFault;
+                r.detail = "SMBus probe fault at 0x20";
+                return;
+            }
+            if (probe == SmbusProbeOutcome::Hit) {
+                r.windows.emplace_back("nvl_mb3", "NVL MB", -1, 3);
+                return;
+            }
+            r.probeEvents.emplace_back("checkvrm");
+            if (c.vrmBusFault.present && c.vrmBusFault.value) {
+                r.boundary = MenuBoundary::BusFault;
+                r.detail = "EC-SMB bus fault in checkvrm";
+                return;
+            }
+            if (need(c.vrmCode, "vrm_code") == 0x17u) {
+                r.windows.emplace_back("nvl_mb3", "NVL MB", -1, 0);
+            } else {
+                r.windows.emplace_back("nvl_mb");
+                r.windows.emplace_back("nvl_tuners");
+            }
         } else if (windows(c) && (need(c.windowsExtraBoard, "windows_extra_board") ||
                                   need(c.vrmCode, "vrm_code") == 0x17)) {
             r.windows.emplace_back("nvl_mb3");
@@ -159,18 +233,42 @@ void timing(const MenuRouteCapture &c, OriginalMenuResult &r) {
 }
 
 void controls(const MenuRouteCapture &c, OriginalMenuResult &r) {
-    if (isAmd(c.pciVendor)) { r.boundary = MenuBoundary::Unsupported; return; }
-    if (need(c.nvl, "nvl")) r.windows.emplace_back("intel_ctl6");
-    else if (need(c.gnr, "gnr")) r.windows.emplace_back("intel_ctl5");
-    else if (need(c.arl, "arl")) r.windows.emplace_back("intel_ctl3");
-    else {
+    if (isAmd(c.pciVendor)) {
+        r.boundary = MenuBoundary::Unsupported;
+        if (isLinuxR8(c)) r.detail = "Not Supported!";
+        return;
+    }
+    if (need(c.nvl, "nvl")) {
+        if (isLinuxR8(c) && (c.ocLock.present || c.ocEnable.present || c.ocOptIn.present)) {
+            r.probeEvents.emplace_back("get_oc_ok");
+            const bool lock = need(c.ocLock, "oc_lock");
+            const bool en = need(c.ocEnable, "oc_enable");
+            const bool optin = c.ocOptIn.present ? c.ocOptIn.value : true;
+            const bool ok = !lock && en && optin;
+            std::string warn;
+            if (lock) warn += "OC Lock! ";
+            if (!en) warn += "OC Dis! ";
+            if (!optin) warn += "OC OptIn Dis! ";
+            r.windows.emplace_back("intel_ctl6", "", -1, ok ? 0 : 1);
+            r.boundary = MenuBoundary::Constructor;
+            r.detail = ok ? "intel_ctl6(oc_blocked=0, sizeof=0x310)"
+                          : ("OC warning: " + warn + "-> intel_ctl6(oc_blocked=1, sizeof=0x310)");
+            return;
+        }
+        r.windows.emplace_back("intel_ctl6");
+        if (isLinuxR8(c)) r.detail = "intel_ctl6(sizeof=0x310)";
+    } else if (need(c.gnr, "gnr")) {
+        r.windows.emplace_back("intel_ctl5");
+    } else if (need(c.arl, "arl")) {
+        r.windows.emplace_back("intel_ctl3");
+    } else {
         const bool largeNonAdl = need(c.coreCount, "core_count") > 24 && !adl(c);
         r.windows.emplace_back(largeNonAdl || need(c.hedtFound, "hedt_found") ? "intel_ctl2" : "intel_ctl");
     }
     if (!windows(c)) r.boundary = MenuBoundary::Constructor;
 }
 
-void rawVrm(const MenuRouteCapture &c, OriginalMenuResult &r) {
+void rawVrmLegacy(const MenuRouteCapture &c, OriginalMenuResult &r) {
     r.boundary = MenuBoundary::Branch;
     if (need(c.nvl, "nvl")) { r.detail = "NVL branch"; return; }
     const auto &product = need(c.baseboard, "baseboard identity").product;
@@ -184,6 +282,299 @@ void rawVrm(const MenuRouteCapture &c, OriginalMenuResult &r) {
         r.detail = "four X670/X870 labels";
     } else {
         r.detail = "next board test";
+    }
+}
+
+void rawVrmR8(const MenuRouteCapture &c, OriginalMenuResult &r) {
+    if (c.vrmBusFault.present && c.vrmBusFault.value) {
+        r.boundary = MenuBoundary::BusFault;
+        r.detail = "EC-SMB bus fault in Raw VRM";
+        return;
+    }
+    if (need(c.nvl, "nvl")) {
+        const auto &product = need(c.baseboard, "baseboard identity").product;
+        if (contains(product, "VZEDC")) {
+            r.windows.emplace_back("vrmread_free", "VRM");
+            r.railLabels = {"VCore", "GT", "SA"};
+            r.boundary = MenuBoundary::WindowsShown;
+            r.detail = "NVL VZEDC vrmread_free ({0xe74x3} normalized)";
+            return;
+        }
+        r.probeEvents.emplace_back("valid_address(0x20)");
+        const auto probe = needNvlSmbus20Probe(c, true);
+        if (probe == SmbusProbeOutcome::BusError) {
+            r.boundary = MenuBoundary::BusFault;
+            r.detail = "SMBus probe fault at 0x20";
+            return;
+        }
+        if (probe == SmbusProbeOutcome::Hit) {
+            r.windows.emplace_back("vrmread_free", "VRM", -1, 3);
+            r.railLabels = {"VCore", "GT", "SA"};
+            r.boundary = MenuBoundary::WindowsShown;
+            r.detail = "NVL SMBus 0x20 vrmread_free (vrm3701(3), {0xe75x3})";
+            return;
+        }
+        r.probeEvents.emplace_back("checkvrm");
+        const auto vrm = need(c.vrmCode, "vrm_code");
+        if (vrm == 0x17u) {
+            r.windows.emplace_back("vrmread_free", "VRM", -1, 0);
+            r.railLabels = {"VCore", "GT", "SA"};
+            r.boundary = MenuBoundary::WindowsShown;
+            r.detail = "NVL VRM 0x17 vrmread_free (vrm3701(0), {0xe76x3})";
+            return;
+        }
+        if (vrm == 0x16u) {
+            r.windows.emplace_back("vrmread_free", "VRM");
+            r.railLabels = {"VCore", "GT", "SA"};
+            r.boundary = MenuBoundary::WindowsShown;
+            r.detail = "NVL VRM 0x16 vrmread_free (vrm2902, {0xb56x3})";
+            return;
+        }
+        if (c.ecsmb48.present) {
+            r.probeEvents.emplace_back("is_device_ecsmb(0x48)");
+            if (c.ecsmb48.value) {
+                r.windows.emplace_back("vrmread_free", "VRM");
+                r.railLabels = {"VCore", "GT", "VSA", "VNNAON", "VNNAON Q", "VCCIO", "VCCIO Q"};
+                r.boundary = MenuBoundary::WindowsShown;
+                r.detail = "NVL EC-SMB 0x48 vrmread_free ({0x54cx3, 0xb55x4})";
+                return;
+            }
+            r.probeEvents.emplace_back("is_device_ecsmb(0x4c)");
+            if (need(c.ecsmb4c, "ecsmb_4c")) {
+                r.windows.emplace_back("vrmread_free", "VRM");
+                r.railLabels = {"VCore", "GT", "VSA", "VNNAON", "VNNAON Q", "VCCIO", "VCCIO Q"};
+                r.boundary = MenuBoundary::WindowsShown;
+                r.detail = "NVL EC-SMB 0x4c vrmread_free ({0x54cx3, 0x54dx4})";
+                return;
+            }
+            r.windows.emplace_back("vrmread_free", "VRM");
+            r.railLabels = {"VCore", "GT", "VSA", "VNNAON"};
+            r.boundary = MenuBoundary::WindowsShown;
+            r.detail = "NVL default 4-rail vrmread_free ({0x54cx3, 0xb7d})";
+            return;
+        }
+        r.boundary = MenuBoundary::Branch;
+        r.detail = "NVL EC-SMB 0x48/0x4c fallback branch";
+        return;
+    }
+
+    const auto &product = need(c.baseboard, "baseboard identity").product;
+    if (ayw(product)) {
+        r.windows.emplace_back("vrmread_free", "VRM");
+        r.railLabels = {"VCore", "SOC"};
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "AYW OC vrmread_free (vrm2308(2), {0x904x2})";
+        return;
+    }
+    r.probeEvents.emplace_back("checkvrm");
+    const auto vrm = need(c.vrmCode, "vrm_code");
+    if (!vrm) {
+        r.boundary = MenuBoundary::Unsupported;
+        r.detail = "VRM not supported!";
+        return;
+    }
+    if (vrm == 0x18u) {
+        r.probeEvents.emplace_back("is_strix_halo");
+        if (need(c.linuxStrixHalo, "linux_strix_halo")) {
+            r.windows.emplace_back("vrmread_free", "VRM");
+            r.railLabels = {"VCore", "VCCD", "VSOC", "VDDIO A", "VDDIO B", "MEMVDD A", "MEMVDD B"};
+            r.boundary = MenuBoundary::WindowsShown;
+            r.detail = "Strix Halo 7-rail vrmread_free ({0xb09x3, 0xb55x4})";
+            return;
+        }
+    }
+    if (vrm == 0x14u && need(c.gnr, "gnr")) {
+        r.windows.emplace_back("vrmread_free", "VRM");
+        r.railLabels = {"VCore_1.8V", "FAON_1.0v", "FIVRA_1.8V", "EHV_1.8v", "MC_VCCD0", "MC_VCCD1"};
+        r.boundary = MenuBoundary::WindowsShown;
+        if (c.ecsmbB4.present) {
+            r.probeEvents.emplace_back("is_device_ecsmb(0xb4)");
+            r.detail = c.ecsmbB4.value ? "GNR-SP 6-rail vrmread_free (0xb4 custom addrs + ratios)"
+                                       : "GNR-SP 6-rail vrmread_free (default addrs)";
+        } else {
+            r.detail = "GNR-SP 6-rail vrmread_free";
+        }
+        return;
+    }
+    if (vrm == 0x13u) {
+        r.windows.emplace_back("vrmread_free", "VRM");
+        r.railLabels = {"IA_VCore", "GT", "SA", "VNNAON"};
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "ARL 4-rail vrmread_free ({0x78a, 0x78bx2, 0xb7d})";
+        return;
+    }
+    const bool tr5OrShimada = isAmd(c.pciVendor)
+                                  ? tr5(c, true)
+                                  : ((c.linuxTr5Found.present && c.linuxTr5Found.value) ||
+                                     (c.linuxShimada.present && c.linuxShimada.value));
+    if (tr5OrShimada) {
+        r.windows.emplace_back("vrmread_free_ecram", "VRM");
+        r.railLabels = {"VCore0", "SOC", "VCore1", "VDDIO", "VDD11"};
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "TR5/Shimada 5-rail vrmread_free_ecram";
+        return;
+    }
+    if (contains(product, "X670") || contains(product, "X870")) {
+        r.windows.emplace_back("vrmread_free_ecram", "VRM");
+        r.railLabels = {"VCore", "SOC", "VDDIO", "VMisc"};
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "X670/X870 4-rail vrmread_free_ecram";
+        return;
+    }
+    if (contains(product, "ZENITH")) {
+        r.windows.emplace_back("vrmzenith");
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "Zenith VRM reader";
+        return;
+    }
+    if (isAmd(c.pciVendor) && c.ecsmbAm5Any.present && c.ecsmbAm5Any.value) {
+        r.probeEvents.emplace_back("is_device_ecsmb(am5)");
+        r.windows.emplace_back("vrmread_am5");
+        r.railLabels = {"VCore", "SOC", "VMisc", "VDDIO"};
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "AM5 4-rail vrmread_am5";
+        return;
+    }
+    if (c.ecsmbBe.present && c.ecsmbBe.value && c.ecsmbBc.present && c.ecsmbBc.value) {
+        r.probeEvents.emplace_back("is_device_ecsmb(0xbe,0xbc)");
+        r.windows.emplace_back("vrmread_free", "VRM");
+        r.railLabels = {"VCore_1.8V", "FIVRA_1.8V", "FAON_1.0v", "EHV_1.8v", "MC_VCCD"};
+        r.boundary = MenuBoundary::WindowsShown;
+        r.detail = "W790 5-rail vrmread_free ({0x5f0x2, 0x5f8x2, 0x51e})";
+        return;
+    }
+    r.windows.emplace_back("vrmread");
+    r.boundary = MenuBoundary::WindowsShown;
+    r.detail = "default vrmread fallback";
+}
+
+void rawVrm(const MenuRouteCapture &c, OriginalMenuResult &r) {
+    if (isLinuxR8(c)) rawVrmR8(c, r);
+    else rawVrmLegacy(c, r);
+}
+
+void forceSensor(const MenuRouteCapture &c, OriginalMenuResult &r) {
+    if (windows(c)) {
+        r.boundary = MenuBoundary::Unresolved;
+        r.detail = "Windows PE Mount Compass slot target is unobserved";
+        return;
+    }
+    if (isLinuxR8(c)) {
+        r.windows.emplace_back("NVLPressureChartWidget", "Mount Compass");
+        r.detail = "8-sensor Mount Compass (no LED mode selector)";
+    } else {
+        r.windows.emplace_back("PressureChartWidget", "Mounting Pressure");
+        r.detail = "4-corner Mounting Pressure with LED mode selector";
+    }
+}
+
+void octvb(const MenuRouteCapture &c, OriginalMenuResult &r) {
+    if (windows(c)) {
+        r.boundary = MenuBoundary::Unresolved;
+        r.detail = "Windows PE OCTVB slot is unobserved";
+        return;
+    }
+    if (isLinuxR8(c)) {
+        r.probeEvents.emplace_back("nvl");
+        if (need(c.nvl, "nvl")) {
+            r.windows.emplace_back("octvb5");
+            return;
+        }
+        r.probeEvents.emplace_back("octvb_support");
+        if (!need(c.octvbSupport, "octvb_support")) {
+            r.boundary = MenuBoundary::Unsupported;
+            r.detail = "OCTVB Not Supported!";
+            return;
+        }
+    } else {
+        r.probeEvents.emplace_back("octvb_support");
+        if (!need(c.octvbSupport, "octvb_support")) {
+            r.boundary = MenuBoundary::Unsupported;
+            r.detail = "OCTVB Not Supported!";
+            return;
+        }
+        r.probeEvents.emplace_back("nvl");
+        if (need(c.nvl, "nvl")) {
+            r.windows.emplace_back("octvb5");
+            return;
+        }
+    }
+    if (need(c.arl, "arl")) r.windows.emplace_back("octvb4");
+    else if (need(c.rkl, "rkl") || adl(c)) r.windows.emplace_back("octvb3");
+    else r.windows.emplace_back("octvb");
+}
+
+void vfPoints(const MenuRouteCapture &c, OriginalMenuResult &r) {
+    if (windows(c)) {
+        r.boundary = MenuBoundary::Unresolved;
+        r.detail = "Windows PE VF Points slot is unobserved";
+        return;
+    }
+    if (need(c.nvl, "nvl")) {
+        r.probeEvents.emplace_back("get_oc_ok");
+        const bool lock = need(c.ocLock, "oc_lock");
+        const bool en = need(c.ocEnable, "oc_enable");
+        const bool optin = c.ocOptIn.present ? c.ocOptIn.value : true;
+        if (lock || !en || !optin) {
+            std::string msg;
+            if (lock) msg += "OC Lock! ";
+            if (!en) msg += "OC Dis! ";
+            if (!optin) msg += "OC OptIn Dis! ";
+            r.boundary = MenuBoundary::DialogRejected;
+            r.detail = msg;
+            return;
+        }
+        r.windows.emplace_back("vf_points_nvl");
+        r.probeEvents.emplace_back("check_vfpt_ring");
+        if (need(c.vfptRingPresent, "vfpt_ring_present")) {
+            r.windows.emplace_back("vfpoints_ring", "", -1, 1);
+        }
+        return;
+    }
+    r.probeEvents.emplace_back("check_vfpt");
+    if (need(c.vfptPresent, "vfpt_present")) {
+        r.windows.emplace_back(need(c.arl, "arl") ? "vf_points_arl" : "vfpoints");
+    }
+    r.probeEvents.emplace_back("check_vfpt_ring");
+    if (need(c.vfptRingPresent, "vfpt_ring_present")) {
+        r.windows.emplace_back("vfpoints_ring", "", -1, 0);
+    }
+    if (r.windows.empty()) {
+        r.detail = "No VF point tables present (silent 0-window return)";
+    }
+}
+
+void vClamp(const MenuRouteCapture &c, OriginalMenuResult &r) {
+    if (windows(c)) {
+        r.boundary = MenuBoundary::Unresolved;
+        r.detail = "Windows PE V_Clamp slot is unobserved";
+        return;
+    }
+    if (need(c.arl, "arl")) {
+        r.windows.emplace_back("v_clamp3");
+        return;
+    }
+    const auto &product = need(c.baseboard, "baseboard identity").product;
+    bool ok = false;
+    // "IX", "VIII"+"EXTREME", and "X670" are strictly nested inside "CROSS" (0x90e832..0x90ea75).
+    if (contains(product, "CROSS")) {
+        ok = contains(product, "IX") ||
+             (contains(product, "VIII") && contains(product, "EXTREME")) ||
+             contains(product, "X670");
+    }
+    if (contains(product, "MAXIMUS") && adl(c)) ok = true;
+    if (contains(product, "CIDER")) {
+        r.probeEvents.emplace_back("is_tr5_es");
+        r.windows.emplace_back("v_clamp2");
+        return;
+    }
+    r.probeEvents.emplace_back("is_tr5_es");
+    const bool tr5Es = need(c.linuxTr5Found, "linux_tr5_found");
+    if (ok || tr5Es) {
+        r.windows.emplace_back("v_clamp2");
+    } else {
+        r.boundary = MenuBoundary::Unsupported;
+        r.detail = "Not Supported!";
     }
 }
 
@@ -207,6 +598,14 @@ void dispatch(const MenuRouteCapture &c, OriginalMenuAction action, OriginalMenu
         r.boundary = MenuBoundary::Unresolved;
         r.detail = "The metacall target is known. Panel selection is unobserved.";
         return;
+    case OriginalMenuAction::ForceSensor: return forceSensor(c, r);
+    case OriginalMenuAction::Octvb: return octvb(c, r);
+    case OriginalMenuAction::VfPoints: return vfPoints(c, r);
+    case OriginalMenuAction::VClamp: return vClamp(c, r);
+    case OriginalMenuAction::StressMem:
+        r.boundary = MenuBoundary::UnconnectedNoOp;
+        r.detail = "QAction attached at menuAMD pos 24 (ui+0x258) has no connected Qt slot in Old Linux, New Linux, or Windows PE";
+        return;
     }
 }
 }
@@ -226,7 +625,7 @@ OriginalMenuResult routeOriginalMenu(const MenuRouteCapture &c, OriginalMenuActi
     } catch (const MissingObservation &missing) {
         result.admissionReason = missing.name;
     }
-    result.availability = availability(result.admission, action, isAmd(c.pciVendor));
+    result.availability = availability(result.admission, action, c);
     if (invocation == MenuInvocation::FromMenu && result.availability != MenuAvailability::Reachable) {
         if (result.availability == MenuAvailability::Unobserved) {
             result.boundary = MenuBoundary::MissingObservation;
@@ -375,6 +774,15 @@ MenuObservation<bool> flag(const Json &probes, const char *key) {
     check(v.kind == Json::Boolean, "Expected original menu boolean observation");
     return v.text == "true";
 }
+MenuObservation<SmbusProbeOutcome> smbusProbe(const Json &probes, const char *key) {
+    if (!probes.has(key)) return {};
+    const auto &text = stringValue(probes.at(key));
+    if (text == "miss") return SmbusProbeOutcome::Miss;
+    if (text == "hit") return SmbusProbeOutcome::Hit;
+    if (text == "bus_error") return SmbusProbeOutcome::BusError;
+    check(false, "Expected SMBus probe outcome miss, hit, or bus_error");
+    return {};
+}
 
 std::int32_t signedCount(Json n) {
     check(n.kind == Json::Number && !n.text.empty(), "Expected signed core count");
@@ -384,9 +792,13 @@ std::int32_t signedCount(Json n) {
     return static_cast<std::int32_t>(-static_cast<std::int64_t>(magnitude));
 }
 MenuRouteCapture capture(const Json &input, std::uint16_t vendor) {
-    const auto &edition = stringValue(input.at("edition"));
-    check(edition == "linux" || edition == "windows", "Expected linux or windows menu edition");
-    MenuRouteCapture c(edition == "linux" ? MenuEdition::LinuxElf : MenuEdition::WindowsPe, vendor);
+    const auto &editionText = stringValue(input.at("edition"));
+    MenuEdition ed = MenuEdition::LinuxElf;
+    if (editionText == "linux") ed = MenuEdition::LinuxElf;
+    else if (editionText == "windows") ed = MenuEdition::WindowsPe;
+    else if (editionText == "linux-r8") ed = MenuEdition::LinuxElfR8;
+    else check(false, "Expected linux, linux-r8, or windows menu edition");
+    MenuRouteCapture c(ed, vendor);
     check(!(input.has("dmi") && input.has("smbios_type2")), "Expected one source of baseboard identity");
     if (input.has("dmi")) {
         const auto &dmi = input.at("dmi");
@@ -409,11 +821,17 @@ MenuRouteCapture capture(const Json &input, std::uint16_t vendor) {
     const auto &p = input.at("probes");
     keys(p, {"pci_device","vrm_code","nvl","gnr","arl","rkl","hedt_found","core_count","topology_span_bytes",
              "linux_tr5_found","linux_shimada","windows_admission_block","windows_admission_nvl",
-             "windows_tr5_flag","windows_extra_board"});
+             "windows_tr5_flag","windows_extra_board",
+             "linux_strix_halo","nvl_smbus_probe_20","raw_vrm_smbus_probe","raw_vrm_smbus_addr",
+             "cpu_family_model","sysfs_write_permitted",
+             "octvb_support","oc_lock","oc_enable","oc_optin","vfpt_present","vfpt_ring_present",
+             "ecsmb_48","ecsmb_4c","ecsmb_b4","ecsmb_be","ecsmb_bc","ecsmb_am5_any","vrm_bus_fault"});
     if (p.has("pci_device")) c.pciDevice = static_cast<std::uint16_t>(capture_json::uint(p.at("pci_device"), 65535));
     if (p.has("vrm_code")) c.vrmCode = capture_json::uint(p.at("vrm_code"), UINT32_MAX);
     if (p.has("topology_span_bytes")) c.topologySpanBytes = capture_json::uint(p.at("topology_span_bytes"), UINT32_MAX);
     if (p.has("core_count")) c.coreCount = signedCount(p.at("core_count"));
+    if (p.has("raw_vrm_smbus_addr")) c.rawVrmSmbusAddr = capture_json::uint(p.at("raw_vrm_smbus_addr"), 255);
+    if (p.has("cpu_family_model")) c.cpuFamilyModel = capture_json::uint(p.at("cpu_family_model"), UINT32_MAX);
     c.nvl = flag(p, "nvl");
     c.gnr = flag(p, "gnr");
     c.arl = flag(p, "arl");
@@ -425,11 +843,38 @@ MenuRouteCapture capture(const Json &input, std::uint16_t vendor) {
     c.windowsAdmissionNvl = flag(p, "windows_admission_nvl");
     c.windowsTr5Flag = flag(p, "windows_tr5_flag");
     c.windowsExtraBoard = flag(p, "windows_extra_board");
-    if (windows(c))
+    c.linuxStrixHalo = flag(p, "linux_strix_halo");
+    c.nvlSmbusProbe20 = smbusProbe(p, "nvl_smbus_probe_20");
+    c.rawVrmSmbusProbe = smbusProbe(p, "raw_vrm_smbus_probe");
+    c.sysfsWritePermitted = flag(p, "sysfs_write_permitted");
+    c.octvbSupport = flag(p, "octvb_support");
+    c.ocLock = flag(p, "oc_lock");
+    c.ocEnable = flag(p, "oc_enable");
+    c.ocOptIn = flag(p, "oc_optin");
+    c.vfptPresent = flag(p, "vfpt_present");
+    c.vfptRingPresent = flag(p, "vfpt_ring_present");
+    c.ecsmb48 = flag(p, "ecsmb_48");
+    c.ecsmb4c = flag(p, "ecsmb_4c");
+    c.ecsmbB4 = flag(p, "ecsmb_b4");
+    c.ecsmbBe = flag(p, "ecsmb_be");
+    c.ecsmbBc = flag(p, "ecsmb_bc");
+    c.ecsmbAm5Any = flag(p, "ecsmb_am5_any");
+    c.vrmBusFault = flag(p, "vrm_bus_fault");
+    if (windows(c)) {
         check(!c.linuxTr5Found.present && !c.linuxShimada.present, "Linux family observation in Windows menu");
-    else
+    } else {
         check(!c.windowsAdmissionBlock.present && !c.windowsAdmissionNvl.present &&
               !c.windowsTr5Flag.present && !c.windowsExtraBoard.present, "Windows observation in Linux menu");
+    }
+    if (!isLinuxR8(c)) {
+        check(!c.linuxStrixHalo.present && !c.nvlSmbusProbe20.present &&
+              !c.rawVrmSmbusProbe.present && !c.rawVrmSmbusAddr.present &&
+              !c.sysfsWritePermitted.present,
+              "R8 Linux observation is not valid in legacy Linux or Windows edition");
+    }
+    if (c.rawVrmSmbusAddr.present) {
+        check(c.rawVrmSmbusProbe.present, "raw_vrm_smbus_addr requires raw_vrm_smbus_probe");
+    }
     return c;
 }
 
@@ -443,6 +888,14 @@ std::string join(const std::vector<std::string> &items) {
 }
 void field(BoardPanelResult &r, const std::string &name, const std::string &label, const std::string &value) {
     r.fields.emplace_back(name, label, value, value);
+}
+const char *editionLabel(MenuEdition ed) {
+    switch (ed) {
+    case MenuEdition::LinuxElf: return "Linux ELF";
+    case MenuEdition::WindowsPe: return "Windows PE";
+    case MenuEdition::LinuxElfR8: return "Linux ELF (R8)";
+    }
+    return "Linux ELF";
 }
 const char *stateName(MenuAvailability state) {
     switch (state) {
@@ -459,6 +912,9 @@ const char *boundaryName(MenuBoundary state) {
     case MenuBoundary::NotInvoked: return "not invoked";
     case MenuBoundary::MissingObservation: return "missing observation";
     case MenuBoundary::Unsupported: return "unsupported";
+    case MenuBoundary::BusFault: return "bus fault";
+    case MenuBoundary::DialogRejected: return "dialog rejected";
+    case MenuBoundary::UnconnectedNoOp: return "unconnected no-op";
     case MenuBoundary::WindowsShown: return "windows shown";
     case MenuBoundary::Constructor: return "constructor boundary";
     case MenuBoundary::Branch: return "branch boundary";
@@ -467,7 +923,7 @@ const char *boundaryName(MenuBoundary state) {
     return "unresolved";
 }
 void identityFields(const MenuRouteCapture &c, const OriginalMenuResult &route, BoardPanelResult &r) {
-    field(r, "edition", "Original edition", windows(c) ? "Windows PE" : "Linux ELF");
+    field(r, "edition", "Original edition", editionLabel(c.edition));
     if (c.baseboard.present) {
         r.dmiProduct = c.baseboard.value.product;
         field(r, "identity_source", "Baseboard identity source", c.fromType2 ? "SMBIOS Type 2" : "captured DMI getters");
@@ -489,6 +945,13 @@ const FormAction *formAction(const std::string &name, MenuEdition edition) {
         if (position(f, edition).member >= 0 && name == f.name) return &f;
     return nullptr;
 }
+const char *slotRvaForEdition(const SlotBinding &b, MenuEdition ed) {
+    if (b.action == OriginalMenuAction::StressMem) return "none";
+    const char *slot = ed == MenuEdition::WindowsPe ? b.peSlot
+                     : ed == MenuEdition::LinuxElfR8 ? b.elfR8Slot
+                     : b.elfSlot;
+    return slot ? slot : "unobserved";
+}
 void routeFields(const MenuRouteCapture &c, const SlotBinding &b, MenuInvocation invocation, BoardPanelResult &r) {
     const auto route = routeOriginalMenu(c, b.action, invocation);
     identityFields(c, route, r);
@@ -496,8 +959,8 @@ void routeFields(const MenuRouteCapture &c, const SlotBinding &b, MenuInvocation
     field(r, "menu_action", "Original QAction", b.name);
     field(r, "menu_caption", "Action caption", f.caption);
     field(r, "menu_owner", "Owning menu", f.owner);
-    field(r, "method_index", "Qt metacall index", std::to_string(b.methodIndex));
-    field(r, "slot_rva", "Original slot RVA", windows(c) ? b.peSlot : b.elfSlot);
+    field(r, "method_index", "Qt metacall index", b.methodIndex >= 0 ? std::to_string(b.methodIndex) : "none");
+    field(r, "slot_rva", "Original slot RVA", slotRvaForEdition(b, c.edition));
     field(r, "normal_menu", "Normal menu reachability", stateName(route.availability));
     field(r, "invocation", "Capture invocation", invocation == MenuInvocation::FromMenu ? "menu" : "slot");
     field(r, "slot_boundary", "Observed execution boundary", boundaryName(route.boundary));
@@ -509,10 +972,16 @@ void routeFields(const MenuRouteCapture &c, const SlotBinding &b, MenuInvocation
         field(r, "window_" + index, "Window " + index, w.panel);
         if (!w.title.empty()) {
             field(r, "window_" + index + "_title", "Window " + index + " title", w.title);
+        }
+        if (w.member38 >= 0) {
             field(r, "window_" + index + "_selector", "Window " + index + " member +0x38", std::to_string(w.member38));
+        }
+        if (w.ctorMode >= 0) {
+            field(r, "window_" + index + "_mode", "Window " + index + " constructor mode", std::to_string(w.ctorMode));
         }
     }
     if (!route.railLabels.empty()) field(r, "rail_labels", "Original VRM labels", join(route.railLabels));
+    if (!route.probeEvents.empty()) field(r, "probe_events", "Ordered probe events", join(route.probeEvents));
     r.detail = "Normal menu reachability and the captured slot boundary are shown separately.";
 }
 
@@ -567,7 +1036,7 @@ void startup(const Json &input, const MenuRouteCapture &c, BoardPanelResult &r) 
                   filtered ? "untouched" : start.admission == MenuAdmission::Rejected ? "not reached" : "unobserved");
         }
         if (const auto *b = binding(name))
-            field(r, "normal_menu", "Normal menu reachability", stateName(availability(start.admission, b->action, isAmd(c.pciVendor))));
+            field(r, "normal_menu", "Normal menu reachability", stateName(availability(start.admission, b->action, c)));
     }
     for (const auto *f : actions) {
         const std::string path = f->owner[0] ? std::string(ownerCaption(f->owner)) + " > " + f->caption : f->caption;
