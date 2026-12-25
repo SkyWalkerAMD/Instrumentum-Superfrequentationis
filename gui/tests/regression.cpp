@@ -228,6 +228,23 @@ static void verifyGranitePolicyRows(const QTableWidget &table, const std::vector
     }
 }
 
+static bool selectAndAcceptFileDialog(QFileDialog &dialog, const QString &path) {
+    const QFileInfo info(path);
+    const QString canonical = info.canonicalFilePath();
+    const QFileInfo target(canonical.isEmpty() ? info.absoluteFilePath() : canonical);
+    if (!target.exists() || !target.isFile()) return false;
+    dialog.setDirectory(target.absolutePath());
+    dialog.selectFile(target.absoluteFilePath());
+    if (auto *edit = dialog.findChild<QLineEdit *>("fileNameEdit"))
+        edit->setText(target.fileName());
+    const auto selected = dialog.selectedFiles();
+    if (selected.size() != 1 ||
+        QFileInfo(selected.front()).canonicalFilePath() != target.canonicalFilePath())
+        return false;
+    static_cast<QDialog *>(&dialog)->accept();
+    return dialog.result() == QDialog::Accepted;
+}
+
 static bool openTestFile(QPushButton &button, const QString &path) {
     if (!QFileInfo::exists(path)) return false;
     const bool previous = QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
@@ -243,9 +260,7 @@ static bool openTestFile(QPushButton &button, const QString &path) {
             return;
         }
         if (dialog) {
-            dialog->selectFile(path);
-            static_cast<QDialog *>(dialog)->accept();
-            selected = dialog->result() == QDialog::Accepted;
+            selected = selectAndAcceptFileDialog(*dialog, path);
         }
     });
     poll.start(25);
@@ -296,14 +311,8 @@ static bool r7OpenFilePair(QPushButton &button, const QStringList &titles, const
             dialog->reject();
             return;
         }
-        dialog->selectFile(paths[accepted]);
-        const auto selected = dialog->selectedFiles();
-        if (selected.size() != 1 || QFileInfo(selected.front()).canonicalFilePath() != QFileInfo(paths[accepted]).canonicalFilePath()) {
-            dialog->reject();
-            return;
-        }
-        static_cast<QDialog *>(dialog)->accept();
-        if (dialog->result() == QDialog::Accepted) ++accepted;
+        if (selectAndAcceptFileDialog(*dialog, paths[accepted])) ++accepted;
+        else dialog->reject();
     });
     poll.start(25);
     button.click();
@@ -5158,9 +5167,13 @@ private slots:
         panel.findChild<QPushButton *>("intelRead")->click(); QTRY_VERIFY(panel.isEnabled());
         QCOMPARE(table->rowCount(),36);
         auto find=[&](const QString &name) { for (int i=0;i<table->rowCount();++i) if (table->item(i,0)->text()==name) return i; return -1; };
-        for (const auto &pair : {qMakePair(QString("HWP package minimum"),QString("16")),
-            qMakePair(QString("HWP package activity window (0 = automatic)"),QString("20000")),
-            qMakePair(QString("HWP PECI energy preference"),QString("195")), qMakePair(QString("HWP PECI maximum override"),QString("1"))}) {
+        const QPair<QString, QString> hwpPairs[] = {
+            qMakePair(QString("HWP package minimum"), QString("16")),
+            qMakePair(QString("HWP package activity window (0 = automatic)"), QString("20000")),
+            qMakePair(QString("HWP PECI energy preference"), QString("195")),
+            qMakePair(QString("HWP PECI maximum override"), QString("1"))
+        };
+        for (const auto &pair : hwpPairs) {
             const int row=find(pair.first); QVERIFY(row>=0); QCOMPARE(table->item(row,1)->text(),pair.second);
             QCOMPARE(table->item(row,5)->text(),pair.first.startsWith("HWP package")?QString("Editable"):QString("Read only / locked"));
         }

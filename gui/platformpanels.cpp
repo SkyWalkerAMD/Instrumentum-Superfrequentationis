@@ -219,7 +219,10 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     form->addRow("Command", command_);
     auto *frequency = new QHBoxLayout;
     auto *ccd = edit("smuCcd", "0", this), *core = edit("smuCore", "0", this), *mhz = edit("smuMhz", "", this);
-    for (const auto &item : {std::make_pair("CCD",ccd), std::make_pair("Core in CCD",core), std::make_pair("MHz",mhz)}) {
+    const std::pair<const char *, QLineEdit *> freqItems[] = {
+        {"CCD", ccd}, {"Core in CCD", core}, {"MHz", mhz}
+    };
+    for (const auto &item : freqItems) {
         frequency->addWidget(new QLabel(item.first,this)); frequency->addWidget(item.second);
     }
     auto *encode = new QPushButton("Prepare frequency",this); encode->setObjectName("smuEncodeFrequency"); frequency->addWidget(encode);

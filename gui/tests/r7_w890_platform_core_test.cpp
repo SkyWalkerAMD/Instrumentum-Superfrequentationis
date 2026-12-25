@@ -212,7 +212,11 @@ void motherboardPublication(const Json &oracle, const std::string &os) {
     auto ec = fixture("r7-w890-b-ec-rails-refresh");
     const auto &all = oracle.at("motherboard_order").items;
     expect(all.size() == 19, "Native motherboard refresh size");
-    for (const auto &projection : {std::make_pair(&loadline, "loadline"), std::make_pair(&ec, "ec")}) {
+    const std::pair<Json *, const char *> projections[] = {
+        std::make_pair(&loadline, "loadline"),
+        std::make_pair(&ec, "ec")
+    };
+    for (const auto &projection : projections) {
         const auto &rows = oracle.at(projection.second).items;
         auto &input = projection.first->members.at("inputs");
         input.members.at("source_build").text = os + "-1506";

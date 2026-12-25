@@ -669,8 +669,11 @@ Command parse(const std::vector<std::string> &args) {
         if (options.count("--vcore1")) c.vcore1Input = get(options, "--vcore1");
     }
     if (boardOffline) {
-        for (const auto &entry : {std::make_pair("--vcore0-value", "lineEdit"),
-                                  std::make_pair("--core0-offset", "lineEdit_20")}) {
+        const std::pair<const char *, const char *> firstEntries[] = {
+            {"--vcore0-value", "lineEdit"},
+            {"--core0-offset", "lineEdit_20"}
+        };
+        for (const auto &entry : firstEntries) {
             if (options.count(entry.first))
                 require(c.boardFirst.fields.emplace(entry.second, get(options, entry.first)).second,
                         "Duplicate first Apply control");

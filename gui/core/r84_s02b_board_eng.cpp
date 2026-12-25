@@ -758,15 +758,16 @@ R84SbRmiReply R84SioSbRmiTransport::mailboxCmd(std::uint8_t addr, std::uint8_t c
         return reply;
     }
 
-    reply.payload.resize(4u, 0u);
+    std::uint8_t out[4] = {0u, 0u, 0u, 0u};
     for (unsigned i = 0; i < 4u; ++i) {
-        rc = readRegByte(addr, static_cast<std::uint8_t>(0x31u + i), reply.payload[i]);
+        rc = readRegByte(addr, static_cast<std::uint8_t>(0x31u + i), out[i]);
         if (rc != 0) {
             reply.error = rc;
             reply.statusText = "Mailbox Output Read Failed";
             return reply;
         }
     }
+    reply.payload.assign(out, out + 4u);
     return reply;
 }
 

@@ -1973,10 +1973,13 @@ void pmFabricCommands() {
     const auto extension=capture.find(",\"original_fabric_units_verified\""); assert(extension!=std::string::npos);
     text(capture.substr(0,extension)+"}"); invoke({},0);
     auto forged=capture;
-    for (const auto &pair : {std::make_pair("\"original_fabric_units_verified\":false","\"original_fabric_units_verified\":true"),
-        std::make_pair("\"original_fabric_targets_verified\":false","\"original_fabric_targets_verified\":true"),
-        std::make_pair("\"name\":\"SMNCLK\"","\"name\":\"Forged MHz\""),
-        std::make_pair("\"group\":\"internal_clocks\"","\"group\":\"physical_ccd_0\"")}) {
+    const std::pair<const char *, const char *> fabricForgeries[] = {
+        {"\"original_fabric_units_verified\":false","\"original_fabric_units_verified\":true"},
+        {"\"original_fabric_targets_verified\":false","\"original_fabric_targets_verified\":true"},
+        {"\"name\":\"SMNCLK\"","\"name\":\"Forged MHz\""},
+        {"\"group\":\"internal_clocks\"","\"group\":\"physical_ccd_0\""}
+    };
+    for (const auto &pair : fabricForgeries) {
         const auto at=forged.find(pair.first); assert(at!=std::string::npos);
         forged.replace(at,std::string(pair.first).size(),pair.second);
     }
@@ -2012,10 +2015,13 @@ void pmArrayCommands() {
     const auto extension=capture.find(",\"original_arrays_units_verified\""); assert(extension!=std::string::npos);
     text(capture.substr(0,extension)+"}"); invoke({},0);
     auto forged=capture;
-    for (const auto &pair : {std::make_pair("\"original_arrays_units_verified\":false","\"original_arrays_units_verified\":true"),
-        std::make_pair("\"original_arrays_targets_verified\":false","\"original_arrays_targets_verified\":true"),
-        std::make_pair("\"name\":\"DIMM_POWER\"","\"name\":\"Forged module power\""),
-        std::make_pair("\"slot\":0,\"slot_count\":12","\"slot\":999,\"slot_count\":1000")}) {
+    const std::pair<const char *, const char *> arrayForgeries[] = {
+        {"\"original_arrays_units_verified\":false","\"original_arrays_units_verified\":true"},
+        {"\"original_arrays_targets_verified\":false","\"original_arrays_targets_verified\":true"},
+        {"\"name\":\"DIMM_POWER\"","\"name\":\"Forged module power\""},
+        {"\"slot\":0,\"slot_count\":12","\"slot\":999,\"slot_count\":1000"}
+    };
+    for (const auto &pair : arrayForgeries) {
         const auto at=forged.find(pair.first); assert(at!=std::string::npos);
         forged.replace(at,std::string(pair.first).size(),pair.second);
     }
@@ -2061,10 +2067,13 @@ void pmPackageCommands() {
     const auto extension=capture.find(",\"original_package_units_verified\""); assert(extension!=std::string::npos);
     text(capture.substr(0,extension)+"}"); invoke({},0);
     auto forged=capture;
-    for (const auto &pair : {std::make_pair("\"original_package_units_verified\":false","\"original_package_units_verified\":true"),
-        std::make_pair("\"original_package_targets_verified\":false","\"original_package_targets_verified\":true"),
-        std::make_pair("\"name\":\"CPU Power\"","\"name\":\"Forgery\""),
-        std::make_pair("\"group\":\"power\"","\"group\":\"physical_cpu_0\"")}) {
+    const std::pair<const char *, const char *> packageForgeries[] = {
+        {"\"original_package_units_verified\":false","\"original_package_units_verified\":true"},
+        {"\"original_package_targets_verified\":false","\"original_package_targets_verified\":true"},
+        {"\"name\":\"CPU Power\"","\"name\":\"Forgery\""},
+        {"\"group\":\"power\"","\"group\":\"physical_cpu_0\""}
+    };
+    for (const auto &pair : packageForgeries) {
         const auto at=forged.find(pair.first); assert(at!=std::string::npos);
         forged.replace(at,std::string(pair.first).size(),pair.second);
     }
