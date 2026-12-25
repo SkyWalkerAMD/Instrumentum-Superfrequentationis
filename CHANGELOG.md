@@ -1,5 +1,25 @@
 # CHANGELOG
 
+<!-- r8-recovery-integration-2026-12-26 -->
+## 未发布 — 2026-12-26（R8.0–R8.5 全量还原、总集成与离线全矩阵验收）
+
+- **R8.1 启动路由、Raw VRM 与平台探测**：新增 `gui/core/r8_route_actions.{h,cpp}` 并扩展 `r7_global_route.{h,cpp}`，补齐 Strix Halo / GPT（`1022:1507`）、GNR-SP（`09a0..09b0`）、NVL `checkvrm`（`0x15..0x18`）、fail-closed SMBus `0x20` 状态评估、只读 Raw VRM 分数缩放与 Force Sensor 4/8 区规格分派；详见 [docs/r8-routing-and-actions.md](docs/r8-routing-and-actions.md)。
+- **R8.2 内核模块 45 函数矩阵、HAL 与总线/VRM 传输层**：扩展 `port/abi/octool_hwio_abi.h`、`port/kmod/octool_hwio.c`、`port/hal/octool_hwio.{c,h}`、`Space::{Io,Ec}`、`helper_protocol`、`linux_hwio` 及 `gui/core/r8_bus_vrm.{h,cpp}`，覆盖 6.2/6.8/6.17 三版内核模块接口并更新 `port/ci/validate-local.py` 的三份 LF SHA-256 锁定指纹；详见 [docs/r8-kmod-45func-matrix.md](docs/r8-kmod-45func-matrix.md) 与 [docs/r8-bus-vrm-transport.md](docs/r8-bus-vrm-transport.md)。
+- **R8.3 新增主板面板、8 个原未动功能本体与 6 板遗留缺口**：
+  - 新增 `gui/core/r8_new_panels.{h,cpp}` 与纯 `QPainter` Qt5 控件 `gui/r8_new_panels_widget.{h,cpp}`（`gpt_mb`、`nvl_mb3` 双模式含 `.vro` 存取、8 区 `NVLPressureChartWidget` “Mount Compass” 零 `QtCharts` 依赖）。
+  - 新增 `gui/core/r8_unported_panels.{h,cpp}` 与 `gui/r8_unported_panels_widget.{h,cpp}`，完整还原 8 个 R7 未移植本体（ARC Monitor、Cryo Cooler、DRAM RGB、Serial Monitor、WHEA Monitor、Force Sensor 4/8 区兼容视图、TRX50 `am5_tuners`、`am5_vrm_module` VCore0/VCore1）。
+  - 新增 `gui/core/r8_intel_gaps.{h,cpp}`（W790/W890/Z790）与 `gui/core/r8_amd_gaps.{h,cpp}`（WRX90E/TRX50/X870E），严格保留 X870E `same_boot_verified=false` / `mp5_commit_verified=false` 与 WRX90E 1405 硬件未知项。
+- **R8.4 363 个原未评分回调与长尾模块（S01–S10）**：新增 11 个核心模块（`r84_s01_rw_debug` 至 `r84_s10_i3c`）及配套文档与单测，覆盖 RW 调试、主板 VRM/工程控制、AMD OC、Intel 控制、XOC/PM 工具、OCTVB/VF、DDR5 内存、UI 工具、数据库/蓝牙边界与 I3C 协议层；补齐 `r84_s04b_xoc_pm_tools.cpp` C++11 `-O0` `static constexpr` 类外定义及 `r84_s07_core_test.cpp` GCC `-Werror=type-limits` 修复。
+- **R8.5 打包/策略合规与总集成接线**：
+  - `gui/core/board_panel.cpp` 汇入全部 18 个 R8 注册入口（**181** 个 R8 动作 = `119` 可编辑 + `62` 只读，与 R7 既有表 0 冲突）；`r8_core_sources.cmake`、`r8_core_tests.cmake` 与 `gui/r8_gui.pri` 保持 1:1 双向同步（113 核心 `.cpp`），CTest 扩展至 **135** 项（含新增 `r8_registry_integration_core_test`）。
+  - `gui/main.cpp` 通过 `gui/r8_panels_mount.{h,cpp}` 在既有 0–8 页后挂载 `"R8 Panels"`（13 个离线安全子页）；`cli/r8_commands.{h,cpp}` 在 `cli/commands.cpp::run()` 中新增离线只读子命令 `r8-actions`，71 条既有 CLI 命令与 `check-r7-coverage.py --check` 100% 保持原样。
+  - 新增总览文档 [docs/r8-recovery-completion.md](docs/r8-recovery-completion.md) 并更新 [docs/recovery-status.md](docs/recovery-status.md)。
+- **离线全矩阵验证与未验边界**：
+  - Windows 宿主机：MSVC 19.44 **135/135**、静态 Clang 23.1.7 **135/135**（PE `135/135 bad_dynamic=0`、`-O0` ODR 链接全通）、4/4 静态台账/打包门禁通过。
+  - 离线 Ubuntu 24.04.5 LTS VM：GCC 13.3 **135/135**（0 告警）、GCC ASan+UBSan **21/21**（0 泄漏/0 UB）、Linux CLI（`r8-actions` 181 动作 + 4/4 R8 `board-panel-decode` + 5/5 `cli_*_platforms` + 98 组 `cli_test` + 1,780 份 `test_process.py` JSON）、Qt 5.15.13 双后端 **634/634**（`offscreen` + `Xvfb` XCB）、静态 Qt 5.15.18 EL8 SDK（0 动态 `libQt5*`、Tab 9 13/13 子页、`window-probe`）、`port/hal`+`port/tests` GCC/ASan/6 内核桩（6.2/6.8/6.17/NOACPI/RHEL 9.4/RHEL 9.5）及 Linux `verify_r85_packaging.py`（59/59、50 ELF、`PK-01..08` 8/8、15/15 变异）全通。
+  - 真实 6.2/6.8/6.17 Kbuild `.ko`、`boot-kernels.py`、11 发行版 GitHub Actions 矩阵、真实 `polkitd`/`pkexec` 与原生 x86_64 60s CLI CTest 预算**未运行，等 CI**；全部实板真机调参未验收，X870E `same_boot_verified=false` / `mp5_commit_verified=false` 保持不变。
+<!-- /r8-recovery-integration-2026-12-26 -->
+
 <!-- el7-recovery-bc30c4f -->
 2026-10-13：本批已验证提交 `bc30c4f`，新增 **EL7（Oracle Linux 7.9 x86_64）**，并同步恢复 GUI / CLI 的 AVX2 偏移、TCC 温控、限频原因与历史清除、最大非睿频倍率和封装热事件。
 

@@ -1,5 +1,16 @@
 # 功能还原状态
 
+## R8.0–R8.5 总集成与离线全矩阵验收概要（2026-12-26）
+
+R8 全阶段（R8.0–R8.5，19/19 工作包）已完成离线共享核心、驱动/HAL 45 函数矩阵、Qt5 GUI、无头 CLI、打包策略总集成及 Windows + 离线 Ubuntu 24.04.5 LTS VM 全矩阵验收，详见 **[R8 完整还原交付总览](r8-recovery-completion.md)**（关联 [R8 还原计划](r8-recovery-plan.md) · [新版 Linux 差异清册](validation/r8-linux-inventory.json) · [逐项缺口清单](validation/r8-linux-gaps.md)）：
+
+- **共享核心与动作注册**：新增 17 个 `gui/core/r8*.cpp` 模块、18 个注册入口、**181** 个 R8 捕获动作（`119` 可编辑 + `62` 只读，覆盖 R8.1 路由/Raw VRM、R8.2 总线/VRM、R8.3 新板 `gpt_mb`/`nvl_mb3`/`NVLPressureChartWidget` + 8 个原未动本体 + 6 板遗留缺口、R8.4 S01–S10 363 个原未评分回调），经 `gui/core/board_panel.cpp` 统一分派且与 R7 既有表 0 冲突；CTest 增至 **135** 项（117 既有 + 18 新增）。
+- **驱动/HAL 与合规锁定**：`port/kmod/octool_hwio.c`、`port/abi/octool_hwio_abi.h` 与 `port/hal/octool_hwio.{c,h}` 覆盖三版 `.ko`（6.2/6.8/6.17）45 函数矩阵并锁定 `port/ci/validate-local.py` SHA-256；Linux 真 POSIX 环境下 `verify_r85_packaging.py`（59/59、50 ELF / 0 RWE、`PK-01..08` 8/8、15/15 变异）、`inventory-r8-linux.py --check`、`check-r7-coverage.py --check` 与 `port/ci/validate-local.py` 全部通过。
+- **GUI 与 CLI 集成**：`gui/main.cpp` 通过 `gui/r8_panels_mount.cpp` 在既有 0–8 页后挂载 `"R8 Panels"`（13 个离线安全子页）；`cli/r8_commands.cpp` 新增只读离线 `r8-actions` 命令（181 动作），71 条既有 CLI 命令 100% 保持原样。
+- **离线全矩阵与未验边界**：MSVC 19.44 **135/135**、静态 Clang 23.1.7 **135/135**（PE `135/135 bad_dynamic=0`）、Linux GCC 13.3 **135/135**、GCC ASan+UBSan **21/21**（0 泄漏/0 UB）、Linux CLI（`r8-actions` + 4/4 R8 `board-panel-decode` + 98 组 `cli_test` + 1,780 份 `test_process.py` JSON）、Qt 5.15.13 双后端 **634/634**（`301+6+10` × `offscreen`/`xcb`）、静态 Qt 5.15.18 EL8 SDK（0 动态 `libQt5*`、Tab 9 13/13 子页、`window-probe`）以及 `port/hal`+6/6 多内核桩（含 RHEL 9.5）全部通过；真实 Linux 6.2/6.8/6.17 Kbuild `.ko`、`boot-kernels.py`、11 发行版 GitHub Actions 矩阵、真实 `polkitd`/`pkexec` 与原生 x86_64 60s CLI CTest 预算**未运行，等 CI**；全部实板及新增外设均未做真机验收，X870E `same_boot_verified=false` / `mp5_commit_verified=false` 与 WRX90E BIOS 1405 硬件未知项继续严格保留。
+
+下面的 R7 数字继续沿用旧版固定样本与台账（由 `check-r7-coverage.py --check` 独立守护）。
+
 ## R7 六个平台与全项目覆盖
 
 R7 实现提交为 `ae3f0e1`，接续 R6 基线 `ef08469`。以两份固定的 OCTool 1.5.06 原件、WRX90E BIOS 1405 和 ProArt X870E BIOS 2503 为依据，**521 个有明确定义的控件、字段、操作结果及验收项中，329 个已有离线产品对照（63.15%），13 个只缺所列真机证据（2.50%），171 个已经研究但仍有软件或固件缺口（32.82%），8 个确认尚未还原其功能本体（1.54%）**。六块实板本轮采集均为零。每一项在台账中有唯一标识、适用板型、证据和判定范围。[逐项台账](validation/r7-coverage.json) · [重算程序](../analysis/tools/check-r7-coverage.py) · [两份原件的全局清册](validation/r7-project-qt-census.json)
