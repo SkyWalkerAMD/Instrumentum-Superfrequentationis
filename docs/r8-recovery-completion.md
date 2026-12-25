@@ -86,12 +86,21 @@
 - **双端台账与本地门禁**：`inventory-r8-linux.py --check`、`check-r7-coverage.py --check`、`verify_r85_packaging.py --check` 与 `port/ci/validate-local.py`（含 3 份 ABI/HAL SHA-256 锁定、全量文档链接校验与确定性源码归档检查）在 Windows 与 Linux 均退出 `0`。
 - **变更变异测试与独立红队复核**：R8.1–R8.5 全部 19 个工作包均在合入前完成变异验证及独立只读红队验收。
 
-### 4.2 待 GitHub Actions CI 执检项（`未运行，等 CI`）
-- **真实 Linux 6.2 / 6.8 / 6.17 `linux-headers-*` Kbuild `.ko` 构建与 `boot-kernels.py`**：**未运行，等 CI**。
-- **11 发行版 GitHub Actions CI 打包矩阵、真实 `polkitd`/`pkexec` 容器授权测试及原生 x86_64 60s CLI CTest 预算**：**未运行，等 CI**。
+### 4.2 GitHub Actions 云端 CI 全矩阵验证（`codex/six-platform-panel-recovery`，2026-12-26）
 
-### 4.3 物理硬件未验证边界
-- 全部六块既有实板（WRX90E、W790、W890、TRX50、Z790、X870E）以及 R8 新增平台与外设（AMD Strix Halo `gpt_mb`、Intel Nova Lake `nvl_mb3` / 8 区 `Mount Compass`、Intel ARC IGCL、Intel Cryo Cooler、ENE DRAM RGB、I3C 硬件总线）**均未进行实板真机采集或真机调参验收**。详见 [既有硬件验收清单](hardware-acceptance.md)。
+- **Round 1 推送（`459acbaf082343920355144fb2b388af8a2ca352`）**：首轮即通过 11/11 真实内核 Kbuild `.ko` + QEMU 启动与 `insmod`、`baseline_el7`（`301/301`）、8/11 Linux CLI 发行版及 `ubuntu-22.04`/`ubuntu-24.04`/`windows-2022` 共享核心，同时在真实云端新编译器与无 ICU 静态 Qt5 基线上暴露出 3 处跨环境边界并一次性收口于 Round 2 修复提交 `62cf10e836c5c45062d7bb19799703a029537479`：
+  1. **GCC 15（`ubuntu26.04`）`-Werror=stringop-overflow=`**：`gui/core/r84_s02b_board_eng.cpp:761` 将 `reply.payload.resize(4u, 0u)` 改为栈缓冲 `std::uint8_t out[4]` + `reply.payload.assign(out, out + 4u)`。
+  2. **GCC 14/15（`el10`、`debian13`、`ubuntu26.04`）`-Werror=dangling-reference`**：将 6 个文件（`gui/tests/r7_w890_platform_core_test.cpp`、`gui/tests/intel_uncore_core_test.cpp`、`cli/commands.cpp`、`cli/tests.cpp`、`gui/platformpanels.cpp`、`gui/tests/regression.cpp`）中全部 9 处 `{std::make_pair(...)}` / `{qMakePair(...)}` 花括号范围循环改为具名局部数组。
+  3. **静态 Qt 5.15.18 `-no-icu` `QFileDialog` `directoryLoaded` 竞态（Rocky 8 `baseline`）**：`gui/tests/regression.cpp` 为 `openTestFile` 与 `r7OpenFilePair` 提取共享 `selectAndAcceptFileDialog()`（设置目录 + `selectFile` + `fileNameEdit->setText()` + 规范路径核验 + 虚调用 `accept()`），消除 11 项 R6/R7 文件对话框超时。
+
+- **Round 2 验收提交（`62cf10e836c5c45062d7bb19799703a029537479`）— 4 套工作流合计 44/44 任务 100% 通过**：
+  - **[`portable core`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244824)**（Run `51817244824`）：**4/4 PASS** — `ubuntu-22.04`（`135/135`）、`ubuntu-24.04`（`135/135` + `14/14` ASan/UBSan）、`macos-15`（`135/135`）、`windows-2022`（`135/135`）。
+  - **[`headless CLI`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244754)**（Run `51817244754`）：**13/13 PASS** — `matrix` + 全部 11/11 Linux 发行版（`el7`/`8`/`9`/`10`、`ubuntu20.04`/`22.04`/`24.04`/`26.04`、`debian11`/`12`/`13`，原生 x86_64 60s CLI CTest 预算全绿）+ `gate`。
+  - **[`portability`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244784)**（Run `51817244784`）：**26/26 PASS** — `matrix`、`baseline`（Rocky 8 静态 Qt 5.15.18 `301/301`，耗时 `74,048ms`）、`baseline_el7`（Oracle Linux 7 静态 Qt 5.15.18 `301/301`，耗时 `95,896ms`）、**11/11 `kernel`**（真实 `linux-headers` Kbuild `octool_hwio.ko` + QEMU 启动加载 `insmod`）、**11/11 `desktop`**（原生 GUI + `.rpm`/`.deb` 打包 + 干净安装 + 真实 `polkitd`/`pkexec` 授权与 helper 冒烟 + `window-probe` + `check_elf`）及 `gate`（确定性 `dist/octool-2.0.1-src.tar.gz`）。
+  - **[`controlled kmod duplicate-load probe`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51820593635)**（`kmod-eexist.yml`，Run `51820593635`）：**1/1 PASS** — 实机云端 Runner `Linux 7.0.0-1020-azure` 上真实 Kbuild `octool_hwio.ko` + `insmod` + `-EEXIST` 重复装载防护 + `caps_valid: true` + `rmmod` 全通。
+
+### 4.3 仍需真实物理主板硬件验证的边界（未在实板上验证）
+- 以上本地、离线 VM 与云端 44/44 CI 均属于软件/模拟/虚拟内核/容器授权验证。全部六块既有实板（WRX90E、W790、W890、TRX50、Z790、X870E）以及 R8 新增平台与外设（AMD Strix Halo `gpt_mb`、Intel Nova Lake `nvl_mb3` / 8 区 `Mount Compass`、Intel ARC IGCL、Intel Cryo Cooler、ENE DRAM RGB、I3C 硬件总线）的**真实主板 VRM / EC / SMU / PCIe / I3C / SVID / PMIC 事务与物理调参效果均未做实板验收**；实机 SPI EC 刷写路径保持物理拦截与禁用边界。详见 [既有硬件验收清单](hardware-acceptance.md)。
 - **强制证据保留声明**：
   - X870E 独立文件对比中 `same_boot_verified=false` 与 `mp5_commit_verified=false` 保持不变，任何离线软件代码不得推定跨文件同次启动或 MP5 实机生效。
   - WRX90E BIOS 1405 的外部硬件引脚、PWM/DAC 物理换算、Timer0 实际晶振频率与分频及固件未解调参源保持未知边界，不得基于标签猜译。
