@@ -405,6 +405,8 @@ struct R8PressureRefLine {
 struct R8PressureGradientStop {
     double position; // 0.0 = top (100%), 1.0 = bottom (0%)
     R8RgbColor color;
+    constexpr R8PressureGradientStop(double pos = 0.0, R8RgbColor c = R8RgbColor())
+        : position(pos), color(c) {}
 };
 
 const std::array<const char *, 8> &r8NvlPressureSensorNames();

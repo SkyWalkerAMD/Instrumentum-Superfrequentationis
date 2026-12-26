@@ -375,6 +375,14 @@ struct NovaLakeDllBwCb {
     std::uint32_t cb2 = 0u; // (v >> 21) & 0x3
 };
 
+struct NovaLakeLvrRail {
+    unsigned index = 0u;
+    std::uint32_t mmioOffset = 0u;
+    std::uint32_t rawValue = 0u;
+    bool enabled = false;     // Rail 4 (0xa030) checks bit 21 (0x200000); all others bit 12 (0x1000)
+    std::uint32_t targetMv = 0u;
+};
+
 struct NovaLakeInitResult {
     int error = 0;
     std::uint64_t mchbarBase = 0u;
@@ -424,6 +432,10 @@ public:
                      std::uint32_t &outMv,
                      R84S04aMode mode = R84S04aMode::SafeHardwareWrite,
                      bool *q13OobWitnessed = nullptr) const;
+    // 11. get_lvr_rails (0x3cd730) - 10 MCHBAR LVR MMIO regs (rail 4 = 0xa030 bit 21; others bit 12)
+    int getLvrRails(R8LowLevelBus &bus,
+                    std::vector<NovaLakeLvrRail> &outRails,
+                    R84S04aMode mode = R84S04aMode::SafeHardwareWrite) const;
 
     std::uint64_t mchbarBase() const { return mchbarBase_; }
     std::uint64_t regbar() const { return regbar_; }
@@ -627,7 +639,9 @@ IntelCtlWorkerResult runIntelCtlWorkingThread2(IntelCtlWorkerFamily family,
 struct IntelCtl6Domain2Entry {
     unsigned index;
     const char *name;
-    std::uint32_t msr;    // 0 if OCMB/helper
+    std::uint32_t msr;        // 0 if OCMB/helper
+    std::uint32_t ocmbGetCmd; // 0 if MSR
+    std::uint32_t ocmbSetCmd; // 0 if MSR
     unsigned bitLo;
     unsigned bitHi;
 };
@@ -635,35 +649,52 @@ struct IntelCtl6Domain2Entry {
 const std::vector<const char *> &intelCtl6VoltageDomains(); // 10 NVL voltage domains
 const std::vector<IntelCtl6Domain2Entry> &intelCtl6Domain2Catalog(); // 45 entries (19 base + 16 POWER_CTL + 10 VR_MISC_CONFIG)
 
-// Binary 0x18f2-byte NVL .pro profile structure (explicitly serialized, no raw memcpy)
+// Binary 0x18f2-byte NVL .pro profile structure (exact ELF pseudo-0x62aa80/0x62d720 wire layout)
 struct IntelCtl6BinaryProfile {
-    float cpuBclkMhz = 100.0f;
-    float socBclkMhz = 100.0f;
-    float pcieBclkMhz = 100.0f;
-    std::uint8_t flags = 0u;
-    std::array<std::uint8_t, kMaxProfileCores> perCoreRatios{};
-    std::array<std::uint32_t, kMaxProfileCores> perCoreOcmb0010{};
-    std::array<std::uint32_t, kMaxProfileCores> perCoreOcmb0026{};
-    std::array<std::uint32_t, kMaxProfileCores> perCoreOcmb0210{};
-    std::array<std::array<std::int16_t, kMaxVfPointsPerCore>, kMaxProfileCores> perCoreVfOffsets{};
-    std::array<std::uint8_t, kMaxProfileCores> perCoreVfCounts{};
-    std::uint8_t nguRatio = 0u; // offset 0x1637 (rbp-0x2f9 verified)
-    std::array<std::uint8_t, 8> ccd0PTrl{};
-    std::array<std::uint8_t, 8> ccd0ETrl{};
-    std::array<std::uint8_t, 8> ccd1PTrl{};
-    std::array<std::uint8_t, 8> ccd1ETrl{};
-    std::uint8_t gtRatio = 0u;
-    std::uint8_t memssRatio = 0u;
-    std::uint8_t npuRatio = 0u;
-    std::uint8_t ufsCcd0Min = 0u;
-    std::uint8_t ufsCcd0Max = 0u;
-    std::uint8_t ufsCcd1Min = 0u;
-    std::uint8_t ufsCcd1Max = 0u;
-    std::uint8_t ringVfCount = 0u;
-    std::array<std::int16_t, kMaxVfPointsPerCore> ringVfOffsets{};
-    std::array<OctvbPointPair, 8> octvbPTrl{};
-    std::array<OctvbPointPair, 8> octvbETrl{};
-    std::array<OctvbPointPair, 32> octvbPerCore{};
+    std::array<std::uint8_t, 32> reservedHeader{}; // +0x0000..+0x001f (32B reserved)
+    float cpuBclkMhz = 100.0f;                     // +0x0020 u16 * 100
+    float socBclkMhz = 100.0f;                     // +0x0022 u16 * 100
+    float pcieBclkMhz = 100.0f;                    // +0x0024 u16 * 100
+    std::uint8_t flags = 0u;                       // +0x1692 (checkbox flag)
+    std::array<std::uint8_t, kMaxProfileCores> perCoreRatios{};    // +0x0026..+0x00a5
+    std::array<std::uint32_t, kMaxProfileCores> perCoreOcmb0010{}; // +0x00a6..+0x02a5
+    std::array<std::uint32_t, kMaxProfileCores> perCoreOcmb0026{}; // +0x02a6..+0x04a5
+    std::array<std::uint32_t, kMaxProfileCores> perCoreOcmb0210{}; // +0x04a6..+0x06a5
+    std::array<std::array<std::int16_t, kMaxVfPointsPerCore>, kMaxProfileCores> perCoreVfOffsets{}; // +0x06a6..+0x15a5
+    std::array<std::uint8_t, kMaxProfileCores> perCoreVfCounts{};  // +0x15a6..+0x1625
+    std::uint32_t gtOcmb110 = 0u;                  // +0x1626 (local_312)
+    std::uint32_t memssOcmb610 = 0u;               // +0x162a (local_30e)
+    std::uint32_t safOcmb710 = 0u;                 // +0x162e (local_30a)
+    std::uint32_t npuOcmb810 = 0u;                 // +0x1632 (local_306)
+    std::uint8_t reserved1636 = 0u;                // +0x1636 (local_302)
+    std::uint8_t nguRatio = 0u;                    // +0x1637 (local_301)
+    std::array<std::uint8_t, 8> ccd0PTrl{};        // +0x1638 (local_300)
+    std::array<std::uint8_t, 8> ccd0PCounts{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}}; // +0x1640 (local_2f8)
+    std::array<std::uint8_t, 8> ccd1PTrl{};        // +0x1648 (local_2f0)
+    std::array<std::uint8_t, 8> ccd1PCounts{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}}; // +0x1650 (local_2e8)
+    std::array<std::uint8_t, 8> ccd0ETrl{};        // +0x1658 (local_2e0)
+    std::array<std::uint8_t, 8> ccd0ECounts{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}}; // +0x1660 (local_2d8)
+    std::array<std::uint8_t, 8> ccd1ETrl{};        // +0x1668 (local_2d0)
+    std::array<std::uint8_t, 8> ccd1ECounts{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}}; // +0x1670 (local_2c8)
+    std::uint32_t ocmb0014 = 0u;                   // +0x1678 (local_2c0 -> 0x80000015)
+    std::uint32_t ocmb0018 = 0u;                   // +0x167c (local_2bc -> 0x80000019)
+    std::uint32_t ocmb0016 = 0u;                   // +0x1680 (local_2b8 -> 0x80000017)
+    std::uint32_t ocmb001a = 0u;                   // +0x1684 (local_2b4 -> 0x8000001b)
+    std::uint32_t ocmb0020 = 0u;                   // +0x1688 (local_2b0 -> 0x80000021)
+    std::uint16_t coreCount = 0u;                  // +0x168c (local_2ac)
+    std::uint8_t gtRatio = 0u;                     // convenience low byte synced with gtOcmb110
+    std::uint8_t memssRatio = 0u;                  // convenience low byte synced with memssOcmb610
+    std::uint8_t npuRatio = 0u;                    // convenience low byte synced with npuOcmb810
+    std::uint8_t ufsCcd0Min = 0u;                  // +0x1690 (local_2a8)
+    std::uint8_t ufsCcd0Max = 0u;                  // +0x168e (local_2aa)
+    std::uint8_t ufsCcd1Min = 0u;                  // +0x1691 (local_2a7)
+    std::uint8_t ufsCcd1Max = 0u;                  // +0x168f (local_2a9)
+    std::uint8_t ringVfCount = 0u;                 // +0x1693 (local_2a5)
+    std::array<std::int16_t, kMaxVfPointsPerCore> ringVfOffsets{}; // +0x1694..+0x16b1 (local_2a4)
+    std::array<OctvbPointPair, 8> octvbPTrl{};     // +0x16b2..+0x16d1 (SoA planar 4x8B)
+    std::array<OctvbPointPair, 8> octvbETrl{};     // +0x17d2..+0x17f1 (SoA planar 4x8B)
+    std::array<OctvbPointPair, 64> octvbPerCore{}; // +0x16d2..+0x17d1 (P-core SoA planar 4x64B)
+    std::array<OctvbPointPair, 64> octvbEPerCore{};// +0x17f2..+0x18f1 (E-core SoA planar 4x64B)
 };
 
 std::vector<std::uint8_t> serializeIntelCtl6Profile(const IntelCtl6BinaryProfile &profile);
@@ -755,7 +786,8 @@ public:
                              unsigned ccd0Min, unsigned ccd0Max,
                              unsigned ccd1Min, unsigned ccd1Max,
                              double fabricFreqMhz,
-                             R84S04aMode mode = R84S04aMode::SafeHardwareWrite);
+                             R84S04aMode mode = R84S04aMode::SafeHardwareWrite,
+                             bool applyVoltageRule = true);
 
     // 7. npu_clicked (R8 #7 + Q06: disable_enable_device 0x8086:0xd71d + bounded OCMB 0x80000810/11)
     S04aStatus onApplyNpu(const IntelCtl6Deps &deps,
@@ -921,9 +953,12 @@ const std::vector<const char *> &intelCtl3VoltageDomains(R84S04aMode mode = R84S
 
 struct IntelCtl3CsvProfile {
     IntelCtl2CsvProfile base;
+    std::uint32_t ringOcmb210Dword = 0u;               // full 32-bit OCMB 0x80000210 (4 MSB-first bytes in CSV)
+    std::uint32_t tvbOcmb018Dword = 0u;                // full 32-bit OCMB 0x80000018 (4 MSB-first bytes in CSV)
     std::vector<double> perCoreGranularMinusMhz;
-    std::array<double, 7> vLimitsMv{}; // PCore, GT, Ring, SA, MemSS, NGU, ECore
-    std::array<std::uint8_t, 5> subDomainRatios{}; // domains 0x411, 0x511, 0x611, 0x711, 0x811
+    std::array<double, 7> vLimitsMv{};                 // PCore, GT, Ring, SA, MemSS, NGU, ECore
+    std::array<std::uint8_t, 5> subDomainRatios{};     // convenience low bytes for domains 0x411..0x811
+    std::array<std::uint32_t, 5> subDomainOcmbDwords{};// full 32-bit OCMB 0x410..0x810 words (4 MSB-first bytes each)
     OctvbNvlData octvbArl;
 };
 
@@ -939,13 +974,20 @@ public:
                                  std::uint64_t mchbarBase = 0xfed10000ULL,
                                  unsigned maxOcmbPolls = kDefaultOcmbMaxPolls);
 
+    // PB1 (0x5e2d80): ARL-specific voltage apply (no NVL 0x80000033 offset opcode)
+    S04aStatus onApplyVoltage(R8LowLevelBus &bus,
+                              unsigned domainIndex,
+                              IntelVoltageMode vmode,
+                              const std::string &voltageMvText,
+                              R84S04aMode mode = R84S04aMode::SafeHardwareWrite);
+
     // PB10: Toggle Dynamic Mem
     S04aStatus onToggleDynamicMem(R8DynamicFreqControl &dynFreq);
 
     // PB14: XOC -> arl_xoc
     S04aStatus onXocClicked() const;
 
-    // PB15: Apply VLimit (7 domains)
+    // PB15: Apply VLimit (exact ARL hardware domains {0 per-core, 1, 2, 4, 6, 7})
     S04aStatus onApplyVLimits(R8LowLevelBus &bus,
                               const std::array<std::uint32_t, 7> &vLimitsMv);
 
@@ -981,7 +1023,7 @@ private:
     bool dynamicMemOn_ = false;
 };
 
-// 6.3 intel_ctl5 (C1@0x5f5a00, sizeof=0x3f8, Granite Rapids-SP, 180 settings, 0x7aa binary .pro)
+// 6.3 intel_ctl5 (C1@0x5f5a00, sizeof=0x3f8, Granite Rapids-SP, 192 settings, 0x7aa binary .pro)
 enum class GnrSettingTransport {
     Msr,
     Ocmb,
@@ -989,17 +1031,68 @@ enum class GnrSettingTransport {
     PciConfig32
 };
 
+enum class GnrTpmiGroup {
+    None = 0,
+    Ufs = 1,       // *(cfg+0xe0) across compute & IO dies
+    Rapl = 2,      // *(cfg+0xa8)
+    Pmax = 3,      // *(cfg+0x110) across dies 0..1
+    Prochot = 4,   // *(cfg+0x188)
+    Sst = 5        // *(cfg+0x128) across compute & IO dies
+};
+
+struct GnrTpmiLayout {
+    std::uint8_t pciBus = 0x1eu;
+    std::uint8_t pciDev = 0x1eu;
+    std::uint8_t pciFunc = 0x02u;
+    std::uint64_t tpmiBarBase = 0xfed10000ULL;
+    std::uint64_t ufsBaseOffset = 0x0000u;
+    std::array<std::uint64_t, 3> ufsComputeDieOffsets{{0x0000u, 0x1000u, 0x2000u}};
+    std::array<std::uint64_t, 2> ufsIoDieOffsets{{0x3000u, 0x4000u}};
+    std::uint64_t raplBaseOffset = 0x10000u;
+    std::uint64_t pmaxBaseOffset = 0x20000u;
+    std::array<std::uint64_t, 2> pmaxDieOffsets{{0x0000u, 0x1000u}};
+    std::uint64_t prochotBaseOffset = 0x30000u;
+    std::uint64_t sstBaseOffset = 0x40000u;
+    std::array<std::uint64_t, 3> sstComputeDieOffsets{{0x0000u, 0x1000u, 0x2000u}};
+    std::array<std::uint64_t, 2> sstIoDieOffsets{{0x3000u, 0x4000u}};
+    unsigned computeDieCount = 3u;
+    unsigned ioDieCount = 2u;
+};
+
 struct IntelCtl5SettingEntry {
     unsigned index;
     const char *name;
     GnrSettingTransport transport;
-    std::uint32_t address; // MSR, OCMB cmd, MMIO offset, or PCI reg offset
+    std::uint32_t address; // MSR, OCMB cmd, TPMI register offset, or PCI reg offset
     unsigned bitLo;
     unsigned bitHi;
+    GnrTpmiGroup tpmiGroup;
+};
+
+struct GnrFabricApplyRequest {
+    std::array<unsigned, 3> cuMin{};
+    std::array<unsigned, 3> cuMax{};
+    std::array<bool, 3> cuApplyMax{};
+    std::array<bool, 3> cuApplyMin{};
+    std::array<unsigned, 2> ioMin{};
+    std::array<unsigned, 2> ioMax{};
+    std::array<bool, 2> ioApplyMax{};
+    std::array<bool, 2> ioApplyMin{};
+    bool applyVoltageRule = true;
+};
+
+struct GnrRefreshSnapshot {
+    int error = 0;
+    std::array<std::uint8_t, 8> trlRatios{};
+    std::array<std::uint8_t, 8> trlCounts{};
+    std::array<unsigned, 3> cuMinFclk{};
+    std::array<unsigned, 3> cuMaxFclk{};
+    std::array<unsigned, 2> ioMinFclk{};
+    std::array<unsigned, 2> ioMaxFclk{};
 };
 
 const std::vector<const char *> &intelCtl5VoltageDomains(); // 10 GNR-SP voltage domains
-const std::vector<IntelCtl5SettingEntry> &intelCtl5Domain2Catalog(); // Full 180 GNR-SP settings from ELF!
+const std::vector<IntelCtl5SettingEntry> &intelCtl5Domain2Catalog(); // Full 192 GNR-SP settings from ELF (0x00..0xbf)!
 
 struct IntelCtl5BinaryProfile {
     float cpuBclkMhz = 100.0f;
@@ -1039,10 +1132,29 @@ public:
                                  std::uint64_t tpmiMmioBase = 0xfed10000ULL,
                                  unsigned maxOcmbPolls = kDefaultOcmbMaxPolls);
 
-    // PB4 (0x603090): 180-item GNR-SP TPMI/MMIO/PCI/MSR setting write
+    // PB1 (0x600980): GNR-SP voltage apply (tile physId<<13, trunc VID, bounded 0x04/0x12 retry, Ring UFS restore)
+    S04aStatus onApplyVoltage(R8LowLevelBus &bus,
+                              unsigned domainIndex,
+                              IntelVoltageMode vmode,
+                              const std::string &voltageMvText,
+                              R84S04aMode mode = R84S04aMode::SafeHardwareWrite);
+
+    // refresh (0x5f19a0): TRL 0x1ad/0x1ae + 3 compute dies + 2 IO dies UFS
+    GnrRefreshSnapshot refresh(R8LowLevelBus &bus);
+
+    // apply_fabric_clicked (0x5fde50): 3 compute dies + 2 IO dies UFS + per-CU Ring OCMB 0x80000210/11
+    S04aStatus onApplyFabric(R8LowLevelBus &bus,
+                             const GnrFabricApplyRequest &req,
+                             R84S04aMode mode = R84S04aMode::SafeHardwareWrite);
+
+    // PB4 (0x603090): 192-item GNR-SP TPMI/MMIO/PCI/MSR setting write
     S04aStatus onWriteSetting(R8LowLevelBus &bus,
                               unsigned settingIndex,
-                              const std::string &valueText);
+                              const std::string &valueText,
+                              R84S04aMode mode = R84S04aMode::SafeHardwareWrite);
+
+    void setTpmiLayout(const GnrTpmiLayout &layout) { tpmiLayout_ = layout; }
+    const GnrTpmiLayout &tpmiLayout() const { return tpmiLayout_; }
 
     // water_preset_clicked (0x5fcbe0): "698" (128) & "696" (116) ONLY (no 674/676/678)
     IntelCtl6WaterPresetResult onWaterPreset(R8LowLevelBus &bus,
@@ -1072,6 +1184,7 @@ private:
     R8CoreTopology topo_;
     std::uint64_t tpmiMmioBase_ = 0xfed10000ULL;
     unsigned maxOcmbPolls_ = kDefaultOcmbMaxPolls;
+    GnrTpmiLayout tpmiLayout_;
     IntelCtlLeftState left_;
     SpecificCoreWidgetModel coresWidget_;
 };

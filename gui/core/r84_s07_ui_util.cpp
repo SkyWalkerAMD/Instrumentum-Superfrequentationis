@@ -37,10 +37,17 @@ const double R84MWindow4Model::kBaseWidth = 1400.0;
 const double R84MWindow4Model::kBaseHeight = 1000.0;
 const double R84MWindow4Model::kScaleFactor = 0.95;
 const std::size_t R84MWindow5Model::kMarkerCount;
+const std::size_t R84MWindow5Model::kMaxLiveTracePoints;
 const double R84MWindow5Model::kViewportScale = 0.9;
 const double R84MWindow5Model::kMarkerDiameter = 10.0;
+const double R84MWindow5Model::kZeroFallbackX = 245.0;
+const double R84MWindow5Model::kZeroFallbackY = 500.0;
 const std::size_t R84MWindow6Model::kMarkerCount;
+const std::size_t R84MWindow6Model::kMaxLiveTracePoints;
+const double R84MWindow6Model::kViewportScale = 0.9;
 const double R84MWindow6Model::kMarkerDiameter = 10.0;
+const double R84MWindow6Model::kZeroFallbackX = 245.0;
+const double R84MWindow6Model::kZeroFallbackY = 500.0;
 const double R84MWindow7Model::kMarkerDiameter = 10.0;
 const double R84MWindow7Model::kHitProbeHalfBox = 2.0;
 const int R84AffinityThread2Model::kMaxSafeVcoreMv;
@@ -56,6 +63,8 @@ const int R84MainWindow2Model::kPfMonitorTimerMs;
 const int R84MainWindow2Model::kLiveVfTimerMs;
 const int R84MainWindow2Model::kDynamicVClampTimerMs;
 const std::size_t R84MainWindow2Model::kCheckboxCount;
+const std::size_t R84MainWindow2Model::kPfMonitorWindowSamples;
+const std::size_t R84MainWindow2Model::kCoresScalingPoints;
 
 namespace {
 
@@ -147,7 +156,7 @@ double parseJsonDouble(const Json &v) {
     check(v.kind == Json::Number && !v.text.empty(), "Expected JSON number");
     char *end = nullptr;
     const double val = std::strtod(v.text.c_str(), &end);
-    check(end != nullptr && *end == '\0' && std::isfinite(val), "Invalid JSON number");
+    check(end == v.text.c_str() + v.text.size() && std::isfinite(val), "Invalid JSON number");
     return val;
 }
 
@@ -233,32 +242,48 @@ bool namesMatchProcess(const std::string &procName, const std::string &target) {
 }
 
 int applyRatioStep(R84AffinityThread2Model::HardwareContext &ctx,
-                   int targetRatio,
+                   double targetRatio,
                    R84OcProfileResult &res) {
     if (ctx.platform == R84AffinityPlatform::IntelAdlRpl) {
-        res.opTrace.emplace_back("ratio:intel_adl_rpl:" + formatIntStr(targetRatio));
+        const int intRatio = static_cast<int>(std::floor(targetRatio));
+        res.appliedFreqMhz = intRatio * 100;
+        res.opTrace.emplace_back("ratio:intel_adl_rpl:" + formatIntStr(intRatio));
         if (ctx.sink) {
-            const int rc = ctx.sink->writeAdlRplRatio(targetRatio, ctx.physicalCoreLogicalIds);
+            const int rc = ctx.sink->writeAdlRplRatio(intRatio, ctx.physicalCoreLogicalIds);
             if (rc != 0) return rc;
         }
         return 0;
     }
     if (ctx.platform == R84AffinityPlatform::IntelSpr) {
-        res.opTrace.emplace_back("ratio:intel_spr:" + formatIntStr(targetRatio));
+        const int intRatio = static_cast<int>(std::floor(targetRatio));
+        res.appliedFreqMhz = intRatio * 100;
+        res.opTrace.emplace_back("ratio:intel_spr:" + formatIntStr(intRatio));
         if (ctx.sink) {
-            const int rc = ctx.sink->writeSprRatio(targetRatio, ctx.physicalCoreLogicalIds);
+            const int rc = ctx.sink->writeSprRatio(intRatio, ctx.physicalCoreLogicalIds);
             if (rc != 0) return rc;
         }
         return 0;
     }
-    // AMD Raphael / TR5: Wr_ocvid(0x5aa = 1450) -> Wr_AMD_freq(ratio * 100) -> enableocmode()
-    const int freqMhz = targetRatio * 100;
+    // AMD Raphael / TR5: Wr_ocvid(0x5aa = 1450) -> Wr_AMD_freq(int(ratio * 100.0)) -> enableocmode()
+    // Supports fractional multipliers (e.g. 54.25 -> 5425 MHz, 54.5 -> 5450 MHz).
+    const int freqMhz = static_cast<int>(std::trunc(targetRatio * 100.0 + 1e-9));
+    res.appliedFreqMhz = freqMhz;
     res.opTrace.emplace_back("ratio:amd_ocvid_1450_freq_" + formatIntStr(freqMhz));
     if (ctx.sink) {
         const int rc = ctx.sink->writeAmdRatio(freqMhz, R84AffinityThread2Model::kAmdSafeOcVidMv);
         if (rc != 0) return rc;
     }
     return 0;
+}
+
+std::uint16_t encodePmbusVoutLinear16(int targetVcoreMv, int voutModeExponent) {
+    const int clampedExp = (voutModeExponent < -16) ? -16 : ((voutModeExponent > 0) ? 0 : voutModeExponent);
+    const double volts = static_cast<double>(targetVcoreMv) / 1000.0;
+    const double scaled = std::ldexp(volts, -clampedExp);
+    const int rounded = roundHalfAway(scaled);
+    if (rounded <= 0) return 0u;
+    if (rounded >= 65535) return 65535u;
+    return static_cast<std::uint16_t>(rounded);
 }
 
 int applyVcoreStep(R84AffinityThread2Model::HardwareContext &ctx,
@@ -311,11 +336,17 @@ int applyVcoreStep(R84AffinityThread2Model::HardwareContext &ctx,
         }
         return 0;
     }
-    // Intel ADL/RPL & AMD Raphael/TR5: VRM_PARENT::wr_vcore(mv)
+    // Intel ADL/RPL & AMD Raphael/TR5: VRM_PARENT::wr_vcore(mv) via controller-specific sink,
+    // or PMBus Linear16 VOUT_COMMAND (0x0021) encoded using VOUT_MODE exponent (NEVER raw mV!).
     res.opTrace.emplace_back("vcore:vrm_mv_" + formatIntStr(targetVcoreMv));
+    if (ctx.sink) {
+        const int sinkRc = ctx.sink->writeVcoreMv(targetVcoreMv);
+        if (sinkRc != -ENOTSUP) return sinkRc;
+    }
     if (ctx.vrm) {
-        const R8VrmTransferResult wr =
-            ctx.vrm->writeWord(0x0021u, static_cast<std::uint16_t>(targetVcoreMv));
+        const std::uint16_t voutLinear16 =
+            encodePmbusVoutLinear16(targetVcoreMv, ctx.vrmVoutModeExponent);
+        const R8VrmTransferResult wr = ctx.vrm->writeWord(0x0021u, voutLinear16);
         if (wr.error != 0) return wr.error;
         if (wr.resumeError != 0) return wr.resumeError;
     }
@@ -368,7 +399,10 @@ int applyBclkStep(R84AffinityThread2Model::HardwareContext &ctx,
         }
         return 0;
     }
-    // AMD Raphael / TR5: eclkMode 0 -> RW_MMIO_AMD::set_bclk; 1 -> fd1; else fd0 + Scratch1
+    // AMD Raphael / TR5 (Affinity_Thread2::run 0x6d1050:515-530):
+    //   eclkMode == 0 -> RW_MMIO_AMD::set_bclk + Wr_Scratch0 + Wr_Scratch1
+    //   eclkMode == 1 -> wr_cg_bclk_fd1 + Wr_Scratch0 + Wr_Scratch1
+    //   eclkMode >= 2 -> wr_cg_bclk_fd0 + Wr_Scratch1
     if (ctx.eclkMode == 0) {
         if (!ctx.amdMmio) {
             // Fixes TR5 ES NULL-deref of global affinity_amdio (never SIGSEGV!)
@@ -379,15 +413,25 @@ int applyBclkStep(R84AffinityThread2Model::HardwareContext &ctx,
                 : "AMD MMIO clock handle is absent; aborted BCLK write safely";
             return -ENODEV;
         }
-        res.opTrace.emplace_back("bclk:amd_mmio_" + formatDoubleCompact(bclkMhz));
-        return ctx.amdMmio->setBclk(bclkMhz);
+        res.opTrace.emplace_back("bclk:amd_mmio_scratch0_scratch1_" + formatDoubleCompact(bclkMhz));
+        int rc = ctx.amdMmio->setBclk(bclkMhz);
+        if (rc != 0) return rc;
+        if (ctx.sink) {
+            rc = ctx.sink->writeAmdScratch(0, bclkMhz);
+            if (rc != 0) return rc;
+            rc = ctx.sink->writeAmdScratch(1, bclkMhz);
+            if (rc != 0) return rc;
+        }
+        return 0;
     }
     if (ctx.eclkMode == 1) {
-        res.opTrace.emplace_back("bclk:amd_fd1_" + formatDoubleCompact(bclkMhz));
+        res.opTrace.emplace_back("bclk:amd_fd1_scratch0_scratch1_" + formatDoubleCompact(bclkMhz));
         if (ctx.sink) {
             int rc = ctx.sink->writeClockGenBclkFd1(bclkMhz);
             if (rc != 0) return rc;
             rc = ctx.sink->writeAmdScratch(0, bclkMhz);
+            if (rc != 0) return rc;
+            rc = ctx.sink->writeAmdScratch(1, bclkMhz);
             if (rc != 0) return rc;
         }
         return 0;
@@ -631,10 +675,22 @@ void decodeR84S07PfMonitor(const Json &inputs,
     const R84S07Mode mode = parseModeField(inputs);
     R84PfVrmInputs in;
     in.vrmCode = capture_json::uint(inputs.at("vrm_code"), 255u);
-    in.vrmVoltageV = inputs.has("vrm_voltage_v") ? parseJsonDouble(inputs.at("vrm_voltage_v")) : 1.25;
+    if (inputs.has("vrm_voltage_mv")) {
+        in.vrmVoltageMv = parseJsonDouble(inputs.at("vrm_voltage_mv"));
+    } else if (inputs.has("vrm_voltage_v")) {
+        in.vrmVoltageMv = parseJsonDouble(inputs.at("vrm_voltage_v")) * 1000.0;
+    } else {
+        in.vrmVoltageMv = 1250.0;
+    }
     in.vrmPowerW = inputs.has("vrm_power_w") ? parseJsonDouble(inputs.at("vrm_power_w")) : 180.0;
     in.vrmTempC = inputs.has("vrm_temp_c") ? parseJsonDouble(inputs.at("vrm_temp_c")) : 52.0;
-    in.sioVcoreV = inputs.has("sio_vcore_v") ? parseJsonDouble(inputs.at("sio_vcore_v")) : 1.24;
+    if (inputs.has("sio_vcore_mv")) {
+        in.sioVcoreMv = parseJsonDouble(inputs.at("sio_vcore_mv"));
+    } else if (inputs.has("sio_vcore_v")) {
+        in.sioVcoreMv = parseJsonDouble(inputs.at("sio_vcore_v")) * 1000.0;
+    } else {
+        in.sioVcoreMv = 1240.0;
+    }
 
     const R84MainWindow2Model mw = R84MainWindow2Model::createMode1(1, in.vrmCode, mode);
     const R84PfVrmReading reading = evaluatePfVrmReading(in, mode);
@@ -646,7 +702,7 @@ void decodeR84S07PfMonitor(const Json &inputs,
     addField(result, "would_exit_process", "Legacy Would Exit(0)",
              mw.wouldExitProcess() ? "true" : "false");
     addField(result, "driver_tag", "VRM Driver", reading.driverTag);
-    addField(result, "voltage_v", "Voltage (V)", formatDoubleCompact(reading.voltageV));
+    addField(result, "voltage_mv", "Voltage (mV)", formatDoubleCompact(reading.voltageMv));
 }
 
 void decodeR84S07DynamicVClamp(const Json &inputs,
@@ -1249,6 +1305,23 @@ R84CurveBounds computeCurveBounds(const std::vector<std::vector<R84Point2D>> &cu
     return b;
 }
 
+R84CurveBounds padCurveBounds(const R84CurveBounds &bounds,
+                              double padMinX,
+                              double padMaxX,
+                              double padMinY,
+                              double padMaxY,
+                              double minSpan) {
+    R84CurveBounds out = bounds;
+    const double guard = (minSpan > 0.0 && std::isfinite(minSpan)) ? minSpan : 0.001;
+    out.minX += padMinX;
+    out.maxX += padMaxX;
+    out.minY += padMinY;
+    out.maxY += padMaxY;
+    out.spanX = (out.maxX - out.minX < guard) ? guard : (out.maxX - out.minX);
+    out.spanY = (out.maxY - out.minY < guard) ? guard : (out.maxY - out.minY);
+    return out;
+}
+
 std::array<double, 5> computeFiveTicks(double minVal, double maxVal) {
     const double span = maxVal - minVal;
     return {{
@@ -1445,16 +1518,17 @@ R84MWindow4Model::R84MWindow4Model(const std::vector<std::vector<R84Point2D>> &c
 R84Point2D R84MWindow4Model::showPos(double sceneX, double sceneY) {
     plot_.view().onMouseMove(sceneX, sceneY);
     const R84Point2D d = sceneToData(R84Point2D(sceneX, sceneY), bounds_, plotW_, plotH_);
-    lastReadout_ = xLabel_ + ": " + formatDoubleCompact(d.x) + ", " +
-                   yLabel_ + ": " + formatDoubleCompact(d.y);
+    // Exact mwindow4::show_pos (0x930e70): "<yLabel> : <y>\n<xLabel> : <x>"
+    lastReadout_ = yLabel_ + " : " + formatDoubleCompact(d.y) + "\n" +
+                   xLabel_ + " : " + formatDoubleCompact(d.x);
     return d;
 }
 
 R84Point2D R84MWindow4Model::showPos2(double sceneX, double sceneY) {
     plot_.view().onMousePress(sceneX, sceneY);
     const R84Point2D d = sceneToData(R84Point2D(sceneX, sceneY), bounds_, plotW_, plotH_);
-    lastReadout_ = xLabel_ + ": " + formatDoubleCompact(d.x) + ", " +
-                   yLabel_ + ": " + formatDoubleCompact(d.y);
+    lastReadout_ = yLabel_ + " : " + formatDoubleCompact(d.y) + "\n" +
+                   xLabel_ + " : " + formatDoubleCompact(d.x);
     return d;
 }
 
@@ -1496,6 +1570,7 @@ R84MWindow5Model::R84MWindow5Model(const std::vector<std::vector<R84Point2D>> &c
     if (legacyWitness_ && mode_ == R84S07Mode::FaithfulElfReplay) {
         legacyWitness_->mwindow5Closed = false;
     }
+    markerActive_.fill(false);
     for (std::size_t i = 0; i < kMarkerCount; ++i) {
         markerData_[i] = R84Point2D(bounds_.minX, bounds_.minY);
         markerScene_[i] = R84Point2D(0.0, 0.0);
@@ -1517,11 +1592,64 @@ void R84MWindow5Model::onWheel(int delta) {
     updatePos();
 }
 
+void R84MWindow5Model::appendTracePoint(const R84Point2D &dataPt) {
+    if (!std::isfinite(dataPt.x) || !std::isfinite(dataPt.y)) return;
+    tracePoints_.push_back(dataPt);
+    if (tracePoints_.size() > kMaxLiveTracePoints) {
+        std::vector<R84Point2D> decimated;
+        decimated.reserve((tracePoints_.size() + 1u) / 2u);
+        for (std::size_t i = 0; i < tracePoints_.size(); i += 2u) {
+            decimated.push_back(tracePoints_[i]);
+        }
+        tracePoints_.swap(decimated);
+    }
+}
+
 void R84MWindow5Model::updatePos() {
+    // Expand bounds by +/-50 (X) / +/-25 (Y) for any active marker outside current bounds,
+    // applying zero-fallback (x==0 -> 245.0, y==0 -> 500.0) matching ELF mwindow5::update_pos (0x939340).
+    for (std::size_t i = 0; i < kMarkerCount; ++i) {
+        if (!markerActive_[i]) continue;
+        const double mx = (markerData_[i].x == 0.0) ? kZeroFallbackX : markerData_[i].x;
+        const double my = (markerData_[i].y == 0.0) ? kZeroFallbackY : markerData_[i].y;
+        bool boundsChanged = false;
+        if (mx < bounds_.minX) { bounds_.minX = mx - 50.0; boundsChanged = true; }
+        if (mx > bounds_.maxX) { bounds_.maxX = mx + 50.0; boundsChanged = true; }
+        if (my < bounds_.minY) { bounds_.minY = my - 25.0; boundsChanged = true; }
+        if (my > bounds_.maxY) { bounds_.maxY = my + 25.0; boundsChanged = true; }
+        if (boundsChanged) {
+            bounds_.spanX = std::max(0.001, bounds_.maxX - bounds_.minX);
+            bounds_.spanY = std::max(0.001, bounds_.maxY - bounds_.minY);
+        }
+    }
+
     plot_.setSceneRect(R84Rect2D(0.0, 0.0, plotW_, plotH_));
     const double half = kMarkerDiameter * 0.5;
+    std::vector<R84Point2D> placed;
+    placed.reserve(kMarkerCount);
+
     for (std::size_t i = 0; i < kMarkerCount; ++i) {
-        const R84Point2D sc = dataToScene(markerData_[i], bounds_, plotW_, plotH_);
+        double mx = markerData_[i].x;
+        double my = markerData_[i].y;
+        if (markerActive_[i]) {
+            if (mx == 0.0) mx = kZeroFallbackX;
+            if (my == 0.0) my = kZeroFallbackY;
+        }
+        R84Point2D sc = dataToScene(R84Point2D(mx, my), bounds_, plotW_, plotH_);
+        if (markerActive_[i]) {
+            // Staggered 10.0 px boundary clamp for markers 0..7 when outside viewport
+            const double stagger = 10.0 * static_cast<double>(i);
+            if (sc.x < 0.0) sc.x = std::min(plotW_, stagger);
+            else if (sc.x > plotW_) sc.x = std::max(0.0, plotW_ - stagger);
+            if (sc.y < 0.0) sc.y = std::min(plotH_, stagger);
+            else if (sc.y > plotH_) sc.y = std::max(0.0, plotH_ - stagger);
+
+            // De-overlap active markers 0..7 via exact check_xy (0x933b30)
+            if (i < 8u) {
+                checkXyDeoverlap(sc.x, sc.y, placed);
+                placed.push_back(sc);
+            }
+        }
         markerScene_[i] = R84Point2D(sc.x - half, sc.y - half);
     }
     ++updatePosCount_;
@@ -1529,7 +1657,13 @@ void R84MWindow5Model::updatePos() {
 
 bool R84MWindow5Model::setMarkerDataPosition(std::size_t index, const R84Point2D &dataPt) {
     if (index >= kMarkerCount) return false;
+    markerActive_[index] = true;
     markerData_[index] = dataPt;
+    if (index == 0u) {
+        const double mx = (dataPt.x == 0.0) ? kZeroFallbackX : dataPt.x;
+        const double my = (dataPt.y == 0.0) ? kZeroFallbackY : dataPt.y;
+        appendTracePoint(R84Point2D(mx, my));
+    }
     updatePos();
     return true;
 }
@@ -1558,12 +1692,13 @@ R84MWindow6Model::R84MWindow6Model(const std::vector<std::vector<R84Point2D>> &c
     : mode_(mode),
       legacyWitness_(legacyWitness),
       closed_(false),
+      markerActive_(false),
       closedSignalCount_(0u),
       updatePosCount_(0u),
       viewportW_(1200.0),
       viewportH_(800.0),
-      plotW_(1200.0),
-      plotH_(800.0),
+      plotW_(1200.0 * kViewportScale),
+      plotH_(800.0 * kViewportScale),
       title_(labels.size() > 0u ? labels[0] : std::string("mwindow6")),
       bounds_(computeCurveBounds(curves, 0.001)),
       markerData_(bounds_.minX, bounds_.minY),
@@ -1577,8 +1712,8 @@ R84MWindow6Model::R84MWindow6Model(const std::vector<std::vector<R84Point2D>> &c
 void R84MWindow6Model::onResize(double viewportW, double viewportH) {
     viewportW_ = viewportW > 1.0 ? viewportW : 1.0;
     viewportH_ = viewportH > 1.0 ? viewportH : 1.0;
-    plotW_ = viewportW_;
-    plotH_ = viewportH_;
+    plotW_ = viewportW_ * kViewportScale;
+    plotH_ = viewportH_ * kViewportScale;
     updatePos();
 }
 
@@ -1587,16 +1722,52 @@ void R84MWindow6Model::onWheel(int delta) {
     updatePos();
 }
 
+void R84MWindow6Model::appendTracePoint(const R84Point2D &dataPt) {
+    if (!std::isfinite(dataPt.x) || !std::isfinite(dataPt.y)) return;
+    tracePoints_.push_back(dataPt);
+    if (tracePoints_.size() > kMaxLiveTracePoints) {
+        std::vector<R84Point2D> decimated;
+        decimated.reserve((tracePoints_.size() + 1u) / 2u);
+        for (std::size_t i = 0; i < tracePoints_.size(); i += 2u) {
+            decimated.push_back(tracePoints_[i]);
+        }
+        tracePoints_.swap(decimated);
+    }
+}
+
 void R84MWindow6Model::updatePos() {
+    double mx = markerData_.x;
+    double my = markerData_.y;
+    if (markerActive_) {
+        if (mx == 0.0) mx = kZeroFallbackX;
+        if (my == 0.0) my = kZeroFallbackY;
+        bool boundsChanged = false;
+        if (mx < bounds_.minX) { bounds_.minX = mx - 50.0; boundsChanged = true; }
+        if (mx > bounds_.maxX) { bounds_.maxX = mx + 50.0; boundsChanged = true; }
+        if (my < bounds_.minY) { bounds_.minY = my - 25.0; boundsChanged = true; }
+        if (my > bounds_.maxY) { bounds_.maxY = my + 25.0; boundsChanged = true; }
+        if (boundsChanged) {
+            bounds_.spanX = std::max(0.001, bounds_.maxX - bounds_.minX);
+            bounds_.spanY = std::max(0.001, bounds_.maxY - bounds_.minY);
+        }
+    }
     plot_.setSceneRect(R84Rect2D(0.0, 0.0, plotW_, plotH_));
     const double half = kMarkerDiameter * 0.5;
-    const R84Point2D sc = dataToScene(markerData_, bounds_, plotW_, plotH_);
+    R84Point2D sc = dataToScene(R84Point2D(mx, my), bounds_, plotW_, plotH_);
+    if (markerActive_) {
+        sc.x = clampDouble(sc.x, 0.0, plotW_);
+        sc.y = clampDouble(sc.y, 0.0, plotH_);
+    }
     markerScene_ = R84Point2D(sc.x - half, sc.y - half);
     ++updatePosCount_;
 }
 
 void R84MWindow6Model::setMarkerDataPosition(const R84Point2D &dataPt) {
+    markerActive_ = true;
     markerData_ = dataPt;
+    const double mx = (dataPt.x == 0.0) ? kZeroFallbackX : dataPt.x;
+    const double my = (dataPt.y == 0.0) ? kZeroFallbackY : dataPt.y;
+    appendTracePoint(R84Point2D(mx, my));
     updatePos();
 }
 
@@ -1632,7 +1803,7 @@ R84MWindow7Model::R84MWindow7Model(const std::vector<std::vector<R84Point2D>> &c
       xLabel_(labels.size() > 1u ? labels[1] : std::string("X")),
       yLabel_(labels.size() > 2u ? labels[2] : std::string("Y")),
       statusInfo_(statusInfo),
-      bounds_(computeCurveBounds(curves, 0.001)),
+      bounds_(padCurveBounds(computeCurveBounds(curves, 0.001), -50.0, 50.0, -25.0, 50.0)),
       dragging_(false),
       dragCurveIndex_(-1),
       dragIndicatorVisible_(false),
@@ -1723,7 +1894,8 @@ void R84MWindow7Model::updatexy(const std::vector<R84Point2D> &dataPoints) {
 }
 
 void R84MWindow7Model::updateLines(const std::vector<std::vector<R84Point2D>> &curves) {
-    bounds_ = computeCurveBounds(curves, 0.001);
+    // Exact mwindow7::update_lines (0x65fb70:176-183): X +/- 50.0, Y -25.0 / +50.0 padding
+    bounds_ = padCurveBounds(computeCurveBounds(curves, 0.001), -50.0, 50.0, -25.0, 50.0);
     if (curves.size() != curveVisible_.size()) {
         curveVisible_.resize(curves.size(), true);
         ellipseTopLefts_.resize(curves.size(), R84Point2D(-5.0, -5.0));
@@ -1814,9 +1986,9 @@ bool R84MWindow7Model::isClosed() const {
 R84ThreadParseResult parseThreadIdList(const std::string &text, unsigned logicalCpuCount) {
     R84ThreadParseResult res;
     res.legacyOobOverReadAvoided = true;
-    if (logicalCpuCount == 0u) {
+    if (logicalCpuCount == 0u || logicalCpuCount > kR84MaxLogicalCpus) {
         res.error = -EINVAL;
-        res.detail = "logicalCpuCount must be >= 1";
+        res.detail = "logicalCpuCount must be in [1, 4096]";
         return res;
     }
     const std::string trimmed = trimAscii(text);
@@ -2038,7 +2210,13 @@ void R84AffinityThread1Model::submitAsync(const JobSnapshot &job,
         hasResult_ = false;
     }
     worker_ = std::thread([this, job, backend, mode]() {
-        const R84AffinityApplyResult r = executeSync(job, backend, mode);
+        R84AffinityApplyResult r;
+        try {
+            r = executeSync(job, backend, mode);
+        } catch (...) {
+            r.error = -EIO;
+            r.detail = "Unhandled exception in Affinity_Thread1 worker";
+        }
         {
             std::lock_guard<std::mutex> lock(mu_);
             lastResult_ = r;
@@ -2086,19 +2264,16 @@ R84OcProfileResult R84AffinityThread2Model::executeSync(const R84OcProfileReques
         return res;
     }
 
-    int targetRatio = ctx.currentRatio;
+    double targetRatio = static_cast<double>(ctx.currentRatio);
+    int targetRatioInt = ctx.currentRatio;
     if (req.hasRatio) {
-        if (!std::isfinite(req.ratio) || req.ratio <= 0.0) {
+        if (!std::isfinite(req.ratio) || req.ratio < 1.0) {
             res.error = -EINVAL;
-            res.detail = "Invalid target ratio";
+            res.detail = "Invalid target ratio (must be >= 1.0)";
             return res;
         }
-        targetRatio = static_cast<int>(std::floor(req.ratio));
-        if (targetRatio <= 0) {
-            res.error = -EINVAL;
-            res.detail = "Target ratio must be >= 1";
-            return res;
-        }
+        targetRatio = req.ratio;
+        targetRatioInt = static_cast<int>(std::floor(req.ratio));
     }
 
     int targetVcore = ctx.currentVcoreMv;
@@ -2127,7 +2302,7 @@ R84OcProfileResult R84AffinityThread2Model::executeSync(const R84OcProfileReques
     //     apply VCore BEFORE Ratio to prevent undervolt crash on step-up.
     //   - Decreasing/equal Ratio & non-increasing VCore:
     //     apply Ratio BEFORE VCore.
-    const bool upshift = (req.hasRatio && targetRatio > ctx.currentRatio) ||
+    const bool upshift = (req.hasRatio && targetRatio > static_cast<double>(ctx.currentRatio)) ||
                          (req.hasVcore && targetVcore > ctx.currentVcoreMv);
     res.vcoreBeforeRatio = upshift;
 
@@ -2148,7 +2323,7 @@ R84OcProfileResult R84AffinityThread2Model::executeSync(const R84OcProfileReques
                 res.detail = "Ratio write failed on upshift";
                 return res;
             }
-            ctx.currentRatio = targetRatio;
+            ctx.currentRatio = targetRatioInt;
         }
     } else {
         if (req.hasRatio) {
@@ -2158,7 +2333,7 @@ R84OcProfileResult R84AffinityThread2Model::executeSync(const R84OcProfileReques
                 res.detail = "Ratio write failed on downshift";
                 return res;
             }
-            ctx.currentRatio = targetRatio;
+            ctx.currentRatio = targetRatioInt;
         }
         if (req.hasVcore) {
             const int rc = applyVcoreStep(ctx, targetVcore, res);
@@ -2182,6 +2357,10 @@ R84OcProfileResult R84AffinityThread2Model::executeSync(const R84OcProfileReques
     }
 
     res.appliedRatio = ctx.currentRatio;
+    res.appliedRatioExact = req.hasRatio ? targetRatio : static_cast<double>(ctx.currentRatio);
+    if (!req.hasRatio) {
+        res.appliedFreqMhz = ctx.currentRatio * 100;
+    }
     res.appliedVcoreMv = ctx.currentVcoreMv;
     res.detail = "OC profile applied";
     return res;
@@ -2198,11 +2377,16 @@ void R84AffinityThread2Model::submitAsync(const R84OcProfileRequest &req,
     }
     worker_ = std::thread([this, req, ctx, mode]() {
         R84OcProfileResult r;
-        if (!ctx) {
-            r.error = -EINVAL;
-            r.detail = "Null HardwareContext";
-        } else {
-            r = executeSync(req, *ctx, mode);
+        try {
+            if (!ctx) {
+                r.error = -EINVAL;
+                r.detail = "Null HardwareContext";
+            } else {
+                r = executeSync(req, *ctx, mode);
+            }
+        } catch (...) {
+            r.error = -EIO;
+            r.detail = "Unhandled exception in Affinity_Thread2 worker";
         }
         {
             std::lock_guard<std::mutex> lock(mu_);
@@ -2274,9 +2458,26 @@ R84AffinityApplyResult R84AffinitySession::applyDumpAffinity(const std::string &
         res.detail = "Failed to enumerate processes";
         return res;
     }
+    // Build all-logical-CPUs mask to restore exempt target process (affinity::on_start_2_clicked 0x6d28f0:156-188).
+    R84CpuMask allCpusMask;
+    const std::size_t allWords = (static_cast<std::size_t>(logicalCpuCount_) + 63u) / 64u;
+    allCpusMask.maskWords.assign(allWords, 0u);
+    allCpusMask.cpuIds.reserve(logicalCpuCount_);
+    for (unsigned c = 0u; c < logicalCpuCount_; ++c) {
+        allCpusMask.cpuIds.push_back(c);
+        allCpusMask.maskWords[static_cast<std::size_t>(c / 64u)] |= (UINT64_C(1) << (c % 64u));
+    }
+
     for (std::size_t i = 0; i < procs.size(); ++i) {
         if (namesMatchProcess(procs[i].name, exemptProcessName)) {
+            const int resetRc = backend->setProcessAffinity(procs[i].pid, allCpusMask);
+            if (resetRc != 0) {
+                res.error = resetRc;
+                res.detail = "Failed to reset exempt process affinity for PID " + formatUintStr(procs[i].pid);
+                return res;
+            }
             ++res.skippedProcesses;
+            res.resetExemptPids.push_back(procs[i].pid);
             continue;
         }
         const int rc = backend->setProcessAffinity(procs[i].pid, parsed.mask);
@@ -2499,7 +2700,7 @@ R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in, R84S07Mode mode) 
     case 1u:
         out.driverTag = "vrm1405";
         out.stopBrCalled = true;
-        out.voltageV = in.vrmVoltageV;
+        out.voltageMv = in.vrmVoltageMv;
         out.powerW = in.vrmPowerW;
         out.tempC = in.vrmTempC;
         break;
@@ -2507,19 +2708,19 @@ R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in, R84S07Mode mode) 
         out.driverTag = "vrm2971";
         out.stopEcCalled = true;
         out.stopBrCalled = true;
-        out.voltageV = in.vrmVoltageV;
+        out.voltageMv = in.vrmVoltageMv;
         out.powerW = in.vrmPowerW;
         out.tempC = in.vrmTempC;
         break;
     case 5u:
         out.driverTag = "vrm6926";
-        out.voltageV = in.boardUseSioVcoreFlag23b ? (in.sioVcoreV * 1.11) : in.vrmVoltageV;
+        out.voltageMv = in.boardUseSioVcoreFlag23b ? (in.sioVcoreMv * 1.11) : in.vrmVoltageMv;
         out.powerW = in.vrmPowerW;
         out.tempC = in.vrmTempC;
         break;
     case 6u:
         out.driverTag = "vrm132";
-        out.voltageV = in.boardUseSioVcoreFlag23c ? in.sioVcoreV : in.vrmVoltageV;
+        out.voltageMv = in.boardUseSioVcoreFlag23c ? in.sioVcoreMv : in.vrmVoltageMv;
         out.powerW = in.vrmPowerW;
         out.tempC = in.vrmTempC;
         break;
@@ -2527,13 +2728,13 @@ R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in, R84S07Mode mode) 
     case 10u:
     case 11u:
         out.driverTag = "sio_vcore+vrm_parent";
-        out.voltageV = in.sioVcoreV;
+        out.voltageMv = in.sioVcoreMv;
         out.powerW = in.vrmPowerW;
         out.tempC = in.vrmTempC;
         break;
     default:
         out.driverTag = (in.vrmCode == 0x13u) ? "vrm_parent_0x13_half_v" : "vrm_parent";
-        out.voltageV = (in.vrmCode == 0x13u) ? (in.vrmVoltageV * 0.5) : in.vrmVoltageV;
+        out.voltageMv = (in.vrmCode == 0x13u) ? (in.vrmVoltageMv * 0.5) : in.vrmVoltageMv;
         out.powerW = in.vrmPowerW;
         out.tempC = in.vrmTempC;
         break;
@@ -2583,8 +2784,8 @@ R84DynamicVClampCurves decodeDynamicVClampEcBank3(R8EcTransport &ec,
     out.vMinCurve.reserve(101u);
     for (int t = 0; t <= 100; ++t) {
         const double td = static_cast<double>(t);
-        double vmax = out.vMaxBaselineMv;
-        double vmin = out.vMinBaselineMv;
+        double vmax;
+        double vmin;
         if (td <= tCold) {
             vmax = out.vMaxBaselineMv;
             vmin = vMinCold;
@@ -2677,14 +2878,15 @@ R84MainWindow2Model R84MainWindow2Model::createMode1(int ctorModeArg,
             mw.checkboxVisible_[i] = true;
             mw.checkboxChecked_[i] = true;
         }
-        // Exact PF Monitor axes (0x921f00..0x9226c0):
-        // X: [0, 10] 5 ticks; V: [-5, 10]; P: [-5, 300]; Temps: [0, 200]; Freqs: [0, 6000].
+        // Exact PF Monitor axes (0x921615..0x921a12, .rodata 0x168595a..0x1685992):
+        // All voltages in mV! X: [0, 10] 5 ticks; V: [0, 2000] mV; P: [-5, 300] W;
+        // Temps: [0, 200] C; Freqs: [0, 6000] MHz.
         mw.chart_.group(0).axis1 = R84AxisModel("Time", 0.0, 10.0, 5, true);
-        mw.chart_.group(0).axis2 = R84AxisModel("Voltage", -5.0, 10.0, 5, true);
+        mw.chart_.group(0).axis2 = R84AxisModel("Voltage in mV", 0.0, 2000.0, 5, true);
         mw.chart_.group(0).s1.name = "Voltage";
-        mw.chart_.group(1).axis2 = R84AxisModel("Power", -5.0, 300.0, 5, true);
+        mw.chart_.group(1).axis2 = R84AxisModel("Power in W", -5.0, 300.0, 5, true);
         mw.chart_.group(1).s1.name = "Power";
-        mw.chart_.group(2).axis2 = R84AxisModel("VRM Temp", 0.0, 200.0, 5, true);
+        mw.chart_.group(2).axis2 = R84AxisModel("Temperature in C", 0.0, 200.0, 5, true);
         mw.chart_.group(2).s1.name = "VRM Temp";
         mw.chart_.group(3).axis2 = R84AxisModel("Core Freq in MHz", 0.0, 6000.0, 5, true);
         mw.chart_.group(3).s1.name = "Avg Core Freq";
@@ -2692,9 +2894,9 @@ R84MainWindow2Model R84MainWindow2Model::createMode1(int ctorModeArg,
         mw.chart_.group(4).s1.name = "Slowest Core";
         mw.chart_.group(5).axis2 = R84AxisModel("Core Freq in MHz", 0.0, 6000.0, 5, true);
         mw.chart_.group(5).s1.name = "Fastest Core";
-        mw.chart_.group(6).axis2 = R84AxisModel("Core Temp", 0.0, 200.0, 5, true);
-        mw.chart_.group(6).s1.name = "Avg CoreTemp";
-        mw.chart_.group(7).axis2 = R84AxisModel("Core Temp", 0.0, 200.0, 5, true);
+        mw.chart_.group(6).axis2 = R84AxisModel("Temperature in C", 0.0, 200.0, 5, true);
+        mw.chart_.group(6).s1.name = "Avg Core Temp";
+        mw.chart_.group(7).axis2 = R84AxisModel("Temperature in C", 0.0, 200.0, 5, true);
         mw.chart_.group(7).s1.name = "Hottest Core Temp";
 
         if (vrmCode == 0u) {
@@ -2713,11 +2915,13 @@ R84MainWindow2Model R84MainWindow2Model::createMode1(int ctorModeArg,
         return mw;
     }
 
-    // Ctor 1b (mode != 1): Cores Scaling static 7-curve benchmark chart.
+    // Ctor 1b (mode != 1): Cores Scaling static 7-curve benchmark chart (n = 1..69 @ 6500 MHz,
+    // exact ELF x87 f80 empirical formulas verified at 0x91ffd0..0x920410 & .rodata 0x1685b60..0x1685bc0).
     mw.windowMode_ = R84MainWindow2Mode::CoresScaling;
     mw.windowTitle_ = "Cores Scaling";
-    mw.chart_.setTitle("Cores Scaling");
-    mw.chart_.group(0).axis1 = R84AxisModel("Num Cores", 1.0, 64.0, 5, true);
+    mw.chart_.setTitle("Number of Cores Scaling");
+    mw.chart_.group(0).axis1 = R84AxisModel("Num Cores", 1.0, 69.0, 5, true);
+    mw.chart_.group(0).axis2 = R84AxisModel("Normalized Score", 0.0, 100.0, 5, true);
     static const char *kBenchmarks[7] = {
         "CineBench R11.5",
         "CineBench R15",
@@ -2730,6 +2934,37 @@ R84MainWindow2Model R84MainWindow2Model::createMode1(int ctorModeArg,
     for (std::size_t i = 0; i < 7u; ++i) {
         mw.staticSeriesNames_.emplace_back(kBenchmarks[i]);
         mw.chart_.group(i).s1.name = kBenchmarks[i];
+        mw.chart_.group(i).s1.points.reserve(kCoresScalingPoints);
+    }
+    for (std::size_t ni = 1u; ni <= kCoresScalingPoints; ++ni) {
+        const long double n = static_cast<long double>(ni);
+        const long double x = n * 6500.0L;
+        const long double s = std::sqrt(n);
+        const long double inv = 1.0L / n;
+
+        const long double y0 = (-90.39443488L - n * 2.290435156L) + x * 0.000897551L +
+                               87.62173744L + s * 1.9733659L;
+        const long double y1 = (-6021.293597L - n * 118.4467295L) + x * 0.064993225L +
+                               5623.509712L + s * 311.4766626L;
+        const long double y2 = (x * 0.21121912L - 191786.166228L) + n * 1436.065514L +
+                               167696.1144L + s * 18820.24771L;
+        const long double y3 = (88.0216429L - n * 1.317703942L) + x * 0.000210056L -
+                               87.21510281L + inv * 880.615878L;
+        const long double y4 = (1.440149617L - n * 0.030489013L) + x * 6.25e-06L -
+                               1.33913083L + inv * 11.51232608L;
+        const long double y5 = (40.0387414L - n * 2.283698028L) + x * 0.000367087L -
+                               38.66902945L + inv * 372.8773903L;
+        const long double y6 = (-42.39942578L - n * 0.111449321L) + x * 0.000463452L +
+                               41.54211516L + s * 0.645174366L;
+
+        const double nd = static_cast<double>(ni);
+        mw.chart_.group(0).s1.points.emplace_back(nd, static_cast<double>(y0));
+        mw.chart_.group(1).s1.points.emplace_back(nd, static_cast<double>(y1));
+        mw.chart_.group(2).s1.points.emplace_back(nd, static_cast<double>(y2));
+        mw.chart_.group(3).s1.points.emplace_back(nd, static_cast<double>(y3));
+        mw.chart_.group(4).s1.points.emplace_back(nd, static_cast<double>(y4));
+        mw.chart_.group(5).s1.points.emplace_back(nd, static_cast<double>(y5));
+        mw.chart_.group(6).s1.points.emplace_back(nd, static_cast<double>(y6));
     }
     return mw;
 }
@@ -2851,7 +3086,7 @@ int R84MainWindow2Model::tickPfMonitor(const R84PfVrmInputs &vrmIn,
     // Checkbox-to-group mapping mirrors Ui_mainwindow2 (checkBox..checkBox_8).
     // Note: checkBox_7/8 are Avg/Hottest CoreTemp; checkBox_4/5/6 are Avg/Slowest/Fastest Freq.
     const double values[8] = {
-        vrm.voltageV,
+        vrm.voltageMv,
         vrm.powerW,
         vrm.tempC,
         avgFreqMhz,
@@ -2860,9 +3095,37 @@ int R84MainWindow2Model::tickPfMonitor(const R84PfVrmInputs &vrmIn,
         avgCoreTempC,
         hottestCoreTempC
     };
+    // 205-sample sliding X-axis [max(0, t-200), t+5] + dynamic per-channel Y auto-ranging
+    // matching mainwindow2::handleTimeout (0x91c520:141, 1311-1318).
+    chart_.group(0).axis1.minVal = std::max(0.0, t - 200.0);
+    chart_.group(0).axis1.maxVal = t + 5.0;
+
     for (std::size_t i = 0; i < 8u; ++i) {
-        chart_.group(i).s1.visible = checkboxChecked_[i];
-        chart_.group(i).s1.points.emplace_back(t, values[i]);
+        R84ChartGroup &grp = chart_.group(i);
+        grp.s1.visible = checkboxChecked_[i];
+        grp.s1.points.emplace_back(t, values[i]);
+        while (grp.s1.points.size() > kPfMonitorWindowSamples) {
+            grp.s1.points.erase(grp.s1.points.begin());
+        }
+        double lo = grp.s1.points[0].y;
+        double hi = grp.s1.points[0].y;
+        for (std::size_t p = 1u; p < grp.s1.points.size(); ++p) {
+            if (grp.s1.points[p].y < lo) lo = grp.s1.points[p].y;
+            if (grp.s1.points[p].y > hi) hi = grp.s1.points[p].y;
+        }
+        if (i == 0u) {
+            grp.axis2.minVal = lo - 50.0;
+            grp.axis2.maxVal = hi + 100.0;
+        } else if (i == 1u) {
+            grp.axis2.minVal = std::max(-5.0, lo - 10.0);
+            grp.axis2.maxVal = hi + 20.0;
+        } else if (i == 2u || i == 6u || i == 7u) {
+            grp.axis2.minVal = std::max(0.0, lo - 5.0);
+            grp.axis2.maxVal = hi + 10.0;
+        } else {
+            grp.axis2.minVal = std::max(0.0, lo - 100.0);
+            grp.axis2.maxVal = hi + 100.0;
+        }
     }
     return 0;
 }
@@ -2883,8 +3146,11 @@ R84DynamicVClampSample R84MainWindow2Model::tickDynamicVClamp(const std::string 
                                                               double sioVcoreMv) {
     const R84DynamicVClampSample sample = evaluateDynamicVClampSample(
         isAmd_, boardProduct, amdTsi0TempC, intelPkgTempC, sioVcoreMv, vclampCurves_);
+    // Exact mainwindow2::handlevclamp (0x925f50..0x926260): 3-point +/-0.2 C / +/-1.0 mV crosshair
     chart_.group(2).s1.points.clear();
+    chart_.group(2).s1.points.emplace_back(sample.tempC - 0.2, sample.voltageMv - 1.0);
     chart_.group(2).s1.points.emplace_back(sample.tempC, sample.voltageMv);
+    chart_.group(2).s1.points.emplace_back(sample.tempC + 0.2, sample.voltageMv + 1.0);
     return sample;
 }
 

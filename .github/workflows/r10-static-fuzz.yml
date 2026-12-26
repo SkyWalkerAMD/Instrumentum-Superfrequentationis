@@ -1,0 +1,244 @@
+name: R10 static analysis, sanitizer fuzz and selftests
+on:
+  push:
+    paths:
+      - 'gui/core/**'
+      - 'gui/platform/**'
+      - 'gui/tests/r10_parser_fuzz_*_test.cpp'
+      - 'cli/r8*'
+      - 'cli/r9*'
+      - 'analysis/tools/*.py'
+      - 'analysis/tools/requirements-*.txt'
+      - '.github/workflows/r10-static-fuzz.yml'
+  pull_request:
+    paths:
+      - 'gui/core/**'
+      - 'gui/platform/**'
+      - 'gui/tests/r10_parser_fuzz_*_test.cpp'
+      - 'cli/r8*'
+      - 'cli/r9*'
+      - 'analysis/tools/*.py'
+      - 'analysis/tools/requirements-*.txt'
+      - '.github/workflows/r10-static-fuzz.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r10-static-fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cppcheck:
+    name: Static Analysis (cppcheck)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install cppcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cppcheck
+          cppcheck --version
+      - name: Run high-signal cppcheck across R8/R9 core and CLI sources
+        run: |
+          set -euo pipefail
+          mkdir -p build/r10-static
+          shopt -s nullglob
+          targets=(
+            gui/core/r8*.cpp
+            gui/core/r9*.cpp
+            cli/r8*.cpp
+            cli/r9*.cpp
+          )
+          if [ "${#targets[@]}" -eq 0 ]; then
+            echo "ERROR: No R8/R9 C++ translation units matched." >&2
+            exit 1
+          fi
+          echo "Analyzing ${#targets[@]} translation units with cppcheck..."
+          # Clean suppressions target third-party/system/Qt lookup noise and
+          # verified intentional FaithfulElfReplay parity witnesses only;
+          # real defects (uninit members, OOB, leaks, UB shifts) fail CI.
+          cppcheck \
+            --std=c++11 \
+            --language=c++ \
+            --platform=unix64 \
+            -j "$(nproc)" \
+            --enable=warning,performance,portability \
+            --error-exitcode=1 \
+            --inline-suppr \
+            -I gui/core \
+            -I gui \
+            -I cli \
+            -I port/hal \
+            -I port/abi \
+            -D__linux__=1 \
+            -DOCTOOL_VERSION=\"2.0.1\" \
+            --suppress=missingIncludeSystem \
+            --suppress=missingInclude \
+            --suppress=unmatchedSuppression \
+            --suppress=passedByValue \
+            --suppress=unusedFunction \
+            --suppress=duplicateExpression:gui/core/r84_s02a_board_vrm.cpp \
+            --suppress=knownConditionTrueFalse:gui/core/r8_intel_gaps.cpp \
+            --template='{file}:{line}:{column}: [{severity}:{id}] {message}' \
+            "${targets[@]}" 2>&1 | tee build/r10-static/cppcheck.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-cppcheck-log
+          path: build/r10-static/cppcheck.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  sanitizer-fuzz:
+    name: ASan + UBSan Parser Fuzz Smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure and build octool_core with ASan + UBSan
+        run: |
+          set -euo pipefail
+          cmake -S gui/core -B build/sanitized-fuzz -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all' \
+            -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
+          cmake --build build/sanitized-fuzz --target octool_core --parallel "$(nproc)"
+      - name: Build and run R10 parser fuzz smoke suites under ASan + UBSan
+        run: |
+          set -euo pipefail
+          mkdir -p build/sanitized-fuzz/logs
+          export ASAN_OPTIONS='detect_leaks=1:abort_on_error=1:strict_string_checks=1:detect_stack_use_after_return=1'
+          export UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=1'
+
+          ctest_list="$(ctest --test-dir build/sanitized-fuzz -N || true)"
+          ran=0
+          skipped=0
+
+          for suite in r10_parser_fuzz_a r10_parser_fuzz_b; do
+            src="gui/tests/${suite}_test.cpp"
+            if [ ! -f "$src" ]; then
+              echo "[SKIP] $src not present yet"
+              skipped=$((skipped + 1))
+              continue
+            fi
+
+            if grep -Eq "Test #[0-9]+:[[:space:]]+${suite}(_core|_test)?$" <<< "$ctest_list"; then
+              echo "[CMAKE] Building and running wired target ${suite}_test via CTest..."
+              cmake --build build/sanitized-fuzz --target "${suite}_test" --parallel "$(nproc)"
+              ctest --test-dir build/sanitized-fuzz \
+                -R "^${suite}(_core|_test)?$" \
+                --no-tests=error \
+                --output-on-failure | tee "build/sanitized-fuzz/logs/${suite}.log"
+            else
+              echo "[STANDALONE] Compiling $src against sanitized liboctool_core.a..."
+              bin="build/sanitized-fuzz/${suite}_test"
+              c++ -std=c++11 -O1 -g -UNDEBUG -Wall -Wextra -Werror \
+                -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all \
+                -I gui/core "$src" build/sanitized-fuzz/liboctool_core.a -pthread \
+                -o "$bin"
+              "$bin" 2>&1 | tee "build/sanitized-fuzz/logs/${suite}.log"
+            fi
+            ran=$((ran + 1))
+          done
+
+          echo "ASan+UBSan parser fuzz summary: ran=${ran}, skipped=${skipped}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-sanitizer-fuzz-logs
+          path: |
+            build/sanitized-fuzz/logs/*.log
+            build/sanitized-fuzz/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  python-selftests:
+    name: Python REA / Lockstep / Kmod / Firmware Selftests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Python emulation/analysis dependencies
+        run: |
+          set -euo pipefail
+          python3 -m pip install --no-cache-dir --target build/reference-tools \
+            -r analysis/tools/requirements-emulation.txt
+      - name: Compile-check and run all CI-safe analysis/tools --selftest scripts
+        run: |
+          set -euo pipefail
+          mkdir -p build/r10-selftest-logs
+          PYTHONPATH="$PWD/build/reference-tools" PYTHONDONTWRITEBYTECODE=1 python3 -B - <<'PY'
+          import ast
+          import os
+          import py_compile
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          tools_dir = Path("analysis/tools")
+          log_dir = Path("build/r10-selftest-logs")
+          log_dir.mkdir(parents=True, exist_ok=True)
+
+          required_baseline = {
+              "firmware-granite-pm241-sweep.py",
+              "firmware-wrx90-8051-deep.py",
+              "replay-r9-board-vrm.py",
+              "replay-r9-cpu-mem.py",
+              "replay-r9-delta46-i3c.py",
+          }
+
+          def declares_selftest(path: Path) -> bool:
+              source = path.read_text(encoding="utf-8", errors="replace")
+              tree = ast.parse(source, filename=str(path))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Constant) and node.value == "--selftest":
+                      return True
+              return False
+
+          discovered = []
+          for script in sorted(tools_dir.glob("*.py")):
+              if declares_selftest(script):
+                  discovered.append(script)
+
+          names = {p.name for p in discovered}
+          missing = sorted(required_baseline - names)
+          if missing:
+              raise SystemExit(f"ERROR: Missing required baseline --selftest scripts: {missing}")
+
+          print(f"Discovered {len(discovered)} CI-safe --selftest scripts under analysis/tools/:")
+          failures = []
+          for script in discovered:
+              py_compile.compile(str(script), doraise=True)
+              proc = subprocess.run(
+                  [sys.executable, "-B", str(script), "--selftest"],
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+                  text=True,
+                  encoding="utf-8",
+                  errors="replace",
+                  timeout=180,
+              )
+              (log_dir / f"{script.stem}.log").write_text(proc.stdout, encoding="utf-8")
+              status = "PASS" if proc.returncode == 0 else f"FAIL(rc={proc.returncode})"
+              print(f"  [{status}] {script.as_posix()}", flush=True)
+              if proc.returncode != 0:
+                  print(proc.stdout[-2000:], flush=True)
+                  failures.append((script.as_posix(), proc.returncode))
+
+          if failures:
+              raise SystemExit(f"FAILED selftests ({len(failures)}/{len(discovered)}): {failures}")
+          print(f"ALL {len(discovered)} analysis/tools --selftest scripts PASSED.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-python-selftest-logs
+          path: build/r10-selftest-logs/*.log
+          if-no-files-found: warn
+          retention-days: 7

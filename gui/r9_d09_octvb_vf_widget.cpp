@@ -318,7 +318,7 @@ R9D09OctvbVfPanel::~R9D09OctvbVfPanel() {
 void R9D09OctvbVfPanel::setLiveContext(const R9PanelLiveContext &ctx) {
     stopLiveTrace();
     ctx_ = ctx;
-    if (ctx.suppressDialogs) {
+    if (ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
         suppressDialogs_ = true;
     }
     if (cpuSpin_) {
@@ -335,7 +335,7 @@ void R9D09OctvbVfPanel::setConfirmHook(R9ConfirmHook hook) {
 }
 
 void R9D09OctvbVfPanel::setSuppressDialogs(bool suppress) {
-    suppressDialogs_ = suppress;
+    suppressDialogs_ = suppress || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
 }
 
 void R9D09OctvbVfPanel::setDefaultConfirmWhenSuppressed(bool allow) {
@@ -1334,13 +1334,27 @@ bool R9D09OctvbVfPanel::applyOctvbBoost() {
     // Apply boosted turbo ratio limits to hardware (matching cli/r9_d09_cmd.cpp).
     core::R8LowLevelBus &bus = *ctx_.transports.lowLevel;
     if (gen == core::S05IntelGen::NovaLake) {
+        std::vector<int> curRatios;
+        std::vector<int> curCounts;
+        const int getTrlRc = core::s05GetNvlOcTurboRatioLimits(bus, false, cu, curRatios, curCounts);
+        if (getTrlRc != 0) {
+            setStatus(QStringLiteral("octvb-boost NVL TRL read failed: %1").arg(errnoSummary(getTrlRc)), true);
+            return false;
+        }
         std::vector<int> paddedRatios = plan.newTrlRatios;
         while (paddedRatios.size() < 8u) {
             paddedRatios.push_back(paddedRatios.empty() ? 0 : paddedRatios.back());
         }
-        std::vector<int> paddedCounts;
+        bool hasLiveCounts = false;
+        for (std::size_t i = 0; i < curCounts.size(); ++i) {
+            if (curCounts[i] > 0) {
+                hasLiveCounts = true;
+                break;
+            }
+        }
+        std::vector<int> paddedCounts = hasLiveCounts ? curCounts : std::vector<int>();
         paddedCounts.reserve(8u);
-        for (std::size_t i = 0; i < 8u; ++i) {
+        for (std::size_t i = paddedCounts.size(); i < 8u; ++i) {
             paddedCounts.push_back(static_cast<int>(i + 1u));
         }
         const int setTrlRc = core::s05SetNvlOcTurboRatioLimits(bus, false, cu, paddedRatios, paddedCounts);
@@ -1352,6 +1366,15 @@ bool R9D09OctvbVfPanel::applyOctvbBoost() {
         const int w1adRc = bus.msrWrite(0u, kMsrTurboRatioLimit, packOctetRatios(plan.newTrlRatios));
         if (w1adRc != 0) {
             setStatus(QStringLiteral("octvb-boost MSR 0x1AD write failed: %1").arg(errnoSummary(w1adRc)), true);
+            return false;
+        }
+    }
+
+    if (!plan.newPerCoreRatios.empty()) {
+        const int pcRc = core::s05WritePerCoreRatioLimits(
+            bus, gen, cu, coreIds, plan.newPerCoreRatios, mode);
+        if (pcRc != 0) {
+            setStatus(QStringLiteral("octvb-boost per-core ratio write failed: %1").arg(errnoSummary(pcRc)), true);
             return false;
         }
     }
@@ -1553,8 +1576,33 @@ bool R9D09OctvbVfPanel::computeDieSenseProposal() {
     const int targetMv = dieSenseTargetMvSpin_->value();
 
     std::vector<core::DieSenseProposalRow> proposal;
+    core::DieSenseModelParams model;
+    if (ctx_.transports.hasLowLevel()) {
+        core::R8LowLevelBus &bus = *ctx_.transports.lowLevel;
+        if (currentGen() == core::S05IntelGen::NovaLake) {
+            std::vector<int> liveRatios;
+            std::vector<int> liveCounts;
+            if (core::s05GetNvlOcTurboRatioLimits(bus, false, currentComputeUnit(),
+                                                  liveRatios, liveCounts) == 0) {
+                for (std::size_t i = 0; i < liveRatios.size(); ++i) {
+                    if (liveRatios[i] > 0) {
+                        model.trlRatios = liveRatios;
+                        break;
+                    }
+                }
+            }
+        } else {
+            std::uint64_t raw1ad = 0u;
+            if (bus.msrRead(0u, kMsrTurboRatioLimit, raw1ad) == 0 && raw1ad != 0u) {
+                model.trlRatios.reserve(8u);
+                for (std::size_t i = 0; i < 8u; ++i) {
+                    model.trlRatios.push_back(static_cast<int>((raw1ad >> (i * 8u)) & 0xffu));
+                }
+            }
+        }
+    }
     const int rc = core::s05ComputeDieSenseProposal(vfPoints_, llcLevel, acLl, dcLl,
-                                                    selectedRow, targetMv, proposal);
+                                                    selectedRow, targetMv, proposal, &model);
     if (rc != 0) {
         setStatus(QStringLiteral("diesense-propose failed: %1").arg(errnoSummary(rc)), true);
         return false;
@@ -2641,9 +2689,10 @@ void R9D09OctvbVfPanel::onTraceConfigChanged() {
 void R9D09OctvbVfPanel::onAddOctvbRow() {
     if (!octvbTable_) return;
     const int row = octvbTable_->rowCount();
-    const bool isNvl = (currentGen() == core::S05IntelGen::NovaLake);
+    const bool zeroBased = (currentGen() == core::S05IntelGen::NovaLake ||
+                            currentGen() == core::S05IntelGen::ArrowLake);
     octvbTable_->insertRow(row);
-    octvbTable_->setItem(row, 0, makeEditableItem(QString::number(isNvl ? row : (row + 1))));
+    octvbTable_->setItem(row, 0, makeEditableItem(QString::number(zeroBased ? row : (row + 1))));
     octvbTable_->setItem(row, 1, makeEditableItem(QStringLiteral("55")));
     octvbTable_->setItem(row, 2, makeEditableItem(QStringLiteral("70")));
     octvbTable_->setItem(row, 3, makeEditableItem(QStringLiteral("1")));

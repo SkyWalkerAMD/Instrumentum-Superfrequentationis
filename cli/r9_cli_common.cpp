@@ -65,7 +65,7 @@ std::string r9HexString(std::uint64_t value, unsigned widthBytes) {
 }
 
 std::string r9ErrnoMessage(int err) {
-    const int e = (err < 0) ? -err : err;
+    const long long e = (err < 0) ? -static_cast<long long>(err) : static_cast<long long>(err);
     switch (e) {
     case 0: return std::string();
     case EINVAL: return "Invalid argument";

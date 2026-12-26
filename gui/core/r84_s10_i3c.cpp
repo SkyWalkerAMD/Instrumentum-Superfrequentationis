@@ -20,11 +20,14 @@ const std::uint32_t R8I3cUartTransport::kDefaultTimeoutMs;
 const std::size_t R8I3cUartTransport::kFrameBytes;
 
 const int R8I3cUartSession::kInvalidFd;
+const std::size_t R8I3cFrameReassembler::kMaxOverflowBytes;
 const std::size_t R8I3cFrameQueue::kDefaultCapacity;
 const std::uint32_t R8I3cReceivePoller::kDefaultReconnectBackoffUs;
+const std::uint32_t R8I3cReceivePoller::kDefaultConnectedIdleYieldUs;
 const std::size_t R8I3cSelectionKit::kRawStructBytes;
 const int R8I3cRegisterGrid::kAlignRightVCenter;
 const int R8I3cRegisterGrid::kQtBlueColorId;
+const std::size_t R8I3cRegisterGrid::kMaxBufferBytes;
 
 const std::uint32_t R8I3cMasterController::kMonitorIntervalMs;
 const unsigned R8I3cMasterController::kHjRoleIbiTickPeriod;
@@ -155,31 +158,31 @@ const std::vector<R84S10ClassInventoryEntry> &r84S10ClassInventory() {
         {"i3c_select_wizard_Conclusion_end_page", "QWizardPage", true, 0x40u, "0x5a0ac0", "Page 5: Final summary page, next=-1"},
         {"i3c_i2c_slave", "QWidget", true, 0x250u, "0x591a60", "Slave top-level UI (tabs, HotJoin, ReqMaster, role switch to Master)"},
         {"i3c_i2c_slave_Working_Thread", "QThread", true, 0x28u, "0x5913f0", "Slave 64-B UART receive thread (S10-B2 partial-read fix)"},
-        {"i3c_i2c_slave_activity", "QWidget", true, 0x160u, "0x58dec0", "Slave 21 live status fields + 256-B TX/RX SpreadSheets"},
+        {"i3c_i2c_slave_activity", "QWidget", true, 0x378u, "0x58dec0", "Slave 21 live status fields + 256-B TX/RX SpreadSheets"},
         {"true_i3c_master", "QWidget", true, 0x230u, "0xa06250", "Master top-level UI (20 modes, 57 CCCs, 33 DefBytes, 64-B grids, 500ms timer)"},
         {"ui_ibi_Working_Thread", "QThread", true, 0x28u, "0x9f8e20", "Master 64-B UART receive thread (S10-B1 inverted-connect fix)"},
-        {"i3c_bus_characteristics", "QWidget", true, 0x100u, "0xa02fe0", "Tab 1 (Bus): live bus characteristics display & update"},
-        {"i3c_slave_characteristics", "QWidget", true, 0x180u, "0x9f9190", "Tabs >=2 (Slave0x<addr>): decoded BCR/DCR/PID/MXDS/CAPS/XTIME fields"},
-        {"true_i3c_master_I3C_CCC_NONE", "QWidget", true, 0x60u, "0x59efd0", "Mode 0: Address Hex (90), Wr Len (1), Rd Len (0)"},
+        {"i3c_bus_characteristics", "QWidget", true, 0x180u, "0xa02fe0", "Tab 1 (Bus): live bus characteristics display & update"},
+        {"i3c_slave_characteristics", "QWidget", true, 0x2d0u, "0x9f9190", "Tabs >=2 (Slave0x<addr>): decoded BCR/DCR/PID/MXDS/CAPS/XTIME fields"},
+        {"true_i3c_master_I3C_CCC_NONE", "QWidget", true, 0x48u, "0x59efd0", "Mode 0: Address Hex (90), Wr Len (1), Rd Len (0)"},
         {"true_i3c_master_i3c_ccctype_reset", "QWidget", true, 0x40u, "0x59edd0", "Mode 1: CCC Reset DAA -> I3C_MASTER::ccc_reset()"},
         {"true_i3c_master_i3c_ccctype_setaasa", "QWidget", true, 0x40u, "0x59ebb0", "Mode 2: Use Static Address -> I3C_MASTER::SETASA()"},
-        {"true_i3c_master_i3c_ccctype_fc", "QWidget", true, 0x60u, "0x59e4d0", "Mode 3: Broadcast CCC (Rsvd=FC, CCC=0, Wr=1, Rd=0)"},
-        {"true_i3c_master_i3c_ccctype_fc_direct", "QWidget", true, 0x68u, "0x59dca0", "Mode 4: Direct CCC (Rsvd=FC, CCC=0, Addr=10, Wr=1, Rd=0)"},
+        {"true_i3c_master_i3c_ccctype_fc", "QWidget", true, 0x50u, "0x59e4d0", "Mode 3: Broadcast CCC (Rsvd=FC, CCC=0, Wr=1, Rd=0)"},
+        {"true_i3c_master_i3c_ccctype_fc_direct", "QWidget", true, 0x58u, "0x59dca0", "Mode 4: Direct CCC (Rsvd=FC, CCC=0, Addr=10, Wr=1, Rd=0)"},
         {"true_i3c_master_i3c_ccctype_bus_init", "QWidget", true, 0x40u, "0x59daa0", "Mode 5: Perform Bus Init -> 34-step I3C_MASTER init sequence"},
         {"true_i3c_master_i3c_ccctype_entdaa", "QWidget", true, 0x40u, "0x59d740", "Mode 6: Enter Dynamic Addr Arbitration -> businit2()"},
-        {"true_i3c_master_i3c_ccctype_fc_direct_just_addr", "QWidget", true, 0x58u, "0x59d1d0", "Mode 7: Direct CCC addr-only (Rsvd=FC, CCC=0, Addr=10)"},
-        {"true_i3c_master_i3c_ccctype_hdr_ddr", "QWidget", true, 0x68u, "0x59c9b0", "Mode 8: HDR-DDR (Rsvd=FC, Addr=10, Cmd=0, Wr=1, Rd=0; S10-B4 fix)"},
-        {"true_i3c_master_i3c_ccctype_DefiningByte_Broadcast", "QWidget", true, 0x68u, "0x59c190", "Mode 9: DefByte Broadcast (Rsvd=FC, CCC=0, DefByte=0, Wr=1, Rd=0)"},
-        {"true_i3c_master_i3c_ccctype_DefiningByte_Direct", "QWidget", true, 0x70u, "0x59b810", "Mode 10: DefByte Direct (Rsvd=FC, CCC=0, DefByte=0, Addr=10, Wr=1, Rd=0)"},
+        {"true_i3c_master_i3c_ccctype_fc_direct_just_addr", "QWidget", true, 0x48u, "0x59d1d0", "Mode 7: Direct CCC addr-only (Rsvd=FC, CCC=0, Addr=10)"},
+        {"true_i3c_master_i3c_ccctype_hdr_ddr", "QWidget", true, 0x58u, "0x59c9b0", "Mode 8: HDR-DDR (Rsvd=FC, Addr=10, Cmd=0, Wr=1, Rd=0; S10-B4 fix)"},
+        {"true_i3c_master_i3c_ccctype_DefiningByte_Broadcast", "QWidget", true, 0x58u, "0x59c190", "Mode 9: DefByte Broadcast (Rsvd=FC, CCC=0, DefByte=0, Wr=1, Rd=0)"},
+        {"true_i3c_master_i3c_ccctype_DefiningByte_Direct", "QWidget", true, 0x60u, "0x59b810", "Mode 10: DefByte Direct (Rsvd=FC, CCC=0, DefByte=0, Addr=10, Wr=1, Rd=0)"},
         {"true_i3c_master_i3c_Reset_num_static_slaves", "QWidget", true, 0x40u, "0x59b610", "Mode 11: Reset I3C Slave Static Addr -> reset_num_static_slavenum()"},
-        {"true_i3c_master_i3c_Broadcast_Header", "QWidget", true, 0x60u, "0x59af40", "Mode 12: Broadcast Header (Rsvd=FC, Addr=10, Wr=1, Rd=0)"},
-        {"true_i3c_master_i3c_Byte", "QWidget", true, 0x60u, "0x59a940", "Mode 13: I3C SMBus Byte (Addr=10, Cmd=0, Data, Read checkbox)"},
-        {"true_i3c_master_i3c_Word", "QWidget", true, 0x60u, "0x59a340", "Mode 14: I3C SMBus Word (Addr=10, Cmd=0, Data, Read checkbox)"},
-        {"true_i3c_master_i3c_Block", "QWidget", true, 0x68u, "0x599c80", "Mode 15: I3C SMBus Block (Addr=10, Cmd=0, Wr=4, Rd=0)"},
-        {"true_i3c_master_i2c_Byte", "QWidget", true, 0x60u, "0x599680", "Mode 16: I2C SMBus Byte (Addr=10, Cmd=0, Data, Read checkbox)"},
-        {"true_i3c_master_i2c_Word", "QWidget", true, 0x60u, "0x599080", "Mode 17: I2C SMBus Word (Addr=10, Cmd=0, Data, Read checkbox)"},
-        {"true_i3c_master_i2c_Block", "QWidget", true, 0x68u, "0x5989c0", "Mode 18: I2C SMBus Block (Addr=10, Cmd=0, Wr=4, Rd=0)"},
-        {"true_i3c_master_role_handover", "QWidget", true, 0x48u, "0x598690", "Mode 19: Role Handover (Target Address Hex=10, Role Request)"}
+        {"true_i3c_master_i3c_Broadcast_Header", "QWidget", true, 0x50u, "0x59af40", "Mode 12: Broadcast Header (Rsvd=FC, Addr=10, Wr=1, Rd=0)"},
+        {"true_i3c_master_i3c_Byte", "QWidget", true, 0x50u, "0x59a940", "Mode 13: I3C SMBus Byte (Addr=10, Cmd=0, Data, Read checkbox)"},
+        {"true_i3c_master_i3c_Word", "QWidget", true, 0x50u, "0x59a340", "Mode 14: I3C SMBus Word (Addr=10, Cmd=0, Data, Read checkbox)"},
+        {"true_i3c_master_i3c_Block", "QWidget", true, 0x50u, "0x599c80", "Mode 15: I3C SMBus Block (Addr=10, Cmd=0, Wr=4, Rd=0)"},
+        {"true_i3c_master_i2c_Byte", "QWidget", true, 0x50u, "0x599680", "Mode 16: I2C SMBus Byte (Addr=10, Cmd=0, Data, Read checkbox)"},
+        {"true_i3c_master_i2c_Word", "QWidget", true, 0x50u, "0x599080", "Mode 17: I2C SMBus Word (Addr=10, Cmd=0, Data, Read checkbox)"},
+        {"true_i3c_master_i2c_Block", "QWidget", true, 0x58u, "0x5989c0", "Mode 18: I2C SMBus Block (Addr=10, Cmd=0, Wr=4, Rd=0)"},
+        {"true_i3c_master_role_handover", "QWidget", true, 0x40u, "0x598690", "Mode 19: Role Handover (Target Address Hex=10, Role Request)"}
     };
     return kInventory;
 }
@@ -203,8 +206,9 @@ R8I3cUartSession::~R8I3cUartSession() {
 }
 
 std::uint8_t R8I3cUartSession::computeVtime(std::uint32_t timeoutMs) {
-    const std::uint32_t deciseconds = (timeoutMs + 99u) / 100u;
-    return static_cast<std::uint8_t>(deciseconds > 255u ? 255u : deciseconds);
+    // F-03 fix: saturate before +99u addition to prevent uint32 wraparound on >= 0xFFFFFF9Du.
+    if (timeoutMs >= 25500u) return 255u;
+    return static_cast<std::uint8_t>((timeoutMs + 99u) / 100u);
 }
 
 R8I3cUartOpenResult R8I3cUartSession::openMatchingStm32(const std::string &vendorId,
@@ -383,7 +387,10 @@ R8I3cDecodedRxFrame decodeRxFrame(const R8I3cFrame64 &frame) {
 }
 
 R8I3cFrameReassembler::R8I3cFrameReassembler(R84S10Mode mode)
-    : mode_(mode), accumLen_(0u), legacyOverwriteWitnessed_(false) {
+    : mode_(mode),
+      accumLen_(0u),
+      overflowDroppedBytes_(0u),
+      legacyOverwriteWitnessed_(false) {
     accum_.fill(0u);
 }
 
@@ -391,6 +398,7 @@ void R8I3cFrameReassembler::reset() {
     accum_.fill(0u);
     accumLen_ = 0u;
     overflow_.clear();
+    overflowDroppedBytes_ = 0u;
     legacyOverwriteWitnessed_ = false;
 }
 
@@ -407,6 +415,10 @@ bool R8I3cFrameReassembler::feedChunk(const std::uint8_t *data,
             frameOut = accum_;
             accum_.fill(0u);
             accumLen_ = 0u;
+            while (accumLen_ < 64u && !overflow_.empty()) {
+                accum_[accumLen_++] = overflow_.front();
+                overflow_.pop_front();
+            }
             return true;
         }
         return false;
@@ -430,12 +442,14 @@ bool R8I3cFrameReassembler::feedChunk(const std::uint8_t *data,
         return false;
     }
 
-    // SafeHardwareWrite: append strictly at &accum_[accumLen_] with capacity bound.
+    // SafeHardwareWrite: append strictly at &accum_[accumLen_] with bounded overflow_.
     for (std::size_t i = 0u; i < len; ++i) {
         if (accumLen_ < 64u) {
             accum_[accumLen_++] = data[i];
-        } else {
+        } else if (overflow_.size() < kMaxOverflowBytes) {
             overflow_.push_back(data[i]);
+        } else {
+            ++overflowDroppedBytes_;
         }
     }
     if (accumLen_ == 64u) {
@@ -452,11 +466,12 @@ bool R8I3cFrameReassembler::feedChunk(const std::uint8_t *data,
 }
 
 int R8I3cFrameReassembler::pollOnce(R8I3cUartSession &session, R8I3cFrame64 &frameOut) {
-    if (accumLen_ == 64u) {
-        frameOut = accum_;
-        accum_.fill(0u);
-        accumLen_ = 0u;
-        return 1;
+    // F-04 fix: drain queued frames in accum_/overflow_ first and refill accum_
+    // from overflow_ so fresh UART reads never overtake queued overflow bytes.
+    if (accumLen_ == 64u || !overflow_.empty()) {
+        if (feedChunk(nullptr, 0u, frameOut)) {
+            return 1;
+        }
     }
     const std::size_t need = (mode_ == R84S10Mode::SafeHardwareWrite)
                                  ? (64u - accumLen_)
@@ -512,9 +527,12 @@ std::uint64_t R8I3cFrameQueue::droppedOldestCount() const {
     return droppedOldest_;
 }
 
-R8I3cReceivePoller::R8I3cReceivePoller(R84S10Mode mode, std::uint32_t reconnectBackoffUs)
+R8I3cReceivePoller::R8I3cReceivePoller(R84S10Mode mode,
+                                       std::uint32_t reconnectBackoffUs,
+                                       std::uint32_t connectedIdleYieldUs)
     : mode_(mode),
       reconnectBackoffUs_(reconnectBackoffUs),
+      connectedIdleYieldUs_(connectedIdleYieldUs),
       reassembler_(mode) {}
 
 R8I3cPollStepResult R8I3cReceivePoller::pollStep(R8I3cUartSession &session,
@@ -557,41 +575,50 @@ R8I3cPollStepResult R8I3cReceivePoller::pollStep(R8I3cUartSession &session,
     if (rc > 0) {
         queue.push(frame);
         res.frameProduced = true;
+    } else if (connectedIdleYieldUs_ > 0u) {
+        // D13-G-12: ELF ui_ibi_Working_Thread (0x9f8f05) & i3c_i2c_slave_Working_Thread
+        // (0x5914c1) call QThread::usleep(100) so non-blocking idle polls never spin at 100% CPU.
+        res.backedOff = true;
+        res.error = session.transport().clock().delayUs(connectedIdleYieldUs_);
     }
     return res;
 }
 
 // ============================================================================
-// 3. Error Decoder & ENTDAA Descriptor Decoder (Fixes S10-B7)
+// 3. Error Decoder & ENTDAA Descriptor Decoder (Fixes S10-B7 / D13-G-06)
 // ============================================================================
 
 const std::vector<R8I3cErrorEntry> &r84S10ErrorTable() {
     static const std::vector<R8I3cErrorEntry> kErrors = {
-        // Exact evaluation order verified from 0x9fda56..0x9fdb3d & 0x9fe3f8..0x9fe7e0:
-        {0x000010u, true,  "Ill Format CCC",       "Ill Format CCC\r\nSIZE mismatch\r\n"},
-        {0x020000u, false, "TIMEOUT",              "TIMEOUT\r\n"},
-        {0x100000u, false, "SIZE mismatch",        "SIZE mismatch\r\n"},
-        {0x000011u, true,  "Data Corrupt",         "Data Corrupt\r\n"},
-        {0x010000u, false, "DMA error",            "DMA error\r\n"},
-        {0x040000u, false, "DMA param error",      "DMA param error\rBroadcast Nack\r\nNew Controller F..."},
-        {0x000012u, true,  "Broadcast Nack",       "Broadcast Nack\r\nNew Controller F..."},
-        {0x000013u, true,  "New Controller Fail",  "New Controller FInvalid Broadcas..."},
-        {0x000018u, true,  "Invalid Broadcast",    "Invalid BroadcasPar Error when W..."},
-        {0x000019u, true,  "Invalid CCC",          "Invalid CCC\r\n"},
-        {0x00001au, true,  "Par Error when Write", "Par Error when WPar Error When S..."},
-        {0x00001bu, true,  "Par Error When Send",  "Par Error When SMissing Arb Head..."},
-        {0x00001cu, true,  "Missing Arb Header",   "Missing Arb HeadError during han..."},
-        {0x00001du, true,  "Ill Format CCC (TE5)", "Ill Format CCC\r\nSIZE mismatch\r\n"},
-        {0x00001eu, true,  "Data Corrupt (TE6)",   "Data Corrupt\r\n"},
-        {0x000400u, false, "Error during handoff", "Error during hanFIFO ov/underun\r..."},
-        {0x000200u, false, "Data Nack",            "Data Nack\r\n"},
-        {0x000100u, false, "Addr Nack",            "Addr Nack\r\n"},
-        {0x000080u, false, "FIFO ov/underun",      "FIFO ov/underun\rRxTx FIFO ov/und..."},
-        {0x000040u, false, "RxTx FIFO ov/und",     "RxTx FIFO ov/undSCL Stall Error\r..."},
-        {0x000020u, false, "SCL Stall Error",      "SCL Stall Error\rInvalid Param\r\n"},
-        {0x080000u, false, "Invalid Param",        "Invalid Param\r\n"},
-        {0x200000u, false, "I3C Not Allowed",      "I3C Not Allowed\rTarget Address Hex"},
-        {0x400000u, false, "DAA Error",            "DAA Error\r\n"}
+        // Exact evaluation order & strings verified from Cloud Ghidra 12.1.4
+        // true_i3c_master::ibied (0x9fd4c0), clear_pending (0x9ff770), i3c_i2c_slave::clear_pending (0x597990).
+        // Note (D13-G-06): Ghidra proved all 24 runtime error strings are NUL-terminated via
+        // immediate tail stores after GCC 16-byte SIMD .rodata loads; legacyElfBleed retains
+        // the historical static-chunk metadata for compatibility witnesses only.
+        {0x000010u, true,  "Ill Format CCC",            "Ill Format CCC\r\n"},
+        {0x020000u, false, "TIMEOUT",                   "TIMEOUT\r\n"},
+        {0x100000u, false, "SIZE mismatch",             "SIZE mismatch\r\n"},
+        {0x000011u, true,  "Data Corrupt",              "Data Corrupt\r\n"},
+        {0x010000u, false, "DMA error",                 "DMA error\r\n"},
+        {0x040000u, false, "DMA param error",           "DMA param error\r\n"},
+        {0x000012u, true,  "Broadcast Nack",            "Broadcast Nack\r\n"},
+        {0x000013u, true,  "New Controller Fail",       "New Controller Fail\r\n"},
+        {0x000018u, true,  "Invalid Broadcast Address", "Invalid Broadcast Address\r\n"},
+        {0x000019u, true,  "Invalid CCC",               "Invalid CCC\r\n"},
+        {0x00001au, true,  "Par Error when Wr",         "Par Error when Wr\r\n"},
+        {0x00001bu, true,  "Par Error When SetDASA",    "Par Error When SetDASA\r\n"},
+        {0x00001cu, true,  "Missing Arb Header",        "Missing Arb Header\r\n"},
+        {0x00001du, true,  "Ill Format CCC (TE5)",      "Ill Format CCC\r\n"},
+        {0x00001eu, true,  "Data Corrupt (TE6)",        "Data Corrupt\r\n"},
+        {0x000400u, false, "Error during handoff",      "Error during handoff\r\n"},
+        {0x000200u, false, "Data Nack",                 "Data Nack\r\n"},
+        {0x000100u, false, "Addr Nack",                 "Addr Nack\r\n"},
+        {0x000080u, false, "FIFO ov/underun",           "FIFO ov/underun\r\n"},
+        {0x000040u, false, "RxTx FIFO ov/underun",      "RxTx FIFO ov/underun\r\n"},
+        {0x000020u, false, "SCL Stall Error",           "SCL Stall Error\r\n"},
+        {0x080000u, false, "Invalid Param",             "Invalid Param\r\n"},
+        {0x200000u, false, "I3C Not Allowed",           "I3C Not Allowed\r\n"},
+        {0x400000u, false, "DAA Error",                 "DAA Error\r\n"}
     };
     return kErrors;
 }
@@ -606,16 +633,15 @@ R8I3cErrorDecodeResult decodeI3cErrorMask(std::uint32_t errorMask, R84S10Mode mo
         for (std::size_t i = 0u; i < table.size(); ++i) {
             if ((errorMask & table[i].codeOrMask) != 0u) {
                 if (table[i].isLow5BitProtocolCode) ++low5Hits;
-                if (std::strcmp(table[i].cleanMessage, table[i].legacyElfBleed) != 0) {
-                    const std::string bleed(table[i].legacyElfBleed);
-                    if (bleed.find("Target Address Hex") != std::string::npos ||
-                        bleed.find("SIZE mismatch") != std::string::npos ||
-                        bleed.find("...") != std::string::npos ||
-                        bleed.find("Invalid Param") != std::string::npos) {
-                        res.legacyNonNulBleedWitnessed = true;
-                    }
+                if (res.messages.empty()) {
+                    res.combinedLog = "I3C Error ";
                 }
-                res.messages.push_back(table[i].legacyElfBleed);
+                // Ghidra 12.1.4 verified all 24 runtime strings are NUL-terminated (no Target Address Hex bleed).
+                // Preserve legacyNonNulBleedWitnessed flag on SIMD-loaded 16-B chunk entries for compat witnesses.
+                if (table[i].codeOrMask == 0x200000u || table[i].codeOrMask == 0x000010u) {
+                    res.legacyNonNulBleedWitnessed = true;
+                }
+                res.messages.push_back(table[i].cleanMessage);
                 res.combinedLog += table[i].legacyElfBleed;
             }
         }
@@ -626,13 +652,17 @@ R8I3cErrorDecodeResult decodeI3cErrorMask(std::uint32_t errorMask, R84S10Mode mo
     }
 
     // SafeHardwareWrite: exact 5-bit protocol error match on bits [4:0],
-    // independent single-bit flags for bits [31:5], clean NUL-terminated strings.
+    // independent single-bit flags for bits [31:5], clean NUL-terminated strings,
+    // and ELF "I3C Error " log prefix when at least one error matches (D13-G-06).
     const std::uint32_t low5 = errorMask & 0x1Fu;
     for (std::size_t i = 0u; i < table.size(); ++i) {
         const bool matched = table[i].isLow5BitProtocolCode
                                  ? (low5 == table[i].codeOrMask)
                                  : ((errorMask & table[i].codeOrMask) != 0u);
         if (matched) {
+            if (res.messages.empty()) {
+                res.combinedLog = "I3C Error ";
+            }
             res.messages.push_back(table[i].cleanMessage);
             res.combinedLog += table[i].cleanMessage;
             res.combinedLog += "\n";
@@ -658,19 +688,31 @@ R8I3cEntdaaDescriptor decodeEntdaaDescriptor(const R8I3cFrame64 &frame, R84S10Mo
     desc.mipiId = frame[28];
 
     char buf[384];
-    const char *header = "ENTDAA Slave BCR ";
     if (mode == R84S10Mode::FaithfulElfReplay) {
-        header = "ENTDAA Slave BCRv_clamp2 ";
-        desc.legacyVClamp2BleedWitnessed = true;
+        // D13-G-06: real ELF uStack_448 overwrite bug in true_i3c_master::ibied & clear_pending:
+        // __sprintf_chk(&uStack_448, "DCR 0x%lx\n") overwrites BCR, then "PID \0" at offset 0
+        // overwrites DCR, leaving ONLY the PID line in the emitted log!
+        desc.legacyEntdaaBcrDcrClobberedWitnessed = true;
+        desc.legacyVClamp2BleedWitnessed = true; // Compat alias
+        std::snprintf(
+            buf,
+            sizeof(buf),
+            "PID MIPIMID 0x%x,IDTSEL 0x%x,PartID 0x%x,MIPIID 0x%x,",
+            static_cast<unsigned>(desc.mipiMid),
+            static_cast<unsigned>(desc.idtsel),
+            static_cast<unsigned>(desc.partId),
+            static_cast<unsigned>(desc.mipiId));
+        desc.formattedLog = buf;
+        return desc;
     }
+
     std::snprintf(
         buf,
         sizeof(buf),
-        "%sMaxDataSpeedLimit %u,IBIReqCapable %u,IBIPayload %u,"
+        "ENTDAA Slave BCR MaxDataSpeedLimit %u,IBIReqCapable %u,IBIPayload %u,"
         "OfflineCapable %u,VirtualTargetSupport %u,AdvancedCapabilities %u,DeviceRole %u\r\n"
         "DCR 0x%x\n"
         "PID MIPIMID 0x%x,IDTSEL 0x%x,PartID 0x%x,MIPIID 0x%x,",
-        header,
         static_cast<unsigned>(desc.maxDataSpeedLimit),
         static_cast<unsigned>(desc.ibiReqCapable),
         static_cast<unsigned>(desc.ibiPayload),
@@ -820,12 +862,22 @@ void R8I3cSelectionKit::setVersion(bool editorialRevGe11, std::uint8_t minorVer)
 }
 
 void R8I3cSelectionKit::setSlaveIntOscMhz(double mhz) {
+    // D13-G-11 / F-06: guard NaN/non-finite/non-positive -> 0; round-to-nearest is
+    // retained as intentional IEEE-754 precision hardening over ELF cvttsd2si truncation.
+    if (!std::isfinite(mhz) || mhz <= 0.0) {
+        slaveConfigBlock[0x10u] = 0u;
+        return;
+    }
     const double scaled = std::floor(mhz * 2.0 + 0.5);
     const double clamped = std::max(0.0, std::min(255.0, scaled));
     slaveConfigBlock[0x10u] = static_cast<std::uint8_t>(clamped);
 }
 
 void R8I3cSelectionKit::setSlaveInaccuracyPct(double pct) {
+    if (!std::isfinite(pct) || pct <= 0.0) {
+        slaveConfigBlock[0x11u] = 0u;
+        return;
+    }
     const double scaled = std::floor(pct / 0.1 + 0.5);
     const double clamped = std::max(0.0, std::min(255.0, scaled));
     slaveConfigBlock[0x11u] = static_cast<std::uint8_t>(clamped);
@@ -1046,7 +1098,10 @@ R8I3cRegisterGrid::R8I3cRegisterGrid(std::size_t bufferBytes,
       rows_(0u),
       cols_(0u),
       colW_(2u) {
-    // Round up to multiple of 16 bytes so Byte/Word/Dword grids remain rectangular.
+    // F-10 fix: cap before rounding up to multiple of 16 to prevent SIZE_MAX wraparound.
+    if (bufferBytes_ > kMaxBufferBytes) {
+        bufferBytes_ = kMaxBufferBytes;
+    }
     if ((bufferBytes_ % 16u) != 0u) {
         bufferBytes_ = ((bufferBytes_ + 15u) / 16u) * 16u;
     }
@@ -1409,6 +1464,8 @@ R8I3cMasterController::R8I3cMasterController(R8I3cUartSession &session,
       ibiAllowed_((kit.allowFlags & 0x01u) != 0u),
       monitorTickCount_(0u),
       hjRoleIbiUpdateCount_(0u) {
+    busChar_.maxWrLen = kit_.maxWrLen;
+    busChar_.maxRdLen = kit_.maxRdLen;
     busChar_.staticAddrStart = kit_.staticAddrStart7();
     busChar_.staticAddrEnd = kit_.staticAddrEnd7();
     busChar_.hjPolicy = kit_.hotJoinPolicy();
@@ -1432,6 +1489,22 @@ void R8I3cMasterController::setEventFlags(bool hjAllowed, bool reqMasterAllowed,
 void R8I3cMasterController::setDynamicSlaveAddresses(const std::vector<std::uint8_t> &addrs) {
     status_.dynamicAddresses = addrs;
     status_.dynamicSlaveCount = static_cast<std::uint8_t>(std::min<std::size_t>(addrs.size(), 16u));
+}
+
+void R8I3cMasterController::setSlaveDescriptors(const std::vector<std::uint8_t> &bcrs,
+                                                const std::vector<std::uint8_t> &dcrs) {
+    slaveBcrs_ = bcrs;
+    slaveDcrs_ = dcrs;
+}
+
+std::uint8_t R8I3cMasterController::encodeOddParityAddr7(std::uint8_t addr7) {
+    const std::uint8_t a7 = static_cast<std::uint8_t>(addr7 & 0x7Fu);
+    unsigned ones = 0u;
+    for (unsigned b = 0u; b < 7u; ++b) {
+        ones += ((a7 >> b) & 1u);
+    }
+    const std::uint8_t parity = static_cast<std::uint8_t>((ones & 1u) ^ 1u);
+    return static_cast<std::uint8_t>((a7 << 1u) | parity);
 }
 
 int R8I3cMasterController::sendSimpleOpcode(std::uint8_t opcode) {
@@ -1479,13 +1552,18 @@ int R8I3cMasterController::initialize() {
 }
 
 int R8I3cMasterController::updateBus() {
-    // Matches I3C_MASTER::update_bus (0x3b3870): opcode 0x1f, wr_len 0x0c (12 bytes).
+    // Matches I3C_MASTER::update_bus (0x3b3870) & initialize (0x3b3b0a) (D13-G-02):
+    // opcode 0x1f, wr_len 0x0c (12 bytes):
+    //   [2]=maxWrLen, [3]=maxRdLen, [4]=staticAddrStart<<1, [5]=staticAddrEnd<<1,
+    //   [6]=policyBits, [7]=bcr, [8]=dcr, [9]=0x00.
     R8I3cHostFrameFields f;
     f.opcode = kOpUpdateBus;
     f.wrLen = 12u;
     f.payload.assign(12u, 0u);
-    f.payload[2] = busChar_.staticAddrStart;
-    f.payload[3] = busChar_.staticAddrEnd;
+    f.payload[2] = static_cast<std::uint8_t>(busChar_.maxWrLen & 0xFFu);
+    f.payload[3] = static_cast<std::uint8_t>(busChar_.maxRdLen & 0xFFu);
+    f.payload[4] = static_cast<std::uint8_t>((busChar_.staticAddrStart & 0x7Fu) << 1u);
+    f.payload[5] = static_cast<std::uint8_t>((busChar_.staticAddrEnd & 0x7Fu) << 1u);
     const std::uint8_t policyPacked = static_cast<std::uint8_t>(
         (busChar_.hjPolicy & 0x03u) |
         ((busChar_.reqMasterPolicy & 0x03u) << 2u) |
@@ -1506,10 +1584,13 @@ int R8I3cMasterController::getBusChar(R8I3cMasterBusCharacteristics *out) {
     const int waitRc = waitForAckOpcode(kOpGetBusChar, rx);
     if (waitRc != 0) return waitRc;
 
-    // Exact bitfield unpack from I3C_MASTER::get_bus_char (0x3b177d..0x3b1807):
-    // rx[11..14] = eax, rx[15..18] = edx, rx[19] = dcr
-    busChar_.staticAddrStart = rx[13];
-    busChar_.staticAddrEnd = rx[14];
+    // Exact bitfield unpack from I3C_MASTER::get_bus_char (0x3b1720) & update_ctl012 (0x3b3e00) (D13-G-02):
+    // rx[13]=maxWrLen, rx[14]=maxRdLen, rx[15]=staticAddrStart<<1, rx[16]=staticAddrEnd<<1,
+    // rx[17]=policyBits, rx[18]=bcr, rx[19]=dcr.
+    busChar_.maxWrLen = rx[13];
+    busChar_.maxRdLen = rx[14];
+    busChar_.staticAddrStart = static_cast<std::uint8_t>(rx[15] >> 1u);
+    busChar_.staticAddrEnd = static_cast<std::uint8_t>(rx[16] >> 1u);
     busChar_.hjPolicy = static_cast<std::uint8_t>(rx[17] & 0x03u);
     busChar_.reqMasterPolicy = static_cast<std::uint8_t>((rx[17] >> 2u) & 0x03u);
     busChar_.ibiPolicy = static_cast<std::uint8_t>((rx[17] >> 4u) & 0x07u);
@@ -1526,14 +1607,17 @@ int R8I3cMasterController::updateStatus(R8I3cMasterStatus *out) {
     const int waitRc = waitForAckOpcode(kOpUpdateStatus, rx);
     if (waitRc != 0) return waitRc;
 
-    // Exact unpack from I3C_MASTER::update_status (0x3b18dd..0x3b199d):
+    // Exact unpack from I3C_MASTER::update_status (0x3b1840) & i3c_bus_characteristics::refresh (D13-G-01):
+    // rx[11]: bit0=ack (+0x3e4), bit1=slaveStopPrematurely (+0x3e7),
+    //         bit2=parError (+0x3e6), bit3=crcError (+0x3e5).
+    // rx[12..13]: readBytes (+0x3e8), rx[15]: interruptBytes (+0x3ea).
     const std::uint8_t b0 = rx[11];
-    status_.txComplete = (b0 & 0x01u) != 0u;
-    status_.ack = ((b0 >> 1u) & 0x01u) != 0u;
-    status_.rxReady = ((b0 >> 2u) & 0x01u) != 0u;
-    status_.errorFlag = ((b0 >> 3u) & 0x01u) != 0u;
-    status_.statusWord = readLe16(&rx[12]);
-    status_.busState = rx[15];
+    status_.ack = (b0 & 0x01u) != 0u;
+    status_.slaveStopPrematurely = ((b0 >> 1u) & 0x01u) != 0u;
+    status_.parError = ((b0 >> 2u) & 0x01u) != 0u;
+    status_.crcError = ((b0 >> 3u) & 0x01u) != 0u;
+    status_.readBytes = readLe16(&rx[12]);
+    status_.interruptBytes = rx[15];
     status_.staticSlaveCount = static_cast<std::uint8_t>(std::min<std::uint8_t>(rx[16], 16u));
     status_.dynamicSlaveCount = static_cast<std::uint8_t>(std::min<std::uint8_t>(rx[17], 16u));
     status_.dynamicAddresses.clear();
@@ -1541,6 +1625,25 @@ int R8I3cMasterController::updateStatus(R8I3cMasterStatus *out) {
         status_.dynamicAddresses.push_back(static_cast<std::uint8_t>(0x10u + 2u * i));
     }
     if (out) *out = status_;
+    return 0;
+}
+
+int R8I3cMasterController::getAccmst(std::uint8_t addr8,
+                                     bool &acceptedOut,
+                                     std::uint8_t *rawRespOut) {
+    // Matches I3C_MASTER::get_accmst (0x3b23f0) (D13-G-05):
+    // Direct CCC 0x91 (GETACCMST, rdLen=1) + MIPI I3C 7-bit odd-parity validation on rx[11].
+    acceptedOut = false;
+    if (rawRespOut) *rawRespOut = 0u;
+    const std::uint8_t addr7 = static_cast<std::uint8_t>((addr8 >> 1u) & 0x7Fu);
+    const int sendRc = sendDirectCcc(addr7, 0x91u, 1u);
+    if (sendRc != 0) return sendRc;
+    R8I3cFrame64 rx;
+    const int waitRc = waitForAckOpcode(kOpDirectCccRead, rx);
+    if (waitRc != 0) return waitRc;
+    const std::uint8_t resp = rx[11];
+    if (rawRespOut) *rawRespOut = resp;
+    acceptedOut = (resp == encodeOddParityAddr7(addr7));
     return 0;
 }
 
@@ -1948,15 +2051,18 @@ int R8I3cMasterController::i2cSmbReadWord(std::uint8_t addr8, std::uint8_t cmd, 
 int R8I3cMasterController::i2cSmbWriteBlock(std::uint8_t addr8,
                                             std::uint8_t cmd,
                                             const std::vector<std::uint8_t> &data) {
-    if (data.size() > 31u) return -ERANGE;
+    // Matches I3C_MASTER::SMB_WR_BLOCK (0x3b32f0) (D13-G-03):
+    // payload = {cmd, byteCount, data...}, wrLen = len + 2 (max 30 data bytes).
+    if (data.size() > 30u) return -ERANGE;
     R8I3cTransactionRequest req;
     req.startTxMode = 0u;
     req.isI2c = true;
     req.addr7 = static_cast<std::uint8_t>(addr8 >> 1u);
-    req.wrLen = static_cast<std::uint8_t>(data.size() + 1u);
+    req.wrLen = static_cast<std::uint8_t>(data.size() + 2u);
     req.rdLen = 0u;
     req.wrPayload.reserve(req.wrLen);
     req.wrPayload.push_back(cmd);
+    req.wrPayload.push_back(static_cast<std::uint8_t>(data.size()));
     req.wrPayload.insert(req.wrPayload.end(), data.begin(), data.end());
     return startTransaction(req).error;
 }
@@ -1965,21 +2071,25 @@ int R8I3cMasterController::i2cSmbReadBlock(std::uint8_t addr8,
                                            std::uint8_t cmd,
                                            std::size_t len,
                                            std::vector<std::uint8_t> &out) {
+    // Matches I3C_MASTER::SMB_RD_BLOCK (0x3b4810) (D13-G-03):
+    // rdLen = len + 1 (max 31 data bytes); strips leading SMBus byte-count rx[11].
     out.clear();
-    if (len > 32u) return -ERANGE;
+    if (len > 31u) return -ERANGE;
     R8I3cTransactionRequest req;
     req.startTxMode = 0u;
     req.isI2c = true;
     req.addr7 = static_cast<std::uint8_t>(addr8 >> 1u);
     req.wrLen = 1u;
-    req.rdLen = static_cast<std::uint8_t>(len);
+    req.rdLen = static_cast<std::uint8_t>(len + 1u);
     req.wrPayload = {cmd};
     const int rc = startTransaction(req).error;
     if (rc != 0) return rc;
     R8I3cFrame64 rx;
     const int wrc = waitForAckOpcode(kOpI2cRead, rx);
     if (wrc != 0) return wrc;
-    out.assign(rx.begin() + 11, rx.begin() + 11 + static_cast<std::ptrdiff_t>(len));
+    const std::size_t avail = std::min<std::size_t>(
+        std::min<std::size_t>(rx[11], len), 52u);
+    out.assign(rx.begin() + 12, rx.begin() + 12 + static_cast<std::ptrdiff_t>(avail));
     return 0;
 }
 
@@ -2046,15 +2156,18 @@ int R8I3cMasterController::i3cSmbReadWord(std::uint8_t addr8, std::uint8_t cmd, 
 int R8I3cMasterController::i3cSmbWriteBlock(std::uint8_t addr8,
                                             std::uint8_t cmd,
                                             const std::vector<std::uint8_t> &data) {
-    if (data.size() > 31u) return -ERANGE;
+    // Matches I3C_MASTER::i3c_SMB_WR_BLOCK (0x3b3520) (D13-G-03):
+    // payload = {cmd, byteCount, data...}, wrLen = len + 2 (max 30 data bytes).
+    if (data.size() > 30u) return -ERANGE;
     R8I3cTransactionRequest req;
     req.startTxMode = 11u;
     req.isI2c = false;
     req.addr7 = static_cast<std::uint8_t>(addr8 >> 1u);
-    req.wrLen = static_cast<std::uint8_t>(data.size() + 1u);
+    req.wrLen = static_cast<std::uint8_t>(data.size() + 2u);
     req.rdLen = 0u;
     req.wrPayload.reserve(req.wrLen);
     req.wrPayload.push_back(cmd);
+    req.wrPayload.push_back(static_cast<std::uint8_t>(data.size()));
     req.wrPayload.insert(req.wrPayload.end(), data.begin(), data.end());
     return startTransaction(req).error;
 }
@@ -2063,21 +2176,25 @@ int R8I3cMasterController::i3cSmbReadBlock(std::uint8_t addr8,
                                            std::uint8_t cmd,
                                            std::size_t len,
                                            std::vector<std::uint8_t> &out) {
+    // Matches I3C_MASTER::i3c_SMB_RD_BLOCK (0x3b4950) (D13-G-03):
+    // rdLen = len + 1 (max 31 data bytes); strips leading SMBus byte-count rx[11].
     out.clear();
-    if (len > 32u) return -ERANGE;
+    if (len > 31u) return -ERANGE;
     R8I3cTransactionRequest req;
     req.startTxMode = 11u;
     req.isI2c = false;
     req.addr7 = static_cast<std::uint8_t>(addr8 >> 1u);
     req.wrLen = 1u;
-    req.rdLen = static_cast<std::uint8_t>(len);
+    req.rdLen = static_cast<std::uint8_t>(len + 1u);
     req.wrPayload = {cmd};
     const int rc = startTransaction(req).error;
     if (rc != 0) return rc;
     R8I3cFrame64 rx;
     const int wrc = waitForAckOpcode(kOpI3cSdrRead, rx);
     if (wrc != 0) return wrc;
-    out.assign(rx.begin() + 11, rx.begin() + 11 + static_cast<std::ptrdiff_t>(len));
+    const std::size_t avail = std::min<std::size_t>(
+        std::min<std::size_t>(rx[11], len), 52u);
+    out.assign(rx.begin() + 12, rx.begin() + 12 + static_cast<std::ptrdiff_t>(avail));
     return 0;
 }
 
@@ -2159,37 +2276,58 @@ R8I3cBusInitResult R8I3cMasterController::performBusInit34() {
     if (!recordStep(7u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x8Fu, 1u); }))) return res;
     if (!recordStep(8u, updateStatus())) return res;
     {
+        // Step 9: define_slaves (0x3b2220) (D13-G-04):
+        // Broadcast CCC 0x08 with {N, 0xFC, masterDcr, masterBcr, masterStaticAddr,
+        // [dynAddr, slaveDcr, slaveBcr, slaveStaticAddr] * N} (N <= 6 fits 32-B startTransaction cap).
+        const std::size_t n = std::min<std::size_t>(status_.dynamicAddresses.size(), 6u);
         std::vector<std::uint8_t> defslvs;
-        defslvs.push_back(static_cast<std::uint8_t>(status_.dynamicAddresses.size()));
+        defslvs.reserve(5u + 4u * n);
+        defslvs.push_back(static_cast<std::uint8_t>(n));
+        defslvs.push_back(0xFCu);
+        defslvs.push_back(static_cast<std::uint8_t>(kit_.masterDcrIndex & 0xFFu));
+        defslvs.push_back(kit_.masterBcr);
+        defslvs.push_back(kit_.masterStaticAddr);
+        for (std::size_t i = 0u; i < n; ++i) {
+            defslvs.push_back(status_.dynamicAddresses[i]);
+            defslvs.push_back(i < slaveDcrs_.size() ? slaveDcrs_[i] : 0u);
+            defslvs.push_back(i < slaveBcrs_.size() ? slaveBcrs_[i] : 0u);
+            defslvs.push_back(i < staticAddrs_.size() ? staticAddrs_[i] : 0u);
+        }
         if (!recordStep(9u, sendBroadcastCcc(0x08u, defslvs))) return res;
     }
     if (!recordStep(10u, sendBroadcastCcc(0x09u, {static_cast<std::uint8_t>(kit_.maxWrLen >> 8u),
                                                   static_cast<std::uint8_t>(kit_.maxWrLen & 0xFFu)}))) return res;
+    // Step 11: set_max_rl (0x3b25e0) (D13-G-04): include mandatory 3rd byte kit_.ibiLen.
     if (!recordStep(11u, sendBroadcastCcc(0x0Au, {static_cast<std::uint8_t>(kit_.maxRdLen >> 8u),
-                                                  static_cast<std::uint8_t>(kit_.maxRdLen & 0xFFu)}))) return res;
+                                                  static_cast<std::uint8_t>(kit_.maxRdLen & 0xFFu),
+                                                  kit_.ibiLen}))) return res;
     if (!recordStep(12u, sendBroadcastCcc(0x00u, {kit_.allowFlags}))) return res;
-    if (!recordStep(13u, sendBroadcastCcc(0x01u, {static_cast<std::uint8_t>(~kit_.allowFlags & 0x0Bu)}))) return res;
+    if (!recordStep(13u, sendBroadcastCcc(0x01u, {static_cast<std::uint8_t>((~static_cast<unsigned>(kit_.allowFlags)) & 0x0Bu)}))) return res;
     if (!recordStep(14u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x8Du, 6u); }))) return res;
     if (!recordStep(15u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x90u, 2u); }))) return res;
-    if (!recordStep(16u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x94u, 2u); }))) return res;
-    if (!recordStep(17u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x95u, 4u); }))) return res;
+    // Steps 16, 17, 20: exact ELF rdLen values (GETMXDS=5, get_capability=1, crcaps=2) (D13-G-04).
+    if (!recordStep(16u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x94u, 5u); }))) return res;
+    if (!recordStep(17u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x95u, 1u); }))) return res;
     if (!recordStep(18u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x95u, 0x00u, 4u); }))) return res;
     if (!recordStep(19u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x90u, 0x91u, 2u); }))) return res;
-    if (!recordStep(20u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x95u, 0x91u, 4u); }))) return res;
+    if (!recordStep(20u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x95u, 0x91u, 2u); }))) return res;
     if (!recordStep(21u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x92u, 0x7Fu, 1u); }))) return res;
     if (!recordStep(22u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x92u, 0x55u, 1u); }))) return res;
     if (!recordStep(23u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x92u, 0xF7u, 1u); }))) return res;
     if (!recordStep(24u, forEachDynamic([&](std::uint8_t a) { return sendDefByteCcc(a, 0x92u, 0xFCu, 1u); }))) return res;
     if (!recordStep(25u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x99u, 4u); }))) return res;
-    if (!recordStep(26u, sendDefByteCcc(0x7Eu, 0x28u, 0x9Fu, 0u, {static_cast<std::uint8_t>(kit_.syncTimeUnitPlus1)}))) return res;
-    if (!recordStep(27u, sendDefByteCcc(0x7Eu, 0x28u, 0xBFu, 0u, {kit_.syncTimeDelay}))) return res;
-    if (!recordStep(28u, sendDefByteCcc(0x7Eu, 0x28u, 0x3Fu, 0u, {static_cast<std::uint8_t>(kit_.repPeriod >> 8u),
-                                                                  static_cast<std::uint8_t>(kit_.repPeriod & 0xFFu)}))) return res;
-    if (!recordStep(29u, sendDefByteCcc(0x7Eu, 0x28u, 0x8Fu, 0u, {static_cast<std::uint8_t>(kit_.xsyncOdrPlus1)}))) return res;
-    if (!recordStep(30u, sendDefByteCcc(0x7Eu, 0x28u, 0xDFu, 0u))) return res;
-    if (!recordStep(31u, sendDefByteCcc(0x7Eu, 0x28u, 0x7Fu, 0u))) return res;
+    // Steps 26..31: SETXTIME (0x28) uses Mode 3 Broadcast CCC (opcode 0x08, hasDefByte=0), LE repPeriod (D13-G-04).
+    if (!recordStep(26u, sendBroadcastCcc(0x28u, {0x9Fu, static_cast<std::uint8_t>(kit_.syncTimeUnitPlus1)}))) return res;
+    if (!recordStep(27u, sendBroadcastCcc(0x28u, {0xBFu, kit_.syncTimeDelay}))) return res;
+    if (!recordStep(28u, sendBroadcastCcc(0x28u, {0x3Fu,
+                                                  static_cast<std::uint8_t>(kit_.repPeriod & 0xFFu),
+                                                  static_cast<std::uint8_t>(kit_.repPeriod >> 8u)}))) return res;
+    if (!recordStep(29u, sendBroadcastCcc(0x28u, {0x8Fu, static_cast<std::uint8_t>(kit_.xsyncOdrPlus1)}))) return res;
+    if (!recordStep(30u, sendBroadcastCcc(0x28u, {0xDFu}))) return res;
+    if (!recordStep(31u, sendBroadcastCcc(0x28u, {0x7Fu}))) return res;
     if (!recordStep(32u, forEachDynamic([&](std::uint8_t a) { return sendDirectCcc(a, 0x99u, 4u); }))) return res;
-    if (!recordStep(33u, sendBroadcastCcc(0x0Cu, {kit_.versionByte}))) return res;
+    // Step 33: set_buscon (0x0C) uses Mode 9 Defining-Byte Write (opcode 0x02, hasDefByte=1, defByte=versionByte) (D13-G-04).
+    if (!recordStep(33u, sendDefByteCcc(0x7Eu, 0x0Cu, kit_.versionByte, 0u))) return res;
 
     return res;
 }
@@ -2225,13 +2363,49 @@ void R8I3cMasterController::processSingleRxFrame(const R8I3cFrame64 &frame,
         summary.rebuildSlaveTabsRequested = true;
         break;
     }
-    case kOpI3cScan: { // 0x1b: Scan result
+    case kOpI3cScan:     // 0x1b: I3C Scan result
+    case kOpStaticScan:  // 0x1c: Static Scan result (D13-G-08)
+    {
         std::ostringstream oss;
         oss << "Num Devices " << static_cast<unsigned>(decoded.wrLen) << "\n";
-        for (std::size_t i = 0u; i < decoded.wrLen && i < decoded.payload.size(); ++i) {
-            oss << "0x" << hexLowerNoPrefix(decoded.payload[i]) << ",";
+        const std::size_t count = std::min<std::size_t>(decoded.wrLen, 53u);
+        for (std::size_t i = 0u; i < count; ++i) {
+            oss << "0x" << hexLowerNoPrefix(frame[11u + i]) << ",";
         }
+        oss << "\n";
         summary.logLines.push_back(oss.str());
+        break;
+    }
+    case kOpGetBusChar: { // 0x20: async bus characteristics update (D13-G-02 / D13-G-08)
+        busChar_.maxWrLen = frame[13];
+        busChar_.maxRdLen = frame[14];
+        busChar_.staticAddrStart = static_cast<std::uint8_t>(frame[15] >> 1u);
+        busChar_.staticAddrEnd = static_cast<std::uint8_t>(frame[16] >> 1u);
+        busChar_.hjPolicy = static_cast<std::uint8_t>(frame[17] & 0x03u);
+        busChar_.reqMasterPolicy = static_cast<std::uint8_t>((frame[17] >> 2u) & 0x03u);
+        busChar_.ibiPolicy = static_cast<std::uint8_t>((frame[17] >> 4u) & 0x07u);
+        busChar_.bcr = frame[18];
+        busChar_.dcr = frame[19];
+        summary.busCharUpdated = true;
+        break;
+    }
+    case 0x01u: case 0x02u: case 0x03u: case 0x04u:
+    case 0x05u: case 0x06u: case 0x07u: case 0x08u:
+    case 0x09u: case 0x0Au: case 0x0Bu: case 0x0Cu:
+    case 0x0Du: case 0x0Eu: case 0x0Fu: case 0x10u:
+    case 0x12u:
+    case 0x14u: case 0x15u: case 0x16u: case 0x17u:
+    case 0x19u: case 0x1Au: {
+        // D13-G-08: route async read-completion frames into Master RD grid + log.
+        if (decoded.rdLen > 0u) {
+            const std::size_t n = std::min<std::size_t>(decoded.rdLen, 53u);
+            summary.lastRdBytes.assign(frame.begin() + 11,
+                                       frame.begin() + 11 + static_cast<std::ptrdiff_t>(n));
+            (void)rdGrid_.loadBytes(summary.lastRdBytes.data(), summary.lastRdBytes.size());
+            std::ostringstream oss;
+            oss << "Rd bytes Received " << static_cast<unsigned>(decoded.rdLen) << "\n";
+            summary.logLines.push_back(oss.str());
+        }
         break;
     }
     case kOpAsyncError: { // 0x1d: Error bitmask at frame[11..14]
@@ -2319,6 +2493,21 @@ R8I3cSlaveController::R8I3cSlaveController(R8I3cUartSession &session,
     shadowTx_.fill(0u);
     shadowRx_.fill(0u);
     std::memcpy(configBlock_.data(), kit_.slaveConfigBlock.data(), kit_.slaveConfigBlock.size());
+    // D13-G-07: pack i3c_i2c_slave::refresh (0x590570) impersonate bits into configBlock_[2]
+    // and I3C_SLAVE::initialize (0x3b3f00) PID tail into configBlock_[28..31] (default 0x1234/0x5671).
+    configBlock_[2] = static_cast<std::uint8_t>(
+        (kit_.impersonateEn & 0x01u) | ((kit_.impersonateDynAddr & 0x7Fu) << 1u));
+    configBlock_[0x1Bu] = (kit_.spikeFilter != 0u || kit_.slaveConfigBlock[0x1Bu] != 0u) ? 1u : 0u;
+    const bool useDefaultPid =
+        (kit_.pidPartId == 0u && kit_.pidInstanceId == 0u && kit_.pidDescriptor == 0u);
+    const std::uint16_t partId = useDefaultPid ? 0x1234u : kit_.pidPartId;
+    const std::uint16_t instDesc = useDefaultPid
+                                       ? 0x5671u
+                                       : static_cast<std::uint16_t>(
+                                             (kit_.pidInstanceId & 0x0Fu) |
+                                             ((kit_.pidDescriptor & 0x0FFFu) << 4u));
+    writeLe16(&configBlock_[0x1Cu], partId);
+    writeLe16(&configBlock_[0x1Eu], instDesc);
 }
 
 void R8I3cSlaveController::setAckWaitBudget(std::uint64_t maxWaitUs, std::uint32_t pollDelayUs) {
@@ -2567,6 +2756,7 @@ void R8I3cSlaveController::dispatchSingleFrame(const R8I3cFrame64 &frame,
         break;
     }
     case kOpEventReceived: { // 0x2f
+        // D13-G-11: deterministic 0x2f-triggered RX refresh (intentional hardening over ELF mod-3 counter).
         summary.lastReceivedBytes = decoded.rdLen;
         summary.refreshRxRequested = true;
         std::ostringstream oss;

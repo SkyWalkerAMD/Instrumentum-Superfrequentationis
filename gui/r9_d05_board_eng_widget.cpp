@@ -299,8 +299,10 @@ QWidget *wrapInScrollArea(QWidget *inner, QWidget *parent) {
 class LiveEcSmbusAdapter final : public core::IR84EcSmbusTransport {
 public:
     LiveEcSmbusAdapter(core::R8SmbusI2cTransport *smbus,
-                       core::R8EcSmbusTransport *concrete)
-        : smbus_(smbus), concrete_(concrete) {}
+                       core::R8EcSmbusTransport *concrete,
+                       core::R8EcTransport *ec,
+                       core::R8Clock *clock)
+        : smbus_(smbus), concrete_(concrete), ec_(ec), clock_(clock) {}
 
     int readByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t &out) override {
         out = 0u;
@@ -337,46 +339,82 @@ public:
         }
         return smbus_->writeBlock(addr, &cmd, 1u, data.data(), n);
     }
-    int readBlockProcess(std::uint8_t, std::uint8_t,
-                         const std::vector<std::uint8_t> &, std::uint8_t,
+    int readBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                         const std::vector<std::uint8_t> &txData, std::uint8_t count,
                          std::vector<std::uint8_t> &rxOut) override {
         rxOut.clear();
-        return smbus_ ? -ENOTSUP : -ENODEV;
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (!ec || !clk) return smbus_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84EcSmbusBlockProcess(*ec, *clk, addr, cmd, txData, count, rxOut);
     }
-    int writeBlockProcess(std::uint8_t, std::uint8_t,
-                          const std::vector<std::uint8_t> &, std::uint8_t,
+    int writeBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                          const std::vector<std::uint8_t> &txData, std::uint8_t count,
                           std::vector<std::uint8_t> &rxOut) override {
         rxOut.clear();
-        return smbus_ ? -ENOTSUP : -ENODEV;
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (!ec || !clk) return smbus_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84EcSmbusBlockProcess(*ec, *clk, addr, cmd, txData, count, rxOut);
     }
-    int processCallRead(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                         std::uint16_t &readOut) override {
         readOut = 0u;
-        return smbus_ ? -ENOTSUP : -ENODEV;
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (!ec || !clk) return smbus_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84EcSmbusProcessCall(*ec, *clk, addr, cmd, writeVal, readOut);
     }
-    int processCallWrite(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallWrite(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                          std::uint16_t &readOut) override {
         readOut = 0u;
-        return smbus_ ? -ENOTSUP : -ENODEV;
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (!ec || !clk) return smbus_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84EcSmbusProcessCall(*ec, *clk, addr, cmd, writeVal, readOut);
     }
     int quickRead(std::uint8_t addr) override {
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (ec && clk) return core::r84EcSmbusQuickRead(*ec, *clk, addr);
         if (!smbus_) return -ENODEV;
         return (smbus_->probeAddress(addr) == core::R8BusProbeStatus::Hit) ? 0 : -ENXIO;
     }
     int quickWrite(std::uint8_t addr) override {
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (ec && clk) return core::r84EcSmbusQuickWrite(*ec, *clk, addr);
         if (!smbus_) return -ENODEV;
         return (smbus_->probeAddress(addr) == core::R8BusProbeStatus::Hit) ? 0 : -ENXIO;
     }
     int receiveByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t &out) override {
-        return readByte(addr, cmd, out);
+        out = 0u;
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (!ec || !clk) return smbus_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84EcSmbusReceiveByte(*ec, *clk, addr, cmd, out);
     }
     int sendByte(std::uint8_t addr, std::uint8_t cmd) override {
-        return writeByte(addr, cmd, 0u);
+        core::R8EcTransport *ec = activeEc();
+        core::R8Clock *clk = activeClk();
+        if (!ec || !clk) return smbus_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84EcSmbusSendByte(*ec, *clk, addr, cmd);
     }
 
 private:
+    core::R8EcTransport *activeEc() const {
+        if (concrete_) return &concrete_->ec();
+        return ec_;
+    }
+    core::R8Clock *activeClk() const {
+        if (concrete_) return &concrete_->ec().clock();
+        return clock_;
+    }
+
     core::R8SmbusI2cTransport *smbus_;
     core::R8EcSmbusTransport *concrete_;
+    core::R8EcTransport *ec_;
+    core::R8Clock *clock_;
 };
 
 class LivePchSmbusAdapter final : public core::IR84PchSmbusTransport {
@@ -425,41 +463,50 @@ public:
         if (n == 0u) return -EINVAL;
         return mbSmb_->writeBlock(addr, &cmd, 1u, data.data(), n);
     }
-    int readBlockProcess(std::uint8_t, std::uint8_t,
-                         const std::vector<std::uint8_t> &, std::uint8_t,
+    int readBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                         const std::vector<std::uint8_t> &txData, std::uint8_t count,
                          std::vector<std::uint8_t> &rxOut) override {
         rxOut.clear();
-        return mbSmb_ ? -ENOTSUP : -ENODEV;
+        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84PchSmbusBlockProcess(*lowLevel_, endpoint(), addr, cmd, txData, count, rxOut);
     }
-    int writeBlockProcess(std::uint8_t, std::uint8_t,
-                          const std::vector<std::uint8_t> &, std::uint8_t,
+    int writeBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                          const std::vector<std::uint8_t> &txData, std::uint8_t count,
                           std::vector<std::uint8_t> &rxOut) override {
         rxOut.clear();
-        return mbSmb_ ? -ENOTSUP : -ENODEV;
+        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84PchSmbusBlockProcess(*lowLevel_, endpoint(), addr, cmd, txData, count, rxOut);
     }
-    int processCallRead(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                         std::uint16_t &readOut) override {
         readOut = 0u;
-        return mbSmb_ ? -ENOTSUP : -ENODEV;
+        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84PchSmbusProcessCall(*lowLevel_, endpoint(), addr, cmd, writeVal, readOut);
     }
-    int processCallWrite(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallWrite(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                          std::uint16_t &readOut) override {
         readOut = 0u;
-        return mbSmb_ ? -ENOTSUP : -ENODEV;
+        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84PchSmbusProcessCall(*lowLevel_, endpoint(), addr, cmd, writeVal, readOut);
     }
     int quickRead(std::uint8_t addr) override {
+        if (lowLevel_) return core::r84PchSmbusQuick(*lowLevel_, endpoint(), addr, true);
         if (!mbSmb_) return -ENODEV;
         return (mbSmb_->probeAddress(addr) == core::R8BusProbeStatus::Hit) ? 0 : -ENXIO;
     }
     int quickWrite(std::uint8_t addr) override {
+        if (lowLevel_) return core::r84PchSmbusQuick(*lowLevel_, endpoint(), addr, false);
         if (!mbSmb_) return -ENODEV;
         return (mbSmb_->probeAddress(addr) == core::R8BusProbeStatus::Hit) ? 0 : -ENXIO;
     }
     int receiveByte(std::uint8_t addr, std::uint8_t &out) override {
-        return readByte(addr, 0u, out);
+        out = 0u;
+        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84PchSmbusReceiveByte(*lowLevel_, endpoint(), addr, out);
     }
     int sendByte(std::uint8_t addr, std::uint8_t cmd) override {
-        return writeByte(addr, cmd, 0u);
+        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        return core::r84PchSmbusSendByte(*lowLevel_, endpoint(), addr, cmd);
     }
     int i2cRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t len,
                 std::vector<std::uint8_t> &out) override {
@@ -472,6 +519,16 @@ public:
     }
 
 private:
+    core::R84PchSmbusBusEndpoint endpoint() const {
+        core::R84PchSmbusBusEndpoint ep;
+        if (mbSmbConcrete_) {
+            ep.useMmio = (mbSmbConcrete_->config().accessMode == core::R8MbSmbAccessMode::Mmio);
+            ep.ioBase = mbSmbConcrete_->config().ioBase;
+            ep.mmioBase = mbSmbConcrete_->config().mmioBase;
+        }
+        return ep;
+    }
+
     core::R8SmbusI2cTransport *mbSmb_;
     core::R8MbSmbTransport *mbSmbConcrete_;
     core::R8LowLevelBus *lowLevel_;
@@ -578,25 +635,25 @@ public:
 
     int mps2971SetLoadline(int level1To8) override {
         if (!ec_ || !ecSmbus_) return -ENODEV;
-        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr);
+        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr, ec_, nullptr);
         core::R84Mps2971Controller ctrl(*ec_, adapter, vrmCode_, addr_);
         return ctrl.setLoadline(level1To8, true);
     }
     int mps2971SetVcoreMv(int mv1To2000) override {
         if (!ec_ || !ecSmbus_) return -ENODEV;
-        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr);
+        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr, ec_, nullptr);
         core::R84Mps2971Controller ctrl(*ec_, adapter, vrmCode_, addr_);
         return ctrl.setVcoreMv(mv1To2000, true);
     }
     int mps2971DisableOcp() override {
         if (!ec_ || !ecSmbus_) return -ENODEV;
-        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr);
+        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr, ec_, nullptr);
         core::R84Mps2971Controller ctrl(*ec_, adapter, vrmCode_, addr_);
         return ctrl.disableOcp();
     }
     int mps2971DisableOtp() override {
         if (!ec_ || !ecSmbus_) return -ENODEV;
-        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr);
+        LiveEcSmbusAdapter adapter(ecSmbus_, nullptr, ec_, nullptr);
         core::R84Mps2971Controller ctrl(*ec_, adapter, vrmCode_, addr_);
         return ctrl.disableOtp();
     }
@@ -614,6 +671,8 @@ private:
 class LiveLinuxUsbOscAdapter final : public core::IR84UsbOscTransport {
 public:
     LiveLinuxUsbOscAdapter() : fd_(-1) {}
+    LiveLinuxUsbOscAdapter(const LiveLinuxUsbOscAdapter &) = delete;
+    LiveLinuxUsbOscAdapter &operator=(const LiveLinuxUsbOscAdapter &) = delete;
     ~LiveLinuxUsbOscAdapter() override { (void)closePort(); }
 
     int probeComPort(int &portOut) override {
@@ -660,7 +719,7 @@ public:
         if (port < 0 || port > 254) return -EINVAL;
         (void)closePort();
         const std::string path = "/dev/ttyACM" + std::to_string(port);
-        const int fd = ::open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK);
+        const int fd = ::open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
         if (fd < 0) return -errno;
         struct termios tio;
         if (::tcgetattr(fd, &tio) == 0) {
@@ -815,6 +874,7 @@ R9D05BoardEngPanel::R9D05BoardEngPanel(const R9PanelLiveContext &ctx, QWidget *p
       peciWriteDirCheck_(nullptr),
       peciAddrEdit_(nullptr),
       peciCmdEdit_(nullptr),
+      peciWrLenSpin_(nullptr),
       peciRdLenSpin_(nullptr),
       peciWrDataEdit_(nullptr),
       peciScanStartMsrEdit_(nullptr),
@@ -1037,7 +1097,8 @@ core::IR84EcSmbusTransport *R9D05BoardEngPanel::activeEcSmbus() {
     if (!ctx_.transports.ecSmbus) return nullptr;
     if (!liveEcSmbAdapter_) {
         liveEcSmbAdapter_.reset(new LiveEcSmbusAdapter(
-            ctx_.transports.ecSmbus.get(), ctx_.transports.ecSmbusConcrete.get()));
+            ctx_.transports.ecSmbus.get(), ctx_.transports.ecSmbusConcrete.get(),
+            ctx_.transports.ec.get(), &activeClock()));
     }
     return liveEcSmbAdapter_.get();
 }
@@ -2180,6 +2241,11 @@ QWidget *R9D05BoardEngPanel::buildPeciTab() {
 
     peciAddrEdit_ = new QLineEdit(QStringLiteral("0x30"), w);
     peciCmdEdit_ = new QLineEdit(QStringLiteral("0xA1"), w);
+    peciWrLenSpin_ = new QSpinBox(w);
+    peciWrLenSpin_->setObjectName(QStringLiteral("r9D05PeciWrLenSpin"));
+    peciWrLenSpin_->setRange(-1, static_cast<int>(core::R84SioPeciTransport::kMaxWrLen));
+    peciWrLenSpin_->setValue(-1);
+    peciWrLenSpin_->setSpecialValueText(QStringLiteral("Auto (-1)"));
     peciRdLenSpin_ = new QSpinBox(w);
     peciRdLenSpin_->setRange(0, 9);
     peciRdLenSpin_->setValue(5);
@@ -2194,13 +2260,15 @@ QWidget *R9D05BoardEngPanel::buildPeciTab() {
     grid->addWidget(peciAddrEdit_, 1, 1);
     grid->addWidget(new QLabel(QStringLiteral("Command:"), w), 1, 2);
     grid->addWidget(peciCmdEdit_, 1, 3);
-    grid->addWidget(new QLabel(QStringLiteral("RdLen (0..9):"), w), 2, 0);
-    grid->addWidget(peciRdLenSpin_, 2, 1);
-    grid->addWidget(new QLabel(QStringLiteral("WrData (hex bytes):"), w), 2, 2);
-    grid->addWidget(peciWrDataEdit_, 2, 3);
-    grid->addWidget(new QLabel(QStringLiteral("Scan MSR Start..End:"), w), 3, 0);
-    grid->addWidget(peciScanStartMsrEdit_, 3, 1);
-    grid->addWidget(peciScanEndMsrEdit_, 3, 2);
+    grid->addWidget(new QLabel(QStringLiteral("WrLen (-1=Auto..14):"), w), 2, 0);
+    grid->addWidget(peciWrLenSpin_, 2, 1);
+    grid->addWidget(new QLabel(QStringLiteral("RdLen (0..9):"), w), 2, 2);
+    grid->addWidget(peciRdLenSpin_, 2, 3);
+    grid->addWidget(new QLabel(QStringLiteral("WrData (hex bytes):"), w), 3, 0);
+    grid->addWidget(peciWrDataEdit_, 3, 1, 1, 3);
+    grid->addWidget(new QLabel(QStringLiteral("Scan MSR Start..End:"), w), 4, 0);
+    grid->addWidget(peciScanStartMsrEdit_, 4, 1);
+    grid->addWidget(peciScanEndMsrEdit_, 4, 2);
     lay->addLayout(grid);
 
     auto *btnRow = new QHBoxLayout();
@@ -2240,6 +2308,7 @@ void R9D05BoardEngPanel::onPeciPresetChanged() {
     const auto group = static_cast<core::R84PeciPresetGroup>(peciPresetCombo_->currentData().toInt());
     const core::R84PeciPresetParams p = core::R84PeciController::presetParams(group, peciWriteDirCheck_->isChecked());
     peciCmdEdit_->setText(hexByteQ(p.cmd));
+    if (peciWrLenSpin_) peciWrLenSpin_->setValue(static_cast<int>(p.wrLen));
     peciRdLenSpin_->setValue(static_cast<int>(p.rdLen));
 }
 
@@ -2333,9 +2402,10 @@ int R9D05BoardEngPanel::onPeciCustomRead() {
         return lastError_;
     }
     core::R84PeciController ctrl(*peci, core::R84S02bMode::SafeHardwareWrite);
+    const int wrLen = peciWrLenSpin_ ? peciWrLenSpin_->value() : -1;
     const core::R84PeciReply r = ctrl.customRead(
         static_cast<std::uint8_t>(addr), static_cast<std::uint8_t>(cmd),
-        wrData, static_cast<std::uint8_t>(peciRdLenSpin_->value()));
+        wrData, static_cast<std::uint8_t>(peciRdLenSpin_->value()), wrLen);
     lastError_ = r.error;
     const QString ccText = QString::fromLatin1(core::R84PeciController::decodeCompletionCode(r.completionCode));
     const QString summary = QStringLiteral("Read CC=%1 (%2) EAX=%3 EDX=%4 shots=%5")
@@ -2378,8 +2448,12 @@ int R9D05BoardEngPanel::onPeciCustomWrite() {
         return lastError_;
     }
     core::R84PeciController ctrl(*peci, core::R84S02bMode::SafeHardwareWrite);
+    const int wrLen = peciWrLenSpin_ ? peciWrLenSpin_->value() : -1;
+    const std::uint8_t rdLen = (peciWriteDirCheck_ && peciWriteDirCheck_->isChecked() && peciRdLenSpin_)
+                                   ? static_cast<std::uint8_t>(peciRdLenSpin_->value())
+                                   : 1u;
     const core::R84PeciReply r = ctrl.customWrite(
-        static_cast<std::uint8_t>(addr), static_cast<std::uint8_t>(cmd), wrData);
+        static_cast<std::uint8_t>(addr), static_cast<std::uint8_t>(cmd), wrData, wrLen, rdLen);
     lastError_ = r.error;
     const QString ccText = QString::fromLatin1(core::R84PeciController::decodeCompletionCode(r.completionCode));
     const QString summary = QStringLiteral("Write CC=%1 (%2) shots=%3")
@@ -4050,10 +4124,10 @@ int R9D05BoardEngPanel::computeGetAcLlOffline(int targetVMv,
                                               int minOscMv,
                                               int minSioRawMv,
                                               double maxCurrentA,
-                                              int *dcLlOut,
-                                              int *acLlOut) {
-    if (dcLlOut) *dcLlOut = 0;
-    if (acLlOut) *acLlOut = 0;
+                                              double *dcLlOut,
+                                              double *acLlOut) {
+    if (dcLlOut) *dcLlOut = 0.0;
+    if (acLlOut) *acLlOut = 0.0;
     if (targetVMv < 0 || targetVMv > 5000 ||
         minOscMv < 0 || minOscMv > 5000 ||
         minSioRawMv < 0 || minSioRawMv > 5000) {
@@ -4080,8 +4154,9 @@ int R9D05BoardEngPanel::computeGetAcLlOffline(int targetVMv,
         acLlCheckVrmSpin_->value(), static_cast<std::uint8_t>(f1), acLlVrmRdLlSpin_->value());
 
     const int maxIInt = static_cast<int>(maxCurrentA);
-    const int dcLl = (targetVMv - static_cast<int>(static_cast<double>(minSioRawMv) * 1.11)) / maxIInt;
-    const int acLl = (targetVMv - minOscMv) / maxIInt;
+    const double maxIDbl = static_cast<double>(maxIInt);
+    const double dcLl = static_cast<double>(targetVMv - static_cast<int>(static_cast<double>(minSioRawMv) * 1.11)) / maxIDbl;
+    const double acLl = static_cast<double>(targetVMv - minOscMv) / maxIDbl;
 
     lastGetAcLlResult_ = core::R84GetAcLlResult();
     lastGetAcLlResult_.error = 0;
@@ -4092,15 +4167,17 @@ int R9D05BoardEngPanel::computeGetAcLlOffline(int targetVMv,
     lastGetAcLlResult_.maxCurrentA = maxCurrentA;
     lastGetAcLlResult_.dcLl = dcLl;
     lastGetAcLlResult_.acLl = acLl;
-    const QString msg = QStringLiteral("DC LL:%1, AC LL:%2").arg(dcLl).arg(acLl);
+    const QString dcStr = QString::number(dcLl, 'G', 6);
+    const QString acStr = QString::number(acLl, 'G', 6);
+    const QString msg = QStringLiteral("DC LL:%1, AC LL:%2").arg(dcStr, acStr);
     lastGetAcLlResult_.message = msg.toUtf8().toStdString();
 
     if (dcLlOut) *dcLlOut = dcLl;
     if (acLlOut) *acLlOut = acLl;
     lastError_ = 0;
     clearResults();
-    appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("dc_ll"), QString::number(dcLl), msg);
-    appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("ac_ll"), QString::number(acLl), msg);
+    appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("dc_ll"), dcStr, msg);
+    appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("ac_ll"), acStr, msg);
     appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("ec_loadline_mohm"),
                     QString::number(mohm, 'f', 4));
     if (acLlResultLabel_) acLlResultLabel_->setText(msg);
@@ -4153,8 +4230,8 @@ int R9D05BoardEngPanel::onGetAcLlRunLive() {
                         .arg(lastGetAcLlResult_.msrRestored ? QStringLiteral("true") : QStringLiteral("false"))
                         .arg(lastGetAcLlResult_.vrmOffsetRestored ? QStringLiteral("true") : QStringLiteral("false")));
     if (lastGetAcLlResult_.error == 0) {
-        appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("dc_ll"), QString::number(lastGetAcLlResult_.dcLl));
-        appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("ac_ll"), QString::number(lastGetAcLlResult_.acLl));
+        appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("dc_ll"), QString::number(lastGetAcLlResult_.dcLl, 'G', 6));
+        appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("ac_ll"), QString::number(lastGetAcLlResult_.acLl, 'G', 6));
         appendResultRow(QStringLiteral("get-ac-ll"), QStringLiteral("ec_ll_mohm"),
                         QString::number(lastGetAcLlResult_.ecLoadlineMohm, 'f', 4));
     }
@@ -4454,7 +4531,7 @@ R9D05FlashEcPanel::R9D05FlashEcPanel(const R9PanelLiveContext &ctx, QWidget *par
     overrideVerEdit_ = new QLineEdit(this);
     overrideVerEdit_->setObjectName(QStringLiteral("r9D05FlashEcOverrideVer"));
     overrideVerEdit_->setMaxLength(4);
-    overrideVerEdit_->setPlaceholderText(QStringLiteral("Optional 4 ASCII chars (e.g. 0901)"));
+    overrideVerEdit_->setPlaceholderText(QStringLiteral("Optional 1..4 ASCII chars (left-padded with '0', e.g. 0901)"));
     overrideBrdSpin_ = new QSpinBox(this);
     overrideBrdSpin_->setObjectName(QStringLiteral("r9D05FlashEcOverrideBrd"));
     overrideBrdSpin_->setRange(-1, 255);

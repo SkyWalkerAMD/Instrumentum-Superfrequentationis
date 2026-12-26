@@ -2021,6 +2021,8 @@ int runAffinityOc(const std::vector<std::string> &args,
             {"platform", quote(platformName(ctx.platform))},
             {"wparam", number(static_cast<double>(req.wparam))},
             {"applied_ratio", number(static_cast<double>(res.appliedRatio))},
+            {"applied_ratio_exact", number(res.appliedRatioExact)},
+            {"applied_freq_mhz", number(static_cast<double>(res.appliedFreqMhz))},
             {"applied_vcore_mv", number(static_cast<double>(res.appliedVcoreMv))},
             {"applied_bclk_mhz", number(res.appliedBclkMhz)},
             {"max_safe_vcore_mv", number(static_cast<double>(core::R84AffinityThread2Model::kMaxSafeVcoreMv))},
@@ -2091,6 +2093,8 @@ int runAffinityOc(const std::vector<std::string> &args,
         {"platform", quote(platformName(ctx.platform))},
         {"wparam", number(static_cast<double>(req.wparam))},
         {"applied_ratio", number(static_cast<double>(res.appliedRatio))},
+        {"applied_ratio_exact", number(res.appliedRatioExact)},
+        {"applied_freq_mhz", number(static_cast<double>(res.appliedFreqMhz))},
         {"applied_vcore_mv", number(static_cast<double>(res.appliedVcoreMv))},
         {"applied_bclk_mhz", number(res.appliedBclkMhz)},
         {"max_safe_vcore_mv", number(static_cast<double>(core::R84AffinityThread2Model::kMaxSafeVcoreMv))},
@@ -2114,7 +2118,8 @@ int runPfMonitor(const std::vector<std::string> &args,
         "--json", "--use-sio-vcore-23b", "--use-sio-vcore-23c", "--live-msr"
     };
     const std::vector<std::string> allowedKeys = {
-        "--vrm-code", "--vrm-voltage", "--vrm-power", "--vrm-temp", "--sio-vcore",
+        "--vrm-code", "--vrm-voltage", "--vrm-voltage-mv", "--vrm-power", "--vrm-temp",
+        "--sio-vcore", "--sio-vcore-mv",
         "--avg-freq", "--slowest-freq", "--fastest-freq", "--avg-temp", "--hottest-temp",
         "--cpus", "--tjmax", "--bclk-mhz", "--ctor-mode", "--mode", "--capture"
     };
@@ -2135,10 +2140,10 @@ int runPfMonitor(const std::vector<std::string> &args,
     std::int64_t ctorMode = 1;
     std::int64_t tjMax = 100;
     double bclkMhz = 100.0;
-    double vrmVoltage = 1.25;
+    double vrmVoltageMv = 1250.0;
     double vrmPower = 150.0;
     double vrmTemp = 50.0;
-    double sioVcore = 1.24;
+    double sioVcoreMv = 1240.0;
     double avgFreq = 5000.0;
     double slowestFreq = 4900.0;
     double fastestFreq = 5100.0;
@@ -2149,15 +2154,23 @@ int runPfMonitor(const std::vector<std::string> &args,
         !opts.getInt64("--ctor-mode", ctorMode, parseErr, 0, 10, false, 1) ||
         !opts.getInt64("--tjmax", tjMax, parseErr, 1, 200, false, 100) ||
         !opts.getDouble("--bclk-mhz", bclkMhz, parseErr, 0.1, 1000.0, false, 100.0) ||
-        !opts.getDouble("--vrm-voltage", vrmVoltage, parseErr, 0.0, 10.0, false, 1.25) ||
+        !opts.getDouble("--vrm-voltage", vrmVoltageMv, parseErr, 0.0, 5000.0, false, 1250.0) ||
         !opts.getDouble("--vrm-power", vrmPower, parseErr, 0.0, 5000.0, false, 150.0) ||
         !opts.getDouble("--vrm-temp", vrmTemp, parseErr, -50.0, 250.0, false, 50.0) ||
-        !opts.getDouble("--sio-vcore", sioVcore, parseErr, 0.0, 10.0, false, 1.24) ||
+        !opts.getDouble("--sio-vcore", sioVcoreMv, parseErr, 0.0, 5000.0, false, 1240.0) ||
         !opts.getDouble("--avg-freq", avgFreq, parseErr, 0.0, 20000.0, false, 5000.0) ||
         !opts.getDouble("--slowest-freq", slowestFreq, parseErr, 0.0, 20000.0, false, 4900.0) ||
         !opts.getDouble("--fastest-freq", fastestFreq, parseErr, 0.0, 20000.0, false, 5100.0) ||
         !opts.getDouble("--avg-temp", avgTemp, parseErr, -50.0, 250.0, false, 60.0) ||
         !opts.getDouble("--hottest-temp", hottestTemp, parseErr, -50.0, 250.0, false, 68.0)) {
+        return r9EmitEnvelope(out, args[0], 2, -EINVAL, parseErr, {});
+    }
+    if (opts.hasValue("--vrm-voltage-mv") &&
+        !opts.getDouble("--vrm-voltage-mv", vrmVoltageMv, parseErr, 0.0, 5000.0, true, 1250.0)) {
+        return r9EmitEnvelope(out, args[0], 2, -EINVAL, parseErr, {});
+    }
+    if (opts.hasValue("--sio-vcore-mv") &&
+        !opts.getDouble("--sio-vcore-mv", sioVcoreMv, parseErr, 0.0, 5000.0, true, 1240.0)) {
         return r9EmitEnvelope(out, args[0], 2, -EINVAL, parseErr, {});
     }
 
@@ -2170,10 +2183,10 @@ int runPfMonitor(const std::vector<std::string> &args,
     vrmIn.vrmCode = static_cast<std::uint32_t>(vrmCode64);
     vrmIn.boardUseSioVcoreFlag23b = opts.hasFlag("--use-sio-vcore-23b");
     vrmIn.boardUseSioVcoreFlag23c = opts.hasFlag("--use-sio-vcore-23c");
-    vrmIn.vrmVoltageV = vrmVoltage;
+    vrmIn.vrmVoltageMv = vrmVoltageMv;
     vrmIn.vrmPowerW = vrmPower;
     vrmIn.vrmTempC = vrmTemp;
-    vrmIn.sioVcoreV = sioVcore;
+    vrmIn.sioVcoreMv = sioVcoreMv;
 
     if (opts.hasValue("--capture")) {
         std::string rawText;
@@ -2217,8 +2230,12 @@ int runPfMonitor(const std::vector<std::string> &args,
             if (!opts.hasValue("--vrm-code") && root.has("vrm_code")) {
                 vrmIn.vrmCode = static_cast<std::uint32_t>(jsonToUInt64Flex(root.at("vrm_code"), "vrm_code", 255u));
             }
-            if (!opts.hasValue("--vrm-voltage") && root.has("vrm_voltage_v")) {
-                vrmIn.vrmVoltageV = jsonToDouble(root.at("vrm_voltage_v"), "vrm_voltage_v");
+            if (!opts.hasValue("--vrm-voltage") && !opts.hasValue("--vrm-voltage-mv")) {
+                if (root.has("vrm_voltage_mv")) {
+                    vrmIn.vrmVoltageMv = jsonToDouble(root.at("vrm_voltage_mv"), "vrm_voltage_mv");
+                } else if (root.has("vrm_voltage_v")) {
+                    vrmIn.vrmVoltageMv = jsonToDouble(root.at("vrm_voltage_v"), "vrm_voltage_v") * 1000.0;
+                }
             }
             if (!opts.hasValue("--vrm-power") && root.has("vrm_power_w")) {
                 vrmIn.vrmPowerW = jsonToDouble(root.at("vrm_power_w"), "vrm_power_w");
@@ -2226,8 +2243,12 @@ int runPfMonitor(const std::vector<std::string> &args,
             if (!opts.hasValue("--vrm-temp") && root.has("vrm_temp_c")) {
                 vrmIn.vrmTempC = jsonToDouble(root.at("vrm_temp_c"), "vrm_temp_c");
             }
-            if (!opts.hasValue("--sio-vcore") && root.has("sio_vcore_v")) {
-                vrmIn.sioVcoreV = jsonToDouble(root.at("sio_vcore_v"), "sio_vcore_v");
+            if (!opts.hasValue("--sio-vcore") && !opts.hasValue("--sio-vcore-mv")) {
+                if (root.has("sio_vcore_mv")) {
+                    vrmIn.sioVcoreMv = jsonToDouble(root.at("sio_vcore_mv"), "sio_vcore_mv");
+                } else if (root.has("sio_vcore_v")) {
+                    vrmIn.sioVcoreMv = jsonToDouble(root.at("sio_vcore_v"), "sio_vcore_v") * 1000.0;
+                }
             }
             if (!opts.hasFlag("--use-sio-vcore-23b") && root.has("use_sio_vcore_23b")) {
                 vrmIn.boardUseSioVcoreFlag23b = jsonToBool(root.at("use_sio_vcore_23b"), "use_sio_vcore_23b");
@@ -2360,7 +2381,7 @@ int runPfMonitor(const std::vector<std::string> &args,
     const int tickRc = mw.tickPfMonitor(
         vrmIn, avgFreq, slowestFreq, fastestFreq, avgTemp, hottestTemp, mode);
     const std::string tooltip = mw.hoverPoint(
-        core::R84TooltipKind::Voltage, mw.chart().xCursor(), vrm.voltageV, true);
+        core::R84TooltipKind::Voltage, mw.chart().xCursor(), vrm.voltageMv, true);
 
     return r9EmitEnvelope(out, args[0], tickRc == 0 ? 0 : 3, tickRc,
                           tickRc == 0 ? std::string() : r9ErrnoMessage(tickRc), {
@@ -2380,7 +2401,7 @@ int runPfMonitor(const std::vector<std::string> &args,
         {"driver_tag", quote(vrm.driverTag)},
         {"stop_br_called", boolean(vrm.stopBrCalled)},
         {"stop_ec_called", boolean(vrm.stopEcCalled)},
-        {"voltage_v", number(vrm.voltageV)},
+        {"voltage_mv", number(vrm.voltageMv)},
         {"power_w", number(vrm.powerW)},
         {"vrm_temp_c", number(vrm.tempC)},
         {"avg_freq_mhz", number(avgFreq)},

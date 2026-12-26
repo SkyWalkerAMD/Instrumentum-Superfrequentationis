@@ -670,6 +670,10 @@ int handleNvlStatus(const std::vector<std::string> &args,
                                {"mchbar", quote(r9HexString(nvl.mchbarBase(), 8u))}});
     }
 
+    const unsigned saPllSafByte = static_cast<unsigned>((saPll >> 56) & 0xffu);
+    const unsigned saPllSafRatio = (saPllSafByte == 0u) ? 48u : saPllSafByte;
+    const unsigned saPllSaRatio = static_cast<unsigned>((static_cast<std::uint32_t>(saPll) >> 24) & 0xffu);
+
     Fields data = {
         {"subcommand", quote("nvl-status")},
         {"offline", boolean(false)},
@@ -681,6 +685,8 @@ int handleNvlStatus(const std::vector<std::string> &args,
         {"ipu_ratio", number(static_cast<double>(ipuRatio))},
         {"sav_vid_mv", number(static_cast<double>(savVidMv))},
         {"sa_pll_status", quote(r9HexString(saPll, 8u))},
+        {"sa_pll_saf_ratio", number(static_cast<double>(saPllSafRatio))},
+        {"sa_pll_sa_ratio", number(static_cast<double>(saPllSaRatio))},
         {"bandgap_bypass", number(static_cast<double>(bandgapBit))},
         {"memss_qclk_ratio", number(static_cast<double>(qclkRatio))},
         {"geardown", number(static_cast<double>(geardownBit))},
@@ -921,9 +927,9 @@ int handleApplyVoltage(const std::vector<std::string> &args,
     }
 
     const std::string family = opts.getString("--family", "ctl6");
-    if (family != "ctl6" && family != "ctl2" && family != "ctl3") {
+    if (family != "ctl6" && family != "ctl5" && family != "ctl2" && family != "ctl3") {
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
-                              "Invalid --family (expected ctl6, ctl2, or ctl3): " + family,
+                              "Invalid --family (expected ctl6, ctl5, ctl2, or ctl3): " + family,
                               {{"subcommand", quote("apply-voltage")}});
     }
 
@@ -953,12 +959,13 @@ int handleApplyVoltage(const std::vector<std::string> &args,
     std::array<std::uint32_t, 7> vlimits{};
     std::string mvText;
     std::string domainName;
-    if (family == "ctl3") {
-        if (!opts.hasValue("--vlimits")) {
-            return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
-                                  "Family ctl3 requires --vlimits (7 comma-separated mV values)",
-                                  {{"subcommand", quote("apply-voltage")}});
-        }
+    const bool ctl3VlimitsMode = (family == "ctl3" && opts.hasValue("--vlimits"));
+    if (family == "ctl3" && !opts.hasValue("--vlimits") && !opts.hasValue("--mv")) {
+        return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
+                              "Family ctl3 requires --vlimits (7 mV values) or --domain + --mv",
+                              {{"subcommand", quote("apply-voltage")}});
+    }
+    if (ctl3VlimitsMode) {
         std::vector<int> vals;
         if (!parseCsvInts(opts.getString("--vlimits"), vals, 0, 3000, "--vlimits", err) ||
             vals.size() != 7u) {
@@ -967,11 +974,15 @@ int handleApplyVoltage(const std::vector<std::string> &args,
                                   {{"subcommand", quote("apply-voltage")}});
         }
         for (std::size_t i = 0; i < 7u; ++i) vlimits[i] = static_cast<std::uint32_t>(vals[i]);
-        domainName = "7 ARL VLimit domains";
+        domainName = "ARL VLimit domains {0,1,2,4,6,7}";
     } else {
         const auto &domains = (family == "ctl6")
             ? intelCtl6VoltageDomains()
-            : intelCtl2VoltageDomains(opts.hasFlag("--additional-fivr"));
+            : ((family == "ctl5")
+                   ? intelCtl5VoltageDomains()
+                   : ((family == "ctl3")
+                          ? intelCtl3VoltageDomains(mode)
+                          : intelCtl2VoltageDomains(opts.hasFlag("--additional-fivr"))));
         if (!opts.getUInt64("--domain", domainIdx, err, domains.size() - 1u, true, 0u)) {
             return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, err, {{"subcommand", quote("apply-voltage")}});
         }
@@ -1017,13 +1028,19 @@ int handleApplyVoltage(const std::vector<std::string> &args,
         IntelCtl6Deps deps;
         deps.bus = bundle.lowLevel.get();
         st = ctl.onApplyVoltage(deps, static_cast<unsigned>(domainIdx), vmode, mvText, mode);
+    } else if (family == "ctl5") {
+        IntelCtl5Controller ctl(topo, 0xfed10000ULL, static_cast<unsigned>(maxPolls));
+        st = ctl.onApplyVoltage(*bundle.lowLevel, static_cast<unsigned>(domainIdx), vmode, mvText, mode);
     } else if (family == "ctl2") {
         IntelCtl2Controller ctl(topo, opts.hasFlag("--additional-fivr"), false, false,
                                 static_cast<unsigned>(maxPolls));
         st = ctl.onApplyVoltage(*bundle.lowLevel, static_cast<unsigned>(domainIdx), vmode, mvText);
-    } else {
+    } else if (ctl3VlimitsMode) {
         IntelCtl3Controller ctl(topo, 0xfed10000ULL, static_cast<unsigned>(maxPolls));
         st = ctl.onApplyVLimits(*bundle.lowLevel, vlimits);
+    } else {
+        IntelCtl3Controller ctl(topo, 0xfed10000ULL, static_cast<unsigned>(maxPolls));
+        st = ctl.onApplyVoltage(*bundle.lowLevel, static_cast<unsigned>(domainIdx), vmode, mvText, mode);
     }
 
     const Fields data = {
@@ -1281,7 +1298,7 @@ int handleApplyRatios(const std::vector<std::string> &args,
         if (family == "ctl5") {
             IntelCtl5Controller ctl5(topo, mchbar, static_cast<unsigned>(maxPolls));
             st = ctl5.onWriteSetting(*bundle.lowLevel, static_cast<unsigned>(settingIndex),
-                                     opts.getString("--setting-value"));
+                                     opts.getString("--setting-value"), mode);
         } else {
             st = ctl6.onWriteSetting(deps, static_cast<unsigned>(settingIndex),
                                      opts.getString("--setting-value"));

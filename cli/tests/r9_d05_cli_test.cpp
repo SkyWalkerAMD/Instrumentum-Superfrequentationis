@@ -288,7 +288,7 @@ struct D05MockState {
         sbrmiRegs[(0x78u << 8u) | 0x32u] = 0x22u;
         sbrmiRegs[(0x78u << 8u) | 0x33u] = 0x33u;
         sbrmiRegs[(0x78u << 8u) | 0x34u] = 0x44u;
-        sbrmiPcRd = {8u, 0x00u, 0xAAu, 0xBBu, 0xCCu, 0xDDu, 0x01u, 0x02u, 0x03u};
+        sbrmiPcRd = {0x00u, 0xAAu, 0xBBu, 0xCCu, 0xDDu, 0x01u, 0x02u, 0x03u, 0x04u};
     }
 
     std::uint32_t ecSmbPagedKey(std::uint8_t addr, std::uint8_t reg) const {
@@ -386,6 +386,25 @@ struct D05MockState {
                 vec.push_back(ecRam[static_cast<std::uint16_t>(0x04u + i)]);
             }
             ecSmbBlock[bk] = vec;
+            ecRam[(0u << 8u) | 0x01u] = 0x80u;
+        } else if (op == 0x05u) { // Rd_ECSMB_Receive_Byte
+            ecRam[(0u << 8u) | 0x04u] = 0x6Du;
+            ecRam[(0u << 8u) | 0x01u] = 0x80u;
+        } else if (op == 0x04u) { // Wr_ECSMB_Send_Byte
+            ecSmbByte[ecSmbPagedKey(addr, reg)] = reg;
+            ecRam[(0u << 8u) | 0x01u] = 0x80u;
+        } else if (op == 0x0Cu) { // Process Call (byte-swap echo)
+            const std::uint8_t lo = ecRam[(0u << 8u) | 0x04u];
+            const std::uint8_t hi = ecRam[(0u << 8u) | 0x05u];
+            ecRam[(0u << 8u) | 0x04u] = hi;
+            ecRam[(0u << 8u) | 0x05u] = lo;
+            ecRam[(0u << 8u) | 0x01u] = 0x80u;
+        } else if (op == 0x0Du) { // Block Process Call (increment echo)
+            for (std::size_t i = 0; i < 32u && i < len; ++i) {
+                ecRam[static_cast<std::uint16_t>(0x04u + i)] =
+                    static_cast<std::uint8_t>(ecRam[static_cast<std::uint16_t>(0x04u + i)] + 1u);
+            }
+            ecRam[(0u << 8u) | 0x24u] = len;
             ecRam[(0u << 8u) | 0x01u] = 0x80u;
         } else {
             ecRam[(0u << 8u) | 0x01u] = 0x80u;
@@ -487,6 +506,7 @@ private:
         if (port >= s_.pchIoBase && port <= static_cast<std::uint16_t>(s_.pchIoBase + 0x0Fu)) {
             const std::uint8_t off = static_cast<std::uint8_t>(port - s_.pchIoBase);
             if (off == 0x00u) return s_.pchHstSts;
+            if (off == 0x02u) { s_.pchBlockPos = 0u; return 0u; } // E32B FIFO ptr reset
             if (off == 0x05u) return s_.pchD0;
             if (off == 0x06u) return s_.pchD1;
             if (off == 0x07u) {
@@ -648,6 +668,11 @@ private:
             else if (off == 0x04u) s_.pchXmitSlva = val;
             else if (off == 0x05u) s_.pchD0 = val;
             else if (off == 0x06u) s_.pchD1 = val;
+            else if (off == 0x07u) {
+                if (s_.pchBlockPos == 0u) s_.pchBlockBuf.clear();
+                s_.pchBlockBuf.push_back(val);
+                ++s_.pchBlockPos;
+            }
             else if (off == 0x0Du) s_.pchAuxCtl = val;
             else if (off == 0x02u) {
                 const std::uint8_t addr = static_cast<std::uint8_t>(s_.pchXmitSlva & 0xFEu);
@@ -659,9 +684,26 @@ private:
                     return;
                 }
                 const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(addr) << 8u) | s_.pchHstCmd);
-                if (val == 0x5Cu) { // I2C_READ
+                if (val == 0x5Cu && isRead) { // I2C_READ
                     s_.pchBlockPos = 0u;
                     s_.pchHstSts = 0x82u; // BYTE_DONE | INTR
+                } else if (val == 0x5Cu && !isRead) { // Block Process Call
+                    for (std::size_t i = 0; i < s_.pchBlockBuf.size(); ++i) {
+                        s_.pchBlockBuf[i] = static_cast<std::uint8_t>(s_.pchBlockBuf[i] ^ 0xFFu);
+                    }
+                    s_.pchD0 = static_cast<std::uint8_t>(s_.pchBlockBuf.size());
+                    s_.pchBlockPos = 0u;
+                    s_.pchHstSts = 0x02u;
+                } else if ((val & 0x1Cu) == 0x04u) { // Send / Receive Byte
+                    if (isRead) s_.pchD0 = 0x9Eu;
+                    else s_.pchByte[k] = s_.pchHstCmd;
+                    s_.pchHstSts = 0x02u;
+                } else if ((val & 0x1Cu) == 0x10u) { // Process Call
+                    const std::uint8_t lo = s_.pchD0;
+                    const std::uint8_t hi = s_.pchD1;
+                    s_.pchD0 = hi;
+                    s_.pchD1 = lo;
+                    s_.pchHstSts = 0x02u;
                 } else if ((val & 0x1Cu) == 0x08u) { // Byte data
                     if (isRead) s_.pchD0 = s_.pchByte[k];
                     else s_.pchByte[k] = s_.pchD0;
@@ -785,6 +827,16 @@ void testEcSmbSubcommand() {
     assert(hasSubstr(out, "\"ok\":true"));
     out = invoke(st, opens, {"r9-board-eng", "ecsmb", "--op", "read", "--protocol", "byte", "--addr", "0x80", "--cmd", "0x10"}, 0);
     assert(hasSubstr(out, "\"value\":153")); // 0x99
+
+    // 5. D05-05: Full 7-protocol EC-SMBus support via LiveEcSmbusAdapter (send-rec, process-call, block-process, quick).
+    out = invoke(st, opens, {"r9-board-eng", "ecsmb", "--op", "read", "--protocol", "send-rec", "--addr", "0x80", "--cmd", "0x01", "--hex"}, 0);
+    assert(hasSubstr(out, "\"value\":109") && hasSubstr(out, "\"formatted_value\":\"0x6d\""));
+    out = invoke(st, opens, {"r9-board-eng", "ecsmb", "--op", "write", "--protocol", "send-rec", "--addr", "0x80", "--cmd", "0x22", "--apply"}, 0);
+    assert(hasSubstr(out, "\"ok\":true"));
+    out = invoke(st, opens, {"r9-board-eng", "ecsmb", "--op", "read", "--protocol", "process-call", "--addr", "0x80", "--cmd", "0x10", "--value", "0x1234", "--hex"}, 0);
+    assert(hasSubstr(out, "\"formatted_value\":\"0x3412\""));
+    out = invoke(st, opens, {"r9-board-eng", "ecsmb", "--op", "read", "--protocol", "block-process", "--addr", "0x80", "--cmd", "0x10", "--count", "2", "--data", "0x10,0x20"}, 0);
+    assert(hasSubstr(out, "\"0x11\"") && hasSubstr(out, "\"0x21\""));
 }
 
 void testPchSmbSubcommand() {
@@ -823,6 +875,18 @@ void testPchSmbSubcommand() {
     // H06 fix: write on i2c-read cleanly rejected
     out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "write", "--protocol", "i2c-read", "--addr", "0x50", "--cmd", "0x00", "--apply"}, 3);
     assert(hasSubstr(out, "REJECT_I2C_READ_WRITE"));
+
+    // D05-05: Full PCH SMBus protocol coverage via LivePchSmbusAdapter (quick, send-rec, process-call, block-process).
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "quick", "--addr", "0x50"}, 0);
+    assert(hasSubstr(out, "\"RD_QUICK\""));
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "send-rec", "--addr", "0x50", "--hex"}, 0);
+    assert(hasSubstr(out, "\"formatted_value\":\"0x9e\""));
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "write", "--protocol", "send-rec", "--addr", "0x50", "--cmd", "0x33", "--apply"}, 0);
+    assert(hasSubstr(out, "\"WR_SEND_BYTE\""));
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "process-call", "--addr", "0x50", "--cmd", "0x05", "--value", "0xABCD", "--hex"}, 0);
+    assert(hasSubstr(out, "\"formatted_value\":\"0xcdab\""));
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "block-process", "--addr", "0x50", "--cmd", "0x06", "--count", "2", "--data", "0x0F,0xF0"}, 0);
+    assert(hasSubstr(out, "\"0xf0\"") && hasSubstr(out, "\"0x0f\""));
 }
 
 void testNctSioSubcommand() {
@@ -893,8 +957,9 @@ void testPeciSubcommand() {
     assert(hasSubstr(out, "\"fcs_raw\":\"0x80\""));
 
     const unsigned beforeWr = st.peciTriggerCount;
-    out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "write", "--addr", "0x30", "--cmd", "0xA5", "--wr-data", "0x00,0x01,0x02", "--apply"}, 0);
+    out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "write", "--addr", "0x30", "--cmd", "0xA5", "--wr-len", "6", "--wr-data", "0x00,0x01,0x02", "--apply"}, 0);
     assert(hasSubstr(out, "\"shots_executed\":1") && st.peciTriggerCount == beforeWr + 1u);
+    assert(st.hwmReg[(7u << 8u) | 0x06u] == 6u); // D05-02 explicit --wr-len honored!
 }
 
 void testSbRmiSubcommand() {
@@ -1171,7 +1236,13 @@ void testUsbOscOscClampGetAcLlSlipstream() {
     assert(std::fabs(extractJsonDouble(out, "ec_loadline_mohm") - 0.97) < 1e-6 && opens == 0u);
 
     out = invoke(st, opens, {"r9-board-eng", "get-ac-ll", "--op", "compute", "--target-v-mv", "1350", "--min-osc-mv", "1150", "--min-sio-mv", "1100", "--max-i", "100"}, 0);
-    assert(hasSubstr(out, "\"ac_ll\":2") && opens == 0u);
+    assert(std::fabs(extractJsonDouble(out, "ac_ll") - 2.0) < 1e-6 &&
+           std::fabs(extractJsonDouble(out, "dc_ll") - 1.29) < 1e-6 && opens == 0u);
+
+    // D00-01 sub-1.0 mOhm regression: (1320 - 1200) / 150 = 0.8 (no truncation to 0!)
+    out = invoke(st, opens, {"r9-board-eng", "get-ac-ll", "--op", "compute", "--target-v-mv", "1320", "--min-osc-mv", "1200", "--min-sio-mv", "1100", "--max-i", "150"}, 0);
+    assert(std::fabs(extractJsonDouble(out, "ac_ll") - 0.8) < 1e-6 &&
+           std::fabs(extractJsonDouble(out, "dc_ll") - 0.66) < 1e-6 && opens == 0u);
 
     // H09 divide-by-zero protection
     out = invoke(st, opens, {"r9-board-eng", "get-ac-ll", "--op", "compute", "--target-v-mv", "1350", "--min-osc-mv", "1150", "--min-sio-mv", "1100", "--max-i", "0"}, 3);
@@ -1279,6 +1350,26 @@ void testFlashEcHardBlockAndOfflinePatch() {
     // Inspect patched ROM confirms version & dont_update_flag
     out = invoke(st, opens, {"r9-flashec", "inspect", "--file", ecOut.path}, 0);
     assert(hasSubstr(out, "\"version\":\"5678\"") && hasSubstr(out, "\"dont_update_flag\":true") && opens == 0u);
+
+    // D05-01 CLI regression: "MBEC-<BOARD>-<VVVV>" + 2-char left-padded override ("42" -> "0042") across both 0xE587 & 0xF436!
+    {
+        TempFileGuard ecDualIn("d05_flashec_dual_in.bin");
+        TempFileGuard ecDualOut("d05_flashec_dual_out.bin");
+        std::vector<std::uint8_t> dualRom(R84FlashEcEngine::kImageSizeBytes, 0xFFu);
+        std::memcpy(dualRom.data() + R84FlashEcEngine::kFastMarkerOffsetA, "MBEC-Z690-0102", 14u);
+        std::memcpy(dualRom.data() + R84FlashEcEngine::kFastMarkerOffsetB, "MBEC-Z690-0102", 14u);
+        writeBinFile(ecDualIn.path, dualRom);
+        out = invoke(st, opens, {"r9-flashec", "inspect", "--file", ecDualIn.path}, 0);
+        assert(hasSubstr(out, "\"version\":\"0102\""));
+        out = invoke(st, opens, {
+            "r9-flashec", "patch-offline", "--file", ecDualIn.path,
+            "--output", ecDualOut.path, "--override-ver", "42"
+        }, 0);
+        assert(hasSubstr(out, "\"detected_version\":\"0042\""));
+        const std::vector<std::uint8_t> dualPatched = readBinFile(ecDualOut.path);
+        assert(std::memcmp(dualPatched.data() + R84FlashEcEngine::kFastMarkerOffsetA, "MBEC-Z690-0042", 14u) == 0);
+        assert(std::memcmp(dualPatched.data() + R84FlashEcEngine::kFastMarkerOffsetB, "MBEC-Z690-0042", 14u) == 0);
+    }
 
     // 4. H01 CRITICAL HARD-BLOCK MATRIX: EVERY live flash / --apply / --live attempt -> -EPERM exit 3, ZERO factory calls!
     const std::vector<std::vector<std::string>> blockedAttempts = {

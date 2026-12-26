@@ -4,6 +4,9 @@
 #include "bounded_json.h"
 #include "r84_s01_rw_debug.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
@@ -833,7 +836,13 @@ void testRwOcmbAndGnr() {
 
     assert(r84OcmbDomainPresets(R84OcmbVariant::Client).size() == 9u);
     assert(r84OcmbDomainPresets(R84OcmbVariant::Spr).size() == 11u);
-    assert(r84OcmbDomainPresets(R84OcmbVariant::GnrSp).size() == 10u);
+    const std::vector<R84S01PresetEntry> &gnrDomains = r84OcmbDomainPresets(R84OcmbVariant::GnrSp);
+    assert(gnrDomains.size() == 11u);
+    assert(gnrDomains[0].value == 0x00u && std::string(gnrDomains[0].hexText) == "0");
+    assert(gnrDomains[1].value == 0x01u && std::string(gnrDomains[1].hexText) == "1" &&
+           std::string(gnrDomains[1].label).find("ID_GT") != std::string::npos);
+    assert(gnrDomains[2].value == 0x02u && std::string(gnrDomains[2].hexText) == "2");
+    assert(gnrDomains[10].value == 0x0Au && std::string(gnrDomains[10].hexText) == "A");
     assert(r84OcmbDomainPresets(R84OcmbVariant::Nvl).size() == 8u);
 
     assert(r84OcmbParam2Presets(R84OcmbVariant::Client).size() == 9u);
@@ -1213,6 +1222,26 @@ void testRegistryActions() {
         assert(rReplay.error == 0);
         assert(rReplay.fields[0].raw == "Completion Code 0x1: ILLEGAL_CMD");
         assert(rReplay.fields[2].raw == "true");
+    }
+
+    // 9. F-05 regression: JSON Number-as-Hex type confusion MUST be rejected across all 5 S01 sites!
+    {
+        const char *const kTypeConfusionCases[5] = {
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-ioport\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"port_hex\":\"80\",\"port_value_hex\":80}}",
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-memory\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"address_hex\":\"FED10000\",\"dword0_hex\":1234}}",
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-ecram\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"bank_hex\":\"3\",\"byte0_hex\":55}}",
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-ocmb\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"cmd_hex\":\"10\",\"param1_hex\":\"0\",\"param2_hex\":\"0\",\"response_data_hex\":1234}}",
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-biosmb\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"cmd_hex\":\"37\",\"param1_hex\":\"0\",\"param2_hex\":\"0\",\"response_data_hex\":1234}}"
+        };
+        for (std::size_t i = 0; i < 5u; ++i) {
+            const BoardPanelResult bad = decodeBoardPanelCapture(kTypeConfusionCases[i]);
+            assert(bad.error != 0);
+        }
     }
     ++gTestsPassed;
 }

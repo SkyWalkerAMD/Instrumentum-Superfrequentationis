@@ -833,7 +833,18 @@ void testOfflineCaptureReplay() {
     assert(cMismatch.code == 3 && cMismatch.factoryCalls == 0u);
     assert(cMismatch.json.at("error").text == std::to_string(-EINVAL));
 
-    // 5. Non-existent capture file fails with -ENOENT and ZERO factory calls
+    // 5. F-05 regression: JSON Number-as-Hex type confusion rejected with ZERO factory calls
+    {
+        const std::string pBadNum = writeTempCapture(
+            "r9_d03_test_f05_num_hex.json",
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-ioport\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"port_hex\":\"80\",\"port_value_hex\":80}}");
+        const RunOutcome cBadNum = invoke(mock, {"r9-rw-debug", "io-read", "--capture", pBadNum});
+        std::remove(pBadNum.c_str());
+        assert(cBadNum.code != 0 && cBadNum.factoryCalls == 0u);
+    }
+
+    // 6. Non-existent capture file fails with -ENOENT and ZERO factory calls
     const RunOutcome cMissing = invoke(mock, {
         "r9-rw-debug", "io-read", "--capture", tempDirPath() + "/r9_d03_nonexistent_capture_404.json"
     });

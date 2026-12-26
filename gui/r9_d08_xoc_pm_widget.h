@@ -126,7 +126,7 @@ public:
     bool saveAdlProfileFile(const QString &filePath);
     bool loadAdlProfileFile(const QString &filePath, bool applyToHardware);
     bool saveArlProfileFile(const QString &filePath);
-    bool loadArlProfileFile(const QString &filePath);
+    bool loadArlProfileFile(const QString &filePath, bool applyToHardware = false);
     bool saveNvlProfileFile(const QString &filePath);
     bool loadNvlProfileFile(const QString &filePath);
     bool saveIntelReportFile(const QString &filePath);

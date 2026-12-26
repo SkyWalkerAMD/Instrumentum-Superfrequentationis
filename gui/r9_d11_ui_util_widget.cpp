@@ -749,7 +749,8 @@ QWidget *R9D11UiUtilPanel::buildAffinityTab() {
     ocTargetRatioSpin_ = new QDoubleSpinBox(ocBox);
     ocTargetRatioSpin_->setObjectName(QStringLiteral("d11OcTargetRatioSpin"));
     ocTargetRatioSpin_->setRange(1.0, 200.0);
-    ocTargetRatioSpin_->setDecimals(1);
+    ocTargetRatioSpin_->setDecimals(2);
+    ocTargetRatioSpin_->setSingleStep(0.25);
     ocTargetRatioSpin_->setValue(50.0);
     ocGrid->addWidget(ocTargetRatioSpin_, 2, 1);
 
@@ -853,13 +854,13 @@ QWidget *R9D11UiUtilPanel::buildPfMonitorTab() {
     pfVrmCodeSpin_->setValue(5);
     cfgGrid->addWidget(pfVrmCodeSpin_, 0, 1);
 
-    cfgGrid->addWidget(new QLabel(QStringLiteral("VRM V:"), page), 0, 2);
+    cfgGrid->addWidget(new QLabel(QStringLiteral("VRM V (mV):"), page), 0, 2);
     pfVrmVoltSpin_ = new QDoubleSpinBox(page);
     pfVrmVoltSpin_->setObjectName(QStringLiteral("d11PfVrmVoltSpin"));
-    pfVrmVoltSpin_->setRange(0.0, 10.0);
-    pfVrmVoltSpin_->setDecimals(3);
-    pfVrmVoltSpin_->setSingleStep(0.01);
-    pfVrmVoltSpin_->setValue(1.250);
+    pfVrmVoltSpin_->setRange(0.0, 3000.0);
+    pfVrmVoltSpin_->setDecimals(1);
+    pfVrmVoltSpin_->setSingleStep(10.0);
+    pfVrmVoltSpin_->setValue(1250.0);
     cfgGrid->addWidget(pfVrmVoltSpin_, 0, 3);
 
     cfgGrid->addWidget(new QLabel(QStringLiteral("Power (W):"), page), 0, 4);
@@ -878,12 +879,13 @@ QWidget *R9D11UiUtilPanel::buildPfMonitorTab() {
     pfVrmTempSpin_->setValue(54.0);
     cfgGrid->addWidget(pfVrmTempSpin_, 0, 7);
 
-    cfgGrid->addWidget(new QLabel(QStringLiteral("SIO VCore (V):"), page), 1, 0);
+    cfgGrid->addWidget(new QLabel(QStringLiteral("SIO VCore (mV):"), page), 1, 0);
     pfSioVcoreSpin_ = new QDoubleSpinBox(page);
     pfSioVcoreSpin_->setObjectName(QStringLiteral("d11PfSioVcoreSpin"));
-    pfSioVcoreSpin_->setRange(0.0, 5.0);
-    pfSioVcoreSpin_->setDecimals(3);
-    pfSioVcoreSpin_->setValue(1.240);
+    pfSioVcoreSpin_->setRange(0.0, 3000.0);
+    pfSioVcoreSpin_->setDecimals(1);
+    pfSioVcoreSpin_->setSingleStep(10.0);
+    pfSioVcoreSpin_->setValue(1240.0);
     cfgGrid->addWidget(pfSioVcoreSpin_, 1, 1);
 
     pfSioFlag23bCheck_ = new QCheckBox(QStringLiteral("Flag23b (1.11x SIO)"), page);
@@ -924,7 +926,7 @@ QWidget *R9D11UiUtilPanel::buildPfMonitorTab() {
     auto *chkRow = new QHBoxLayout();
     static const char *const kPfNames[8] = {
         "Voltage", "Power", "VRM Temp", "Avg Freq",
-        "Slowest Core", "Fastest Core", "Avg CoreTemp", "Hottest CoreTemp"
+        "Slowest Core", "Fastest Core", "Avg Core Temp", "Hottest Core Temp"
     };
     for (int i = 0; i < 8; ++i) {
         auto *chk = new QCheckBox(QString::fromLatin1(kPfNames[i]), page);
@@ -976,7 +978,7 @@ QWidget *R9D11UiUtilPanel::buildPfMonitorTab() {
     pfTable_->setObjectName(QStringLiteral("d11PfTable"));
     QStringList pfCols;
     pfCols << QStringLiteral("Sample") << QStringLiteral("Driver")
-           << QStringLiteral("Voltage (V)") << QStringLiteral("Power (W)")
+           << QStringLiteral("Voltage (mV)") << QStringLiteral("Power (W)")
            << QStringLiteral("VRM Temp (C)") << QStringLiteral("Avg Freq")
            << QStringLiteral("Min Freq") << QStringLiteral("Max Freq")
            << QStringLiteral("Avg Temp") << QStringLiteral("Max Temp");
@@ -1396,7 +1398,9 @@ void R9D11UiUtilPanel::loadPlotPreset(int presetIndex) {
         series.push_back(R9SimpleCurveWidget::Series(QStringLiteral("VMax"), QColor(0xff, 0x70, 0x43), vmaxPts, true));
         series.push_back(R9SimpleCurveWidget::Series(QStringLiteral("VMin"), QColor(0x29, 0xb6, 0xf6), vminPts, true));
         QVector<QPointF> curPt;
+        curPt.push_back(QPointF(lastVClampSample_.tempC - 0.2, lastVClampSample_.voltageMv - 1.0));
         curPt.push_back(QPointF(lastVClampSample_.tempC, lastVClampSample_.voltageMv));
+        curPt.push_back(QPointF(lastVClampSample_.tempC + 0.2, lastVClampSample_.voltageMv + 1.0));
         series.push_back(R9SimpleCurveWidget::Series(QStringLiteral("Current Position"), QColor(0x66, 0xbb, 0x6a), curPt, true));
     } else if (presetIndex == 2) {
         title = QStringLiteral("Intel Temp/Freq Export");
@@ -1425,14 +1429,14 @@ void R9D11UiUtilPanel::loadPlotPreset(int presetIndex) {
         const core::R84MainWindow2Model cs = core::R84MainWindow2Model::createMode1(2, 0u);
         title = QString::fromStdString(cs.chartTitle());
         xLabel = QStringLiteral("Num Cores");
-        yLabel = QStringLiteral("Relative Score");
+        yLabel = QStringLiteral("Normalized Score");
         const std::vector<std::string> &names = cs.staticSeriesNames();
         for (std::size_t i = 0; i < names.size(); ++i) {
+            const std::vector<core::R84Point2D> &srcPts = cs.chart().group(i).s1.points;
             QVector<QPointF> pts;
-            const double slope = 0.85 + 0.04 * static_cast<double>(i);
-            for (int c = 1; c <= 16; c *= 2) {
-                pts.push_back(QPointF(static_cast<double>(c),
-                                      static_cast<double>(c) * slope * 100.0));
+            pts.reserve(static_cast<int>(srcPts.size()));
+            for (std::size_t p = 0; p < srcPts.size(); ++p) {
+                pts.push_back(QPointF(srcPts[p].x, srcPts[p].y));
             }
             series.push_back(R9SimpleCurveWidget::Series(
                 QString::fromStdString(names[i]), seriesColorAt(static_cast<int>(i)), pts, true));
@@ -1681,7 +1685,7 @@ void R9D11UiUtilPanel::onLoadPlotPresetClicked() {
 }
 
 void R9D11UiUtilPanel::onImportPlotJsonClicked() {
-    if (suppressDialogs_) {
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
         setStatus(QStringLiteral("Import Plot JSON requires a file path when dialogs are suppressed."), true);
         return;
     }
@@ -2062,10 +2066,10 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
     vrmIn.vrmCode = vrmCode;
     vrmIn.boardUseSioVcoreFlag23b = pfSioFlag23bCheck_->isChecked();
     vrmIn.boardUseSioVcoreFlag23c = pfSioFlag23cCheck_->isChecked();
-    vrmIn.vrmVoltageV = pfVrmVoltSpin_->value();
+    vrmIn.vrmVoltageMv = pfVrmVoltSpin_->value();
     vrmIn.vrmPowerW = pfVrmPowerSpin_->value();
     vrmIn.vrmTempC = pfVrmTempSpin_->value();
-    vrmIn.sioVcoreV = pfSioVcoreSpin_->value();
+    vrmIn.sioVcoreMv = pfSioVcoreSpin_->value();
 
     double avgFreq = 4800.0;
     double minFreq = 4600.0;
@@ -2116,7 +2120,7 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
     QStringList row;
     row << QString::number(sampleX, 'f', 0)
         << QString::fromStdString(vrmReading.driverTag)
-        << QString::number(vrmReading.voltageV, 'f', 3)
+        << QString::number(vrmReading.voltageMv, 'f', 1)
         << QString::number(vrmReading.powerW, 'f', 1)
         << QString::number(vrmReading.tempC, 'f', 1)
         << QString::number(avgFreq, 'f', 1)
@@ -2126,7 +2130,7 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
         << QString::number(maxTemp, 'f', 1);
     appendBoundedRow(pfTable_, row);
 
-    const std::string tipV = core::formatMainWindow2Tooltip(core::R84TooltipKind::Voltage, sampleX, vrmReading.voltageV);
+    const std::string tipV = core::formatMainWindow2Tooltip(core::R84TooltipKind::Voltage, sampleX, vrmReading.voltageMv);
     const std::string tipP = core::formatMainWindow2Tooltip(core::R84TooltipKind::Power, sampleX, vrmReading.powerW);
     const std::string tipF = core::formatMainWindow2Tooltip(core::R84TooltipKind::AvgFreq, sampleX, avgFreq);
     const std::string tipT = core::formatMainWindow2Tooltip(core::R84TooltipKind::HottestCoreTemp, sampleX, maxTemp);
@@ -2302,7 +2306,10 @@ int R9D11UiUtilPanel::evaluateVClampWithEc(core::R8EcTransport &ec, bool isLive)
                                   lastVClampCurves_.vMinCurve[i].y));
     }
     QVector<QPointF> curPts;
-    curPts.push_back(QPointF(lastVClampSample_.tempC, lastVClampSample_.voltageMv));
+    const std::vector<core::R84Point2D> &crosshair = vclampModel_->chart().group(2).s1.points;
+    for (std::size_t i = 0; i < crosshair.size(); ++i) {
+        curPts.push_back(QPointF(crosshair[i].x, crosshair[i].y));
+    }
 
     QVector<R9SimpleCurveWidget::Series> series;
     series.push_back(R9SimpleCurveWidget::Series(QStringLiteral("VMax"), QColor(0xff, 0x70, 0x43), vmaxPts, true));
@@ -2671,7 +2678,7 @@ bool R9D11UiUtilPanel::loadOfflineCaptureFile(const QString &filePath) {
 void R9D11UiUtilPanel::onLoadCaptureClicked() {
     QString path = capturePathEdit_ ? capturePathEdit_->text().trimmed() : QString();
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             setStatus(QStringLiteral("No capture path provided while dialogs are suppressed."), true);
             return;
         }

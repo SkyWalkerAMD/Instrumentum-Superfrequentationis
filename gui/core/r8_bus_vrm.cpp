@@ -345,6 +345,8 @@ int R8EcPortTransport::readEcRamByte(std::uint8_t bank, std::uint8_t offset, std
         if (rc != 0) return rc;
         rc = bus_.ioWrite(config_.dataPort, 1, offset);
         if (rc != 0) return rc;
+        rc = waitIbfClear();
+        if (rc != 0) return rc;
         rc = waitObfRead(out);
         if (rc == 0) return 0;
         if (rc != -ETIMEDOUT) return rc;
@@ -1342,20 +1344,38 @@ int R8MbSmbTransport::regWrite8(std::uint8_t reg, std::uint8_t value) {
 }
 
 int R8MbSmbTransport::acquireController(R8BusStatus *diag) {
-    std::uint8_t st = 0;
-    int rc = regRead8(kSmbRegHstSts, st);
-    if (rc != 0) { if (diag) diag->error = rc; return rc; }
-    if (diag) diag->rawStatus = st;
-    if ((st & kSmbStsInUse) != 0u) {
-        if (diag) diag->error = -EBUSY;
-        return -EBUSY;
+    if (config_.maxBusyPolls == 0) {
+        if (diag) diag->error = -EINVAL;
+        return -EINVAL;
     }
-    if ((st & kSmbStsBusy) != 0u) {
+    std::uint8_t st = 0;
+    bool idle = false;
+    for (unsigned p = 0; p < config_.maxBusyPolls; ++p) {
+        const int rc = regRead8(kSmbRegHstSts, st);
+        if (rc != 0) { if (diag) diag->error = rc; return rc; }
+        if (diag) {
+            ++diag->polls;
+            diag->rawStatus = st;
+        }
+        if ((st & kSmbStsInUse) != 0u) {
+            if (diag) diag->error = -EBUSY;
+            return -EBUSY;
+        }
+        if ((st & kSmbStsBusy) == 0u) {
+            idle = true;
+            break;
+        }
+        if (p + 1u < config_.maxBusyPolls) {
+            const int drc = bus_.clock().delayUs(config_.busyPollDelayUs);
+            if (drc != 0) { if (diag) diag->error = drc; return drc; }
+        }
+    }
+    if (!idle) {
         (void)regWrite8(kSmbRegHstSts, 0xff);
         if (diag) diag->error = -EBUSY;
         return -EBUSY;
     }
-    rc = regWrite8(kSmbRegHstSts, 0xfe);
+    const int rc = regWrite8(kSmbRegHstSts, 0xfe);
     if (rc != 0 && diag) diag->error = rc;
     return rc;
 }
@@ -1408,6 +1428,16 @@ R8BusProbeStatus R8MbSmbTransport::probeAddress(std::uint8_t address, R8BusStatu
         if (diag) diag->error = -EINVAL;
         return R8BusProbeStatus::BusError;
     }
+
+    // Clear latched HST_STS (including Intel PCH INUSE_STS 0x40) on every exit
+    // so subsequent readByte/writeByte transactions never deadlock with -EBUSY.
+    struct ProbeCleanupGuard {
+        R8MbSmbTransport *self;
+        explicit ProbeCleanupGuard(R8MbSmbTransport *s) : self(s) {}
+        ~ProbeCleanupGuard() {
+            if (self) self->cleanupController();
+        }
+    } cleanupGuard(this);
 
     // Wait for idle (HOST_BUSY == 0).
     bool idle = false;
@@ -1478,28 +1508,46 @@ R8BusProbeStatus R8MbSmbTransport::probeAddress(std::uint8_t address, R8BusStatu
 int R8MbSmbTransport::readByte(std::uint8_t address, std::uint8_t command,
                                std::uint8_t &out, R8BusStatus *diag) {
     out = 0;
-    if (diag) *diag = R8BusStatus{};
-    int rc = acquireController(diag);
-    if (rc != 0) return rc;
-    rc = regWrite8(kSmbRegHstCmd, command);
-    if (rc == 0) rc = regWrite8(kSmbRegXmitSlva, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
-    if (rc == 0) rc = startAndWait(kSmbProtoByteData, diag);
-    if (rc == 0) rc = regRead8(kSmbRegHstD0, out);
-    if (rc != 0) out = 0;
-    cleanupController();
+    const unsigned attempts = (config_.maxRetries > 0u) ? config_.maxRetries : 1u;
+    int rc = -EIO;
+    for (unsigned attempt = 0; attempt < attempts; ++attempt) {
+        if (diag) *diag = R8BusStatus{};
+        rc = acquireController(diag);
+        if (rc != 0) {
+            if (rc != -EBUSY || attempt + 1u >= attempts) return rc;
+            continue;
+        }
+        rc = regWrite8(kSmbRegHstCmd, command);
+        if (rc == 0) rc = regWrite8(kSmbRegXmitSlva, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
+        if (rc == 0) rc = startAndWait(kSmbProtoByteData, diag);
+        if (rc == 0) rc = regRead8(kSmbRegHstD0, out);
+        cleanupController();
+        if (rc == 0) return 0;
+        out = 0;
+        if (rc != -EIO && rc != -ENXIO && rc != -ETIMEDOUT) return rc;
+    }
     return rc;
 }
 
 int R8MbSmbTransport::writeByte(std::uint8_t address, std::uint8_t command,
                                 std::uint8_t value, R8BusStatus *diag) {
-    if (diag) *diag = R8BusStatus{};
-    int rc = acquireController(diag);
-    if (rc != 0) return rc;
-    rc = regWrite8(kSmbRegHstCmd, command);
-    if (rc == 0) rc = regWrite8(kSmbRegHstD0, value);
-    if (rc == 0) rc = regWrite8(kSmbRegXmitSlva, static_cast<std::uint8_t>(address & 0xfeu));
-    if (rc == 0) rc = startAndWait(kSmbProtoByteData, diag);
-    cleanupController();
+    const unsigned attempts = (config_.maxRetries > 0u) ? config_.maxRetries : 1u;
+    int rc = -EIO;
+    for (unsigned attempt = 0; attempt < attempts; ++attempt) {
+        if (diag) *diag = R8BusStatus{};
+        rc = acquireController(diag);
+        if (rc != 0) {
+            if (rc != -EBUSY || attempt + 1u >= attempts) return rc;
+            continue;
+        }
+        rc = regWrite8(kSmbRegHstCmd, command);
+        if (rc == 0) rc = regWrite8(kSmbRegHstD0, value);
+        if (rc == 0) rc = regWrite8(kSmbRegXmitSlva, static_cast<std::uint8_t>(address & 0xfeu));
+        if (rc == 0) rc = startAndWait(kSmbProtoByteData, diag);
+        cleanupController();
+        if (rc == 0) return 0;
+        if (rc != -EIO && rc != -ENXIO && rc != -ETIMEDOUT) return rc;
+    }
     return rc;
 }
 
@@ -1955,14 +2003,12 @@ R8VrmTransferResult R8Vrm3701::writeVcore(unsigned rail, int mv) {
             std::uint16_t ctrl = 0;
             res.error = bus_->readWord(addr_, 0xcf, ctrl);
             if (res.error == 0) {
-                std::uint16_t nextCtrl = ctrl;
-                if (mv == 0 && mode_ == R8ExecutionMode::SafeHardwareWrite) {
-                    // Safe fix: mv == 0 clears override bit 11 instead of leaving it enabled!
-                    nextCtrl = static_cast<std::uint16_t>(ctrl & ~0x0800u);
-                } else {
-                    // Non-zero mv (or FaithfulElfReplay mv==0 bug witness): sets bit 11.
-                    nextCtrl = static_cast<std::uint16_t>(ctrl | 0x0800u);
-                }
+                const std::uint16_t nextCtrl =
+                    (mv == 0 && mode_ == R8ExecutionMode::SafeHardwareWrite)
+                        // Safe fix: mv == 0 clears override bit 11 instead of leaving it enabled!
+                        ? static_cast<std::uint16_t>(ctrl & ~0x0800u)
+                        // Non-zero mv (or FaithfulElfReplay mv==0 bug witness): sets bit 11.
+                        : static_cast<std::uint16_t>(ctrl | 0x0800u);
                 res.error = bus_->writeWord(addr_, 0xcf, nextCtrl);
                 if (mv == 0) {
                     res.rawValue = nextCtrl;
@@ -2533,12 +2579,12 @@ R8VrmTransferResult R8Vrm2825::writeOcp(unsigned rail, double amps) {
     if (res.error == 0) res.error = bus_->readWord(addr_, 0x76, w76);
     if (res.error == 0) {
         res.error = bus_->writeWord(addr_, 0x76,
-            static_cast<std::uint16_t>((w76 & 0x0007u) | 0x0030u | (b << 8)));
+            static_cast<std::uint16_t>((w76 & 0x0007u) | 0x0030u | (static_cast<unsigned>(b) << 8u)));
     }
     if (res.error == 0) res.error = bus_->readWord(addr_, 0x75, w75);
     if (res.error == 0) {
         res.error = bus_->writeWord(addr_, 0x75,
-            static_cast<std::uint16_t>((w75 & 0x008fu) | 0x0070u | (b << 8)));
+            static_cast<std::uint16_t>((w75 & 0x008fu) | 0x0070u | (static_cast<unsigned>(b) << 8u)));
     }
     if (res.error == 0) res.error = bus_->readWord(addr_, 0x5f, w5f);
     if (res.error == 0) {
@@ -3111,6 +3157,7 @@ R8VrmCheckResult checkVrm(R8EcTransport &ec, R8SmbusI2cTransport &ecSmbus,
     R8VrmCheckResult out;
 
     // Strix Halo branch (0x44bab0..0x44bb3e): "Pro WS" + EC-SMB 0x42 -> 0x18 (vrm2825).
+    // On 0x42 miss, release EC and fall through to MANGO/VZEDC & subsequent probes (matching ELF).
     if (ctx.isStrixHalo) {
         if (ctx.motherboardProduct.find("Pro WS") == std::string::npos) {
             return out;
@@ -3135,50 +3182,149 @@ R8VrmCheckResult checkVrm(R8EcTransport &ec, R8SmbusI2cTransport &ecSmbus,
             if (relRc != 0) out.error = relRc;
             return out;
         }
-        if (relRc != 0) out.error = relRc;
+        if (relRc != 0) {
+            out.error = relRc;
+            return out;
+        }
+    }
+
+    // MANGO / VZEDC exclusion (checkvrm() 0x54baec..0x54bb6c): always return 0.
+    if (ctx.motherboardProduct.find("MANGO") != std::string::npos ||
+        ctx.motherboardProduct.find("VZEDC") != std::string::npos) {
+        out.vrmCode = 0;
         return out;
     }
 
-    // Nova Lake branch (0x44bb40..0x44bc24): probe 0x40, read MFR_ID (0x99).
-    if (ctx.isNvl) {
+    auto probeWithBusError = [&](std::uint8_t addr, R8BusProbeStatus &stOut) -> bool {
         R8BusStatus diag;
-        out.probeStatus = ecSmbus.probeAddress(0x40, &diag);
-        if (out.probeStatus == R8BusProbeStatus::BusError) {
+        stOut = ecSmbus.probeAddress(addr, &diag);
+        out.probeStatus = stOut;
+        if (stOut == R8BusProbeStatus::BusError) {
             out.error = diag.error != 0 ? diag.error : -EIO;
-            return out;
+            return false;
         }
-        if (out.probeStatus != R8BusProbeStatus::Hit) {
-            return out;
-        }
-        if (ecPortForVrmFlag) {
-            out.error = ecPortForVrmFlag->clearEcVrmFlag();
-            if (out.error != 0) return out;
-        }
-        R8EcArbitrationGuard guard(&ec, &out.resumeError);
-        if (guard.acquireError() != 0) {
-            out.error = guard.acquireError();
-            return out;
-        }
-        out.error = ecSmbus.writeByte(0x40, 0x00, 0x00);
-        if (out.error == 0) out.error = ecSmbus.readWord(0x40, 0x99, out.mfrId);
-        const int relRc = guard.release();
-        if (out.error == 0 && relRc != 0) out.error = relRc;
-        if (out.error != 0) return out;
+        return true;
+    };
 
-        if (out.mfrId == 0x2502u) {
-            out.vrmCode = 0x16;
-            out.typeId = R8VrmFactory::TypeVrm2902;
-            out.family = R8VrmFamily::Unknown;
-        } else if (out.mfrId == 0x5254u || out.mfrId == 0x5452u || out.mfrId == 0x5202u) {
-            out.vrmCode = 0x17;
-            // Disambiguate EC-SMB vrm3701(0) (0x0e76) from NVL-I2C vrm3701(3) (0x0e75)
-            // so createByTypeId(chk.typeId, deps) matches createByVrmCode(chk.vrmCode, deps).
-            out.typeId = R8VrmFactory::TypeVrm3701Ec;
-            out.family = R8VrmFamily::Vrm3701;
-        } else {
-            out.vrmCode = 0x15;
-            out.typeId = R8VrmFactory::TypeVrm1356;
-            out.family = R8VrmFamily::Vrm1356;
+    auto probeCommonLegacyAddrs = [&]() -> bool {
+        R8BusProbeStatus st = R8BusProbeStatus::Miss;
+        if (!probeWithBusError(0x80, st)) return true;
+        if (st == R8BusProbeStatus::Hit) { out.vrmCode = 0x09; return true; }
+        if (!probeWithBusError(0xb0, st)) return true;
+        if (st == R8BusProbeStatus::Hit) { out.vrmCode = 0x09; return true; }
+        if (!probeWithBusError(0xb4, st)) return true;
+        if (st == R8BusProbeStatus::Hit) { out.vrmCode = 0x0a; return true; }
+        if (!probeWithBusError(0x86, st)) return true;
+        if (st == R8BusProbeStatus::Hit) {
+            std::uint8_t b99[1] = {0};
+            const std::uint8_t cmd99 = 0x99;
+            if (ecSmbus.writeByte(0x86, 0x00, 0x00) == 0 &&
+                ecSmbus.readBlock(0x86, &cmd99, 1, b99, 1) == 0 && b99[0] == 0x02u) {
+                out.vrmCode = 0x0e;
+                return true;
+            }
+        }
+        if (!probeWithBusError(0x88, st)) return true;
+        if (st == R8BusProbeStatus::Hit) { out.vrmCode = 0x12; return true; }
+        if (!probeWithBusError(0x84, st)) return true;
+        if (st == R8BusProbeStatus::Hit) { out.vrmCode = 0x12; return true; }
+        if (!probeWithBusError(0xc2, st)) return true;
+        if (st == R8BusProbeStatus::Hit) {
+            std::uint8_t bad[4] = {0, 0, 0, 0};
+            const std::uint8_t cmdAd = 0xad;
+            if (ecSmbus.readBlock(0xc2, &cmdAd, 1, bad, 4) == 0 &&
+                bad[0] == 0x00u && bad[1] == 0x8au && bad[2] == 0xd2u && bad[3] == 0x49u) {
+                out.vrmCode = 0x0d;
+                return true;
+            }
+        }
+        return false;
+    };
+
+    const bool amdPath = ctx.isAmd || ctx.isStrixHalo;
+    if (amdPath) {
+        if (probeCommonLegacyAddrs()) return out;
+    } else if (ctx.isGnrSp) {
+        R8BusProbeStatus st = R8BusProbeStatus::Miss;
+        if (!probeWithBusError(0xa0, st)) return out;
+        if (st == R8BusProbeStatus::Hit) {
+            out.vrmCode = 0x14;
+            return out;
+        }
+    }
+
+    // 0x40 probe: Nova Lake (0x15/0x16/0x17) or Arrow Lake (0x13).
+    {
+        R8BusProbeStatus st = R8BusProbeStatus::Miss;
+        if (!probeWithBusError(0x40, st)) return out;
+        if (st == R8BusProbeStatus::Hit) {
+            if (ctx.isNvl) {
+                if (ecPortForVrmFlag) {
+                    out.error = ecPortForVrmFlag->clearEcVrmFlag();
+                    if (out.error != 0) return out;
+                }
+                R8EcArbitrationGuard guard(&ec, &out.resumeError);
+                if (guard.acquireError() != 0) {
+                    out.error = guard.acquireError();
+                    return out;
+                }
+                out.error = ecSmbus.writeByte(0x40, 0x00, 0x00);
+                if (out.error == 0) out.error = ecSmbus.readWord(0x40, 0x99, out.mfrId);
+                const int relRc = guard.release();
+                if (out.error == 0 && relRc != 0) out.error = relRc;
+                if (out.error != 0) return out;
+
+                if (out.mfrId == 0x2502u) {
+                    out.vrmCode = 0x16;
+                    out.typeId = R8VrmFactory::TypeVrm2902;
+                    out.family = R8VrmFamily::Unknown;
+                } else if (out.mfrId == 0x5254u || out.mfrId == 0x5452u || out.mfrId == 0x5202u) {
+                    out.vrmCode = 0x17;
+                    // Disambiguate EC-SMB vrm3701(0) (0x0e76) from NVL-I2C vrm3701(3) (0x0e75)
+                    // so createByTypeId(chk.typeId, deps) matches createByVrmCode(chk.vrmCode, deps).
+                    out.typeId = R8VrmFactory::TypeVrm3701Ec;
+                    out.family = R8VrmFamily::Vrm3701;
+                } else {
+                    out.vrmCode = 0x15;
+                    out.typeId = R8VrmFactory::TypeVrm1356;
+                    out.family = R8VrmFamily::Vrm1356;
+                }
+                return out;
+            }
+            std::uint8_t adBuf[2] = {0, 0};
+            const std::uint8_t cmdAd = 0xad;
+            if (ecSmbus.readBlock(0x40, &cmdAd, 1, adBuf, 2) == 0 &&
+                adBuf[1] >= 0x96u && adBuf[1] <= 0x99u) {
+                out.vrmCode = 0x13;
+                return out;
+            }
+        }
+    }
+
+    // W790 (0xbe -> 0x0f) & non-AMD legacy probes (0x09/0x0a/0x0e/0x12/0x0d/0x0b).
+    {
+        R8BusProbeStatus st = R8BusProbeStatus::Miss;
+        if (!probeWithBusError(0xbe, st)) return out;
+        if (st == R8BusProbeStatus::Hit) {
+            std::uint8_t adBuf[1] = {0};
+            const std::uint8_t cmdAd = 0xad;
+            if (ecSmbus.writeByte(0xbe, 0x00, 0x00) == 0 &&
+                ecSmbus.readBlock(0xbe, &cmdAd, 1, adBuf, 1) == 0 &&
+                adBuf[0] == 0x8cu) {
+                out.vrmCode = 0x0f;
+                return out;
+            }
+        }
+    }
+    if (!amdPath) {
+        if (probeCommonLegacyAddrs()) return out;
+    }
+    {
+        R8BusProbeStatus st = R8BusProbeStatus::Miss;
+        if (!probeWithBusError(0xc0, st)) return out;
+        if (st == R8BusProbeStatus::Hit) {
+            out.vrmCode = 0x0b;
+            return out;
         }
     }
     return out;

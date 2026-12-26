@@ -203,10 +203,17 @@ public:
             return -ENOENT;
         }
         if (path == "HEDT_EQ/scaler.csv") {
-            out.assign(6u, std::vector<double>(21u, 1.0));
+            // Exact ELF 8-row scaler.csv: [0,1]=AVX, [2,3]=Per-Core, [4,5]=All-Core, [6,7]=V
+            out.assign(8u, std::vector<double>(21u, 1.0));
             out[0].assign(21u, 0.0);
             out[2].assign(21u, 0.0);
             out[4].assign(21u, 0.0);
+            out[6].assign(21u, 0.0);
+            // Distinct non-trivial scaler on column 20 (10980) to test D12-C2 row indices [4,5]/[6,7]
+            out[0][20] = -100.0; out[1][20] = 1.0;
+            out[2][20] = 100.0;  out[3][20] = 1.0;
+            out[4][20] = 50.0;   out[5][20] = 1.0;
+            out[6][20] = 20.0;   out[7][20] = 1.0;
             return 0;
         }
         out.assign(24u, std::vector<double>(1u, 0.0));
@@ -214,14 +221,19 @@ public:
         out[2][0] = 10000.0; out[3][0] = -10000.0;
         out[4][0] = 10000.0; out[5][0] = -10000.0;
         if (path == "HEDT_EQ/allcore_freq.csv") {
-            out[15][0] = 1.0;
+            out[7][0] = 1.0; // q[7] = targetFreqMhz
         } else if (path == "HEDT_EQ/AVX.csv") {
-            out[15][0] = 0.90;
+            out[7][0] = 0.90;
+        } else if (path == "HEDT_EQ/percore_freq.csv") {
+            out[7][0] = 1.0;
+            out[12][0] = 50.0; // q[12] = p0FreqMhz / coreVidMv -> higher ratio for better VID cores
         } else if (path == "HEDT_EQ/V.csv") {
-            out[15][0] = 0.25;
-            out[20][0] = 0.10;
+            out[7][0] = 0.25;  // q[7] = freqMhz
+            out[11][0] = 0.10; // q[11] = worstCoreVidMv
+        } else if (path == "HEDT_EQ/SP.csv") {
+            out[12][0] = 25.0; // q[12] = p0 / worstVid -> SP score from SP.csv
         } else {
-            out[16][0] = 1.0;
+            out[15][0] = 0.04; // cooler*.csv: q[15]=p0 (4000 * 0.04 = 160)
         }
         return 0;
     }
@@ -535,15 +547,16 @@ void testGroup2MathScalersLoadlineAndB1() {
     checkTrue(nearEq(val, 42.5));
     checkTrue(r84CalculateVolt({1.0, 2.0}, {10.0, 20.0}, val) == -EINVAL);
 
-    // get_polyx degree 4
+    // get_polyx degree 4 + F-04 cap (>16 returns empty without OOM)
     const std::vector<double> p4 = r84GetPolyX({2.0, 3.0}, 4);
     checkTrue(p4.size() == 8u);
     checkTrue(nearEq(p4[0], 2.0) && nearEq(p4[1], 3.0));
     checkTrue(nearEq(p4[2], 4.0) && nearEq(p4[3], 9.0));
     checkTrue(nearEq(p4[4], 8.0) && nearEq(p4[5], 27.0));
     checkTrue(nearEq(p4[6], 16.0) && nearEq(p4[7], 81.0));
+    checkTrue(r84GetPolyX({2.0, 3.0}, 1000).empty());
 
-    // scale, sortrows, sumrows, getoutput
+    // scale, sortrows (F-04 NaN-safe rejection), sumrows, getoutput
     checkTrue(r84ScaleLinear(100, 10.0, 1.5) == 160);
     checkTrue(nearEq(r84SumRows({1.5, 2.5, 3.0}), 7.0));
     checkTrue(nearEq(r84SumRows({}), 0.0));
@@ -552,6 +565,8 @@ void testGroup2MathScalersLoadlineAndB1() {
     checkTrue(r84SortRows(rows, 0u) == 0);
     checkTrue(nearEq(rows[0][0], 1.0) && nearEq(rows[2][0], 3.0));
     checkTrue(r84SortRows(rows, 5u) == -EINVAL);
+    std::vector<std::vector<double>> nanRows = {{1.0}, {std::numeric_limits<double>::quiet_NaN()}, {2.0}};
+    checkTrue(r84SortRows(nanRows, 0u) == -EINVAL);
 
     // getoutput: column 0 misses gate 1, column 1 matches all 3 gates
     std::vector<std::vector<double>> mat(8u, std::vector<double>(2u, 0.0));
@@ -665,10 +680,17 @@ void testGroup3DieSenseAndB2() {
     const R84DieSenseResult rFloor = safePred.predict(floorIn);
     checkTrue(rFloor.predictedCurrentA == 5 && rFloor.currentFloorApplied == true);
 
-    // Invalid string rejected
+    // Invalid string & F-11 negative loadline mOhm rejected
     R84DieSenseStringInputs bad;
     bad.freqMhz = "abc";
     checkTrue(safePred.predictFromStrings(bad).status.error == -EINVAL);
+
+    R84DieSenseInputs negAc;
+    negAc.acdcLoadlineMohm = -0.25;
+    checkTrue(safePred.predict(negAc).status.error == -ERANGE);
+    R84DieSenseInputs negVrm;
+    negVrm.vrmLoadlineMohm = -0.5;
+    checkTrue(safePred.predict(negVrm).status.error == -ERANGE);
 
     ++gScenarioGroups;
 }
@@ -768,6 +790,39 @@ void testGroup4EffCalAndB3() {
         checkTrue(rr.legacyZeroFreqUnguardedWitnessed == true);
     }
 
+    // BUG-C5: CinebenchR11_5 x87 long double tie-break at exact 44 / (8 * 5000) == 0.0011
+    {
+        R84EffInputs tieIn;
+        tieIn.benchmark = R84EffBenchmark::CinebenchR11_5;
+        tieIn.vendor = R84EffVendor::Intel;
+        tieIn.cores = 8u;
+        tieIn.freqMhz = 5000u;
+        tieIn.score = 44.0;
+        tieIn.hasCoresField = true;
+        tieIn.hasFreqField = true;
+        tieIn.hasScoreField = true;
+        const R84EffResult rTie = safeEval.evaluate(tieIn);
+        checkTrue(rTie.status.error == 0 && rTie.computed);
+        checkTrue(nearEq(rTie.efficiency, 1.383931, 1e-4)); // kCoefsA branch, NOT 1.77944!
+    }
+
+    // D12-L2: Missing freq field on score-based benchmark rejected in BOTH Safe and Replay
+    {
+        R84EffInputs noFreq;
+        noFreq.benchmark = R84EffBenchmark::CinebenchR15;
+        noFreq.vendor = R84EffVendor::Intel;
+        noFreq.cores = 8u;
+        noFreq.freqMhz = 5000u;
+        noFreq.score = 2300.0;
+        noFreq.hasCoresField = true;
+        noFreq.hasFreqField = false;
+        noFreq.hasScoreField = true;
+        const R84EffResult rSafeMissing = safeEval.evaluate(noFreq);
+        checkTrue(rSafeMissing.status.error == -EINVAL && rSafeMissing.status.dialogText == "Missing Param!");
+        const R84EffResult rRepMissing = replayEval.evaluate(noFreq);
+        checkTrue(rRepMissing.status.error == -EINVAL && rRepMissing.status.dialogText == "Missing Param!");
+    }
+
     ++gScenarioGroups;
 }
 
@@ -792,6 +847,8 @@ void testGroup5IntelVfAndB4B5() {
         checkTrue(nonAvx.pass1.usedAdlPath && nonAvx.pass2.usedAdlPath);
         checkTrue(nonAvx.pass1.scaler390AdlGuarded == true);
         checkTrue(nonAvx.pass1.features14.size() == 14u);
+        checkTrue(nearEq(nonAvx.pass1.features14[5], cfg.coolerScore));
+        checkTrue(nearEq(nonAvx.pass1.features14[6], static_cast<double>(cfg.pCoreCount)));
         // S08-B4 fix verified on live mock MSR state!
         checkTrue(nonAvx.pass2.restoredDomain5Cmd == 0x80000511u);
         checkTrue(nonAvx.pass2.domain5RestoredIntact == true);
@@ -801,11 +858,12 @@ void testGroup5IntelVfAndB4B5() {
         checkTrue(bus.domain2_ == 0x99aabbccu);
         checkTrue(bus.misc18_ == 0x00000003u);
 
-        // S08-B5 fix verified: 16 points 4000..5500, no runaway carryover, seed-independent
+        // S08-B5 + D12-M1 fix verified: 16 points 4000..5500, non-flat per-frequency diesense
+        // current regression, no runaway carryover, seed-independent!
         checkTrue(nonAvx.curve.size() == 16u);
         checkTrue(nonAvx.curve.front().freqMhz == 4000 && nonAvx.curve.back().freqMhz == 5500);
         checkTrue(nonAvx.legacyUninitStackAccWitnessed == false);
-        checkTrue(nonAvx.curve[0].vidMv == nonAvx.curve[15].vidMv);
+        checkTrue(nonAvx.curve[0].vidMv != nonAvx.curve[15].vidMv);
 
         // AVX adds +20 mV cleanly
         const R84IntelVfPlotResult avx = ctl.plotCurve(true);
@@ -821,6 +879,7 @@ void testGroup5IntelVfAndB4B5() {
         R84IntelVfController ctl2(bus2, &ec2, sampler2, cfg, R84S08S09Policy::SafeHardwareWrite);
         const R84IntelVfPlotResult nonAvx2 = ctl2.plotCurve(false);
         checkTrue(nonAvx2.curve[0].vidMv == nonAvx.curve[0].vidMv);
+        checkTrue(nonAvx2.curve[15].vidMv == nonAvx.curve[15].vidMv);
     }
 
     // 2. FaithfulElfReplay mutation check: witnesses BOTH S08-B4 (corrupted domain 5) & S08-B5 (uninit stack carryover)
@@ -847,23 +906,35 @@ void testGroup5IntelVfAndB4B5() {
         checkTrue(rep.curve[15].vidMv > rep.curve[0].vidMv + 5000);
     }
 
-    // 3. Pre-ADL (get_items) path: vrmType 1->2 remap & intact domain-5 restore
+    // 3. Pre-ADL (get_items) path: D12-H1 isit_adl() guard (ZERO Domain 5 read/write!) + features14
     {
         MockLowLevelBus bus;
         MockEc ec;
         ec.setByte(0u, 0xf1u, 0x0eu); // Ladder A -> level 2 (1.485 MOhm)
+        ec.setByte(4u, 5u, 1u);
         ScriptedSampler sampler(1150, 90);
         R84IntelVfConfig cfg;
         cfg.isAdl = false;
         cfg.brandString = "Intel Core i9-10900K";
         cfg.vrmType = 1; // Remapped to 2
+        cfg.coolerScore = 175.0;
+        cfg.pCoreCount = 10;
         R84IntelVfController ctl(bus, &ec, sampler, cfg, R84S08S09Policy::SafeHardwareWrite);
         const R84IntelVfSampleTrace tr = ctl.runSamplePass();
         checkTrue(tr.error == 0);
         checkTrue(tr.usedAdlPath == false);
         checkTrue(tr.baseFreqMhz == 4900);
         checkTrue(tr.vrmLevel == 2 && nearEq(tr.vrmLlMohm, 1.485));
+        checkTrue(tr.restoredDomain5Cmd == 0u && tr.domain5RestoredIntact == true);
         checkTrue(bus.domain5_ == 0x55667788u);
+        for (const auto &w : bus.msrWrites_) {
+            if (w.reg == 0x150u) {
+                const std::uint32_t cmd = static_cast<std::uint32_t>(w.value >> 32u);
+                checkTrue(cmd != 0x80000510u && cmd != 0x80000511u); // D12-H1: NO Domain 5 on pre-ADL!
+            }
+        }
+        checkTrue(tr.features14.size() == 14u);
+        checkTrue(nearEq(tr.features14[5], 175.0) && nearEq(tr.features14[6], 10.0));
     }
 
     ++gScenarioGroups;
@@ -907,26 +978,44 @@ void testGroup6HedtQueryAndB6() {
         const R84HedtOutputsResult rPrime = safeCtl.getOutputs(in, "PRIME X299-DELUXE");
         checkTrue(rPrime.status.error == 0);
         checkTrue(rPrime.coolerCsvRequested == "HEDT_EQ/cooler_strix.csv");
+        // D12-C2 + SA-04: SP from SP.csv (25 * 4000 / 1180 = 84 in Safe float div vs 25 * 3 = 75 in Replay trunc!)
+        checkTrue(rPrime.spScore == 84);
+        // D12-C2: scalerIndex 20 applies row [4,5] (+50) to allcore and row [6,7] (+20) to V!
+        R84HedtQueryInputs scaledIn = in;
+        scaledIn.scalerIndex = 20;
+        scaledIn.coolerScore = 0; // Triggers coolerMat evaluation (4000 * 0.04 = 160)!
+        const R84HedtOutputsResult rScaled = safeCtl.getOutputs(scaledIn, "ROG RAMPAGE VI EXTREME ENCORE");
+        checkTrue(rScaled.status.error == 0);
+        checkTrue(rScaled.resolvedCoolerScore == 160);
+        checkTrue(rScaled.maxNonAvxMhz == 4650); // 4600 + 50
+        checkTrue(rScaled.maxAvxMhz == 4040);    // 4140 - 100
+        checkTrue(rScaled.targetVoltageMv == rEnco.targetVoltageMv + 20);
 
-        // 15-point VF sweep (4000..5400 MHz)
+        // 15-point VF sweep (4000..5400 MHz) + scaler [6,7]
         const R84HedtVfCurveResult vf = safeCtl.checkVfs(in, "PRIME X299-DELUXE");
         checkTrue(vf.status.error == 0 && vf.vfPoints.size() == 15u);
         checkTrue(vf.vfPoints.front().first == 4000 && vf.vfPoints.back().first == 5400);
         checkTrue(vf.formattedOutput.find("Cooler is 170") != std::string::npos);
+        const R84HedtVfCurveResult vfScaled = safeCtl.checkVfs(scaledIn, "PRIME X299-DELUXE");
+        checkTrue(vfScaled.status.error == 0 && vfScaled.coolerScore == 160);
+        checkTrue(vfScaled.vfPoints.front().second == vf.vfPoints.front().second + 20);
 
         // Clear displays
         std::string d1 = "abc", d2 = "def";
         safeCtl.clearDisplays(d1, d2);
         checkTrue(d1.empty() && d2.empty());
 
-        // Mode 0 (Predict): writes vid.csv in-memory
+        // Mode 0 (Predict): D12-H3 newline-delimited vid.csv + SP from SP.csv
         R84HedtX2999Context ctx;
         ctx.moboName = "ROG RAMPAGE VI EXTREME ENCORE";
+        ctx.cpuBrand = "Intel Core i9-10980XE";
+        ctx.logicalCpus = 36;
         ctx.coreCount = 18;
         ctx.coreVidsMv = {1120, 1140, 1160};
         const R84HedtX2999Result m0 = safeCtl.runX2999(R84HedtX2999Mode::Predict, in, ctx, false);
         checkTrue(m0.status.error == 0 && m0.vidCsvWritten == true);
-        checkTrue(csv.writtenFiles_["vid.csv"] == "1120,1140,1160");
+        checkTrue(m0.spScore == 84);
+        checkTrue(csv.writtenFiles_["vid.csv"] == "1120\n1140\n1160\n");
         checkTrue(m0.outputDisplay.find("VID of CPU written to vid.csv") != std::string::npos);
         checkTrue(m0.outputDisplay.find("-------------Prediction---------------") != std::string::npos);
 
@@ -936,18 +1025,48 @@ void testGroup6HedtQueryAndB6() {
         checkTrue(m1Blocked.status.error == -EPERM && m1Blocked.writeBlockedBySafeGuard == true);
         checkTrue(bus.msrWrites_.size() == writesBefore);
 
-        // Mode 1 (ReadAndSet) ARMED with 18 cores -> writes 0x1AD, 0x1AE, and 0x150!
+        // Mode 1 (ReadAndSet) ARMED: D12-C1 writes tiered MSR 0x1AD + shifted AVX2 (<<5) MSR 0x150, NEVER 0x1AE!
+        struct MockPerCoreSink final : public R84HedtPerCoreSink {
+            int throttleDown() override { ++throttles; return 0; }
+            int enablePerCoreOverride() override { ++enables; return 0; }
+            int setPowerLimit() override { ++plims; return 0; }
+            int setIccMax() override { ++iccs; return 0; }
+            int writeCoreVoltage(int c, int, int) override { voltCores.push_back(c); return 0; }
+            int writeCoreRatio(int c, int) override { ratioCores.push_back(c); return 0; }
+            int writeCoreToAdapt(int c) override { adaptCores.push_back(c); return 0; }
+            int throttles = 0, enables = 0, plims = 0, iccs = 0;
+            std::vector<int> voltCores, ratioCores, adaptCores;
+        } pcSink;
+        safeCtl.setPerCoreSink(&pcSink);
+        bus.msrWrites_.clear();
         const R84HedtX2999Result m1Armed = safeCtl.runX2999(R84HedtX2999Mode::ReadAndSet, in, ctx, true);
-        checkTrue(m1Armed.status.error == 0 && m1Armed.wroteMsr1Ad && m1Armed.wroteMsr1Ae);
-        checkTrue(m1Armed.hwWritesPerformed == 3u);
+        checkTrue(m1Armed.status.error == 0 && m1Armed.wroteMsr1Ad && !m1Armed.wroteMsr1Ae);
+        checkTrue(m1Armed.hwWritesPerformed == 2u && bus.msrWrites_.size() == 2u);
+        checkTrue(bus.msrWrites_[0].reg == 0x1ADu);
+        checkTrue(static_cast<int>(bus.msrWrites_[0].value & 0xffu) == m1Armed.ratio2Core);
+        checkTrue(static_cast<int>((bus.msrWrites_[0].value >> 8u) & 0xffu) == m1Armed.ratio4Core);
+        checkTrue(static_cast<int>((bus.msrWrites_[0].value >> 16u) & 0xffu) == m1Armed.ratio8Core);
+        checkTrue(static_cast<int>((bus.msrWrites_[0].value >> 24u) & 0xffu) == m1Armed.ratioAllCore);
+        checkTrue(bus.msrWrites_[1].reg == 0x150u);
+        checkTrue((bus.msrWrites_[1].value >> 32u) == 0x8000001bu);
+        checkTrue((bus.msrWrites_[1].value & 0xffffffffu) ==
+                  static_cast<std::uint64_t>((m1Armed.predictedAvxOffset & 0x1f) << 5u));
+        checkTrue(pcSink.throttles == 1 && pcSink.enables == 1 && pcSink.plims == 1 && pcSink.iccs == 1);
+        checkTrue(pcSink.voltCores.size() == 3u && pcSink.adaptCores.size() == 3u);
+        safeCtl.setPerCoreSink(nullptr);
 
-        // Mode 1 ARMED with 6 cores -> writes 0x1AD, NOT 0x1AE!
-        ctx.coreCount = 6;
-        const R84HedtX2999Result m1Six = safeCtl.runX2999(R84HedtX2999Mode::ReadAndSet, in, ctx, true);
-        checkTrue(m1Six.status.error == 0 && m1Six.wroteMsr1Ad && !m1Six.wroteMsr1Ae);
+        // Mode 2 (CheckBios): D12-C3 exact 21 Intel X299 CPU brand SKUs + "0000" ES
+        checkTrue(r84HedtExpectedBiosRecog("Intel Core i7-7800X") == 0x01u);
+        checkTrue(r84HedtExpectedBiosRecog("Intel Core i9-7980XE") == 0x07u);
+        checkTrue(r84HedtExpectedBiosRecog("Intel Core i9-9990XE") == 0x11u);
+        checkTrue(r84HedtExpectedBiosRecog("Intel Core i9-9820X") == 0x0fu);
+        checkTrue(r84HedtExpectedBiosRecog("Intel Core i9-10980XE") == 0x10u);
+        checkTrue(r84HedtExpectedBiosRecog("Intel Core i9-10960X") == 0x14u);
+        checkTrue(r84HedtExpectedBiosRecog("Genuine Intel 0000", 20) == 0x15u);
+        checkTrue(r84HedtExpectedBiosRecog("Genuine Intel 0000", 36) == 0x16u);
 
-        // Mode 2 (CheckBios): ECRAM 45 match vs mismatch
-        ctx.ecRam45Actual = r84HedtExpectedBiosRecog(ctx.moboName);
+        ctx.ecRam45Actual = r84HedtExpectedBiosRecog(ctx.cpuBrand, ctx.logicalCpus);
+        checkTrue(ctx.ecRam45Actual == 0x10u);
         const R84HedtX2999Result m2Ok = safeCtl.runX2999(R84HedtX2999Mode::CheckBios, in, ctx);
         checkTrue(m2Ok.status.error == 0 && m2Ok.biosEcRam45Match == true);
         checkTrue(m2Ok.biosAuditDisplay.find("BIOS is correct in ECRAM 45.") != std::string::npos);
@@ -958,13 +1077,17 @@ void testGroup6HedtQueryAndB6() {
         checkTrue(m2Bad.biosAuditDisplay.find("BIOS is WRONG in ECRAM 45!!!") != std::string::npos);
     }
 
-    // FaithfulElfReplay omits "HEDT_EQ/" on PRIME/ENCO -> fails -ENOENT, witnesses S08-B6!
+    // FaithfulElfReplay omits "HEDT_EQ/" on PRIME/ENCO -> fails -ENOENT, witnesses S08-B6;
+    // on class 0 (OMEGA -> HEDT_EQ/cooler.csv) verifies SA-04 Replay idiv truncation!
     {
         R84HedtQueryController replayCtl(csv, &bus, R84S08S09Policy::FaithfulElfReplay);
         const R84HedtOutputsResult rBug = replayCtl.getOutputs(in, "PRIME X299-DELUXE");
         checkTrue(rBug.status.error == -ENOENT);
         checkTrue(rBug.coolerCsvRequested == "cooler_strix.csv");
         checkTrue(rBug.legacyMissingHedtEqPrefixWitnessed == true);
+
+        const R84HedtOutputsResult rTrunc = replayCtl.getOutputs(in, "ROG RAMPAGE VI EXTREME OMEGA");
+        checkTrue(rTrunc.status.error == 0 && rTrunc.spScore == 75); // trunc(4000/1180)=3 * 25 = 75!
     }
 
     ++gScenarioGroups;
@@ -1036,6 +1159,30 @@ void testGroup7IntelClient() {
                   after.labels[4] == "AVX" && after.labels[5] == "Cache");
         checkTrue(nearEq(after.axisBounds[0][0], 3800.0) && nearEq(after.axisBounds[0][1], 5700.0));
         checkTrue(nearEq(after.axisBounds[0][2], 400.0) && nearEq(after.axisBounds[0][3], 2000.0));
+
+        // SA-05: Default-constructed R84IntelClientPlotResult has zero-initialized axisBounds
+        const R84IntelClientPlotResult defPlot;
+        checkTrue(nearEq(defPlot.axisBounds[0][0], 0.0) && nearEq(defPlot.axisBounds[2][3], 0.0));
+    }
+
+    // 4. D12-H2: 37-row ELF q[] layout + direct r84GetOutput without % 600 + "0000" ES 625.0 suffix
+    {
+        MockLowLevelBus bus;
+        ScriptedSampler sampler(1200, 80);
+        R84IntelClientConfig cfg;
+        cfg.isAmd = false;
+        cfg.brandString = "Genuine Intel 0000";
+        cfg.sampleCount = 4u;
+        R84IntelClientController ctl(bus, sampler, cfg);
+
+        std::vector<std::vector<double>> m3(37u, std::vector<double>(1u, 0.0));
+        m3[0][0] = 100000.0; m3[1][0] = -100000.0;
+        m3[2][0] = 100000.0; m3[3][0] = -100000.0;
+        m3[4][0] = 100000.0; m3[5][0] = -100000.0;
+        m3[33][0] = 8.0; // q[33] == 625.0 for "0000" ES -> 8 * 625 = 5000 MHz!
+        checkTrue(ctl.setMatrix(3u, m3) == 0);
+        const R84IntelClientGetResult g = ctl.runGet();
+        checkTrue(g.status.error == 0 && g.maxNonAvxMhz == 5000);
     }
 
     ++gScenarioGroups;
@@ -1144,6 +1291,20 @@ void testGroup8BtPacketCodecAndB5B6() {
         checkTrue(decodeBtCoreMonitorPacket(pktRep, decRep) == 0);
         checkTrue(decRep[0].tempC == 224u);
         checkTrue(decRep[1].tempC == 80u);
+
+        // F-01: INT_MIN tccTempC MUST NOT trigger signed integer underflow UB!
+        std::vector<R8BtCoreTelemetry> extremeCore(1u);
+        extremeCore[0].useIntelDts = true;
+        extremeCore[0].tccTempC = std::numeric_limits<int>::min();
+        extremeCore[0].msr19c = (0x01u << 16u);
+        const std::vector<std::uint8_t> pktExtSafe = encodeBtCoreMonitorPacket(
+            extremeCore, R84S08S09Policy::SafeHardwareWrite);
+        std::vector<R8BtCoreTelemetry> decExt;
+        checkTrue(decodeBtCoreMonitorPacket(pktExtSafe, decExt) == 0 && decExt.size() == 1u &&
+                  decExt[0].tempC == 0u);
+        const std::vector<std::uint8_t> pktExtRep = encodeBtCoreMonitorPacket(
+            extremeCore, R84S08S09Policy::FaithfulElfReplay);
+        checkTrue(decodeBtCoreMonitorPacket(pktExtRep, decExt) == 0 && decExt.size() == 1u);
     }
 
     // 4. Opcode 3 (2 + 8*R) VRM telemetry round-trip + cap
@@ -1203,6 +1364,20 @@ void testGroup8BtPacketCodecAndB5B6() {
         std::vector<std::uint8_t> badVrm = {3u, 0u, 1u, 2u, 3u}; // Not 2 + 8*R
         std::vector<R8BtVrmRail> vOut;
         checkTrue(decodeBtVrmPacket(badVrm, vOut) == -EINVAL);
+
+        // F-08: >16384 B rejected with -EMSGSIZE; >19 VRM rails rejected with -ERANGE
+        std::vector<std::uint8_t> overUtil(kR84BtMaxSafeFrameBytes + 1u, 0u);
+        overUtil[0] = 1u;
+        checkTrue(decodeBtCoreUtilizationPacket(overUtil, uOut) == -EMSGSIZE);
+        std::vector<std::uint8_t> overMon(kR84BtMaxSafeFrameBytes + 5u, 0u);
+        overMon[0] = 2u;
+        checkTrue(decodeBtCoreMonitorPacket(overMon, mOut) == -EMSGSIZE);
+        std::vector<std::uint8_t> overVrm(kR84BtMaxSafeFrameBytes + 2u, 0u);
+        overVrm[0] = 3u;
+        checkTrue(decodeBtVrmPacket(overVrm, vOut) == -EMSGSIZE);
+        std::vector<std::uint8_t> twentyRails(2u + 20u * 8u, 0u);
+        twentyRails[0] = 3u;
+        checkTrue(decodeBtVrmPacket(twentyRails, vOut) == -ERANGE);
     }
 
     ++gScenarioGroups;
@@ -1304,6 +1479,17 @@ void testGroup9BtLifecycleAndAllBugs() {
         checkTrue(session.selector().entries().size() == 1u);
         checkTrue(session.selector().entries()[0].displayLabel == "AndroidPhone Bt CTL");
         checkTrue(session.state() == R8BtSessionState::ServiceReady);
+
+        // D12-L1: Empty deviceName falls back to deviceAddress
+        {
+            R84BtRemoteSelector unnamedSel(tx, "AA:BB:CC:DD:EE:01");
+            R8BtServiceRecord unnamedSvc;
+            unnamedSvc.deviceAddress = "DE:AD:BE:EF:11:22";
+            unnamedSvc.deviceName.clear();
+            unnamedSvc.serviceName = "Bt CTL";
+            checkTrue(unnamedSel.onServiceDiscovered(unnamedSvc) == true);
+            checkTrue(unnamedSel.entries().back().displayLabel == "DE:AD:BE:EF:11:22 Bt CTL");
+        }
 
         // Tick 2 (1000 ms) -> connects RAII ChatClient
         checkTrue(session.tick() == 0);

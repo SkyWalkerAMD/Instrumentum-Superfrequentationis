@@ -2,6 +2,9 @@
 #include "../core/r8_route_actions.h"
 #include "../core/board_panel.h"
 #include "../core/bounded_json.h"
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -199,19 +202,23 @@ void testPlatformDetectors() {
         assertionsChecked += 6;
     }
 
-    // 3. checkvrm() R8 gates (Strix Halo 0x18 & NVL reg 0x99 -> 0x16/0x17/0x15)
+    // 3. checkvrm() R8 gates (MANGO/VZEDC exclusion, Strix Halo 0x18 & NVL reg 0x99 -> 0x16/0x17/0x15)
     {
         assert(evaluateCheckVrmR8(true, "Pro WS STRIX HALO", true, false, 0) == 0x18u);
         // Non-"Pro WS" on Strix Halo immediately returns 0 (even if ecsmb42/nvl40 set!)
         assert(evaluateCheckVrmR8(true, "ROG STRIX HALO", true, true, 0x2502u) == 0u);
         assert(evaluateCheckVrmR8(true, "Pro WS STRIX HALO", false, false, 0) == 0u);
+        // D00-02 regression: MANGO / VZEDC early-zero exclusion + Strix Halo 0x42 miss fallthrough.
+        assert(evaluateCheckVrmR8(false, "ASUS MANGO BOARD", true, true, 0x5254u) == 0u);
+        assert(evaluateCheckVrmR8(false, "ROG MAXIMUS Z990 VZEDC", true, true, 0x5254u) == 0u);
+        assert(evaluateCheckVrmR8(true, "Pro WS STRIX HALO", false, true, 0x5254u) == 0x17u);
 
         assert(evaluateCheckVrmR8(false, "ROG MAXIMUS Z990 APEX", false, true, 0x2502u) == 0x16u);
         assert(evaluateCheckVrmR8(false, "ROG MAXIMUS Z990 APEX", false, true, 0x5254u) == 0x17u);
         assert(evaluateCheckVrmR8(false, "ROG MAXIMUS Z990 APEX", false, true, 0x5452u) == 0x17u);
         assert(evaluateCheckVrmR8(false, "ROG MAXIMUS Z990 APEX", false, true, 0x5202u) == 0x17u);
         assert(evaluateCheckVrmR8(false, "ROG MAXIMUS Z990 APEX", false, true, 0x1234u) == 0x15u);
-        assertionsChecked += 8;
+        assertionsChecked += 11;
     }
 
     // 4. Fail-closed SMBus 0x20 status evaluation vs legacy false-positive quirk

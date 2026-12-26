@@ -70,6 +70,11 @@ struct R9PanelLiveContext {
     bool hasAffinity() const { return static_cast<bool>(transports.affinityBackend); }
 };
 
+// Unified runtime dialog suppression check honoring both local flag and env var.
+inline bool r9DialogsSuppressed(bool suppressDialogs) {
+    return suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+}
+
 // Builds an R9PanelLiveContext from HardwareAccess with ZERO hardware I/O or
 // device open()/ioctl()/dlopen() syscalls during construction.
 inline R9PanelLiveContext makeR9PanelLiveContext(
@@ -81,7 +86,7 @@ inline R9PanelLiveContext makeR9PanelLiveContext(
     R9PanelLiveContext ctx;
     ctx.access = access;
     ctx.initialCpu = initialCpu;
-    ctx.suppressDialogs = suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+    ctx.suppressDialogs = r9DialogsSuppressed(suppressDialogs);
 
     if (access) {
         std::shared_ptr<HardwareAccess> captured = access;
@@ -118,7 +123,7 @@ inline bool r9ConfirmHardwareWrite(QWidget *parent,
     if (hook) {
         return hook(title, details);
     }
-    if (suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
+    if (r9DialogsSuppressed(suppressDialogs)) {
         return defaultWhenSuppressed;
     }
     const QMessageBox::StandardButton reply = QMessageBox::warning(
@@ -226,7 +231,7 @@ inline bool r9SaveTextFileOrPrompt(QWidget *parent,
     if (errorOut) errorOut->clear();
     QString path = directPath;
     if (path.isEmpty()) {
-        if (suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
+        if (r9DialogsSuppressed(suppressDialogs)) {
             if (errorOut) *errorOut = QStringLiteral("No output path provided while dialogs are suppressed");
             return false;
         }
@@ -279,6 +284,7 @@ inline bool r9ReadBoundedUtf8File(const QString &path,
 
 // Lightweight header-only QPainter 2D line/curve plot widget (ZERO QtCharts!).
 class R9SimpleCurveWidget : public QWidget {
+    Q_OBJECT
 public:
     struct Series {
         QString name;

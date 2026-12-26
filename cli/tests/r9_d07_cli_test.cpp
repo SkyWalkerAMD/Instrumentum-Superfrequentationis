@@ -485,18 +485,40 @@ void testApplyVoltageAndGate() {
     }
     TEST_CHECK(sawRingSet);
 
-    // Live ctl3 7-domain VLimits (D07-BUG-3: 0x80000028 GET / 0x80000029 SET preserving [31:24])
+    // Live ctl3 ARL VLimits (R10-D0708-05: exact hardware domains {0 per-core, 1, 2, 4, 6, 7}, NEVER 3 or 5!)
     st.ocmbWrites.clear();
-    out = runCmd(st, {"r9-intel-ctl", "apply-voltage", "--family", "ctl3",
+    out = runCmd(st, {"r9-intel-ctl", "apply-voltage", "--family", "ctl3", "--cores", "4",
                       "--vlimits", "1620,1200,1250,1150,1100,1100,1300", "--apply"}, 0);
     TEST_CHECK(out.find("\"applied\":true") != std::string::npos);
-    TEST_CHECK(st.ocmbWrites.size() == 14u);
+    // 4 cores (domain 0) + 5 global {1, 2, 4, 6, 7} = 9 GET+SET pairs = 18 writes
+    TEST_CHECK(st.ocmbWrites.size() == 18u);
     TEST_CHECK(st.ocmbWrites[0].cmdEdx == 0x80000028u);
     TEST_CHECK(st.ocmbWrites[1].cmdEdx == 0x80000029u);
     TEST_CHECK(st.ocmbWrites[1].dataEax == 0xaa00067au); // upper byte 0xaa preserved + 1620mV -> 0x67a
-    TEST_CHECK(st.ocmbWrites[12].cmdEdx == 0x80000628u);
-    TEST_CHECK(st.ocmbWrites[13].cmdEdx == 0x80000629u);
-    TEST_CHECK((st.ocmbWrites[13].dataEax & 0xff000000u) == 0xaa000000u);
+    bool sawDom4 = false, sawDom6 = false, sawDom7 = false, sawBadDom3Or5 = false;
+    for (std::size_t i = 0; i < st.ocmbWrites.size(); ++i) {
+        if (st.ocmbWrites[i].cmdEdx == 0x80000429u) sawDom4 = true;
+        if (st.ocmbWrites[i].cmdEdx == 0x80000629u) sawDom6 = true;
+        if (st.ocmbWrites[i].cmdEdx == 0x80000729u) sawDom7 = true;
+        if (st.ocmbWrites[i].cmdEdx == 0x80000329u || st.ocmbWrites[i].cmdEdx == 0x80000529u) sawBadDom3Or5 = true;
+    }
+    TEST_CHECK(sawDom4 && sawDom6 && sawDom7 && !sawBadDom3Or5);
+
+    // Live ctl3 dedicated per-core voltage (R10-D0708-10: no NVL 0x80000033 offset!)
+    st.ocmbWrites.clear();
+    out = runCmd(st, {"r9-intel-ctl", "apply-voltage", "--family", "ctl3", "--cores", "4",
+                      "--domain", "0", "--vmode", "offset", "--mv", "-20", "--apply"}, 0);
+    TEST_CHECK(out.find("\"applied\":true") != std::string::npos);
+    for (std::size_t i = 0; i < st.ocmbWrites.size(); ++i) {
+        TEST_CHECK((st.ocmbWrites[i].cmdEdx & 0xffu) != 0x33u);
+    }
+
+    // Live ctl5 GNR-SP voltage routing
+    st.ocmbWrites.clear();
+    out = runCmd(st, {"r9-intel-ctl", "apply-voltage", "--family", "ctl5",
+                      "--domain", "1", "--vmode", "manual", "--mv", "1150", "--apply"}, 0);
+    TEST_CHECK(out.find("\"applied\":true") != std::string::npos);
+    TEST_CHECK(st.ocmbWrites.back().cmdEdx == 0x80000111u);
 }
 
 void testApplyRatiosAndGate() {
@@ -558,13 +580,14 @@ void testApplyRatiosAndGate() {
     TEST_CHECK(st.ocmbWrites[0].cmdEdx == 0x80000610u);
     TEST_CHECK(st.ocmbWrites[1].cmdEdx == 0x80000611u);
 
-    // GNR-SP ctl5 TPMI 64-bit MMIO setting write (index 113 = UFS_THROTTLE_MODE)
+    // GNR-SP ctl5 TPMI 64-bit MMIO setting write (R10-D0708-02: index 124 = UFS_THROTTLE_MODE at real +0x08 offset)
     st.memWrites.clear();
     out = runCmd(st, {"r9-intel-ctl", "apply-ratios", "--family", "ctl5",
-                      "--setting-index", "113", "--setting-value", "2", "--apply"}, 0);
+                      "--setting-index", "124", "--setting-value", "2", "--apply"}, 0);
     TEST_CHECK(out.find("\"applied\":true") != std::string::npos);
-    TEST_CHECK(!st.memWrites.empty());
-    TEST_CHECK(st.memWrites.back().address == 0xfed11000ULL);
+    TEST_CHECK(st.memWrites.size() == 5u); // 3 compute dies + 2 IO dies
+    TEST_CHECK(st.memWrites.front().address == 0xfed10008ULL);
+    TEST_CHECK(st.memWrites.back().address == 0xfed14008ULL);
 }
 
 void testApplyFabric() {
@@ -599,7 +622,7 @@ void testApplyNpu() {
     (void)runCmd(st, {"r9-intel-ctl", "apply-npu", "--ratio", "28"}, 2);
     TEST_CHECK(st.factoryCalls == 0u);
 
-    // Live OCMB Domain 8 NPU (0x80000810 GET -> 0x80000811 SET)
+    // Live OCMB Domain 8 NPU (0x80000810 GET -> 0x80000811 SET + R10-D0708-09 0x26600 zero-VID floor)
     std::string out = runCmd(st, {"r9-intel-ctl", "apply-npu", "--ratio", "28",
                                   "--pci-toggle", "skip", "--apply"}, 0);
     TEST_CHECK(out.find("\"applied\":true") != std::string::npos);
@@ -607,7 +630,7 @@ void testApplyNpu() {
     TEST_CHECK(st.ocmbWrites.size() == 2u);
     TEST_CHECK(st.ocmbWrites[0].cmdEdx == 0x80000810u);
     TEST_CHECK(st.ocmbWrites[1].cmdEdx == 0x80000811u);
-    TEST_CHECK((st.ocmbWrites[1].dataEax & 0xffu) == 28u);
+    TEST_CHECK(st.ocmbWrites[1].dataEax == (0x00026600u | 28u));
 
     // Offline r8-npu-apply capture exercising full PCI 0x8086:0xd71d unbind/MSR/rebind
     const std::string capPath = joinTempPath("r9_d07_npu_capture.json");

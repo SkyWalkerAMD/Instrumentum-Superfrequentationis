@@ -308,14 +308,15 @@ bool parseOctvbRows(const std::string &text,
         }
         OctvbEntry e;
         e.computeUnit = computeUnit;
+        const bool zeroBased = (gen == S05IntelGen::NovaLake || gen == S05IntelGen::ArrowLake);
         if (vals.size() == 3u) {
-            e.index = (gen == S05IntelGen::NovaLake) ? static_cast<int>(i) : static_cast<int>(i + 1u);
+            e.index = zeroBased ? static_cast<int>(i) : static_cast<int>(i + 1u);
             e.tempA = vals[0];
             e.binsA = vals[1];
             e.tempB = vals[2];
             e.binsB = 0;
         } else if (vals.size() == 4u) {
-            e.index = (gen == S05IntelGen::NovaLake) ? static_cast<int>(i) : static_cast<int>(i + 1u);
+            e.index = zeroBased ? static_cast<int>(i) : static_cast<int>(i + 1u);
             e.tempA = vals[0];
             e.binsA = vals[1];
             e.tempB = vals[2];
@@ -1152,6 +1153,29 @@ int handleOctvbBoost(const std::vector<std::string> &args,
             }
             trlRatios = unpackOctetRatios(raw1ad);
         }
+    } else if (gen == S05IntelGen::NovaLake && coreCounts.empty()) {
+        // Preserve live NVL SKU active-core-count buckets even when --trl-ratios is passed explicitly.
+        std::vector<int> liveRatios;
+        std::vector<int> liveCounts;
+        const int trc = core::s05GetNvlOcTurboRatioLimits(
+            bus, isEcore, static_cast<int>(cu), liveRatios, liveCounts, limits);
+        if (trc != 0) {
+            return r9EmitEnvelope(out, cmd, 3, trc, r9ErrnoMessage(trc), {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+        bool hasLiveCounts = false;
+        for (std::size_t i = 0; i < liveCounts.size(); ++i) {
+            if (liveCounts[i] > 0) {
+                hasLiveCounts = true;
+                break;
+            }
+        }
+        if (hasLiveCounts) {
+            coreCounts = liveCounts;
+        }
     }
     if (perCoreRatios.empty()) {
         perCoreRatios = trlRatios;
@@ -1190,7 +1214,14 @@ int handleOctvbBoost(const std::vector<std::string> &args,
         while (paddedRatios.size() < 8u) {
             paddedRatios.push_back(paddedRatios.empty() ? 0 : paddedRatios.back());
         }
-        std::vector<int> paddedCounts = coreCounts;
+        bool hasCounts = false;
+        for (std::size_t i = 0; i < coreCounts.size(); ++i) {
+            if (coreCounts[i] > 0) {
+                hasCounts = true;
+                break;
+            }
+        }
+        std::vector<int> paddedCounts = hasCounts ? coreCounts : std::vector<int>();
         for (std::size_t i = paddedCounts.size(); i < 8u; ++i) {
             paddedCounts.push_back(static_cast<int>(i + 1u));
         }
@@ -1208,6 +1239,19 @@ int handleOctvbBoost(const std::vector<std::string> &args,
         const int w1adRc = bus.msrWrite(0u, kMsrTurboRatioLimit, packOctetRatios(plan.newTrlRatios));
         if (w1adRc != 0) {
             return r9EmitEnvelope(out, cmd, 3, w1adRc, r9ErrnoMessage(w1adRc), {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(true)},
+                {"applied", boolean(false)}
+            });
+        }
+    }
+
+    if (!plan.newPerCoreRatios.empty()) {
+        const int pcRc = core::s05WritePerCoreRatioLimits(
+            bus, gen, static_cast<int>(cu), nvlCoreIds, plan.newPerCoreRatios, mode, limits);
+        if (pcRc != 0) {
+            return r9EmitEnvelope(out, cmd, 3, pcRc, r9ErrnoMessage(pcRc), {
                 {"subcommand", quote(sub)},
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(true)},
@@ -1700,6 +1744,7 @@ int handleDieSensePropose(const std::vector<std::string> &args,
     }
 
     std::vector<VfPointEntry> currentPoints;
+    core::DieSenseModelParams dsModel;
     bool offline = false;
     bool hwAccessed = false;
 
@@ -1762,12 +1807,29 @@ int handleDieSensePropose(const std::vector<std::string> &args,
             if (!opts.hasValue("--ac-ll-mohm")) acLlMohm = liveAc;
             if (!opts.hasValue("--dc-ll-mohm")) dcLlMohm = liveDc;
         }
+        if (gen == S05IntelGen::NovaLake) {
+            std::vector<int> liveRatios;
+            std::vector<int> liveCounts;
+            if (core::s05GetNvlOcTurboRatioLimits(bus, false, 0, liveRatios, liveCounts, limits) == 0) {
+                for (std::size_t i = 0; i < liveRatios.size(); ++i) {
+                    if (liveRatios[i] > 0) {
+                        dsModel.trlRatios = liveRatios;
+                        break;
+                    }
+                }
+            }
+        } else {
+            std::uint64_t raw1ad = 0u;
+            if (bus.msrRead(0u, kMsrTurboRatioLimit, raw1ad) == 0 && raw1ad != 0u) {
+                dsModel.trlRatios = unpackOctetRatios(raw1ad);
+            }
+        }
     }
 
     std::vector<DieSenseProposalRow> proposal;
     const int prc = core::s05ComputeDieSenseProposal(
         currentPoints, static_cast<int>(llcLevel), acLlMohm, dcLlMohm,
-        static_cast<int>(row), static_cast<int>(targetMv), proposal);
+        static_cast<int>(row), static_cast<int>(targetMv), proposal, &dsModel);
     if (prc != 0) {
         return r9EmitEnvelope(out, cmd, 3, prc, r9ErrnoMessage(prc), {
             {"subcommand", quote(sub)},

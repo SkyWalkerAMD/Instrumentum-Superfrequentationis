@@ -1,0 +1,103 @@
+name: REA WRX90E 8051 EC Banks 4/5/6 firmware study
+on:
+  push:
+    paths:
+      - '.github/workflows/rea-wrx90-8051-study.yml'
+      - 'analysis/tools/firmware-wrx90-8051-deep.py'
+      - 'analysis/tools/firmware-wrx90-banks456.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wrx90-8051-banks456:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run offline 8051 selftests before downloading vendor inputs
+        run: |
+          python3 -m py_compile analysis/tools/firmware-wrx90-8051-deep.py analysis/tools/firmware-wrx90-banks456.py
+          python3 analysis/tools/firmware-wrx90-8051-deep.py --selftest
+          python3 analysis/tools/firmware-wrx90-banks456.py --selftest
+      - name: Install pinned Ghidra 12.1.4 MCS-51 analyzer
+        run: |
+          mkdir -p build/firmware-tools build/firmware-evidence build/firmware-input build/firmware-home
+          curl --fail --location --retry 3 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.4_build/ghidra_12.1.4_PUBLIC_20260921.zip \
+            -o build/firmware-tools/ghidra.zip
+          echo 'ddac49f903da9d5bac833e5cc79395098b9c33cfd3279be5f31bd00387d2d4db  build/firmware-tools/ghidra.zip' | sha256sum -c -
+          unzip -q build/firmware-tools/ghidra.zip -d build/firmware-tools
+      - name: Download and verify pinned ASUS Pro WS WRX90E-SAGE SE BIOS 1405
+        run: |
+          curl --fail --location --retry 3 -A 'Mozilla/5.0' \
+            https://dlcdnets.asus.com/pub/ASUS/mb/BIOS/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.zip \
+            -o build/firmware-input/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.zip
+          echo '0514289740a8f0acbced89bb574c86b1a392b1b118784ca97b3c7b511cfa77da  build/firmware-input/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.zip' | sha256sum -c -
+      - name: Run deterministic Python 8051 analyzers and emit Banks 4/5/6 Ghidra bundle
+        run: |
+          python3 analysis/tools/firmware-wrx90-8051-deep.py \
+            --zip build/firmware-input/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.zip \
+            --output build/firmware-evidence/wrx90-8051-deep-static.json
+          python3 analysis/tools/firmware-wrx90-banks456.py \
+            --zip build/firmware-input/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.zip \
+            --banks 4,5,6 \
+            --emit-ghidra-bundle build/firmware-evidence/wrx90-banks456-bundle \
+            --output build/firmware-evidence/wrx90-banks456-static.json
+          sha256sum -c <<'EOF'
+          997722381a2afa2875b40a9f2cae7d02a2e3b75706c962e2df14f27559313aea  build/firmware-evidence/wrx90-banks456-bundle/views/mbec-bank4.bin
+          584d66f856aa35169517b3ee07d8f25deb9c6853f690d2a1b48c1b32158b164a  build/firmware-evidence/wrx90-banks456-bundle/views/mbec-bank5.bin
+          ef7076c8513ef5122c5f93460ef8c0366fe68b78a44f7dd7ba0c454ae19b309f  build/firmware-evidence/wrx90-banks456-bundle/views/mbec-bank6.bin
+          EOF
+      - name: Run Ghidra 12.1.4 MCS-51 (8051:BE:16:default) headless study on Banks 4, 5, and 6
+        env:
+          GHIDRA_INSTALL_DIR: ${{ github.workspace }}/build/firmware-tools/ghidra_12.1.4_PUBLIC
+        run: |
+          bash build/firmware-evidence/wrx90-banks456-bundle/run-ghidra-banks456.sh \
+            build/firmware-evidence/wrx90-banks456-bundle \
+            build/firmware-project/wrx90-banks456 \
+            build/firmware-evidence/wrx90-banks456-ghidra
+          for b in 4 5 6; do
+            test -s "build/firmware-evidence/wrx90-banks456-ghidra/wrx90-deep-bank${b}.json"
+          done
+      - name: Cross-verify Ghidra 12.1.4 SLEIGH outputs against Python Banks 4/5/6 analyzer
+        run: |
+          python3 analysis/tools/firmware-wrx90-banks456.py \
+            --zip build/firmware-input/Pro-WS-WRX90E-SAGE-SE-ASUS-1405.zip \
+            --banks 4,5,6 \
+            --ghidra-study build/firmware-evidence/wrx90-banks456-ghidra \
+            --output build/firmware-evidence/wrx90-banks456-verified.json
+          python3 - <<'PY'
+          import json
+          doc = json.load(open('build/firmware-evidence/wrx90-banks456-verified.json'))
+          assert doc['hardware_accessed'] is False
+          assert doc['hardware_bound_limits']['hardware_measured'] is False
+          assert doc['hardware_bound_limits']['physical_pin_verified'] is False
+          assert doc['hardware_bound_limits']['pwm_or_dac_verified'] is False
+          assert doc['hardware_bound_limits']['physical_units_verified'] is False
+          assert doc['hardware_bound_limits']['timer_frequency_hz'] is None
+          for b in ('bank4', 'bank5', 'bank6'):
+              assert doc['banks'][b]['unresolved_veneer_count'] == 0, b
+          gh = doc['ghidra_cross_check']
+          assert gh['mismatches'] == []
+          assert set(gh['views']) == {'bank4', 'bank5', 'bank6'}
+          assert gh['total_checked_instructions'] >= 300
+          print(
+              'Verified Banks 4/5/6 Ghidra 12.1.4 study:',
+              f"checked_insns={gh['total_checked_instructions']}",
+              f"exact={gh['exact_text_matches']}",
+              f"symbolized={gh['symbolized_operand_matches']}",
+          )
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rea-wrx90-8051-study
+          path: build/firmware-evidence/
+          retention-days: 14
+          if-no-files-found: error

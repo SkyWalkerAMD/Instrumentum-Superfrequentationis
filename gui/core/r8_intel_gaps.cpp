@@ -2236,9 +2236,14 @@ int loadZ790AdlMemProfileCsv(R8LowLevelBus &bus,
         const auto &vals = rows[1u + idx];
         if (vals.size() < descs.size()) return -EINVAL;
         for (std::size_t d = 0; d < descs.size(); ++d) {
+            const double rawVal = vals[d];
+            if (!std::isfinite(rawVal) || rawVal < 0.0 ||
+                rawVal > static_cast<double>(std::numeric_limits<std::uint32_t>::max())) {
+                return -EINVAL;
+            }
             std::vector<Z790AdlTimingsOcmbOp> ops;
             bool bcast = false;
-            const auto v = static_cast<std::uint32_t>(vals[d]);
+            const auto v = static_cast<std::uint32_t>(rawVal);
             const int rc = adlSetValToMem2(bus, descs[d].ocmbIndex, activeTargets[idx],
                                            descs[d].bitLo, descs[d].bitHi, v,
                                            sagvCount, mode, maxOcmbPolls, &ops, bcast);
@@ -2306,12 +2311,28 @@ bool z790IntelCtlDomain2ShowsAuxCoreEdit(unsigned domain2Index) {
 
 namespace {
 
+bool checkedDoubleToUint32(double v, std::uint32_t minV, std::uint32_t maxV, std::uint32_t &out) {
+    if (!std::isfinite(v)) return false;
+    if (v < static_cast<double>(minV) || v > static_cast<double>(maxV)) return false;
+    out = static_cast<std::uint32_t>(v);
+    return true;
+}
+
+bool checkedDoubleToInt32(double v, std::int32_t minV, std::int32_t maxV, std::int32_t &out) {
+    if (!std::isfinite(v)) return false;
+    if (v < static_cast<double>(minV) || v > static_cast<double>(maxV)) return false;
+    out = static_cast<std::int32_t>(v);
+    return true;
+}
+
 int wrRatioMaskedCore(R8LowLevelBus &bus, unsigned coreCpu, std::uint32_t ratio, unsigned maxPolls) {
+    // ELF wrratio_masked (0x3861b0): OCMB 0x8000001c (GET) / 0x8000001d (SET) + bounded Q11 poll.
     std::uint32_t eax = 0, edx = 0;
-    int rc = ocmbTransact(bus, coreCpu, 0u, 0x80000010u, false, maxPolls, eax, edx);
+    int rc = ocmbTransact(bus, coreCpu, 0u, 0x8000001cu, false, maxPolls, eax, edx);
     if (rc != 0) return rc;
     eax = (eax & 0xffffff00u) | (ratio & 0xffu);
-    return ocmbWriteNoRead(bus, coreCpu, eax, 0x80000011u);
+    std::uint32_t outEax = 0, outEdx = 0;
+    return ocmbTransact(bus, coreCpu, eax, 0x8000001du, false, maxPolls, outEax, outEdx);
 }
 
 int wr150MaxRatio(R8LowLevelBus &bus, unsigned cpu, std::uint32_t ratio, unsigned maxPolls) {
@@ -2394,6 +2415,8 @@ int applyBclkTarget(R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *
     fd1Steps = 0u;
     if (mode == R8IntelExecutionMode::SafeHardwareWrite) {
         if (!std::isfinite(targetBclk) || targetBclk <= 0.0 || targetBclk > 500.0) return -EINVAL;
+    } else {
+        if (!std::isfinite(targetBclk) || targetBclk < 0.0 || targetBclk > 500.0) return -EINVAL;
     }
 
     std::uint32_t eax = 0, edx = 0;
@@ -2417,19 +2440,31 @@ int applyBclkTarget(R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *
 
     // Branch B: External EC SMBus clockgen 0xd2 (0.1 MHz steps, 10 ms delay/step).
     usedExternal = true;
-    if (mode == R8IntelExecutionMode::SafeHardwareWrite && plat.isMaximus) {
-        if (!pcieParseOk || !std::isfinite(targetPcie) || targetPcie <= 0.0 || targetPcie > 500.0) {
+    if (plat.isMaximus) {
+        if (mode == R8IntelExecutionMode::SafeHardwareWrite) {
+            if (!pcieParseOk || !std::isfinite(targetPcie) || targetPcie <= 0.0 || targetPcie > 500.0) {
+                return -EINVAL;
+            }
+        } else if (!std::isfinite(targetPcie) || targetPcie < 0.0 || targetPcie > 500.0) {
             return -EINVAL;
         }
     }
     if (!ec || !smbus) return -ENODEV;
+    static const std::size_t kMaxRampSteps = 10000u;
     const auto rampFd = [&](std::uint8_t cmd, double &curFreq, double dstFreq, std::size_t &stepsOut) -> int {
+        if (!std::isfinite(curFreq) || !std::isfinite(dstFreq) ||
+            curFreq < 0.0 || curFreq > 500.0 || dstFreq < 0.0 || dstFreq > 500.0) {
+            return -EINVAL;
+        }
         const double stepSize = 0.1;
-        const int curTenths = static_cast<int>(std::llround(curFreq * 10.0));
-        const int dstTenths = static_cast<int>(std::llround(dstFreq * 10.0));
-        int t = curTenths;
-        while (t != dstTenths) {
-            t += (t < dstTenths) ? 1 : -1;
+        const long long curTenthsLl = std::llround(curFreq * 10.0);
+        const long long dstTenthsLl = std::llround(dstFreq * 10.0);
+        const long long delta = (dstTenthsLl >= curTenthsLl) ? (dstTenthsLl - curTenthsLl)
+                                                            : (curTenthsLl - dstTenthsLl);
+        if (delta > static_cast<long long>(kMaxRampSteps)) return -ERANGE;
+        long long t = curTenthsLl;
+        while (t != dstTenthsLl) {
+            t += (t < dstTenthsLl) ? 1 : -1;
             const double freq = static_cast<double>(t) * stepSize;
             const int wrc = writeClockgenFd(*ec, *smbus, cmd, freq);
             if (wrc != 0) return wrc;
@@ -2466,8 +2501,10 @@ int writePerCoreVoltageTargetRatio(R8LowLevelBus &bus, unsigned coreCpu,
         if (rc != 0) return rc;
     }
 
-    std::int32_t codeV = static_cast<std::int32_t>(static_cast<double>(mv) / 0.9766129 + 1.0);
+    const std::uint32_t clampedMv = (mv > 4000u) ? 4000u : mv;
+    std::int32_t codeV = static_cast<std::int32_t>(static_cast<double>(clampedMv) / 0.9766129 + 1.0);
     if (codeV < 0) codeV = 0;
+    if (codeV > 4095) codeV = 4095;
     const std::int64_t scaledOff = static_cast<std::int64_t>(offsetMv) * INT64_C(1024000);
     const std::uint32_t offBits = static_cast<std::uint32_t>(scaledOff / INT64_C(1000000)) & 0x3ffu;
     const std::uint32_t offSign = (scaledOff < INT64_C(-999999)) ? 1u : 0u;
@@ -2910,22 +2947,29 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
     };
 
     // Rows 0..3: 1AD, 1AE, 650, 651
-    const auto toByteArr = [](const std::vector<double> &r) -> std::array<std::uint8_t, 8> {
-        std::array<std::uint8_t, 8> a{};
+    const auto toByteArr = [](const std::vector<double> &r, std::array<std::uint8_t, 8> &a) -> bool {
+        a.fill(0u);
         for (std::size_t i = 0; i < 8u && i < r.size(); ++i) {
-            a[i] = static_cast<std::uint8_t>(static_cast<std::uint32_t>(r[i]) & 0xffu);
+            std::uint32_t u = 0u;
+            if (!checkedDoubleToUint32(r[i], 0u, 255u, u)) return false;
+            a[i] = static_cast<std::uint8_t>(u);
         }
-        return a;
+        return true;
     };
-    rc = pack8BytesMsrWrite(bus, 0x1adu, toByteArr(rows[0]));
+    std::array<std::uint8_t, 8> rowArr{};
+    if (!toByteArr(rows[0], rowArr)) { res.error = -EINVAL; return res; }
+    rc = pack8BytesMsrWrite(bus, 0x1adu, rowArr);
     if (rc != 0) { res.error = rc; return res; }
     // Raw ELF (0x8777a4): Wr1AE is UNCONDITIONAL in Load Profile (is_adl check is after Wr1AE).
-    rc = pack8BytesMsrWrite(bus, 0x1aeu, toByteArr(rows[1]));
+    if (!toByteArr(rows[1], rowArr)) { res.error = -EINVAL; return res; }
+    rc = pack8BytesMsrWrite(bus, 0x1aeu, rowArr);
     if (rc != 0) { res.error = rc; return res; }
     if (plat.isAdl) {
-        rc = pack8BytesMsrWrite(bus, 0x650u, toByteArr(rows[2]));
+        if (!toByteArr(rows[2], rowArr)) { res.error = -EINVAL; return res; }
+        rc = pack8BytesMsrWrite(bus, 0x650u, rowArr);
         if (rc != 0) { res.error = rc; return res; }
-        rc = pack8BytesMsrWrite(bus, 0x651u, toByteArr(rows[3]));
+        if (!toByteArr(rows[3], rowArr)) { res.error = -EINVAL; return res; }
+        rc = pack8BytesMsrWrite(bus, 0x651u, rowArr);
         if (rc != 0) { res.error = rc; return res; }
     }
 
@@ -2943,25 +2987,41 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
         plat.physCores, std::min(std::min(rows[5].size(), rows[6].size()),
                                  std::min(rows[7].size(), rows[8].size())));
     for (std::size_t c = 0; c < nCores; ++c) {
+        std::uint32_t ratio = 0u;
+        std::uint32_t mv = 0u;
+        std::int32_t offMv = 0;
+        if (!checkedDoubleToUint32(rows[5][c], 0u, 255u, ratio) ||
+            !checkedDoubleToUint32(rows[6][c], 0u, 4000u, mv) ||
+            !std::isfinite(rows[7][c]) ||
+            !checkedDoubleToInt32(rows[8][c], -1000, 1000, offMv)) {
+            res.error = -EINVAL;
+            return res;
+        }
         const bool ovr = rows[7][c] != 0.0;
         if (c < plat.overrideChecked.size()) plat.overrideChecked[c] = ovr;
         rc = writePerCoreVoltageTargetRatio(
             bus, static_cast<unsigned>(c),
-            static_cast<std::uint32_t>(rows[6][c]), ovr,
-            static_cast<std::int32_t>(rows[8][c]),
-            static_cast<std::uint32_t>(rows[5][c]),
+            mv, ovr, offMv, ratio,
             c < 2u, plat.isArlOrNvl, plat.maxOcmbPolls, res.opsLog);
         if (rc != 0) { res.error = rc; return res; }
     }
 
     // Row 9: checkBox_2
-    if (!rows[9].empty()) plat.syncLockChecked = (rows[9][0] != 0.0);
+    if (!rows[9].empty()) {
+        if (!std::isfinite(rows[9][0])) { res.error = -EINVAL; return res; }
+        plat.syncLockChecked = (rows[9][0] != 0.0);
+    }
 
     // Row 10: MSR 0x620[15:0]
     if (!requireRow(10u)) return res;
     if (rows[10].size() >= 2u) {
-        const std::uint32_t maxR = static_cast<std::uint32_t>(rows[10][0]) & 0xffu;
-        const std::uint32_t minR = static_cast<std::uint32_t>(rows[10][1]) & 0xffu;
+        std::uint32_t maxR = 0u;
+        std::uint32_t minR = 0u;
+        if (!checkedDoubleToUint32(rows[10][0], 0u, 255u, maxR) ||
+            !checkedDoubleToUint32(rows[10][1], 0u, 255u, minR)) {
+            res.error = -EINVAL;
+            return res;
+        }
         std::uint64_t msr = 0;
         rc = bus.msrRead(0u, 0x620u, msr);
         if (rc != 0) { res.error = rc; return res; }
@@ -2973,8 +3033,14 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
     // Row 11: Ring OCMB 0x80000211
     if (!requireRow(11u)) return res;
     if (rows[11].size() >= 2u) {
-        const std::uint32_t eax = (static_cast<std::uint32_t>(rows[11][0]) & 0xffffu) |
-                                  ((static_cast<std::uint32_t>(rows[11][1]) & 0xffffu) << 16);
+        std::uint32_t lo16 = 0u;
+        std::uint32_t hi16 = 0u;
+        if (!checkedDoubleToUint32(rows[11][0], 0u, 65535u, lo16) ||
+            !checkedDoubleToUint32(rows[11][1], 0u, 65535u, hi16)) {
+            res.error = -EINVAL;
+            return res;
+        }
+        const std::uint32_t eax = lo16 | (hi16 << 16);
         rc = ocmbWriteNoRead(bus, 0u, eax, 0x80000211u);
         if (rc != 0) { res.error = rc; return res; }
     }
@@ -2982,8 +3048,13 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
     // Row 12: TVB/DownBin OCMB 0x80000019 -- ORIGINAL BUG at 0x8770d1 forgets << 16 on row12[1]!
     if (!requireRow(12u)) return res;
     if (rows[12].size() >= 2u) {
-        const std::uint32_t lo16 = static_cast<std::uint32_t>(rows[12][0]) & 0xffffu;
-        const std::uint32_t hi16 = static_cast<std::uint32_t>(rows[12][1]) & 0xffffu;
+        std::uint32_t lo16 = 0u;
+        std::uint32_t hi16 = 0u;
+        if (!checkedDoubleToUint32(rows[12][0], 0u, 65535u, lo16) ||
+            !checkedDoubleToUint32(rows[12][1], 0u, 65535u, hi16)) {
+            res.error = -EINVAL;
+            return res;
+        }
         std::uint32_t eax = 0;
         if (mode == R8IntelExecutionMode::FaithfulElfReplay) {
             eax = lo16 | hi16; // missing << 16 bug!
@@ -3001,7 +3072,11 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
     // Row 13: Core V/F point offsets (Wr_VFPoint_offset: OCMB 0x10/0x11)
     if (!requireRow(13u)) return res;
     for (std::size_t pt = 0; pt < rows[13].size(); ++pt) {
-        const std::int32_t mv = static_cast<std::int32_t>(rows[13][pt]);
+        std::int32_t mv = 0;
+        if (!checkedDoubleToInt32(rows[13][pt], -1000, 1000, mv)) {
+            res.error = -EINVAL;
+            return res;
+        }
         std::int32_t code = static_cast<std::int32_t>(static_cast<double>(mv) * 1.024);
         std::uint32_t eax = 0;
         if (mv < 0) {
@@ -3016,7 +3091,11 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
     // Row 14: Ring V/F point offsets (Wr_VFPoint_offset_ring: OCMB 0x210/0x211, off-by-1 quirk)
     if (!requireRow(14u)) return res;
     for (std::size_t pt = 0; pt < rows[14].size(); ++pt) {
-        const std::int32_t mv = static_cast<std::int32_t>(rows[14][pt]);
+        std::int32_t mv = 0;
+        if (!checkedDoubleToInt32(rows[14][pt], -1000, 1000, mv)) {
+            res.error = -EINVAL;
+            return res;
+        }
         std::int32_t code = static_cast<std::int32_t>(static_cast<double>(mv) * 1.024);
         if (mode == R8IntelExecutionMode::FaithfulElfReplay && code > 0) {
             code -= 1;
@@ -3032,12 +3111,16 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
     const std::size_t tupleCount = rows[15].size() / 5u;
     for (unsigned pass = 0; pass < 3u; ++pass) {
         for (std::size_t t = 0; t < tupleCount; ++t) {
-            const auto idx = static_cast<std::uint32_t>(rows[15][t * 5u + 0u]) & 0xffu;
-            const auto b3  = static_cast<std::uint32_t>(rows[15][t * 5u + 1u]) & 0xffu;
-            std::uint32_t b1 = static_cast<std::uint32_t>(rows[15][t * 5u + 2u]);
+            std::uint32_t idx = 0u, b3 = 0u, b1 = 0u, b0 = 0u, b2 = 0u;
+            if (!checkedDoubleToUint32(rows[15][t * 5u + 0u], 0u, 255u, idx) ||
+                !checkedDoubleToUint32(rows[15][t * 5u + 1u], 0u, 255u, b3) ||
+                !checkedDoubleToUint32(rows[15][t * 5u + 2u], 0u, 255u, b1) ||
+                !checkedDoubleToUint32(rows[15][t * 5u + 3u], 0u, 255u, b0) ||
+                !checkedDoubleToUint32(rows[15][t * 5u + 4u], 0u, 255u, b2)) {
+                res.error = -EINVAL;
+                return res;
+            }
             if (b1 > 115u) b1 = 115u; // clamp <= 0x73
-            const auto b0  = static_cast<std::uint32_t>(rows[15][t * 5u + 3u]) & 0xffu;
-            const auto b2  = static_cast<std::uint32_t>(rows[15][t * 5u + 4u]) & 0xffu;
             const std::uint32_t eax = b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
             const std::uint32_t edx = 0x80000025u | (idx << 8);
             rc = ocmbWriteNoRead(bus, 0u, eax, edx);

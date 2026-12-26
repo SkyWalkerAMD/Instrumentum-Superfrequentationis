@@ -386,13 +386,24 @@ private:
 
 class D12OfflineMockEc final : public core::R8EcTransport {
 public:
+    explicit D12OfflineMockEc(std::uint8_t ecF1 = 0x10u,
+                              std::uint8_t ecBank1Off45 = 0x10u,
+                              std::uint8_t ecBank4Off5 = 1u)
+        : ecF1_(ecF1), ecBank1Off45_(ecBank1Off45), ecBank4Off5_(ecBank4Off5) {}
+
     int readEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t &out) override {
         if (bank == 0u && offset == 0xf1u) {
-            out = 0x10u;
+            out = ecF1_;
             return 0;
         }
+        // Real ELF _Z11get_ecram45v reads EC Bank 1, offset 0x45 (HEDT BIOS CPU SKU recog).
+        if (bank == 1u && offset == 0x45u) {
+            out = ecBank1Off45_;
+            return 0;
+        }
+        // IntelVF EC_RAM0_OV_MODE_STATUS reads EC Bank 4, offset 5.
         if (bank == 4u && offset == 5u) {
-            out = 1u;
+            out = ecBank4Off5_;
             return 0;
         }
         out = 0u;
@@ -412,6 +423,11 @@ public:
     int writeEcI2c(std::uint8_t, std::uint8_t, const std::uint8_t *, std::size_t) override {
         return -ENOTSUP;
     }
+
+private:
+    std::uint8_t ecF1_;
+    std::uint8_t ecBank1Off45_;
+    std::uint8_t ecBank4Off5_;
 };
 
 class D12SampleSourceAdapter final : public core::R8SampleSource {
@@ -491,12 +507,13 @@ struct R9D12DbQueryPanel::LocalCsvSource final : public core::R8CsvFileSource {
             out = it->second;
             return 0;
         }
-        // Built-in deterministic fallback models matching core offline fixtures.
+        // Built-in deterministic fallback models matching 8-row scaler.csv & exact ELF q[] layout.
         if (path == "HEDT_EQ/scaler.csv") {
-            out.assign(6u, std::vector<double>(21u, 1.0));
+            out.assign(8u, std::vector<double>(21u, 1.0));
             out[0].assign(21u, 0.0);
             out[2].assign(21u, 0.0);
             out[4].assign(21u, 0.0);
+            out[6].assign(21u, 0.0);
             return 0;
         }
         out.assign(24u, std::vector<double>(1u, 0.0));
@@ -504,14 +521,19 @@ struct R9D12DbQueryPanel::LocalCsvSource final : public core::R8CsvFileSource {
         out[2][0] = 10000.0; out[3][0] = -10000.0;
         out[4][0] = 10000.0; out[5][0] = -10000.0;
         if (path == "HEDT_EQ/allcore_freq.csv") {
-            out[15][0] = 1.0;
+            out[7][0] = 1.0;
         } else if (path == "HEDT_EQ/AVX.csv") {
-            out[15][0] = 0.92;
+            out[7][0] = 0.92;
+        } else if (path == "HEDT_EQ/percore_freq.csv") {
+            out[7][0] = 1.0;
+            out[12][0] = 50.0;
         } else if (path == "HEDT_EQ/V.csv") {
-            out[15][0] = 0.22;
-            out[20][0] = 0.20;
+            out[7][0] = 0.20;
+            out[11][0] = 0.25;
+        } else if (path == "HEDT_EQ/SP.csv") {
+            out[12][0] = 25.0;
         } else {
-            out[16][0] = 1.0;
+            out[15][0] = 0.04;
         }
         return 0;
     }
@@ -1032,10 +1054,10 @@ QWidget *R9D12DbQueryPanel::buildHedtQueryTab(QWidget *parent) {
     hedtHtCheck_->setObjectName(QStringLiteral("r9D12HedtHtCheck"));
     hedtHtCheck_->setChecked(true);
 
-    hedtEcRam45Edit_ = new QLineEdit(QStringLiteral("0x45"), w);
+    hedtEcRam45Edit_ = new QLineEdit(QStringLiteral("0x10"), w);
     hedtEcRam45Edit_->setObjectName(QStringLiteral("r9D12HedtEcRam45Edit"));
 
-    hedtArmWriteCheck_ = new QCheckBox(QStringLiteral("Arm X2999 Mode 1 HW Write (MSR 0x1AD/0x1AE/0x150)"), w);
+    hedtArmWriteCheck_ = new QCheckBox(QStringLiteral("Arm X2999 Mode 1 HW Write (MSR 0x1AD/0x150)"), w);
     hedtArmWriteCheck_->setObjectName(QStringLiteral("r9D12HedtArmWriteCheck"));
     hedtArmWriteCheck_->setChecked(false);
 
@@ -1256,7 +1278,7 @@ core::R84HedtX2999Context R9D12DbQueryPanel::readHedtContext(
     if (parseFlexibleUint32(hedtEcRam45Edit_->text(), ec45) && ec45 <= 0xffu) {
         ctx.ecRam45Actual = static_cast<std::uint8_t>(ec45);
     } else {
-        ctx.ecRam45Actual = core::r84HedtExpectedBiosRecog(ctx.moboName);
+        ctx.ecRam45Actual = core::r84HedtExpectedBiosRecog(ctx.cpuBrand, ctx.logicalCpus);
     }
     return ctx;
 }
@@ -1885,9 +1907,8 @@ core::R84HedtX2999Result R9D12DbQueryPanel::runHedtX2999(core::R84HedtX2999Mode 
             return err;
         }
         const QString details = QStringLiteral(
-            "HEDT X2999 Mode 1 will write AI-optimized turbo ratios and AVX offset to "
-            "MSR 0x1AD%1 and OC Mailbox MSR 0x150 (%2).\n\nProceed?")
-                                    .arg(in.numberCores > 8 ? QStringLiteral("/0x1AE") : QString())
+            "HEDT X2999 Mode 1 will write AI-optimized tiered 2c/4c/8c/allcore turbo ratios to "
+            "MSR 0x1AD and AVX2 offset to OC Mailbox MSR 0x150 (%1).\n\nProceed?")
                                     .arg(live ? QStringLiteral("LIVE HARDWARE") : QStringLiteral("OFFLINE MOCK BUS"));
         if (!confirmLiveHardwareAction(QStringLiteral("Confirm HEDT X2999 Hardware Write"), details)) {
             core::R84HedtX2999Result cancelled;
@@ -1953,7 +1974,7 @@ core::R84HedtX2999Result R9D12DbQueryPanel::runHedtX2999(core::R84HedtX2999Mode 
                                      << (res.biosEcRam45Match ? QStringLiteral("MATCH") : QStringLiteral("MISMATCH"))
                                      << modeStr
                                      << QStringLiteral("Expected=%1, Actual=%2")
-                                            .arg(formatHexUint8(core::r84HedtExpectedBiosRecog(xctx.moboName)))
+                                            .arg(formatHexUint8(core::r84HedtExpectedBiosRecog(xctx.cpuBrand, xctx.logicalCpus)))
                                             .arg(formatHexUint8(xctx.ecRam45Actual)));
         logView_->setPlainText(QString::fromStdString(res.biosAuditDisplay));
     }
@@ -2290,11 +2311,12 @@ bool R9D12DbQueryPanel::loadDatasetJsonText(const QString &jsonText, const QStri
     } else if (isHedtQuery) {
         subTabs_->setCurrentIndex(3);
         if (obj.contains(QStringLiteral("mobo"))) hedtMoboEdit_->setText(obj.value(QStringLiteral("mobo")).toString());
+        if (obj.contains(QStringLiteral("cpu_brand"))) hedtBrandEdit_->setText(obj.value(QStringLiteral("cpu_brand")).toString());
         if (obj.contains(QStringLiteral("target_freq_mhz"))) hedtTargetSpin_->setValue(obj.value(QStringLiteral("target_freq_mhz")).toInt(4500));
         if (obj.contains(QStringLiteral("cooler_score"))) hedtCoolerSpin_->setValue(obj.value(QStringLiteral("cooler_score")).toInt(163));
         if (obj.contains(QStringLiteral("cores"))) hedtCoresSpin_->setValue(obj.value(QStringLiteral("cores")).toInt(10));
         if (obj.contains(QStringLiteral("ecram45"))) {
-            hedtEcRam45Edit_->setText(formatHexUint8(static_cast<std::uint8_t>(obj.value(QStringLiteral("ecram45")).toInt(0x45))));
+            hedtEcRam45Edit_->setText(formatHexUint8(static_cast<std::uint8_t>(obj.value(QStringLiteral("ecram45")).toInt(0x10))));
         }
         const int modeInt = obj.value(QStringLiteral("mode")).toInt(0);
         if (modeInt == 2) {
@@ -2484,7 +2506,7 @@ bool R9D12DbQueryPanel::exportResultsJson(const QString &filePath) {
 // ---------------------------------------------------------------------------
 
 void R9D12DbQueryPanel::onLoadDatasetClicked() {
-    if (suppressDialogs_) {
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
         setStatus(QStringLiteral("Use loadDatasetFile(path) while dialogs are suppressed"), true);
         return;
     }
@@ -2499,7 +2521,7 @@ void R9D12DbQueryPanel::onLoadDatasetClicked() {
 }
 
 void R9D12DbQueryPanel::onLoadHedtDirClicked() {
-    if (suppressDialogs_) {
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
         setStatus(QStringLiteral("Use loadHedtCsvDirectory(path) while dialogs are suppressed"), true);
         return;
     }
@@ -3788,7 +3810,7 @@ void R9D12BtRemotePanel::onRefreshStatusClicked() {
 }
 
 void R9D12BtRemotePanel::onLoadJsonClicked() {
-    if (suppressDialogs_) {
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
         setStatus(QStringLiteral("Use loadOfflineJsonFile(path) while dialogs are suppressed"), true);
         return;
     }

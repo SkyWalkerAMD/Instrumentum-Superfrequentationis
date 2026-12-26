@@ -455,7 +455,7 @@ private:
 enum class R84OcmbVariant {
     Client, // rw_ocmb (!GNR && !NVL && !SPR): 31 cmds, 9 domains
     Spr,    // rw_ocmb (!GNR && !NVL &&  SPR): 31 cmds, 11 domains
-    GnrSp,  // rw_ocmb_gnr (GLOBAL_IS_GNR_SP):  33 cmds, 10 domains
+    GnrSp,  // rw_ocmb_gnr (GLOBAL_IS_GNR_SP):  33 cmds, 11 domains
     Nvl     // rw_ocmb_gnr (GLOBAL_IS_NVL):     39 cmds, 8 domains
 };
 

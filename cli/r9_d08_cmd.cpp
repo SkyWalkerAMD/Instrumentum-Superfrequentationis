@@ -687,18 +687,18 @@ public:
     explicit CliMemCfgSeam(R8LowLevelBus *bus,
                            const std::vector<CoreDescriptor> *cores = nullptr,
                            double adcRail0Mv = 1150.0,
-                           double adcRail1Mv = 1150.0)
+                           double adcRail1Mv = 1150.0,
+                           ExecutionMode mode = ExecutionMode::SafeHardwareWrite)
         : bus_(bus),
           cores_(cores),
           adcRail0Mv_(adcRail0Mv),
-          adcRail1Mv_(adcRail1Mv) {}
+          adcRail1Mv_(adcRail1Mv),
+          mode_(mode) {}
 
     int setUfsMinMaxRatio(unsigned ccd, std::uint8_t minRatio, std::uint8_t maxRatio) override {
         if (!bus_) return -ENODEV;
-        const std::uint64_t val =
-            (static_cast<std::uint64_t>(minRatio & 0x7fu) << 8) |
-            static_cast<std::uint64_t>(maxRatio & 0x7fu);
-        const int rc = bus_->msrWrite(0u, kMsrUncoreRatioLimit, val);
+        const unsigned targetCpu = cores_ ? representativeCpuForCcd(*cores_, ccd) : 0u;
+        const int rc = writeUfsMinMaxRatioMsr(*bus_, targetCpu, minRatio, maxRatio);
         if (rc == 0) {
             ops.push_back("ufs_ccd" + std::to_string(ccd) + "=" +
                           std::to_string(static_cast<unsigned>(minRatio)) + ":" +
@@ -710,19 +710,22 @@ public:
     int setOcTurboRatioLimits(bool isECore, unsigned ccd,
                               const std::vector<std::uint8_t> &ratios) override {
         if (!bus_ || ratios.empty()) return -EINVAL;
-        const std::uint32_t reg = isECore ? kMsrAtomTurboLimit : kMsrTurboRatioLimit;
-        std::uint64_t packed = 0ULL;
-        for (unsigned i = 0u; i < 8u; ++i) {
-            const std::uint8_t r = (i < ratios.size()) ? ratios[i] : ratios.front();
-            packed |= (static_cast<std::uint64_t>(r) << (i * 8u));
-        }
-        const int rc = bus_->msrWrite(0u, reg, packed);
+        const int rc = writeNvlOcTurboRatioLimitsOcmb(*bus_, isECore, ccd, ratios, mode_);
         if (rc == 0) {
             ops.push_back(std::string(isECore ? "trl_e_ccd" : "trl_p_ccd") +
                           std::to_string(ccd) + "=" +
                           std::to_string(static_cast<unsigned>(ratios.front())));
         }
         return rc;
+    }
+
+    bool ccdRepresentativePhysId(unsigned ccd, std::uint32_t &physIdOut) const override {
+        if (!cores_ || cores_->empty()) {
+            physIdOut = 0u;
+            return false;
+        }
+        physIdOut = representativePhysIdForCcd(*cores_, ccd);
+        return true;
     }
 
     int maxOutAllLimits() override {
@@ -803,6 +806,7 @@ private:
     const std::vector<CoreDescriptor> *cores_;
     double adcRail0Mv_;
     double adcRail1Mv_;
+    ExecutionMode mode_;
 };
 
 class CliIgclOcAdapter final : public IgclAdapter {
@@ -1233,7 +1237,8 @@ int runAdlXoc(const std::vector<std::string> &args,
     } else if (op == "load-profile") {
         CliFileProfileStore store;
         st = ctrl.loadProfile(store, opts.getString("--profile"),
-                              bundle.lowLevel.get(), vrm6926.get(), vrm2940.get(), mode);
+                              bundle.lowLevel.get(), vrm6926.get(), vrm2940.get(),
+                              mode, nullptr, static_cast<int>(core0Temp));
     }
 
     Fields data = {
@@ -1361,7 +1366,7 @@ int runArlXoc(const std::vector<std::string> &args,
     }
     ctrl.setState(prof);
 
-    if (isProfileOp) {
+    if (op == "save-profile" || (op == "load-profile" && !opts.hasFlag("--apply"))) {
         CliFileProfileStore store;
         const std::string path = opts.getString("--profile");
         const ActionStatus st = (op == "save-profile")
@@ -1373,6 +1378,7 @@ int runArlXoc(const std::vector<std::string> &args,
             {"op", quote(op)},
             {"offline", boolean(true)},
             {"hardware_accessed", boolean(false)},
+            {"applied", boolean(false)},
             {"profile", quote(path)},
             {"vcore_mv", number(static_cast<double>(ctrl.state().vcoreMv))},
             {"pcore_mv", number(static_cast<double>(ctrl.state().pcoreMv))},
@@ -1449,6 +1455,10 @@ int runArlXoc(const std::vector<std::string> &args,
         vin.v1p8Cpu = opts.getString("--v1p8-mv");
         vin.ringV = opts.getString("--ring-mv");
         st = ctrl.applyVoltages(*bundle.lowLevel, *vrmParent, *bundle.ecSmbus, cores, vin, mode);
+    } else if (op == "load-profile") {
+        CliFileProfileStore store;
+        st = ctrl.loadProfile(store, opts.getString("--profile"),
+                              *bundle.lowLevel, *vrmParent, *bundle.ecSmbus, cores, mode);
     }
 
     Fields data = {
@@ -1635,7 +1645,7 @@ int runGnrXoc(const std::vector<std::string> &args,
     }
 
     GnrXocController ctrl;
-    CliMemCfgSeam memCfg(bundle.lowLevel.get(), &cores);
+    CliMemCfgSeam memCfg(bundle.lowLevel.get(), &cores, 1150.0, 1150.0, mode);
 
     if (op == "apply-r23") {
         GnrXocR23Config cfg;
@@ -1878,7 +1888,7 @@ int runNvlXoc(const std::vector<std::string> &args,
         return r9EmitEnvelope(out, kD08Command, 0, 0, "", data);
     }
 
-    CliMemCfgSeam memCfg(bundle.lowLevel.get(), &cores);
+    CliMemCfgSeam memCfg(bundle.lowLevel.get(), &cores, 1150.0, 1150.0, mode);
     ActionStatus st;
     if (op == "init") {
         st = ctrl.init(*bundle.lowLevel, *vrmParent, memCfg, static_cast<int>(checkVrmCode), mode);
@@ -1890,7 +1900,7 @@ int runNvlXoc(const std::vector<std::string> &args,
                                  static_cast<unsigned>(ccdCount), mode);
     } else if (op == "step-ring") {
         st = ctrl.stepRingRatio(*bundle.lowLevel, memCfg, static_cast<int>(delta),
-                                static_cast<unsigned>(ccdCount), mode);
+                                static_cast<unsigned>(ccdCount), mode, &cores);
     } else if (op == "apply-voltages") {
         NvlXocVoltageInputs vin;
         vin.vcoreIn = opts.getString("--vcore-mv");

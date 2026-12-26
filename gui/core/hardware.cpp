@@ -38,6 +38,20 @@ ValidationError validateRequest(const Request &r)
     return ValidationError::None;
 }
 
+Reply HardwareBackend::readEcBank(std::uint8_t, std::uint8_t)
+{
+    Reply result;
+    result.error = -EOPNOTSUPP;
+    return result;
+}
+
+Reply HardwareBackend::writeEcBank(std::uint8_t, std::uint8_t, std::uint8_t)
+{
+    Reply result;
+    result.error = -EOPNOTSUPP;
+    return result;
+}
+
 HardwareService::HardwareService(std::unique_ptr<HardwareBackend> backend)
     : backend_(std::move(backend)) {}
 
@@ -55,6 +69,27 @@ Reply HardwareService::execute(const Request &request)
     // the submitted value, never a fabricated readback from the adapter.
     if (result.error) result.value = 0;
     else if (request.write) result.value = request.value;
+    return result;
+}
+
+Reply HardwareService::readEcBank(std::uint8_t bank, std::uint8_t index)
+{
+    std::lock_guard<std::timed_mutex> guard(mutex_);
+    Reply result;
+    if (!backend_) { result.error = -ENODEV; return result; }
+    result = backend_->readEcBank(bank, index);
+    if (result.error) result.value = 0;
+    return result;
+}
+
+Reply HardwareService::writeEcBank(std::uint8_t bank, std::uint8_t index, std::uint8_t value)
+{
+    std::lock_guard<std::timed_mutex> guard(mutex_);
+    Reply result;
+    if (!backend_) { result.error = -ENODEV; return result; }
+    result = backend_->writeEcBank(bank, index, value);
+    if (result.error) result.value = 0;
+    else result.value = value;
     return result;
 }
 

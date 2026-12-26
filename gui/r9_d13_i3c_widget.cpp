@@ -219,6 +219,9 @@ QString errnoLabel(int rc) {
     case ECANCELED: return QStringLiteral("-ECANCELED (cancelled)");
     case EACCES: return QStringLiteral("-EACCES (permission denied)");
     case ENOTSUP: return QStringLiteral("-ENOTSUP (unsupported)");
+#ifdef EPROTO
+    case EPROTO: return QStringLiteral("-EPROTO (protocol/parity mismatch)");
+#endif
     default:
         return QStringLiteral("err=") + QString::number(rc);
     }
@@ -827,6 +830,199 @@ std::uint32_t mapUiModeToStartTxMode(int uiModeIdx) {
     }
 }
 
+// D13-G-09: Shared pure wire-frame builder used by BOTH previewMasterTxFrame()
+// and executeMasterTx() so hex previews match live bus frames across all 20 UI modes.
+core::R8I3cHostFrameFields buildMasterTxFrameForUiMode(int uiMode,
+                                                       bool isI2c,
+                                                       std::uint8_t addr7,
+                                                       std::uint8_t cmdByte,
+                                                       std::uint8_t wrLen,
+                                                       std::uint8_t rdLen,
+                                                       const std::vector<std::uint8_t> &payload) {
+    core::R8I3cHostFrameFields f;
+    const std::uint8_t addr8 = static_cast<std::uint8_t>(addr7 << 1u);
+    const std::uint8_t clampedWr = static_cast<std::uint8_t>(std::min<std::uint8_t>(wrLen, 32u));
+
+    if (uiMode == 1) {
+        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpRstdaa);
+        return f;
+    }
+    if (uiMode == 2) {
+        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpSetAasa);
+        f.addrOrOffset = addr8;
+        return f;
+    }
+    if (uiMode == 5) {
+        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpStaticScan);
+        return f;
+    }
+    if (uiMode == 6) {
+        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpEntdaa);
+        return f;
+    }
+    if (uiMode == 7) {
+        f.opcode = (rdLen >= 1u)
+                       ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccRead)
+                       : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccWrite);
+        f.addrOrOffset = addr8;
+        f.rdLen = rdLen;
+        f.ccc = payload.empty() ? cmdByte : payload[0];
+        return f;
+    }
+    if (uiMode == 8) {
+        // Matches hdrDdrRead() / hdrDdrWrite() + startTransaction(8):
+        f.addrOrOffset = addr8;
+        if (rdLen > 0u) {
+            const std::size_t wordCount =
+                std::min<std::size_t>(16u, std::max<std::size_t>(1u, static_cast<std::size_t>(rdLen >> 1u)));
+            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpHdrDdrRead);
+            f.wrLen = 1u;
+            f.rdLen = static_cast<std::uint8_t>(wordCount * 2u);
+            f.ccc = static_cast<std::uint8_t>(cmdByte | 0x80u);
+            f.payload.push_back(f.ccc);
+        } else {
+            const std::size_t wordCount =
+                std::min<std::size_t>(15u, (payload.size() + 1u) / 2u);
+            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpHdrDdrWrite);
+            f.wrLen = static_cast<std::uint8_t>(wordCount * 2u + 1u);
+            f.rdLen = 0u;
+            f.ccc = cmdByte;
+            f.payload.reserve(f.wrLen);
+            f.payload.push_back(cmdByte);
+            for (std::size_t i = 0u; i < wordCount; ++i) {
+                const std::uint8_t hi = (i * 2u < payload.size()) ? payload[i * 2u] : 0u;
+                const std::uint8_t lo = (i * 2u + 1u < payload.size()) ? payload[i * 2u + 1u] : 0u;
+                f.payload.push_back(hi);
+                f.payload.push_back(lo);
+            }
+        }
+        return f;
+    }
+    if (uiMode == 11) {
+        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpResetStaticCount);
+        f.addrOrOffset = addr8;
+        return f;
+    }
+    if (uiMode >= 13 && uiMode <= 18) {
+        // Matches i3cSmb* / i2cSmb* (D13-G-03 SMBus block byte-count prefix):
+        const bool i3cSmb = (uiMode <= 15);
+        const int widthKind = (uiMode - 13) % 3; // 0=Byte, 1=Word, 2=Block
+        f.addrOrOffset = addr8;
+        if (rdLen > 0u) {
+            f.opcode = i3cSmb ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cSdrRead)
+                              : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRead);
+            f.wrLen = 1u;
+            f.payload.push_back(cmdByte);
+            if (widthKind == 0) f.rdLen = 1u;
+            else if (widthKind == 1) f.rdLen = 2u;
+            else f.rdLen = static_cast<std::uint8_t>(std::min<std::size_t>(rdLen, 31u) + 1u);
+        } else {
+            f.opcode = i3cSmb ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cSdrWrite)
+                              : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cWrite);
+            f.rdLen = 0u;
+            if (widthKind == 0) {
+                f.wrLen = 2u;
+                f.payload.push_back(cmdByte);
+                f.payload.push_back(payload.empty() ? 0u : payload[0]);
+            } else if (widthKind == 1) {
+                f.wrLen = 3u;
+                f.payload.push_back(cmdByte);
+                f.payload.push_back(payload.size() >= 1u ? payload[0] : 0u);
+                f.payload.push_back(payload.size() >= 2u ? payload[1] : 0u);
+            } else {
+                const std::size_t dataLen = std::min<std::size_t>(payload.size(), 30u);
+                f.wrLen = static_cast<std::uint8_t>(dataLen + 2u);
+                f.payload.reserve(f.wrLen);
+                f.payload.push_back(cmdByte);
+                f.payload.push_back(static_cast<std::uint8_t>(dataLen));
+                f.payload.insert(f.payload.end(), payload.begin(),
+                                 payload.begin() + static_cast<std::ptrdiff_t>(dataLen));
+            }
+        }
+        return f;
+    }
+    if (uiMode == 19) {
+        // D13-G-05: Role Handover first sends GETACCMST (Direct CCC 0x91, rdLen=1) before 0x23.
+        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccRead);
+        f.addrOrOffset = addr8;
+        f.ccc = 0x91u;
+        f.wrLen = 0u;
+        f.rdLen = 1u;
+        return f;
+    }
+
+    const std::uint32_t startTxMode = mapUiModeToStartTxMode(uiMode);
+    f.addrOrOffset = addr8;
+    f.rdLen = rdLen;
+
+    if (startTxMode == 9u) {
+        f.opcode = (rdLen >= 1u)
+                       ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDefByteRead)
+                       : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDefByteWrite);
+        f.hasDefByte = 1u;
+        f.ccc = payload.size() >= 1u ? payload[0] : cmdByte;
+        f.defByte = payload.size() >= 2u ? payload[1] : 0u;
+        f.wrLen = (clampedWr >= 2u) ? static_cast<std::uint8_t>(clampedWr - 2u) : 0u;
+        if (clampedWr > 2u && payload.size() > 2u) {
+            const std::size_t extra = std::min<std::size_t>(
+                static_cast<std::size_t>(clampedWr - 2u), payload.size() - 2u);
+            f.payload.assign(payload.begin() + 2,
+                             payload.begin() + 2 + static_cast<std::ptrdiff_t>(extra));
+        }
+        return f;
+    }
+    if (startTxMode == 3u) {
+        f.ccc = payload.empty() ? cmdByte : payload[0];
+        if (!payload.empty() && clampedWr >= 1u) {
+            f.wrLen = static_cast<std::uint8_t>(clampedWr - 1u);
+            if (clampedWr > 1u && payload.size() > 1u) {
+                const std::size_t extra = std::min<std::size_t>(
+                    static_cast<std::size_t>(clampedWr - 1u), payload.size() - 1u);
+                f.payload.assign(payload.begin() + 1,
+                                 payload.begin() + 1 + static_cast<std::ptrdiff_t>(extra));
+            }
+        } else {
+            f.wrLen = 0u;
+        }
+        if (rdLen != 0u) {
+            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccRead);
+        } else if (addr7 == 0x7Eu) {
+            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpBroadcastCccWrite);
+        } else {
+            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccWrite);
+        }
+        return f;
+    }
+
+    f.wrLen = clampedWr;
+    const std::size_t copyLen = std::min<std::size_t>(clampedWr, payload.size());
+    if (copyLen > 0u) {
+        f.payload.assign(payload.begin(), payload.begin() + static_cast<std::ptrdiff_t>(copyLen));
+    }
+    if (startTxMode == 11u) {
+        if (isI2c) {
+            f.opcode = (rdLen >= 1u)
+                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRepStartRead)
+                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRepStartWrite);
+        } else {
+            f.opcode = (rdLen >= 1u)
+                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cSdrRead)
+                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cSdrWrite);
+        }
+    } else {
+        if (isI2c) {
+            f.opcode = (rdLen >= 1u)
+                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRead)
+                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cWrite);
+        } else {
+            f.opcode = (rdLen >= 1u)
+                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cPrivateRead)
+                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cPrivateWrite);
+        }
+    }
+    return f;
+}
+
 core::R8I3cFrame64 buildSampleEntdaaFrame() {
     core::R8I3cFrame64 f;
     f.fill(0u);
@@ -879,6 +1075,8 @@ R9D13I3cSuitePanel::R9D13I3cSuitePanel(const R9PanelLiveContext &ctx, QWidget *p
     setWindowTitle(QStringLiteral("I3C Master/Slave Suite (D13)"));
 
     // Mirror activeKit defaults into initial bus characteristics readout (pure memory).
+    lastMasterBusChar_.maxWrLen = activeKit_.maxWrLen;
+    lastMasterBusChar_.maxRdLen = activeKit_.maxRdLen;
     lastMasterBusChar_.staticAddrStart = activeKit_.staticAddrStart7();
     lastMasterBusChar_.staticAddrEnd = activeKit_.staticAddrEnd7();
     lastMasterBusChar_.hjPolicy = activeKit_.hotJoinPolicy();
@@ -2430,6 +2628,8 @@ void R9D13I3cSuitePanel::applyWizardKitToControllers() {
     if (wizardSession_) {
         activeKit_ = wizardSession_->kit();
     }
+    lastMasterBusChar_.maxWrLen = activeKit_.maxWrLen;
+    lastMasterBusChar_.maxRdLen = activeKit_.maxRdLen;
     lastMasterBusChar_.staticAddrStart = activeKit_.staticAddrStart7();
     lastMasterBusChar_.staticAddrEnd = activeKit_.staticAddrEnd7();
     lastMasterBusChar_.hjPolicy = activeKit_.hotJoinPolicy();
@@ -2969,18 +3169,21 @@ void R9D13I3cSuitePanel::updateMasterBusReadout() {
         dynList.push_back(QStringLiteral("0x") + hexU8(lastMasterStatus_.dynamicAddresses[i]));
     }
     const QString text =
-        QStringLiteral("BusChar: static=0x") + hexU8(lastMasterBusChar_.staticAddrStart) +
+        QStringLiteral("BusChar: maxWr=") + QString::number(lastMasterBusChar_.maxWrLen) +
+        QStringLiteral(" maxRd=") + QString::number(lastMasterBusChar_.maxRdLen) +
+        QStringLiteral(" static=0x") + hexU8(lastMasterBusChar_.staticAddrStart) +
         QStringLiteral("..0x") + hexU8(lastMasterBusChar_.staticAddrEnd) +
         QStringLiteral(" | HJ=") + QString::number(lastMasterBusChar_.hjPolicy) +
         QStringLiteral(" RM=") + QString::number(lastMasterBusChar_.reqMasterPolicy) +
         QStringLiteral(" IBI=") + QString::number(lastMasterBusChar_.ibiPolicy) +
         QStringLiteral(" BCR=0x") + hexU8(lastMasterBusChar_.bcr) +
         QStringLiteral(" DCR=0x") + hexU8(static_cast<std::uint8_t>(lastMasterBusChar_.dcr & 0xFFu)) +
-        QStringLiteral("\nStatus: txDone=") + QString::number(lastMasterStatus_.txComplete ? 1 : 0) +
-        QStringLiteral(" ack=") + QString::number(lastMasterStatus_.ack ? 1 : 0) +
-        QStringLiteral(" rxReady=") + QString::number(lastMasterStatus_.rxReady ? 1 : 0) +
-        QStringLiteral(" err=") + QString::number(lastMasterStatus_.errorFlag ? 1 : 0) +
-        QStringLiteral(" word=0x") + hexU16(lastMasterStatus_.statusWord) +
+        QStringLiteral("\nStatus: ack=") + QString::number(lastMasterStatus_.ack ? 1 : 0) +
+        QStringLiteral(" stopPrem=") + QString::number(lastMasterStatus_.slaveStopPrematurely ? 1 : 0) +
+        QStringLiteral(" parErr=") + QString::number(lastMasterStatus_.parError ? 1 : 0) +
+        QStringLiteral(" crcErr=") + QString::number(lastMasterStatus_.crcError ? 1 : 0) +
+        QStringLiteral(" rdBytes=") + QString::number(lastMasterStatus_.readBytes) +
+        QStringLiteral(" intBytes=") + QString::number(lastMasterStatus_.interruptBytes) +
         QStringLiteral(" staticCnt=") + QString::number(lastMasterStatus_.staticSlaveCount) +
         QStringLiteral(" dynCnt=") + QString::number(lastMasterStatus_.dynamicSlaveCount) +
         (dynList.isEmpty() ? QString() : QStringLiteral(" [") + dynList.join(QStringLiteral(", ")) + QStringLiteral("]"));
@@ -3025,61 +3228,15 @@ QString R9D13I3cSuitePanel::previewMasterTxFrame() {
     const std::uint8_t rdLen = masterRdLenSpin_ ? static_cast<std::uint8_t>(masterRdLenSpin_->value()) : 0u;
     const std::uint8_t wrLen = masterWrLenSpin_ ? static_cast<std::uint8_t>(masterWrLenSpin_->value())
                                                 : static_cast<std::uint8_t>(payload.size());
-    const std::uint32_t startTxMode = mapUiModeToStartTxMode(uiMode);
 
-    core::R8I3cHostFrameFields f;
-    f.addrOrOffset = static_cast<std::uint8_t>(addr7 << 1u);
-    f.rdLen = rdLen;
-    f.wrLen = static_cast<std::uint8_t>(std::min<std::uint8_t>(wrLen, 32u));
-    f.payload = payload;
-
-    if (uiMode == 8) {
-        f.opcode = (rdLen >= 1u)
-                       ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpHdrDdrRead)
-                       : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpHdrDdrWrite);
-        f.ccc = static_cast<std::uint8_t>(cmdByte);
-    } else if (uiMode == 19) {
-        f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpRoleHandover);
-        f.wrLen = 0u;
-        f.rdLen = 0u;
-        f.payload.clear();
-    } else if (startTxMode == 11u) {
-        if (isI2c) {
-            f.opcode = (rdLen >= 1u)
-                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRepStartRead)
-                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRepStartWrite);
-        } else {
-            f.opcode = (rdLen >= 1u)
-                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cSdrRead)
-                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cSdrWrite);
-        }
-    } else if (startTxMode == 3u) {
-        f.ccc = payload.empty() ? static_cast<std::uint8_t>(cmdByte) : payload[0];
-        if (rdLen != 0u) {
-            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccRead);
-        } else if (addr7 == 0x7Eu) {
-            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpBroadcastCccWrite);
-        } else {
-            f.opcode = static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDirectCccWrite);
-        }
-    } else if (startTxMode == 9u) {
-        f.opcode = (rdLen >= 1u)
-                       ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDefByteRead)
-                       : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpDefByteWrite);
-        f.hasDefByte = 1u;
-        f.ccc = payload.size() >= 1u ? payload[0] : static_cast<std::uint8_t>(cmdByte);
-        f.defByte = payload.size() >= 2u ? payload[1] : 0u;
-    } else {
-        if (isI2c) {
-            f.opcode = (rdLen >= 1u)
-                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cRead)
-                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI2cWrite);
-        } else {
-            f.opcode = (rdLen >= 1u)
-                           ? static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cPrivateRead)
-                           : static_cast<std::uint8_t>(core::R8I3cMasterController::kOpI3cPrivateWrite);
-        }
-    }
+    const core::R8I3cHostFrameFields f = buildMasterTxFrameForUiMode(
+        uiMode,
+        isI2c,
+        static_cast<std::uint8_t>(addr7),
+        static_cast<std::uint8_t>(cmdByte),
+        wrLen,
+        rdLen,
+        payload);
 
     const core::R8I3cFrame64 frame = core::encodeArbiFrame(f);
     const QString hexStr = formatBytesSpacedHex(frame.data(), frame.size());
@@ -3217,9 +3374,10 @@ int R9D13I3cSuitePanel::executeMasterTx() {
     }
 
     if (uiMode == 8) {
-        // HDR-DDR write or read (S10-B4 fix verified in SafeHardwareWrite)
+        // HDR-DDR write or read (S10-B4 fix verified in SafeHardwareWrite; ELF uses rdLen >> 1)
         if (rdLen > 0u) {
-            const std::size_t wordCount = std::max<std::size_t>(1u, static_cast<std::size_t>((rdLen + 1u) / 2u));
+            const std::size_t wordCount =
+                std::min<std::size_t>(16u, std::max<std::size_t>(1u, static_cast<std::size_t>(rdLen >> 1u)));
             std::vector<std::uint16_t> wordsOut;
             const core::R8I3cTransactionResult r = masterCtrl_->hdrDdrRead(addr8, cmd, wordCount, wordsOut);
             lastError_ = r.error;
@@ -3313,6 +3471,33 @@ int R9D13I3cSuitePanel::executeMasterTx() {
     }
 
     if (uiMode == 19) {
+        // D13-G-05: Matches true_i3c_master::Apply_clicked case 0x13:
+        // must verify GETACCMST (0x91) odd-parity acceptance BEFORE sending 0x23!
+        bool accepted = false;
+        std::uint8_t rawResp = 0u;
+        const int accRc = masterCtrl_->getAccmst(addr8, accepted, &rawResp);
+        if (accRc != 0) {
+            lastError_ = accRc;
+            setBanner(QStringLiteral("Role handover GETACCMST (0x91) failed: ") + errnoLabel(accRc), true);
+            appendLog(QStringLiteral("[MASTER] GETACCMST(0x91) -> ") + errnoLabel(accRc));
+            return lastError_;
+        }
+        const std::uint8_t expected =
+            core::R8I3cMasterController::encodeOddParityAddr7(static_cast<std::uint8_t>(addr7));
+        if (!accepted) {
+#ifdef EPROTO
+            lastError_ = -EPROTO;
+#else
+            lastError_ = -EIO;
+#endif
+            const QString msg = QStringLiteral("Role handover rejected by GETACCMST (got 0x") +
+                                hexU8(rawResp) + QStringLiteral(", expected odd-parity 0x") +
+                                hexU8(expected) + QStringLiteral("); opcode 0x23 suppressed.");
+            setBanner(msg, true);
+            appendLog(QStringLiteral("[MASTER] ") + msg);
+            return lastError_;
+        }
+
         core::R8I3cHostFrameFields f;
         f.opcode = core::R8I3cMasterController::kOpRoleHandover;
         f.addrOrOffset = addr8;
@@ -3322,7 +3507,10 @@ int R9D13I3cSuitePanel::executeMasterTx() {
         if (masterFramePreviewEdit_) {
             masterFramePreviewEdit_->setText(formatBytesSpacedHex(frame.data(), frame.size()));
         }
-        setBanner(lastError_ == 0 ? QStringLiteral("Role handover request sent (0x23).")
+        if (lastError_ == 0) {
+            (void)requestMasterRoleRelinquish();
+        }
+        setBanner(lastError_ == 0 ? QStringLiteral("Role handover accepted via GETACCMST (0x91); sent 0x23.")
                                   : QStringLiteral("Role handover failed: ") + errnoLabel(lastError_),
                   lastError_ != 0);
         appendLog(QStringLiteral("[MASTER] Role Handover -> ") + errnoLabel(lastError_));
@@ -3873,6 +4061,15 @@ int R9D13I3cSuitePanel::pollSlaveEventsOnce() {
 void R9D13I3cSuitePanel::applyMasterEventSummary(const core::R8I3cMasterEventSummary &summary) {
     for (std::size_t i = 0u; i < summary.logLines.size(); ++i) {
         appendLog(QStringLiteral("[MASTER-EVT] ") + QString::fromStdString(summary.logLines[i]).trimmed());
+    }
+    if (summary.busCharUpdated && masterCtrl_) {
+        lastMasterBusChar_ = masterCtrl_->busCharacteristics();
+        updateMasterBusReadout();
+    }
+    if (!summary.lastRdBytes.empty()) {
+        (void)masterRdGrid_.loadBytes(summary.lastRdBytes.data(),
+                                      std::min<std::size_t>(summary.lastRdBytes.size(), 64u));
+        if (currentGridBuffer_ == GridMasterRd) syncGridTableFromCore();
     }
     if (!summary.errors.empty()) {
         lastErrorDecode_ = summary.errors.back();
@@ -4516,7 +4713,7 @@ bool R9D13I3cSuitePanel::exportGridToCsvFile(const QString &filePath) {
 bool R9D13I3cSuitePanel::importGridFromCsvFile(const QString &filePath) {
     QString path = filePath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             lastError_ = -EINVAL;
             setBanner(QStringLiteral("No CSV path supplied while dialogs are suppressed."), true);
             return false;
@@ -4555,7 +4752,7 @@ bool R9D13I3cSuitePanel::exportGridToJsonFile(const QString &filePath) {
 bool R9D13I3cSuitePanel::importGridFromJsonFile(const QString &filePath) {
     QString path = filePath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             lastError_ = -EINVAL;
             setBanner(QStringLiteral("No JSON path supplied while dialogs are suppressed."), true);
             return false;
@@ -4711,7 +4908,8 @@ void R9D13I3cSuitePanel::populateEntdaaTable(const core::R8I3cEntdaaDescriptor &
         {"IDTSEL", QStringLiteral("0x") + hexU8(desc.idtsel)},
         {"PartID", QStringLiteral("0x") + hexU16(desc.partId)},
         {"MIPIID", QStringLiteral("0x") + hexU8(desc.mipiId)},
-        {"S10-B7 v_clamp2 Bleed Witness", desc.legacyVClamp2BleedWitnessed ? QStringLiteral("true") : QStringLiteral("false")}
+        {"D13-G-06 ENTDAA BCR/DCR Clobber Witness",
+         desc.legacyEntdaaBcrDcrClobberedWitnessed ? QStringLiteral("true") : QStringLiteral("false")}
     };
 
     entdaaTable_->setRowCount(13);
@@ -4890,7 +5088,7 @@ bool R9D13I3cSuitePanel::loadOfflineCaptureJson(const QString &jsonText) {
 bool R9D13I3cSuitePanel::loadOfflineCaptureFile(const QString &filePath) {
     QString path = filePath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             lastError_ = -EINVAL;
             setBanner(QStringLiteral("No capture path supplied while dialogs are suppressed."), true);
             return false;

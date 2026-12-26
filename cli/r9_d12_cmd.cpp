@@ -520,12 +520,15 @@ private:
 
 class D12OfflineMockEc final : public R8EcTransport {
 public:
-    explicit D12OfflineMockEc(std::uint8_t ecF1 = 0x10u, std::uint8_t ec45 = 1u)
-        : ecF1_(ecF1), ec45_(ec45) {}
+    explicit D12OfflineMockEc(std::uint8_t ecF1 = 0x10u,
+                              std::uint8_t ecBank1Off45 = 0x10u,
+                              std::uint8_t ecBank4Off5 = 1u)
+        : ecF1_(ecF1), ecBank1Off45_(ecBank1Off45), ecBank4Off5_(ecBank4Off5) {}
 
     int readEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t &out) override {
         if (bank == 0u && offset == 0xf1u) { out = ecF1_; return 0; }
-        if (bank == 4u && offset == 5u) { out = ec45_; return 0; }
+        if (bank == 1u && offset == 0x45u) { out = ecBank1Off45_; return 0; }
+        if (bank == 4u && offset == 5u) { out = ecBank4Off5_; return 0; }
         out = 0u;
         return 0;
     }
@@ -539,7 +542,8 @@ public:
 
 private:
     std::uint8_t ecF1_;
-    std::uint8_t ec45_;
+    std::uint8_t ecBank1Off45_;
+    std::uint8_t ecBank4Off5_;
 };
 
 class D12DatasetSampleSource final : public R8SampleSource {
@@ -636,10 +640,11 @@ public:
             return -ENOENT;
         }
         if (path == "HEDT_EQ/scaler.csv") {
-            out.assign(6u, std::vector<double>(21u, 1.0));
+            out.assign(8u, std::vector<double>(21u, 1.0));
             out[0].assign(21u, 0.0);
             out[2].assign(21u, 0.0);
             out[4].assign(21u, 0.0);
+            out[6].assign(21u, 0.0);
             return 0;
         }
         out.assign(24u, std::vector<double>(1u, 0.0));
@@ -647,14 +652,19 @@ public:
         out[2][0] = 10000.0; out[3][0] = -10000.0;
         out[4][0] = 10000.0; out[5][0] = -10000.0;
         if (path == "HEDT_EQ/allcore_freq.csv") {
-            out[15][0] = 1.0;
+            out[7][0] = 1.0;
         } else if (path == "HEDT_EQ/AVX.csv") {
-            out[15][0] = 0.92;
+            out[7][0] = 0.92;
+        } else if (path == "HEDT_EQ/percore_freq.csv") {
+            out[7][0] = 1.0;
+            out[12][0] = 50.0;
         } else if (path == "HEDT_EQ/V.csv") {
-            out[15][0] = 0.25;
-            out[20][0] = 0.10;
+            out[7][0] = 0.20;
+            out[11][0] = 0.25;
+        } else if (path == "HEDT_EQ/SP.csv") {
+            out[12][0] = 25.0;
         } else {
-            out[16][0] = 1.0;
+            out[15][0] = 0.04;
         }
         return 0;
     }
@@ -1976,7 +1986,7 @@ int runDbHedtQuery(const std::vector<std::string> &args,
             ctx.ecRam45Actual = liveByte;
             hasExplicitEcRam45 = true;
         } else if (!hasExplicitEcRam45) {
-            ctx.ecRam45Actual = core::r84HedtExpectedBiosRecog(ctx.moboName);
+            ctx.ecRam45Actual = core::r84HedtExpectedBiosRecog(ctx.cpuBrand, ctx.logicalCpus);
         }
     }
 
@@ -2008,6 +2018,10 @@ int runDbHedtQuery(const std::vector<std::string> &args,
         {"predicted_all_core_mhz", number(static_cast<double>(res.predictedAllCoreMhz))},
         {"predicted_avx_mhz", number(static_cast<double>(res.predictedAvxMhz))},
         {"predicted_avx_offset", number(static_cast<double>(res.predictedAvxOffset))},
+        {"ratio_2c", number(static_cast<double>(res.ratio2Core))},
+        {"ratio_4c", number(static_cast<double>(res.ratio4Core))},
+        {"ratio_8c", number(static_cast<double>(res.ratio8Core))},
+        {"ratio_allcore", number(static_cast<double>(res.ratioAllCore))},
         {"vid_csv_written", boolean(res.vidCsvWritten)},
         {"vid_csv_content", quote(vidCsvText)},
         {"write_blocked_by_safe_guard", boolean(res.writeBlockedBySafeGuard)},

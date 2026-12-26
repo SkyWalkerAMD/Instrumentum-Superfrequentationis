@@ -15,6 +15,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -414,7 +415,7 @@ private slots:
         QVERIFY(panel.exportCurveWidget()->seriesCount() >= 2);
         const QPixmap curveShot = panel.exportCurveWidget()->grab();
         QVERIFY(!curveShot.isNull());
-        QVERIFY(panel.exportCurveWidget()->paintCount() >= 1);
+        QVERIFY(panel.exportCurveWidget()->paintCount() >= 1u);
 
         QTemporaryDir tmp;
         QVERIFY(tmp.isValid());
@@ -438,11 +439,25 @@ private slots:
         QVERIFY(obj.value(QStringLiteral("bounds")).toObject().value(QStringLiteral("valid")).toBool());
         QCOMPARE(obj.value(QStringLiteral("series")).toArray().size(), 2);
 
-        // Load Cores Scaling (7 series), then round-trip import the saved 2-series JSON
+        // Load Cores Scaling (7 series x 69 points, D11-H4), then round-trip import the saved 2-series JSON
         panel.loadPlotPreset(4);
         QCOMPARE(panel.exportCurveWidget()->seriesCount(), 7);
+        QVERIFY(panel.statusText().contains(QStringLiteral("Number of Cores Scaling")));
         QVERIFY(panel.importPlotJsonFile(jsonPath));
         QCOMPARE(panel.exportCurveWidget()->seriesCount(), 2);
+
+        // W-03: OCTOOL_SUPPRESS_DIALOGS env var suppresses QFileDialog even if setSuppressDialogs(false)
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        panel.setSuppressDialogs(false);
+        auto *impBtn = panel.findChild<QPushButton *>(QStringLiteral("d11PlotImportJsonBtn"));
+        auto *capBtn = panel.findChild<QPushButton *>(QStringLiteral("d11LoadCaptureBtn"));
+        QVERIFY(impBtn && capBtn);
+        impBtn->click();
+        QVERIFY(panel.statusText().contains(QStringLiteral("suppressed")));
+        capBtn->click();
+        QVERIFY(panel.statusText().contains(QStringLiteral("suppressed")));
+        panel.setSuppressDialogs(true);
+        qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
     }
 
     void affinityListAndWriteGatedApply() {
@@ -580,7 +595,8 @@ private slots:
         QCOMPARE(panel.lastOcResult().appliedVcoreMv, 1850);
         QCOMPARE(panel.lastOcResult().appliedRatio, 54);
         QCOMPARE(static_cast<int>(vrm.writes.size()), 1);
-        QCOMPARE(vrm.writes[0].second, static_cast<std::uint16_t>(1850));
+        // D11-M4: PMBus Linear16 (exp=-9 -> round(1.850 * 512) = 947, NOT raw 1850!)
+        QCOMPARE(vrm.writes[0].second, static_cast<std::uint16_t>(947u));
 
         // 3. Downshift -> Ratio BEFORE VCore
         tgtRatio->setValue(42.0);
@@ -625,6 +641,15 @@ private slots:
         QCOMPARE(panel.lastOcResult().error, -ENODEV);
         QVERIFY(panel.lastOcResult().tr5NullGuardTriggered);
         QCOMPARE(mmio->setCalls, 0);
+
+        // 7. D11-H2: AMD fractional ratio 54.25 -> 5425 MHz (2 decimals supported in spinbox)
+        tr5Es->setChecked(false);
+        enBclk->setChecked(false);
+        enRatio->setChecked(true);
+        tgtRatio->setValue(54.25);
+        ocApplyBtn->click();
+        QCOMPARE(panel.lastOcResult().error, 0);
+        QCOMPARE(panel.lastOcResult().appliedFreqMhz, 5425);
     }
 
     void pfMonitorLiveMsrUnsupportedVrmAndTimer() {
@@ -655,7 +680,7 @@ private slots:
 
         const QPixmap pfShot = panel.pfCurveWidget()->grab();
         QVERIFY(!pfShot.isNull());
-        QVERIFY(panel.pfCurveWidget()->paintCount() >= 1);
+        QVERIFY(panel.pfCurveWidget()->paintCount() >= 1u);
 
         // Channel checkbox updates model visibility
         chk0->setChecked(false);

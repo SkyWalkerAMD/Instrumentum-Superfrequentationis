@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "board_panel.h"
 #include "bounded_json.h"
+#include "hardware.h"
 #include "r8_bus_vrm.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -491,16 +495,15 @@ public:
     int readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
                   std::uint8_t *out, std::size_t outLen, R8BusStatus *diag = nullptr) override {
         (void)diag;
-        if (!cmd || cmdLen != 1 || !out || outLen != 4) return -EINVAL;
+        if (!cmd || cmdLen != 1 || !out || outLen == 0 || outLen > 4) return -EINVAL;
         const int rc = nextOpCheck();
         if (rc != 0) return rc;
         const std::uint8_t pg = currentPage[address];
         const std::uint32_t v = getReg32(address, pg, cmd[0]);
-        out[0] = static_cast<std::uint8_t>(v & 0xffu);
-        out[1] = static_cast<std::uint8_t>((v >> 8) & 0xffu);
-        out[2] = static_cast<std::uint8_t>((v >> 16) & 0xffu);
-        out[3] = static_cast<std::uint8_t>((v >> 24) & 0xffu);
-        trace.push_back(SmbTraceEntry{"rdblk", address, cmd[0], pg, v, {out, out + 4}});
+        for (std::size_t i = 0; i < outLen; ++i) {
+            out[i] = static_cast<std::uint8_t>((v >> (i * 8u)) & 0xffu);
+        }
+        trace.push_back(SmbTraceEntry{"rdblk", address, cmd[0], pg, v, {out, out + outLen}});
         return 0;
     }
 
@@ -593,7 +596,7 @@ void testEcPortAndSmbusTransport() {
         MockLowLevelBus bus;
         bus.ecMode = true;
         bus.ecIbfBusyPollsRemaining = 2;
-        bus.ecObfMissPollsRemaining = 2;
+        bus.ecObfMissPollsRemaining = 3; // 1 consumed by post-offset waitIbfClear() + 2 by waitObfRead()
         bus.ecRam[MockLowLevelBus::ecKey(2, 0x0b)] = 0x5a;
         bus.ecRam[MockLowLevelBus::ecKey(2, 0x0c)] = 0xa5;
 
@@ -607,6 +610,28 @@ void testEcPortAndSmbusTransport() {
         std::uint8_t b = 0;
         assert(ec.readEcRamByte(2, 0x0b, b) == 0 && b == 0x5a);
         assert(bus.clk.nowUs() == 20 + 60); // 2 IBF delays (20us) + 2 OBF delays (60us)
+
+        // D00-04 regression: verify waitIbfClear() runs AFTER writing 0x62 offset and BEFORE reading OBF!
+        {
+            MockLowLevelBus bus2;
+            bus2.ecMode = true;
+            bus2.ecRam[MockLowLevelBus::ecKey(2, 0x0b)] = 0x3cu;
+            R8EcPortTransport ec2(bus2, cfg);
+            std::uint8_t out2 = 0;
+            assert(ec2.readEcRamByte(2, 0x0b, out2) == 0 && out2 == 0x3cu);
+            // After last 0x62 write (offset), there must be at least 2 status reads (0x66):
+            // waitIbfClear() then waitObfRead() before the final 0x62 data read.
+            std::size_t lastOffsetWr = 0;
+            for (std::size_t idx = 0; idx < bus2.ioLog.size(); ++idx) {
+                if (bus2.ioLog[idx].write && bus2.ioLog[idx].port == 0x62u) lastOffsetWr = idx;
+            }
+            unsigned postOffsetStatusReads = 0;
+            for (std::size_t idx = lastOffsetWr + 1u; idx < bus2.ioLog.size(); ++idx) {
+                if (!bus2.ioLog[idx].write && bus2.ioLog[idx].port == 0x66u) ++postOffsetStatusReads;
+                if (!bus2.ioLog[idx].write && bus2.ioLog[idx].port == 0x62u) break;
+            }
+            assert(postOffsetStatusReads >= 2u);
+        }
 
         std::uint16_t w = 0;
         assert(ec.readEcRamWord(2, 0x0b, w) == 0 && w == 0xa55au);
@@ -993,18 +1018,26 @@ void testMbSmbTransport() {
         bus.ioSeqIdx.clear();
         assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::Hit);
         assert(diag.error == 0);
+        // D00-03 regression: probeAddress() MUST write HST_STS=0xFF & AUXS=0x01 cleanup on Hit!
+        assert(bus.io[0xefa0] == 0xffu);
+        assert(bus.io[0xefac] == 0x01u);
 
-        // Clean Miss (DEV_ERR=0x04).
+        // Clean Miss (DEV_ERR=0x04) also runs cleanupController()!
+        bus.io.clear();
         bus.ioSeq[0xefa0] = {0x00u, 0x04u};
         bus.ioSeqIdx.clear();
         assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::Miss);
         assert(diag.error == -ENXIO);
+        assert(bus.io[0xefa0] == 0xffu);
+        assert(bus.io[0xefac] == 0x01u);
 
-        // Timeout (HOST_BUSY stuck = 0x01): Safe returns BusError (-ETIMEDOUT), NOT Hit!
+        // Timeout (HOST_BUSY stuck = 0x01): Safe returns BusError (-ETIMEDOUT), NOT Hit! Also cleans up!
+        bus.io.clear();
         bus.ioSeq[0xefa0] = {0x00u, 0x01u, 0x01u, 0x01u};
         bus.ioSeqIdx.clear();
         assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::BusError);
         assert(diag.error == -ETIMEDOUT);
+        assert(bus.io[0xefa0] == 0xffu);
 
         // FaithfulElfReplay witnesses original valid_address misclassifying timeout (0x01) as Hit!
         R8MbSmbConfig repCfg = cfg;
@@ -1022,6 +1055,22 @@ void testMbSmbTransport() {
         bus.ioSeq[0xefa0] = {0x01u, 0x01u, 0x01u};
         bus.ioSeqIdx.clear();
         assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::BusError && diag.error == -EBUSY);
+
+        // D00-03 regression: acquireController() polls transient HOST_BUSY -> succeeds once clear,
+        // and readByte/writeByte retry on transient error when maxRetries > 1.
+        {
+            R8MbSmbConfig retryCfg = cfg;
+            retryCfg.maxBusyPolls = 4;
+            retryCfg.maxRetries = 2;
+            R8MbSmbTransport smbRetry(bus, retryCfg);
+            bus.io[0xefa5] = 0x7bu;
+            // Attempt 1: busy -> idle -> DEV_ERR (0x04); Attempt 2: busy -> idle -> INTR (0x02)
+            bus.ioSeq[0xefa0] = {0x01u, 0x00u, 0x04u, 0x01u, 0x00u, 0x02u};
+            bus.ioSeqIdx.clear();
+            std::uint8_t rdVal = 0;
+            assert(smbRetry.readByte(0x20, 0x01, rdVal, &diag) == 0 && rdVal == 0x7bu);
+            assert(bus.io[0xefa0] == 0xffu);
+        }
     }
 
     // 4c. InternalI2CBlock (Port I/O: fixes missing HST_D0=len) & InternalI2CBlock2 (MMIO: fixes AUXC=0x03, base+off, timeout).
@@ -1125,6 +1174,120 @@ void testCheckVrmAndFactory() {
     shOther.motherboardProduct = "ROG STRIX Demo";
     r = checkVrm(env, env, shOther);
     assert(r.error == 0 && r.vrmCode == 0 && env.stopWrites == prevStops);
+
+    // D00-02 regression: MANGO / VZEDC exclusion returns 0 immediately without touching bus.
+    {
+        const unsigned stopsBefore = env.stopWrites;
+        R8VrmProbeContext mangoCtx;
+        mangoCtx.isNvl = true;
+        mangoCtx.motherboardProduct = "ASUS MANGO BOARD";
+        r = checkVrm(env, env, mangoCtx);
+        assert(r.error == 0 && r.vrmCode == 0 && env.stopWrites == stopsBefore);
+
+        R8VrmProbeContext vzedcCtx;
+        vzedcCtx.isNvl = true;
+        vzedcCtx.motherboardProduct = "ROG MAXIMUS Z990 VZEDC";
+        r = checkVrm(env, env, vzedcCtx);
+        assert(r.error == 0 && r.vrmCode == 0 && env.stopWrites == stopsBefore);
+    }
+
+    // D00-02 regression: Strix Halo "Pro WS" 0x42 Miss falls through to legacy probes (e.g. 0x80 -> 0x09).
+    {
+        MockVrmEnv envFall;
+        envFall.probeMap[0x42] = R8BusProbeStatus::Miss;
+        envFall.probeMap[0x80] = R8BusProbeStatus::Hit;
+        r = checkVrm(envFall, envFall, shPro);
+        assert(r.error == 0 && r.vrmCode == 0x09u && envFall.stopDepth == 0);
+    }
+
+    // D00-02 regression: GNR-SP (0x14), ARL Z890 (0x13), W790 (0x0f), and legacy EC-SMB (0x0a).
+    {
+        MockVrmEnv envPlat;
+        R8VrmProbeContext gnrCtx;
+        gnrCtx.isGnrSp = true;
+        envPlat.probeMap[0xa0] = R8BusProbeStatus::Hit;
+        r = checkVrm(envPlat, envPlat, gnrCtx);
+        assert(r.error == 0 && r.vrmCode == 0x14u && envPlat.stopDepth == 0);
+
+        MockVrmEnv envArl;
+        R8VrmProbeContext arlCtx;
+        arlCtx.motherboardProduct = "ROG MAXIMUS Z890 APEX";
+        envArl.probeMap[0x40] = R8BusProbeStatus::Hit;
+        envArl.setReg32(0x40, 0, 0xad, 0x00009700u); // adBuf[1] in [0x96, 0x99] -> 0x13
+        r = checkVrm(envArl, envArl, arlCtx);
+        assert(r.error == 0 && r.vrmCode == 0x13u && envArl.stopDepth == 0);
+
+        MockVrmEnv envW790;
+        R8VrmProbeContext w790Ctx;
+        w790Ctx.motherboardProduct = "Pro WS W790E-SAGE SE";
+        envW790.probeMap[0xbe] = R8BusProbeStatus::Hit;
+        envW790.setReg32(0xbe, 0, 0xad, 0x0000008cu); // adBuf[0] == 0x8c -> 0x0f
+        r = checkVrm(envW790, envW790, w790Ctx);
+        assert(r.error == 0 && r.vrmCode == 0x0fu && envW790.stopDepth == 0);
+
+        MockVrmEnv envLeg;
+        R8VrmProbeContext legCtx;
+        legCtx.motherboardProduct = "GENERIC BOARD";
+        envLeg.probeMap[0xb4] = R8BusProbeStatus::Hit;
+        r = checkVrm(envLeg, envLeg, legCtx);
+        assert(r.error == 0 && r.vrmCode == 0x0au && envLeg.stopDepth == 0);
+
+        MockVrmEnv env0e;
+        env0e.probeMap[0x86] = R8BusProbeStatus::Hit;
+        env0e.setReg32(0x86, 0, 0x99, 0x00000002u);
+        r = checkVrm(env0e, env0e, legCtx);
+        assert(r.error == 0 && r.vrmCode == 0x0eu && env0e.stopDepth == 0);
+
+        MockVrmEnv env0d;
+        env0d.probeMap[0xc2] = R8BusProbeStatus::Hit;
+        env0d.setReg32(0xc2, 0, 0xad, 0x49d28a00u);
+        r = checkVrm(env0d, env0d, legCtx);
+        assert(r.error == 0 && r.vrmCode == 0x0du && env0d.stopDepth == 0);
+
+        MockVrmEnv env0b;
+        env0b.probeMap[0xc0] = R8BusProbeStatus::Hit;
+        r = checkVrm(env0b, env0b, legCtx);
+        assert(r.error == 0 && r.vrmCode == 0x0bu && env0b.stopDepth == 0);
+    }
+
+    // D-10 regression: HardwareService::readEcBank / writeEcBank default (-EOPNOTSUPP) & custom backend.
+    {
+        class DefaultEcBankBackend final : public HardwareBackend {
+        public:
+            Reply execute(const Request &) override { Reply r; r.error = -EOPNOTSUPP; return r; }
+            CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+            Backend backend(Space) const override { return Backend::Unavailable; }
+        };
+        class CustomEcBankBackend final : public HardwareBackend {
+        public:
+            std::map<std::uint16_t, std::uint8_t> bankMem;
+            Reply execute(const Request &) override { Reply r; r.error = -EOPNOTSUPP; return r; }
+            CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+            Backend backend(Space) const override { return Backend::Module; }
+            Reply readEcBank(std::uint8_t bank, std::uint8_t reg) override {
+                Reply r;
+                const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8u) | reg);
+                r.value = bankMem.count(k) ? bankMem[k] : 0u;
+                return r;
+            }
+            Reply writeEcBank(std::uint8_t bank, std::uint8_t reg, std::uint8_t value) override {
+                Reply r;
+                const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8u) | reg);
+                bankMem[k] = value;
+                return r;
+            }
+        };
+
+        HardwareService defSvc(std::unique_ptr<HardwareBackend>(new DefaultEcBankBackend()));
+        const Reply defRd = defSvc.readEcBank(2u, 0x0bu);
+        assert(defRd.error == -EOPNOTSUPP && defRd.value == 0u);
+        assert(defSvc.writeEcBank(2u, 0x0bu, 0x42u).error == -EOPNOTSUPP);
+
+        HardwareService custSvc(std::unique_ptr<HardwareBackend>(new CustomEcBankBackend()));
+        assert(custSvc.writeEcBank(2u, 0x0bu, 0x5cu).error == 0);
+        const Reply custRd = custSvc.readEcBank(2u, 0x0bu);
+        assert(custRd.error == 0 && custRd.value == 0x5cu);
+    }
 
     // Strix Halo BusError fails closed.
     env.probeMap[0x42] = R8BusProbeStatus::BusError;

@@ -890,6 +890,18 @@ void testBoardVrmClusters2And3() {
         }, 0, calls);
         assertHas(rdDis, "\"enable_dynamic\":false");
     }
+    // D04-03: AMD dynamic VClamp accepts --co-mitigator-mv and writes EC[3, 0x3A..0x3B]
+    {
+        hw.setEcBe16(3u, 0x3au, 0u);
+        const std::string coDyn = runCmd(hw, {
+            "r9-board-vrm", "vclamp", "--amd", "--dynamic", "--bank1-base", "0x12",
+            "--ceil-low-mv", "1250", "--ceil-high-mv", "1350", "--ceil-cold-c", "40", "--ceil-hot-c", "80",
+            "--co-mitigator-mv", "125", "--enable", "true", "--apply"
+        }, 0, calls);
+        assertHas(coDyn, "\"applied\":true");
+        assertHas(coDyn, "\"co_mitigator_mv\":125");
+        assert(hw.getEcBe16(3u, 0x3au) == 20u); // 125 / 6.25
+    }
 
     // --- 3. vlatch ---
     hw.setEcBe16(1u, 0x65u, 224u); // VMax = 1400 mV
@@ -1053,8 +1065,9 @@ void testBoardVrmFanControl() {
         hw.fchPciId = 0x80861234u;
     }
 
-    // 2. fan-apply per-channel (verifies LQ-C4-02/03 + ALL 13 BUG-01 HWM registers/bitfields!)
+    // 2. fan-apply per-channel (verifies LQ-C4-02/03 + D04-02 no 0x09 on mode!=0 & 0x37 before 0x36 + D04-04 speed%)
     {
+        hw.setHwmReg(0x01u, 0x09u, 0x55u); // sentinel must stay untouched when mode == 4!
         const std::string wr = runCmd(hw, {
             "r9-board-vrm", "fan-apply", "--channel", "0", "--mode", "4", "--duty", "200",
             "--temp-src0", "7", "--temp-src1", "11", "--temp-src2", "13",
@@ -1064,12 +1077,14 @@ void testBoardVrmFanControl() {
             "--crit-duty", "204", "--crit-duty-enable", "true", "--smart-fan4", "true", "--apply"
         }, 0, calls);
         assertHas(wr, "\"applied\":true");
+        assertHas(wr, "\"step_up_speed_percent\":92");
+        assertHas(wr, "\"step_down_speed_percent\":79");
         assert(hw.getHwmReg(0x01u, 0x00u) == 0xa7u); // tempSrc[0] RMW [4:0]
         assert(hw.getHwmReg(0x01u, 0x1du) == 0xcbu); // tempSrc[1] RMW [4:0]
         assert(hw.getHwmReg(0x01u, 0x1eu) == 0xedu); // tempSrc[2] RMW [4:0]
         assert(hw.getHwmReg(0x01u, 0x02u) == 0x45u); // mode 4 [7:4] + tempTol 5 [2:0]
         assert(hw.getHwmReg(0x01u, 0x1fu) == 0x00u); // comparator cleanly cleared!
-        assert(hw.getHwmReg(0x01u, 0x09u) == 200u);
+        assert(hw.getHwmReg(0x01u, 0x09u) == 0x55u); // D04-02: mode != 0 does NOT write reg 0x09!
         assert(hw.getHwmReg(0x01u, 0x35u) == 90u);   // critTemp
         assert(hw.getHwmReg(0x01u, 0x38u) == 0xfau); // critTol RMW [2:0]
         assert(hw.getHwmReg(0x01u, 0x03u) == 18u);   // stepUpTime
@@ -1078,6 +1093,22 @@ void testBoardVrmFanControl() {
         assert(hw.getHwmReg(0x01u, 0x36u) == 0xffu); // critDutyEnable b0 RMW
         assert(hw.getHwmReg(0x01u, 0x37u) == 204u);  // critDuty
         assert(hw.efEnterCount == hw.efExitCount);
+
+        // Mode 0 writes manual duty reg 0x09 cleanly
+        const std::string wrMan = runCmd(hw, {
+            "r9-board-vrm", "fan-apply", "--channel", "0", "--mode", "0", "--duty", "200", "--apply"
+        }, 0, calls);
+        assertHas(wrMan, "\"applied\":true");
+        assert(hw.getHwmReg(0x01u, 0x09u) == 200u);
+        assert((hw.getHwmReg(0x01u, 0x02u) >> 4) == 0u);
+
+        // D04-02 regression: fan-apply --mode 4 WITHOUT --smart-fan4 true (from mode 0) MUST leave mode == 4!
+        const std::string wrMode4Only = runCmd(hw, {
+            "r9-board-vrm", "fan-apply", "--channel", "0", "--mode", "4", "--apply"
+        }, 0, calls);
+        assertHas(wrMode4Only, "\"applied\":true");
+        assertHas(wrMode4Only, "\"smart_fan4_enable\":true");
+        assert((hw.getHwmReg(0x01u, 0x02u) >> 4) == 4u);
     }
 
     // 2b. Ch6 live telemetry (Bank 0 0x29 duty + Bank 4 0xA0 temp + dummy 0x9E)
@@ -1230,6 +1261,24 @@ void testBoardVrmIntelMb() {
         assert(hw.svidBlocks[0] == 0x00003300u); // {data=0, cmd=0x33, page=0, 0}
         assert(hw.getEcSmbByte(0x20u, 0u, 3u) == 0x6eu); // +1100 mV
         assert(hw.getEcSmbByte(0x22u, 0u, 2u) == 20u);   // +200 mV -> 3100 mV
+
+        // D04-01 regression: targetMv=0 on vrm1356 writes kVOffset=0 ONLY (NO SVID 0x33!)
+        hw.svidBlocks.clear();
+        const std::string wrZero = runCmd(hw, {
+            "r9-board-vrm", "nvl-mb", "--vrm-type", "vrm1356", "--vrm-code", "0x15",
+            "--vcore-mv", "0", "--apply"
+        }, 0, calls);
+        assertHas(wrZero, "\"applied\":true");
+        assert(hw.svidBlocks.empty());
+
+        // D04-01 regression: non-zero targetMv on 0xb56 writes kTargetVcore (NO SVID 0x33!)
+        hw.svidBlocks.clear();
+        const std::string wrB56 = runCmd(hw, {
+            "r9-board-vrm", "nvl-mb", "--vrm-type", "vrm1356", "--vrm-code", "0x16",
+            "--vcore-mv", "1350", "--apply"
+        }, 0, calls);
+        assertHas(wrB56, "\"applied\":true");
+        assert(hw.svidBlocks.empty());
     }
     // nvl-mb --tuners
     {

@@ -692,6 +692,9 @@ std::uint32_t evaluateCheckVrmR8(bool isStrixHalo,
         if (!contains(dmiProduct, "Pro WS")) return 0u;
         if (ecsmb42Present) return 0x18u;
     }
+    if (contains(dmiProduct, "MANGO") || contains(dmiProduct, "VZEDC")) {
+        return 0u;
+    }
     if (nvlAddr40Present) {
         if (nvlReg99Word == 0x2502u) return 0x16u;
         if (nvlReg99Word == 0x5254u || nvlReg99Word == 0x5452u || nvlReg99Word == 0x5202u) return 0x17u;

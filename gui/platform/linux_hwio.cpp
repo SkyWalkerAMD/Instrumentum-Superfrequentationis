@@ -63,6 +63,23 @@ public:
         return result;
     }
 
+    core::Reply readEcBank(std::uint8_t bank, std::uint8_t index) override {
+        core::Reply result;
+        if (!handle_) { result.error = -ENOMEM; return result; }
+        std::uint8_t ecVal = 0;
+        result.error = hwio_ec_bank_read(handle_, bank, index, &ecVal);
+        if (!result.error) result.value = ecVal;
+        return result;
+    }
+
+    core::Reply writeEcBank(std::uint8_t bank, std::uint8_t index, std::uint8_t value) override {
+        core::Reply result;
+        if (!handle_) { result.error = -ENOMEM; return result; }
+        result.error = hwio_ec_bank_write(handle_, bank, index, value);
+        if (!result.error) result.value = value;
+        return result;
+    }
+
     core::CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
         core::CpuIdReply reply;
         if (!handle_) { reply.error = -ENOMEM; return reply; }

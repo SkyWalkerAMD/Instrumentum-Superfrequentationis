@@ -12,6 +12,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -71,6 +72,7 @@ public:
     std::map<std::uint32_t, std::uint32_t> legacyVfPoints;
     std::map<std::uint32_t, std::uint32_t> nvlVfPoints;
     std::map<std::uint32_t, std::uint32_t> nvlTurboLimits;
+    std::map<std::pair<unsigned, std::uint32_t>, std::uint32_t> perCoreRatioLimits;
     std::map<std::uint32_t, std::uint32_t> pcodeData;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
     std::map<std::uint16_t, std::uint32_t> pciHost;
@@ -222,6 +224,18 @@ private:
             const std::uint32_t cu = (cmdHi >> 21) & 0x7u;
             const std::uint32_t slot = (cmdHi >> 8) & 0x1fu;
             nvlTurboLimits[(isEcore << 16) | (cu << 8) | slot] = dataLo;
+            lastOcmbDataLo = dataLo;
+            return;
+        }
+        if (op == 0x1cu) {
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            const auto it = perCoreRatioLimits.find(std::make_pair(cpu, cid));
+            lastOcmbDataLo = (it == perCoreRatioLimits.end()) ? 0u : it->second;
+            return;
+        }
+        if (op == 0x1du) {
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            perCoreRatioLimits[std::make_pair(cpu, cid)] = dataLo;
             lastOcmbDataLo = dataLo;
             return;
         }
@@ -394,7 +408,7 @@ private slots:
         panel.findChild<QPushButton *>(QStringLiteral("r9D09ReadBclkBtn"))->click();
         QVERIFY(std::abs(panel.findChild<QDoubleSpinBox *>(QStringLiteral("r9D09BoostBclkSpin"))->value() - 100.25) < 1e-3);
 
-        // Confirmed boost apply on ADL writes BOTH MSR 0x1AD boosted ratios AND OCTVB!
+        // Confirmed boost apply on ADL writes BOTH MSR 0x1AD boosted ratios, per-core ratios, AND OCTVB!
         selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09GenCombo")),
                         static_cast<int>(S05IntelGen::AdlRplRkl));
         selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09BoostKindCombo")),
@@ -406,6 +420,9 @@ private slots:
         panel.findChild<QPushButton *>(QStringLiteral("r9D09BoostApplyBtn"))->click();
         QVERIFY(!panel.hasError());
         QCOMPARE(static_cast<unsigned>(bus->msrs[std::make_pair(0u, 0x1ADu)] & 0xffu), 56u);
+        // D09-R10-05: Per-core ratio limits written for boosted cores (0..7)
+        QCOMPARE(bus->perCoreRatioLimits[std::make_pair(0u, 0u)] & 0xffu, 56u);
+        QCOMPARE(bus->perCoreRatioLimits[std::make_pair(2u, 0u)] & 0xffu, 54u);
 
         // Switch to NVL CU1: octvb-read MUST skip 0x80000124 octvb_support() probe (R8 Deltas #1/#2)
         selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09GenCombo")),
@@ -418,12 +435,19 @@ private slots:
             QVERIFY(bus->ocmbWrites[idx].cmdHi != 0x80000124u);
         }
 
-        // NVL CU1 +2 boost: preview (0 writes), cancel (0 writes), confirmed apply (TRL 0x2b + OCTVB 0x25)
+        // Seed non-sequential NVL CU1 active-core-count buckets {1,2,4,6,8,10,12,16} (D09-R10-05)
+        static const std::uint32_t kNonSeqCounts[8] = {1u, 2u, 4u, 6u, 8u, 10u, 12u, 16u};
+        for (std::uint32_t s = 0u; s < 8u; ++s) {
+            bus->nvlTurboLimits[(0u << 16) | (1u << 8) | s] = (kNonSeqCounts[s] << 8) | (56u - (s / 2u));
+        }
+
+        // NVL CU1 +2 boost: preview (0 writes), cancel (0 writes), confirmed apply (GET 0x2a + SET 0x2b preserving coreCounts + per-core 0x1c/0x1d + OCTVB 0x25)
         selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09BoostKindCombo")),
                         static_cast<int>(OctvbBoostRequest::Kind::Plus2));
         panel.findChild<QDoubleSpinBox *>(QStringLiteral("r9D09BoostBclkSpin"))->setValue(100.0);
         panel.findChild<QLineEdit *>(QStringLiteral("r9D09BoostTrlEdit"))->setText(QStringLiteral("56,56,54,54"));
         panel.findChild<QLineEdit *>(QStringLiteral("r9D09BoostPerCoreEdit"))->setText(QStringLiteral("56,56,54,54"));
+        panel.findChild<QLineEdit *>(QStringLiteral("r9D09CoreIdsEdit"))->setText(QStringLiteral("0x04, 0x05, 0x06, 0x07"));
 
         const std::size_t writesBeforePreview = bus->ocmbWrites.size();
         panel.findChild<QPushButton *>(QStringLiteral("r9D09BoostPreviewBtn"))->click();
@@ -436,16 +460,29 @@ private slots:
         panel.findChild<QPushButton *>(QStringLiteral("r9D09BoostApplyBtn"))->click();
         QCOMPARE(bus->ocmbWrites.size(), writesBeforePreview);
 
-        // Confirmed boost apply -> writes 8 NVL CU1 TRL slots (0x2b w/ commit bit 28 on slot 7) + OCTVB (0x84200025 / 0x94200025)
+        // Confirmed boost apply -> GET 8x 0x2a, SET 8x 0x2b preserving non-sequential coreCounts, per-core 0x1c/0x1d, OCTVB 0x25
         panel.setConfirmHook([](const QString &, const QString &) { return true; });
         panel.findChild<QPushButton *>(QStringLiteral("r9D09BoostApplyBtn"))->click();
         QVERIFY(!panel.hasError());
-        QVERIFY(bus->ocmbWrites.size() >= writesBeforePreview + 10u);
-        QCOMPARE(bus->ocmbWrites[writesBeforePreview].cmdHi, 0x8020002bu);
-        QCOMPARE(bus->ocmbWrites[writesBeforePreview + 7u].cmdHi, 0x9020072bu);
+        QCOMPARE(bus->ocmbWrites[writesBeforePreview].cmdHi, 0x8020002au);
+        QCOMPARE(bus->ocmbWrites[writesBeforePreview + 8u].cmdHi, 0x8020002bu);
+        QCOMPARE(bus->ocmbWrites[writesBeforePreview + 15u].cmdHi, 0x9020072bu);
         QCOMPARE(bus->nvlTurboLimits[(0u << 16) | (1u << 8) | 0u] & 0xffu, 58u);
-        QCOMPARE(bus->ocmbWrites[writesBeforePreview + 8u].cmdHi, 0x84200025u);
-        QCOMPARE(bus->ocmbWrites[writesBeforePreview + 9u].cmdHi, 0x94200025u);
+        // Verify non-sequential active-core-count buckets preserved verbatim!
+        for (std::uint32_t s = 0u; s < 8u; ++s) {
+            QCOMPARE((bus->nvlTurboLimits[(0u << 16) | (1u << 8) | s] >> 8) & 0xffu, kNonSeqCounts[s]);
+        }
+        // Verify per-core ratio limits written for NVL CIDs 0x04..0x07
+        QCOMPARE(bus->perCoreRatioLimits[std::make_pair(0u, 0x04u)] & 0xffu, 58u);
+        QCOMPARE(bus->perCoreRatioLimits[std::make_pair(0u, 0x07u)] & 0xffu, 56u);
+        // Verify OCTVB CU1 writes emitted
+        bool sawNvlOctvbA = false;
+        bool sawNvlOctvbB = false;
+        for (std::size_t idx = writesBeforePreview; idx < bus->ocmbWrites.size(); ++idx) {
+            if (bus->ocmbWrites[idx].cmdHi == 0x84200025u) sawNvlOctvbA = true;
+            if (bus->ocmbWrites[idx].cmdHi == 0x94200025u) sawNvlOctvbB = true;
+        }
+        QVERIFY(sawNvlOctvbA && sawNvlOctvbB);
 
         // Until MHz edge cases: 0 -> "No Target!", below current -> "No Need!"
         selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09BoostKindCombo")),
@@ -713,6 +750,29 @@ private slots:
                  panel.lastSweepResult().bigSamples.size());
         QCOMPARE(reloaded.traceSamples().size(), panel.traceSamples().size());
         QVERIFY(reloaded.vfCurvePlot()->seriesCount() >= 2);
+    }
+
+    void suppressDialogsEnvHonoredInSetLiveContext() {
+        // W-04: OCTOOL_SUPPRESS_DIALOGS re-checked in setLiveContext() and setSuppressDialogs(false)
+        const bool hadEnv = qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+        const QByteArray prevEnv = hadEnv ? qgetenv("OCTOOL_SUPPRESS_DIALOGS") : QByteArray();
+        qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+
+        R9PanelLiveContext unsuppressedCtx;
+        unsuppressedCtx.suppressDialogs = false;
+        R9D09OctvbVfPanel panel(unsuppressedCtx);
+
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        panel.setLiveContext(unsuppressedCtx);
+        panel.setSuppressDialogs(false);
+        QVERIFY(!panel.loadCaptureFile(QString()));
+        QVERIFY(panel.statusText().contains(QStringLiteral("suppressed"), Qt::CaseInsensitive));
+
+        if (hadEnv) {
+            qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
+        } else {
+            qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+        }
     }
 };
 

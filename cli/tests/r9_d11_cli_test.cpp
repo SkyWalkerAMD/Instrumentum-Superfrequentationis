@@ -833,6 +833,17 @@ void testAffinityOc() {
         assert(env.at("data").at("tr5_null_guard_triggered").text == "true");
     }
 
+    // D11-H2: Offline AMD fractional ratio (54.25 -> 5425 MHz, not floored to 5400)
+    {
+        TempFile cap("oc_amd_frac.json");
+        cap.writeText(
+            "{\"platform\":\"amd-tr5\",\"wparam\":7,\"ratio\":54.25,\"current_ratio\":45}");
+        const Json env = runCmd({"r9-ui-util", "affinity-oc", "--apply", "--capture", cap.path()},
+                                0, nullptr, calls);
+        assert(calls == 0u);
+        assert(env.at("data").at("applied_freq_mhz").text == "5425");
+    }
+
     // Null backend returns -ENODEV cleanly
     {
         const Json env = runCmd({
@@ -851,16 +862,16 @@ void testAffinityOc() {
 void testPfMonitor() {
     unsigned calls = 0u;
 
-    // Offline VRM 5 (vrm6926) with SIO_VCORE * 1.11
+    // Offline VRM 5 (vrm6926) with SIO_VCORE * 1.11 in mV (D11-H3)
     {
         const Json env = runCmd({
             "r9-ui-util", "pf-monitor", "--vrm-code", "5", "--use-sio-vcore-23b",
-            "--sio-vcore", "1.2", "--vrm-power", "210", "--vrm-temp", "58"
+            "--sio-vcore-mv", "1200", "--vrm-power", "210", "--vrm-temp", "58"
         }, 0, nullptr, calls);
         assert(calls == 0u);
         const Json &d = env.at("data");
         assert(d.at("driver_tag").text == "vrm6926");
-        assert(nearEq(jsonDoubleVal(d.at("voltage_v")), 1.332));
+        assert(nearEq(jsonDoubleVal(d.at("voltage_mv")), 1332.0));
         assert(d.at("polling_enabled").text == "true");
         assert(d.at("timer_interval_ms").text == "1000");
     }
@@ -880,11 +891,12 @@ void testPfMonitor() {
         assert(eReplay.at("data").at("would_exit_process").text == "true");
     }
 
-    // Cores Scaling mode (--ctor-mode 2)
+    // Cores Scaling mode (--ctor-mode 2, D11-H4 exact ELF chart title)
     {
         const Json env = runCmd({"r9-ui-util", "pf-monitor", "--ctor-mode", "2"}, 0, nullptr, calls);
         assert(calls == 0u);
         assert(env.at("data").at("window_mode").text == "cores_scaling");
+        assert(env.at("data").at("chart_title").text == "Number of Cores Scaling");
         assert(env.at("data").at("static_series_names").items.size() == 7u);
     }
 

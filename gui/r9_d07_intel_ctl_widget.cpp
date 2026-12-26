@@ -22,6 +22,7 @@
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QTabWidget>
+#include <QtGlobal>
 #include <QVBoxLayout>
 #include <QVector>
 
@@ -39,6 +40,10 @@
 namespace octool { namespace gui {
 
 namespace {
+
+bool d07DialogsSuppressed(bool suppressFlag) {
+    return suppressFlag || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+}
 
 using core::r84_s04a::ControlsLaunchContext;
 using core::r84_s04a::ControlsLaunchDecision;
@@ -1572,7 +1577,7 @@ void R9D07IntelCtlPanel::onZ790Domain2ComboChanged(int index) {
 }
 
 void R9D07IntelCtlPanel::onBrowseProfileSaveClicked() {
-    if (suppressDialogs_) return;
+    if (d07DialogsSuppressed(suppressDialogs_)) return;
     const QString path = QFileDialog::getSaveFileName(
         this,
         QStringLiteral("Save Intel Controls Profile"),
@@ -1584,7 +1589,7 @@ void R9D07IntelCtlPanel::onBrowseProfileSaveClicked() {
 }
 
 void R9D07IntelCtlPanel::onBrowseProfileLoadClicked() {
-    if (suppressDialogs_) return;
+    if (d07DialogsSuppressed(suppressDialogs_)) return;
     const QString path = QFileDialog::getOpenFileName(
         this,
         QStringLiteral("Load Intel Controls Profile"),
@@ -1775,10 +1780,14 @@ bool R9D07IntelCtlPanel::refreshNvlStatus() {
         appendRow3(nvlStatusTable_, QStringLiteral("SAV VID"),
                    rcSav == 0 ? QStringLiteral("%1 mV").arg(savVidMv) : formatErrno(rcSav),
                    QStringLiteral("SA Perf VID decoder"));
+        const unsigned safByte = static_cast<unsigned>((saPll >> 56) & 0xffu);
+        const unsigned safRatio = (safByte == 0u) ? 48u : safByte;
+        const unsigned saRatio = static_cast<unsigned>((static_cast<std::uint32_t>(saPll) >> 24) & 0xffu);
         appendRow3(nvlStatusTable_, QStringLiteral("SA PLL Status (R8 #3)"),
-                   rcSaPll == 0 ? QStringLiteral("%1 (SAF=%2)")
+                   rcSaPll == 0 ? QStringLiteral("%1 (SAF=%2, SA=%3)")
                                       .arg(formatHex64(saPll, 16))
-                                      .arg(static_cast<unsigned>(saPll & 0xffu))
+                                      .arg(safRatio)
+                                      .arg(saRatio)
                                 : formatErrno(rcSaPll),
                    QStringLiteral("MCHBAR + 0x5848"));
         appendRow3(nvlStatusTable_, QStringLiteral("Bandgap Bypass"),
@@ -1983,75 +1992,40 @@ bool R9D07IntelCtlPanel::applyVoltage() {
     }
 
     if (generation_ == Generation::GraniteRapidsCtl5) {
-        const auto &gnrDomains = core::r84_s04a::intelCtl5VoltageDomains();
-        if (domainIdx >= gnrDomains.size()) {
-            setBanner(QStringLiteral("GNR-SP apply-voltage failed: invalid domain index %1.").arg(domainIdx),
-                      true, -EINVAL);
+        IntelCtl5Controller ctl5(topo_, mchbarBase_);
+        const S04aStatus st = ctl5.onApplyVoltage(*ctx_.transports.lowLevel, domainIdx, vmode,
+                                                  mvText.toStdString(), executionMode_);
+        if (st.error != 0) {
+            setBanner(QStringLiteral("GNR-SP apply-voltage failed: %1").arg(formatErrno(st.error)),
+                      true, st.error);
             return false;
         }
-        if (mvText.isEmpty()) {
-            setBanner(QStringLiteral("GNR-SP apply-voltage failed: Nothing to Write!"), true, -EINVAL);
-            return false;
-        }
-        bool ok = false;
-        const double mv = mvText.toDouble(&ok);
-        if (!ok || !std::isfinite(mv)) {
-            setBanner(QStringLiteral("GNR-SP apply-voltage failed: invalid voltage '%1'.").arg(mvText),
-                      true, -EINVAL);
-            return false;
-        }
-        const double steps = mv / core::r84_s04a::kOcmbVidScaleMv;
-        if (vmode == IntelVoltageMode::Offset) {
-            const double rounded = steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5);
-            if (rounded < -1024.0 || rounded > 1023.0) {
-                setBanner(QStringLiteral("GNR-SP apply-voltage failed: offset out of range."), true, -EINVAL);
-                return false;
-            }
-        } else if (mv < 0.0 || mv > 4000.0) {
-            setBanner(QStringLiteral("GNR-SP apply-voltage failed: voltage out of [0..4000] mV."), true, -EINVAL);
-            return false;
-        }
-
-        // Granite Rapids-SP domains map 1:1 to OCMB hardware domains 0..9 (no split P/E at 0/1).
-        core::r84_s04a::R8OcmbMailbox mb(*ctx_.transports.lowLevel, core::r84_s04a::kDefaultOcmbMaxPolls);
-        const std::uint32_t hwDomain = domainIdx & 0xfu;
-        const std::uint32_t getCmd = 0x80000010u | (hwDomain << 8);
-        const core::r84_s04a::OcmbResult rd = mb.transact(0u, getCmd, 0u, true, false);
-        if (rd.error != 0) {
-            setBanner(QStringLiteral("GNR-SP apply-voltage GET failed: %1").arg(formatErrno(rd.error)),
-                      true, rd.error);
-            return false;
-        }
-
-        std::uint32_t eax = rd.data;
-        if (vmode == IntelVoltageMode::Offset) {
-            const double rounded = steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5);
-            const int signedOff = static_cast<int>(rounded);
-            eax = (eax & ~0xffe00000u) | (static_cast<std::uint32_t>(signedOff & 0x7ff) << 21);
-        } else {
-            const double clamped = steps <= 0.0 ? 0.0 : (steps > 4095.0 ? 4095.0 : steps);
-            const std::uint32_t vid = static_cast<std::uint32_t>(std::floor(clamped + 0.5));
-            eax = (eax & ~0x000fff00u) | ((vid & 0xfffu) << 8);
-            if (vmode == IntelVoltageMode::Manual) eax |= 0x100000u;
-            else eax &= ~0x100000u;
-        }
-
-        const std::uint32_t setCmd = 0x80000011u | (hwDomain << 8);
-        const core::r84_s04a::OcmbResult wr = mb.transact(0u, setCmd, eax, true, false);
-        if (wr.error != 0) {
-            setBanner(QStringLiteral("GNR-SP apply-voltage SET failed: %1").arg(formatErrno(wr.error)),
-                      true, wr.error);
-            return false;
-        }
-        setBanner(QStringLiteral("GNR-SP voltage applied to %1 (%2 mV) [ocmb=%3].")
+        setBanner(QStringLiteral("GNR-SP voltage applied to %1 (%2 mV) [%3].")
                       .arg(domainLabel)
                       .arg(mvText)
-                      .arg(formatHex64(setCmd, 8)),
+                      .arg(formatOpsLog(st.opsLog)),
                   false, 0);
         return true;
     }
 
-    // NVL / ARL path via IntelCtl6Controller (domain 0=P-cores, 1=E-cores per-core / 0x80000033 offset, 2+=domains)
+    if (generation_ == Generation::ArrowLakeCtl3) {
+        IntelCtl3Controller ctl3(topo_, mchbarBase_);
+        const S04aStatus st = ctl3.onApplyVoltage(*ctx_.transports.lowLevel, domainIdx, vmode,
+                                                  mvText.toStdString(), executionMode_);
+        if (st.error != 0) {
+            setBanner(QStringLiteral("ARL apply-voltage failed: %1").arg(formatErrno(st.error)),
+                      true, st.error);
+            return false;
+        }
+        setBanner(QStringLiteral("ARL voltage applied to %1 (%2 mV) [%3].")
+                      .arg(domainLabel)
+                      .arg(mvText)
+                      .arg(formatOpsLog(st.opsLog)),
+                  false, 0);
+        return true;
+    }
+
+    // NVL path via IntelCtl6Controller (domain 0=P-cores, 1=E-cores per-core / 0x80000033 offset, 2+=domains)
     IntelCtl6Controller ctl6(topo_, mchbarBase_);
     IntelCtl6Deps deps;
     deps.bus = ctx_.transports.lowLevel.get();
@@ -2704,7 +2678,7 @@ void R9D07IntelCtlPanel::applyProfileSummaryToTable(const QString &formatName,
 
 bool R9D07IntelCtlPanel::saveProfileToPath(const QString &directPath) {
     QString path = directPath.isEmpty() && profilePathEdit_ ? profilePathEdit_->text().trimmed() : directPath;
-    if (path.isEmpty() && !suppressDialogs_) {
+    if (path.isEmpty() && !d07DialogsSuppressed(suppressDialogs_)) {
         path = QFileDialog::getSaveFileName(
             this,
             QStringLiteral("Save Intel Controls Profile"),
@@ -2814,7 +2788,7 @@ bool R9D07IntelCtlPanel::saveProfileToPath(const QString &directPath) {
                     .arg(prof.subDomainRatios[2])
                     .arg(prof.subDomainRatios[3])
                     .arg(prof.subDomainRatios[4]);
-        applyProfileSummaryToTable(QStringLiteral("ARL CSV .pro (22 rows)"), csv.size(), QStringLiteral("Saved"), keys, vals);
+        applyProfileSummaryToTable(QStringLiteral("ARL CSV .pro (26 rows)"), csv.size(), QStringLiteral("Saved"), keys, vals);
         setBanner(QStringLiteral("Saved ARL CSV profile (%1 bytes) to %2.")
                       .arg(static_cast<qulonglong>(csv.size()))
                       .arg(path),
@@ -2842,7 +2816,7 @@ bool R9D07IntelCtlPanel::saveProfileToPath(const QString &directPath) {
 
 bool R9D07IntelCtlPanel::loadProfileFromPath(const QString &directPath, bool forceApplyLive) {
     QString path = directPath.isEmpty() && profilePathEdit_ ? profilePathEdit_->text().trimmed() : directPath;
-    if (path.isEmpty() && !suppressDialogs_) {
+    if (path.isEmpty() && !d07DialogsSuppressed(suppressDialogs_)) {
         path = QFileDialog::getOpenFileName(
             this,
             QStringLiteral("Load Intel Controls Profile"),
@@ -3513,7 +3487,7 @@ bool R9D07IntelCtlPanel::showIntelPartialCatalog() {
 bool R9D07IntelCtlPanel::loadOfflineCaptureFromFile(const QString &directPath) {
     QString path = directPath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (d07DialogsSuppressed(suppressDialogs_)) {
             setBanner(QStringLiteral("No capture JSON path provided while dialogs are suppressed."), true, -EINVAL);
             return false;
         }

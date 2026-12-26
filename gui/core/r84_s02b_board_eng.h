@@ -138,6 +138,22 @@ public:
                                     std::uint8_t rdLen) = 0;
     virtual R84PeciReply customWrite(std::uint8_t addr, std::uint8_t cmd,
                                      const std::vector<std::uint8_t> &wrData) = 0;
+    // D05-02: Optional explicit wrLen / rdLen entry points (default delegates for mock compatibility).
+    virtual R84PeciReply customReadWithWrLen(std::uint8_t addr, std::uint8_t cmd,
+                                             const std::vector<std::uint8_t> &wrData,
+                                             int explicitWrLen,
+                                             std::uint8_t rdLen) {
+        (void)explicitWrLen;
+        return customRead(addr, cmd, wrData, rdLen);
+    }
+    virtual R84PeciReply customWriteWithLengths(std::uint8_t addr, std::uint8_t cmd,
+                                                const std::vector<std::uint8_t> &wrData,
+                                                int explicitWrLen,
+                                                std::uint8_t rdLen = 1u) {
+        (void)explicitWrLen;
+        (void)rdLen;
+        return customWrite(addr, cmd, wrData);
+    }
     virtual R84PeciReply getDib(std::uint8_t addr) = 0;
     virtual int getTempC(std::uint8_t addr, int &tempC) = 0;
     virtual int readFcsStatus(std::uint8_t &fcsOut) = 0;
@@ -308,6 +324,14 @@ public:
                             std::uint8_t rdLen) override;
     R84PeciReply customWrite(std::uint8_t addr, std::uint8_t cmd,
                              const std::vector<std::uint8_t> &wrData) override;
+    R84PeciReply customReadWithWrLen(std::uint8_t addr, std::uint8_t cmd,
+                                     const std::vector<std::uint8_t> &wrData,
+                                     int explicitWrLen,
+                                     std::uint8_t rdLen) override;
+    R84PeciReply customWriteWithLengths(std::uint8_t addr, std::uint8_t cmd,
+                                        const std::vector<std::uint8_t> &wrData,
+                                        int explicitWrLen,
+                                        std::uint8_t rdLen = 1u) override;
     R84PeciReply getDib(std::uint8_t addr) override;
     int getTempC(std::uint8_t addr, int &tempC) override;
     int readFcsStatus(std::uint8_t &fcsOut) override;
@@ -362,6 +386,80 @@ int r84PchSmbusI2cReadBounded(R8LowLevelBus &bus,
                               std::uint16_t len,
                               std::vector<std::uint8_t> &out,
                               const R84S02bPollLimits &limits = R84S02bPollLimits());
+
+// D05-05: Full EC-SMBus Bank-0 mailbox protocol helpers (opcodes 0x02/0x03/0x04/0x05/0x0C/0x0D).
+int r84EcSmbusQuickRead(R8EcTransport &ec,
+                        R8Clock &clock,
+                        std::uint8_t addr,
+                        const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84EcSmbusQuickWrite(R8EcTransport &ec,
+                         R8Clock &clock,
+                         std::uint8_t addr,
+                         const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84EcSmbusReceiveByte(R8EcTransport &ec,
+                          R8Clock &clock,
+                          std::uint8_t addr,
+                          std::uint8_t cmd,
+                          std::uint8_t &out,
+                          const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84EcSmbusSendByte(R8EcTransport &ec,
+                       R8Clock &clock,
+                       std::uint8_t addr,
+                       std::uint8_t cmd,
+                       const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84EcSmbusProcessCall(R8EcTransport &ec,
+                          R8Clock &clock,
+                          std::uint8_t addr,
+                          std::uint8_t cmd,
+                          std::uint16_t writeVal,
+                          std::uint16_t &readOut,
+                          const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84EcSmbusBlockProcess(R8EcTransport &ec,
+                           R8Clock &clock,
+                           std::uint8_t addr,
+                           std::uint8_t cmd,
+                           const std::vector<std::uint8_t> &txData,
+                           std::uint8_t count,
+                           std::vector<std::uint8_t> &rxOut,
+                           const R84S02bPollLimits &limits = R84S02bPollLimits());
+
+// D05-05: Full Intel PCH MB_SMB protocol helpers (Port I/O or MMIO).
+struct R84PchSmbusBusEndpoint {
+    bool useMmio = false;
+    std::uint16_t ioBase = 0xEFA0u;
+    std::uint64_t mmioBase = 0u;
+};
+
+int r84PchSmbusQuick(R8LowLevelBus &bus,
+                     const R84PchSmbusBusEndpoint &ep,
+                     std::uint8_t addr,
+                     bool isRead,
+                     const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84PchSmbusReceiveByte(R8LowLevelBus &bus,
+                           const R84PchSmbusBusEndpoint &ep,
+                           std::uint8_t addr,
+                           std::uint8_t &out,
+                           const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84PchSmbusSendByte(R8LowLevelBus &bus,
+                        const R84PchSmbusBusEndpoint &ep,
+                        std::uint8_t addr,
+                        std::uint8_t cmd,
+                        const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84PchSmbusProcessCall(R8LowLevelBus &bus,
+                           const R84PchSmbusBusEndpoint &ep,
+                           std::uint8_t addr,
+                           std::uint8_t cmd,
+                           std::uint16_t writeVal,
+                           std::uint16_t &readOut,
+                           const R84S02bPollLimits &limits = R84S02bPollLimits());
+int r84PchSmbusBlockProcess(R8LowLevelBus &bus,
+                            const R84PchSmbusBusEndpoint &ep,
+                            std::uint8_t addr,
+                            std::uint8_t cmd,
+                            const std::vector<std::uint8_t> &txData,
+                            std::uint8_t count,
+                            std::vector<std::uint8_t> &rxOut,
+                            const R84S02bPollLimits &limits = R84S02bPollLimits());
 
 // ============================================================================
 // Group A: ecsmb_window, pchsmbus, nct_sio, peci, sbrmi2
@@ -477,18 +575,18 @@ private:
 
 // 3. nct_sio ("NCT SIO")
 struct R84SioVoltageReading {
-    const char *name;
-    std::uint8_t bank4Reg;
-    unsigned mvPerLsb;
-    std::uint8_t raw;
-    int mv;
-    bool nvlOnly;
+    const char *name = nullptr;
+    std::uint8_t bank4Reg = 0u;
+    unsigned mvPerLsb = 0u;
+    std::uint8_t raw = 0u;
+    int mv = 0;
+    bool nvlOnly = false;
 };
 
 struct R84SioTempReading {
-    const char *name;
-    std::uint8_t bank4Reg;
-    int tempC;
+    const char *name = nullptr;
+    std::uint8_t bank4Reg = 0u;
+    int tempC = 0;
 };
 
 struct R84NctSioSnapshot {
@@ -589,10 +687,13 @@ public:
     int getTempC(std::uint8_t addr, int &tempC, unsigned *shotsOut = nullptr);
     R84PeciReply customRead(std::uint8_t addr, std::uint8_t cmd,
                             const std::vector<std::uint8_t> &wrData,
-                            std::uint8_t rdLen);
+                            std::uint8_t rdLen,
+                            int explicitWrLen = -1);
     // Fixes H05: strictly single-shot write!
     R84PeciReply customWrite(std::uint8_t addr, std::uint8_t cmd,
-                             const std::vector<std::uint8_t> &wrData);
+                             const std::vector<std::uint8_t> &wrData,
+                             int explicitWrLen = -1,
+                             std::uint8_t rdLen = 1u);
 
     int scanSupportedMsrs(std::uint8_t addr, std::uint16_t startMsr, std::uint16_t endMsr,
                           std::vector<std::uint16_t> &supportedOut,
@@ -1004,9 +1105,9 @@ struct R84OscClampCurve {
 };
 
 struct R84OscClampEcWrite {
-    std::uint8_t bank;
-    std::uint8_t offset;
-    std::uint8_t value;
+    std::uint8_t bank = 0u;
+    std::uint8_t offset = 0u;
+    std::uint8_t value = 0u;
 };
 
 class R84OscClampController {
@@ -1027,7 +1128,8 @@ public:
                                                 const std::vector<double> &heavyTempsC,
                                                 const R84OscClampParams &params,
                                                 bool usingAdcFallback,
-                                                bool isAmd);
+                                                bool isAmd,
+                                                R84S02bMode mode = R84S02bMode::SafeHardwareWrite);
 
     // Programs all 14 EC Bank-1 registers (7 ceiling + 7 floor) at 0x80..0x86 (Intel) or 0x92..0x98 (AMD).
     static int applyDynamicVClamp(R8EcTransport &ec,
@@ -1184,8 +1286,8 @@ struct R84GetAcLlResult {
     int minOscMv = 0;
     int minSioRawMv = 0;
     double maxCurrentA = 0.0;
-    int dcLl = 0;
-    int acLl = 0;
+    double dcLl = 0.0;
+    double acLl = 0.0;
     unsigned workerThreads = 0;
     unsigned pulseCount = 0;
     bool msrRestored = false;

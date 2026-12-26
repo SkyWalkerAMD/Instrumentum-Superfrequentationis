@@ -454,6 +454,7 @@ private slots:
     void offlineCaptureDecodeAndTableExports();
     void liveVrmBridgeAdapterVidEncodingAndArb();
     void liveFallbackMemCfgSeamTrlAndAdcParity();
+    void dialogSuppressionEnvVarAndSetLiveContext();
 };
 
 void R9D08GuiTest::parityCatalogAndZeroIoConstructor() {
@@ -1271,25 +1272,69 @@ void R9D08GuiTest::liveFallbackMemCfgSeamTrlAndAdcParity() {
     // NOTE: NO setMemCfgSeamOverride(...)! Exercises real LiveFallbackMemCfgSeam!
     R9D08XocPmToolsPanel panel(makeMockContext(bus));
     std::vector<CoreDescriptor> cores(2);
-    cores[0].cpuIndex = 0u; cores[0].physId = 1u; cores[0].isPCore = true;  cores[0].ccd = 0u;
-    cores[1].cpuIndex = 1u; cores[1].physId = 2u; cores[1].isPCore = false; cores[1].ccd = 1u;
+    cores[0].cpuIndex = 0u; cores[0].physId = 12u; cores[0].isPCore = true;  cores[0].ccd = 0u;
+    cores[1].cpuIndex = 3u; cores[1].physId = 25u; cores[1].isPCore = false; cores[1].ccd = 1u;
     panel.setCoreDescriptors(cores);
     panel.setPlatformEnvOverride(env);
     panel.setConfirmHook([](const QString &, const QString &) { return true; });
 
-    // 1. LiveFallbackMemCfgSeam::setOcTurboRatioLimits writes kMsrTurboRatioLimit / kMsrAtomTurboLimit
+    // 1. LiveFallbackMemCfgSeam::setOcTurboRatioLimits emits 8x OCMB 0x8000002b per CCD
+    //    (commit bit 28 on slot 7, CCD bit 21) in addition to direct Wr1AD!
     bus->clearCounters();
     panel.findChild<QDoubleSpinBox *>("nvlPRatioSpin")->setValue(54.0);
     panel.onNvlStepPPlus();
     QCOMPARE(panel.lastError(), 0);
-    unsigned trlWrites = 0u;
+    unsigned direct1adWrites = 0u;
+    unsigned ocmb2bCcd0 = 0u;
+    unsigned ocmb2bCcd1 = 0u;
+    bool sawCommit0 = false;
+    bool sawCommit1 = false;
     for (std::size_t i = 0; i < bus->writes.size(); ++i) {
-        if (bus->writes[i].reg == kMsrTurboRatioLimit) ++trlWrites;
+        if (bus->writes[i].reg == kMsrTurboRatioLimit) ++direct1adWrites;
+        if (bus->writes[i].reg == kMsrOcMailbox) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus->writes[i].value >> 32);
+            if ((cmd & 0xffu) == 0x2bu) {
+                if ((cmd & (1u << 21)) == 0u) {
+                    ++ocmb2bCcd0;
+                    if ((cmd & (1u << 28)) != 0u) sawCommit0 = true;
+                } else {
+                    ++ocmb2bCcd1;
+                    if ((cmd & (1u << 28)) != 0u) sawCommit1 = true;
+                }
+            }
+        }
     }
-    // 1 direct Wr1AD + 2 CCD setOcTurboRatioLimits writes = 3 writes (NOT no-op!)
-    QVERIFY(trlWrites >= 3u);
+    QCOMPARE(direct1adWrites, 1u);
+    QCOMPARE(ocmb2bCcd0, 8u);
+    QCOMPARE(ocmb2bCcd1, 8u);
+    QVERIFY(sawCommit0 && sawCommit1);
+
+    // 1b. LiveFallbackMemCfgSeam::setUfsMinMaxRatio targets per-CCD representative CPU & RMWs MSR 0x620
+    //     preserving upper 48 bits, while stepRingRatio routes OCMB 0x80000210/211 with (physId << 13)!
+    const std::uint64_t upper620a = 0x1111222233330000ULL;
+    const std::uint64_t upper620b = 0xaaaa555566660000ULL;
+    bus->setMsr(0u, kMsrUncoreRatioLimit, upper620a | 0x2828ULL);
+    bus->setMsr(3u, kMsrUncoreRatioLimit, upper620b | 0x2828ULL);
+    bus->clearCounters();
+    panel.findChild<QSpinBox *>("nvlRingRatioSpin")->setValue(40);
+    panel.onNvlStepRingPlus();
+    QCOMPARE(panel.lastError(), 0);
+    QCOMPARE(bus->getMsr(0u, kMsrUncoreRatioLimit), upper620a | (41ULL << 8) | 41ULL);
+    QCOMPARE(bus->getMsr(3u, kMsrUncoreRatioLimit), upper620b | (41ULL << 8) | 41ULL);
+    bool sawRingPhys12 = false;
+    bool sawRingPhys25 = false;
+    for (std::size_t i = 0; i < bus->writes.size(); ++i) {
+        if (bus->writes[i].reg == kMsrOcMailbox) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus->writes[i].value >> 32);
+            if (cmd == (0x80000211u | (12u << 13))) sawRingPhys12 = true;
+            if (cmd == (0x80000211u | (25u << 13))) sawRingPhys25 = true;
+        }
+    }
+    QVERIFY(sawRingPhys12 && sawRingPhys25);
 
     // 2. LiveFallbackMemCfgSeam::readNvlAdcRailMv / readNvlAdcVftMv works on live PM3 VZEDC ADC!
+    bus->setMsr(3u, kMsrCorePllRatioVolt, (480ULL << 16) | 300ULL);
+    bus->setMsr(3u, kMsrThermStatus, 38ULL << 16);
     panel.findChild<QCheckBox *>("pm3UseAdcCheck")->setChecked(true);
     panel.onPm3Init();
     QCOMPARE(panel.lastError(), 0);
@@ -1300,6 +1345,57 @@ void R9D08GuiTest::liveFallbackMemCfgSeamTrlAndAdcParity() {
     QCOMPARE(pm3Tbl->rowCount(), 2);
     QCOMPARE(pm3Tbl->item(0, 4)->text(), QStringLiteral("1250"));
     QCOMPARE(pm3Tbl->item(1, 4)->text(), QStringLiteral("1200"));
+}
+
+void R9D08GuiTest::dialogSuppressionEnvVarAndSetLiveContext() {
+    // W-03 & W-04: Verify OCTOOL_SUPPRESS_DIALOGS blocks all 8 QFileDialog sites AND
+    // is re-checked by setLiveContext() even when ctx.suppressDialogs == false.
+    qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+
+    R9PanelLiveContext unsuppressedCtx;
+    unsuppressedCtx.suppressDialogs = false;
+    R9D08XocPmToolsPanel panel(unsuppressedCtx);
+
+    qputenv("OCTOOL_SUPPRESS_DIALOGS", QByteArray("1"));
+    // W-03: All 8 file-dialog entry points must return immediately without blocking on QFileDialog!
+    panel.onLoadOfflineCaptureClicked();
+    QCOMPARE(panel.lastError(), -EINVAL);
+    panel.onAdlSaveProfile();
+    panel.onAdlLoadProfile();
+    panel.onArlSaveProfile();
+    panel.onArlLoadProfile();
+    panel.onNvlSaveProfile();
+    panel.onNvlLoadProfile();
+    panel.onIntelReportSave();
+
+    // W-04: setLiveContext() re-checks OCTOOL_SUPPRESS_DIALOGS and latches suppressDialogs_ = true
+    panel.setLiveContext(unsuppressedCtx);
+    qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+    panel.onLoadOfflineCaptureClicked();
+    QCOMPARE(panel.lastError(), -EINVAL);
+
+    // R10-D0708-14 GUI helper: loadArlProfileFile(..., true) applies ARL profile to hardware
+    auto bus = std::make_shared<GuiMockBus>();
+    auto vrm = std::make_shared<GuiMockVrm>();
+    auto ecSmb = std::make_shared<GuiMockSmbus>();
+    bus->ocmbByCmd[0x80000014u] = TestOcmbReply(0u, 0u, 0x00000001u, false);
+    bus->ocmbByCmd[0x80000026u] = TestOcmbReply(0u, 0u, 6u, false);
+    QTemporaryDir tmpDir;
+    QVERIFY(tmpDir.isValid());
+    const QString arlPath = tmpDir.filePath(QStringLiteral("gui_arl.sav"));
+    QFile arlFile(arlPath);
+    QVERIFY(arlFile.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    arlFile.write(QByteArray("1310.0\n1340.0\n1160.0\n1200.0\n1820.0\n55.33\n44.50\n41.0\n"));
+    arlFile.close();
+
+    R9D08XocPmToolsPanel arlPanel(makeMockContext(bus, ecSmb));
+    arlPanel.setCoreDescriptors(makeHybridCores());
+    arlPanel.setVrmOverrides(vrm);
+    arlPanel.setConfirmHook([](const QString &, const QString &) { return true; });
+    QVERIFY(arlPanel.loadArlProfileFile(arlPath, true));
+    QCOMPARE(arlPanel.lastError(), 0);
+    QCOMPARE(bus->getMsr(0u, kMsrTurboRatioLimit), fillEightBytes(56u));
+    QCOMPARE(bus->getMsr(0u, kMsrAtomTurboLimit), fillEightBytes(45u));
 }
 
 QTEST_MAIN(R9D08GuiTest)

@@ -736,15 +736,19 @@ private slots:
         QCOMPARE(ec->getBe16(1u, 0x87u), static_cast<std::uint16_t>(5202u)); // 1300.5 * 4
         QCOMPARE(ec->getByte(1u, 0x89u), static_cast<std::uint8_t>(0x02u));
 
-        // Dynamic VClamp apply (v_clamp3 sets 0x89 b0; v_clamp2 AMD 0x12 NEVER touches 0x9B!).
+        // Dynamic VClamp apply (v_clamp3 sets 0x89 b0; v_clamp2 AMD 0x12 writes CO Mitigator & NEVER touches 0x9B!).
         panel.findChild<QSpinBox *>(QStringLiteral("vclampCeilColdSpin"))->setValue(30);
         panel.findChild<QSpinBox *>(QStringLiteral("vclampCeilHotSpin"))->setValue(80);
         QVERIFY(panel.applyVClampDynamicAction());
 
         panel.findChild<QCheckBox *>(QStringLiteral("vclampArl3Check"))->setChecked(false);
+        panel.findChild<QCheckBox *>(QStringLiteral("vclampAmdCheck"))->setChecked(true);
+        panel.findChild<QLineEdit *>(QStringLiteral("vclampCoMitigatorEdit"))->setText(QStringLiteral("125"));
         ec->setByte(1u, 0x9bu, 0xaau);
+        ec->setBe16(3u, 0x3au, 0u);
         QVERIFY(panel.applyVClampDynamicAction());
         QCOMPARE(ec->getByte(1u, 0x9bu), static_cast<std::uint8_t>(0xaau));
+        QCOMPARE(ec->getBe16(3u, 0x3au), static_cast<std::uint16_t>(20u)); // 125 / 6.25 (D04-03!)
 
         // VLatch read + gated start/stop.
         QVERIFY(panel.readVLatchOnce());
@@ -869,15 +873,26 @@ private slots:
         QVERIFY(!panel.applyFanChannelAction());
         QCOMPARE(bus->hwmWriteCount, hwmWritesBeforeCancel);
 
-        // Confirmed fan-apply writes safe mode register (0x02, NOT 0x1f!).
+        // Confirmed fan-apply in mode 4 writes safe mode register (0x02, NOT 0x1f!) and preserves manual duty 0x09 (D04-02)!
         panel.setConfirmHook([](const QString &, const QString &) { return true; });
         panel.findChild<QSpinBox *>(QStringLiteral("fanModeSpin"))->setValue(4);
         panel.findChild<QSpinBox *>(QStringLiteral("fanManualDutySpin"))->setValue(200);
+        panel.findChild<QSpinBox *>(QStringLiteral("fanStepUpTimeSpin"))->setValue(0);
+        panel.findChild<QSpinBox *>(QStringLiteral("fanStepDownTimeSpin"))->setValue(255);
+        QCOMPARE(panel.findChild<QLabel *>(QStringLiteral("fanStepUpSpeedPctLabel"))->text(), QStringLiteral("100%"));
+        QCOMPARE(panel.findChild<QLabel *>(QStringLiteral("fanStepDownSpeedPctLabel"))->text(), QStringLiteral("0%"));
         QVERIFY(panel.applyFanChannelAction());
-        QCOMPARE(bus->getHwm(0x02u, 0x09u), static_cast<std::uint8_t>(200u));
+        QCOMPARE(bus->getHwm(0x02u, 0x09u), static_cast<std::uint8_t>(150u)); // untouched when mode != 0!
         QCOMPARE(static_cast<std::uint8_t>(bus->getHwm(0x02u, 0x02u) >> 4), static_cast<std::uint8_t>(4u));
         QCOMPARE(bus->getHwm(0x02u, 0x35u), static_cast<std::uint8_t>(95u));
         QCOMPARE(bus->getHwm(0x02u, 0x66u), static_cast<std::uint8_t>(0x93u));
+
+        // Confirmed fan-apply in mode 0 writes manual duty 0x09!
+        panel.findChild<QSpinBox *>(QStringLiteral("fanModeSpin"))->setValue(0);
+        panel.findChild<QCheckBox *>(QStringLiteral("fanSmartFan4Check"))->setChecked(false);
+        QVERIFY(panel.applyFanChannelAction());
+        QCOMPARE(bus->getHwm(0x02u, 0x09u), static_cast<std::uint8_t>(200u));
+        QCOMPARE(static_cast<std::uint8_t>(bus->getHwm(0x02u, 0x02u) >> 4), static_cast<std::uint8_t>(0u));
 
         // 7x24 .fan CSV round-trip save/load (import performs ZERO hardware writes).
         QTemporaryDir tmpDir;
@@ -1170,6 +1185,22 @@ private slots:
         QCOMPARE(ec->writeCount, 0);
         QCOMPARE(smbus->readCount, 0);
         QCOMPARE(bus->ioReadCount, 0);
+
+        // W-03 regression: runtime OCTOOL_SUPPRESS_DIALOGS guards all 4 D04 QFileDialog sites!
+        R9PanelLiveContext unsuppressedCtx = ctx;
+        unsuppressedCtx.suppressDialogs = false;
+        const bool hadEnv = qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+        const QByteArray prevEnv = qgetenv("OCTOOL_SUPPRESS_DIALOGS");
+        qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+        R9D04VrmMonitorPanel monPanel(unsuppressedCtx);
+        R9D04BoardVrmTuningPanel tunePanel(unsuppressedCtx);
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        QVERIFY(!monPanel.loadOfflineCaptureFile(QString()));
+        QVERIFY(!tunePanel.loadFanProfileCsvFile(QString()));
+        QVERIFY(!tunePanel.loadNvlVroFile(QString()));
+        QVERIFY(!tunePanel.loadOfflineCaptureFile(QString()));
+        if (hadEnv) qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
+        else qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
     }
 };
 

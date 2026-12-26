@@ -621,13 +621,13 @@ std::shared_ptr<R8SmbusI2cTransport> acquireI2cDevTransport(
 
 std::string serializeMasterStatus(const R8I3cMasterStatus &st) {
     return object({
-        {"tx_complete", boolean(st.txComplete)},
         {"ack", boolean(st.ack)},
-        {"rx_ready", boolean(st.rxReady)},
-        {"error_flag", boolean(st.errorFlag)},
-        {"status_word", number(static_cast<double>(st.statusWord))},
-        {"status_word_hex", quote(r9HexString(st.statusWord, 2u))},
-        {"bus_state", number(static_cast<double>(st.busState))},
+        {"slave_stop_prematurely", boolean(st.slaveStopPrematurely)},
+        {"par_error", boolean(st.parError)},
+        {"crc_error", boolean(st.crcError)},
+        {"read_bytes", number(static_cast<double>(st.readBytes))},
+        {"read_bytes_hex", quote(r9HexString(st.readBytes, 2u))},
+        {"interrupt_bytes", number(static_cast<double>(st.interruptBytes))},
         {"static_slave_count", number(static_cast<double>(st.staticSlaveCount))},
         {"dynamic_slave_count", number(static_cast<double>(st.dynamicSlaveCount))},
         {"dynamic_addresses", jsonHexByteArray(st.dynamicAddresses)}
@@ -657,6 +657,7 @@ std::string serializeEntdaaDescriptor(const R8I3cEntdaaDescriptor &d) {
         {"mipi_id", number(static_cast<double>(d.mipiId))},
         {"mipi_id_hex", quote(r9HexString(d.mipiId, 1u))},
         {"formatted_log", quote(d.formattedLog)},
+        {"legacy_entdaa_bcr_dcr_clobbered_witnessed", boolean(d.legacyEntdaaBcrDcrClobberedWitnessed)},
         {"legacy_vclamp2_bleed_witnessed", boolean(d.legacyVClamp2BleedWitnessed)}
     });
 }
@@ -690,9 +691,11 @@ std::string serializeMasterEvents(const R8I3cMasterEventSummary &ev) {
         {"errors", array(errItems)},
         {"rebuild_slave_tabs_requested", boolean(ev.rebuildSlaveTabsRequested)},
         {"role_switch_to_slave_requested", boolean(ev.roleSwitchToSlaveRequested)},
+        {"bus_char_updated", boolean(ev.busCharUpdated)},
         {"handover_target_addr", quote(r9HexString(ev.handoverTargetAddr, 1u))},
         {"last_ibi_addr", quote(r9HexString(ev.lastIbiAddr, 1u))},
-        {"last_ibi_payload_hex", quote(formatHexBytesLower(ev.lastIbiPayload))}
+        {"last_ibi_payload_hex", quote(formatHexBytesLower(ev.lastIbiPayload))},
+        {"last_rd_bytes_hex", quote(formatHexBytesLower(ev.lastRdBytes))}
     });
 }
 
@@ -1098,6 +1101,8 @@ int runSubMasterInit(const std::vector<std::string> &args,
         R8I3cMasterBusCharacteristics bc;
         opRc = master.getBusChar(&bc);
         data.push_back(std::make_pair(std::string("bus_characteristics"), object({
+            {"max_wr_len", number(static_cast<double>(bc.maxWrLen))},
+            {"max_rd_len", number(static_cast<double>(bc.maxRdLen))},
             {"static_addr_start", quote(r9HexString(bc.staticAddrStart, 1u))},
             {"static_addr_end", quote(r9HexString(bc.staticAddrEnd, 1u))},
             {"hj_policy", number(static_cast<double>(bc.hjPolicy))},
@@ -1138,7 +1143,7 @@ int runSubMasterTx(const std::vector<std::string> &args,
     const std::vector<std::string> flags = {"--json", "--apply", "--i2c"};
     const std::vector<std::string> keys = {
         "--capture", "--policy", "--transport", "--i2c-bus", "--mode",
-        "--start-tx-mode", "--addr", "--cmd", "--data", "--words",
+        "--start-tx-mode", "--addr", "--cmd", "--data", "--words", "--words-count",
         "--wr-len", "--rd-len", "--port", "--vid", "--pid", "--baud",
         "--timeout-ms", "--ack-timeout-ms", "--edit"
     };
@@ -1230,9 +1235,18 @@ int runSubMasterTx(const std::vector<std::string> &args,
                                   makeBaseFields("master-tx", false, false));
         }
     } else if (txMode == "hdr-ddr-read") {
-        if (rdLen == 0u || rdLen > 16u) {
+        if (opts.hasValue("--words-count")) {
+            std::uint64_t wc = 0u;
+            if (!opts.getUInt64("--words-count", wc, err, 16u, true) || wc == 0u) {
+                return r9EmitEnvelope(out, kCliCommand, 2, -EINVAL,
+                                      err.empty() ? "hdr-ddr-read requires --words-count 1..16 (16-bit word count)" : err,
+                                      makeBaseFields("master-tx", false, false));
+            }
+            rdLenVal = wc;
+        }
+        if (rdLenVal == 0u || rdLenVal > 16u) {
             return r9EmitEnvelope(out, kCliCommand, 2, -EINVAL,
-                                  "hdr-ddr-read requires --rd-len 1..16 (16-bit word count)",
+                                  "hdr-ddr-read requires --rd-len or --words-count 1..16 (16-bit word count)",
                                   makeBaseFields("master-tx", false, false));
         }
     }
@@ -1316,8 +1330,8 @@ int runSubMasterTx(const std::vector<std::string> &args,
                 rc = i2c->writeByte(addr8, cmdByte, dataBytes[0], &diag);
             } else if (txMode == "i2c-word" && dataBytes.size() == 2u) {
                 const std::uint16_t w = static_cast<std::uint16_t>(
-                    static_cast<std::uint16_t>(dataBytes[0]) |
-                    (static_cast<std::uint16_t>(dataBytes[1]) << 8u));
+                    static_cast<unsigned>(dataBytes[0]) |
+                    (static_cast<unsigned>(dataBytes[1]) << 8u));
                 rc = i2c->writeWord(addr8, cmdByte, w, &diag);
             } else {
                 const std::uint8_t cmdArr[1] = {cmdByte};
@@ -1370,7 +1384,8 @@ int runSubMasterTx(const std::vector<std::string> &args,
                                       boolean(txRes.legacyHdrDdrNoOpWitnessed)));
     } else if (txMode == "hdr-ddr-read") {
         std::vector<std::uint16_t> wordsOut;
-        const R8I3cTransactionResult txRes = master.hdrDdrRead(addr8, cmdByte, rdLen, wordsOut);
+        const std::size_t wordCount = static_cast<std::size_t>(rdLenVal);
+        const R8I3cTransactionResult txRes = master.hdrDdrRead(addr8, cmdByte, wordCount, wordsOut);
         opRc = txRes.error;
         std::vector<std::string> wordHex;
         wordHex.reserve(wordsOut.size());
@@ -1405,8 +1420,8 @@ int runSubMasterTx(const std::vector<std::string> &args,
             }
         } else {
             const std::uint16_t val = static_cast<std::uint16_t>(
-                (dataBytes.size() >= 1u ? static_cast<std::uint16_t>(dataBytes[0]) : 0u) |
-                (dataBytes.size() >= 2u ? (static_cast<std::uint16_t>(dataBytes[1]) << 8u) : 0u));
+                (dataBytes.size() >= 1u ? static_cast<unsigned>(dataBytes[0]) : 0u) |
+                (dataBytes.size() >= 2u ? (static_cast<unsigned>(dataBytes[1]) << 8u) : 0u));
             opRc = master.i3cSmbWriteWord(addr8, cmdByte, val);
         }
     } else if (txMode == "i3c-block") {
@@ -1434,8 +1449,8 @@ int runSubMasterTx(const std::vector<std::string> &args,
             }
         } else {
             const std::uint16_t val = static_cast<std::uint16_t>(
-                (dataBytes.size() >= 1u ? static_cast<std::uint16_t>(dataBytes[0]) : 0u) |
-                (dataBytes.size() >= 2u ? (static_cast<std::uint16_t>(dataBytes[1]) << 8u) : 0u));
+                (dataBytes.size() >= 1u ? static_cast<unsigned>(dataBytes[0]) : 0u) |
+                (dataBytes.size() >= 2u ? (static_cast<unsigned>(dataBytes[1]) << 8u) : 0u));
             opRc = master.i2cSmbWriteWord(addr8, cmdByte, val);
         }
     } else if (txMode == "i2c-block") {
@@ -3295,6 +3310,8 @@ int runSubDecodeEntdaa(const std::vector<std::string> &args, std::ostream &out) 
     data.push_back(std::make_pair(std::string("mipi_id"), number(static_cast<double>(desc.mipiId))));
     data.push_back(std::make_pair(std::string("mipi_id_hex"), quote(r9HexString(desc.mipiId, 1u))));
     data.push_back(std::make_pair(std::string("formatted_log"), quote(desc.formattedLog)));
+    data.push_back(std::make_pair(std::string("legacy_entdaa_bcr_dcr_clobbered_witnessed"),
+                                  boolean(desc.legacyEntdaaBcrDcrClobberedWitnessed)));
     data.push_back(std::make_pair(std::string("legacy_vclamp2_bleed_witnessed"),
                                   boolean(desc.legacyVClamp2BleedWitnessed)));
     return r9EmitEnvelope(out, kCliCommand, 0, 0, std::string(), data);
@@ -3377,8 +3394,8 @@ const char *r9D13HelpAppendix() {
            "  r9-i3c master-init [--sequence full34|...] [--list-steps] [--capture FILE] [--apply] [--json]\n"
            "                                   Execute 34-step I3C Bus Init / scan (--apply required for live bus)\n"
            "  r9-i3c master-tx --addr ADDR [--mode private|sdr|hdr-ddr-write|hdr-ddr-read|i3c-*|i2c-*]\n"
-           "                   [--transport i3c-uart|i2c-dev] [--data HEX] [--rd-len N] [--capture FILE] [--apply] [--json]\n"
-           "                                   Execute I3C/I2C master transaction (--apply required for live bus)\n"
+           "                   [--transport i3c-uart|i2c-dev] [--data HEX] [--rd-len N] [--words-count N] [--capture FILE] [--apply] [--json]\n"
+           "                                   Execute I3C/I2C master transaction (--rd-len/--words-count is 1..16 words for hdr-ddr-read; --apply required)\n"
            "  r9-i3c master-ccc [--ccc NAME|HEX] [--def-byte NAME|HEX] [--addr ADDR] [--list] [--capture FILE] [--apply] [--json]\n"
            "                                   List or send 57 I3C CCCs / 33 Defining Bytes (--apply required for live bus)\n"
            "  r9-i3c slave-status [--hex HEX16|64 | --file FILE | --capture FILE] [--drain-events] [--json]\n"

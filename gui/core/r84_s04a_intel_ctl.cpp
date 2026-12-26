@@ -400,7 +400,7 @@ int writeBiosMailboxData(R8LowLevelBus &bus,
 std::vector<std::string> splitCsvLines(const std::string &csv) {
     std::vector<std::string> lines;
     std::size_t start = 0u;
-    while (start <= csv.size()) {
+    while (start < csv.size()) {
         std::size_t nl = csv.find('\n', start);
         if (nl == std::string::npos) nl = csv.size();
         std::string line = csv.substr(start, nl - start);
@@ -409,7 +409,6 @@ std::vector<std::string> splitCsvLines(const std::string &csv) {
         if (nl == csv.size()) break;
         start = nl + 1u;
     }
-    while (!lines.empty() && lines.back().empty()) lines.pop_back();
     return lines;
 }
 
@@ -890,6 +889,37 @@ int NovaLakeCpu::getLvrTarget(std::uint32_t raw,
     return 0;
 }
 
+int NovaLakeCpu::getLvrRails(R8LowLevelBus &bus,
+                             std::vector<NovaLakeLvrRail> &outRails,
+                             R84S04aMode mode) const {
+    // Exact ELF nova_lake_cpu::get_lvr_rails (0x3cd730):
+    // 10 MCHBAR MMIO 32-bit registers; Rail 4 (0xa030) checks enable bit 21 (0x200000),
+    // all other 9 rails check enable bit 12 (0x1000).
+    static const std::array<std::uint32_t, 10> kOffsets{{
+        0x4148u, 0x4158u, 0x4110u, 0x4610u, 0xa030u,
+        0x4930u, 0x4100u, 0x492cu, 0x4928u, 0x4890u
+    }};
+    outRails.clear();
+    outRails.reserve(kOffsets.size());
+    for (unsigned i = 0u; i < kOffsets.size(); ++i) {
+        std::uint64_t raw64 = 0u;
+        const int rc = r8MmioRead(bus, mchbarBase_, kOffsets[i], 4, raw64);
+        if (rc != 0) return rc;
+        const std::uint32_t raw = static_cast<std::uint32_t>(raw64 & 0xffffffffu);
+        NovaLakeLvrRail rail;
+        rail.index = i;
+        rail.mmioOffset = kOffsets[i];
+        rail.rawValue = raw;
+        rail.enabled = (i == 4u) ? ((raw & 0x200000u) != 0u) : ((raw & 0x1000u) != 0u);
+        std::uint32_t mv = 0u;
+        const int lrc = getLvrTarget(raw & 0x1ffu, 0u, mv, mode);
+        if (lrc != 0) return lrc;
+        rail.targetMv = mv;
+        outRails.push_back(rail);
+    }
+    return 0;
+}
+
 // ============================================================================
 // 3.2..3.7 Shared Helpers
 // ============================================================================
@@ -1055,18 +1085,21 @@ int wrRatio(R8LowLevelBus &bus,
             std::uint8_t ratio,
             bool isNvl,
             unsigned maxOcmbPolls) {
-    // Exact ELF wrratio (0x386060): OCMB 0x8000001c (GET) / 0x8000001d (SET) Per-Core Ratio Limit.
-    // On NVL: route via physId << 13 on CPU 0; on ARL/non-NVL: per-core WrmsrTx/RdmsrTx on coreIdx.
+    // Exact ELF wrratio (0x386060 / 0x38613d): OCMB 0x8000001c (GET) / 0x8000001d (SET).
+    // On NVL: ELF 0x38613d writes static_cast<uint32_t>(ratio) ([31:8] = 0) via physId << 13 on CPU 0.
+    // On ARL/non-NVL: RMW preserves [31:8] via per-core WrmsrTx/RdmsrTx on coreIdx.
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     const std::uint32_t physId = physIdForCore(topo, coreIdx);
     const OcmbResult rd = isNvl
         ? mb.transactNvlCore(0u, physId, 0x8000001cu, 0u, true, true)
         : mb.transact(coreIdx, 0x8000001cu, 0u, true, false);
     if (rd.error != 0) return rd.error;
-    const std::uint32_t patched = (rd.data & ~0xffu) | static_cast<std::uint32_t>(ratio);
+    const std::uint32_t payload = isNvl
+        ? static_cast<std::uint32_t>(ratio)
+        : ((rd.data & ~0xffu) | static_cast<std::uint32_t>(ratio));
     const OcmbResult wr = isNvl
-        ? mb.transactNvlCore(0u, physId, 0x8000001du, patched, true, true)
-        : mb.transact(coreIdx, 0x8000001du, patched, true, false);
+        ? mb.transactNvlCore(0u, physId, 0x8000001du, payload, true, true)
+        : mb.transact(coreIdx, 0x8000001du, payload, true, false);
     return wr.error;
 }
 
@@ -1534,65 +1567,77 @@ const std::vector<const char *> &intelCtl6VoltageDomains() {
 
 const std::vector<IntelCtl6Domain2Entry> &intelCtl6Domain2Catalog() {
     static const std::vector<IntelCtl6Domain2Entry> kCatalog = {
-        // 19 Base settings
-        {0u,  "PL1", 0x610u, 0u, 14u},
-        {1u,  "PL2", 0x610u, 32u, 46u},
-        {2u,  "TAU", 0x610u, 17u, 23u},
-        {3u,  "IA ICCMAX", 0u, 0u, 10u},
-        {4u,  "ICCMAX Unlimit", 0x601u, 0u, 10u},
-        {5u,  "OCMB Max Core Ratio", 0u, 0u, 7u},
-        {6u,  "OCMB Max Per Core Ratio", 0u, 0u, 7u},
-        {7u,  "OCMB Max Ring Ratio", 0u, 0u, 7u},
-        {8u,  "OCMB Max Atom Ratio", 0u, 0u, 7u},
-        {9u,  "Min Ring Ratio", 0x620u, 8u, 14u},
-        {10u, "Max Ring Ratio", 0x620u, 0u, 6u},
-        {11u, "OS Max Ratio", 0x199u, 8u, 15u},
-        {12u, "HWP Min Ratio", 0x774u, 0u, 7u},
-        {13u, "HWP Max Ratio", 0x774u, 8u, 15u},
-        {14u, "BCLK Aware", 0u, 0u, 0u},
-        {15u, "Disable Ring DownBin", 0u, 0u, 0u},
-        {16u, "Disable TVB Clipping", 0u, 0u, 0u},
-        {17u, "Disable TVB V Opt", 0u, 0u, 0u},
-        {18u, "Disable TVB Vmax Stress", 0u, 0u, 0u},
+        // 19 Base settings (exact ELF intel_ctl6::on_pushButton_4_clicked @ 0x6257a0)
+        {0u,  "PL1", 0x610u, 0u, 0u, 0u, 14u},
+        {1u,  "PL2", 0x610u, 0u, 0u, 32u, 46u},
+        {2u,  "TAU", 0x610u, 0u, 0u, 17u, 23u},
+        {3u,  "IA ICCMAX", 0u, 0x80000016u, 0x80000017u, 0u, 9u},
+        {4u,  "ICCMAX Unlimit", 0u, 0x80000016u, 0x80000017u, 31u, 31u},
+        {5u,  "OCMB Max Core Ratio", 0u, 0x80000010u, 0x80000011u, 0u, 7u},
+        {6u,  "OCMB Max Per Core Ratio", 0u, 0x8000001cu, 0x8000001du, 0u, 7u},
+        {7u,  "OCMB Max Ring Ratio", 0u, 0x80000210u, 0x80000211u, 0u, 7u},
+        {8u,  "OCMB Max Atom Ratio", 0u, 0x80000510u, 0x80000511u, 0u, 7u},
+        {9u,  "Min Ring Ratio", 0x620u, 0u, 0u, 8u, 14u},
+        {10u, "Max Ring Ratio", 0x620u, 0u, 0u, 0u, 6u},
+        {11u, "OS Max Ratio", 0x199u, 0u, 0u, 8u, 15u},
+        {12u, "HWP Min Ratio", 0x774u, 0u, 0u, 0u, 7u},
+        {13u, "HWP Max Ratio", 0x774u, 0u, 0u, 8u, 15u},
+        {14u, "BCLK Aware", 0u, 0x80000014u, 0x80000015u, 2u, 2u},
+        {15u, "Disable Ring DownBin", 0u, 0x80000018u, 0x80000019u, 1u, 1u},
+        {16u, "Disable TVB Clipping", 0u, 0x80000018u, 0x80000019u, 3u, 3u},
+        {17u, "Disable TVB V Opt", 0u, 0x80000018u, 0x80000019u, 4u, 4u},
+        {18u, "Disable TVB Vmax Stress", 0u, 0x80000018u, 0x80000019u, 5u, 5u},
         // 16 NVL POWER_CTL_* (MSR 0x1fc)
-        {19u, "POWER_CTL_PCH_NEG_DISABLE", 0x1fcu, 35u, 35u},
-        {20u, "POWER_CTL_LTR_IIO_DISABLE", 0x1fcu, 29u, 29u},
-        {21u, "POWER_CTL_PWR_PERF_TUNING_CFG_MODE", 0x1fcu, 25u, 25u},
-        {22u, "POWER_CTL_PWR_PERF_TUNING_ENABLE_DYN_SWITCHING", 0x1fcu, 24u, 24u},
-        {23u, "POWER_CTL_CSTATE_PREWAKE_DISABLE", 0x1fcu, 30u, 30u},
-        {24u, "POWER_CTL_DISABLE_AUTONOMOUS", 0x1fcu, 28u, 28u},
-        {25u, "POWER_CTL_DISABLE_OOK", 0x1fcu, 27u, 27u},
-        {26u, "POWER_CTL_DISABLE_SA_OPTIMIZATION", 0x1fcu, 26u, 26u},
-        {27u, "POWER_CTL_DISABLE_RING_EE", 0x1fcu, 23u, 23u},
-        {28u, "POWER_CTL_VR_THERM_ALERT_DISABLE", 0x1fcu, 22u, 22u},
-        {29u, "POWER_CTL_VR_THERM_ALERT_DISABLE_LOCK", 0x1fcu, 21u, 21u},
-        {30u, "POWER_CTL_RTH_DISABLE", 0x1fcu, 20u, 20u},
-        {31u, "POWER_CTL_EE_TURBO_DISABLE", 0x1fcu, 19u, 19u},
-        {32u, "POWER_CTL_PWR_PERF_PLTFRM_OVR", 0x1fcu, 18u, 18u},
-        {33u, "POWER_CTL_SAPM_IMC_C2_POLICY", 0x1fcu, 2u, 2u},
-        {34u, "POWER_CTL_C1E_ENABLE", 0x1fcu, 1u, 1u},
+        {19u, "POWER_CTL_PCH_NEG_DISABLE", 0x1fcu, 0u, 0u, 35u, 35u},
+        {20u, "POWER_CTL_LTR_IIO_DISABLE", 0x1fcu, 0u, 0u, 29u, 29u},
+        {21u, "POWER_CTL_PWR_PERF_TUNING_CFG_MODE", 0x1fcu, 0u, 0u, 25u, 25u},
+        {22u, "POWER_CTL_PWR_PERF_TUNING_ENABLE_DYN_SWITCHING", 0x1fcu, 0u, 0u, 24u, 24u},
+        {23u, "POWER_CTL_CSTATE_PREWAKE_DISABLE", 0x1fcu, 0u, 0u, 30u, 30u},
+        {24u, "POWER_CTL_DISABLE_AUTONOMOUS", 0x1fcu, 0u, 0u, 28u, 28u},
+        {25u, "POWER_CTL_DISABLE_OOK", 0x1fcu, 0u, 0u, 27u, 27u},
+        {26u, "POWER_CTL_DISABLE_SA_OPTIMIZATION", 0x1fcu, 0u, 0u, 26u, 26u},
+        {27u, "POWER_CTL_DISABLE_RING_EE", 0x1fcu, 0u, 0u, 23u, 23u},
+        {28u, "POWER_CTL_VR_THERM_ALERT_DISABLE", 0x1fcu, 0u, 0u, 22u, 22u},
+        {29u, "POWER_CTL_VR_THERM_ALERT_DISABLE_LOCK", 0x1fcu, 0u, 0u, 21u, 21u},
+        {30u, "POWER_CTL_RTH_DISABLE", 0x1fcu, 0u, 0u, 20u, 20u},
+        {31u, "POWER_CTL_EE_TURBO_DISABLE", 0x1fcu, 0u, 0u, 19u, 19u},
+        {32u, "POWER_CTL_PWR_PERF_PLTFRM_OVR", 0x1fcu, 0u, 0u, 18u, 18u},
+        {33u, "POWER_CTL_SAPM_IMC_C2_POLICY", 0x1fcu, 0u, 0u, 2u, 2u},
+        {34u, "POWER_CTL_C1E_ENABLE", 0x1fcu, 0u, 0u, 1u, 1u},
         // 10 NVL VR_MISC_CONFIG_* (MSR 0x603)
-        {35u, "VR_MISC_CONFIG_MIN_VID", 0x603u, 0u, 7u},
-        {36u, "VR_MISC_CONFIG_LEAK_LOAD_LINE_R", 0x603u, 8u, 15u},
-        {37u, "VR_MISC_CONFIG_IDLE_LOAD_LINE_R", 0x603u, 16u, 23u},
-        {38u, "VR_MISC_CONFIG_DYNAMIC_LOAD_LINE_R", 0x603u, 24u, 31u},
-        {39u, "VR_MISC_CONFIG_SLOW_SLEW_RATE_CONFIG", 0x603u, 32u, 33u},
-        {40u, "VR_MISC_CONFIG_IDLE_ENTRY_DECAY_ENABLE", 0x603u, 34u, 34u},
-        {41u, "VR_MISC_CONFIG_IDLE_ENTRY_RAMP_RATE", 0x603u, 35u, 38u},
-        {42u, "VR_MISC_CONFIG_IDLE_EXIT_RAMP_RATE", 0x603u, 39u, 42u},
-        {43u, "VR_MISC_CONFIG_IOUT_SLOPE", 0x603u, 43u, 52u},
-        {44u, "VR_MISC_CONFIG_IOUT_OFFSET", 0x603u, 53u, 60u}
+        {35u, "VR_MISC_CONFIG_MIN_VID", 0x603u, 0u, 0u, 0u, 7u},
+        {36u, "VR_MISC_CONFIG_LEAK_LOAD_LINE_R", 0x603u, 0u, 0u, 8u, 15u},
+        {37u, "VR_MISC_CONFIG_IDLE_LOAD_LINE_R", 0x603u, 0u, 0u, 16u, 23u},
+        {38u, "VR_MISC_CONFIG_DYNAMIC_LOAD_LINE_R", 0x603u, 0u, 0u, 24u, 31u},
+        {39u, "VR_MISC_CONFIG_SLOW_SLEW_RATE_CONFIG", 0x603u, 0u, 0u, 32u, 33u},
+        {40u, "VR_MISC_CONFIG_IDLE_ENTRY_DECAY_ENABLE", 0x603u, 0u, 0u, 34u, 34u},
+        {41u, "VR_MISC_CONFIG_IDLE_ENTRY_RAMP_RATE", 0x603u, 0u, 0u, 35u, 38u},
+        {42u, "VR_MISC_CONFIG_IDLE_EXIT_RAMP_RATE", 0x603u, 0u, 0u, 39u, 42u},
+        {43u, "VR_MISC_CONFIG_IOUT_SLOPE", 0x603u, 0u, 0u, 43u, 52u},
+        {44u, "VR_MISC_CONFIG_IOUT_OFFSET", 0x603u, 0u, 0u, 53u, 60u}
     };
     return kCatalog;
 }
 
 std::vector<std::uint8_t> serializeIntelCtl6Profile(const IntelCtl6BinaryProfile &p) {
+    // Exact 0x18f2-byte wire layout verified from ELF intel_ctl6::PB11/PB12 (0x62aa80 / 0x62d720).
     std::vector<std::uint8_t> buf(kIntelCtl6ProfileBytes, 0u);
-    // +0x0000..+0x0025: header
-    writeLeFloat(buf, 0x0000u, p.cpuBclkMhz);
-    writeLeFloat(buf, 0x0004u, p.socBclkMhz);
-    writeLeFloat(buf, 0x0008u, p.pcieBclkMhz);
-    buf[0x000cu] = p.flags;
+    auto encodeBclkU16 = [](float mhz) -> std::uint16_t {
+        if (!std::isfinite(mhz) || mhz <= 0.0f) return 0u;
+        const double scaled = std::floor(static_cast<double>(mhz) * 100.0 + 0.5);
+        if (scaled < 0.0) return 0u;
+        if (scaled > 65535.0) return 65535u;
+        return static_cast<std::uint16_t>(scaled);
+    };
+
+    // +0x0000..+0x001f: 32-byte reserved header
+    for (std::size_t i = 0u; i < 32u; ++i) {
+        buf[i] = p.reservedHeader[i];
+    }
+    // +0x0020..+0x0025: 3x u16 BCLK * 100 (local_1918, local_1916, local_1914)
+    writeLe16(buf, 0x0020u, encodeBclkU16(p.cpuBclkMhz));
+    writeLe16(buf, 0x0022u, encodeBclkU16(p.socBclkMhz));
+    writeLe16(buf, 0x0024u, encodeBclkU16(p.pcieBclkMhz));
     // +0x0026..+0x00a5: 128 per-core ratio bytes
     for (std::size_t i = 0u; i < kMaxProfileCores; ++i) {
         buf[0x0026u + i] = p.perCoreRatios[i];
@@ -1620,48 +1665,75 @@ std::vector<std::uint8_t> serializeIntelCtl6Profile(const IntelCtl6BinaryProfile
     for (std::size_t i = 0u; i < kMaxProfileCores; ++i) {
         buf[0x15a6u + i] = p.perCoreVfCounts[i];
     }
-    // +0x1637: NGU ratio (verified rbp-0x2f9 = 0x1637)
+    // +0x1626..+0x1635: 4x uint32 global domain OCMB words (GT 0x110, MemSS 0x610, SAF 0x710, NPU 0x810)
+    const std::uint32_t gtWord = (p.gtOcmb110 != 0u) ? p.gtOcmb110 : static_cast<std::uint32_t>(p.gtRatio);
+    const std::uint32_t memssWord = (p.memssOcmb610 != 0u) ? p.memssOcmb610 : static_cast<std::uint32_t>(p.memssRatio);
+    const std::uint32_t safWord = p.safOcmb710;
+    const std::uint32_t npuWord = (p.npuOcmb810 != 0u) ? p.npuOcmb810 : static_cast<std::uint32_t>(p.npuRatio);
+    writeLe32(buf, 0x1626u, gtWord);
+    writeLe32(buf, 0x162au, memssWord);
+    writeLe32(buf, 0x162eu, safWord);
+    writeLe32(buf, 0x1632u, npuWord);
+    // +0x1636 reserved, +0x1637 NGU ratio
+    buf[0x1636u] = p.reserved1636;
     buf[0x1637u] = p.nguRatio;
-    // +0x1638..+0x1657: CCD0/1 P/E TRLs
+    // +0x1638..+0x1677: 8x8B TRL arrays (P CCD0 rat/cnt, P CCD1 rat/cnt, E CCD0 rat/cnt, E CCD1 rat/cnt)
     for (std::size_t i = 0u; i < 8u; ++i) {
         buf[0x1638u + i] = p.ccd0PTrl[i];
-        buf[0x1640u + i] = p.ccd0ETrl[i];
+        buf[0x1640u + i] = p.ccd0PCounts[i];
         buf[0x1648u + i] = p.ccd1PTrl[i];
-        buf[0x1650u + i] = p.ccd1ETrl[i];
+        buf[0x1650u + i] = p.ccd1PCounts[i];
+        buf[0x1658u + i] = p.ccd0ETrl[i];
+        buf[0x1660u + i] = p.ccd0ECounts[i];
+        buf[0x1668u + i] = p.ccd1ETrl[i];
+        buf[0x1670u + i] = p.ccd1ECounts[i];
     }
-    buf[0x1658u] = p.gtRatio;
-    buf[0x1659u] = p.memssRatio;
-    buf[0x165au] = p.npuRatio;
-    buf[0x165bu] = p.ufsCcd0Min;
-    buf[0x165cu] = p.ufsCcd0Max;
-    buf[0x165du] = p.ufsCcd1Min;
-    buf[0x165eu] = p.ufsCcd1Max;
-    // +0x1693 / +0x1694: ring VF count & offsets (rbp-0x29d / rbp-0x29c)
+    // +0x1678..+0x168b: 5x uint32 OCMB flag words (0x14, 0x18, 0x16, 0x1a, 0x20 exact wire order)
+    writeLe32(buf, 0x1678u, p.ocmb0014);
+    writeLe32(buf, 0x167cu, p.ocmb0018);
+    writeLe32(buf, 0x1680u, p.ocmb0016);
+    writeLe32(buf, 0x1684u, p.ocmb001a);
+    writeLe32(buf, 0x1688u, p.ocmb0020);
+    // +0x168c..+0x168d: coreCount
+    writeLe16(buf, 0x168cu, p.coreCount);
+    // +0x168e..+0x1692: UFS CCD0/1 max/min & checkbox flags (exact local_2aa..local_2a6 order)
+    buf[0x168eu] = p.ufsCcd0Max;
+    buf[0x168fu] = p.ufsCcd1Max;
+    buf[0x1690u] = p.ufsCcd0Min;
+    buf[0x1691u] = p.ufsCcd1Min;
+    buf[0x1692u] = p.flags;
+    // +0x1693 / +0x1694..+0x16b1: ring VF count & offsets
     buf[0x1693u] = p.ringVfCount;
     for (std::size_t pt = 0u; pt < kMaxVfPointsPerCore; ++pt) {
         writeLe16(buf, 0x1694u + pt * 2u, static_cast<std::uint16_t>(p.ringVfOffsets[pt]));
     }
-    // +0x16b2: OCTVB_NVL TRL bytes (rbp-0x27e)
+    // +0x16b2..+0x16d1: planar SoA OCTVB P-TRL (4x8B: t0[8], r0[8], t1[8], r1[8])
     for (std::size_t i = 0u; i < 8u; ++i) {
-        const std::size_t po = 0x16b2u + i * 4u;
-        buf[po] = static_cast<std::uint8_t>(p.octvbPTrl[i].temp0C & 0xff);
-        buf[po + 1u] = static_cast<std::uint8_t>(p.octvbPTrl[i].ratio0 & 0xff);
-        buf[po + 2u] = static_cast<std::uint8_t>(p.octvbPTrl[i].temp1C & 0xff);
-        buf[po + 3u] = static_cast<std::uint8_t>(p.octvbPTrl[i].ratio1 & 0xff);
-
-        const std::size_t eo = 0x16d2u + i * 4u;
-        buf[eo] = static_cast<std::uint8_t>(p.octvbETrl[i].temp0C & 0xff);
-        buf[eo + 1u] = static_cast<std::uint8_t>(p.octvbETrl[i].ratio0 & 0xff);
-        buf[eo + 2u] = static_cast<std::uint8_t>(p.octvbETrl[i].temp1C & 0xff);
-        buf[eo + 3u] = static_cast<std::uint8_t>(p.octvbETrl[i].ratio1 & 0xff);
+        buf[0x16b2u + i] = static_cast<std::uint8_t>(p.octvbPTrl[i].temp0C & 0xff);
+        buf[0x16bau + i] = static_cast<std::uint8_t>(p.octvbPTrl[i].ratio0 & 0xff);
+        buf[0x16c2u + i] = static_cast<std::uint8_t>(p.octvbPTrl[i].temp1C & 0xff);
+        buf[0x16cau + i] = static_cast<std::uint8_t>(p.octvbPTrl[i].ratio1 & 0xff);
     }
-    // +0x17d2: OCTVB_NVL per-core bytes (rbp-0x15e)
-    for (std::size_t i = 0u; i < 32u; ++i) {
-        const std::size_t co = 0x17d2u + i * 4u;
-        buf[co] = static_cast<std::uint8_t>(p.octvbPerCore[i].temp0C & 0xff);
-        buf[co + 1u] = static_cast<std::uint8_t>(p.octvbPerCore[i].ratio0 & 0xff);
-        buf[co + 2u] = static_cast<std::uint8_t>(p.octvbPerCore[i].temp1C & 0xff);
-        buf[co + 3u] = static_cast<std::uint8_t>(p.octvbPerCore[i].ratio1 & 0xff);
+    // +0x16d2..+0x17d1: planar SoA OCTVB P-Percore (4x64B)
+    for (std::size_t i = 0u; i < 64u; ++i) {
+        buf[0x16d2u + i] = static_cast<std::uint8_t>(p.octvbPerCore[i].temp0C & 0xff);
+        buf[0x1712u + i] = static_cast<std::uint8_t>(p.octvbPerCore[i].ratio0 & 0xff);
+        buf[0x1752u + i] = static_cast<std::uint8_t>(p.octvbPerCore[i].temp1C & 0xff);
+        buf[0x1792u + i] = static_cast<std::uint8_t>(p.octvbPerCore[i].ratio1 & 0xff);
+    }
+    // +0x17d2..+0x17f1: planar SoA OCTVB E-TRL (4x8B)
+    for (std::size_t i = 0u; i < 8u; ++i) {
+        buf[0x17d2u + i] = static_cast<std::uint8_t>(p.octvbETrl[i].temp0C & 0xff);
+        buf[0x17dau + i] = static_cast<std::uint8_t>(p.octvbETrl[i].ratio0 & 0xff);
+        buf[0x17e2u + i] = static_cast<std::uint8_t>(p.octvbETrl[i].temp1C & 0xff);
+        buf[0x17eau + i] = static_cast<std::uint8_t>(p.octvbETrl[i].ratio1 & 0xff);
+    }
+    // +0x17f2..+0x18f1: planar SoA OCTVB E-Percore (4x64B)
+    for (std::size_t i = 0u; i < 64u; ++i) {
+        buf[0x17f2u + i] = static_cast<std::uint8_t>(p.octvbEPerCore[i].temp0C & 0xff);
+        buf[0x1832u + i] = static_cast<std::uint8_t>(p.octvbEPerCore[i].ratio0 & 0xff);
+        buf[0x1872u + i] = static_cast<std::uint8_t>(p.octvbEPerCore[i].temp1C & 0xff);
+        buf[0x18b2u + i] = static_cast<std::uint8_t>(p.octvbEPerCore[i].ratio1 & 0xff);
     }
     return buf;
 }
@@ -1699,19 +1771,12 @@ ProfileDecodeResult deserializeIntelCtl6Profile(const std::vector<std::uint8_t> 
         return res;
     }
 
-    out.cpuBclkMhz = readLeFloat(bytes, 0x0000u);
-    out.socBclkMhz = readLeFloat(bytes, 0x0004u);
-    out.pcieBclkMhz = readLeFloat(bytes, 0x0008u);
-    out.flags = bytes[0x000cu];
-    if (mode == R84S04aMode::SafeHardwareWrite &&
-        (!std::isfinite(out.cpuBclkMhz) || !std::isfinite(out.socBclkMhz) ||
-         !std::isfinite(out.pcieBclkMhz))) {
-        out = IntelCtl6BinaryProfile{};
-        res.error = -EINVAL;
-        res.dialogTitle = "Error";
-        res.dialogBody = "Invalid BCLK float in profile!";
-        return res;
+    for (std::size_t i = 0u; i < 32u; ++i) {
+        out.reservedHeader[i] = bytes[i];
     }
+    out.cpuBclkMhz = static_cast<float>(static_cast<double>(readLe16(bytes, 0x0020u)) / 100.0);
+    out.socBclkMhz = static_cast<float>(static_cast<double>(readLe16(bytes, 0x0022u)) / 100.0);
+    out.pcieBclkMhz = static_cast<float>(static_cast<double>(readLe16(bytes, 0x0024u)) / 100.0);
 
     for (std::size_t i = 0u; i < kMaxProfileCores; ++i) {
         out.perCoreRatios[i] = bytes[0x0026u + i];
@@ -1724,43 +1789,61 @@ ProfileDecodeResult deserializeIntelCtl6Profile(const std::vector<std::uint8_t> 
         }
         out.perCoreVfCounts[i] = bytes[0x15a6u + i];
     }
+    out.gtOcmb110 = readLe32(bytes, 0x1626u);
+    out.memssOcmb610 = readLe32(bytes, 0x162au);
+    out.safOcmb710 = readLe32(bytes, 0x162eu);
+    out.npuOcmb810 = readLe32(bytes, 0x1632u);
+    out.gtRatio = static_cast<std::uint8_t>(out.gtOcmb110 & 0xffu);
+    out.memssRatio = static_cast<std::uint8_t>(out.memssOcmb610 & 0xffu);
+    out.npuRatio = static_cast<std::uint8_t>(out.npuOcmb810 & 0xffu);
+    out.reserved1636 = bytes[0x1636u];
     out.nguRatio = bytes[0x1637u];
     for (std::size_t i = 0u; i < 8u; ++i) {
         out.ccd0PTrl[i] = bytes[0x1638u + i];
-        out.ccd0ETrl[i] = bytes[0x1640u + i];
+        out.ccd0PCounts[i] = bytes[0x1640u + i];
         out.ccd1PTrl[i] = bytes[0x1648u + i];
-        out.ccd1ETrl[i] = bytes[0x1650u + i];
+        out.ccd1PCounts[i] = bytes[0x1650u + i];
+        out.ccd0ETrl[i] = bytes[0x1658u + i];
+        out.ccd0ECounts[i] = bytes[0x1660u + i];
+        out.ccd1ETrl[i] = bytes[0x1668u + i];
+        out.ccd1ECounts[i] = bytes[0x1670u + i];
     }
-    out.gtRatio = bytes[0x1658u];
-    out.memssRatio = bytes[0x1659u];
-    out.npuRatio = bytes[0x165au];
-    out.ufsCcd0Min = bytes[0x165bu];
-    out.ufsCcd0Max = bytes[0x165cu];
-    out.ufsCcd1Min = bytes[0x165du];
-    out.ufsCcd1Max = bytes[0x165eu];
+    out.ocmb0014 = readLe32(bytes, 0x1678u);
+    out.ocmb0018 = readLe32(bytes, 0x167cu);
+    out.ocmb0016 = readLe32(bytes, 0x1680u);
+    out.ocmb001a = readLe32(bytes, 0x1684u);
+    out.ocmb0020 = readLe32(bytes, 0x1688u);
+    out.coreCount = readLe16(bytes, 0x168cu);
+    out.ufsCcd0Max = bytes[0x168eu];
+    out.ufsCcd1Max = bytes[0x168fu];
+    out.ufsCcd0Min = bytes[0x1690u];
+    out.ufsCcd1Min = bytes[0x1691u];
+    out.flags = bytes[0x1692u];
     out.ringVfCount = bytes[0x1693u];
     for (std::size_t pt = 0u; pt < kMaxVfPointsPerCore; ++pt) {
         out.ringVfOffsets[pt] = static_cast<std::int16_t>(readLe16(bytes, 0x1694u + pt * 2u));
     }
     for (std::size_t i = 0u; i < 8u; ++i) {
-        const std::size_t po = 0x16b2u + i * 4u;
-        out.octvbPTrl[i].temp0C = static_cast<int>(bytes[po]);
-        out.octvbPTrl[i].ratio0 = static_cast<int>(bytes[po + 1u]);
-        out.octvbPTrl[i].temp1C = static_cast<int>(bytes[po + 2u]);
-        out.octvbPTrl[i].ratio1 = static_cast<int>(bytes[po + 3u]);
+        out.octvbPTrl[i].temp0C = static_cast<int>(bytes[0x16b2u + i]);
+        out.octvbPTrl[i].ratio0 = static_cast<int>(bytes[0x16bau + i]);
+        out.octvbPTrl[i].temp1C = static_cast<int>(bytes[0x16c2u + i]);
+        out.octvbPTrl[i].ratio1 = static_cast<int>(bytes[0x16cau + i]);
 
-        const std::size_t eo = 0x16d2u + i * 4u;
-        out.octvbETrl[i].temp0C = static_cast<int>(bytes[eo]);
-        out.octvbETrl[i].ratio0 = static_cast<int>(bytes[eo + 1u]);
-        out.octvbETrl[i].temp1C = static_cast<int>(bytes[eo + 2u]);
-        out.octvbETrl[i].ratio1 = static_cast<int>(bytes[eo + 3u]);
+        out.octvbETrl[i].temp0C = static_cast<int>(bytes[0x17d2u + i]);
+        out.octvbETrl[i].ratio0 = static_cast<int>(bytes[0x17dau + i]);
+        out.octvbETrl[i].temp1C = static_cast<int>(bytes[0x17e2u + i]);
+        out.octvbETrl[i].ratio1 = static_cast<int>(bytes[0x17eau + i]);
     }
-    for (std::size_t i = 0u; i < 32u; ++i) {
-        const std::size_t co = 0x17d2u + i * 4u;
-        out.octvbPerCore[i].temp0C = static_cast<int>(bytes[co]);
-        out.octvbPerCore[i].ratio0 = static_cast<int>(bytes[co + 1u]);
-        out.octvbPerCore[i].temp1C = static_cast<int>(bytes[co + 2u]);
-        out.octvbPerCore[i].ratio1 = static_cast<int>(bytes[co + 3u]);
+    for (std::size_t i = 0u; i < 64u; ++i) {
+        out.octvbPerCore[i].temp0C = static_cast<int>(bytes[0x16d2u + i]);
+        out.octvbPerCore[i].ratio0 = static_cast<int>(bytes[0x1712u + i]);
+        out.octvbPerCore[i].temp1C = static_cast<int>(bytes[0x1752u + i]);
+        out.octvbPerCore[i].ratio1 = static_cast<int>(bytes[0x1792u + i]);
+
+        out.octvbEPerCore[i].temp0C = static_cast<int>(bytes[0x17f2u + i]);
+        out.octvbEPerCore[i].ratio0 = static_cast<int>(bytes[0x1832u + i]);
+        out.octvbEPerCore[i].temp1C = static_cast<int>(bytes[0x1872u + i]);
+        out.octvbEPerCore[i].ratio1 = static_cast<int>(bytes[0x18b2u + i]);
     }
     return res;
 }
@@ -1887,7 +1970,8 @@ S04aStatus IntelCtl6Controller::refresh(const IntelCtl6Deps &deps, R84S04aMode m
         return st;
     }
 
-    // R8 #3: refresh uses nova_lake_cpu::get_sa_pll_status (0x5848) instead of get_ngu_freq()
+    // R8 #3 (ELF 0x610110): SA_PLL_STATUS (0x5848) byte 7 (>> 56, 0 -> 48) is SAF ratio;
+    // byte 3 ((uint32_t)saPll >> 24) is SA ratio.
     std::uint64_t saPll = 0u;
     int rc = nvlCpu_.getSaPllStatus(*deps.bus, saPll);
     if (rc != 0) {
@@ -1895,8 +1979,13 @@ S04aStatus IntelCtl6Controller::refresh(const IntelCtl6Deps &deps, R84S04aMode m
         return st;
     }
     lastSaPllStatus_ = saPll;
-    left_.safRatio = std::to_string(static_cast<unsigned>(saPll & 0xffu));
-    st.opsLog.push_back("sa_pll_status=" + std::to_string(saPll));
+    const unsigned safByte = static_cast<unsigned>((saPll >> 56) & 0xffu);
+    const unsigned safRatio = (safByte == 0u) ? 48u : safByte;
+    const unsigned saByte = static_cast<unsigned>((static_cast<std::uint32_t>(saPll) >> 24) & 0xffu);
+    left_.safRatio = std::to_string(safRatio);
+    st.opsLog.push_back("sa_pll_status=" + std::to_string(saPll) +
+                        " saf=" + std::to_string(safRatio) +
+                        " sa=" + std::to_string(saByte));
 
     // Read TRLs 0x1ad, 0x1ae, 0x650, 0x651
     std::uint64_t msr1ad = 0u, msr1ae = 0u, msr650 = 0u, msr651 = 0u;
@@ -1938,9 +2027,18 @@ S04aStatus IntelCtl6Controller::onApplySpecificCores(const IntelCtl6Deps &deps,
     int rc = perCoreOverrideEnable(*deps.bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
 
+    // ELF 0x61f120: pre-drop TRLs to 0x23 when Voltage Rule is active
+    if (voltageRuleChecked) {
+        rc = writeUniformTrlMsr(*deps.bus, 0u, 0x1adu, 0x23u);
+        if (rc != 0) { st.error = rc; return st; }
+    }
+
     const auto &rows = coresWidget_.rows();
     std::uint8_t maxPRatio = 0u;
     std::uint8_t maxERatio = 0u;
+    std::array<std::uint8_t, 8> pTrlCcd0{}, pTrlCcd1{}, eTrlCcd0{}, eTrlCcd1{};
+    const std::array<std::uint8_t, 8> defaultCounts{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}};
+
     for (std::size_t i = 0u; i < rows.size(); ++i) {
         const auto &row = rows[i];
         if (row.ratioText.empty()) continue;
@@ -1956,8 +2054,9 @@ S04aStatus IntelCtl6Controller::onApplySpecificCores(const IntelCtl6Deps &deps,
                                 " delta_mhz=" + boardQtNumber(parsed.granularDeltaMhz));
         }
 
-        const std::uint8_t targetRatio = static_cast<std::uint8_t>(
-            parsed.targetIntegerRatio < 0 ? 0 : (parsed.targetIntegerRatio > 255 ? 255 : parsed.targetIntegerRatio));
+        const int targetRatioInt =
+            parsed.targetIntegerRatio < 0 ? 0 : (parsed.targetIntegerRatio > 255 ? 255 : parsed.targetIntegerRatio);
+        const std::uint8_t targetRatio = static_cast<std::uint8_t>(targetRatioInt);
         if (parsed.granularDeltaMhz > 0.0) {
             const GranularMinusResult gr = setGranularFrequencyMinus(
                 *deps.bus, topo_, row.coreIndex, parsed.granularDeltaMhz, true, mode, maxOcmbPolls_);
@@ -1970,32 +2069,111 @@ S04aStatus IntelCtl6Controller::onApplySpecificCores(const IntelCtl6Deps &deps,
         rc = wrRatio(*deps.bus, topo_, row.coreIndex, targetRatio, true, maxOcmbPolls_);
         if (rc != 0) { st.error = rc; return st; }
 
+        // Exact ELF 0x61f120 voltage & offset routing
+        const int ratioFloorInt = (targetRatioInt <= row.fusedRatio) ? (row.fusedRatio + 1) : targetRatioInt;
+        const std::uint8_t ocmbRatioByte = static_cast<std::uint8_t>(
+            ratioFloorInt < 0 ? 0 : (ratioFloorInt > 255 ? 255 : ratioFloorInt));
+
+        R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
+        const std::uint32_t physId = physIdForCore(topo_, row.coreIndex);
+
         if (voltageRuleChecked) {
-            const double targetFreqMhz = parsed.baseRatio * 100.0;
-            const double df = targetFreqMhz - static_cast<double>(row.fusedRatio) * 100.0;
-            const double vCurve = clampDouble(0.243361436 * df + static_cast<double>(row.fusedVidMv) - 20.0,
-                                              700.0, 1450.0);
-            const std::uint32_t vidStep = encodeOcmbVoltageStep(vCurve);
-            R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
-            const std::uint32_t physId = physIdForCore(topo_, row.coreIndex);
-            const std::uint32_t payload = static_cast<std::uint32_t>(targetRatio) |
-                                          (vidStep << 8) | (row.overrideChecked ? 0x100000u : 0u);
+            const double dVar20 = static_cast<double>((targetRatioInt - row.fusedRatio) * 100);
+            const double dVar21 = dVar20 * 0.243361436 - 86.7264035;
+            const double dVar22 = static_cast<double>(static_cast<int>(std::round(static_cast<double>(row.fusedVidMv))));
+            int mvInt = 0;
+            if (targetRatioInt * 100 < 6000) {
+                mvInt = static_cast<int>(dVar21 + dVar22);
+            } else {
+                const double hiSlope = dVar20 * 0.482749456 - 121.6181811;
+                mvInt = static_cast<int>(((hiSlope + dVar21) * 0.5) + dVar22) - 30;
+            }
+            int offsetMv = 0;
+            if (!row.overrideChecked) {
+                mvInt += 20;
+                offsetMv = -20;
+            }
+            if (mvInt < 700) mvInt = 700;
+            if (mvInt > 1250) mvInt = 1250; // 0x4e2 hardware ceiling
+
+            const std::uint32_t vidStep = encodeOcmbVoltageStepTrunc(static_cast<double>(mvInt));
+            const std::uint32_t payload = static_cast<std::uint32_t>(ocmbRatioByte) |
+                                          ((vidStep & 0xfffu) << 8) |
+                                          (row.overrideChecked ? 0x100000u : 0u);
             const OcmbResult wrv = mb.transactNvlCore(0u, physId, 0x80000011u, payload, true, false);
             if (wrv.error != 0) { st.error = wrv.error; return st; }
+
+            rc = setPercoreNvlGlobalOffset(*deps.bus, topo_, row.coreIndex, offsetMv, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        } else {
+            // Manual branch (!voltageRuleChecked): honor voltageMvText & offsetMvText
+            const std::string vTrim = trimAscii(row.voltageMvText);
+            const std::string oTrim = trimAscii(row.offsetMvText);
+            if (!vTrim.empty() || !oTrim.empty()) {
+                int mvInt = 0;
+                bool effOverride = false;
+                if (!vTrim.empty()) {
+                    if (!parseStrictInt(vTrim, mvInt) || mvInt < 0 || mvInt > 4000) {
+                        st.error = -EINVAL;
+                        return st;
+                    }
+                    effOverride = row.overrideChecked;
+                }
+                int offsetMv = 0;
+                if (!oTrim.empty()) {
+                    if (!parseStrictInt(oTrim, offsetMv) || offsetMv < -1000 || offsetMv > 1000) {
+                        st.error = -EINVAL;
+                        return st;
+                    }
+                }
+                const std::uint32_t vidStep = encodeOcmbVoltageStepTrunc(static_cast<double>(mvInt));
+                const std::uint32_t payload = static_cast<std::uint32_t>(ocmbRatioByte) |
+                                              ((vidStep & 0xfffu) << 8) |
+                                              (effOverride ? 0x100000u : 0u);
+                const OcmbResult wrv = mb.transactNvlCore(0u, physId, 0x80000011u, payload, true, false);
+                if (wrv.error != 0) { st.error = wrv.error; return st; }
+
+                rc = setPercoreNvlGlobalOffset(*deps.bus, topo_, row.coreIndex, offsetMv, maxOcmbPolls_);
+                if (rc != 0) { st.error = rc; return st; }
+            }
         }
 
         if (row.isECore) {
             if (targetRatio > maxERatio) maxERatio = targetRatio;
+            auto &trl = (row.ccdIndex == 0u) ? eTrlCcd0 : eTrlCcd1;
+            for (std::size_t s = 0u; s < 8u; ++s) {
+                if (targetRatio > trl[s]) trl[s] = targetRatio;
+            }
         } else {
             if (targetRatio > maxPRatio) maxPRatio = targetRatio;
+            auto &trl = (row.ccdIndex == 0u) ? pTrlCcd0 : pTrlCcd1;
+            for (std::size_t s = 0u; s < 8u; ++s) {
+                if (targetRatio > trl[s]) trl[s] = targetRatio;
+            }
         }
     }
 
     if (maxPRatio > 0u) {
+        if (pTrlCcd0[0] > 0u) {
+            rc = nvlSetOcTurboRatioLimits(*deps.bus, false, 0u, pTrlCcd0, defaultCounts, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+        if (topo_.ccdCount > 1u && pTrlCcd1[0] > 0u) {
+            rc = nvlSetOcTurboRatioLimits(*deps.bus, false, 1u, pTrlCcd1, defaultCounts, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        }
         rc = writeUniformTrlMsr(*deps.bus, 0u, 0x1adu, maxPRatio);
         if (rc != 0) { st.error = rc; return st; }
     }
     if (maxERatio > 0u) {
+        if (eTrlCcd0[0] > 0u) {
+            rc = nvlSetOcTurboRatioLimits(*deps.bus, true, 0u, eTrlCcd0, defaultCounts, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+        if (topo_.ccdCount > 1u && eTrlCcd1[0] > 0u) {
+            rc = nvlSetOcTurboRatioLimits(*deps.bus, true, 1u, eTrlCcd1, defaultCounts, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        }
         rc = writeUniformTrlMsr(*deps.bus, 0u, 0x650u, maxERatio);
         if (rc != 0) { st.error = rc; return st; }
     }
@@ -2174,18 +2352,25 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
     R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
 
     // Helper for Manual/Adaptive OCMB 0x10/0x11 RMW with bounded status 0x04/0x12 -10 stepdown retry.
+    // ELF 0x622190: non-core global domains ALWAYS clear bit 20 (& 0xffe000ffu); per-core domains set bit 20 in Manual.
     const auto applyOcmbVoltageRmw = [&](std::uint32_t getCmd,
                                          std::uint32_t setCmd,
                                          std::uint8_t zeroRatioFallback,
-                                         bool applyZeroFallback) -> int {
+                                         bool applyZeroFallback,
+                                         bool allowManualOverrideBit) -> int {
         const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, true);
         if (rd.error != 0) return rd.error;
 
         int vid = static_cast<int>(encodeOcmbVoltageStepTrunc(mv));
-        std::uint32_t eax = (rd.data & 0xfff000ffu) |
-                            ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
-        if (vmode == IntelVoltageMode::Manual) eax |= 0x100000u;
-        else eax &= ~0x100000u;
+        std::uint32_t eax = 0u;
+        if (allowManualOverrideBit) {
+            eax = (rd.data & 0xfff000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+            if (vmode == IntelVoltageMode::Manual) eax |= 0x100000u;
+            else eax &= ~0x100000u;
+        } else {
+            // ELF 0x622190 non-core domains: ALWAYS mask with 0xffe000ffu (clears bit 20 even in Manual!)
+            eax = (rd.data & 0xffe000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+        }
         if (applyZeroFallback && (eax & 0xffu) == 0u && zeroRatioFallback != 0u) {
             eax |= static_cast<std::uint32_t>(zeroRatioFallback);
         }
@@ -2202,6 +2387,7 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
             wr = mb.transact(0u, setCmd, eax, true, true);
             if (wr.error != 0) return wr.error;
         }
+        if (wr.statusByte == 0x04u || wr.statusByte == 0x12u) return -EIO;
         return 0;
     };
 
@@ -2233,7 +2419,7 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
                         : 0u;
                 rc = applyOcmbVoltageRmw(0x80000010u | tileShift,
                                          0x80000011u | tileShift,
-                                         fbRatio, true);
+                                         fbRatio, true, true);
                 if (rc != 0) { st.error = rc; return st; }
             }
             ++appliedCount;
@@ -2242,7 +2428,8 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
                                                     : "apply_voltage_ecore_count=") +
                             std::to_string(appliedCount));
     } else if (domainIndex == 3u) {
-        // Ring [CU0/CU1] (hwDomain = 2): per-CCD tile-routed offset (0x80000233) or 0x80000210/11 RMW.
+        // Ring [CU0/CU1] (hwDomain = 2): per-CCD tile-routed offset (0x80000233) or 0x80000210/11 RMW
+        // with UFS MSR 0x620 zero-ratio fallback + UFS max restore per ELF 0x622190.
         const unsigned ccdLoops = (topo_.ccdCount > 1u) ? 2u : 1u;
         for (unsigned ccd = 0u; ccd < ccdLoops; ++ccd) {
             if (vmode == IntelVoltageMode::Offset) {
@@ -2250,16 +2437,27 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
                 if (rc != 0) { st.error = rc; return st; }
             } else {
                 const unsigned repCore = representativeCpuForCcd(topo_, ccd);
+                std::uint64_t msr620 = 0u;
+                const bool haveUfs = (deps.bus->msrRead(repCore, 0x620u, msr620) == 0);
+                const unsigned ufsMax = static_cast<unsigned>(msr620 & 0xffu);
+                const unsigned ufsMin = static_cast<unsigned>((msr620 >> 8) & 0xffu);
+                const std::uint8_t ringFallback = static_cast<std::uint8_t>(
+                    (ufsMax > 23u) ? ufsMax : ((ufsMin > 23u) ? ufsMin : 23u));
                 const std::uint32_t physId = physIdForCore(topo_, repCore);
                 const std::uint32_t tileShift = (physId & 0x1fffu) << 13;
                 rc = applyOcmbVoltageRmw(0x80000210u | tileShift,
                                          0x80000211u | tileShift,
-                                         0u, false);
+                                         ringFallback, true, true);
                 if (rc != 0) { st.error = rc; return st; }
+                if (haveUfs && ufsMax > 0u) {
+                    rc = nvlSetUfsMinMaxRatio(*deps.bus, topo_, ccd, ufsMin, ufsMax);
+                    if (rc != 0) { st.error = rc; return st; }
+                }
             }
         }
     } else {
-        // Other global domains (GT=1, GT Media=3, SA=4, IA ATOM=5, MemSS=6, Compute SAF=7, NPU=8).
+        // Other global domains (GT=1, GT Media=3, SA=4, IA ATOM=5, MemSS=6, Compute SAF=7, NPU=8):
+        // ELF 0x622190 ALWAYS masks with 0xffe000ffu (no forced bit 20).
         if (vmode == IntelVoltageMode::Offset) {
             rc = setPercoreNvlGlobalOffsetDomain(*deps.bus, topo_, offsetMvInt, hwDomain, 0u, maxOcmbPolls_);
             if (rc != 0) { st.error = rc; return st; }
@@ -2267,7 +2465,7 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
             const std::uint32_t domShift = (hwDomain & 0xfu) << 8;
             rc = applyOcmbVoltageRmw(0x80000010u | domShift,
                                      0x80000011u | domShift,
-                                     0u, false);
+                                     0u, false, false);
             if (rc != 0) { st.error = rc; return st; }
         }
     }
@@ -2284,27 +2482,72 @@ S04aStatus IntelCtl6Controller::onApplyFabric(const IntelCtl6Deps &deps,
                                               unsigned ccd0Min, unsigned ccd0Max,
                                               unsigned ccd1Min, unsigned ccd1Max,
                                               double fabricFreqMhz,
-                                              R84S04aMode mode) {
+                                              R84S04aMode mode,
+                                              bool applyVoltageRule) {
     (void)mode;
     S04aStatus st;
     if (!deps.bus) { st.error = -EINVAL; return st; }
-    if (!std::isfinite(fabricFreqMhz) || ccd0Min > ccd0Max ||
+    if (!std::isfinite(fabricFreqMhz) || fabricFreqMhz < 0.0 || ccd0Min > ccd0Max ||
         (topo_.ccdCount > 1u && ccd1Min > ccd1Max)) {
         st.error = -EINVAL;
         return st;
     }
 
-    // Verified voltage curve: 0.43352328 * freq - 327.2098889 clamped [700, 1150] mV
-    const double targetMv = clampDouble(0.43352328 * fabricFreqMhz - 327.2098889, 700.0, 1150.0);
-    const std::uint32_t vid = encodeOcmbVoltageStep(targetMv);
+    // Exact ELF intel_ctl6::apply_fabric_clicked (0x61e4a0):
+    // Per-CCD tile-routed OCMB 0x80000210/0x80000211 (CCD0 and CCD1 when ccdCount > 1),
+    // ratio floor >= ringFused + 1 (23), exact truncation (mv * 1024.0) / 1000.0 clamped
+    // [0x2cc, 0x499], mask & 0x1000ffu (clears offset bits [31:21]), and bounded 0x04/0x12 -10 retry.
+    const unsigned ringFusedPlus1 = 23u;
+    const unsigned freqRatio = static_cast<unsigned>(
+        clampDouble(std::floor(fabricFreqMhz / 100.0 + 0.5), 0.0, 255.0));
+    const unsigned targetRatio = (freqRatio < ringFusedPlus1) ? ringFusedPlus1 : freqRatio;
+    const double curveMv = fabricFreqMhz * 0.433523281072739 - 327.2098889;
+    const double clampedMv = clampDouble(curveMv, 700.0, 1150.0);
+
+    std::uint32_t baseVid = 0u;
+    if (curveMv < 700.0) {
+        baseVid = 0x2ccu;
+    } else if (curveMv > 1150.0) {
+        baseVid = 0x499u;
+    } else {
+        baseVid = static_cast<std::uint32_t>((curveMv * 1024.0) / 1000.0);
+    }
 
     R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
-    const OcmbResult rd = mb.transact(0u, 0x80000210u, 0u, true, false);
-    if (rd.error != 0) { st.error = rd.error; return st; }
+    const unsigned ccdLoops = (topo_.ccdCount > 1u) ? 2u : 1u;
+    for (unsigned ccd = 0u; ccd < ccdLoops; ++ccd) {
+        const unsigned repCore = representativeCpuForCcd(topo_, ccd);
+        const std::uint32_t physId = physIdForCore(topo_, repCore);
+        const OcmbResult rd = mb.transactNvlCore(0u, physId, 0x80000210u, 0u, true, true);
+        if (rd.error != 0) { st.error = rd.error; return st; }
 
-    const std::uint32_t next = (rd.data & ~0x000fff00u) | ((vid & 0xfffu) << 8);
-    const OcmbResult wr = mb.transact(0u, 0x80000211u, next, true, false);
-    if (wr.error != 0) { st.error = wr.error; return st; }
+        int vid = static_cast<int>(baseVid);
+        std::uint32_t next = rd.data;
+        if (applyVoltageRule) {
+            // ELF 0x61e4a0: clears offset bits [31:21] and preserves bit 20 & [7:0] via & 0x1000ffu
+            next = (next & 0x001000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+        }
+        const unsigned ccdMax = (ccd == 0u) ? ccd0Max : ccd1Max;
+        const unsigned effRatio = (ccdMax >= ringFusedPlus1) ? ccdMax : targetRatio;
+        next = (next & 0xffffff00u) | (effRatio & 0xffu);
+
+        OcmbResult wr = mb.transactNvlCore(0u, physId, 0x80000211u, next, true, true);
+        if (wr.error != 0) { st.error = wr.error; return st; }
+        for (unsigned attempt = 0u; attempt < 64u; ++attempt) {
+            if ((wr.statusByte != 0x04u && wr.statusByte != 0x12u) || vid <= 0) {
+                break;
+            }
+            vid -= 10;
+            if (vid < 0) vid = 0;
+            next = (next & 0xfff000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+            wr = mb.transactNvlCore(0u, physId, 0x80000211u, next, true, true);
+            if (wr.error != 0) { st.error = wr.error; return st; }
+        }
+        if (wr.statusByte == 0x04u || wr.statusByte == 0x12u) {
+            st.error = -EIO;
+            return st;
+        }
+    }
 
     // Raw ELF NVL_MEM_CFG::set_ufs_min_max_ratio (0x24d580): per-CCD MSR 0x620 RMW
     int rc = nvlSetUfsMinMaxRatio(*deps.bus, topo_, 0u, ccd0Min, ccd0Max);
@@ -2315,7 +2558,7 @@ S04aStatus IntelCtl6Controller::onApplyFabric(const IntelCtl6Deps &deps,
         if (rc != 0) { st.error = rc; return st; }
     }
 
-    st.opsLog.push_back("apply_fabric_mv=" + boardQtNumber(targetMv));
+    st.opsLog.push_back("apply_fabric_mv=" + boardQtNumber(clampedMv));
     st.dialogShown = true;
     st.dialogTitle = "Write";
     st.dialogBody = "Applied!";
@@ -2372,7 +2615,12 @@ S04aStatus IntelCtl6Controller::onApplyNpu(const IntelCtl6Deps &deps,
         return st;
     }
 
-    const std::uint32_t patched = (rd.data & ~0xffu) | static_cast<std::uint32_t>(ratio & 0xff);
+    // ELF 0x62a700: when upper bits [31:8] are 0, inject 0x26600 zero-VID floor template
+    const std::uint32_t upper = rd.data & 0xffffff00u;
+    std::uint32_t patched = upper | static_cast<std::uint32_t>(ratio & 0xff);
+    if (upper == 0u) {
+        patched |= 0x00026600u;
+    }
     const bool pollAfterWrite = (mode == R84S04aMode::SafeHardwareWrite);
     const OcmbResult wr = mb.transact(0u, 0x80000811u, patched, pollAfterWrite, false);
     if (!pollAfterWrite) {
@@ -2463,7 +2711,13 @@ S04aStatus IntelCtl6Controller::onLoadProfile(const IntelCtl6Deps &deps,
     rc = perCoreOverrideEnable(*deps.bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
 
-    // R8 #8: per-core wrratio(i, buf[0x26+i]) + OCMB 0x80000011/27/211
+    // ELF 0x62d720: pre-drop TRLs to 0x23 before per-core ratio/voltage restore
+    rc = writeUniformTrlMsr(*deps.bus, 0u, 0x1adu, 0x23u);
+    if (rc != 0) { st.error = rc; return st; }
+    rc = writeUniformTrlMsr(*deps.bus, 0u, 0x650u, 0x23u);
+    if (rc != 0) { st.error = rc; return st; }
+
+    // R8 #8: per-core wrratio(i, buf[0x26+i]) + OCMB 0x80000011/211/27 + per-core VF offsets
     R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
     const unsigned nCores = topo_.physicalCores > kMaxProfileCores ? static_cast<unsigned>(kMaxProfileCores)
                                                                     : topo_.physicalCores;
@@ -2478,32 +2732,54 @@ S04aStatus IntelCtl6Controller::onLoadProfile(const IntelCtl6Deps &deps,
                                                     loadedOut.perCoreOcmb0010[i], true, false);
             if (r.error != 0) { st.error = r.error; return st; }
         }
-        if (loadedOut.perCoreOcmb0026[i] != 0u) {
-            const OcmbResult r = mb.transactNvlCore(0u, physId, 0x80000027u,
-                                                    loadedOut.perCoreOcmb0026[i], true, false);
-            if (r.error != 0) { st.error = r.error; return st; }
-        }
         if (loadedOut.perCoreOcmb0210[i] != 0u) {
             const OcmbResult r = mb.transactNvlCore(0u, physId, 0x80000211u,
                                                     loadedOut.perCoreOcmb0210[i], true, false);
             if (r.error != 0) { st.error = r.error; return st; }
         }
+        if (loadedOut.perCoreOcmb0026[i] != 0u) {
+            const OcmbResult r = mb.transactNvlCore(0u, physId, 0x80000027u,
+                                                    loadedOut.perCoreOcmb0026[i], true, false);
+            if (r.error != 0) { st.error = r.error; return st; }
+        }
+        const unsigned vfCnt = loadedOut.perCoreVfCounts[i] > kMaxVfPointsPerCore
+                                   ? static_cast<unsigned>(kMaxVfPointsPerCore)
+                                   : static_cast<unsigned>(loadedOut.perCoreVfCounts[i]);
+        for (unsigned pt = 0u; pt < vfCnt; ++pt) {
+            const int offMv = static_cast<int>(loadedOut.perCoreVfOffsets[i][pt]);
+            const int code = static_cast<int>(static_cast<double>(offMv) * 1.024);
+            const std::uint32_t offBits = static_cast<std::uint32_t>(code & 0x7ff) << 21;
+            const std::uint32_t vfCmd = 0x80000011u | ((pt + 1u) << 16);
+            const OcmbResult r = mb.transactNvlCore(0u, physId, vfCmd, offBits, true, false);
+            if (r.error != 0) { st.error = r.error; return st; }
+        }
     }
 
-    // CCD0/CCD1 P & E TRLs via NVL_MEM_CFG::Set_OcTurboRatioLimits (OCMB 0x8000002b) + MSR 0x1ad/0x650
-    const std::array<std::uint8_t, 8> defaultCounts{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}};
-    rc = nvlSetOcTurboRatioLimits(*deps.bus, false, 0u, loadedOut.ccd0PTrl, defaultCounts, maxOcmbPolls_);
+    // CCD0/CCD1 P & E TRLs via NVL_MEM_CFG::Set_OcTurboRatioLimits (saved counts w/ fallback) + MSR 0x1ad/0x650
+    auto resolveCounts = [](const std::array<std::uint8_t, 8> &saved) {
+        bool anyNonZero = false;
+        for (std::uint8_t b : saved) {
+            if (b != 0u) { anyNonZero = true; break; }
+        }
+        if (anyNonZero) return saved;
+        return std::array<std::uint8_t, 8>{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}};
+    };
+    const auto p0Cnt = resolveCounts(loadedOut.ccd0PCounts);
+    const auto p1Cnt = resolveCounts(loadedOut.ccd1PCounts);
+    const auto e0Cnt = resolveCounts(loadedOut.ccd0ECounts);
+    const auto e1Cnt = resolveCounts(loadedOut.ccd1ECounts);
+    rc = nvlSetOcTurboRatioLimits(*deps.bus, false, 0u, loadedOut.ccd0PTrl, p0Cnt, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
-    rc = nvlSetOcTurboRatioLimits(*deps.bus, true, 0u, loadedOut.ccd0ETrl, defaultCounts, maxOcmbPolls_);
+    rc = nvlSetOcTurboRatioLimits(*deps.bus, true, 0u, loadedOut.ccd0ETrl, e0Cnt, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
     rc = writePacked8BytesMsr(*deps.bus, 0u, 0x1adu, loadedOut.ccd0PTrl);
     if (rc != 0) { st.error = rc; return st; }
     rc = writePacked8BytesMsr(*deps.bus, 0u, 0x650u, loadedOut.ccd0ETrl);
     if (rc != 0) { st.error = rc; return st; }
     if (topo_.ccdCount > 1u) {
-        rc = nvlSetOcTurboRatioLimits(*deps.bus, false, 1u, loadedOut.ccd1PTrl, defaultCounts, maxOcmbPolls_);
+        rc = nvlSetOcTurboRatioLimits(*deps.bus, false, 1u, loadedOut.ccd1PTrl, p1Cnt, maxOcmbPolls_);
         if (rc != 0) { st.error = rc; return st; }
-        rc = nvlSetOcTurboRatioLimits(*deps.bus, true, 1u, loadedOut.ccd1ETrl, defaultCounts, maxOcmbPolls_);
+        rc = nvlSetOcTurboRatioLimits(*deps.bus, true, 1u, loadedOut.ccd1ETrl, e1Cnt, maxOcmbPolls_);
         if (rc != 0) { st.error = rc; return st; }
     }
     if (loadedOut.ufsCcd0Max > 0u) {
@@ -2515,19 +2791,28 @@ S04aStatus IntelCtl6Controller::onLoadProfile(const IntelCtl6Deps &deps,
         if (rc != 0) { st.error = rc; return st; }
     }
 
-    // Global domain ratios (0x80000111 GT, 0x80000611 MemSS, 0x80000811 NPU)
-    if (loadedOut.gtRatio > 0u) {
-        const OcmbResult r = mb.transact(0u, 0x80000111u, loadedOut.gtRatio, true, false);
-        if (r.error != 0) { st.error = r.error; return st; }
-    }
-    if (loadedOut.memssRatio > 0u) {
-        const OcmbResult r = mb.transact(0u, 0x80000611u, loadedOut.memssRatio, true, false);
-        if (r.error != 0) { st.error = r.error; return st; }
-    }
-    if (loadedOut.npuRatio > 0u) {
-        const OcmbResult r = mb.transact(0u, 0x80000811u, loadedOut.npuRatio, true, false);
-        if (r.error != 0) { st.error = r.error; return st; }
-    }
+    // Non-destructive global domain writes (0x80000111 GT, 0x80000611 MemSS, 0x80000711 SAF, 0x80000811 NPU):
+    // When full 32-bit OCMB word has bits [31:8], write verbatim; when only low byte [7:0] is populated,
+    // RMW the live register so VID/offset bits [31:8] are NEVER wiped to 0!
+    const auto restoreGlobalOcmb = [&](std::uint32_t getCmd, std::uint32_t setCmd, std::uint32_t savedWord) -> int {
+        if (savedWord == 0u) return 0;
+        std::uint32_t payload = savedWord;
+        if ((savedWord & 0xffffff00u) == 0u) {
+            const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, false);
+            if (rd.error != 0) return rd.error;
+            payload = (rd.data & 0xffffff00u) | (savedWord & 0xffu);
+        }
+        const OcmbResult wr = mb.transact(0u, setCmd, payload, true, false);
+        return wr.error;
+    };
+    rc = restoreGlobalOcmb(0x80000110u, 0x80000111u, loadedOut.gtOcmb110);
+    if (rc != 0) { st.error = rc; return st; }
+    rc = restoreGlobalOcmb(0x80000610u, 0x80000611u, loadedOut.memssOcmb610);
+    if (rc != 0) { st.error = rc; return st; }
+    rc = restoreGlobalOcmb(0x80000710u, 0x80000711u, loadedOut.safOcmb710);
+    if (rc != 0) { st.error = rc; return st; }
+    rc = restoreGlobalOcmb(0x80000810u, 0x80000811u, loadedOut.npuOcmb810);
+    if (rc != 0) { st.error = rc; return st; }
 
     if (loadedOut.nguRatio > 0u) {
         const SetNguResult nguRes = setNguRatio(*deps.bus, true, nvlCpu_.mchbarBase(),
@@ -2535,11 +2820,37 @@ S04aStatus IntelCtl6Controller::onLoadProfile(const IntelCtl6Deps &deps,
         if (nguRes.error != 0) { st.error = nguRes.error; return st; }
     }
 
+    // 5 OCMB flag registers in exact ELF 0x62d720 order: 0x15, 0x17, 0x19, 0x1b, 0x21
+    const std::array<std::pair<std::uint32_t, std::uint32_t>, 5> kFlagWrites{{
+        {0x80000015u, loadedOut.ocmb0014},
+        {0x80000017u, loadedOut.ocmb0016},
+        {0x80000019u, loadedOut.ocmb0018},
+        {0x8000001bu, loadedOut.ocmb001a},
+        {0x80000021u, loadedOut.ocmb0020}
+    }};
+    for (const auto &fw : kFlagWrites) {
+        if (fw.second == 0u) continue;
+        const OcmbResult r = mb.transact(0u, fw.first, fw.second, true, false);
+        if (r.error != 0) { st.error = r.error; return st; }
+    }
+
+    // Ring VF offsets (Wr_VFPoint_offset_nvl domain 2)
+    const unsigned ringVfCnt = loadedOut.ringVfCount > kMaxVfPointsPerCore
+                                   ? static_cast<unsigned>(kMaxVfPointsPerCore)
+                                   : static_cast<unsigned>(loadedOut.ringVfCount);
+    for (unsigned pt = 0u; pt < ringVfCnt; ++pt) {
+        const int offMv = static_cast<int>(loadedOut.ringVfOffsets[pt]);
+        const int code = static_cast<int>(static_cast<double>(offMv) * 1.024);
+        const std::uint32_t offBits = static_cast<std::uint32_t>(code & 0x7ff) << 21;
+        const OcmbResult r = mb.transact(0u, 0x80000211u | ((pt + 1u) << 16), offBits, true, false);
+        if (r.error != 0) { st.error = r.error; return st; }
+    }
+
     // R8 #8: full OCTVB_NVL apply (set_trl -> set_percore -> Wr199)
     OctvbNvlData octvb;
     octvb.pCoreTrl.assign(loadedOut.octvbPTrl.begin(), loadedOut.octvbPTrl.end());
     octvb.eCoreTrl.assign(loadedOut.octvbETrl.begin(), loadedOut.octvbETrl.end());
-    const std::size_t octCores = nCores < 32u ? nCores : 32u;
+    const std::size_t octCores = nCores < 64u ? nCores : 64u;
     octvb.perCore.assign(loadedOut.octvbPerCore.begin(),
                          loadedOut.octvbPerCore.begin() + static_cast<std::ptrdiff_t>(octCores));
 
@@ -2553,16 +2864,25 @@ S04aStatus IntelCtl6Controller::onLoadProfile(const IntelCtl6Deps &deps,
     rc = wr199AllCores(*deps.bus, topo_.logicalCores, topRatio);
     if (rc != 0) { st.error = rc; return st; }
 
-    // Apply BCLK respecting Q03 NULL-clkgen guard
-    if (hasExtClkgen_ && deps.clkgen) {
-        if (loadedOut.cpuBclkMhz > 0.0f) {
+    // Apply BCLK: external clkgen_9595 when hasExtClkgen_ (Q03 guard), or internal Wr_ARL_Bclk (OCMB 0x22/0x23)
+    if (loadedOut.cpuBclkMhz > 0.0f) {
+        if (hasExtClkgen_ && deps.clkgen) {
             rc = deps.clkgen->applyCpuMhz(static_cast<double>(loadedOut.cpuBclkMhz));
             if (rc != 0) { st.error = rc; return st; }
+        } else if (!hasExtClkgen_) {
+            const std::uint32_t khz = static_cast<std::uint32_t>(
+                clampDouble(std::floor(static_cast<double>(loadedOut.cpuBclkMhz) * 1000.0 + 0.5),
+                            0.0, 2097151.0));
+            const OcmbResult rB = mb.transact(0u, 0x80000022u, 0u, true, false);
+            if (rB.error != 0) { st.error = rB.error; return st; }
+            const std::uint32_t nextB = (rB.data & ~0x001fffffu) | (khz & 0x001fffffu);
+            const OcmbResult wB = mb.transact(0u, 0x80000023u, nextB, true, false);
+            if (wB.error != 0) { st.error = wB.error; return st; }
         }
-        if (loadedOut.pcieBclkMhz > 0.0f) {
-            rc = deps.clkgen->applyPcieMhz(static_cast<double>(loadedOut.pcieBclkMhz));
-            if (rc != 0) { st.error = rc; return st; }
-        }
+    }
+    if (hasExtClkgen_ && deps.clkgen && loadedOut.pcieBclkMhz > 0.0f) {
+        rc = deps.clkgen->applyPcieMhz(static_cast<double>(loadedOut.pcieBclkMhz));
+        if (rc != 0) { st.error = rc; return st; }
     }
 
     st.opsLog.push_back("load_profile_nvl=applied_octvb_wrratio");
@@ -2997,16 +3317,45 @@ S04aStatus IntelCtl6Controller::onWriteSetting(const IntelCtl6Deps &deps,
         const std::uint64_t next = insertBits64(cur, entry.bitLo, entry.bitHi, val);
         rc = deps.bus->msrWrite(0u, entry.msr, next);
         if (rc != 0) { st.error = rc; return st; }
-    } else {
-        // OCMB helper setting (ICCMAX / max ratios / TVB / ring downbin)
+    } else if (settingIndex == 6u) {
+        // OCMB Max Per Core Ratio -> wrRatio(core, ratio, isNvl=true) across all physical cores
+        const std::uint8_t ratio = static_cast<std::uint8_t>(val & 0xffu);
+        for (unsigned c = 0u; c < topo_.physicalCores; ++c) {
+            const int rc = wrRatio(*deps.bus, topo_, c, ratio, true, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+    } else if (settingIndex == 7u) {
+        // OCMB Max Ring Ratio -> per-CCD tile-routed 0x80000210/0x80000211
         R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
-        const std::uint32_t getCmd = (settingIndex == 3u) ? 0x80000016u : 0x80000018u;
-        const std::uint32_t setCmd = (settingIndex == 3u) ? 0x80000017u : 0x80000019u;
-        const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, false);
+        const unsigned ccdLoops = (topo_.ccdCount > 1u) ? 2u : 1u;
+        for (unsigned ccd = 0u; ccd < ccdLoops; ++ccd) {
+            const std::uint32_t physId = physIdForCore(topo_, representativeCpuForCcd(topo_, ccd));
+            const OcmbResult rd = mb.transactNvlCore(0u, physId, entry.ocmbGetCmd, 0u, true, false);
+            if (rd.error != 0) { st.error = rd.error; return st; }
+            const std::uint32_t next = static_cast<std::uint32_t>(
+                insertBits64(rd.data, entry.bitLo, entry.bitHi, val));
+            const OcmbResult wr = mb.transactNvlCore(0u, physId, entry.ocmbSetCmd, next, true, false);
+            if (wr.error != 0) { st.error = wr.error; return st; }
+        }
+    } else {
+        // Exact OCMB opcode routing per ELF 0x6257a0 (never clobbering bit 0 of 0x80000018/19!):
+        // idx 3: 0x16/17 [9:0], idx 4: 0x16/17 [31], idx 5: 0x10/11 [7:0], idx 8: 0x510/511 [7:0],
+        // idx 14: 0x14/15 [2], idx 15: 0x18/19 [1], idx 16: 0x18/19 [3] inverted,
+        // idx 17: 0x18/19 [4], idx 18: 0x18/19 [5].
+        R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
+        const OcmbResult rd = mb.transact(0u, entry.ocmbGetCmd, 0u, true, false);
         if (rd.error != 0) { st.error = rd.error; return st; }
+        std::uint64_t fieldVal = val;
+        if (settingIndex == 4u || settingIndex == 14u || settingIndex == 15u ||
+            settingIndex == 17u || settingIndex == 18u) {
+            fieldVal = (val != 0u) ? 1u : 0u;
+        } else if (settingIndex == 16u) {
+            // ELF set_tvb_clip(val == 0): bit 3 = 1 when input == 0, bit 3 = 0 when input != 0
+            fieldVal = (val == 0u) ? 1u : 0u;
+        }
         const std::uint32_t next = static_cast<std::uint32_t>(
-            insertBits64(rd.data, entry.bitLo, entry.bitHi, val));
-        const OcmbResult wr = mb.transact(0u, setCmd, next, true, false);
+            insertBits64(rd.data, entry.bitLo, entry.bitHi, fieldVal));
+        const OcmbResult wr = mb.transact(0u, entry.ocmbSetCmd, next, true, false);
         if (wr.error != 0) { st.error = wr.error; return st; }
     }
 
@@ -3425,15 +3774,69 @@ const std::vector<const char *> &intelCtl3VoltageDomains(R84S04aMode mode) {
 }
 
 std::string serializeIntelCtl3CsvProfile(const IntelCtl3CsvProfile &p) {
+    // Exact ELF intel_ctl3::on_pushButton_11_clicked (0x5e6930):
+    // 4-byte MSB-first rows for 0x80000210 (row 11), 0x80000018 (row 12), and domains 4..8 (rows 18..22);
+    // 99999.0 sentinel prefix on Ring VF row (row 14).
     std::ostringstream os;
     os.imbue(std::locale::classic());
-    os << serializeIntelCtl2CsvProfile(p.base);
-    appendCsvRow(os, p.perCoreGranularMinusMhz);
-    appendCsvArrayRow(os, p.vLimitsMv);
-    std::vector<double> sub(5u, 0.0);
-    for (std::size_t i = 0u; i < 5u; ++i) sub[i] = static_cast<double>(p.subDomainRatios[i]);
-    appendCsvRow(os, sub);
-    // OCTVB_ARL rows: per-core (4 ints each), P-TRL (4 ints each), E-TRL (4 ints each)
+    auto appendMsb4Row = [&](std::uint32_t w) {
+        os << static_cast<unsigned>((w >> 24) & 0xffu) << ','
+           << static_cast<unsigned>((w >> 16) & 0xffu) << ','
+           << static_cast<unsigned>((w >> 8) & 0xffu) << ','
+           << static_cast<unsigned>(w & 0xffu) << '\n';
+    };
+
+    appendCsvArrayRow(os, p.base.pCoreRatios);
+    appendCsvArrayRow(os, p.base.pCoreCounts);
+    appendCsvArrayRow(os, p.base.eCoreRatios);
+    appendCsvArrayRow(os, p.base.eCoreCounts);
+    os << formatDoubleCsv(p.base.bclkMhz) << ',' << formatDoubleCsv(p.base.pcieMhz) << '\n';
+    appendCsvRow(os, p.base.perCoreRatios);
+    appendCsvRow(os, p.base.perCoreVoltagesMv);
+    appendCsvRow(os, p.base.perCoreOverrides);
+    appendCsvRow(os, p.base.perCoreOffsetsMv);
+    os << formatDoubleCsv(p.base.syncLockFlag) << '\n';
+    appendCsvArrayRow(os, p.base.cacheRatio620);
+
+    const std::uint32_t ringWord =
+        (p.ringOcmb210Dword != 0u)
+            ? p.ringOcmb210Dword
+            : ((static_cast<std::uint32_t>(clampDouble(p.base.ringOcmb210[0], 0.0, 65535.0)) & 0xffffu) |
+               ((static_cast<std::uint32_t>(clampDouble(p.base.ringOcmb210[1], 0.0, 65535.0)) & 0xffffu) << 16));
+    const std::uint32_t tvbWord =
+        (p.tvbOcmb018Dword != 0u)
+            ? p.tvbOcmb018Dword
+            : ((static_cast<std::uint32_t>(clampDouble(p.base.tvbOcmb018[0], 0.0, 65535.0)) & 0xffffu) |
+               ((static_cast<std::uint32_t>(clampDouble(p.base.tvbOcmb018[1], 0.0, 65535.0)) & 0xffffu) << 16));
+    appendMsb4Row(ringWord); // Row 11: 4 MSB-first bytes of 0x80000210
+    appendMsb4Row(tvbWord);  // Row 12: 4 MSB-first bytes of 0x80000018
+
+    appendCsvRow(os, p.base.coreVfOffsetsMv); // Row 13
+    // Row 14: Ring VF offsets prefixed with ELF 99999.0 sentinel (0x40f869f000000000)
+    std::vector<double> ringVfRow;
+    ringVfRow.reserve(1u + p.base.ringVfOffsetsMv.size());
+    ringVfRow.push_back(99999.0);
+    for (double v : p.base.ringVfOffsetsMv) ringVfRow.push_back(v);
+    appendCsvRow(os, ringVfRow);
+
+    std::vector<double> flatOctvb;
+    for (const auto &t : p.base.octvb2Tuples) {
+        for (double v : t) flatOctvb.push_back(v);
+    }
+    appendCsvRow(os, flatOctvb);              // Row 15
+    appendCsvRow(os, p.perCoreGranularMinusMhz); // Row 16
+    appendCsvArrayRow(os, p.vLimitsMv);       // Row 17
+
+    // Rows 18..22: 5 separate 4-byte MSB-first OCMB rows for ARL domains 4..8 (0x410..0x810)
+    for (std::size_t i = 0u; i < 5u; ++i) {
+        const std::uint32_t dw =
+            (p.subDomainOcmbDwords[i] != 0u)
+                ? p.subDomainOcmbDwords[i]
+                : static_cast<std::uint32_t>(p.subDomainRatios[i]);
+        appendMsb4Row(dw);
+    }
+
+    // Rows 23..25: OCTVB_ARL per-core, P-TRL, E-TRL
     auto packPairs = [](const std::vector<OctvbPointPair> &vec) {
         std::vector<double> flat;
         flat.reserve(vec.size() * 4u);
@@ -3454,21 +3857,68 @@ std::string serializeIntelCtl3CsvProfile(const IntelCtl3CsvProfile &p) {
 int parseIntelCtl3CsvProfile(const std::string &csv, IntelCtl3CsvProfile &out) {
     out = IntelCtl3CsvProfile{};
     const auto lines = splitCsvLines(csv);
-    if (lines.size() < 22u) return -EINVAL;
+    if (lines.size() < 26u) return -EINVAL;
 
-    std::ostringstream baseStream;
-    for (std::size_t i = 0u; i < 16u; ++i) baseStream << lines[i] << '\n';
-    const int rc = parseIntelCtl2CsvProfile(baseStream.str(), out.base);
-    if (rc != 0) return rc;
+    std::vector<double> row;
+    auto parseFixed = [&](std::size_t idx, double *dst, std::size_t count) -> bool {
+        if (!parseCsvDoubleRow(lines[idx], row) || row.size() != count) return false;
+        for (std::size_t i = 0u; i < count; ++i) dst[i] = row[i];
+        return true;
+    };
+    auto parseMsb4 = [&](std::size_t idx, std::uint32_t &dwordOut) -> bool {
+        if (!parseCsvDoubleRow(lines[idx], row) || row.size() != 4u) return false;
+        std::uint32_t w = 0u;
+        for (std::size_t i = 0u; i < 4u; ++i) {
+            if (!std::isfinite(row[i]) || row[i] < 0.0 || row[i] > 255.0) return false;
+            w |= (static_cast<std::uint32_t>(row[i]) & 0xffu) << ((3u - i) * 8u);
+        }
+        dwordOut = w;
+        return true;
+    };
+
+    if (!parseFixed(0u, out.base.pCoreRatios.data(), 8u)) return -EINVAL;
+    if (!parseFixed(1u, out.base.pCoreCounts.data(), 8u)) return -EINVAL;
+    if (!parseFixed(2u, out.base.eCoreRatios.data(), 8u)) return -EINVAL;
+    if (!parseFixed(3u, out.base.eCoreCounts.data(), 8u)) return -EINVAL;
+
+    if (!parseCsvDoubleRow(lines[4], row) || row.size() < 2u) return -EINVAL;
+    out.base.bclkMhz = row[0];
+    out.base.pcieMhz = row[1];
+
+    if (!parseCsvDoubleRow(lines[5], out.base.perCoreRatios)) return -EINVAL;
+    if (!parseCsvDoubleRow(lines[6], out.base.perCoreVoltagesMv)) return -EINVAL;
+    if (!parseCsvDoubleRow(lines[7], out.base.perCoreOverrides)) return -EINVAL;
+    if (!parseCsvDoubleRow(lines[8], out.base.perCoreOffsetsMv)) return -EINVAL;
+
+    if (!parseCsvDoubleRow(lines[9], row) || row.empty()) return -EINVAL;
+    out.base.syncLockFlag = row[0];
+
+    if (!parseFixed(10u, out.base.cacheRatio620.data(), 2u)) return -EINVAL;
+    if (!parseMsb4(11u, out.ringOcmb210Dword)) return -EINVAL;
+    out.base.ringOcmb210[0] = static_cast<double>(out.ringOcmb210Dword & 0xffffu);
+    out.base.ringOcmb210[1] = static_cast<double>((out.ringOcmb210Dword >> 16) & 0xffffu);
+
+    if (!parseMsb4(12u, out.tvbOcmb018Dword)) return -EINVAL;
+    out.base.tvbOcmb018[0] = static_cast<double>(out.tvbOcmb018Dword & 0xffffu);
+    out.base.tvbOcmb018[1] = static_cast<double>((out.tvbOcmb018Dword >> 16) & 0xffffu);
+
+    if (!parseCsvDoubleRow(lines[13], out.base.coreVfOffsetsMv)) return -EINVAL;
+    if (!parseCsvDoubleRow(lines[14], row) || row.empty() || row[0] != 99999.0) return -EINVAL;
+    out.base.ringVfOffsetsMv.assign(row.begin() + 1, row.end());
+
+    if (!parseCsvDoubleRow(lines[15], row) || (row.size() % 5u) != 0u) return -EINVAL;
+    for (std::size_t i = 0u; i < row.size(); i += 5u) {
+        std::array<double, 5> tup{{row[i], row[i + 1u], row[i + 2u], row[i + 3u], row[i + 4u]}};
+        out.base.octvb2Tuples.push_back(tup);
+    }
 
     if (!parseCsvDoubleRow(lines[16], out.perCoreGranularMinusMhz)) return -EINVAL;
-    std::vector<double> row;
     if (!parseCsvDoubleRow(lines[17], row) || row.size() != 7u) return -EINVAL;
     for (std::size_t i = 0u; i < 7u; ++i) out.vLimitsMv[i] = row[i];
 
-    if (!parseCsvDoubleRow(lines[18], row) || row.size() != 5u) return -EINVAL;
     for (std::size_t i = 0u; i < 5u; ++i) {
-        out.subDomainRatios[i] = static_cast<std::uint8_t>(clampDouble(row[i], 0.0, 255.0));
+        if (!parseMsb4(18u + i, out.subDomainOcmbDwords[i])) return -EINVAL;
+        out.subDomainRatios[i] = static_cast<std::uint8_t>(out.subDomainOcmbDwords[i] & 0xffu);
     }
 
     auto unpackPairs = [&](std::size_t idx, std::vector<OctvbPointPair> &dst) -> bool {
@@ -3489,9 +3939,9 @@ int parseIntelCtl3CsvProfile(const std::string &csv, IntelCtl3CsvProfile &out) {
         }
         return true;
     };
-    if (!unpackPairs(19u, out.octvbArl.perCore)) return -EINVAL;
-    if (!unpackPairs(20u, out.octvbArl.pCoreTrl)) return -EINVAL;
-    if (!unpackPairs(21u, out.octvbArl.eCoreTrl)) return -EINVAL;
+    if (!unpackPairs(23u, out.octvbArl.perCore)) return -EINVAL;
+    if (!unpackPairs(24u, out.octvbArl.pCoreTrl)) return -EINVAL;
+    if (!unpackPairs(25u, out.octvbArl.eCoreTrl)) return -EINVAL;
     return 0;
 }
 
@@ -3501,6 +3951,92 @@ IntelCtl3Controller::IntelCtl3Controller(const R8CoreTopology &topo,
     : topo_(topo),
       mchbarBase_(mchbarBase),
       maxOcmbPolls_(maxOcmbPolls == 0u ? kDefaultOcmbMaxPolls : maxOcmbPolls) {}
+
+S04aStatus IntelCtl3Controller::onApplyVoltage(R8LowLevelBus &bus,
+                                               unsigned domainIndex,
+                                               IntelVoltageMode vmode,
+                                               const std::string &voltageMvText,
+                                               R84S04aMode mode) {
+    // Exact ELF intel_ctl3::on_pushButton_clicked (0x5e2d80):
+    // ARL uses standard OCMB 0x80000X10/0x80000X11 with per-core WrmsrTx/RdmsrTx on P/E cores
+    // (NEVER NVL's 0x80000033 global offset opcode!).
+    S04aStatus st;
+    if (domainIndex >= intelCtl3VoltageDomains(mode).size()) {
+        st.error = -EINVAL;
+        return st;
+    }
+    if (trimAscii(voltageMvText).empty()) {
+        st.dialogShown = true;
+        st.dialogTitle = "Error";
+        st.dialogBody = "Nothing to Write!";
+        st.error = -EINVAL;
+        return st;
+    }
+
+    double mv = 0.0;
+    if (mode == R84S04aMode::SafeHardwareWrite) {
+        if (!parseStrictDouble(voltageMvText, mv)) { st.error = -EINVAL; return st; }
+        if (vmode == IntelVoltageMode::Offset) {
+            const double steps = mv / kOcmbVidScaleMv;
+            const double rounded = steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5);
+            if (rounded < -1024.0 || rounded > 1023.0) { st.error = -EINVAL; return st; }
+        } else if (mv < 0.0 || mv > 4000.0) {
+            st.error = -EINVAL;
+            return st;
+        }
+    } else {
+        const double rawMv = boardQtToDouble(voltageMvText);
+        mv = std::isfinite(rawMv) ? rawMv : 0.0;
+    }
+
+    R8OcmbMailbox mb(bus, maxOcmbPolls_);
+    const auto patchAndWrite = [&](unsigned cpu, std::uint32_t getCmd, std::uint32_t setCmd) -> int {
+        const OcmbResult rd = mb.transact(cpu, getCmd, 0u, true, false);
+        if (rd.error != 0) return rd.error;
+        std::uint32_t eax = rd.data;
+        if (vmode == IntelVoltageMode::Offset) {
+            const double steps = clampDouble(mv / kOcmbVidScaleMv, -1024.0, 1023.0);
+            const int off = static_cast<int>(steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5));
+            eax = (eax & ~0xffe00000u) | (static_cast<std::uint32_t>(off & 0x7ff) << 21);
+        } else {
+            const std::uint32_t vid = encodeOcmbVoltageStepTrunc(mv);
+            eax = (eax & 0xfff000ffu) | ((vid & 0xfffu) << 8);
+            if (vmode == IntelVoltageMode::Manual) eax |= 0x100000u;
+            else eax &= ~0x100000u;
+        }
+        const OcmbResult wr = mb.transact(cpu, setCmd, eax, true, false);
+        return wr.error;
+    };
+
+    const std::uint32_t hwDomain = (domainIndex <= 1u) ? 0u : (domainIndex - 1u);
+    if (domainIndex <= 1u) {
+        const int rc = perCoreOverrideEnable(bus, maxOcmbPolls_);
+        if (rc != 0) { st.error = rc; return st; }
+        const bool isPcoreMode = (domainIndex == 0u);
+        unsigned count = 0u;
+        for (unsigned c = 0u; c < topo_.physicalCores; ++c) {
+            const std::uint8_t coreType = (c < topo_.coreTypes.size()) ? topo_.coreTypes[c] : 1u;
+            if (isPcoreMode ? (coreType == 0u) : (coreType == 1u)) continue;
+            const int wrc = patchAndWrite(c, 0x80000010u, 0x80000011u);
+            if (wrc != 0) { st.error = wrc; return st; }
+            ++count;
+        }
+        st.opsLog.push_back("arl_voltage_percore=" + std::to_string(count));
+    } else {
+        const int rc = perCoreOverrideDisable(bus, maxOcmbPolls_);
+        if (rc != 0) { st.error = rc; return st; }
+        const std::uint32_t domShift = (hwDomain & 0xfu) << 8;
+        const int wrc = patchAndWrite(0u, 0x80000010u | domShift, 0x80000011u | domShift);
+        if (wrc != 0) { st.error = wrc; return st; }
+        st.opsLog.push_back("arl_voltage_domain=" + std::to_string(hwDomain));
+    }
+
+    st.dialogShown = true;
+    st.dialogTitle = "Write";
+    st.dialogBody = "Applied!";
+    st.refreshRequested = true;
+    return st;
+}
 
 S04aStatus IntelCtl3Controller::onToggleDynamicMem(R8DynamicFreqControl &dynFreq) {
     S04aStatus st;
@@ -3523,18 +4059,41 @@ S04aStatus IntelCtl3Controller::onApplyVLimits(R8LowLevelBus &bus,
                                                const std::array<std::uint32_t, 7> &vLimitsMv) {
     S04aStatus st;
     R8OcmbMailbox mb(bus, maxOcmbPolls_);
-    // 7 ARL VLimit domains: 0=PCore, 1=GT, 2=Ring, 3=SA, 4=MemSS, 5=NGU, 6=ECore
-    // Exact ELF set_max_voltage_limit (0x38db20): OCMB 0x80000028 (GET) / 0x80000029 (SET)
-    // preserving upper byte [31:24] (old & 0xff000000u) and using cvttsd2si truncation.
-    for (unsigned dom = 0u; dom < 7u; ++dom) {
-        const std::uint32_t getCmd = 0x80000028u | ((dom & 0xffu) << 8);
-        const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, false);
-        if (rd.error != 0) { st.error = rd.error; return st; }
-        const std::uint32_t encoded = encodeOcmbVLimitTrunc(vLimitsMv[dom]);
+    // Exact ELF intel_ctl3::on_pushButton_15_clicked (0x5e60d0) & Load (0x5ec449):
+    // ARL hardware VLimit domains are {0 (per-core), 1 (GT), 2 (Ring), 4 (SA), 6 (MemSS), 7 (NGU)} —
+    // NEVER dense 0..6 (domains 3 and 5 are NOT valid ARL VLimit targets!).
+    // vLimitsMv layout: [0]=PCore, [1]=GT, [2]=Ring, [3]=SA, [4]=MemSS, [5]=NGU, [6]=ECore.
+    const auto writeVLimit = [&](unsigned cpu, unsigned hwDom, std::uint32_t mv) -> int {
+        const std::uint32_t getCmd = 0x80000028u | ((hwDom & 0xffu) << 8);
+        const OcmbResult rd = mb.transact(cpu, getCmd, 0u, true, false);
+        if (rd.error != 0) return rd.error;
+        const std::uint32_t encoded = encodeOcmbVLimitTrunc(mv);
         const std::uint32_t eax = (rd.data & 0xff000000u) | (encoded & 0x00ffffffu);
-        const std::uint32_t setCmd = 0x80000029u | ((dom & 0xffu) << 8);
-        const OcmbResult wr = mb.transact(0u, setCmd, eax, true, false);
-        if (wr.error != 0) { st.error = wr.error; return st; }
+        const std::uint32_t setCmd = 0x80000029u | ((hwDom & 0xffu) << 8);
+        const OcmbResult wr = mb.transact(cpu, setCmd, eax, true, false);
+        return wr.error;
+    };
+
+    // Per-core domain 0 (P-cores use vLimitsMv[0], E-cores use vLimitsMv[6] when non-zero else vLimitsMv[0])
+    const unsigned nCores = topo_.physicalCores > 0u ? topo_.physicalCores : 1u;
+    for (unsigned c = 0u; c < nCores; ++c) {
+        const bool isE = (c < topo_.coreTypes.size()) && (topo_.coreTypes[c] == 0u);
+        const std::uint32_t mv = (isE && vLimitsMv[6] > 0u) ? vLimitsMv[6] : vLimitsMv[0];
+        const int rc = writeVLimit(c, 0u, mv);
+        if (rc != 0) { st.error = rc; return st; }
+    }
+
+    // Exact global ARL VLimit domains: {1, 2, 4, 6, 7}
+    static const std::array<std::pair<unsigned, std::size_t>, 5> kGlobalDoms{{
+        {1u, 1u}, // GT
+        {2u, 2u}, // Ring
+        {4u, 3u}, // System Agent (domain 4, NOT 3!)
+        {6u, 4u}, // MemSS (domain 6, NOT 4!)
+        {7u, 5u}  // NGU (domain 7, NOT 5!)
+    }};
+    for (const auto &kv : kGlobalDoms) {
+        const int rc = writeVLimit(0u, kv.first, vLimitsMv[kv.second]);
+        if (rc != 0) { st.error = rc; return st; }
     }
     st.dialogShown = true;
     st.dialogTitle = "Write";
@@ -3663,14 +4222,39 @@ S04aStatus IntelCtl3Controller::onLoadProfile(R8LowLevelBus &bus,
     if (vSt.error != 0) { st.error = vSt.error; return st; }
 
     // Apply sub-domains 0x411/0x511/0x611/0x711/0x811 (Q05 RUN_BUSY bit 31 fix!)
-    static const std::array<std::uint32_t, 5> kSubCmds{{0x411u, 0x511u, 0x611u, 0x711u, 0x811u}};
+    // Non-destructive RMW: when only [7:0] is populated (no saved [31:8]), RMW live OCMB GET so
+    // VID/offset bits [31:8] are NEVER wiped to 0; when full 32-bit dword is saved, write verbatim!
+    static const std::array<std::uint32_t, 5> kSubGetCmds{{0x410u, 0x510u, 0x610u, 0x710u, 0x810u}};
+    static const std::array<std::uint32_t, 5> kSubSetCmds{{0x411u, 0x511u, 0x611u, 0x711u, 0x811u}};
     const std::uint32_t runBusyMask = (mode == R84S04aMode::SafeHardwareWrite) ? 0x80000000u : 0u;
     if (runBusyMask == 0u) st.addQuirk("Q05");
     R8OcmbMailbox mb(bus, maxOcmbPolls_);
     for (std::size_t i = 0u; i < 5u; ++i) {
-        if (loadedOut.subDomainRatios[i] == 0u) continue;
-        const OcmbResult r = mb.transact(0u, runBusyMask | kSubCmds[i],
-                                         loadedOut.subDomainRatios[i], true, false);
+        const std::uint32_t savedWord = loadedOut.subDomainOcmbDwords[i];
+        if (savedWord == 0u) continue;
+        std::uint32_t payload = savedWord;
+        if ((savedWord & 0xffffff00u) == 0u) {
+            const OcmbResult rd = mb.transact(0u, runBusyMask | kSubGetCmds[i], 0u, true, false);
+            if (rd.error != 0) { st.error = rd.error; return st; }
+            payload = (rd.data & 0xffffff00u) | (savedWord & 0xffu);
+        }
+        const OcmbResult r = mb.transact(0u, runBusyMask | kSubSetCmds[i], payload, true, false);
+        if (r.error != 0) { st.error = r.error; return st; }
+    }
+
+    // Apply Ring (0x80000211) & TVB/DownBin (0x80000019) non-destructively when saved
+    if (loadedOut.ringOcmb210Dword != 0u) {
+        std::uint32_t payload = loadedOut.ringOcmb210Dword;
+        if ((payload & 0xffffff00u) == 0u) {
+            const OcmbResult rd = mb.transact(0u, 0x80000210u, 0u, true, false);
+            if (rd.error != 0) { st.error = rd.error; return st; }
+            payload = (rd.data & 0xffffff00u) | (payload & 0xffu);
+        }
+        const OcmbResult r = mb.transact(0u, 0x80000211u, payload, true, false);
+        if (r.error != 0) { st.error = r.error; return st; }
+    }
+    if (loadedOut.tvbOcmb018Dword != 0u) {
+        const OcmbResult r = mb.transact(0u, 0x80000019u, loadedOut.tvbOcmb018Dword, true, false);
         if (r.error != 0) { st.error = r.error; return st; }
     }
 
@@ -3710,199 +4294,227 @@ const std::vector<const char *> &intelCtl5VoltageDomains() {
 }
 
 const std::vector<IntelCtl5SettingEntry> &intelCtl5Domain2Catalog() {
-    // Complete 180-entry GNR-SP domain_2 catalog extracted verbatim from
-    // octool-linux/octool intel_ctl5::C1 (0x5f5aeb..0x5f6daf).
+    // Complete 192-entry (0x00..0xbf) GNR-SP domain_2 catalog extracted verbatim from
+    // octool-linux/octool intel_ctl5::C1 (0x5f5a00) and intel_ctl5::on_pushButton_4_clicked (0x603090).
+    using T = GnrSettingTransport;
+    using G = GnrTpmiGroup;
     static const std::vector<IntelCtl5SettingEntry> kCatalog = {
-        // 0..18: 19 Base settings
-        {0u,   "PL1", GnrSettingTransport::Msr, 0x610u, 0u, 14u},
-        {1u,   "PL2", GnrSettingTransport::Msr, 0x610u, 32u, 46u},
-        {2u,   "TAU", GnrSettingTransport::Msr, 0x610u, 17u, 23u},
-        {3u,   "ICCMAX", GnrSettingTransport::Ocmb, 0x80000016u, 0u, 10u},
-        {4u,   "ICCMAX Unlimit", GnrSettingTransport::Msr, 0x601u, 0u, 10u},
-        {5u,   "OCMB Max Core Ratio", GnrSettingTransport::Ocmb, 0x80000010u, 0u, 7u},
-        {6u,   "OCMB Max Per Core Ratio", GnrSettingTransport::Ocmb, 0x80000010u, 0u, 7u},
-        {7u,   "OCMB Max Ring Ratio", GnrSettingTransport::Ocmb, 0x80000210u, 0u, 7u},
-        {8u,   "OCMB Max Atom Ratio", GnrSettingTransport::Ocmb, 0x80000510u, 0u, 7u},
-        {9u,   "Min Ring Ratio", GnrSettingTransport::Msr, 0x620u, 8u, 14u},
-        {10u,  "Max Ring Ratio", GnrSettingTransport::Msr, 0x620u, 0u, 6u},
-        {11u,  "OS Max Ratio", GnrSettingTransport::Msr, 0x199u, 8u, 15u},
-        {12u,  "HWP Min Ratio", GnrSettingTransport::Msr, 0x774u, 0u, 7u},
-        {13u,  "HWP Max Ratio", GnrSettingTransport::Msr, 0x774u, 8u, 15u},
-        {14u,  "BCLK Aware", GnrSettingTransport::Ocmb, 0x80000018u, 0u, 0u},
-        {15u,  "Disable Ring DownBin", GnrSettingTransport::Ocmb, 0x80000018u, 1u, 1u},
-        {16u,  "Disable TVB Clipping", GnrSettingTransport::Ocmb, 0x80000018u, 2u, 2u},
-        {17u,  "Disable TVB V Opt", GnrSettingTransport::Ocmb, 0x80000018u, 3u, 3u},
-        {18u,  "Disable TVB Vmax Stress", GnrSettingTransport::Ocmb, 0x80000018u, 4u, 4u},
-        // 19..86: GNR-SP PCI/CSR RAPL, Dynamic Perf, IO/KTI BW, DRAM, OC, Thermtrip, MH_MAINCTL
-        {19u,  "PKG_CLMP_LIM_2", GnrSettingTransport::PciConfig32, 0xe8u, 16u, 16u},
-        {20u,  "PKG_PWR_LIM_2_EN", GnrSettingTransport::PciConfig32, 0xe8u, 15u, 15u},
-        {21u,  "PKG_PWR_LIM_2", GnrSettingTransport::PciConfig32, 0xe8u, 0u, 14u},
-        {22u,  "PKG_CLMP_LIM_1", GnrSettingTransport::PciConfig32, 0xe4u, 16u, 16u},
-        {23u,  "PKG_PWR_LIM_1_EN", GnrSettingTransport::PciConfig32, 0xe4u, 15u, 15u},
-        {24u,  "PKG_PWR_LIM_1", GnrSettingTransport::PciConfig32, 0xe4u, 0u, 14u},
-        {25u,  "DYNAMIC_PERF_POWER_CTL2_EN", GnrSettingTransport::PciConfig32, 0xd8u, 20u, 20u},
-        {26u,  "DYNAMIC_PERF_POWER_CTL1_EN", GnrSettingTransport::PciConfig32, 0xd8u, 19u, 19u},
-        {27u,  "DYNAMIC_PERF_POWER_CTL2", GnrSettingTransport::PciConfig32, 0xd8u, 8u, 15u},
-        {28u,  "DYNAMIC_PERF_POWER_CTL1", GnrSettingTransport::PciConfig32, 0xd8u, 0u, 7u},
-        {29u,  "IO_BW_PLIMIT_OVRD_ENABLE", GnrSettingTransport::PciConfig32, 0xdcu, 31u, 31u},
-        {30u,  "KTI_THRESH_2", GnrSettingTransport::PciConfig32, 0xdcu, 24u, 30u},
-        {31u,  "KTI_FLOOR_2", GnrSettingTransport::PciConfig32, 0xdcu, 16u, 23u},
-        {32u,  "KTI_THRESH_1", GnrSettingTransport::PciConfig32, 0xdcu, 8u, 15u},
-        {33u,  "KTI_FLOOR_1", GnrSettingTransport::PciConfig32, 0xdcu, 0u, 7u},
-        {34u,  "IO_THRESH_3", GnrSettingTransport::PciConfig32, 0xe0u, 24u, 31u},
-        {35u,  "IO_FLOOR_3", GnrSettingTransport::PciConfig32, 0xe0u, 16u, 23u},
-        {36u,  "IO_THRESH_2", GnrSettingTransport::PciConfig32, 0xe0u, 8u, 15u},
-        {37u,  "IO_FLOOR_2", GnrSettingTransport::PciConfig32, 0xe0u, 0u, 7u},
-        {38u,  "IO_THRESH_1", GnrSettingTransport::PciConfig32, 0xc0u, 8u, 15u},
-        {39u,  "IO_FLOOR_1", GnrSettingTransport::PciConfig32, 0xc0u, 0u, 7u},
-        {40u,  "DRAM_PP_PWR_LIM_LOCK", GnrSettingTransport::PciConfig32, 0x90u, 31u, 31u},
-        {41u,  "DRAM_CTRL_TIME_WIN", GnrSettingTransport::PciConfig32, 0x90u, 17u, 23u},
-        {42u,  "DRAM_PWR_LIM_CTRL_EN", GnrSettingTransport::PciConfig32, 0x90u, 15u, 15u},
-        {43u,  "DRAM_PP_PWR_LIM", GnrSettingTransport::PciConfig32, 0x90u, 0u, 14u},
-        {44u,  "PCT_ENABLE", GnrSettingTransport::PciConfig32, 0x94u, 0u, 0u},
-        {45u,  "OC_ENABLED", GnrSettingTransport::PciConfig32, 0x94u, 1u, 1u},
-        {46u,  "VOLTAGE_OVERCLOCK_DIS", GnrSettingTransport::PciConfig32, 0x94u, 2u, 2u},
-        {47u,  "Energy_Eff_Turbo_ENABLE", GnrSettingTransport::PciConfig32, 0x94u, 3u, 3u},
-        {48u,  "PLATFORM_RAPL_LIMIT_CFG_PLT_PWR_LIM_LOCK", GnrSettingTransport::PciConfig32, 0xa8u, 31u, 31u},
-        {49u,  "PLATFORM_RAPL_LIMIT_CFG_PTW2", GnrSettingTransport::PciConfig32, 0xa8u, 17u, 23u},
-        {50u,  "PLATFORM_RAPL_LIMIT_CFG_PLT_CLMP_LIM_2", GnrSettingTransport::PciConfig32, 0xa8u, 16u, 16u},
-        {51u,  "PLATFORM_RAPL_LIMIT_CFG_PPL2_EN", GnrSettingTransport::PciConfig32, 0xa8u, 15u, 15u},
-        {52u,  "PLATFORM_RAPL_LIMIT_CFG_PPL2", GnrSettingTransport::PciConfig32, 0xa8u, 0u, 14u},
-        {53u,  "PLATFORM_RAPL_LIMIT_CFG_PTW1", GnrSettingTransport::PciConfig32, 0xa4u, 17u, 23u},
-        {54u,  "PLATFORM_RAPL_LIMIT_CFG_PLT_CLMP_LIM_1", GnrSettingTransport::PciConfig32, 0xa4u, 16u, 16u},
-        {55u,  "PLATFORM_RAPL_LIMIT_CFG_PPL1_EN", GnrSettingTransport::PciConfig32, 0xa4u, 15u, 15u},
-        {56u,  "PLATFORM_RAPL_LIMIT_CFG_PPL1", GnrSettingTransport::PciConfig32, 0xa4u, 0u, 14u},
-        {57u,  "PLATFORM_POWER_INFO_CFG_PLT_PWR_INFO_LOCK", GnrSettingTransport::PciConfig32, 0xacu, 31u, 31u},
-        {58u,  "PLATFORM_POWER_INFO_CFG_MAX_TIME_WINDOW", GnrSettingTransport::PciConfig32, 0xacu, 16u, 22u},
-        {59u,  "PLATFORM_POWER_INFO_CFG_MAX_PPL2_VALUE", GnrSettingTransport::PciConfig32, 0xacu, 0u, 14u},
-        {60u,  "PLATFORM_POWER_INFO_CFG_MIN_PPL1_VALUE", GnrSettingTransport::PciConfig32, 0xb0u, 16u, 30u},
-        {61u,  "PLATFORM_POWER_INFO_CFG_MAX_PPL1_VALUE", GnrSettingTransport::PciConfig32, 0xb0u, 0u, 14u},
-        {62u,  "PWR_LIMIT_MISC_INFO_CFG_PBM_MINIMAL_TAU_ALLOWED", GnrSettingTransport::PciConfig32, 0xb4u, 0u, 6u},
-        {63u,  "THERMTRIP_CONFIG_CFG_MEMTRIP1_TO_XXMEMTRIP_N_EN", GnrSettingTransport::PciConfig32, 0xb8u, 2u, 2u},
-        {64u,  "THERMTRIP_CONFIG_CFG_MEMTRIP0_TO_XXMEMTRIP_N_EN", GnrSettingTransport::PciConfig32, 0xb8u, 1u, 1u},
-        {65u,  "THERMTRIP_CONFIG_CFG_memtrip_0_to_xxTHERMTRIP_N_en", GnrSettingTransport::PciConfig32, 0xb8u, 0u, 0u},
-        {66u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT_IN_TO_MEMHOT1_EN", GnrSettingTransport::PciConfig32, 0xbcu, 4u, 4u},
-        {67u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT_IN_TO_MEMHOT0_EN", GnrSettingTransport::PciConfig32, 0xbcu, 3u, 3u},
-        {68u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT_IN_EN", GnrSettingTransport::PciConfig32, 0xbcu, 2u, 2u},
-        {69u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT1_TO_MEMHOT_OUT_EN", GnrSettingTransport::PciConfig32, 0xbcu, 1u, 1u},
-        {70u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT0_TO_MEMHOT_OUT_EN", GnrSettingTransport::PciConfig32, 0xbcu, 0u, 0u},
-        {71u,  "DRAM_POWER_INFO_CFG_LOCK", GnrSettingTransport::PciConfig32, 0x98u, 31u, 31u},
-        {72u,  "DRAM_POWER_INFO_CFG_DRAM_MAX_WIN", GnrSettingTransport::PciConfig32, 0x98u, 16u, 22u},
-        {73u,  "DRAM_POWER_INFO_CFG_DRAM_MAX_PWR", GnrSettingTransport::PciConfig32, 0x98u, 0u, 14u},
-        {74u,  "DRAM_POWER_INFO_CFG_DRAM_MIN_PWR", GnrSettingTransport::PciConfig32, 0x9cu, 16u, 30u},
-        {75u,  "DRAM_POWER_INFO_CFG_DRAM_TDP", GnrSettingTransport::PciConfig32, 0x9cu, 0u, 14u},
-        {76u,  "PKG_MAX_WIN", GnrSettingTransport::Msr, 0x614u, 48u, 54u},
-        {77u,  "PKG_MAX_PWR", GnrSettingTransport::Msr, 0x614u, 32u, 46u},
-        {78u,  "PKG_TDP", GnrSettingTransport::Msr, 0x614u, 0u, 14u},
-        {79u,  "PKG_PWR_LIM_LOCK", GnrSettingTransport::Msr, 0x610u, 63u, 63u},
-        {80u,  "PKG_PWR_LIM_2_TIME", GnrSettingTransport::Msr, 0x610u, 49u, 55u},
-        {81u,  "PKG_PWR_LIM_2_EN", GnrSettingTransport::Msr, 0x610u, 47u, 47u},
-        {82u,  "PKG_PWR_LIM_2", GnrSettingTransport::Msr, 0x610u, 32u, 46u},
-        {83u,  "PKG_PWR_LIM_1_TIME", GnrSettingTransport::Msr, 0x610u, 17u, 23u},
-        {84u,  "PKG_CLMP_LIM_1", GnrSettingTransport::Msr, 0x610u, 16u, 16u},
-        {85u,  "PKG_PWR_LIM_1_EN", GnrSettingTransport::Msr, 0x610u, 15u, 15u},
-        {86u,  "PKG_PWR_LIM_1", GnrSettingTransport::Msr, 0x610u, 0u, 14u},
-        // 87..102: 16 POWER_CTL_* (MSR 0x1fc)
-        {87u,  "POWER_CTL_PCH_NEG_DISABLE", GnrSettingTransport::Msr, 0x1fcu, 35u, 35u},
-        {88u,  "POWER_CTL_LTR_IIO_DISABLE", GnrSettingTransport::Msr, 0x1fcu, 29u, 29u},
-        {89u,  "POWER_CTL_PWR_PERF_TUNING_CFG_MODE", GnrSettingTransport::Msr, 0x1fcu, 25u, 25u},
-        {90u,  "POWER_CTL_PWR_PERF_TUNING_ENABLE_DYN_SWITCHING", GnrSettingTransport::Msr, 0x1fcu, 24u, 24u},
-        {91u,  "POWER_CTL_CSTATE_PREWAKE_DISABLE", GnrSettingTransport::Msr, 0x1fcu, 30u, 30u},
-        {92u,  "POWER_CTL_DISABLE_AUTONOMOUS", GnrSettingTransport::Msr, 0x1fcu, 28u, 28u},
-        {93u,  "POWER_CTL_DISABLE_OOK", GnrSettingTransport::Msr, 0x1fcu, 27u, 27u},
-        {94u,  "POWER_CTL_DISABLE_SA_OPTIMIZATION", GnrSettingTransport::Msr, 0x1fcu, 26u, 26u},
-        {95u,  "POWER_CTL_DISABLE_RING_EE", GnrSettingTransport::Msr, 0x1fcu, 23u, 23u},
-        {96u,  "POWER_CTL_VR_THERM_ALERT_DISABLE", GnrSettingTransport::Msr, 0x1fcu, 22u, 22u},
-        {97u,  "POWER_CTL_VR_THERM_ALERT_DISABLE_LOCK", GnrSettingTransport::Msr, 0x1fcu, 21u, 21u},
-        {98u,  "POWER_CTL_RTH_DISABLE", GnrSettingTransport::Msr, 0x1fcu, 20u, 20u},
-        {99u,  "POWER_CTL_EE_TURBO_DISABLE", GnrSettingTransport::Msr, 0x1fcu, 19u, 19u},
-        {100u, "POWER_CTL_PWR_PERF_PLTFRM_OVR", GnrSettingTransport::Msr, 0x1fcu, 18u, 18u},
-        {101u, "POWER_CTL_SAPM_IMC_C2_POLICY", GnrSettingTransport::Msr, 0x1fcu, 2u, 2u},
-        {102u, "POWER_CTL_C1E_ENABLE", GnrSettingTransport::Msr, 0x1fcu, 1u, 1u},
-        // 103..112: 10 VR_MISC_CONFIG_* (MSR 0x603)
-        {103u, "VR_MISC_CONFIG_MIN_VID", GnrSettingTransport::Msr, 0x603u, 0u, 7u},
-        {104u, "VR_MISC_CONFIG_LEAK_LOAD_LINE_R", GnrSettingTransport::Msr, 0x603u, 8u, 15u},
-        {105u, "VR_MISC_CONFIG_IDLE_LOAD_LINE_R", GnrSettingTransport::Msr, 0x603u, 16u, 23u},
-        {106u, "VR_MISC_CONFIG_DYNAMIC_LOAD_LINE_R", GnrSettingTransport::Msr, 0x603u, 24u, 31u},
-        {107u, "VR_MISC_CONFIG_SLOW_SLEW_RATE_CONFIG", GnrSettingTransport::Msr, 0x603u, 32u, 33u},
-        {108u, "VR_MISC_CONFIG_IDLE_ENTRY_DECAY_ENABLE", GnrSettingTransport::Msr, 0x603u, 34u, 34u},
-        {109u, "VR_MISC_CONFIG_IDLE_ENTRY_RAMP_RATE", GnrSettingTransport::Msr, 0x603u, 35u, 38u},
-        {110u, "VR_MISC_CONFIG_IDLE_EXIT_RAMP_RATE", GnrSettingTransport::Msr, 0x603u, 39u, 42u},
-        {111u, "VR_MISC_CONFIG_IOUT_SLOPE", GnrSettingTransport::Msr, 0x603u, 43u, 52u},
-        {112u, "VR_MISC_CONFIG_IOUT_OFFSET", GnrSettingTransport::Msr, 0x603u, 53u, 60u},
-        // 113..122: 10 TPMI UFS_* (64-bit MMIO)
-        {113u, "UFS_THROTTLE_MODE", GnrSettingTransport::Mmio64, 0x1000u, 0u, 1u},
-        {114u, "UFS_EFFICIENCY_LATENCY_CTRL_RATIO", GnrSettingTransport::Mmio64, 0x1008u, 0u, 6u},
-        {115u, "UFS_EFFICIENCY_LATENCY_CTRL_LOW_THRESHOLD", GnrSettingTransport::Mmio64, 0x1008u, 8u, 14u},
-        {116u, "UFS_EFFICIENCY_LATENCY_CTRL_HIGH_THRESHOLD_ENABLE", GnrSettingTransport::Mmio64, 0x1008u, 15u, 15u},
-        {117u, "UFS_EFFICIENCY_LATENCY_CTRL_HIGH_THRESHOLD", GnrSettingTransport::Mmio64, 0x1008u, 16u, 22u},
-        {118u, "UFS_SLOPE_1", GnrSettingTransport::Mmio64, 0x1010u, 0u, 7u},
-        {119u, "UFS_BASE_1", GnrSettingTransport::Mmio64, 0x1010u, 8u, 15u},
-        {120u, "UFS_SLOPE_2", GnrSettingTransport::Mmio64, 0x1010u, 16u, 23u},
-        {121u, "UFS_BASE_2", GnrSettingTransport::Mmio64, 0x1010u, 24u, 31u},
-        {122u, "UFS_UTILIZATION_THRESHOLD", GnrSettingTransport::Mmio64, 0x1018u, 0u, 7u},
-        // 123..138: 16 TPMI SOCKET_RAPL_* (64-bit MMIO)
-        {123u, "SOCKET_RAPL_PL1_PWR_LIM", GnrSettingTransport::Mmio64, 0x2000u, 0u, 14u},
-        {124u, "SOCKET_RAPL_PL1_TIME_WINDOW", GnrSettingTransport::Mmio64, 0x2000u, 17u, 23u},
-        {125u, "SOCKET_RAPL_PL1_PWR_LIM_EN", GnrSettingTransport::Mmio64, 0x2000u, 15u, 15u},
-        {126u, "SOCKET_RAPL_PL1_LOCK", GnrSettingTransport::Mmio64, 0x2000u, 63u, 63u},
-        {127u, "SOCKET_RAPL_PL2_PWR_LIM", GnrSettingTransport::Mmio64, 0x2008u, 0u, 14u},
-        {128u, "SOCKET_RAPL_PL2_TIME_WINDOW", GnrSettingTransport::Mmio64, 0x2008u, 17u, 23u},
-        {129u, "SOCKET_RAPL_PL2_PWR_LIM_EN", GnrSettingTransport::Mmio64, 0x2008u, 15u, 15u},
-        {130u, "SOCKET_RAPL_PL2_LOCK", GnrSettingTransport::Mmio64, 0x2008u, 63u, 63u},
-        {131u, "SOCKET_RAPL_PWR_LIM", GnrSettingTransport::Mmio64, 0x2010u, 0u, 14u},
-        {132u, "SOCKET_RAPL_PWR_LIM_EN", GnrSettingTransport::Mmio64, 0x2010u, 15u, 15u},
-        {133u, "SOCKET_RAPL_LOCK", GnrSettingTransport::Mmio64, 0x2010u, 63u, 63u},
-        {134u, "SOCKET_RAPL_PL_MAX_PL1", GnrSettingTransport::Mmio64, 0x2018u, 0u, 14u},
-        {135u, "SOCKET_RAPL_PL_MIN_PL", GnrSettingTransport::Mmio64, 0x2018u, 16u, 30u},
-        {136u, "SOCKET_RAPL_PL_MAX_PL2", GnrSettingTransport::Mmio64, 0x2018u, 32u, 46u},
-        {137u, "SOCKET_RAPL_PL_MAX_TW", GnrSettingTransport::Mmio64, 0x2018u, 48u, 54u},
-        {138u, "SOCKET_RAPL_PL_LOCK", GnrSettingTransport::Mmio64, 0x2018u, 63u, 63u},
-        // 139..146: 8 TPMI DRAM_RAPL_* (64-bit MMIO)
-        {139u, "DRAM_RAPL_PL1_PWR_LIM", GnrSettingTransport::Mmio64, 0x2100u, 0u, 14u},
-        {140u, "DRAM_RAPL_PL1_TIME_WINDOW", GnrSettingTransport::Mmio64, 0x2100u, 17u, 23u},
-        {141u, "DRAM_RAPL_PL1_PWR_LIM_EN", GnrSettingTransport::Mmio64, 0x2100u, 15u, 15u},
-        {142u, "DRAM_RAPL_PL1_LOCK", GnrSettingTransport::Mmio64, 0x2100u, 63u, 63u},
-        {143u, "DRAM_RAPL_PL1_TDP", GnrSettingTransport::Mmio64, 0x2108u, 0u, 14u},
-        {144u, "DRAM_RAPL_PL1_MIN_PWR", GnrSettingTransport::Mmio64, 0x2108u, 16u, 30u},
-        {145u, "DRAM_RAPL_PL1_MAX_PWR", GnrSettingTransport::Mmio64, 0x2108u, 32u, 46u},
-        {146u, "DRAM_RAPL_PL1_MAX_TW", GnrSettingTransport::Mmio64, 0x2108u, 48u, 54u},
-        // 147..158: 12 TPMI PLATFORM_RAPL_* (64-bit MMIO)
-        {147u, "PLATFORM_RAPL_PL1_PWR_LIM", GnrSettingTransport::Mmio64, 0x2200u, 0u, 14u},
-        {148u, "PLATFORM_RAPL_PL1_TIME_WINDOW", GnrSettingTransport::Mmio64, 0x2200u, 17u, 23u},
-        {149u, "PLATFORM_RAPL_PL1_PWR_LIM_EN", GnrSettingTransport::Mmio64, 0x2200u, 15u, 15u},
-        {150u, "PLATFORM_RAPL_PL1_LOCK", GnrSettingTransport::Mmio64, 0x2200u, 63u, 63u},
-        {151u, "PLATFORM_RAPL_PL2_PWR_LIM", GnrSettingTransport::Mmio64, 0x2208u, 0u, 14u},
-        {152u, "PLATFORM_RAPL_PL2_TIME_WINDOW", GnrSettingTransport::Mmio64, 0x2208u, 17u, 23u},
-        {153u, "PLATFORM_RAPL_PL2_PWR_LIM_EN", GnrSettingTransport::Mmio64, 0x2208u, 15u, 15u},
-        {154u, "PLATFORM_RAPL_PL2_LOCK", GnrSettingTransport::Mmio64, 0x2208u, 63u, 63u},
-        {155u, "PLATFORM_RAPL_PL_MAX_PL1", GnrSettingTransport::Mmio64, 0x2210u, 0u, 14u},
-        {156u, "PLATFORM_RAPL_PL_MIN_PL", GnrSettingTransport::Mmio64, 0x2210u, 16u, 30u},
-        {157u, "PLATFORM_RAPL_PL_MAX_TW", GnrSettingTransport::Mmio64, 0x2210u, 48u, 54u},
-        {158u, "PLATFORM_RAPL_PL_LOCK", GnrSettingTransport::Mmio64, 0x2210u, 63u, 63u},
-        // 159..164: 4 PMAX_* + 2 PROCHOT_RESPONSE_* (64-bit MMIO)
-        {159u, "PMAX_VTRIP_0_OFFSET", GnrSettingTransport::Mmio64, 0x2300u, 0u, 7u},
-        {160u, "PMAX_GPIO_TRANSMITTER_ENABLE", GnrSettingTransport::Mmio64, 0x2300u, 8u, 8u},
-        {161u, "PMAX_GPIO_TRIGGER_ENABLE", GnrSettingTransport::Mmio64, 0x2300u, 9u, 9u},
-        {162u, "PMAX_DISABLE_MASK", GnrSettingTransport::Mmio64, 0x2300u, 10u, 10u},
-        {163u, "PROCHOT_RESPONSE_POWER", GnrSettingTransport::Mmio64, 0x2308u, 0u, 14u},
-        {164u, "PROCHOT_RESPONSE_LOCK", GnrSettingTransport::Mmio64, 0x2308u, 63u, 63u},
-        // 165..179: 15 SST_CP_* / SST_CLOS_CONFIG_0..3_* (64-bit MMIO)
-        {165u, "SST_CP_ENABLE", GnrSettingTransport::Mmio64, 0x3000u, 0u, 0u},
-        {166u, "SST_CP_PRIORITY_TYPE", GnrSettingTransport::Mmio64, 0x3000u, 1u, 1u},
-        {167u, "SST_CP_RESET_EXCURSION_TO_MIN", GnrSettingTransport::Mmio64, 0x3000u, 2u, 2u},
-        {168u, "SST_CLOS_CONFIG_0 PROPORTIONAL_PRIORITY", GnrSettingTransport::Mmio64, 0x3008u, 4u, 7u},
-        {169u, "SST_CLOS_CONFIG_0 MIN", GnrSettingTransport::Mmio64, 0x3008u, 8u, 15u},
-        {170u, "SST_CLOS_CONFIG_0 MAX", GnrSettingTransport::Mmio64, 0x3008u, 16u, 23u},
-        {171u, "SST_CLOS_CONFIG_1 PROPORTIONAL_PRIORITY", GnrSettingTransport::Mmio64, 0x3010u, 4u, 7u},
-        {172u, "SST_CLOS_CONFIG_1 MIN", GnrSettingTransport::Mmio64, 0x3010u, 8u, 15u},
-        {173u, "SST_CLOS_CONFIG_1 MAX", GnrSettingTransport::Mmio64, 0x3010u, 16u, 23u},
-        {174u, "SST_CLOS_CONFIG_2 PROPORTIONAL_PRIORITY", GnrSettingTransport::Mmio64, 0x3018u, 4u, 7u},
-        {175u, "SST_CLOS_CONFIG_2 MIN", GnrSettingTransport::Mmio64, 0x3018u, 8u, 15u},
-        {176u, "SST_CLOS_CONFIG_2 MAX", GnrSettingTransport::Mmio64, 0x3018u, 16u, 23u},
-        {177u, "SST_CLOS_CONFIG_3 PROPORTIONAL_PRIORITY", GnrSettingTransport::Mmio64, 0x3020u, 4u, 7u},
-        {178u, "SST_CLOS_CONFIG_3 MIN", GnrSettingTransport::Mmio64, 0x3020u, 8u, 15u},
-        {179u, "SST_CLOS_CONFIG_3 MAX", GnrSettingTransport::Mmio64, 0x3020u, 16u, 23u}
+        // 0..18 (0x00..0x12): 19 Base settings
+        {0u,   "PL1", T::Msr, 0x610u, 0u, 14u, G::None},
+        {1u,   "PL2", T::Msr, 0x610u, 32u, 46u, G::None},
+        {2u,   "TAU", T::Msr, 0x610u, 49u, 55u, G::None},
+        {3u,   "ICCMAX", T::Ocmb, 0x80000016u, 0u, 9u, G::None},
+        {4u,   "ICCMAX Unlimit", T::Ocmb, 0x80000016u, 31u, 31u, G::None},
+        {5u,   "OCMB Max Core Ratio", T::Ocmb, 0x80000010u, 0u, 7u, G::None},
+        {6u,   "OCMB Max Per Core Ratio", T::Ocmb, 0x8000001cu, 0u, 7u, G::None},
+        {7u,   "OCMB Max Ring Ratio", T::Ocmb, 0x80000210u, 0u, 7u, G::None},
+        {8u,   "OCMB Max Atom Ratio", T::Ocmb, 0x80000510u, 0u, 7u, G::None},
+        {9u,   "Min Ring Ratio", T::Msr, 0x620u, 8u, 15u, G::None},
+        {10u,  "Max Ring Ratio", T::Msr, 0x620u, 0u, 7u, G::None},
+        {11u,  "OS Max Ratio", T::Msr, 0x199u, 8u, 15u, G::None},
+        {12u,  "HWP Min Ratio", T::Msr, 0x774u, 0u, 7u, G::None},
+        {13u,  "HWP Max Ratio", T::Msr, 0x774u, 8u, 15u, G::None},
+        {14u,  "BCLK Aware", T::Ocmb, 0x80000014u, 2u, 2u, G::None},
+        {15u,  "Disable Ring DownBin", T::Ocmb, 0x80000018u, 1u, 1u, G::None},
+        {16u,  "Disable TVB Clipping", T::Ocmb, 0x80000018u, 3u, 3u, G::None},
+        {17u,  "Disable TVB V Opt", T::Ocmb, 0x80000018u, 4u, 4u, G::None},
+        {18u,  "Disable TVB Vmax Stress", T::Ocmb, 0x80000018u, 5u, 5u, G::None},
+        // 19..28 (0x13..0x1c): 10 MAXIMUS FIVR / POWER_CTL / HWP helper settings
+        {19u,  "FIVR Spread", T::Ocmb, 0x8000001au, 0u, 7u, G::None},
+        {20u,  "FIVR FSW", T::Ocmb, 0x8000001au, 8u, 15u, G::None},
+        {21u,  "IVR Faults Dis", T::Ocmb, 0x80000014u, 0u, 0u, G::None},
+        {22u,  "IVR Eff Dis", T::Ocmb, 0x80000014u, 1u, 1u, G::None},
+        {23u,  "PWR_PERF_PLTFRM_OVR", T::Msr, 0x1fcu, 18u, 18u, G::None},
+        {24u,  "EE_TURBO_DIS", T::Msr, 0x1fcu, 19u, 19u, G::None},
+        {25u,  "RTH_DIS", T::Msr, 0x1fcu, 20u, 20u, G::None},
+        {26u,  "VR_THERM_ALERT_DIS", T::Msr, 0x1fcu, 22u, 22u, G::None},
+        {27u,  "DIS_RING_EE", T::Msr, 0x1fcu, 23u, 23u, G::None},
+        {28u,  "HW_Guide_Sch", T::Msr, 0x1fcu, 30u, 30u, G::None},
+        // 29..34 (iVar34 0..5): PCI 0x178 / 0x17c PKG_PWR_LIM
+        {29u,  "PKG_CLMP_LIM_2", T::PciConfig32, 0x17cu, 16u, 16u, G::None},
+        {30u,  "PKG_PWR_LIM_2_EN", T::PciConfig32, 0x17cu, 15u, 15u, G::None},
+        {31u,  "PKG_PWR_LIM_2", T::PciConfig32, 0x17cu, 0u, 14u, G::None},
+        {32u,  "PKG_CLMP_LIM_1", T::PciConfig32, 0x178u, 16u, 16u, G::None},
+        {33u,  "PKG_PWR_LIM_1_EN", T::PciConfig32, 0x178u, 15u, 15u, G::None},
+        {34u,  "PKG_PWR_LIM_1", T::PciConfig32, 0x178u, 0u, 14u, G::None},
+        // 35..38 (iVar34 6..9): PCI 0x268 DYNAMIC_PERF_POWER_CTL
+        {35u,  "DYNAMIC_PERF_POWER_CTL2_EN", T::PciConfig32, 0x268u, 17u, 17u, G::None},
+        {36u,  "DYNAMIC_PERF_POWER_CTL1_EN", T::PciConfig32, 0x268u, 16u, 16u, G::None},
+        {37u,  "DYNAMIC_PERF_POWER_CTL2", T::PciConfig32, 0x268u, 18u, 31u, G::None},
+        {38u,  "DYNAMIC_PERF_POWER_CTL1", T::PciConfig32, 0x268u, 0u, 7u, G::None},
+        // 39..49 (iVar34 10..20): PCI 0x270 IO_BW / KTI
+        {39u,  "IO_BW_PLIMIT_OVRD_ENABLE", T::PciConfig32, 0x270u, 31u, 31u, G::None},
+        {40u,  "KTI_THRESH_2", T::PciConfig32, 0x270u, 27u, 29u, G::None},
+        {41u,  "KTI_FLOOR_2", T::PciConfig32, 0x270u, 24u, 26u, G::None},
+        {42u,  "KTI_THRESH_1", T::PciConfig32, 0x270u, 21u, 23u, G::None},
+        {43u,  "KTI_FLOOR_1", T::PciConfig32, 0x270u, 18u, 20u, G::None},
+        {44u,  "IO_THRESH_3", T::PciConfig32, 0x270u, 15u, 17u, G::None},
+        {45u,  "IO_FLOOR_3", T::PciConfig32, 0x270u, 12u, 14u, G::None},
+        {46u,  "IO_THRESH_2", T::PciConfig32, 0x270u, 9u, 11u, G::None},
+        {47u,  "IO_FLOOR_2", T::PciConfig32, 0x270u, 6u, 8u, G::None},
+        {48u,  "IO_THRESH_1", T::PciConfig32, 0x270u, 3u, 5u, G::None},
+        {49u,  "IO_FLOOR_1", T::PciConfig32, 0x270u, 0u, 2u, G::None},
+        // 50..53 (iVar34 21..24): PCI 0x278 / 0x27c DRAM_PP_PWR_LIM
+        {50u,  "DRAM_PP_PWR_LIM_LOCK", T::PciConfig32, 0x27cu, 31u, 31u, G::None},
+        {51u,  "DRAM_CTRL_TIME_WIN", T::PciConfig32, 0x278u, 17u, 21u, G::None},
+        {52u,  "DRAM_PWR_LIM_CTRL_EN", T::PciConfig32, 0x278u, 15u, 15u, G::None},
+        {53u,  "DRAM_PP_PWR_LIM", T::PciConfig32, 0x278u, 0u, 14u, G::None},
+        // 54..57 (iVar34 25..28): PCI 0x294 PCT / OC
+        {54u,  "PCT_ENABLE", T::PciConfig32, 0x294u, 29u, 29u, G::None},
+        {55u,  "OC_ENABLED", T::PciConfig32, 0x294u, 28u, 28u, G::None},
+        {56u,  "VOLTAGE_OVERCLOCK_DIS", T::PciConfig32, 0x294u, 27u, 27u, G::None},
+        {57u,  "Energy_Eff_Turbo_ENABLE", T::PciConfig32, 0x294u, 26u, 26u, G::None},
+        // 58..66 (iVar34 29..37): PCI 0x308 / 0x30c PLATFORM_RAPL_LIMIT_CFG
+        {58u,  "PLATFORM_RAPL_LIMIT_CFG_PLT_PWR_LIM_LOCK", T::PciConfig32, 0x30cu, 31u, 31u, G::None},
+        {59u,  "PLATFORM_RAPL_LIMIT_CFG_PTW2", T::PciConfig32, 0x30cu, 17u, 23u, G::None},
+        {60u,  "PLATFORM_RAPL_LIMIT_CFG_PLT_CLMP_LIM_2", T::PciConfig32, 0x30cu, 16u, 16u, G::None},
+        {61u,  "PLATFORM_RAPL_LIMIT_CFG_PPL2_EN", T::PciConfig32, 0x30cu, 15u, 15u, G::None},
+        {62u,  "PLATFORM_RAPL_LIMIT_CFG_PPL2", T::PciConfig32, 0x30cu, 0u, 14u, G::None},
+        {63u,  "PLATFORM_RAPL_LIMIT_CFG_PTW1", T::PciConfig32, 0x308u, 17u, 23u, G::None},
+        {64u,  "PLATFORM_RAPL_LIMIT_CFG_PLT_CLMP_LIM_1", T::PciConfig32, 0x308u, 16u, 16u, G::None},
+        {65u,  "PLATFORM_RAPL_LIMIT_CFG_PPL1_EN", T::PciConfig32, 0x308u, 15u, 15u, G::None},
+        {66u,  "PLATFORM_RAPL_LIMIT_CFG_PPL1", T::PciConfig32, 0x308u, 0u, 14u, G::None},
+        // 67..71 (iVar34 38..42): PCI 0x310 / 0x314 PLATFORM_POWER_INFO_CFG
+        {67u,  "PLATFORM_POWER_INFO_CFG_PLT_PWR_INFO_LOCK", T::PciConfig32, 0x314u, 31u, 31u, G::None},
+        {68u,  "PLATFORM_POWER_INFO_CFG_MAX_TIME_WINDOW", T::PciConfig32, 0x314u, 16u, 22u, G::None},
+        {69u,  "PLATFORM_POWER_INFO_CFG_MAX_PPL2_VALUE", T::PciConfig32, 0x314u, 0u, 16u, G::None},
+        {70u,  "PLATFORM_POWER_INFO_CFG_MIN_PPL1_VALUE", T::PciConfig32, 0x310u, 16u, 30u, G::None},
+        {71u,  "PLATFORM_POWER_INFO_CFG_MAX_PPL1_VALUE", T::PciConfig32, 0x310u, 0u, 16u, G::None},
+        // 72 (iVar34 43): PCI 0x43c
+        {72u,  "PWR_LIMIT_MISC_INFO_CFG_PBM_MINIMAL_TAU_ALLOWED", T::PciConfig32, 0x43cu, 15u, 21u, G::None},
+        // 73..75 (iVar34 44..46): PCI 0x4e0 THERMTRIP_CONFIG_CFG
+        {73u,  "THERMTRIP_CONFIG_CFG_MEMTRIP1_TO_XXMEMTRIP_N_EN", T::PciConfig32, 0x4e0u, 7u, 7u, G::None},
+        {74u,  "THERMTRIP_CONFIG_CFG_MEMTRIP0_TO_XXMEMTRIP_N_EN", T::PciConfig32, 0x4e0u, 6u, 6u, G::None},
+        {75u,  "THERMTRIP_CONFIG_CFG_memtrip_0_to_xxTHERMTRIP_N_en", T::PciConfig32, 0x4e0u, 4u, 4u, G::None},
+        // 76..80 (iVar34 47..51): PCI 0x520 MH_MAINCTL_CFG
+        {76u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT_IN_TO_MEMHOT1_EN", T::PciConfig32, 0x520u, 28u, 28u, G::None},
+        {77u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT_IN_TO_MEMHOT0_EN", T::PciConfig32, 0x520u, 27u, 27u, G::None},
+        {78u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT_IN_EN", T::PciConfig32, 0x520u, 26u, 26u, G::None},
+        {79u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT1_TO_MEMHOT_OUT_EN", T::PciConfig32, 0x520u, 25u, 25u, G::None},
+        {80u,  "MH_MAINCTL_CFG_UNIDIR_MEMHOT0_TO_MEMHOT_OUT_EN", T::PciConfig32, 0x520u, 24u, 24u, G::None},
+        // 81..85 (iVar34 52..56): PCI 0x550 / 0x554 DRAM_POWER_INFO_CFG
+        {81u,  "DRAM_POWER_INFO_CFG_LOCK", T::PciConfig32, 0x554u, 31u, 31u, G::None},
+        {82u,  "DRAM_POWER_INFO_CFG_DRAM_MAX_WIN", T::PciConfig32, 0x554u, 16u, 22u, G::None},
+        {83u,  "DRAM_POWER_INFO_CFG_DRAM_MAX_PWR", T::PciConfig32, 0x554u, 0u, 14u, G::None},
+        {84u,  "DRAM_POWER_INFO_CFG_DRAM_MIN_PWR", T::PciConfig32, 0x550u, 16u, 30u, G::None},
+        {85u,  "DRAM_POWER_INFO_CFG_DRAM_TDP", T::PciConfig32, 0x550u, 0u, 14u, G::None},
+        // 86..88 (iVar34 57..59): PCI 0x110 / 0x114 PKG_POWER_SKU
+        {86u,  "PKG_MAX_WIN", T::PciConfig32, 0x114u, 16u, 22u, G::None},
+        {87u,  "PKG_MAX_PWR", T::PciConfig32, 0x114u, 0u, 14u, G::None},
+        {88u,  "PKG_TDP", T::PciConfig32, 0x110u, 0u, 14u, G::None},
+        // 89..97 (iVar34 60..68): PCI 0x178 / 0x17c PKG_PWR_LIM (full 9-field set)
+        {89u,  "PKG_PWR_LIM_LOCK", T::PciConfig32, 0x17cu, 31u, 31u, G::None},
+        {90u,  "PKG_PWR_LIM_2_TIME", T::PciConfig32, 0x17cu, 17u, 21u, G::None},
+        {91u,  "PKG_CLMP_LIM_2", T::PciConfig32, 0x17cu, 16u, 16u, G::None},
+        {92u,  "PKG_PWR_LIM_2_EN", T::PciConfig32, 0x17cu, 15u, 15u, G::None},
+        {93u,  "PKG_PWR_LIM_2", T::PciConfig32, 0x17cu, 0u, 14u, G::None},
+        {94u,  "PKG_PWR_LIM_1_TIME", T::PciConfig32, 0x178u, 17u, 21u, G::None},
+        {95u,  "PKG_CLMP_LIM_1", T::PciConfig32, 0x178u, 16u, 16u, G::None},
+        {96u,  "PKG_PWR_LIM_1_EN", T::PciConfig32, 0x178u, 15u, 15u, G::None},
+        {97u,  "PKG_PWR_LIM_1", T::PciConfig32, 0x178u, 0u, 14u, G::None},
+        // 98..113 (iVar34 69..84): 16 POWER_CTL_* (MSR 0x1fc, exact bits from ELF 0x603090)
+        {98u,  "POWER_CTL_PCH_NEG_DISABLE", T::Msr, 0x1fcu, 36u, 36u, G::None},
+        {99u,  "POWER_CTL_LTR_IIO_DISABLE", T::Msr, 0x1fcu, 35u, 35u, G::None},
+        {100u, "POWER_CTL_PWR_PERF_TUNING_CFG_MODE", T::Msr, 0x1fcu, 34u, 34u, G::None},
+        {101u, "POWER_CTL_PWR_PERF_TUNING_ENABLE_DYN_SWITCHING", T::Msr, 0x1fcu, 33u, 33u, G::None},
+        {102u, "POWER_CTL_CSTATE_PREWAKE_DISABLE", T::Msr, 0x1fcu, 30u, 30u, G::None},
+        {103u, "POWER_CTL_DISABLE_AUTONOMOUS", T::Msr, 0x1fcu, 28u, 28u, G::None},
+        {104u, "POWER_CTL_DISABLE_OOK", T::Msr, 0x1fcu, 27u, 27u, G::None},
+        {105u, "POWER_CTL_DISABLE_SA_OPTIMIZATION", T::Msr, 0x1fcu, 26u, 26u, G::None},
+        {106u, "POWER_CTL_DISABLE_RING_EE", T::Msr, 0x1fcu, 25u, 25u, G::None},
+        {107u, "POWER_CTL_VR_THERM_ALERT_DISABLE", T::Msr, 0x1fcu, 24u, 24u, G::None},
+        {108u, "POWER_CTL_VR_THERM_ALERT_DISABLE_LOCK", T::Msr, 0x1fcu, 23u, 23u, G::None},
+        {109u, "POWER_CTL_RTH_DISABLE", T::Msr, 0x1fcu, 20u, 20u, G::None},
+        {110u, "POWER_CTL_EE_TURBO_DISABLE", T::Msr, 0x1fcu, 19u, 19u, G::None},
+        {111u, "POWER_CTL_PWR_PERF_PLTFRM_OVR", T::Msr, 0x1fcu, 18u, 18u, G::None},
+        {112u, "POWER_CTL_SAPM_IMC_C2_POLICY", T::Msr, 0x1fcu, 2u, 2u, G::None},
+        {113u, "POWER_CTL_C1E_ENABLE", T::Msr, 0x1fcu, 1u, 1u, G::None},
+        // 114..123 (iVar34 85..94): 10 VR_MISC_CONFIG_* (MSR 0x603)
+        {114u, "VR_MISC_CONFIG_MIN_VID", T::Msr, 0x603u, 0u, 7u, G::None},
+        {115u, "VR_MISC_CONFIG_LEAK_LOAD_LINE_R", T::Msr, 0x603u, 8u, 15u, G::None},
+        {116u, "VR_MISC_CONFIG_IDLE_LOAD_LINE_R", T::Msr, 0x603u, 16u, 23u, G::None},
+        {117u, "VR_MISC_CONFIG_DYNAMIC_LOAD_LINE_R", T::Msr, 0x603u, 24u, 31u, G::None},
+        {118u, "VR_MISC_CONFIG_SLOW_SLEW_RATE_CONFIG", T::Msr, 0x603u, 32u, 33u, G::None},
+        {119u, "VR_MISC_CONFIG_IDLE_ENTRY_DECAY_ENABLE", T::Msr, 0x603u, 34u, 34u, G::None},
+        {120u, "VR_MISC_CONFIG_IDLE_ENTRY_RAMP_RATE", T::Msr, 0x603u, 35u, 38u, G::None},
+        {121u, "VR_MISC_CONFIG_IDLE_EXIT_RAMP_RATE", T::Msr, 0x603u, 39u, 42u, G::None},
+        {122u, "VR_MISC_CONFIG_IOUT_SLOPE", T::Msr, 0x603u, 43u, 52u, G::None},
+        {123u, "VR_MISC_CONFIG_IOUT_OFFSET", T::Msr, 0x603u, 53u, 60u, G::None},
+        // 124..133 (iVar34 95..104): 10 TPMI UFS_* (64-bit MMIO at ufsBase + dieOff + 0x08/0x10/0x18)
+        {124u, "UFS_THROTTLE_MODE", T::Mmio64, 0x08u, 0u, 1u, G::Ufs},
+        {125u, "UFS_EFFICIENCY_LATENCY_CTRL_RATIO", T::Mmio64, 0x08u, 8u, 14u, G::Ufs},
+        {126u, "UFS_EFFICIENCY_LATENCY_CTRL_LOW_THRESHOLD", T::Mmio64, 0x08u, 16u, 22u, G::Ufs},
+        {127u, "UFS_EFFICIENCY_LATENCY_CTRL_HIGH_THRESHOLD_ENABLE", T::Mmio64, 0x08u, 23u, 23u, G::Ufs},
+        {128u, "UFS_EFFICIENCY_LATENCY_CTRL_HIGH_THRESHOLD", T::Mmio64, 0x08u, 24u, 30u, G::Ufs},
+        {129u, "UFS_SLOPE_1", T::Mmio64, 0x10u, 0u, 7u, G::Ufs},
+        {130u, "UFS_BASE_1", T::Mmio64, 0x10u, 8u, 15u, G::Ufs},
+        {131u, "UFS_SLOPE_2", T::Mmio64, 0x18u, 0u, 7u, G::Ufs},
+        {132u, "UFS_BASE_2", T::Mmio64, 0x18u, 8u, 15u, G::Ufs},
+        {133u, "UFS_UTILIZATION_THRESHOLD", T::Mmio64, 0x18u, 16u, 23u, G::Ufs},
+        // 134..149 (iVar34 105..120): 16 TPMI SOCKET_RAPL_* (raplBase + 0x10/0x18/0x28/0x48)
+        {134u, "SOCKET_RAPL_PL1_PWR_LIM", T::Mmio64, 0x10u, 0u, 17u, G::Rapl},
+        {135u, "SOCKET_RAPL_PL1_TIME_WINDOW", T::Mmio64, 0x10u, 18u, 24u, G::Rapl},
+        {136u, "SOCKET_RAPL_PL1_PWR_LIM_EN", T::Mmio64, 0x10u, 62u, 62u, G::Rapl},
+        {137u, "SOCKET_RAPL_PL1_LOCK", T::Mmio64, 0x10u, 63u, 63u, G::Rapl},
+        {138u, "SOCKET_RAPL_PL2_PWR_LIM", T::Mmio64, 0x18u, 0u, 17u, G::Rapl},
+        {139u, "SOCKET_RAPL_PL2_TIME_WINDOW", T::Mmio64, 0x18u, 18u, 24u, G::Rapl},
+        {140u, "SOCKET_RAPL_PL2_PWR_LIM_EN", T::Mmio64, 0x18u, 62u, 62u, G::Rapl},
+        {141u, "SOCKET_RAPL_PL2_LOCK", T::Mmio64, 0x18u, 63u, 63u, G::Rapl},
+        {142u, "SOCKET_RAPL_PWR_LIM", T::Mmio64, 0x28u, 0u, 17u, G::Rapl},
+        {143u, "SOCKET_RAPL_PWR_LIM_EN", T::Mmio64, 0x28u, 62u, 62u, G::Rapl},
+        {144u, "SOCKET_RAPL_LOCK", T::Mmio64, 0x28u, 63u, 63u, G::Rapl},
+        {145u, "SOCKET_RAPL_PL_MAX_PL1", T::Mmio64, 0x48u, 0u, 17u, G::Rapl},
+        {146u, "SOCKET_RAPL_PL_MIN_PL", T::Mmio64, 0x48u, 18u, 35u, G::Rapl},
+        {147u, "SOCKET_RAPL_PL_MAX_PL2", T::Mmio64, 0x48u, 36u, 53u, G::Rapl},
+        {148u, "SOCKET_RAPL_PL_MAX_TW", T::Mmio64, 0x48u, 54u, 60u, G::Rapl},
+        {149u, "SOCKET_RAPL_PL_LOCK", T::Mmio64, 0x48u, 63u, 63u, G::Rapl},
+        // 150..158 (iVar34 121..129): 9 TPMI DRAM_RAPL_* (raplBase + 0x90 / 0xc8)
+        {150u, "DRAM_RAPL_PL1_PWR_LIM", T::Mmio64, 0x90u, 0u, 17u, G::Rapl},
+        {151u, "DRAM_RAPL_PL1_TIME_WINDOW", T::Mmio64, 0x90u, 18u, 24u, G::Rapl},
+        {152u, "DRAM_RAPL_PL1_PWR_LIM_EN", T::Mmio64, 0x90u, 62u, 62u, G::Rapl},
+        {153u, "DRAM_RAPL_PL1_LOCK", T::Mmio64, 0x90u, 63u, 63u, G::Rapl},
+        {154u, "DRAM_RAPL_PL1_TDP", T::Mmio64, 0xc8u, 0u, 17u, G::Rapl},
+        {155u, "DRAM_RAPL_PL1_MIN_PWR", T::Mmio64, 0xc8u, 18u, 35u, G::Rapl},
+        {156u, "DRAM_RAPL_PL1_MAX_PWR", T::Mmio64, 0xc8u, 36u, 53u, G::Rapl},
+        {157u, "DRAM_RAPL_PL1_MAX_TW", T::Mmio64, 0xc8u, 54u, 60u, G::Rapl},
+        {158u, "DRAM_RAPL_PL1_LOCK", T::Mmio64, 0xc8u, 63u, 63u, G::Rapl},
+        // 159..170 (iVar34 130..141): 12 TPMI PLATFORM_RAPL_* (raplBase + 0x110/0x118/0x148)
+        {159u, "PLATFORM_RAPL_PL1_PWR_LIM", T::Mmio64, 0x110u, 0u, 17u, G::Rapl},
+        {160u, "PLATFORM_RAPL_PL1_TIME_WINDOW", T::Mmio64, 0x110u, 18u, 24u, G::Rapl},
+        {161u, "PLATFORM_RAPL_PL1_PWR_LIM_EN", T::Mmio64, 0x110u, 62u, 62u, G::Rapl},
+        {162u, "PLATFORM_RAPL_PL1_LOCK", T::Mmio64, 0x110u, 63u, 63u, G::Rapl},
+        {163u, "PLATFORM_RAPL_PL2_PWR_LIM", T::Mmio64, 0x118u, 0u, 17u, G::Rapl},
+        {164u, "PLATFORM_RAPL_PL2_TIME_WINDOW", T::Mmio64, 0x118u, 18u, 24u, G::Rapl},
+        {165u, "PLATFORM_RAPL_PL2_PWR_LIM_EN", T::Mmio64, 0x118u, 62u, 62u, G::Rapl},
+        {166u, "PLATFORM_RAPL_PL2_LOCK", T::Mmio64, 0x118u, 63u, 63u, G::Rapl},
+        {167u, "PLATFORM_RAPL_PL_MAX_PL1", T::Mmio64, 0x148u, 0u, 17u, G::Rapl},
+        {168u, "PLATFORM_RAPL_PL_MIN_PL", T::Mmio64, 0x148u, 18u, 35u, G::Rapl},
+        {169u, "PLATFORM_RAPL_PL_MAX_TW", T::Mmio64, 0x148u, 54u, 60u, G::Rapl},
+        {170u, "PLATFORM_RAPL_PL_LOCK", T::Mmio64, 0x148u, 63u, 63u, G::Rapl},
+        // 171..174 (iVar34 142..145): 4 TPMI PMAX_* (pmaxBase + dieOff + 0x08, dies 0..1)
+        {171u, "PMAX_VTRIP_0_OFFSET", T::Mmio64, 0x08u, 0u, 6u, G::Pmax},
+        {172u, "PMAX_GPIO_TRANSMITTER_ENABLE", T::Mmio64, 0x08u, 8u, 8u, G::Pmax},
+        {173u, "PMAX_GPIO_TRIGGER_ENABLE", T::Mmio64, 0x08u, 9u, 9u, G::Pmax},
+        {174u, "PMAX_DISABLE_MASK", T::Mmio64, 0x08u, 10u, 11u, G::Pmax},
+        // 175..176 (iVar34 146..147): 2 TPMI PROCHOT_RESPONSE_* (prochotBase + 0x10)
+        {175u, "PROCHOT_RESPONSE_POWER", T::Mmio64, 0x10u, 0u, 14u, G::Prochot},
+        {176u, "PROCHOT_RESPONSE_LOCK", T::Mmio64, 0x10u, 63u, 63u, G::Prochot},
+        // 177..191 (iVar34 148..162): 15 TPMI SST_CP_* / SST_CLOS_CONFIG_0..3_* (sstBase + dieOff + 0x08..0x30)
+        {177u, "SST_CP_ENABLE", T::Mmio64, 0x08u, 0u, 0u, G::Sst},
+        {178u, "SST_CP_PRIORITY_TYPE", T::Mmio64, 0x08u, 1u, 1u, G::Sst},
+        {179u, "SST_CP_RESET_EXCURSION_TO_MIN", T::Mmio64, 0x08u, 2u, 5u, G::Sst},
+        {180u, "SST_CLOS_CONFIG_0 PROPORTIONAL_PRIORITY", T::Mmio64, 0x18u, 4u, 7u, G::Sst},
+        {181u, "SST_CLOS_CONFIG_0 MIN", T::Mmio64, 0x18u, 8u, 15u, G::Sst},
+        {182u, "SST_CLOS_CONFIG_0 MAX", T::Mmio64, 0x18u, 16u, 23u, G::Sst},
+        {183u, "SST_CLOS_CONFIG_1 PROPORTIONAL_PRIORITY", T::Mmio64, 0x20u, 4u, 7u, G::Sst},
+        {184u, "SST_CLOS_CONFIG_1 MIN", T::Mmio64, 0x20u, 8u, 15u, G::Sst},
+        {185u, "SST_CLOS_CONFIG_1 MAX", T::Mmio64, 0x20u, 16u, 23u, G::Sst},
+        {186u, "SST_CLOS_CONFIG_2 PROPORTIONAL_PRIORITY", T::Mmio64, 0x28u, 4u, 7u, G::Sst},
+        {187u, "SST_CLOS_CONFIG_2 MIN", T::Mmio64, 0x28u, 8u, 15u, G::Sst},
+        {188u, "SST_CLOS_CONFIG_2 MAX", T::Mmio64, 0x28u, 16u, 23u, G::Sst},
+        {189u, "SST_CLOS_CONFIG_3 PROPORTIONAL_PRIORITY", T::Mmio64, 0x30u, 4u, 7u, G::Sst},
+        {190u, "SST_CLOS_CONFIG_3 MIN", T::Mmio64, 0x30u, 8u, 15u, G::Sst},
+        {191u, "SST_CLOS_CONFIG_3 MAX", T::Mmio64, 0x30u, 16u, 23u, G::Sst}
     };
     return kCatalog;
 }
@@ -4029,13 +4641,252 @@ IntelCtl5Controller::IntelCtl5Controller(const R8CoreTopology &topo,
     : topo_(topo),
       tpmiMmioBase_(tpmiMmioBase),
       maxOcmbPolls_(maxOcmbPolls == 0u ? kDefaultOcmbMaxPolls : maxOcmbPolls) {
+    tpmiLayout_.tpmiBarBase = tpmiMmioBase_;
     coresWidget_.initialize(topo_.physicalCores, 0, &topo_);
     left_.spLabel = "Overall SP: " + std::to_string(topo_.overallSp);
 }
 
+S04aStatus IntelCtl5Controller::onApplyVoltage(R8LowLevelBus &bus,
+                                               unsigned domainIndex,
+                                               IntelVoltageMode vmode,
+                                               const std::string &voltageMvText,
+                                               R84S04aMode mode) {
+    // Exact ELF intel_ctl5::on_pushButton_clicked (0x600980):
+    // GNR-SP domains 0..9 with tile physId << 13, exact truncation VID, bounded 0x04/0x12 retry,
+    // and Ring UFS restore via TPMI UFS MMIO.
+    S04aStatus st;
+    if (domainIndex >= intelCtl5VoltageDomains().size()) {
+        st.error = -EINVAL;
+        return st;
+    }
+    if (trimAscii(voltageMvText).empty()) {
+        st.dialogShown = true;
+        st.dialogTitle = "Error";
+        st.dialogBody = "Nothing to Write!";
+        st.error = -EINVAL;
+        return st;
+    }
+
+    double mv = 0.0;
+    if (mode == R84S04aMode::SafeHardwareWrite) {
+        if (!parseStrictDouble(voltageMvText, mv)) { st.error = -EINVAL; return st; }
+        if (vmode == IntelVoltageMode::Offset) {
+            const double steps = mv / kOcmbVidScaleMv;
+            const double rounded = steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5);
+            if (rounded < -1024.0 || rounded > 1023.0) { st.error = -EINVAL; return st; }
+        } else if (mv < 0.0 || mv > 4000.0) {
+            st.error = -EINVAL;
+            return st;
+        }
+    } else {
+        const double rawMv = boardQtToDouble(voltageMvText);
+        mv = std::isfinite(rawMv) ? rawMv : 0.0;
+    }
+
+    int rc = perCoreOverrideEnable(bus, maxOcmbPolls_);
+    if (rc != 0) { st.error = rc; return st; }
+
+    R8OcmbMailbox mb(bus, maxOcmbPolls_);
+    const auto applyTileRmw = [&](std::uint32_t getCmd, std::uint32_t setCmd) -> int {
+        const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, true);
+        if (rd.error != 0) return rd.error;
+        std::uint32_t eax = rd.data;
+        int vid = 0;
+        if (vmode == IntelVoltageMode::Offset) {
+            const double steps = clampDouble(mv / kOcmbVidScaleMv, -1024.0, 1023.0);
+            const int off = static_cast<int>(steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5));
+            eax = (eax & ~0xffe00000u) | (static_cast<std::uint32_t>(off & 0x7ff) << 21);
+        } else {
+            vid = static_cast<int>(encodeOcmbVoltageStepTrunc(mv));
+            eax = (eax & 0xfff000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+            if (vmode == IntelVoltageMode::Manual) eax |= 0x100000u;
+            else eax &= ~0x100000u;
+        }
+        OcmbResult wr = mb.transact(0u, setCmd, eax, true, true);
+        if (wr.error != 0) return wr.error;
+        for (unsigned attempt = 0u; attempt < 64u; ++attempt) {
+            if ((wr.statusByte != 0x04u && wr.statusByte != 0x12u) ||
+                vmode == IntelVoltageMode::Offset || vid <= 0) {
+                break;
+            }
+            vid -= 10;
+            if (vid < 0) vid = 0;
+            eax = (eax & 0xfff000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+            wr = mb.transact(0u, setCmd, eax, true, true);
+            if (wr.error != 0) return wr.error;
+        }
+        if (wr.statusByte == 0x04u || wr.statusByte == 0x12u) return -EIO;
+        return 0;
+    };
+
+    if (domainIndex == 0u) {
+        for (unsigned c = 0u; c < topo_.physicalCores; ++c) {
+            const std::uint32_t tileShift = (physIdForCore(topo_, c) & 0x1fffu) << 13;
+            rc = applyTileRmw(0x80000010u | tileShift, 0x80000011u | tileShift);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+    } else if (domainIndex == 2u) {
+        const unsigned cuCount = (tpmiLayout_.computeDieCount > 3u) ? 3u : tpmiLayout_.computeDieCount;
+        const unsigned loops = (cuCount == 0u) ? 1u : cuCount;
+        for (unsigned cu = 0u; cu < loops; ++cu) {
+            const unsigned repCore = representativeCpuForCcd(topo_, cu);
+            const std::uint32_t tileShift = (physIdForCore(topo_, repCore) & 0x1fffu) << 13;
+            const std::uint64_t ufsRegOff = tpmiLayout_.ufsBaseOffset + tpmiLayout_.ufsComputeDieOffsets[cu] + 0x08u;
+            std::uint64_t savedUfs = 0u;
+            const bool haveUfs = (r8MmioRead(bus, tpmiLayout_.tpmiBarBase, ufsRegOff, 8, savedUfs) == 0);
+            rc = applyTileRmw(0x80000210u | tileShift, 0x80000211u | tileShift);
+            if (rc != 0) { st.error = rc; return st; }
+            if (haveUfs) {
+                rc = r8MmioWrite(bus, tpmiLayout_.tpmiBarBase, ufsRegOff, 8, savedUfs);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+        }
+    } else {
+        const std::uint32_t domShift = (domainIndex & 0xfu) << 8;
+        rc = applyTileRmw(0x80000010u | domShift, 0x80000011u | domShift);
+        if (rc != 0) { st.error = rc; return st; }
+    }
+
+    st.opsLog.push_back("gnr_apply_voltage_domain=" + std::to_string(domainIndex));
+    st.dialogShown = true;
+    st.dialogTitle = "Write";
+    st.dialogBody = "Applied!";
+    st.refreshRequested = true;
+    return st;
+}
+
+GnrRefreshSnapshot IntelCtl5Controller::refresh(R8LowLevelBus &bus) {
+    // Exact ELF intel_ctl5::refresh (0x5f19a0):
+    // Reads MSR 0x1AD/0x1AE TRLs + up to 3 compute dies and 2 IO dies UFS min/max ratios.
+    GnrRefreshSnapshot snap;
+    std::uint64_t msr1ad = 0u, msr1ae = 0u;
+    int rc = bus.msrRead(0u, 0x1adu, msr1ad);
+    if (rc != 0) { snap.error = rc; return snap; }
+    rc = bus.msrRead(0u, 0x1aeu, msr1ae);
+    if (rc != 0) { snap.error = rc; return snap; }
+    for (std::size_t i = 0u; i < 8u; ++i) {
+        snap.trlRatios[i] = static_cast<std::uint8_t>((msr1ad >> (i * 8u)) & 0xffu);
+        snap.trlCounts[i] = static_cast<std::uint8_t>((msr1ae >> (i * 8u)) & 0xffu);
+        left_.trl[i] = std::to_string(static_cast<unsigned>(snap.trlRatios[i]));
+        left_.actCore[i] = std::to_string(static_cast<unsigned>(snap.trlCounts[i]));
+    }
+
+    const unsigned cuCount = (tpmiLayout_.computeDieCount > 3u) ? 3u : tpmiLayout_.computeDieCount;
+    for (unsigned cu = 0u; cu < cuCount; ++cu) {
+        std::uint64_t ufs = 0u;
+        const std::uint64_t off = tpmiLayout_.ufsBaseOffset + tpmiLayout_.ufsComputeDieOffsets[cu] + 0x08u;
+        rc = r8MmioRead(bus, tpmiLayout_.tpmiBarBase, off, 8, ufs);
+        if (rc != 0) { snap.error = rc; return snap; }
+        snap.cuMaxFclk[cu] = static_cast<unsigned>(ufs & 0x7fu);
+        snap.cuMinFclk[cu] = static_cast<unsigned>((ufs >> 8) & 0x7fu);
+        left_.cuMaxFclk[cu] = std::to_string(snap.cuMaxFclk[cu]);
+        left_.cuMinFclk[cu] = std::to_string(snap.cuMinFclk[cu]);
+    }
+
+    const unsigned ioCount = (tpmiLayout_.ioDieCount > 2u) ? 2u : tpmiLayout_.ioDieCount;
+    for (unsigned io = 0u; io < ioCount; ++io) {
+        std::uint64_t ufs = 0u;
+        const std::uint64_t off = tpmiLayout_.ufsBaseOffset + tpmiLayout_.ufsIoDieOffsets[io] + 0x08u;
+        rc = r8MmioRead(bus, tpmiLayout_.tpmiBarBase, off, 8, ufs);
+        if (rc != 0) { snap.error = rc; return snap; }
+        snap.ioMaxFclk[io] = static_cast<unsigned>(ufs & 0x7fu);
+        snap.ioMinFclk[io] = static_cast<unsigned>((ufs >> 8) & 0x7fu);
+    }
+    if (ioCount > 0u) {
+        left_.iodSouthMaxFclk = std::to_string(snap.ioMaxFclk[0]);
+        left_.iodSouthMinFclk = std::to_string(snap.ioMinFclk[0]);
+    }
+    if (ioCount > 1u) {
+        left_.iodNorthMaxFclk = std::to_string(snap.ioMaxFclk[1]);
+        left_.iodNorthMinFclk = std::to_string(snap.ioMinFclk[1]);
+    }
+    return snap;
+}
+
+S04aStatus IntelCtl5Controller::onApplyFabric(R8LowLevelBus &bus,
+                                              const GnrFabricApplyRequest &req,
+                                              R84S04aMode mode) {
+    // Exact ELF intel_ctl5::apply_fabric_clicked (0x5fde50):
+    // 3 compute dies (CU0..2) with per-CU Ring OCMB 0x80000210/11 (ratio floor 0x17=23,
+    // & 0x1000ff offset clear, [0x2cc..0x499] VID clamp, bounded 0x04/0x12 -10 retry) +
+    // TPMI UFS min/max MMIO64 writes across all 3 compute dies + 2 IO dies.
+    (void)mode;
+    S04aStatus st;
+    R8OcmbMailbox mb(bus, maxOcmbPolls_);
+    const unsigned cuCount = (tpmiLayout_.computeDieCount > 3u) ? 3u : tpmiLayout_.computeDieCount;
+    const unsigned ioCount = (tpmiLayout_.ioDieCount > 2u) ? 2u : tpmiLayout_.ioDieCount;
+
+    const auto writeUfsDie = [&](std::uint64_t dieOff, bool setMin, unsigned minR, bool setMax, unsigned maxR) -> int {
+        const std::uint64_t off = tpmiLayout_.ufsBaseOffset + dieOff + 0x08u;
+        std::uint64_t cur = 0u;
+        int rc = r8MmioRead(bus, tpmiLayout_.tpmiBarBase, off, 8, cur);
+        if (rc != 0) return rc;
+        if (setMax) cur = insertBits64(cur, 0u, 6u, static_cast<std::uint64_t>(maxR & 0x7fu));
+        if (setMin) cur = insertBits64(cur, 8u, 14u, static_cast<std::uint64_t>(minR & 0x7fu));
+        return r8MmioWrite(bus, tpmiLayout_.tpmiBarBase, off, 8, cur);
+    };
+
+    for (unsigned cu = 0u; cu < cuCount; ++cu) {
+        if (req.cuApplyMax[cu]) {
+            const unsigned ratio = (req.cuMax[cu] < 23u) ? 23u : req.cuMax[cu];
+            const unsigned repCore = representativeCpuForCcd(topo_, cu);
+            const std::uint32_t physId = physIdForCore(topo_, repCore);
+            const OcmbResult rd = mb.transactNvlCore(0u, physId, 0x80000210u, 0u, true, true);
+            if (rd.error != 0) { st.error = rd.error; return st; }
+
+            std::uint32_t eax = rd.data;
+            int vid = 0;
+            if (req.applyVoltageRule) {
+                const double mv = static_cast<double>(ratio) * 0.433523281072739 * 100.0 - 327.2098889;
+                if (mv < 700.0) vid = 0x2cc;
+                else if (mv > 1150.0) vid = 0x499;
+                else vid = static_cast<int>((mv * 1024.0) / 1000.0);
+                eax = (eax & 0x001000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+            }
+            eax = (eax & 0xffffff00u) | (ratio & 0xffu);
+            OcmbResult wr = mb.transactNvlCore(0u, physId, 0x80000211u, eax, true, true);
+            if (wr.error != 0) { st.error = wr.error; return st; }
+            for (unsigned attempt = 0u; attempt < 64u; ++attempt) {
+                if ((wr.statusByte != 0x04u && wr.statusByte != 0x12u) || vid <= 0) break;
+                vid -= 10;
+                if (vid < 0) vid = 0;
+                eax = (eax & 0xfff000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+                wr = mb.transactNvlCore(0u, physId, 0x80000211u, eax, true, true);
+                if (wr.error != 0) { st.error = wr.error; return st; }
+            }
+            if (wr.statusByte == 0x04u || wr.statusByte == 0x12u) { st.error = -EIO; return st; }
+
+            const int rc = writeUfsDie(tpmiLayout_.ufsComputeDieOffsets[cu],
+                                       req.cuApplyMin[cu], req.cuMin[cu], true, req.cuMax[cu]);
+            if (rc != 0) { st.error = rc; return st; }
+        } else if (req.cuApplyMin[cu]) {
+            const int rc = writeUfsDie(tpmiLayout_.ufsComputeDieOffsets[cu],
+                                       true, req.cuMin[cu], false, 0u);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+    }
+
+    for (unsigned io = 0u; io < ioCount; ++io) {
+        if (req.ioApplyMax[io] || req.ioApplyMin[io]) {
+            const int rc = writeUfsDie(tpmiLayout_.ufsIoDieOffsets[io],
+                                       req.ioApplyMin[io], req.ioMin[io],
+                                       req.ioApplyMax[io], req.ioMax[io]);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+    }
+
+    st.opsLog.push_back("gnr_apply_fabric=ok");
+    st.dialogShown = true;
+    st.dialogTitle = "Write";
+    st.dialogBody = "Applied!";
+    st.refreshRequested = true;
+    return st;
+}
+
 S04aStatus IntelCtl5Controller::onWriteSetting(R8LowLevelBus &bus,
                                                unsigned settingIndex,
-                                               const std::string &valueText) {
+                                               const std::string &valueText,
+                                               R84S04aMode mode) {
     S04aStatus st;
     const auto &catalog = intelCtl5Domain2Catalog();
     if (settingIndex >= catalog.size()) {
@@ -4056,6 +4907,14 @@ S04aStatus IntelCtl5Controller::onWriteSetting(R8LowLevelBus &bus,
     }
 
     const auto &entry = catalog[settingIndex];
+    const auto rmwMmio64 = [&](std::uint64_t regOff) -> int {
+        std::uint64_t cur = 0u;
+        int rc = r8MmioRead(bus, tpmiLayout_.tpmiBarBase, regOff, 8, cur);
+        if (rc != 0) return rc;
+        const std::uint64_t next = insertBits64(cur, entry.bitLo, entry.bitHi, val);
+        return r8MmioWrite(bus, tpmiLayout_.tpmiBarBase, regOff, 8, next);
+    };
+
     switch (entry.transport) {
     case GnrSettingTransport::Msr: {
         std::uint64_t cur = 0u;
@@ -4067,31 +4926,87 @@ S04aStatus IntelCtl5Controller::onWriteSetting(R8LowLevelBus &bus,
         break;
     }
     case GnrSettingTransport::Ocmb: {
+        if (settingIndex == 6u) {
+            const std::uint8_t ratio = static_cast<std::uint8_t>(val & 0xffu);
+            for (unsigned c = 0u; c < topo_.physicalCores; ++c) {
+                const int rc = wrRatio(bus, topo_, c, ratio, false, maxOcmbPolls_);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+            break;
+        }
         R8OcmbMailbox mb(bus, maxOcmbPolls_);
         const OcmbResult rd = mb.transact(0u, entry.address, 0u, true, false);
         if (rd.error != 0) { st.error = rd.error; return st; }
-        const std::uint32_t next = static_cast<std::uint32_t>(
-            insertBits64(rd.data, entry.bitLo, entry.bitHi, val));
+        std::uint64_t fieldVal = val;
+        if (settingIndex == 4u || settingIndex == 14u || settingIndex == 15u ||
+            settingIndex == 17u || settingIndex == 18u || settingIndex == 21u || settingIndex == 22u) {
+            fieldVal = (val != 0u) ? 1u : 0u;
+        } else if (settingIndex == 16u) {
+            fieldVal = (val == 0u) ? 1u : 0u;
+        }
+        std::uint32_t next = static_cast<std::uint32_t>(
+            insertBits64(rd.data, entry.bitLo, entry.bitHi, fieldVal));
+        // Note: ELF case 0x11 falls through to case 0x12 when val==0; in SafeHardwareWrite we break explicitly!
+        if (settingIndex == 17u && mode == R84S04aMode::FaithfulElfReplay) {
+            next = static_cast<std::uint32_t>(insertBits64(next, 5u, 5u, fieldVal));
+            st.addQuirk("GNR_PB4_CASE11_FALLTHROUGH");
+        }
         const OcmbResult wr = mb.transact(0u, entry.address + 1u, next, true, false);
         if (wr.error != 0) { st.error = wr.error; return st; }
         break;
     }
     case GnrSettingTransport::Mmio64: {
-        std::uint64_t cur = 0u;
-        int rc = r8MmioRead(bus, tpmiMmioBase_, entry.address, 8, cur);
-        if (rc != 0) { st.error = rc; return st; }
-        const std::uint64_t next = insertBits64(cur, entry.bitLo, entry.bitHi, val);
-        rc = r8MmioWrite(bus, tpmiMmioBase_, entry.address, 8, next);
-        if (rc != 0) { st.error = rc; return st; }
+        int rc = 0;
+        if (entry.tpmiGroup == GnrTpmiGroup::Ufs) {
+            const unsigned cuN = (tpmiLayout_.computeDieCount > 3u) ? 3u : tpmiLayout_.computeDieCount;
+            const unsigned ioN = (tpmiLayout_.ioDieCount > 2u) ? 2u : tpmiLayout_.ioDieCount;
+            for (unsigned i = 0u; i < cuN; ++i) {
+                rc = rmwMmio64(tpmiLayout_.ufsBaseOffset + tpmiLayout_.ufsComputeDieOffsets[i] + entry.address);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+            for (unsigned i = 0u; i < ioN; ++i) {
+                rc = rmwMmio64(tpmiLayout_.ufsBaseOffset + tpmiLayout_.ufsIoDieOffsets[i] + entry.address);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+        } else if (entry.tpmiGroup == GnrTpmiGroup::Rapl) {
+            rc = rmwMmio64(tpmiLayout_.raplBaseOffset + entry.address);
+            if (rc != 0) { st.error = rc; return st; }
+        } else if (entry.tpmiGroup == GnrTpmiGroup::Pmax) {
+            const unsigned pmaxN = (tpmiLayout_.computeDieCount > 2u) ? 2u : tpmiLayout_.computeDieCount;
+            const unsigned loops = (pmaxN == 0u) ? 1u : pmaxN;
+            for (unsigned i = 0u; i < loops; ++i) {
+                rc = rmwMmio64(tpmiLayout_.pmaxBaseOffset + tpmiLayout_.pmaxDieOffsets[i] + entry.address);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+        } else if (entry.tpmiGroup == GnrTpmiGroup::Prochot) {
+            rc = rmwMmio64(tpmiLayout_.prochotBaseOffset + entry.address);
+            if (rc != 0) { st.error = rc; return st; }
+        } else if (entry.tpmiGroup == GnrTpmiGroup::Sst) {
+            const unsigned cuN = (tpmiLayout_.computeDieCount > 3u) ? 3u : tpmiLayout_.computeDieCount;
+            const unsigned ioN = (tpmiLayout_.ioDieCount > 2u) ? 2u : tpmiLayout_.ioDieCount;
+            for (unsigned i = 0u; i < cuN; ++i) {
+                rc = rmwMmio64(tpmiLayout_.sstBaseOffset + tpmiLayout_.sstComputeDieOffsets[i] + entry.address);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+            for (unsigned i = 0u; i < ioN; ++i) {
+                rc = rmwMmio64(tpmiLayout_.sstBaseOffset + tpmiLayout_.sstIoDieOffsets[i] + entry.address);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+        } else {
+            rc = rmwMmio64(entry.address);
+            if (rc != 0) { st.error = rc; return st; }
+        }
         break;
     }
     case GnrSettingTransport::PciConfig32: {
         std::uint32_t cur = 0u;
-        int rc = bus.pciRead(0u, 30u, 0u, static_cast<std::uint16_t>(entry.address), 4, cur);
+        int rc = bus.pciRead(tpmiLayout_.pciBus, tpmiLayout_.pciDev, tpmiLayout_.pciFunc,
+                             static_cast<std::uint16_t>(entry.address), 4, cur);
         if (rc != 0) { st.error = rc; return st; }
         const std::uint32_t next = static_cast<std::uint32_t>(
             insertBits64(cur, entry.bitLo, entry.bitHi, val));
-        rc = bus.pciWrite(0u, 30u, 0u, static_cast<std::uint16_t>(entry.address), 4, next);
+        rc = bus.pciWrite(tpmiLayout_.pciBus, tpmiLayout_.pciDev, tpmiLayout_.pciFunc,
+                          static_cast<std::uint16_t>(entry.address), 4, next);
         if (rc != 0) { st.error = rc; return st; }
         break;
     }
@@ -4412,7 +5327,7 @@ void decodeR84S04aIntelCtl5Capture(const Json &inputs, BoardPanelResult &result,
     result.panelTextEdits.emplace_back("value_to_write", "Setting Value", settingVal);
     result.fields.emplace_back("settings_count", "GNR-SP domain_2 catalog",
                                std::to_string(r84_s04a::intelCtl5Domain2Catalog().size()),
-                               "180 GNR-SP settings");
+                               "192 GNR-SP settings");
     result.fields.emplace_back("profile_size", "Exact binary .pro size (Q18)",
                                std::to_string(r84_s04a::kIntelCtl5ProfileBytes),
                                "0x7aa (1962B exact)");

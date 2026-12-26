@@ -1248,7 +1248,7 @@ bool R9D04VrmMonitorPanel::loadOfflineCaptureJson(const QString &jsonText) {
 bool R9D04VrmMonitorPanel::loadOfflineCaptureFile(const QString &directPath) {
     QString path = directPath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             r9SetStatusBanner(statusBanner_,
                               QStringLiteral("No capture path provided while dialogs are suppressed."),
                               true);
@@ -1549,8 +1549,10 @@ R9D04BoardVrmTuningPanel::R9D04BoardVrmTuningPanel(const R9PanelLiveContext &ctx
       fanTempTolSpin_(nullptr),
       fanCritTolSpin_(nullptr),
       fanStepUpTimeSpin_(nullptr),
+      fanStepUpSpeedPctLabel_(nullptr),
       fanStepUpValSpin_(nullptr),
       fanStepDownTimeSpin_(nullptr),
+      fanStepDownSpeedPctLabel_(nullptr),
       fanStepDownValSpin_(nullptr),
       fanCurvePlot_(nullptr),
       adlBoardKindCombo_(nullptr),
@@ -2446,12 +2448,18 @@ QWidget *R9D04BoardVrmTuningPanel::buildFanControlTab() {
     fanStepUpTimeSpin_ = new QSpinBox(cfgBox);
     fanStepUpTimeSpin_->setObjectName(QStringLiteral("fanStepUpTimeSpin"));
     fanStepUpTimeSpin_->setRange(0, 255);
+    fanStepUpTimeSpin_->setToolTip(QStringLiteral("Raw NCT67xx step-up delay (0=fastest / 100%, 255=slowest / 0%)"));
+    fanStepUpSpeedPctLabel_ = new QLabel(QStringLiteral("100%"), cfgBox);
+    fanStepUpSpeedPctLabel_->setObjectName(QStringLiteral("fanStepUpSpeedPctLabel"));
     fanStepUpValSpin_ = new QSpinBox(cfgBox);
     fanStepUpValSpin_->setObjectName(QStringLiteral("fanStepUpValSpin"));
     fanStepUpValSpin_->setRange(0, 15);
     fanStepDownTimeSpin_ = new QSpinBox(cfgBox);
     fanStepDownTimeSpin_->setObjectName(QStringLiteral("fanStepDownTimeSpin"));
     fanStepDownTimeSpin_->setRange(0, 255);
+    fanStepDownTimeSpin_->setToolTip(QStringLiteral("Raw NCT67xx step-down delay (0=fastest / 100%, 255=slowest / 0%)"));
+    fanStepDownSpeedPctLabel_ = new QLabel(QStringLiteral("100%"), cfgBox);
+    fanStepDownSpeedPctLabel_->setObjectName(QStringLiteral("fanStepDownSpeedPctLabel"));
     fanStepDownValSpin_ = new QSpinBox(cfgBox);
     fanStepDownValSpin_->setObjectName(QStringLiteral("fanStepDownValSpin"));
     fanStepDownValSpin_->setRange(0, 15);
@@ -2465,13 +2473,15 @@ QWidget *R9D04BoardVrmTuningPanel::buildFanControlTab() {
     cfgGrid->addWidget(new QLabel(QStringLiteral("Temp Tol / Crit Tol:"), cfgBox), 5, 0);
     cfgGrid->addWidget(fanTempTolSpin_, 5, 1);
     cfgGrid->addWidget(fanCritTolSpin_, 5, 2);
-    cfgGrid->addWidget(new QLabel(QStringLiteral("Step Up (T/V):"), cfgBox), 5, 3);
+    cfgGrid->addWidget(new QLabel(QStringLiteral("Step Up (Raw T / Speed / V):"), cfgBox), 5, 3);
     cfgGrid->addWidget(fanStepUpTimeSpin_, 5, 4);
-    cfgGrid->addWidget(fanStepUpValSpin_, 5, 5);
+    cfgGrid->addWidget(fanStepUpSpeedPctLabel_, 5, 5);
+    cfgGrid->addWidget(fanStepUpValSpin_, 5, 6);
 
-    cfgGrid->addWidget(new QLabel(QStringLiteral("Step Down (T/V):"), cfgBox), 6, 0);
+    cfgGrid->addWidget(new QLabel(QStringLiteral("Step Down (Raw T / Speed / V):"), cfgBox), 6, 0);
     cfgGrid->addWidget(fanStepDownTimeSpin_, 6, 1);
-    cfgGrid->addWidget(fanStepDownValSpin_, 6, 2);
+    cfgGrid->addWidget(fanStepDownSpeedPctLabel_, 6, 2);
+    cfgGrid->addWidget(fanStepDownValSpin_, 6, 3);
 
     auto *loadCsvBtn = new QPushButton(QStringLiteral("Load .fan CSV"), cfgBox);
     loadCsvBtn->setObjectName(QStringLiteral("fanLoadCsvBtn"));
@@ -2480,9 +2490,9 @@ QWidget *R9D04BoardVrmTuningPanel::buildFanControlTab() {
     auto *applyCsvBtn = new QPushButton(QStringLiteral("Apply 7-Ch .fan CSV"), cfgBox);
     applyCsvBtn->setObjectName(QStringLiteral("fanApplyCsvBtn"));
 
-    cfgGrid->addWidget(loadCsvBtn, 6, 3);
-    cfgGrid->addWidget(saveCsvBtn, 6, 4);
-    cfgGrid->addWidget(applyCsvBtn, 6, 5, 1, 2);
+    cfgGrid->addWidget(loadCsvBtn, 6, 4);
+    cfgGrid->addWidget(saveCsvBtn, 6, 5);
+    cfgGrid->addWidget(applyCsvBtn, 6, 6);
 
     layout->addWidget(cfgBox);
 
@@ -2515,6 +2525,10 @@ QWidget *R9D04BoardVrmTuningPanel::buildFanControlTab() {
     connect(fanCritDutySpin_, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &R9D04BoardVrmTuningPanel::onFanCurveInputChanged);
     connect(fanCritDutyEnableCheck_, &QCheckBox::toggled,
+            this, &R9D04BoardVrmTuningPanel::onFanCurveInputChanged);
+    connect(fanStepUpTimeSpin_, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, &R9D04BoardVrmTuningPanel::onFanCurveInputChanged);
+    connect(fanStepDownTimeSpin_, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &R9D04BoardVrmTuningPanel::onFanCurveInputChanged);
 
     return wrapInScrollArea(page, this);
@@ -3354,6 +3368,14 @@ bool R9D04BoardVrmTuningPanel::applyVClampDynamicAction() {
     cfg.floorColdC = static_cast<std::uint8_t>(vclampFloorColdSpin_->value());
     cfg.floorHotC = static_cast<std::uint8_t>(vclampFloorHotSpin_->value());
     cfg.enableDynamic = vclampDynamicEnableCheck_->isChecked();
+    if (!cfg.isArlVClamp3 && vclampAmdCheck_->isChecked()) {
+        QString err;
+        if (!parseOptionalDoubleEdit(vclampCoMitigatorEdit_, 0.0, 65535.0 * 6.25,
+                                     cfg.writeCoMitigator, cfg.coMitigatorMv, err, "CO Mitigator")) {
+            setStatus(err, true);
+            return false;
+        }
+    }
 
     const S02aStatus deltaSt = checkVClamp2VisualDelta(cfg);
     if (deltaSt.error != 0) {
@@ -3753,10 +3775,20 @@ void R9D04BoardVrmTuningPanel::loadFanChannelToUi(const FanChannelSettings &cfg)
     fanCritDutyEnableCheck_->setChecked(cfg.critDutyEnable);
     fanTempTolSpin_->setValue(cfg.tempTol);
     fanCritTolSpin_->setValue(cfg.critTol);
+    const bool bStepUp = fanStepUpTimeSpin_->blockSignals(true);
+    const bool bStepDn = fanStepDownTimeSpin_->blockSignals(true);
     fanStepUpTimeSpin_->setValue(cfg.stepUpTime);
     fanStepUpValSpin_->setValue(cfg.stepUpVal);
     fanStepDownTimeSpin_->setValue(cfg.stepDownTime);
     fanStepDownValSpin_->setValue(cfg.stepDownVal);
+    fanStepUpTimeSpin_->blockSignals(bStepUp);
+    fanStepDownTimeSpin_->blockSignals(bStepDn);
+    if (fanStepUpSpeedPctLabel_) {
+        fanStepUpSpeedPctLabel_->setText(QStringLiteral("%1%").arg(fanStepSpeedPercent(cfg.stepUpTime)));
+    }
+    if (fanStepDownSpeedPctLabel_) {
+        fanStepDownSpeedPctLabel_->setText(QStringLiteral("%1%").arg(fanStepSpeedPercent(cfg.stepDownTime)));
+    }
 
     fanModeSpin_->blockSignals(bMode);
     fanManualDutySpin_->blockSignals(bMan);
@@ -3796,6 +3828,12 @@ void R9D04BoardVrmTuningPanel::updateFanCurvePlot() {
     if (!fanCurvePlot_) return;
     const FanChannelSettings cfg = readFanChannelFromUi();
     fanManualPctLabel_->setText(QStringLiteral("%1%").arg(fanSliderPercent(cfg.manualDuty, 255)));
+    if (fanStepUpSpeedPctLabel_) {
+        fanStepUpSpeedPctLabel_->setText(QStringLiteral("%1%").arg(fanStepSpeedPercent(cfg.stepUpTime)));
+    }
+    if (fanStepDownSpeedPctLabel_) {
+        fanStepDownSpeedPctLabel_->setText(QStringLiteral("%1%").arg(fanStepSpeedPercent(cfg.stepDownTime)));
+    }
 
     const std::vector<FanCurvePoint> pts = buildFanCurvePoints(cfg);
     R9SimpleCurveWidget::Series curve(
@@ -3991,7 +4029,7 @@ bool R9D04BoardVrmTuningPanel::saveFanProfileCsvFile(const QString &directPath) 
 bool R9D04BoardVrmTuningPanel::loadFanProfileCsvFile(const QString &directPath) {
     QString path = directPath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             setStatus(QStringLiteral("No .fan file path provided while dialogs are suppressed."), true);
             return false;
         }
@@ -4625,7 +4663,7 @@ bool R9D04BoardVrmTuningPanel::saveNvlVroFile(const QString &directPath) {
 bool R9D04BoardVrmTuningPanel::loadNvlVroFile(const QString &directPath) {
     QString path = directPath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             setStatus(QStringLiteral("No .vro file path provided while dialogs are suppressed."), true);
             return false;
         }
@@ -4831,7 +4869,7 @@ bool R9D04BoardVrmTuningPanel::loadOfflineCaptureJson(const QString &jsonText) {
 bool R9D04BoardVrmTuningPanel::loadOfflineCaptureFile(const QString &directPath) {
     QString path = directPath;
     if (path.isEmpty()) {
-        if (suppressDialogs_) {
+        if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
             setStatus(QStringLiteral("No capture file path provided while dialogs are suppressed."), true);
             return false;
         }

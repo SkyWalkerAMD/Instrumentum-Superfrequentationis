@@ -10,6 +10,7 @@
 #include <cctype>
 #include <cerrno>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -17,6 +18,7 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <fstream>
+#include <limits>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
 #include <poll.h>
@@ -92,6 +94,10 @@ bool parseIntDecimal(const std::string &text, int &out) {
     errno = 0;
     const long val = std::strtol(t.c_str(), &end, 10);
     if (errno != 0 || end == t.c_str() || *end != '\0') return false;
+    if (val < static_cast<long>(std::numeric_limits<int>::min()) ||
+        val > static_cast<long>(std::numeric_limits<int>::max())) {
+        return false;
+    }
     out = static_cast<int>(val);
     return true;
 }
@@ -158,7 +164,29 @@ bool mapPosixBaud(std::uint32_t baud, speed_t &out) {
     }
 }
 
+// Linux UAPI struct termios2 / TCGETS2 / TCSETS2 / BOTHER for arbitrary/high baud rates
+// (e.g. 8000000 RX baud in R8SerialMonController) without <asm/termbits.h> vs <termios.h> conflicts.
+struct LinuxTermios2 {
+    std::uint32_t c_iflag;
+    std::uint32_t c_oflag;
+    std::uint32_t c_cflag;
+    std::uint32_t c_lflag;
+    std::uint8_t c_line;
+    std::uint8_t c_cc[19];
+    std::uint32_t c_ispeed;
+    std::uint32_t c_ospeed;
+};
+
+static_assert(sizeof(LinuxTermios2) == 44u, "Linux x86_64/asm-generic termios2 ABI size");
+constexpr unsigned long kLinuxIoctlTcgets2 = _IOR('T', 0x2Au, LinuxTermios2);
+constexpr unsigned long kLinuxIoctlTcsets2 = _IOW('T', 0x2Bu, LinuxTermios2);
+constexpr std::uint32_t kLinuxCbaudMask = 0010017u;
+constexpr std::uint32_t kLinuxBother = 0010000u;
+constexpr unsigned kLinuxIbshift = 16u;
+
 int configureSerialFd(int fd, std::uint32_t txBaud, std::uint32_t rxBaud) {
+    if (txBaud == 0u || rxBaud == 0u) return -EINVAL;
+
     struct termios tio;
     std::memset(&tio, 0, sizeof(tio));
     if (::tcgetattr(fd, &tio) != 0) return -errno;
@@ -170,12 +198,24 @@ int configureSerialFd(int fd, std::uint32_t txBaud, std::uint32_t rxBaud) {
 
     speed_t outSpeed = B115200;
     speed_t inSpeed = B115200;
-    if (!mapPosixBaud(txBaud, outSpeed) || !mapPosixBaud(rxBaud, inSpeed)) {
-        return -EINVAL;
+    if (mapPosixBaud(txBaud, outSpeed) && mapPosixBaud(rxBaud, inSpeed)) {
+        if (::cfsetospeed(&tio, outSpeed) != 0) return -errno;
+        if (::cfsetispeed(&tio, inSpeed) != 0) return -errno;
+        if (::tcsetattr(fd, TCSANOW, &tio) != 0) return -errno;
+        return 0;
     }
-    if (::cfsetospeed(&tio, outSpeed) != 0) return -errno;
-    if (::cfsetispeed(&tio, inSpeed) != 0) return -errno;
+
+    // Apply raw framing first, then program custom / high (> 4 Mbaud) split TX/RX speeds via TCSETS2/BOTHER.
     if (::tcsetattr(fd, TCSANOW, &tio) != 0) return -errno;
+    LinuxTermios2 tio2;
+    std::memset(&tio2, 0, sizeof(tio2));
+    if (::ioctl(fd, kLinuxIoctlTcgets2, &tio2) != 0) return -errno;
+    tio2.c_cflag &= ~kLinuxCbaudMask;
+    tio2.c_cflag &= ~(kLinuxCbaudMask << kLinuxIbshift);
+    tio2.c_cflag |= kLinuxBother | (kLinuxBother << kLinuxIbshift);
+    tio2.c_ospeed = txBaud;
+    tio2.c_ispeed = rxBaud;
+    if (::ioctl(fd, kLinuxIoctlTcsets2, &tio2) != 0) return -errno;
     return 0;
 }
 
@@ -286,6 +326,8 @@ class LinuxPosixSerialTransport final : public core::R8SerialTransport {
 public:
     LinuxPosixSerialTransport() : fd_(-1) {}
     ~LinuxPosixSerialTransport() override { closePort(); }
+    LinuxPosixSerialTransport(const LinuxPosixSerialTransport &) = delete;
+    LinuxPosixSerialTransport &operator=(const LinuxPosixSerialTransport &) = delete;
 
     std::vector<std::string> enumeratePorts() override {
         return listTtyDevicePaths();
@@ -323,8 +365,9 @@ public:
             return -EIO;
         }
         std::uint8_t tmp[4096];
-        for (;;) {
-            const ssize_t n = ::read(fd_, tmp, sizeof(tmp));
+        while (out.size() < kMaxSysfsReadBytes) {
+            const std::size_t want = std::min(sizeof(tmp), kMaxSysfsReadBytes - out.size());
+            const ssize_t n = ::read(fd_, tmp, want);
             if (n < 0) {
                 if (errno == EINTR) continue;
                 if (errno == EAGAIN || errno == EWOULDBLOCK) break;
@@ -332,7 +375,6 @@ public:
             }
             if (n == 0) break;
             out.insert(out.end(), tmp, tmp + n);
-            if (out.size() >= kMaxSysfsReadBytes) break;
         }
         return 0;
     }
@@ -366,6 +408,8 @@ class LinuxPosixCryoTransport final : public core::R8CryoTransport {
 public:
     LinuxPosixCryoTransport() : fd_(-1) {}
     ~LinuxPosixCryoTransport() override { closeDevice(); }
+    LinuxPosixCryoTransport(const LinuxPosixCryoTransport &) = delete;
+    LinuxPosixCryoTransport &operator=(const LinuxPosixCryoTransport &) = delete;
 
     int openDevice(const std::string &port) override {
         closeDevice();
@@ -385,9 +429,37 @@ public:
         if (fd_ < 0) return -ENODEV;
         if (!tx || !rx) return -EINVAL;
         std::memset(rx, 0, 8u);
+        (void)::tcflush(fd_, TCIFLUSH);
         int rc = writeAllWithTimeout(fd_, tx, 8u, 500);
         if (rc != 0) return rc;
-        return readExactWithTimeout(fd_, rx, 8u, 500);
+
+        const bool isHeartBeat = (tx[1] == 0x00u);
+        const std::uint8_t expectedReply = static_cast<std::uint8_t>((tx[1] + 0x7Fu) & 0xFFu);
+        for (int attempt = 0; attempt < 10; ++attempt) {
+            rc = readExactWithTimeout(fd_, rx, 8u, 500);
+            if (rc != 0) return rc;
+            if (rx[0] == 0xAAu && (isHeartBeat || rx[1] == expectedReply)) {
+                return 0;
+            }
+            // Resync if 0xAA landed mid-frame due to a stale leading byte.
+            std::size_t syncPos = 8u;
+            for (std::size_t k = 1u; k < 8u; ++k) {
+                if (rx[k] == 0xAAu) {
+                    syncPos = k;
+                    break;
+                }
+            }
+            if (syncPos < 8u) {
+                const std::size_t keep = 8u - syncPos;
+                std::memmove(rx, rx + syncPos, keep);
+                rc = readExactWithTimeout(fd_, rx + keep, syncPos, 500);
+                if (rc != 0) return rc;
+                if (rx[0] == 0xAAu && (isHeartBeat || rx[1] == expectedReply)) {
+                    return 0;
+                }
+            }
+        }
+        return -EBADMSG;
     }
 
     void closeDevice() override {
@@ -533,26 +605,58 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// 4. Linux Lazy dlopen("libigcl.so") + DRM hwmon Fallback (R8IgclBackend)
+// 4. Linux Lazy dlopen("libigcl.so") + dlsym() + DRM hwmon Fallback (R8IgclBackend)
 //    ZERO DT_NEEDED on libigcl.so; zero syscalls in constructor.
 // ---------------------------------------------------------------------------
 class LinuxDlopenIgclBackend final : public core::R8IgclBackend {
 public:
-    LinuxDlopenIgclBackend() : dlHandle_(nullptr), initialized_(false) {}
+    LinuxDlopenIgclBackend()
+        : dlHandle_(nullptr),
+          apiHandle_(nullptr),
+          igclActive_(false),
+          initialized_(false) {
+        clearSymbols();
+    }
     ~LinuxDlopenIgclBackend() override { close(); }
+    LinuxDlopenIgclBackend(const LinuxDlopenIgclBackend &) = delete;
+    LinuxDlopenIgclBackend &operator=(const LinuxDlopenIgclBackend &) = delete;
 
     int init(std::uint32_t &ctlResult) override {
         close();
         ctlResult = kCtlResultErrorLoad;
+        std::uint32_t igclRc = kCtlResultErrorLoad;
 
-        // Probe optional libigcl.so dynamically (zero DT_NEEDED link dependency).
+        // 1. Probe optional libigcl.so dynamically and bind real ctl* entry points via dlsym().
         dlHandle_ = ::dlopen("libigcl.so", RTLD_LAZY | RTLD_LOCAL);
+        if (dlHandle_) {
+            if (resolveCoreSymbols()) {
+                resolveOptionalSymbols();
+                std::uint8_t initArgs[0x24];
+                std::memset(initArgs, 0, sizeof(initArgs));
+                putU32(initArgs, 0x00u, 0x24u);       // Size
+                initArgs[0x04u] = 0u;                  // Version
+                putU32(initArgs, 0x08u, 0x00010000u); // AppVersion 1.0
+                putU32(initArgs, 0x0Cu, 1u);          // CTL_INIT_FLAG_USE_LEVEL_ZERO
+                void *handle = nullptr;
+                igclRc = fnCtlInit_(initArgs, &handle);
+                if (igclRc == 0u && handle != nullptr) {
+                    apiHandle_ = handle;
+                    igclActive_ = true;
+                    initialized_ = true;
+                    ctlResult = 0u;
+                    return 0;
+                }
+            }
+            // Symbols missing or ctlInit failed: release dlHandle_ cleanly before DRM fallback.
+            ::dlclose(dlHandle_);
+            dlHandle_ = nullptr;
+            clearSymbols();
+        }
 
-        // Discover Intel DRM cards under /sys/class/drm/card* for read-only telemetry.
+        // 2. Graceful fallback: Intel DRM / hwmon sysfs read-only discovery.
         scanIntelDrmCards();
-
-        if (!dlHandle_ && cards_.empty()) {
-            ctlResult = kCtlResultErrorLoad;
+        if (cards_.empty()) {
+            ctlResult = igclRc;
             return -ENOENT;
         }
         initialized_ = true;
@@ -563,6 +667,35 @@ public:
     int enumerateAdapters(std::vector<core::R8ArcAdapterInfo> &out) override {
         out.clear();
         if (!initialized_) return -ENODEV;
+        if (igclActive_) {
+            igclAdapters_.clear();
+            std::uint32_t count = 0u;
+            if (fnCtlEnumerateDevices_(apiHandle_, &count, nullptr) != 0u || count == 0u) {
+                return 0;
+            }
+            if (count > 64u) count = 64u;
+            igclAdapters_.assign(count, nullptr);
+            if (fnCtlEnumerateDevices_(apiHandle_, &count, igclAdapters_.data()) != 0u) {
+                igclAdapters_.clear();
+                return -EIO;
+            }
+            igclAdapters_.resize(count);
+            for (std::uint32_t i = 0u; i < count; ++i) {
+                if (!igclAdapters_[i]) continue;
+                std::uint8_t props[0x140];
+                std::uint8_t devIdBuf[8] = {0};
+                std::memset(props, 0, sizeof(props));
+                putU32(props, 0x00u, 0x140u);
+                void *pDevId = devIdBuf;
+                std::memcpy(props + 0x08u, &pDevId, sizeof(pDevId));
+                putU32(props, 0x10u, static_cast<std::uint32_t>(sizeof(devIdBuf)));
+                if (fnCtlGetDeviceProperties_(igclAdapters_[i], props) != 0u) continue;
+                const std::uint32_t devType = getU32(props, 0x14u);
+                std::string name = extractIgclAdapterName(props, i);
+                out.push_back(core::R8ArcAdapterInfo(i, devType, name));
+            }
+            return 0;
+        }
         for (std::size_t i = 0; i < cards_.size(); ++i) {
             out.push_back(core::R8ArcAdapterInfo(
                 static_cast<std::uint32_t>(i),
@@ -574,6 +707,15 @@ public:
 
     int setOverclockWaiver(std::uint32_t adapterIndex) override {
         if (!initialized_) return -ENODEV;
+        if (igclActive_) {
+            if (adapterIndex >= igclAdapters_.size() || !igclAdapters_[adapterIndex]) {
+                return -EINVAL;
+            }
+            if (fnCtlOverclockWaiverSet_) {
+                (void)fnCtlOverclockWaiverSet_(igclAdapters_[adapterIndex]);
+            }
+            return 0;
+        }
         if (adapterIndex >= cards_.size()) return -EINVAL;
         // Read-only sysfs fallback never enables GPU overclocking writes.
         return 0;
@@ -583,6 +725,9 @@ public:
                             core::R8ArcTelemetrySnapshot &out) override {
         out = core::R8ArcTelemetrySnapshot();
         if (!initialized_) return -ENODEV;
+        if (igclActive_) {
+            return readIgclTelemetrySample(adapterIndex, out);
+        }
         if (adapterIndex >= cards_.size()) return -EINVAL;
 
         const DrmCardEntry &card = cards_[adapterIndex];
@@ -646,6 +791,13 @@ public:
     }
 
     void close() override {
+        if (igclActive_ && apiHandle_ && fnCtlClose_) {
+            (void)fnCtlClose_(apiHandle_);
+        }
+        apiHandle_ = nullptr;
+        igclActive_ = false;
+        igclAdapters_.clear();
+        clearSymbols();
         if (dlHandle_) {
             ::dlclose(dlHandle_);
             dlHandle_ = nullptr;
@@ -655,6 +807,363 @@ public:
     }
 
 private:
+    using FnCtlInit = std::uint32_t (*)(void *, void **);
+    using FnCtlClose = std::uint32_t (*)(void *);
+    using FnCtlEnumerate = std::uint32_t (*)(void *, std::uint32_t *, void **);
+    using FnCtlHandlePtr = std::uint32_t (*)(void *, void *);
+    using FnCtlWaiver = std::uint32_t (*)(void *);
+    using FnCtlFanState = std::uint32_t (*)(void *, std::uint32_t, std::int32_t *);
+    using FnCtlTempState = std::uint32_t (*)(void *, double *);
+
+    template <typename Fn>
+    bool loadSym(const char *name, Fn &out) {
+        out = nullptr;
+        if (!dlHandle_) return false;
+        void *sym = ::dlsym(dlHandle_, name);
+        if (!sym) return false;
+        std::memcpy(&out, &sym, sizeof(out));
+        return true;
+    }
+
+    void clearSymbols() {
+        fnCtlInit_ = nullptr;
+        fnCtlClose_ = nullptr;
+        fnCtlEnumerateDevices_ = nullptr;
+        fnCtlGetDeviceProperties_ = nullptr;
+        fnCtlOverclockWaiverSet_ = nullptr;
+        fnCtlPowerTelemetryGet_ = nullptr;
+        fnCtlEnumPowerDomains_ = nullptr;
+        fnCtlPowerGetProperties_ = nullptr;
+        fnCtlPowerGetLimits_ = nullptr;
+        fnCtlEnumFrequencyDomains_ = nullptr;
+        fnCtlFrequencyGetProperties_ = nullptr;
+        fnCtlFrequencyGetState_ = nullptr;
+        fnCtlFrequencyGetThrottleTime_ = nullptr;
+        fnCtlFrequencyGetRange_ = nullptr;
+        fnCtlEnumMemoryModules_ = nullptr;
+        fnCtlMemoryGetProperties_ = nullptr;
+        fnCtlMemoryGetState_ = nullptr;
+        fnCtlEnumTemperatureSensors_ = nullptr;
+        fnCtlTemperatureGetProperties_ = nullptr;
+        fnCtlTemperatureGetState_ = nullptr;
+        fnCtlEnumFans_ = nullptr;
+        fnCtlFanGetState_ = nullptr;
+        fnCtlPciGetProperties_ = nullptr;
+        fnCtlPciGetState_ = nullptr;
+    }
+
+    bool resolveCoreSymbols() {
+        return loadSym("ctlInit", fnCtlInit_) &&
+               loadSym("ctlClose", fnCtlClose_) &&
+               loadSym("ctlEnumerateDevices", fnCtlEnumerateDevices_) &&
+               loadSym("ctlGetDeviceProperties", fnCtlGetDeviceProperties_) &&
+               loadSym("ctlPowerTelemetryGet", fnCtlPowerTelemetryGet_);
+    }
+
+    void resolveOptionalSymbols() {
+        (void)loadSym("ctlOverclockWaiverSet", fnCtlOverclockWaiverSet_);
+        (void)loadSym("ctlEnumPowerDomains", fnCtlEnumPowerDomains_);
+        (void)loadSym("ctlPowerGetProperties", fnCtlPowerGetProperties_);
+        (void)loadSym("ctlPowerGetLimits", fnCtlPowerGetLimits_);
+        (void)loadSym("ctlEnumFrequencyDomains", fnCtlEnumFrequencyDomains_);
+        (void)loadSym("ctlFrequencyGetProperties", fnCtlFrequencyGetProperties_);
+        (void)loadSym("ctlFrequencyGetState", fnCtlFrequencyGetState_);
+        (void)loadSym("ctlFrequencyGetThrottleTime", fnCtlFrequencyGetThrottleTime_);
+        (void)loadSym("ctlFrequencyGetRange", fnCtlFrequencyGetRange_);
+        (void)loadSym("ctlEnumMemoryModules", fnCtlEnumMemoryModules_);
+        (void)loadSym("ctlMemoryGetProperties", fnCtlMemoryGetProperties_);
+        (void)loadSym("ctlMemoryGetState", fnCtlMemoryGetState_);
+        (void)loadSym("ctlEnumTemperatureSensors", fnCtlEnumTemperatureSensors_);
+        (void)loadSym("ctlTemperatureGetProperties", fnCtlTemperatureGetProperties_);
+        (void)loadSym("ctlTemperatureGetState", fnCtlTemperatureGetState_);
+        (void)loadSym("ctlEnumFans", fnCtlEnumFans_);
+        (void)loadSym("ctlFanGetState", fnCtlFanGetState_);
+        (void)loadSym("ctlPciGetProperties", fnCtlPciGetProperties_);
+        (void)loadSym("ctlPciGetState", fnCtlPciGetState_);
+    }
+
+    static void putU32(std::uint8_t *buf, std::size_t off, std::uint32_t v) {
+        std::memcpy(buf + off, &v, sizeof(v));
+    }
+    static std::uint32_t getU32(const std::uint8_t *buf, std::size_t off) {
+        std::uint32_t v = 0u;
+        std::memcpy(&v, buf + off, sizeof(v));
+        return v;
+    }
+    static std::int32_t getI32(const std::uint8_t *buf, std::size_t off) {
+        std::int32_t v = 0;
+        std::memcpy(&v, buf + off, sizeof(v));
+        return v;
+    }
+    static std::uint64_t getU64(const std::uint8_t *buf, std::size_t off) {
+        std::uint64_t v = 0u;
+        std::memcpy(&v, buf + off, sizeof(v));
+        return v;
+    }
+    static std::int64_t getI64(const std::uint8_t *buf, std::size_t off) {
+        std::int64_t v = 0;
+        std::memcpy(&v, buf + off, sizeof(v));
+        return v;
+    }
+    static double getF64(const std::uint8_t *buf, std::size_t off) {
+        double v = 0.0;
+        std::memcpy(&v, buf + off, sizeof(v));
+        return std::isfinite(v) ? v : 0.0;
+    }
+
+    static std::string extractIgclAdapterName(const std::uint8_t props[0x140], std::uint32_t idx) {
+        const std::uint32_t vendor = getU32(props, 0x40u);
+        const std::uint32_t devId = getU32(props, 0x44u);
+        // ctl_device_adapter_properties_t::name[100] starts at offset 0x58 on LP64.
+        std::string n;
+        for (std::size_t i = 0; i < 100u && props[0x58u + i] != 0u; ++i) {
+            const unsigned char ch = props[0x58u + i];
+            if (ch < 0x20u || ch > 0x7Eu) {
+                n.clear();
+                break;
+            }
+            n.push_back(static_cast<char>(ch));
+        }
+        if (!n.empty()) return n;
+        std::ostringstream oss;
+        oss << "Intel IGCL GPU #" << idx;
+        if (vendor != 0u || devId != 0u) {
+            oss << " (0x" << std::hex << vendor << ":0x" << devId << ")";
+        }
+        return oss.str();
+    }
+
+    int readIgclTelemetrySample(std::uint32_t adapterIndex, core::R8ArcTelemetrySnapshot &out) {
+        if (adapterIndex >= igclAdapters_.size() || !igclAdapters_[adapterIndex]) {
+            return -EINVAL;
+        }
+        void *adapter = igclAdapters_[adapterIndex];
+        std::uint8_t pwrTel[0x328];
+        std::memset(pwrTel, 0, sizeof(pwrTel));
+        putU32(pwrTel, 0x00u, 0x328u);
+        if (fnCtlPowerTelemetryGet_(adapter, pwrTel) == 0u) {
+            out.power.valid = true;
+            out.power.gpuEnergyJ = getF64(pwrTel, 0x018u);
+            out.power.gpuVoltageV = getF64(pwrTel, 0x048u);
+            out.power.gpuFreqMhz = getF64(pwrTel, 0x060u);
+            out.power.gpuTempC = getF64(pwrTel, 0x078u);
+            out.power.gpuActivityPct = getF64(pwrTel, 0x090u);
+            out.power.renderActivityPct = getF64(pwrTel, 0x0A8u);
+            out.power.mediaActivityPct = getF64(pwrTel, 0x0C0u);
+            out.power.vramEnergyJ = getF64(pwrTel, 0x0E0u);
+            out.power.vramVoltageV = getF64(pwrTel, 0x0F8u);
+            out.power.vramFreqUnit = getU32(pwrTel, 0x104u);
+            out.power.vramFreqMts = getF64(pwrTel, 0x110u);
+            out.power.vramEffFreqUnit = getU32(pwrTel, 0x11Cu);
+            out.power.vramEffFreqMts = getF64(pwrTel, 0x128u);
+            out.power.vramReadBwGibs = getF64(pwrTel, 0x140u);
+            out.power.vramWriteBwGibs = getF64(pwrTel, 0x158u);
+            out.power.vramTempC = getF64(pwrTel, 0x170u);
+            out.power.fanSpeedRpm = getF64(pwrTel, 0x2C0u);
+        }
+
+        // Power domains
+        if (fnCtlEnumPowerDomains_ && fnCtlPowerGetProperties_ && fnCtlPowerGetLimits_) {
+            std::uint32_t cnt = 0u;
+            if (fnCtlEnumPowerDomains_(adapter, &cnt, nullptr) == 0u && cnt > 0u && cnt <= 64u) {
+                std::vector<void *> handles(cnt, nullptr);
+                if (fnCtlEnumPowerDomains_(adapter, &cnt, handles.data()) == 0u) {
+                    for (std::uint32_t i = 0u; i < cnt; ++i) {
+                        if (!handles[i]) continue;
+                        std::uint8_t prop[0x14];
+                        std::uint8_t lim[0x24];
+                        std::memset(prop, 0, sizeof(prop));
+                        std::memset(lim, 0, sizeof(lim));
+                        putU32(prop, 0x00u, 0x14u);
+                        putU32(lim, 0x00u, 0x24u);
+                        (void)fnCtlPowerGetProperties_(handles[i], prop);
+                        (void)fnCtlPowerGetLimits_(handles[i], lim);
+                        out.powerDomains.push_back(core::R8ArcPowerDomain(
+                            "PwrHandle" + std::to_string(i),
+                            true,
+                            static_cast<double>(getI32(prop, 0x0Cu)),
+                            static_cast<double>(getI32(lim, 0x0Cu)),
+                            static_cast<double>(getI32(prop, 0x10u)),
+                            static_cast<double>(getI32(lim, 0x10u)),
+                            lim[0x14u] != 0u,
+                            static_cast<double>(getI32(lim, 0x18u)),
+                            static_cast<double>(getI32(lim, 0x1Cu)),
+                            static_cast<double>(getI32(lim, 0x20u))));
+                    }
+                }
+            }
+        }
+
+        // Frequency domains
+        if (fnCtlEnumFrequencyDomains_ && fnCtlFrequencyGetProperties_ && fnCtlFrequencyGetState_) {
+            std::uint32_t cnt = 0u;
+            if (fnCtlEnumFrequencyDomains_(adapter, &cnt, nullptr) == 0u && cnt > 0u && cnt <= 64u) {
+                std::vector<void *> handles(cnt, nullptr);
+                if (fnCtlEnumFrequencyDomains_(adapter, &cnt, handles.data()) == 0u) {
+                    for (std::uint32_t i = 0u; i < cnt; ++i) {
+                        if (!handles[i]) continue;
+                        std::uint8_t prop[0x20];
+                        std::uint8_t st[0x38];
+                        std::memset(prop, 0, sizeof(prop));
+                        std::memset(st, 0, sizeof(st));
+                        putU32(prop, 0x00u, 0x20u);
+                        putU32(st, 0x00u, 0x38u);
+                        (void)fnCtlFrequencyGetProperties_(handles[i], prop);
+                        (void)fnCtlFrequencyGetState_(handles[i], st);
+                        std::uint64_t ttime = 0u;
+                        if (fnCtlFrequencyGetThrottleTime_) {
+                            std::uint8_t tt[0x18];
+                            std::memset(tt, 0, sizeof(tt));
+                            putU32(tt, 0x00u, 0x18u);
+                            if (fnCtlFrequencyGetThrottleTime_(handles[i], tt) == 0u) {
+                                ttime = getU64(tt, 0x08u);
+                            }
+                        }
+                        double rngMin = 0.0;
+                        double rngMax = 0.0;
+                        if (fnCtlFrequencyGetRange_) {
+                            std::uint8_t rg[0x18];
+                            std::memset(rg, 0, sizeof(rg));
+                            putU32(rg, 0x00u, 0x18u);
+                            if (fnCtlFrequencyGetRange_(handles[i], rg) == 0u) {
+                                rngMin = getF64(rg, 0x08u);
+                                rngMax = getF64(rg, 0x10u);
+                            }
+                        }
+                        const std::string domPrefix = (getI32(prop, 0x08u) == 0) ? "Gpu_Hand" : "Mem_Hand";
+                        const bool canCtl = (prop[0x0Cu] != 0u);
+                        out.frequencies.push_back(core::R8ArcFrequencyDomain(
+                            domPrefix + std::to_string(i),
+                            true,
+                            getF64(st, 0x28u),
+                            getF64(st, 0x10u),
+                            getF64(st, 0x18u),
+                            getF64(prop, 0x10u),
+                            canCtl ? 1.0 : 0.0,
+                            rngMin,
+                            static_cast<std::uint64_t>(getU32(st, 0x30u)),
+                            canCtl,
+                            getF64(st, 0x20u),
+                            getF64(prop, 0x18u),
+                            ttime,
+                            getF64(st, 0x08u),
+                            rngMax));
+                    }
+                }
+            }
+        }
+
+        // Memory modules
+        if (fnCtlEnumMemoryModules_ && fnCtlMemoryGetProperties_) {
+            std::uint32_t cnt = 0u;
+            if (fnCtlEnumMemoryModules_(adapter, &cnt, nullptr) == 0u && cnt > 0u && cnt <= 64u) {
+                std::vector<void *> handles(cnt, nullptr);
+                if (fnCtlEnumMemoryModules_(adapter, &cnt, handles.data()) == 0u) {
+                    for (std::uint32_t i = 0u; i < cnt; ++i) {
+                        if (!handles[i]) continue;
+                        std::uint8_t prop[0x20];
+                        std::memset(prop, 0, sizeof(prop));
+                        putU32(prop, 0x00u, 0x20u);
+                        if (fnCtlMemoryGetProperties_(handles[i], prop) != 0u) continue;
+                        std::uint64_t virtBytes = 0u;
+                        if (fnCtlMemoryGetState_) {
+                            std::uint8_t st[0x18];
+                            std::memset(st, 0, sizeof(st));
+                            putU32(st, 0x00u, 0x18u);
+                            if (fnCtlMemoryGetState_(handles[i], st) == 0u) {
+                                virtBytes = getU64(st, 0x10u);
+                            }
+                        }
+                        const std::int32_t rawType = getI32(prop, 0x08u);
+                        const core::R8ArcMemoryType mtype =
+                            (rawType >= 0 && rawType <= 15)
+                                ? static_cast<core::R8ArcMemoryType>(rawType)
+                                : core::R8ArcMemoryType::Unknown;
+                        const std::string loc = ((getU32(prop, 0x0Cu) & 1u) != 0u) ? "Device" : "System";
+                        out.memoryModules.push_back(core::R8ArcMemoryModule(
+                            loc,
+                            true,
+                            static_cast<std::uint32_t>(getI32(prop, 0x18u) > 0 ? getI32(prop, 0x18u) : 0),
+                            getU64(prop, 0x10u),
+                            virtBytes,
+                            mtype));
+                    }
+                }
+            }
+        }
+
+        // PCIe properties & state (dividing bytes by 1 GiB, preserving GiB hardening)
+        if (fnCtlPciGetProperties_) {
+            std::uint8_t prop[0x40];
+            std::memset(prop, 0, sizeof(prop));
+            putU32(prop, 0x00u, 0x40u);
+            if (fnCtlPciGetProperties_(adapter, prop) == 0u) {
+                out.pci.available = true;
+                out.pci.domain = getU32(prop, 0x10u);
+                out.pci.maxGen = getI32(prop, 0x28u);
+                out.pci.maxWidth = getI32(prop, 0x2Cu);
+                out.pci.maxBwGibs = static_cast<double>(getI64(prop, 0x30u)) / 1073741824.0;
+                if (fnCtlPciGetState_) {
+                    std::uint8_t st[0x20];
+                    std::memset(st, 0, sizeof(st));
+                    putU32(st, 0x00u, 0x20u);
+                    if (fnCtlPciGetState_(adapter, st) == 0u) {
+                        out.pci.currentGen = getI32(st, 0x10u);
+                        out.pci.currentWidth = getI32(st, 0x14u);
+                        out.pci.currentMaxBwGibs = static_cast<double>(getI64(st, 0x18u)) / 1073741824.0;
+                    }
+                }
+            }
+        }
+
+        // Temperatures
+        if (fnCtlEnumTemperatureSensors_ && fnCtlTemperatureGetProperties_ && fnCtlTemperatureGetState_) {
+            std::uint32_t cnt = 0u;
+            if (fnCtlEnumTemperatureSensors_(adapter, &cnt, nullptr) == 0u && cnt > 0u && cnt <= 64u) {
+                std::vector<void *> handles(cnt, nullptr);
+                if (fnCtlEnumTemperatureSensors_(adapter, &cnt, handles.data()) == 0u) {
+                    for (std::uint32_t i = 0u; i < cnt; ++i) {
+                        if (!handles[i]) continue;
+                        std::uint8_t prop[0x18];
+                        std::memset(prop, 0, sizeof(prop));
+                        putU32(prop, 0x00u, 0x18u);
+                        if (fnCtlTemperatureGetProperties_(handles[i], prop) != 0u) continue;
+                        double tc = 0.0;
+                        if (fnCtlTemperatureGetState_(handles[i], &tc) != 0u || !std::isfinite(tc)) {
+                            continue;
+                        }
+                        const std::int32_t t = getI32(prop, 0x08u);
+                        const char *prefix = (t == 0) ? "Global_TSTS" :
+                                             (t == 1) ? "Gpu_TSTS" :
+                                             (t == 2) ? "Memory_TSTS" : "Unknown_TSTS";
+                        out.temperatures.push_back(core::R8ArcTempSensor(
+                            std::string(prefix) + std::to_string(i), true, tc));
+                    }
+                }
+            }
+        }
+
+        // Fans
+        if (fnCtlEnumFans_ && fnCtlFanGetState_) {
+            std::uint32_t cnt = 0u;
+            if (fnCtlEnumFans_(adapter, &cnt, nullptr) == 0u && cnt > 0u && cnt <= 64u) {
+                std::vector<void *> handles(cnt, nullptr);
+                if (fnCtlEnumFans_(adapter, &cnt, handles.data()) == 0u) {
+                    for (std::uint32_t i = 0u; i < cnt; ++i) {
+                        if (!handles[i]) continue;
+                        std::int32_t rpm = 0;
+                        if (fnCtlFanGetState_(handles[i], 0u, &rpm) == 0u) {
+                            out.fans.push_back(core::R8ArcFanSensor(
+                                "Fan" + std::to_string(i), true, static_cast<double>(rpm)));
+                        }
+                    }
+                }
+            }
+        }
+
+        return 0;
+    }
+
     struct DrmCardEntry {
         std::string cardName;
         std::string cardPath;
@@ -715,8 +1224,36 @@ private:
     }
 
     void *dlHandle_;
+    void *apiHandle_;
+    bool igclActive_;
     bool initialized_;
+    std::vector<void *> igclAdapters_;
     std::vector<DrmCardEntry> cards_;
+
+    FnCtlInit fnCtlInit_;
+    FnCtlClose fnCtlClose_;
+    FnCtlEnumerate fnCtlEnumerateDevices_;
+    FnCtlHandlePtr fnCtlGetDeviceProperties_;
+    FnCtlWaiver fnCtlOverclockWaiverSet_;
+    FnCtlHandlePtr fnCtlPowerTelemetryGet_;
+    FnCtlEnumerate fnCtlEnumPowerDomains_;
+    FnCtlHandlePtr fnCtlPowerGetProperties_;
+    FnCtlHandlePtr fnCtlPowerGetLimits_;
+    FnCtlEnumerate fnCtlEnumFrequencyDomains_;
+    FnCtlHandlePtr fnCtlFrequencyGetProperties_;
+    FnCtlHandlePtr fnCtlFrequencyGetState_;
+    FnCtlHandlePtr fnCtlFrequencyGetThrottleTime_;
+    FnCtlHandlePtr fnCtlFrequencyGetRange_;
+    FnCtlEnumerate fnCtlEnumMemoryModules_;
+    FnCtlHandlePtr fnCtlMemoryGetProperties_;
+    FnCtlHandlePtr fnCtlMemoryGetState_;
+    FnCtlEnumerate fnCtlEnumTemperatureSensors_;
+    FnCtlHandlePtr fnCtlTemperatureGetProperties_;
+    FnCtlTempState fnCtlTemperatureGetState_;
+    FnCtlEnumerate fnCtlEnumFans_;
+    FnCtlFanState fnCtlFanGetState_;
+    FnCtlHandlePtr fnCtlPciGetProperties_;
+    FnCtlHandlePtr fnCtlPciGetState_;
 };
 
 // ---------------------------------------------------------------------------
@@ -727,6 +1264,8 @@ class LinuxI2cDevTransport final : public core::R8SmbusI2cTransport {
 public:
     explicit LinuxI2cDevTransport(int busNum) : busNum_(busNum), fd_(-1) {}
     ~LinuxI2cDevTransport() override { closeFd(); }
+    LinuxI2cDevTransport(const LinuxI2cDevTransport &) = delete;
+    LinuxI2cDevTransport &operator=(const LinuxI2cDevTransport &) = delete;
 
     core::R8BusProbeStatus probeAddress(std::uint8_t address, core::R8BusStatus *diag) override {
         if (diag) *diag = core::R8BusStatus();
@@ -1037,11 +1576,23 @@ public:
         }
         const int fd = ::open(path.c_str(), O_WRONLY | O_CLOEXEC);
         if (fd < 0) return -errno;
-        const ssize_t n = ::write(fd, value.data(), value.size());
-        const int writeErr = (n < 0) ? -errno : 0;
+        int writeErr = 0;
+        std::size_t written = 0;
+        while (written < value.size()) {
+            const ssize_t n = ::write(fd, value.data() + written, value.size() - written);
+            if (n < 0) {
+                if (errno == EINTR) continue;
+                writeErr = -errno;
+                break;
+            }
+            if (n == 0) {
+                writeErr = -EIO;
+                break;
+            }
+            written += static_cast<std::size_t>(n);
+        }
         const int closeErr = (::close(fd) != 0) ? -errno : 0;
         if (writeErr != 0) return writeErr;
-        if (static_cast<std::size_t>(n) != value.size()) return -EIO;
         return closeErr;
     }
 };
@@ -1067,8 +1618,13 @@ public:
                 }
             }
             if (!allDigits) continue;
-            unsigned long pidVal = std::strtoul(name, nullptr, 10);
-            if (pidVal == 0) continue;
+            errno = 0;
+            char *end = nullptr;
+            const unsigned long pidVal = std::strtoul(name, &end, 10);
+            if (errno != 0 || end == name || *end != '\0' || pidVal == 0ul ||
+                pidVal > static_cast<unsigned long>(std::numeric_limits<std::uint32_t>::max())) {
+                continue;
+            }
             std::string comm;
             if (readSmallFile(std::string("/proc/") + name + "/comm", comm, 256u) == 0) {
                 out.push_back(core::R84ProcessEntry(
@@ -1099,6 +1655,8 @@ public:
           timeoutMs_(kDefaultTimeoutMs) {}
 
     ~LinuxI3cUartTransport() override { closePort(); }
+    LinuxI3cUartTransport(const LinuxI3cUartTransport &) = delete;
+    LinuxI3cUartTransport &operator=(const LinuxI3cUartTransport &) = delete;
 
     std::vector<core::R8UsbSerialDevice> enumerateDevices() override {
         std::vector<core::R8UsbSerialDevice> out;
@@ -1137,7 +1695,9 @@ public:
             return cfgRc;
         }
         fd_ = fd;
-        timeoutMs_ = timeoutMs > 0u ? timeoutMs : kDefaultTimeoutMs;
+        const std::uint32_t rawTimeout = timeoutMs > 0u ? timeoutMs : kDefaultTimeoutMs;
+        const std::uint32_t maxIntMs = static_cast<std::uint32_t>(std::numeric_limits<int>::max());
+        timeoutMs_ = (rawTimeout > maxIntMs) ? maxIntMs : rawTimeout;
         return 0;
     }
 

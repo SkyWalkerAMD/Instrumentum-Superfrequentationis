@@ -222,7 +222,11 @@ int r84CalculateVolt(const std::vector<double> &x,
 
 std::vector<double> r84GetPolyX(const std::vector<double> &x, int deg) {
     std::vector<double> out;
-    if (deg <= 0 || x.empty()) return out;
+    static const int kMaxPolyDegree = 16;
+    static const std::size_t kMaxPolyBaseLen = 1048576u;
+    if (deg <= 0 || deg > kMaxPolyDegree || x.empty() || x.size() > kMaxPolyBaseLen) {
+        return out;
+    }
     out.reserve(x.size() * static_cast<std::size_t>(deg));
     for (std::size_t i = 0; i < x.size(); ++i) {
         out.push_back(x[i]);
@@ -270,7 +274,7 @@ int r84GetOutput(const std::vector<std::vector<double>> &mat,
 
 int r84SortRows(std::vector<std::vector<double>> &mat, std::size_t col) {
     for (std::size_t i = 0; i < mat.size(); ++i) {
-        if (col >= mat[i].size()) return -EINVAL;
+        if (col >= mat[i].size() || !std::isfinite(mat[i][col])) return -EINVAL;
     }
     std::sort(mat.begin(), mat.end(),
               [col](const std::vector<double> &a, const std::vector<double> &b) {
@@ -592,8 +596,8 @@ R84DieSenseResult R84DieSensePredictor::predict(const R84DieSenseInputs &inputs)
     if (inputs.freqMhz > 50000u || inputs.vidMv > 50000u ||
         inputs.cores > 1024u || inputs.threadsPerCore > 16u ||
         std::fabs(inputs.coolerScore) > 100000.0 ||
-        std::fabs(inputs.acdcLoadlineMohm) > 1000.0 ||
-        std::fabs(inputs.vrmLoadlineMohm) > 1000.0) {
+        inputs.acdcLoadlineMohm < 0.0 || inputs.acdcLoadlineMohm > 1000.0 ||
+        inputs.vrmLoadlineMohm < 0.0 || inputs.vrmLoadlineMohm > 1000.0) {
         res.status.error = -ERANGE;
         res.status.detail = "Die Sense input out of physical range";
         return res;
@@ -776,7 +780,11 @@ R84EffResult R84EffEvaluator::evaluate(const R84EffInputs &inputs) const {
     }
 
     const bool timeBased = r84EffIsTimeBased(inputs.benchmark);
-    const bool missingScore = !timeBased && (!inputs.hasScoreField || !inputs.hasCoresField);
+    // Exact eff_cal::on_pushButton_clicked (0x80a240:104-159): empty frequency field is
+    // rejected as "Missing Param!" on score-based benchmarks (0..2, 9), while time-based
+    // benchmarks (3..8) allow empty frequency into cal_* (guarded by S08-B3 below).
+    const bool missingScore = !timeBased &&
+                              (!inputs.hasScoreField || !inputs.hasCoresField || !inputs.hasFreqField);
     const bool missingTime = timeBased &&
                              ((!inputs.hasMinutesField && !inputs.hasSecondsField) ||
                               !inputs.hasCoresField);
@@ -842,8 +850,12 @@ R84EffResult R84EffEvaluator::evaluate(const R84EffInputs &inputs) const {
     case R84EffBenchmark::CinebenchR11_5: { // cal_r11_5 (0x808a50)
         const double sf = S / F;
         const double sfc = S / (F * C);
+        // Exact x87 tie-break (0x808bb8..0x808bc2): ELF computes sfc in 80-bit long double
+        // and compares against f64(0.0011) (0.00110000000000000005759...L > 44.0L/40000.0L).
+        const long double sfcLd = static_cast<long double>(S) /
+                                  (static_cast<long double>(F) * static_cast<long double>(C));
         std::vector<double> v = {S, F, sf, sfc, C};
-        if (sfc < 0.0011) {
+        if (sfcLd < static_cast<long double>(0.0011)) {
             v.push_back(F * F);
             v.push_back(sfc * sfc);
             static const std::vector<double> kCoefsA = {
@@ -1326,7 +1338,8 @@ R84IntelVfSampleTrace R84IntelVfController::sampleAdl() {
         return trace;
     }
 
-    // 14 features pushed into this+0x110 (0x8fa7d6..0x8fa9e0)
+    // 14 features pushed into this+0x110 (0x8fa7d6..0x8fa9e0):
+    // [5] = coolerScore (this+0x1d0, default 163), [6] = pCoreCount (this+0x1e4).
     const double baseD = static_cast<double>(trace.baseFreqMhz);
     const double tvidD = trace.trueVidMv != 0 ? static_cast<double>(trace.trueVidMv) : 1.0;
     const double tvidAvxD = (trace.trueVidMv + 20) != 0 ? static_cast<double>(trace.trueVidMv + 20) : 1.0;
@@ -1338,8 +1351,8 @@ R84IntelVfSampleTrace R84IntelVfController::sampleAdl() {
         baseD / tvidAvxD,
         baseD,
         static_cast<double>(allCoreRatio * 100),
+        config_.coolerScore,
         static_cast<double>(config_.pCoreCount),
-        static_cast<double>(config_.physicalCores),
         static_cast<double>(htFlag),
         static_cast<double>(trace.vrmLevel),
         static_cast<double>(config_.intelPrefix),
@@ -1390,17 +1403,26 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
     }
     trace.baseFreqMhz = scaler.baseMhz;
 
+    const std::array<int, 8> kLow35 = {{0x23, 0x23, 0x23, 0x23, 0x23, 0x23, 0x23, 0x23}};
+
+    // Pre-ADL CPUs lack E-core Domain 5 (0x80000510/0x80000511); ELF intelvf::get_items
+    // (0x8fb220:140-152) explicitly guards Domain 5 with if (isit_adl()).
+    // RAII guard restores EC bank 4 OV-mode, MSR 0x1AD, and Domains 0/2/0x18 cleanly.
     struct PreAdlRestoreGuard {
         R84IntelVfController &self;
         R84IntelVfSampleTrace &trace;
+        const std::array<int, 8> &low35;
+        bool ecModified = false;
+        bool msr1AdModified = false;
         bool domain0Saved = false;
-        bool domain5Saved = false;
         bool domain2Saved = false;
         bool misc18Saved = false;
         bool restored = false;
 
-        PreAdlRestoreGuard(R84IntelVfController &s, R84IntelVfSampleTrace &t)
-            : self(s), trace(t) {}
+        PreAdlRestoreGuard(R84IntelVfController &s,
+                           R84IntelVfSampleTrace &t,
+                           const std::array<int, 8> &l)
+            : self(s), trace(t), low35(l) {}
 
         int restoreAll(bool isRollback) {
             if (restored) return 0;
@@ -1410,19 +1432,16 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
                 if (firstErr == 0 && r != 0) firstErr = r;
             };
             const bool anythingModified =
-                domain0Saved || domain5Saved || domain2Saved || misc18Saved;
+                ecModified || msr1AdModified || domain0Saved || domain2Saved || misc18Saved;
 
-            if (domain5Saved) {
-                if (self.policy_ == R84S08S09Policy::FaithfulElfReplay) {
-                    trace.restoredDomain5Cmd = kOcCmdDomain0Write;
-                    trace.domain5RestoredIntact = false;
-                    trace.legacyDomain5RestoreCorruptedWitnessed = true;
-                    recordErr(self.ocMailboxWrite(kOcCmdDomain0Write, trace.savedDomain5, isRollback));
-                } else {
-                    trace.restoredDomain5Cmd = kOcCmdDomain5Write;
-                    trace.domain5RestoredIntact = true;
-                    recordErr(self.ocMailboxWrite(kOcCmdDomain5Write, trace.savedDomain5, isRollback));
-                }
+            if (msr1AdModified) {
+                recordErr(self.bus_.msrWrite(0u, kMsrTurboRatio1Ad, pack8Ratios(low35)));
+            }
+            if (ecModified && self.ec_) {
+                recordErr(self.ec_->writeEcRamByte(4u, 3u, 1u));
+            }
+            if (msr1AdModified) {
+                recordErr(self.bus_.msrWrite(0u, kMsrTurboRatio1Ad, pack8Ratios(self.config_.live1Ad)));
             }
             if (domain0Saved) {
                 recordErr(self.ocMailboxWrite(kOcCmdDomain0Write, trace.savedDomain0, isRollback));
@@ -1444,9 +1463,26 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
                 restoreAll(true);
             }
         }
-    } guard(*this, trace);
+    } guard(*this, trace, kLow35);
 
-    int rc = 0;
+    // Pre-ADL EC_RAM0 OV-mode setup (0x8fb220:125-138)
+    std::uint8_t ec5 = config_.ecRamBank4Off5;
+    if (ec_) {
+        int ecRc = ec_->writeEcRamByte(4u, 2u, 0u);
+        if (ecRc != 0) { trace.error = ecRc; return trace; }
+        ecRc = ec_->readEcRamByte(4u, 5u, ec5);
+        if (ecRc != 0) { trace.error = ecRc; return trace; }
+        if (ec5 == 1u) {
+            ecRc = ec_->writeEcRamByte(4u, 3u, 0u);
+            if (ecRc != 0) { trace.error = ecRc; return trace; }
+            guard.ecModified = true;
+        }
+    }
+
+    int rc = bus_.msrWrite(0u, kMsrTurboRatio1Ad, pack8Ratios(kLow35));
+    if (rc != 0) { trace.error = rc; return trace; }
+    guard.msr1AdModified = true;
+
     if ((rc = ocMailboxRead(kOcCmdDomain0Read, trace.savedDomain0)) != 0) {
         trace.error = rc; return trace;
     }
@@ -1455,13 +1491,9 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
         trace.error = rc; return trace;
     }
 
-    if ((rc = ocMailboxRead(kOcCmdDomain5Read, trace.savedDomain5)) != 0) {
-        trace.error = rc; return trace;
-    }
-    guard.domain5Saved = true;
-    if ((rc = ocMailboxWrite(kOcCmdDomain5Write, trace.savedDomain5 & 0xffe000ffu)) != 0) {
-        trace.error = rc; return trace;
-    }
+    // Domain 5 is NOT accessed on pre-ADL CPUs (guarded by isit_adl() in ELF 0x8fb220:140).
+    trace.restoredDomain5Cmd = 0u;
+    trace.domain5RestoredIntact = true;
 
     if ((rc = ocMailboxRead(kOcCmdDomain2Read, trace.savedDomain2)) != 0) {
         trace.error = rc; return trace;
@@ -1476,6 +1508,13 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
     }
     guard.misc18Saved = true;
     if ((rc = ocMailboxWrite(kOcCmdMiscWrite, trace.savedMisc18 | 0x1cu)) != 0) {
+        trace.error = rc; return trace;
+    }
+
+    const int baseRatio = std::max(1, trace.baseFreqMhz / 100);
+    std::array<int, 8> baseRatios;
+    baseRatios.fill(baseRatio);
+    if ((rc = bus_.msrWrite(0u, kMsrTurboRatio1Ad, pack8Ratios(baseRatios))) != 0) {
         trace.error = rc; return trace;
     }
 
@@ -1512,8 +1551,29 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
         trace.error = -ERANGE;
         return trace;
     }
-    trace.features14.assign(14u, 0.0);
-    trace.features14[3] = static_cast<double>(trace.baseFreqMhz);
+
+    const double baseD = static_cast<double>(trace.baseFreqMhz);
+    const double tvidD = trace.trueVidMv != 0 ? static_cast<double>(trace.trueVidMv) : 1.0;
+    const double tvidAvxD = (trace.trueVidMv + 20) != 0 ? static_cast<double>(trace.trueVidMv + 20) : 1.0;
+    const int htFlag = (config_.physicalCores < config_.logicalThreads) ? 2 : 1;
+    const int genFlag = (config_.intelPrefix > 10) ? 2 : 1;
+    const int allCoreMhz = (scaler.turboMhz > 0) ? scaler.turboMhz : trace.baseFreqMhz;
+    trace.features14 = {
+        0.0,
+        baseD / tvidD,
+        baseD / tvidAvxD,
+        baseD,
+        static_cast<double>(allCoreMhz),
+        config_.coolerScore,
+        static_cast<double>(config_.pCoreCount),
+        static_cast<double>(htFlag),
+        static_cast<double>(trace.vrmLevel),
+        static_cast<double>(config_.intelPrefix),
+        static_cast<double>(config_.intelSuffix),
+        static_cast<double>(genFlag),
+        1.0,
+        static_cast<double>(config_.eCoreCount)
+    };
 
     lastTrueVidMv_ = trace.trueVidMv;
     lastCurrentA_ = trace.avgCurrentA;
@@ -1582,16 +1642,38 @@ R84IntelVfPlotResult R84IntelVfController::plotCurve(bool avx) {
         res.legacyUninitStackAccWitnessed = true;
     }
 
+    const R84DieSensePredictor currPredictor(R84S08S09Policy::SafeHardwareWrite);
+    const unsigned predCores = static_cast<unsigned>(std::max(1, config_.physicalCores));
+    const unsigned predTpc = (config_.physicalCores > 0 && config_.logicalThreads > config_.physicalCores) ? 2u : 1u;
+
     res.curve.reserve(16u);
     for (int f = 4000; f <= 5500; f += 100) {
         const int stepAcc = (policy_ == R84S08S09Policy::FaithfulElfReplay) ? acc : 0;
+        // D12-M1: In SafeHardwareWrite, evaluate the verified diesense-shared C1/C2/C3 current
+        // regression at each sweep frequency f so the curve varies realistically instead of flatlining
+        // (ELF intelvf::get_current 0x8f93b0 evaluated the same C1/C2/C3 vectors then discarded them).
+        int stepCurrentA = lastCurrentA_;
+        if (policy_ == R84S08S09Policy::SafeHardwareWrite) {
+            R84DieSenseInputs dsIn;
+            dsIn.freqMhz = static_cast<unsigned>(f);
+            dsIn.vidMv = static_cast<unsigned>(std::max(0, lastTrueVidMv_));
+            dsIn.acdcLoadlineMohm = std::max(0.0, config_.acLlMohm);
+            dsIn.vrmLoadlineMohm = std::max(0.0, vrmLlEff);
+            dsIn.cores = predCores;
+            dsIn.threadsPerCore = predTpc;
+            dsIn.coolerScore = config_.coolerScore;
+            const R84DieSenseResult dsRes = currPredictor.predict(dsIn);
+            if (dsRes.status.error == 0) {
+                stepCurrentA = dsRes.predictedCurrentA;
+            }
+        }
         const std::int64_t baseVid64 =
             static_cast<std::int64_t>(stepAcc) +
             static_cast<std::int64_t>(lastTrueVidMv_) +
             static_cast<std::int64_t>(avxBonusMv);
         const double vVidD =
             static_cast<double>(baseVid64) -
-            static_cast<double>(lastCurrentA_) * config_.acLlMohm;
+            static_cast<double>(stepCurrentA) * config_.acLlMohm;
         int vVid = 0;
         if (!tryDoubleToInt(vVidD, vVid)) {
             res.status.error = -ERANGE;
@@ -1603,7 +1685,7 @@ R84IntelVfPlotResult R84IntelVfController::plotCurve(bool avx) {
         }
         const double vDieD =
             static_cast<double>(vVid) -
-            static_cast<double>(lastCurrentA_) * vrmLlEff;
+            static_cast<double>(stepCurrentA) * vrmLlEff;
         int vDie = 0;
         if (!tryDoubleToInt(vDieD, vDie)) {
             res.status.error = -ERANGE;
@@ -1680,18 +1762,171 @@ std::string r84HedtCoolerCsvPath(int boardClass, bool includeDirectoryPrefix) {
     return "HEDT_EQ/cooler.csv";
 }
 
-std::uint8_t r84HedtExpectedBiosRecog(const std::string &mobo) {
-    if (containsStr(mobo, "ENCO")) return 0x45u;
-    if (containsStr(mobo, "OMEGA")) return 0x44u;
-    if (containsStr(mobo, "PRIME")) return 0x42u;
-    if (containsStr(mobo, "VII")) return 0x43u;
-    return 0x41u;
+std::uint8_t r84HedtExpectedBiosRecog(const std::string &cpuBrand, int logicalCpus) {
+    // Exact ELF _Z16correctbiosrecog... (0x4f1150..0x4f146d): 21 Intel X299 CPU brand SKUs + "0000" ES.
+    struct BiosSkuEntry {
+        const char *tag;
+        std::uint8_t code;
+    };
+    static const BiosSkuEntry kSkuTable[] = {
+        {"7800",  0x01u},
+        {"7820",  0x02u},
+        {"7900",  0x03u},
+        {"7920",  0x04u},
+        {"7940",  0x05u},
+        {"7960",  0x06u},
+        {"7980",  0x07u},
+        {"9800",  0x08u},
+        {"9900",  0x09u},
+        {"9920",  0x0au},
+        {"9940",  0x0bu},
+        {"9960",  0x0cu},
+        {"9980",  0x0du},
+        {"9990",  0x11u},
+        {"9820",  0x0fu},
+        {"10980", 0x10u},
+        {"10900", 0x11u},
+        {"10920", 0x12u},
+        {"10940", 0x13u},
+        {"10960", 0x14u}
+    };
+    std::uint8_t code = 0x00u;
+    for (std::size_t i = 0; i < sizeof(kSkuTable) / sizeof(kSkuTable[0]); ++i) {
+        if (containsStr(cpuBrand, kSkuTable[i].tag)) {
+            code = kSkuTable[i].code;
+        }
+    }
+    if (containsStr(cpuBrand, "0000")) {
+        const int halfLogical = logicalCpus / 2;
+        if (halfLogical == 10) return 0x15u;
+        if (halfLogical == 18) return 0x16u;
+    }
+    return code;
+}
+
+namespace {
+
+double hedtRatioDiv(int numerator, int denominator, R84S08S09Policy policy) {
+    const double safeDen = static_cast<double>(denominator != 0 ? denominator : 1);
+    const double q = static_cast<double>(numerator) / safeDen;
+    // SA-04: SafeHardwareWrite uses full floating-point division; FaithfulElfReplay
+    // reproduces ELF idiv truncation via std::trunc without integer-division truncation bugs.
+    return (policy == R84S08S09Policy::FaithfulElfReplay) ? std::trunc(q) : q;
+}
+
+void extractHedtScalerPairs(const std::vector<std::vector<double>> &scalerMat,
+                            int scalerIndex,
+                            double &avxP0, double &avxP1,
+                            double &perCoreP0, double &perCoreP1,
+                            double &nonAvxP0, double &nonAvxP1,
+                            double &vP0, double &vP1) {
+    avxP0 = 0.0;     avxP1 = 1.0;
+    perCoreP0 = 0.0; perCoreP1 = 1.0;
+    nonAvxP0 = 0.0;  nonAvxP1 = 1.0;
+    vP0 = 0.0;       vP1 = 1.0;
+    // Exact ELF scaler.csv 8-row layout (0x832922..0x832aac):
+    //   [0,1] AVX, [2,3] Per-Core, [4,5] All-Core Non-AVX, [6,7] V (Voltage).
+    if (scalerMat.size() >= 8u && !scalerMat[0].empty()) {
+        const std::size_t col = (scalerIndex >= 0 &&
+                                 static_cast<std::size_t>(scalerIndex) < scalerMat[0].size())
+                                    ? static_cast<std::size_t>(scalerIndex)
+                                    : 0u;
+        if (scalerMat[0].size() > col && scalerMat[1].size() > col &&
+            scalerMat[2].size() > col && scalerMat[3].size() > col &&
+            scalerMat[4].size() > col && scalerMat[5].size() > col &&
+            scalerMat[6].size() > col && scalerMat[7].size() > col) {
+            avxP0 = scalerMat[0][col];
+            avxP1 = scalerMat[1][col];
+            perCoreP0 = scalerMat[2][col];
+            perCoreP1 = scalerMat[3][col];
+            nonAvxP0 = scalerMat[4][col];
+            nonAvxP1 = scalerMat[5][col];
+            vP0 = scalerMat[6][col];
+            vP1 = scalerMat[7][col];
+        }
+    }
+}
+
+std::vector<std::vector<double>> buildHedtQueryVector(
+    std::size_t qRows,
+    const R84HedtQueryInputs &inputs,
+    int resolvedCoolerScore,
+    R84S08S09Policy policy) {
+    // Exact ELF hedt_query::get_outputs dynamic q[0..22] layout (0x8329a2..0x832aac):
+    //   q[2..5] = q[17] = 100.0
+    //   q[7]  = targetFreqMhz
+    //   q[9]  = targetFreqMhz - p0FreqMhz
+    //   q[11] = worstCoreVidMv
+    //   q[12] = p0FreqMhz / worstCoreVidMv
+    //   q[13] = avgCoreVidMv
+    //   q[14] = p0FreqMhz / avgCoreVidMv
+    //   q[15] = p0FreqMhz
+    //   q[16] = p1FreqMhz
+    //   q[18] = numberCores
+    //   q[19] = htEnabled ? 2.0 : 1.0
+    //   q[20..22] = resolvedCoolerScore
+    const std::size_t rows = std::max<std::size_t>(24u, qRows);
+    std::vector<std::vector<double>> q(rows, std::vector<double>(1u, 1.0));
+    q[2][0] = 100.0;
+    q[3][0] = 100.0;
+    q[4][0] = 100.0;
+    q[5][0] = 100.0;
+    q[7][0] = static_cast<double>(inputs.targetFreqMhz);
+    q[9][0] = static_cast<double>(inputs.targetFreqMhz - inputs.p0FreqMhz);
+    q[11][0] = static_cast<double>(inputs.worstCoreVidMv);
+    q[12][0] = hedtRatioDiv(inputs.p0FreqMhz, inputs.worstCoreVidMv, policy);
+    q[13][0] = static_cast<double>(inputs.avgCoreVidMv);
+    q[14][0] = hedtRatioDiv(inputs.p0FreqMhz, inputs.avgCoreVidMv, policy);
+    q[15][0] = static_cast<double>(inputs.p0FreqMhz);
+    q[16][0] = static_cast<double>(inputs.p1FreqMhz);
+    q[17][0] = 100.0;
+    q[18][0] = static_cast<double>(inputs.numberCores);
+    q[19][0] = (inputs.htEnabled != 0) ? 2.0 : 1.0;
+    q[20][0] = static_cast<double>(resolvedCoolerScore);
+    q[21][0] = static_cast<double>(resolvedCoolerScore);
+    q[22][0] = static_cast<double>(resolvedCoolerScore);
+    return q;
+}
+
+} // namespace
+
+int r84GetValueVreq(const std::vector<std::vector<double>> &vMat,
+                    std::vector<std::vector<double>> &query,
+                    int freqMhz,
+                    int p0FreqMhz,
+                    int worstCoreVidMv,
+                    R84S08S09Policy policy) {
+    if (query.size() < 23u) {
+        query.resize(24u, std::vector<double>(1u, 1.0));
+    }
+    // Exact ELF _ZN8Getvalue4vreq... (0x4f1a30..0x4f1ae0)
+    query[0][0] = static_cast<double>(freqMhz);
+    query[1][0] = static_cast<double>(freqMhz);
+    query[7][0] = static_cast<double>(freqMhz);
+    query[9][0] = static_cast<double>(freqMhz - p0FreqMhz);
+    query[11][0] = static_cast<double>(worstCoreVidMv);
+    query[12][0] = hedtRatioDiv(p0FreqMhz, worstCoreVidMv, policy);
+    return r84GetOutput(vMat, query);
+}
+
+int r84GetValuePerCoreFreq(const std::vector<std::vector<double>> &percoreMat,
+                           std::vector<std::vector<double>> &query,
+                           int p0FreqMhz,
+                           int coreVidMv,
+                           R84S08S09Policy policy) {
+    if (query.size() < 23u) {
+        query.resize(24u, std::vector<double>(1u, 1.0));
+    }
+    // Exact ELF _ZN8Getvalue11percorefreq... (0x4f1bd0..0x4f1c50)
+    query[11][0] = static_cast<double>(coreVidMv);
+    query[12][0] = hedtRatioDiv(p0FreqMhz, coreVidMv, policy);
+    return r84GetOutput(percoreMat, query);
 }
 
 R84HedtQueryController::R84HedtQueryController(R8CsvFileSource &csvSource,
                                                R8LowLevelBus *bus,
                                                R84S08S09Policy policy)
-    : csv_(csvSource), bus_(bus), policy_(policy) {}
+    : csv_(csvSource), bus_(bus), policy_(policy), perCoreSink_(nullptr) {}
 
 R84HedtOutputsResult R84HedtQueryController::getOutputs(
     const R84HedtQueryInputs &inputs,
@@ -1721,56 +1956,31 @@ R84HedtOutputsResult R84HedtQueryController::getOutputs(
         return res;
     }
 
-    // Extract linear scaler coefficients (p0, p1) for allcore, AVX, and V from scalerMat
-    // using column selected by scalerIndex (bounded safely).
-    double nonAvxP0 = 0.0, nonAvxP1 = 1.0;
     double avxP0 = 0.0, avxP1 = 1.0;
+    double perCoreP0 = 0.0, perCoreP1 = 1.0;
+    double nonAvxP0 = 0.0, nonAvxP1 = 1.0;
     double vP0 = 0.0, vP1 = 1.0;
-    if (scalerMat.size() >= 6u && !scalerMat[0].empty()) {
-        const std::size_t col = (inputs.scalerIndex >= 0 &&
-                                 static_cast<std::size_t>(inputs.scalerIndex) < scalerMat[0].size())
-                                    ? static_cast<std::size_t>(inputs.scalerIndex)
-                                    : 0u;
-        if (scalerMat[0].size() > col && scalerMat[1].size() > col &&
-            scalerMat[2].size() > col && scalerMat[3].size() > col &&
-            scalerMat[4].size() > col && scalerMat[5].size() > col) {
-            avxP0 = scalerMat[0][col];
-            avxP1 = scalerMat[1][col];
-            nonAvxP0 = scalerMat[2][col];
-            nonAvxP1 = scalerMat[3][col];
-            vP0 = scalerMat[4][col];
-            vP1 = scalerMat[5][col];
-        }
-    }
+    extractHedtScalerPairs(scalerMat, inputs.scalerIndex,
+                           avxP0, avxP1, perCoreP0, perCoreP1, nonAvxP0, nonAvxP1, vP0, vP1);
+    (void)perCoreP0;
+    (void)perCoreP1;
 
-    // Build column query vector (rows >= 23 matching 0x8329a2..0x832aac)
     const std::size_t qRows = std::max<std::size_t>(
-        24u, std::max(allcoreMat.size(), std::max(avxMat.size(), vMat.size())));
-    std::vector<std::vector<double>> q(qRows, std::vector<double>(1u, 1.0));
-    const int safeP0 = inputs.p0FreqMhz != 0 ? inputs.p0FreqMhz : 1;
-    const int safeP1 = inputs.p1FreqMhz != 0 ? inputs.p1FreqMhz : 1;
-    q[2][0] = 100.0;
-    q[3][0] = 100.0;
-    q[4][0] = 100.0;
-    q[5][0] = 100.0;
-    q[7][0] = static_cast<double>(inputs.avgCoreVidMv);
-    q[9][0] = static_cast<double>(inputs.avgCoreVidMv - inputs.targetFreqMhz);
-    q[11][0] = static_cast<double>(inputs.p0FreqMhz);
-    q[12][0] = static_cast<double>(inputs.targetFreqMhz / safeP0);
-    q[13][0] = static_cast<double>(inputs.p1FreqMhz);
-    q[14][0] = static_cast<double>(inputs.targetFreqMhz / safeP1);
-    q[15][0] = static_cast<double>(inputs.targetFreqMhz);
-    q[16][0] = static_cast<double>(inputs.coolerScore);
-    q[17][0] = 100.0;
-    q[18][0] = static_cast<double>(inputs.numberCores);
-    q[19][0] = static_cast<double>(inputs.htEnabled);
-    q[20][0] = static_cast<double>(inputs.worstCoreVidMv);
-    q[21][0] = static_cast<double>(inputs.worstCoreVidMv);
-    q[22][0] = static_cast<double>(inputs.worstCoreVidMv);
+        24u, std::max(allcoreMat.size(), std::max(avxMat.size(), std::max(vMat.size(), spMat.size()))));
+    int resolvedCooler = inputs.coolerScore;
+    if (resolvedCooler <= 0) {
+        std::vector<std::vector<double>> qCool = buildHedtQueryVector(qRows, inputs, 150, policy_);
+        const int evalCooler = r84GetOutput(coolerMat, qCool);
+        resolvedCooler = (evalCooler > 0) ? evalCooler : 150;
+    }
+    res.resolvedCoolerScore = resolvedCooler;
+
+    const std::vector<std::vector<double>> q = buildHedtQueryVector(qRows, inputs, resolvedCooler, policy_);
 
     const int rawNonAvx = r84GetOutput(allcoreMat, q);
     const int rawAvx = r84GetOutput(avxMat, q);
     const int rawVolt = r84GetOutput(vMat, q);
+    res.spScore = r84GetOutput(spMat, q);
 
     res.maxNonAvxMhz = r84ScaleLinear(rawNonAvx, nonAvxP0, nonAvxP1);
     res.maxAvxMhz = r84ScaleLinear(rawAvx, avxP0, avxP1);
@@ -1793,27 +2003,40 @@ R84HedtVfCurveResult R84HedtQueryController::checkVfs(
     // on_hedt_check_vfs_clicked always uses "HEDT_EQ/..." in ELF.
     res.coolerCsvRequested = r84HedtCoolerCsvPath(boardClass, true);
 
-    std::vector<std::vector<double>> coolerMat, vMat;
+    std::vector<std::vector<double>> scalerMat, coolerMat, vMat;
     int rc = 0;
-    if ((rc = csv_.loadMatrix(res.coolerCsvRequested, coolerMat)) != 0 ||
+    if ((rc = csv_.loadMatrix("HEDT_EQ/scaler.csv", scalerMat)) != 0 ||
+        (rc = csv_.loadMatrix(res.coolerCsvRequested, coolerMat)) != 0 ||
         (rc = csv_.loadMatrix("HEDT_EQ/V.csv", vMat)) != 0) {
         res.status.error = rc;
         res.status.detail = "Failed to load HEDT VF CSV assets";
         return res;
     }
 
-    res.coolerScore = inputs.coolerScore;
+    double avxP0 = 0.0, avxP1 = 1.0;
+    double perCoreP0 = 0.0, perCoreP1 = 1.0;
+    double nonAvxP0 = 0.0, nonAvxP1 = 1.0;
+    double vP0 = 0.0, vP1 = 1.0;
+    extractHedtScalerPairs(scalerMat, inputs.scalerIndex,
+                           avxP0, avxP1, perCoreP0, perCoreP1, nonAvxP0, nonAvxP1, vP0, vP1);
+    (void)avxP0; (void)avxP1; (void)perCoreP0; (void)perCoreP1; (void)nonAvxP0; (void)nonAvxP1;
+
+    const std::size_t qRows = std::max<std::size_t>(24u, std::max(vMat.size(), coolerMat.size()));
+    int resolvedCooler = inputs.coolerScore;
+    if (resolvedCooler <= 0) {
+        std::vector<std::vector<double>> qCool = buildHedtQueryVector(qRows, inputs, 150, policy_);
+        const int evalCooler = r84GetOutput(coolerMat, qCool);
+        resolvedCooler = (evalCooler > 0) ? evalCooler : 150;
+    }
+    res.coolerScore = resolvedCooler;
+
+    std::vector<std::vector<double>> q = buildHedtQueryVector(qRows, inputs, resolvedCooler, policy_);
     res.vfPoints.reserve(15u);
     std::ostringstream oss;
     oss << "Cooler is " << res.coolerScore << "\n";
-    const std::size_t qRows = std::max<std::size_t>(24u, vMat.size());
     for (int f = 4000; f <= 5400; f += 100) {
-        std::vector<std::vector<double>> q(qRows, std::vector<double>(1u, 1.0));
-        q[15][0] = static_cast<double>(f);
-        q[16][0] = static_cast<double>(inputs.coolerScore);
-        q[18][0] = static_cast<double>(inputs.numberCores);
-        q[20][0] = static_cast<double>(inputs.worstCoreVidMv);
-        const int mv = r84GetOutput(vMat, q);
+        const int rawMv = r84GetValueVreq(vMat, q, f, inputs.p0FreqMhz, inputs.worstCoreVidMv, policy_);
+        const int mv = r84ScaleLinear(rawMv, vP0, vP1);
         res.vfPoints.push_back(std::make_pair(f, mv));
         oss << f << "MHz : " << mv << "mv\n";
     }
@@ -1842,18 +2065,72 @@ R84HedtX2999Result R84HedtQueryController::runX2999(
         return res;
     }
 
-    res.coolerScore = inputs.coolerScore;
+    res.coolerScore = pred.resolvedCoolerScore;
     res.predictedAllCoreMhz = pred.maxNonAvxMhz;
     res.predictedAvxMhz = pred.maxAvxMhz;
-    res.predictedAvxOffset = std::max(0, (pred.maxNonAvxMhz - pred.maxAvxMhz) / 100);
-    // SP heuristic derived from predicted freq & worst-core VID.
-    res.spScore = std::max(0, (pred.maxNonAvxMhz / 50) + (1300 - inputs.worstCoreVidMv) / 10);
+    res.spScore = pred.spScore;
+
+    const int rAll = std::max(1, res.predictedAllCoreMhz / 100);
+    const int avxRatioRounded = static_cast<int>(
+        std::floor(static_cast<double>(res.predictedAvxMhz) / 100.0 + 0.5));
+    res.predictedAvxOffset = std::max(0, rAll - avxRatioRounded);
+
+    // Load percore_freq.csv & scaler.csv [2,3] to compute tiered 2c/4c/8c/allcore ratios
+    // and sort cores by VID (matching ELF hedt_query::get_set_x2999 0x836040).
+    std::vector<std::vector<double>> scalerMat, percoreMat, vMat;
+    (void)csv_.loadMatrix("HEDT_EQ/scaler.csv", scalerMat);
+    (void)csv_.loadMatrix("HEDT_EQ/percore_freq.csv", percoreMat);
+    (void)csv_.loadMatrix("HEDT_EQ/V.csv", vMat);
+
+    double avxP0 = 0.0, avxP1 = 1.0;
+    double perCoreP0 = 0.0, perCoreP1 = 1.0;
+    double nonAvxP0 = 0.0, nonAvxP1 = 1.0;
+    double vP0 = 0.0, vP1 = 1.0;
+    extractHedtScalerPairs(scalerMat, inputs.scalerIndex,
+                           avxP0, avxP1, perCoreP0, perCoreP1, nonAvxP0, nonAvxP1, vP0, vP1);
+    (void)avxP0; (void)avxP1; (void)nonAvxP0; (void)nonAvxP1;
+
+    // Build [coreIndex, vidMv] table sorted by VID ascending (best silicon first).
+    std::vector<std::vector<double>> sortedCores;
+    const std::size_t nCores = !ctx.coreVidsMv.empty()
+                                   ? ctx.coreVidsMv.size()
+                                   : static_cast<std::size_t>(std::max(1, ctx.coreCount));
+    sortedCores.reserve(nCores);
+    for (std::size_t c = 0; c < nCores; ++c) {
+        const int vid = (c < ctx.coreVidsMv.size()) ? ctx.coreVidsMv[c] : inputs.avgCoreVidMv;
+        sortedCores.push_back({static_cast<double>(c), static_cast<double>(vid)});
+    }
+    (void)r84SortRows(sortedCores, 1u);
+
+    auto tierVid = [&](std::size_t rankIdx) -> int {
+        if (sortedCores.empty()) return inputs.worstCoreVidMv;
+        const std::size_t idx = std::min(rankIdx, sortedCores.size() - 1u);
+        return static_cast<int>(sortedCores[idx][1]);
+    };
+
+    const std::size_t qRows = std::max<std::size_t>(24u, std::max(percoreMat.size(), vMat.size()));
+    std::vector<std::vector<double>> qTier = buildHedtQueryVector(qRows, inputs, res.coolerScore, policy_);
+    auto evalTierRatio = [&](int coreVidMv, int floorRatio) -> int {
+        if (percoreMat.empty()) return floorRatio;
+        const int rawMhz = r84GetValuePerCoreFreq(percoreMat, qTier, inputs.p0FreqMhz, coreVidMv, policy_);
+        const int scaledMhz = r84ScaleLinear(rawMhz, perCoreP0, perCoreP1);
+        const int ratio = scaledMhz / 100;
+        return (ratio >= floorRatio) ? ratio : floorRatio;
+    };
+
+    const int r8c = evalTierRatio(tierVid(7u), rAll);
+    const int r4c = evalTierRatio(tierVid(3u), r8c);
+    const int r2c = evalTierRatio(tierVid(1u), r4c);
+    res.ratio2Core = r2c;
+    res.ratio4Core = r4c;
+    res.ratio8Core = r8c;
+    res.ratioAllCore = rAll;
 
     if (mode == R84HedtX2999Mode::Predict) {
+        // Exact ELF get_set_x2999 (0x836040:235-257): one integer VID per line ("\n"-delimited).
         std::ostringstream csvOut;
         for (std::size_t i = 0; i < ctx.coreVidsMv.size(); ++i) {
-            if (i) csvOut << ",";
-            csvOut << ctx.coreVidsMv[i];
+            csvOut << ctx.coreVidsMv[i] << "\n";
         }
         const int writeRc = csv_.writeText("vid.csv", csvOut.str());
         if (writeRc != 0) {
@@ -1867,7 +2144,9 @@ R84HedtX2999Result R84HedtQueryController::runX2999(
             << "-------------Prediction---------------\n"
             << "SP: " << res.spScore << "\n"
             << "Cooler: " << res.coolerScore << "\n"
-            << "2/4/8/All core load: " << res.predictedAllCoreMhz << "MHz\n"
+            << "2/4/8/All core load: "
+            << (r2c * 100) << "/" << (r4c * 100) << "/" << (r8c * 100) << "/"
+            << res.predictedAllCoreMhz << "MHz\n"
             << "-------------AI Optimized Settings---------------\n"
             << "Max Non-AVX: " << res.predictedAllCoreMhz << "MHz\n"
             << "Max AVX: " << res.predictedAvxMhz << "MHz\n"
@@ -1889,38 +2168,55 @@ R84HedtX2999Result R84HedtQueryController::runX2999(
             res.status.detail = "HEDT X2999 mode 1 requires R8LowLevelBus";
             return res;
         }
-        const int targetRatio = std::max(1, res.predictedAllCoreMhz / 100);
-        std::array<int, 8> ratioPack;
-        ratioPack.fill(targetRatio);
+
+        // Optional per-core setup sequence (0x836040:1334-1907):
+        // throttledown, percoreoverride_en, powerlimit, iccmax, sorted tiered 2+2+4+rem writes.
+        if (perCoreSink_) {
+            int sinkRc = perCoreSink_->throttleDown();
+            if (sinkRc == 0) sinkRc = perCoreSink_->enablePerCoreOverride();
+            if (sinkRc == 0) sinkRc = perCoreSink_->setPowerLimit();
+            if (sinkRc == 0) sinkRc = perCoreSink_->setIccMax();
+            if (sinkRc != 0) { res.status.error = sinkRc; return res; }
+            for (std::size_t rank = 0; rank < sortedCores.size(); ++rank) {
+                const int coreIdx = static_cast<int>(sortedCores[rank][0]);
+                const int coreVid = static_cast<int>(sortedCores[rank][1]);
+                const int tierRatio = (rank < 2u) ? r2c : ((rank < 4u) ? r4c : ((rank < 8u) ? r8c : rAll));
+                const int rawV = r84GetValueVreq(vMat, qTier, tierRatio * 100, inputs.p0FreqMhz, coreVid, policy_);
+                const int tierVoltMv = r84ScaleLinear(rawV, vP0, vP1);
+                sinkRc = perCoreSink_->writeCoreVoltage(coreIdx, tierVoltMv, tierRatio);
+                if (sinkRc == 0) sinkRc = perCoreSink_->writeCoreRatio(coreIdx, tierRatio);
+                if (sinkRc == 0 && rank < 4u) sinkRc = perCoreSink_->writeCoreToAdapt(coreIdx);
+                if (sinkRc != 0) { res.status.error = sinkRc; return res; }
+            }
+        }
+
+        // Exact ELF get_set_x2999 (0x836040:2185-2189):
+        // Pack asymmetric tiered {r2c, r4c, r8c, rAll, rAll, rAll, rAll, rAll} into MSR 0x1AD;
+        // ELF NEVER writes MSR 0x1AE!
+        const std::array<int, 8> ratioPack = {{r2c, r4c, r8c, rAll, rAll, rAll, rAll, rAll}};
         int rc = bus_->msrWrite(0u, kMsrTurboRatio1Ad, pack8Ratios(ratioPack));
         if (rc != 0) { res.status.error = rc; return res; }
         res.wroteMsr1Ad = true;
+        res.wroteMsr1Ae = false;
         ++res.hwWritesPerformed;
 
-        if (ctx.coreCount > 8) {
-            rc = bus_->msrWrite(0u, kMsrTurboRatio1Ae, pack8Ratios(ratioPack));
-            if (rc != 0) { res.status.error = rc; return res; }
-            res.wroteMsr1Ae = true;
-            ++res.hwWritesPerformed;
-        }
-
-        // Write AVX offset & adaptive voltage mailbox command (mockable over bus_).
+        // Exact ELF _Z13set_avxoffsetj (0x37fcd0..0x37fce6):
+        // AVX2 offset resides in bits [9:5] ((offset & 0x1f) << 5), cmd 0x8000001b on MSR 0x150.
         const std::uint64_t avxCmd = (0x8000001bULL << 32u) |
-                                     static_cast<std::uint64_t>(res.predictedAvxOffset & 0x1f);
+                                     static_cast<std::uint64_t>((res.predictedAvxOffset & 0x1f) << 5u);
         rc = bus_->msrWrite(0u, kMsrOcMailbox, avxCmd);
         if (rc != 0) { res.status.error = rc; return res; }
         ++res.hwWritesPerformed;
 
-        res.outputDisplay = "Applied AI Optimized Settings to MSR 0x1AD" +
-                            std::string(res.wroteMsr1Ae ? "/0x1AE" : "") + ".";
+        res.outputDisplay = "Applied AI Optimized Settings to MSR 0x1AD (2c/4c/8c/allcore) & MSR 0x150 (AVX2).";
         res.status.detail = "HEDT X2999 mode 1 hardware write applied";
         return res;
     }
 
-    // Mode 2: Read-only BIOS audit (check_bios_button1)
+    // Mode 2: Read-only BIOS audit (check_bios_button1, 0x836040:2262-2296)
     const std::uint8_t expected = (ctx.expectedBiosRecog != 0u)
                                       ? ctx.expectedBiosRecog
-                                      : r84HedtExpectedBiosRecog(ctx.moboName);
+                                      : r84HedtExpectedBiosRecog(ctx.cpuBrand, ctx.logicalCpus);
     res.biosEcRam45Match = (ctx.ecRam45Actual == expected);
     std::ostringstream audit;
     audit << (res.biosEcRam45Match ? "BIOS is correct in ECRAM 45.\n"
@@ -1976,11 +2272,11 @@ R84IntelClientController::R84IntelClientController(R8LowLevelBus &bus,
 void R84IntelClientController::initDefaultMatrices() {
     matrices_.clear();
     matrices_.resize(kMatrixCount);
+    // Clean default piecewise-linear matrices aligned to the exact 37-row ELF query layout
+    // (pseudo-0x848610.json:287-310). Callers may inject trained ASUS matrices via setMatrix().
     for (std::size_t m = 0; m < kMatrixCount; ++m) {
         std::vector<std::vector<double>> mat(
             kMatrixRows, std::vector<double>(kMatrixCols, 0.0));
-        // Populate deterministic piecewise-linear columns covering valid query ranges:
-        // rows 0..5 are 3 range gates (mat[0]>=q0 && mat[1]<q1, etc.); rows 6..36 weights.
         for (std::size_t c = 0; c < kMatrixCols; ++c) {
             mat[0][c] = 10000.0;
             mat[1][c] = -10000.0;
@@ -1988,9 +2284,37 @@ void R84IntelClientController::initDefaultMatrices() {
             mat[3][c] = -10000.0;
             mat[4][c] = 10000.0;
             mat[5][c] = -10000.0;
-            // Weight row 6 (base frequency or VID term) + row 7 (step index)
-            mat[6][c] = 0.15 + 0.01 * static_cast<double>(m);
-            mat[7][c] = 0.5;
+            if (m == 0u) {        // 3-core max freq (MHz): P0 + cooler bonus
+                mat[20][c] = 1.00;
+                mat[22][c] = 0.60;
+            } else if (m == 1u) { // 5-core max freq (MHz)
+                mat[20][c] = 0.98;
+                mat[22][c] = 0.50;
+            } else if (m == 2u) { // 8-core max freq (MHz)
+                mat[21][c] = 0.98;
+                mat[22][c] = 0.40;
+            } else if (m == 3u) { // Max Non-AVX freq (MHz)
+                mat[21][c] = 1.02;
+                mat[22][c] = 0.55;
+            } else if (m == 4u) { // Max AVX freq (MHz)
+                mat[21][c] = 0.96;
+                mat[22][c] = 0.45;
+            } else if (m == 5u) { // Max Cache freq (MHz)
+                mat[21][c] = 0.90;
+                mat[22][c] = 0.30;
+            } else if (m == 6u) { // Non-AVX VMin curve (mV) vs q[7] freq & q[16] nonAvxMean
+                mat[7][c] = 0.15;
+                mat[16][c] = 0.45;
+            } else if (m == 7u) { // AVX VMin curve (mV) vs q[7] freq & q[17] avxMean
+                mat[7][c] = 0.16;
+                mat[17][c] = 0.46;
+            } else if (m == 8u) { // Cache VMin curve (mV) vs q[7] freq & q[16] nonAvxMean
+                mat[7][c] = 0.13;
+                mat[16][c] = 0.42;
+            } else {              // Auxiliary matrices 9..11
+                mat[7][c] = 0.15;
+                mat[16][c] = 0.45;
+            }
         }
         matrices_[m] = mat;
     }
@@ -2119,16 +2443,60 @@ R84IntelClientGetResult R84IntelClientController::runGet() {
         return res;
     }
 
-    // Evaluate 12 embedded 37x15 matrices via getoutput() over 15 steps 4000..5400 MHz.
+    // Exact ELF intel_client::on_pushButton_clicked 37-row query vector (pseudo-0x848610.json:268-310):
+    //   brand contains "0000" -> suffix = 625.0, else intelSuffix;
+    //   genFlag = (isAdl || isRkl) ? 2.0 : 1.0;
+    //   all rows initialized to 1.0 (npzero(37, 1.0)).
+    int allCoreRatio = fusedRef[0];
+    for (int i = 7; i >= 0; --i) {
+        if (fusedRef[static_cast<std::size_t>(i)] != 0) {
+            allCoreRatio = fusedRef[static_cast<std::size_t>(i)];
+            break;
+        }
+    }
+    const double p0Mhz = static_cast<double>(fusedRef[0] * 100);
+    const double p1Mhz = static_cast<double>(allCoreRatio * 100);
+    const double safeNonAvxMean = (std::fabs(res.mean.nonAvxMean) > 1e-9) ? res.mean.nonAvxMean : 1.0;
+    const double safeAvxMean = (std::fabs(res.mean.avxMean) > 1e-9) ? res.mean.avxMean : 1.0;
+    const double suffixVal = containsStr(config_.brandString, "0000")
+                                 ? 625.0
+                                 : static_cast<double>(config_.intelSuffix);
+    const double genFlag = (config_.isAdl || config_.isRkl) ? 2.0 : 1.0;
+    const double htFlag = (config_.logicalThreads > config_.pCoreCount) ? 2.0 : 1.0;
+
     std::vector<std::vector<double>> q(kMatrixRows, std::vector<double>(1u, 1.0));
-    q[0][0] = config_.coolerScore;
-    q[1][0] = config_.coolerScore;
-    q[2][0] = config_.loadline;
-    q[3][0] = config_.loadline;
-    q[4][0] = static_cast<double>(config_.pCoreCount);
-    q[5][0] = static_cast<double>(config_.pCoreCount);
-    q[6][0] = res.mean.nonAvxMean;
-    q[7][0] = static_cast<double>(config_.baseFreqMhz);
+    q[0][0] = 4500.0;
+    q[1][0] = 4500.0;
+    q[4][0] = config_.coolerScore;
+    q[5][0] = config_.coolerScore;
+    q[7][0] = 4500.0;
+    q[8][0] = 4500.0;
+    q[9][0] = 4500.0;
+    q[10][0] = 4500.0 - p0Mhz;
+    q[11][0] = 4500.0 - p0Mhz;
+    q[12][0] = p0Mhz / safeNonAvxMean;
+    q[13][0] = p0Mhz / safeAvxMean;
+    q[16][0] = res.mean.nonAvxMean;
+    q[17][0] = res.mean.avxMean;
+    q[20][0] = p0Mhz;
+    q[21][0] = p1Mhz;
+    q[22][0] = config_.coolerScore;
+    q[23][0] = static_cast<double>(config_.pCoreCount);
+    q[24][0] = htFlag;
+    q[29][0] = config_.loadline;
+    q[32][0] = static_cast<double>(config_.intelPrefix);
+    q[33][0] = suffixVal;
+    q[34][0] = genFlag;
+    q[35][0] = 1.0;
+    q[36][0] = static_cast<double>(config_.eCoreCount);
+
+    // Direct getoutput() evaluation with ELF (v / 100) * 100 step rounding (ZERO % 600 heuristics!).
+    auto roundStep100 = [](int v, int floorMhz) -> int {
+        const int stepped = (v / 100) * 100;
+        return (stepped >= floorMhz) ? stepped : floorMhz;
+    };
+    const int p0Floor = static_cast<int>(p0Mhz);
+    const int p1Floor = static_cast<int>(p1Mhz);
 
     const int m0 = r84GetOutput(matrices_[0], q);
     const int m1 = r84GetOutput(matrices_[1], q);
@@ -2137,12 +2505,12 @@ R84IntelClientGetResult R84IntelClientController::runGet() {
     const int m4 = r84GetOutput(matrices_[4], q);
     const int m5 = r84GetOutput(matrices_[5], q);
 
-    res.freq3CoreMhz = 4800 + (m0 % 600);
-    res.freq5CoreMhz = 4700 + (m1 % 500);
-    res.freq8CoreMhz = 4600 + (m2 % 400);
-    res.maxNonAvxMhz = 4900 + (m3 % 600);
-    res.maxAvxMhz = std::max(4000, res.maxNonAvxMhz - 200 - (m4 % 100));
-    res.maxCacheMhz = 4300 + (m5 % 400);
+    res.freq3CoreMhz = roundStep100(m0, p0Floor);
+    res.freq5CoreMhz = roundStep100(m1, p1Floor);
+    res.freq8CoreMhz = roundStep100(m2, p1Floor);
+    res.maxNonAvxMhz = roundStep100(m3, p1Floor);
+    res.maxAvxMhz = roundStep100(m4, 4000);
+    res.maxCacheMhz = roundStep100(m5, config_.cacheRatio * 100);
     res.aclo = acloChecked;
 
     curveNonAvx_.reserve(15u);
@@ -2150,19 +2518,14 @@ R84IntelClientGetResult R84IntelClientController::runGet() {
     curveCache_.reserve(15u);
     for (int step = 0; step < 15; ++step) {
         const int freq = 4000 + step * 100;
-        q[7][0] = static_cast<double>(freq);
-        const int nonAvxBase = r84GetOutput(matrices_[6], q);
-        const int avxBase = r84GetOutput(matrices_[7], q);
-        const int cacheBase = r84GetOutput(matrices_[8], q);
-        const double nonAvxD = std::max(600.0, std::min(1800.0,
-            res.mean.nonAvxMean + static_cast<double>(nonAvxBase % 200) + static_cast<double>(step * 15)));
-        const double avxD = std::max(600.0, std::min(1850.0,
-            res.mean.avxMean + static_cast<double>(avxBase % 200) + static_cast<double>(step * 18)));
-        const double cacheD = std::max(600.0, std::min(1750.0,
-            res.mean.nonAvxMean - 40.0 + static_cast<double>(cacheBase % 150) + static_cast<double>(step * 12)));
-        const int nonAvxMv = clampDoubleToInt(nonAvxD);
-        const int avxMv = clampDoubleToInt(avxD);
-        const int cacheMv = clampDoubleToInt(cacheD);
+        const double fd = static_cast<double>(freq);
+        q[0][0] = fd;
+        q[1][0] = fd;
+        q[7][0] = fd;
+        q[10][0] = fd - p0Mhz;
+        const int nonAvxMv = std::max(400, std::min(2000, r84GetOutput(matrices_[6], q)));
+        const int avxMv = std::max(400, std::min(2000, r84GetOutput(matrices_[7], q)));
+        const int cacheMv = std::max(400, std::min(2000, r84GetOutput(matrices_[8], q)));
         curveNonAvx_.push_back(std::make_pair(freq, nonAvxMv));
         curveAvx_.push_back(std::make_pair(freq, avxMv));
         curveCache_.push_back(std::make_pair(freq, cacheMv));
@@ -2328,7 +2691,13 @@ int decodeBtProcessorCoresPacket(const std::vector<std::uint8_t> &frame,
         topoOut.intelFlags[i] = frame[0x1e25u + i];
     }
     topoOut.vrmPresent = frame[0x1e2au];
-    topoOut.vrmRailCount = frame[0x1e2bu];
+    topoOut.vrmRailCount = std::min<std::uint8_t>(frame[0x1e2bu], kR84BtMaxVrmRails);
+    if (topoOut.logicalCores > kR84BtMaxTopologyCores) {
+        topoOut.logicalCores = static_cast<std::uint32_t>(kR84BtMaxTopologyCores);
+    }
+    if (topoOut.physicalCores > kR84BtMaxTopologyCores) {
+        topoOut.physicalCores = static_cast<std::uint32_t>(kR84BtMaxTopologyCores);
+    }
     return 0;
 }
 
@@ -2358,6 +2727,7 @@ std::vector<std::uint8_t> encodeBtCoreUtilizationPacket(
 int decodeBtCoreUtilizationPacket(const std::vector<std::uint8_t> &frame,
                                   std::vector<std::uint8_t> &utilOut) {
     utilOut.clear();
+    if (frame.size() > kR84BtMaxSafeFrameBytes) return -EMSGSIZE;
     if (frame.size() < 2u) return -EINVAL;
     if (readLe16(frame.data(), 0u) != 1u) return -EPROTO;
     utilOut.assign(frame.begin() + 2, frame.end());
@@ -2384,12 +2754,14 @@ std::vector<std::uint8_t> encodeBtCoreMonitorPacket(
             } else {
                 dts = (cores[i].msr19c >> 16u) & 0x7fu;
             }
-            const int computed = cores[i].tccTempC - static_cast<int>(dts);
+            // F-01: compute in int64_t to eliminate signed 32-bit underflow UB when tccTempC near INT_MIN.
+            const std::int64_t computed =
+                static_cast<std::int64_t>(cores[i].tccTempC) - static_cast<std::int64_t>(dts);
             if (policy == R84S08S09Policy::FaithfulElfReplay) {
-                tempByte = static_cast<std::uint8_t>(computed & 0xff);
+                tempByte = static_cast<std::uint8_t>(static_cast<std::uint64_t>(computed) & 0xffu);
             } else {
-                tempByte = static_cast<std::uint8_t>(
-                    std::max(0, std::min(255, computed)));
+                const std::int64_t clamped = std::max<std::int64_t>(0, std::min<std::int64_t>(255, computed));
+                tempByte = static_cast<std::uint8_t>(clamped);
             }
         }
         frame[base + 2u] = tempByte;
@@ -2402,6 +2774,7 @@ std::vector<std::uint8_t> encodeBtCoreMonitorPacket(
 int decodeBtCoreMonitorPacket(const std::vector<std::uint8_t> &frame,
                               std::vector<R8BtCoreTelemetry> &coresOut) {
     coresOut.clear();
+    if (frame.size() > kR84BtMaxSafeFrameBytes) return -EMSGSIZE;
     if (frame.size() < 2u || ((frame.size() - 2u) % 7u) != 0u) return -EINVAL;
     if (readLe16(frame.data(), 0u) != 2u) return -EPROTO;
     const std::size_t count = (frame.size() - 2u) / 7u;
@@ -2440,9 +2813,11 @@ std::vector<std::uint8_t> encodeBtVrmPacket(
 int decodeBtVrmPacket(const std::vector<std::uint8_t> &frame,
                       std::vector<R8BtVrmRail> &railsOut) {
     railsOut.clear();
+    if (frame.size() > kR84BtMaxSafeFrameBytes) return -EMSGSIZE;
     if (frame.size() < 2u || ((frame.size() - 2u) % 8u) != 0u) return -EINVAL;
     if (readLe16(frame.data(), 0u) != 3u) return -EPROTO;
     const std::size_t count = (frame.size() - 2u) / 8u;
+    if (count > kR84BtMaxVrmRails) return -ERANGE;
     railsOut.resize(count);
     for (std::size_t r = 0; r < count; ++r) {
         const std::size_t base = 2u + 8u * r;
@@ -2505,7 +2880,10 @@ bool R84BtRemoteSelector::onServiceDiscovered(const R8BtServiceRecord &service) 
         }
     }
     DiscoveredEntry entry;
-    entry.displayLabel = service.deviceName + " " + service.serviceName;
+    // Exact RemoteSelector2::serviceDiscovered (0x501760:79-148): fallback to deviceAddress if deviceName empty.
+    const std::string &peerLabel =
+        service.deviceName.empty() ? service.deviceAddress : service.deviceName;
+    entry.displayLabel = peerLabel + " " + service.serviceName;
     entry.service = service;
     entries_.push_back(entry);
 
@@ -3129,6 +3507,7 @@ class OfflineMockEc final : public R8EcTransport {
 public:
     int readEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t &out) override {
         if (bank == 0u && offset == 0xf1u) { out = 0x10u; return 0; }
+        if (bank == 1u && offset == 0x45u) { out = 0x10u; return 0; }
         if (bank == 4u && offset == 5u) { out = 1u; return 0; }
         out = 0u;
         return 0;
@@ -3160,10 +3539,11 @@ public:
             return -ENOENT;
         }
         if (path == "HEDT_EQ/scaler.csv") {
-            out.assign(6u, std::vector<double>(21u, 1.0));
+            out.assign(8u, std::vector<double>(21u, 1.0));
             out[0].assign(21u, 0.0);
             out[2].assign(21u, 0.0);
             out[4].assign(21u, 0.0);
+            out[6].assign(21u, 0.0);
             return 0;
         }
         out.assign(24u, std::vector<double>(1u, 0.0));
@@ -3171,13 +3551,19 @@ public:
         out[2][0] = 10000.0; out[3][0] = -10000.0;
         out[4][0] = 10000.0; out[5][0] = -10000.0;
         if (path == "HEDT_EQ/allcore_freq.csv") {
-            out[15][0] = 1.0;
+            out[7][0] = 1.0;
         } else if (path == "HEDT_EQ/AVX.csv") {
-            out[15][0] = 0.92;
+            out[7][0] = 0.92;
+        } else if (path == "HEDT_EQ/percore_freq.csv") {
+            out[7][0] = 1.0;
+            out[12][0] = 50.0;
         } else if (path == "HEDT_EQ/V.csv") {
-            out[20][0] = 1.05;
+            out[7][0] = 0.20;
+            out[11][0] = 0.25;
+        } else if (path == "HEDT_EQ/SP.csv") {
+            out[12][0] = 25.0;
         } else {
-            out[16][0] = 1.0;
+            out[15][0] = 0.04;
         }
         return 0;
     }
@@ -3346,11 +3732,12 @@ void decodeR84IntelVf(const Json &inputs,
 void decodeR84HedtQuery(const Json &inputs,
                         BoardPanelResult &result,
                         const std::map<std::string, std::string> *edits) {
-    checkAllowedKeys(inputs, {"policy", "mobo", "mode", "armed", "target_freq_mhz",
+    checkAllowedKeys(inputs, {"policy", "mobo", "cpu_brand", "mode", "armed", "target_freq_mhz",
                               "cooler_score", "cores", "ecram45"});
     result.panel = "hedt_query";
     const R84S08S09Policy pol = parsePolicyField(inputs);
     const std::string mobo = inputs.has("mobo") ? asStr(inputs.at("mobo")) : std::string("ROG RAMPAGE VI EXTREME ENCORE");
+    const std::string cpuBrand = inputs.has("cpu_brand") ? asStr(inputs.at("cpu_brand")) : std::string("Intel Core i9-10980XE");
     int modeInt = inputs.has("mode") ? static_cast<int>(capture_json::uint(inputs.at("mode"), 2u)) : 0;
     bool armed = inputs.has("armed") ? asBoolVal(inputs.at("armed")) : false;
     R84HedtQueryInputs in;
@@ -3373,11 +3760,13 @@ void decodeR84HedtQuery(const Json &inputs,
     }
     R84HedtX2999Context ctx;
     ctx.moboName = mobo;
+    ctx.cpuBrand = cpuBrand;
     ctx.coreCount = in.numberCores;
+    ctx.logicalCpus = in.numberCores * 2;
     ctx.coreVidsMv = {1120, 1135, 1110};
     ctx.ecRam45Actual = inputs.has("ecram45")
                             ? static_cast<std::uint8_t>(capture_json::uint(inputs.at("ecram45"), 255u))
-                            : r84HedtExpectedBiosRecog(mobo);
+                            : r84HedtExpectedBiosRecog(ctx.cpuBrand, ctx.logicalCpus);
     OfflineHedtCsv csv;
     OfflineMockBus bus;
     R84HedtQueryController ctl(csv, &bus, pol);

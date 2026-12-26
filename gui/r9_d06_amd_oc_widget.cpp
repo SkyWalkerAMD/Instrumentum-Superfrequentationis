@@ -251,215 +251,120 @@ const Tr5EditMeta kTr5SecondFields[8] = {
 };
 
 // ============================================================================
-// Live R8LowLevelBus-backed R8AmdSmuTransport (SMN indirect 0xF8 / 0xFC)
-// Performs ZERO hardware I/O in constructor; bounded poll loops only.
+// Live R8LowLevelBus-backed wrapper around shared core::R8LiveAmdSmuTransport
+// Performs ZERO hardware I/O in constructor; returns -ENODEV if bus is null.
 // ============================================================================
 
-class LiveBusAmdSmuTransport final : public core::R8AmdSmuTransport {
+class GuiLiveBusAmdSmuAdapter final : public core::R8AmdSmuTransport {
 public:
-    LiveBusAmdSmuTransport(std::shared_ptr<core::R8LowLevelBus> bus,
-                           const core::R8AmdPlatformContext *ctx)
-        : bus_(std::move(bus)), ctx_(ctx) {}
+    GuiLiveBusAmdSmuAdapter(std::shared_ptr<core::R8LowLevelBus> bus,
+                            const core::R8AmdPlatformContext *ctx,
+                            core::R84S03Mode mode)
+        : bus_(std::move(bus)), ctx_(ctx), mode_(mode) {
+        if (bus_) {
+            inner_.reset(new core::R8LiveAmdSmuTransport(
+                *bus_, ctx_ ? *ctx_ : core::R8AmdPlatformContext(), mode_));
+        }
+    }
+
+    void syncContext(const core::R8AmdPlatformContext &ctx, core::R84S03Mode mode) {
+        mode_ = mode;
+        if (inner_) {
+            inner_->setPlatformContext(ctx);
+            inner_->setMode(mode);
+        }
+    }
 
     core::R8AmdSmuReply biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) override {
-        std::uint32_t msgReg = 0x03b10930u;
-        std::uint32_t respReg = 0x03b1097cu;
-        std::uint32_t argReg = 0x03b109c4u;
-        if (ctx_) {
-            if (ctx_->isStrixHalo || ctx_->isGpt) {
-                msgReg = 0x03b10928u;
-                respReg = 0x03b10978u;
-                argReg = 0x03b10998u;
-            } else if (ctx_->isPhoenix) {
-                msgReg = 0x03b10528u;
-                respReg = 0x03b10578u;
-                argReg = 0x03b10998u;
-            } else if (ctx_->isGranite || ctx_->isRaphael) {
-                msgReg = 0x03b10524u;
-                respReg = 0x03b10570u;
-                argReg = 0x03b10a40u;
-            }
-        }
-        return smnExchange(msgReg, respReg, argReg, static_cast<std::uint32_t>(cmd),
-                           static_cast<std::uint32_t>(arg & UINT64_C(0xffffffff)),
-                           static_cast<std::uint32_t>((arg >> 32) & UINT64_C(0xffffffff)));
+        if (!inner_) { core::R8AmdSmuReply r; r.transportError = -ENODEV; return r; }
+        syncFromPtr();
+        return inner_->biosSmuCmd(cmd, arg);
     }
 
     core::R8AmdSmuReply mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) override {
-        const std::uint32_t msgReg = 0x03b10528u;
-        std::uint32_t respReg = 0x03b10564u;
-        std::uint32_t argReg = 0x03b109c4u;
-        if (ctx_ && (ctx_->isStrixHalo || ctx_->isGpt || ctx_->isPhoenix)) {
-            respReg = 0x03b10578u;
-            argReg = 0x03b10998u;
-        }
-        return smnExchange(msgReg, respReg, argReg, static_cast<std::uint32_t>(cmd), arg, 0u);
+        if (!inner_) { core::R8AmdSmuReply r; r.transportError = -ENODEV; return r; }
+        syncFromPtr();
+        return inner_->mp1SmuCmd(cmd, arg);
     }
 
     core::R8AmdSmuReply testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool flag) override {
-        const std::uint32_t msgReg = flag ? 0x03b10924u : 0x03b10530u;
-        const std::uint32_t respReg = flag ? 0x03b10970u : 0x03b1057cu;
-        const std::uint32_t argReg = flag ? 0x03b10a40u : 0x03b109c4u;
-        return smnExchange(msgReg, respReg, argReg, cmd, arg, 0u);
+        if (!inner_) { core::R8AmdSmuReply r; r.transportError = -ENODEV; return r; }
+        syncFromPtr();
+        return inner_->testSmcCmd(arg, cmd, flag);
     }
 
     int setOcMode(bool enable) override {
-        return mapReplyError(biosSmuCmd(enable ? 0x5du : 0x5eu, 0u));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setOcMode(enable);
     }
 
     int setOcVidMv(int mv) override {
-        if (mv <= 0 || mv > 2200) return -EINVAL;
-        return mapReplyError(biosSmuCmd(0x61u, static_cast<std::uint64_t>(mv)));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setOcVidMv(mv);
     }
 
     int setAllCoreFreqMhz(int mhz) override {
-        if (mhz <= 0 || mhz > 10000) return -EINVAL;
-        return mapReplyError(biosSmuCmd(0x5fu, static_cast<std::uint64_t>(mhz)));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setAllCoreFreqMhz(mhz);
     }
 
     int setPerCcxFreqMhz(int ccx, int mhz) override {
-        if (ccx < 0 || ccx >= 16 || mhz <= 0 || mhz > 10000) return -EINVAL;
-        const std::uint32_t packed =
-            ((static_cast<std::uint32_t>(ccx) & 0xfu) << 20) |
-            (static_cast<std::uint32_t>(mhz) & 0xfffffu);
-        return mapReplyError(biosSmuCmd(0x60u, static_cast<std::uint64_t>(packed)));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setPerCcxFreqMhz(ccx, mhz);
     }
 
     int setPerCoreFreqMhz(int ccd, int ccx, int core, int mhz) override {
-        if (ccd < 0 || ccd >= 16 || ccx < 0 || ccx >= 16 || core < 0 || core >= 16 ||
-            mhz <= 0 || mhz > 10000) {
-            return -EINVAL;
-        }
-        const std::uint32_t packed =
-            ((static_cast<std::uint32_t>(ccd) & 0xfu) << 28) |
-            ((static_cast<std::uint32_t>(ccx) & 0xfu) << 24) |
-            ((static_cast<std::uint32_t>(core) & 0xfu) << 20) |
-            (static_cast<std::uint32_t>(mhz) & 0xfffffu);
-        return mapReplyError(biosSmuCmd(0x60u, static_cast<std::uint64_t>(packed)));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setPerCoreFreqMhz(ccd, ccx, core, mhz);
     }
 
     int setPboFmaxOffset(std::uint32_t offsetMhz) override {
-        return mapReplyError(biosSmuCmd(0x70u, static_cast<std::uint64_t>(offsetMhz)));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setPboFmaxOffset(offsetMhz);
     }
 
     int setCurveOptAllCore(int value) override {
-        return mapReplyError(biosSmuCmd(0x07u, static_cast<std::uint64_t>(static_cast<std::uint16_t>(value))));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setCurveOptAllCore(value);
     }
 
     int setCurveOptPerCore(int ccd, int core, int value) override {
-        const std::uint32_t packed = core::packGptPerCoreCurveOptArg(ccd, core, value);
-        return mapReplyError(biosSmuCmd(0x06u, static_cast<std::uint64_t>(packed)));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->setCurveOptPerCore(ccd, core, value);
     }
 
     int toggleDynamicMem(bool enable) override {
-        return mapReplyError(biosSmuCmd(0x56u, enable ? 1u : 0u));
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->toggleDynamicMem(enable);
     }
 
     int flushCacheX3d() override {
-        std::int32_t checksum = 0;
-        return core::flushCacheX3dBounded(4096u, core::R84S03Mode::SafeHardwareWrite, checksum);
+        if (!inner_) return -ENODEV;
+        syncFromPtr();
+        return inner_->flushCacheX3d();
     }
 
 private:
-    static int mapReplyError(const core::R8AmdSmuReply &rep) {
-        if (rep.transportError != 0) return rep.transportError;
-        return (rep.smuStatus == 0x01u) ? 0 : -EIO;
-    }
-
-    int smnRead(std::uint32_t addr, std::uint32_t &out) {
-        out = 0;
-        if (!bus_) return -ENODEV;
-        int rc = bus_->checkpoint();
-        if (rc != 0) return rc;
-        rc = bus_->pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
-        if (rc != 0) return rc;
-        return bus_->pciRead(0u, 0u, 0u, 0xfcu, 4, out);
-    }
-
-    int smnWrite(std::uint32_t addr, std::uint32_t val) {
-        if (!bus_) return -ENODEV;
-        int rc = bus_->checkpoint();
-        if (rc != 0) return rc;
-        rc = bus_->pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
-        if (rc != 0) return rc;
-        return bus_->pciWrite(0u, 0u, 0u, 0xfcu, 4, val);
-    }
-
-    int waitResponse(std::uint32_t respReg, std::uint32_t &respOut) {
-        respOut = 0;
-        if (!bus_) return -ENODEV;
-        for (unsigned poll = 0; poll < 64u; ++poll) {
-            std::uint32_t val = 0;
-            const int rc = smnRead(respReg, val);
-            if (rc != 0) return rc;
-            if (val != 0u) {
-                respOut = val;
-                return 0;
-            }
-            if (poll + 1u < 64u) {
-                const int drc = bus_->clock().delayUs(50u);
-                if (drc != 0) return drc;
-            }
+    void syncFromPtr() {
+        if (inner_ && ctx_) {
+            inner_->setPlatformContext(*ctx_);
+            inner_->setMode(mode_);
         }
-        return -ETIMEDOUT;
-    }
-
-    core::R8AmdSmuReply smnExchange(std::uint32_t msgReg,
-                                    std::uint32_t respReg,
-                                    std::uint32_t argReg,
-                                    std::uint32_t cmd,
-                                    std::uint32_t arg0,
-                                    std::uint32_t arg1) {
-        core::R8AmdSmuReply rep;
-        if (!bus_) {
-            rep.transportError = -ENODEV;
-            return rep;
-        }
-        std::uint32_t ready = 0;
-        int rc = waitResponse(respReg, ready);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        rc = smnWrite(respReg, 0u);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        rc = smnWrite(argReg, arg0);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        rc = smnWrite(argReg + 4u, arg1);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        rc = smnWrite(msgReg, cmd);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        std::uint32_t resp = 0;
-        rc = waitResponse(respReg, resp);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        rep.smuStatus = static_cast<std::uint8_t>(resp & 0xffu);
-        std::uint32_t dataOut = 0;
-        rc = smnRead(argReg, dataOut);
-        if (rc != 0) {
-            rep.transportError = rc;
-            return rep;
-        }
-        rep.data = dataOut;
-        return rep;
     }
 
     std::shared_ptr<core::R8LowLevelBus> bus_;
     const core::R8AmdPlatformContext *ctx_;
+    core::R84S03Mode mode_;
+    std::unique_ptr<core::R8LiveAmdSmuTransport> inner_;
 };
 
 const char *graniteClassLabel(core::GranitePmWordClass cls) {
@@ -627,7 +532,9 @@ QString R9D06AmdOcPanel::statusText() const {
 core::R8AmdSmuTransport &R9D06AmdOcPanel::activeSmu() {
     if (injectedSmu_) return *injectedSmu_;
     if (!busSmu_) {
-        busSmu_.reset(new LiveBusAmdSmuTransport(ctx_.transports.lowLevel, &platformCtx_));
+        busSmu_.reset(new GuiLiveBusAmdSmuAdapter(ctx_.transports.lowLevel, &platformCtx_, executionMode()));
+    } else {
+        static_cast<GuiLiveBusAmdSmuAdapter *>(busSmu_.get())->syncContext(platformCtx_, executionMode());
     }
     return *busSmu_;
 }
@@ -1114,6 +1021,42 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
         g->addWidget(cfDynMemLbl_, 2, 4);
         v->addWidget(tdcBox);
 
+        // Wave 2 D06-R10-12 + R10-D0708-20: 6-field Per-CCX OC Limits, OC Enable3 & VRM IMax Rail Warn
+        auto *limBox = new QGroupBox(QStringLiteral("Per-CCX OC Limits (PPT/TDC/EDC/THM/Fmax/Scalar), OC Enable3 & IMax Warn"), w);
+        auto *lg = new QGridLayout(limBox);
+        cfLimPptCheck_ = new QCheckBox(QStringLiteral("PPT (W)"), limBox); cfLimPptCheck_->setObjectName(QStringLiteral("r9D06CfLimPptCheck")); cfLimPptCheck_->setChecked(true);
+        cfLimPptSpin_ = new QSpinBox(limBox); cfLimPptSpin_->setObjectName(QStringLiteral("r9D06CfLimPptSpin")); cfLimPptSpin_->setRange(0, 4000000); cfLimPptSpin_->setValue(200);
+        cfLimTdcCheck_ = new QCheckBox(QStringLiteral("TDC (A)"), limBox); cfLimTdcCheck_->setObjectName(QStringLiteral("r9D06CfLimTdcCheck"));
+        cfLimTdcSpin_ = new QSpinBox(limBox); cfLimTdcSpin_->setObjectName(QStringLiteral("r9D06CfLimTdcSpin")); cfLimTdcSpin_->setRange(0, 4000000); cfLimTdcSpin_->setValue(150);
+        cfLimEdcCheck_ = new QCheckBox(QStringLiteral("EDC (A)"), limBox); cfLimEdcCheck_->setObjectName(QStringLiteral("r9D06CfLimEdcCheck"));
+        cfLimEdcSpin_ = new QSpinBox(limBox); cfLimEdcSpin_->setObjectName(QStringLiteral("r9D06CfLimEdcSpin")); cfLimEdcSpin_->setRange(0, 4000000); cfLimEdcSpin_->setValue(180);
+        cfLimThmCheck_ = new QCheckBox(QStringLiteral("THM (C)"), limBox); cfLimThmCheck_->setObjectName(QStringLiteral("r9D06CfLimThmCheck"));
+        cfLimThmSpin_ = new QSpinBox(limBox); cfLimThmSpin_->setObjectName(QStringLiteral("r9D06CfLimThmSpin")); cfLimThmSpin_->setRange(0, 255); cfLimThmSpin_->setValue(95);
+        cfLimFmaxCheck_ = new QCheckBox(QStringLiteral("Fmax (MHz)"), limBox); cfLimFmaxCheck_->setObjectName(QStringLiteral("r9D06CfLimFmaxCheck"));
+        cfLimFmaxSpin_ = new QSpinBox(limBox); cfLimFmaxSpin_->setObjectName(QStringLiteral("r9D06CfLimFmaxSpin")); cfLimFmaxSpin_->setRange(0, 2000); cfLimFmaxSpin_->setValue(200);
+        cfLimScalarCheck_ = new QCheckBox(QStringLiteral("FIT Scalar"), limBox); cfLimScalarCheck_->setObjectName(QStringLiteral("r9D06CfLimScalarCheck"));
+        cfLimScalarSpin_ = new QSpinBox(limBox); cfLimScalarSpin_->setObjectName(QStringLiteral("r9D06CfLimScalarSpin")); cfLimScalarSpin_->setRange(0, 10000); cfLimScalarSpin_->setValue(10);
+        cfApplyLimitsBtn_ = new QPushButton(QStringLiteral("Apply OC Limits"), limBox); cfApplyLimitsBtn_->setObjectName(QStringLiteral("r9D06CfApplyLimitsBtn"));
+        cfOcEnable3Btn_ = new QPushButton(QStringLiteral("OC Enable3 (Disable/Exit OC)"), limBox); cfOcEnable3Btn_->setObjectName(QStringLiteral("r9D06CfOcEnable3Btn"));
+        cfImaxVrmTypeEdit_ = new QLineEdit(QStringLiteral("0x781"), limBox); cfImaxVrmTypeEdit_->setObjectName(QStringLiteral("r9D06CfImaxVrmTypeEdit"));
+        cfImaxAddrEdit_ = new QLineEdit(QStringLiteral("0x88"), limBox); cfImaxAddrEdit_->setObjectName(QStringLiteral("r9D06CfImaxAddrEdit"));
+        cfReadImaxWarnBtn_ = new QPushButton(QStringLiteral("Read VRM IMax Warn (RO)"), limBox); cfReadImaxWarnBtn_->setObjectName(QStringLiteral("r9D06CfReadImaxWarnBtn"));
+        cfImaxWarnLbl_ = new QLabel(QStringLiteral("IMax Warn: --"), limBox); cfImaxWarnLbl_->setObjectName(QStringLiteral("r9D06CfImaxWarnLbl")); cfImaxWarnLbl_->setWordWrap(true);
+
+        lg->addWidget(cfLimPptCheck_, 0, 0); lg->addWidget(cfLimPptSpin_, 0, 1);
+        lg->addWidget(cfLimTdcCheck_, 0, 2); lg->addWidget(cfLimTdcSpin_, 0, 3);
+        lg->addWidget(cfLimEdcCheck_, 0, 4); lg->addWidget(cfLimEdcSpin_, 0, 5);
+        lg->addWidget(cfLimThmCheck_, 1, 0); lg->addWidget(cfLimThmSpin_, 1, 1);
+        lg->addWidget(cfLimFmaxCheck_, 1, 2); lg->addWidget(cfLimFmaxSpin_, 1, 3);
+        lg->addWidget(cfLimScalarCheck_, 1, 4); lg->addWidget(cfLimScalarSpin_, 1, 5);
+        lg->addWidget(cfApplyLimitsBtn_, 2, 0, 1, 3);
+        lg->addWidget(cfOcEnable3Btn_, 2, 3, 1, 3);
+        lg->addWidget(new QLabel(QStringLiteral("VRM Type:"), limBox), 3, 0); lg->addWidget(cfImaxVrmTypeEdit_, 3, 1);
+        lg->addWidget(new QLabel(QStringLiteral("Addr:"), limBox), 3, 2); lg->addWidget(cfImaxAddrEdit_, 3, 3);
+        lg->addWidget(cfReadImaxWarnBtn_, 3, 4, 1, 2);
+        lg->addWidget(cfImaxWarnLbl_, 4, 0, 1, 6);
+        v->addWidget(limBox);
+
         auto *oneBox = new QGroupBox(QStringLiteral("One Core Valid"), w);
         auto *og = new QGridLayout(oneBox);
         cfOneCcdSpin_ = new QSpinBox(oneBox); cfOneCcdSpin_->setObjectName(QStringLiteral("r9D06CfOneCcdSpin")); cfOneCcdSpin_->setRange(0, 15);
@@ -1288,14 +1231,22 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
         cfPStateFidSpin_ = new QSpinBox(psBox); cfPStateFidSpin_->setObjectName(QStringLiteral("r9D06CfPStateFidSpin")); cfPStateFidSpin_->setRange(0, 4095); cfPStateFidSpin_->setValue(0x90);
         cfPStateDidSpin_ = new QSpinBox(psBox); cfPStateDidSpin_->setObjectName(QStringLiteral("r9D06CfPStateDidSpin")); cfPStateDidSpin_->setRange(1, 63); cfPStateDidSpin_->setValue(8);
         cfPStateVidSpin_ = new QSpinBox(psBox); cfPStateVidSpin_->setObjectName(QStringLiteral("r9D06CfPStateVidSpin")); cfPStateVidSpin_->setRange(0, 255); cfPStateVidSpin_->setValue(0x40);
+        cfPStateFreqMhzSpin_ = new QSpinBox(psBox); cfPStateFreqMhzSpin_->setObjectName(QStringLiteral("r9D06CfPStateFreqMhzSpin")); cfPStateFreqMhzSpin_->setRange(0, 20475); cfPStateFreqMhzSpin_->setValue(0); cfPStateFreqMhzSpin_->setSpecialValueText(QStringLiteral("Use FID/DID"));
+        cfPStateVidMvSpin_ = new QSpinBox(psBox); cfPStateVidMvSpin_->setObjectName(QStringLiteral("r9D06CfPStateVidMvSpin")); cfPStateVidMvSpin_->setRange(0, 1560); cfPStateVidMvSpin_->setValue(0); cfPStateVidMvSpin_->setSpecialValueText(QStringLiteral("Use Raw VID"));
+        cfPStateIddSpin_ = new QSpinBox(psBox); cfPStateIddSpin_->setObjectName(QStringLiteral("r9D06CfPStateIddSpin")); cfPStateIddSpin_->setRange(-1, 255); cfPStateIddSpin_->setValue(-1); cfPStateIddSpin_->setSpecialValueText(QStringLiteral("Preserve (RMW)"));
+        cfPStatePreviewLbl_ = new QLabel(QStringLiteral("Preview: RMW preserves [62:22]"), psBox); cfPStatePreviewLbl_->setObjectName(QStringLiteral("r9D06CfPStatePreviewLbl"));
         cfPStateCpbCheck_ = new QCheckBox(QStringLiteral("CPB Enable"), psBox); cfPStateCpbCheck_->setObjectName(QStringLiteral("r9D06CfPStateCpbCheck")); cfPStateCpbCheck_->setChecked(true);
         cfPStateApplyBtn_ = new QPushButton(QStringLiteral("Apply P-State"), psBox); cfPStateApplyBtn_->setObjectName(QStringLiteral("r9D06CfPStateApplyBtn"));
         pg->addWidget(new QLabel(QStringLiteral("Idx:"), psBox), 0, 0); pg->addWidget(cfPStateIdxSpin_, 0, 1);
         pg->addWidget(cfPStateEnableCheck_, 0, 2); pg->addWidget(cfPStateCpbCheck_, 0, 3);
+        pg->addWidget(cfPStateApplyBtn_, 0, 4, 1, 2);
         pg->addWidget(new QLabel(QStringLiteral("FID:"), psBox), 1, 0); pg->addWidget(cfPStateFidSpin_, 1, 1);
         pg->addWidget(new QLabel(QStringLiteral("DID:"), psBox), 1, 2); pg->addWidget(cfPStateDidSpin_, 1, 3);
-        pg->addWidget(new QLabel(QStringLiteral("VID:"), psBox), 1, 4); pg->addWidget(cfPStateVidSpin_, 1, 5);
-        pg->addWidget(cfPStateApplyBtn_, 0, 4, 1, 2);
+        pg->addWidget(new QLabel(QStringLiteral("VID (raw):"), psBox), 1, 4); pg->addWidget(cfPStateVidSpin_, 1, 5);
+        pg->addWidget(new QLabel(QStringLiteral("Target MHz:"), psBox), 2, 0); pg->addWidget(cfPStateFreqMhzSpin_, 2, 1);
+        pg->addWidget(new QLabel(QStringLiteral("Target mV:"), psBox), 2, 2); pg->addWidget(cfPStateVidMvSpin_, 2, 3);
+        pg->addWidget(new QLabel(QStringLiteral("IDD:"), psBox), 2, 4); pg->addWidget(cfPStateIddSpin_, 2, 5);
+        pg->addWidget(cfPStatePreviewLbl_, 3, 0, 1, 6);
         v->addWidget(psBox);
 
         auto *smuioBox = new QGroupBox(QStringLiteral("SMUIO PCI Bitfield Write"), w);
@@ -1350,6 +1301,9 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
     layout->addWidget(cpuFuncSubTabs_, 1);
 
     connect(cfApplyTdcBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncTdcThm);
+    connect(cfApplyLimitsBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncLimits);
+    connect(cfOcEnable3Btn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncOcEnable3);
+    connect(cfReadImaxWarnBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::readCpuFuncImaxWarn);
     connect(cfApplyCoBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncCurveOpt);
     connect(cfApplyFmaxBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncFmax);
     connect(cfDynMemBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::toggleCpuFuncDynamicMem);
@@ -1363,10 +1317,139 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
     connect(cfBclkReadBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::readCpuFuncFchBclk);
     connect(cfBclkApplyBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncFchBclk);
     connect(cfPStateApplyBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncPState);
+    connect(cfPStateFreqMhzSpin_, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), this, &R9D06AmdOcPanel::updatePStatePreview);
+    connect(cfPStateVidMvSpin_, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), this, &R9D06AmdOcPanel::updatePStatePreview);
     connect(cfSmuioApplyBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncSmuio);
     connect(cfSmbExecBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::runCpuFuncSmbusOp);
     connect(cfAsusDramApplyBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncAsusDram);
     return page;
+}
+
+bool R9D06AmdOcPanel::applyCpuFuncLimits() {
+    syncPlatformContextFromUi();
+    core::PerCcxOcLimitsRequest req;
+    req.hasPpt = cfLimPptCheck_->isChecked();
+    req.pptW = static_cast<std::uint32_t>(cfLimPptSpin_->value());
+    req.hasTdc = cfLimTdcCheck_->isChecked();
+    req.tdcA = static_cast<std::uint32_t>(cfLimTdcSpin_->value());
+    req.hasEdc = cfLimEdcCheck_->isChecked();
+    req.edcA = static_cast<std::uint32_t>(cfLimEdcSpin_->value());
+    req.hasThm = cfLimThmCheck_->isChecked();
+    req.thmC = static_cast<std::uint32_t>(cfLimThmSpin_->value());
+    req.hasFmax = cfLimFmaxCheck_->isChecked();
+    req.fmaxMhz = static_cast<std::uint32_t>(cfLimFmaxSpin_->value());
+    req.hasScalar = cfLimScalarCheck_->isChecked();
+    req.scalar = static_cast<std::uint32_t>(cfLimScalarSpin_->value());
+    if (!req.hasPpt && !req.hasTdc && !req.hasEdc && !req.hasThm && !req.hasFmax && !req.hasScalar) {
+        setStatus(QStringLiteral("Select at least one OC limit field to apply."), -EINVAL);
+        return false;
+    }
+    if (!confirmWrite(QStringLiteral("Apply Per-CCX OC Limits"),
+                      QStringLiteral("Write selected PPT/TDC/EDC/THM/Fmax/Scalar limits via AMD SMU?"))) {
+        return false;
+    }
+    const core::CpuFunctionsStatus st = core::applyPerCcxOcLimits(platformCtx_, req, activeSmu());
+    if (st.error != 0) {
+        setStatus(QStringLiteral("OC limits write failed (errno=%1) %2").arg(st.error).arg(QString::fromStdString(st.dialogBody)), st.error);
+        return false;
+    }
+    QStringList actions;
+    for (std::size_t i = 0; i < st.appliedActions.size(); ++i) {
+        actions.push_back(QString::fromStdString(st.appliedActions[i]));
+    }
+    setStatus(QStringLiteral("Applied OC limits: %1").arg(actions.isEmpty() ? QStringLiteral("ok") : actions.join(QStringLiteral(", "))), 0);
+    return true;
+}
+
+bool R9D06AmdOcPanel::applyCpuFuncOcEnable3() {
+    syncPlatformContextFromUi();
+    if (!confirmWrite(QStringLiteral("Apply OC Enable3 (Disable/Exit OC)"),
+                      QStringLiteral("Dispatch platform OC Enable3 mailbox command via AMD SMU?"))) {
+        return false;
+    }
+    const core::CpuFunctionsStatus st = core::applyPerCcxOcEnable3(platformCtx_, activeSmu());
+    if (st.error != 0) {
+        setStatus(QStringLiteral("OC Enable3 failed (errno=%1) %2").arg(st.error).arg(QString::fromStdString(st.dialogBody)), st.error);
+        return false;
+    }
+    QStringList actions;
+    for (std::size_t i = 0; i < st.appliedActions.size(); ++i) {
+        actions.push_back(QString::fromStdString(st.appliedActions[i]));
+    }
+    setStatus(QStringLiteral("Applied OC Enable3: %1").arg(actions.isEmpty() ? QStringLiteral("ok") : actions.join(QStringLiteral(", "))), 0);
+    return true;
+}
+
+bool R9D06AmdOcPanel::readCpuFuncImaxWarn() {
+    syncPlatformContextFromUi();
+    core::R8SmbusI2cTransport *ecSmb = ctx_.transports.ecSmbus ? ctx_.transports.ecSmbus.get() : ctx_.transports.mbSmb.get();
+    if (!ecSmb) {
+        setStatus(QStringLiteral("IMax rail warn unavailable: no EC-SMBus transport attached."), -ENODEV);
+        return false;
+    }
+    std::uint64_t vrmType = 0;
+    std::uint64_t addr = 0;
+    if (!parseHexU64Strict(cfImaxVrmTypeEdit_->text(), vrmType, 0xffffu) ||
+        !parseHexU64Strict(cfImaxAddrEdit_->text(), addr, 0xffu)) {
+        setStatus(QStringLiteral("Invalid hex VRM type or address for IMax warn read."), -EINVAL);
+        return false;
+    }
+    lastImaxWarn_ = core::readPerCcxOcImaxRailWarn(
+        platformCtx_, static_cast<std::uint16_t>(vrmType), static_cast<std::uint8_t>(addr),
+        *ecSmb, ctx_.transports.ec.get());
+    if (lastImaxWarn_.error != 0) {
+        setStatus(QStringLiteral("IMax warn read failed (errno=%1).").arg(lastImaxWarn_.error), lastImaxWarn_.error);
+        return false;
+    }
+    if (cfImaxWarnLbl_) {
+        if (!lastImaxWarn_.vrmSupported) {
+            cfImaxWarnLbl_->setText(QStringLiteral("IMax Warn: VRM unsupported"));
+        } else if (lastImaxWarn_.dualRail) {
+            cfImaxWarnLbl_->setText(
+                QStringLiteral("%1 (%2)=%3 A | Rail1 (%4)=%5 A | Primary=%6 A")
+                    .arg(QString::fromStdString(lastImaxWarn_.rail0Label),
+                         formatHex(lastImaxWarn_.rail0Addr, 2))
+                    .arg(lastImaxWarn_.rail0WarnA, 0, 'f', 1)
+                    .arg(formatHex(lastImaxWarn_.rail1Addr, 2))
+                    .arg(lastImaxWarn_.rail1WarnA, 0, 'f', 1)
+                    .arg(lastImaxWarn_.primaryWarnA, 0, 'f', 1));
+        } else {
+            cfImaxWarnLbl_->setText(
+                QStringLiteral("IMax Warn (%1): %2 A")
+                    .arg(formatHex(lastImaxWarn_.rail0Addr, 2))
+                    .arg(lastImaxWarn_.rail0WarnA, 0, 'f', 1));
+        }
+    }
+    setStatus(QStringLiteral("Read VRM IMax warn (%1).").arg(lastImaxWarn_.dualRail ? QStringLiteral("dual-rail") : QStringLiteral("single-rail")), 0);
+    return true;
+}
+
+void R9D06AmdOcPanel::updatePStatePreview() {
+    if (!cfPStatePreviewLbl_) return;
+    syncPlatformContextFromUi();
+    const bool isZen5 = platformCtx_.isGranite || platformCtx_.isShimada || platformCtx_.isGpt || platformCtx_.isStrixHalo;
+    const int freqMhz = cfPStateFreqMhzSpin_ ? cfPStateFreqMhzSpin_->value() : 0;
+    const int vidMv = cfPStateVidMvSpin_ ? cfPStateVidMvSpin_->value() : 0;
+    QStringList parts;
+    if (freqMhz > 0) {
+        if (isZen5) {
+            parts << QStringLiteral("Zen5 FID12=%1 (0x%2)").arg(freqMhz / 5).arg(freqMhz / 5, 0, 16);
+        } else {
+            parts << QStringLiteral("Pre-Zen5 FID8=%1, DID=8 (forced)").arg(freqMhz / 25);
+        }
+    } else {
+        parts << QStringLiteral("Direct FID/DID");
+    }
+    if (vidMv > 0) {
+        std::uint32_t code = 0;
+        if (core::encodeAmdOcVidCode(platformCtx_, vidMv, executionMode(), code) == 0) {
+            parts << QStringLiteral("Encoded VID=0x%1 (%2 mV)").arg(code, 0, 16).arg(vidMv);
+        }
+    } else {
+        parts << QStringLiteral("Raw VID");
+    }
+    parts << QStringLiteral("RMW preserves [62:22], HWCR b21+b25 before PState");
+    cfPStatePreviewLbl_->setText(QStringLiteral("Preview: ") + parts.join(QStringLiteral(" | ")));
 }
 
 bool R9D06AmdOcPanel::applyCpuFuncTdcThm() {
@@ -1530,7 +1613,7 @@ void R9D06AmdOcPanel::previewCpuFuncPerfBias() {
     const int idx = std::max(0, std::min(15, cfPerfBiasCombo_->currentIndex()));
     bool needsFlush = false;
     const std::vector<core::PerfBiasMsrWrite> seq =
-        core::perfBiasMsrSequence(platformCtx_, kPerfBiasChoices[idx].preset, needsFlush);
+        core::perfBiasMsrSequence(platformCtx_, kPerfBiasChoices[idx].preset, needsFlush, executionMode());
     cfPerfBiasTable_->setRowCount(0);
     for (std::size_t i = 0; i < seq.size(); ++i) {
         QStringList cells;
@@ -1629,6 +1712,7 @@ bool R9D06AmdOcPanel::applyCpuFuncCcxProfile() {
 }
 
 bool R9D06AmdOcPanel::readCpuFuncFchBclk() {
+    syncPlatformContextFromUi();
     if (!ctx_.transports.hasLowLevel()) {
         setStatus(QStringLiteral("Cannot read FCH BCLK: no low-level bus attached."), -ENODEV);
         return false;
@@ -1636,7 +1720,8 @@ bool R9D06AmdOcPanel::readCpuFuncFchBclk() {
     const int backend = cfBclkBackendCombo_->currentIndex();
     double mhz = 0.0;
     const int rc = core::readFchBclk(
-        backend, *ctx_.transports.lowLevel, ctx_.transports.ecSmbus.get(), executionMode(), mhz);
+        backend, *ctx_.transports.lowLevel, ctx_.transports.ecSmbus.get(),
+        executionMode(), mhz, platformCtx_.logicalCpus);
     if (rc != 0) {
         setStatus(QStringLiteral("FCH BCLK read failed (errno=%1).").arg(rc), rc);
         return false;
@@ -1647,6 +1732,7 @@ bool R9D06AmdOcPanel::readCpuFuncFchBclk() {
 }
 
 bool R9D06AmdOcPanel::applyCpuFuncFchBclk() {
+    syncPlatformContextFromUi();
     if (!ctx_.transports.hasLowLevel()) {
         setStatus(QStringLiteral("Cannot apply FCH BCLK: no low-level bus attached."), -ENODEV);
         return false;
@@ -1666,7 +1752,8 @@ bool R9D06AmdOcPanel::applyCpuFuncFchBclk() {
         *ctx_.transports.lowLevel,
         ctx_.transports.ec.get(),
         ctx_.transports.ecSmbus.get(),
-        executionMode());
+        executionMode(),
+        platformCtx_.logicalCpus);
     if (st.error != 0) {
         setStatus(QStringLiteral("FCH BCLK write failed (errno=%1).").arg(st.error), st.error);
         return false;
@@ -1687,10 +1774,15 @@ bool R9D06AmdOcPanel::applyCpuFuncPState() {
     cfg.fid = static_cast<std::uint16_t>(cfPStateFidSpin_->value());
     cfg.did = static_cast<std::uint8_t>(cfPStateDidSpin_->value());
     cfg.vid = static_cast<std::uint8_t>(cfPStateVidSpin_->value());
+    cfg.targetFreqMhz = cfPStateFreqMhzSpin_ ? static_cast<std::uint32_t>(cfPStateFreqMhzSpin_->value()) : 0u;
+    cfg.targetVidMv = cfPStateVidMvSpin_ ? static_cast<std::uint32_t>(cfPStateVidMvSpin_->value()) : 0u;
+    cfg.iddValue = cfPStateIddSpin_ ? cfPStateIddSpin_->value() : -1;
     cfg.cpbEnable = cfPStateCpbCheck_->isChecked();
+    updatePStatePreview();
     if (!confirmWrite(QStringLiteral("Write AMD P-State MSR"),
-                      QStringLiteral("Write P%1 (FID=%2, DID=%3, VID=%4, CPB=%5) across %6 logical CPUs?")
+                      QStringLiteral("Write P%1 (FID=%2, DID=%3, VID=%4, TargetMHz=%5, TargetmV=%6, CPB=%7) across %8 logical CPUs?")
                           .arg(cfg.pstateIndex).arg(cfg.fid).arg(cfg.did).arg(cfg.vid)
+                          .arg(cfg.targetFreqMhz).arg(cfg.targetVidMv)
                           .arg(cfg.cpbEnable ? QStringLiteral("on") : QStringLiteral("off"))
                           .arg(platformCtx_.logicalCpus))) {
         return false;
@@ -1700,7 +1792,7 @@ bool R9D06AmdOcPanel::applyCpuFuncPState() {
         setStatus(QStringLiteral("P-State MSR write failed (errno=%1).").arg(st.error), st.error);
         return false;
     }
-    setStatus(QStringLiteral("Applied P%1 MSR + HWCR CPB across %2 CPUs.").arg(cfg.pstateIndex).arg(platformCtx_.logicalCpus), 0);
+    setStatus(QStringLiteral("Applied P%1 MSR + HWCR lock_tsc/CPB across %2 CPUs.").arg(cfg.pstateIndex).arg(platformCtx_.logicalCpus), 0);
     return true;
 }
 
@@ -2135,7 +2227,7 @@ QWidget *R9D06AmdOcPanel::buildSlipTab() {
     auto *layout = new QVBoxLayout(page);
 
     auto *cfgRow = new QHBoxLayout();
-    slipVoltSpin_ = new QSpinBox(page); slipVoltSpin_->setObjectName(QStringLiteral("r9D06SlipVoltSpin")); slipVoltSpin_->setRange(0, 2500); slipVoltSpin_->setValue(1250);
+    slipVoltSpin_ = new QSpinBox(page); slipVoltSpin_->setObjectName(QStringLiteral("r9D06SlipVoltSpin")); slipVoltSpin_->setRange(0, 1560); slipVoltSpin_->setValue(1250);
     slipLoadThreshSpin_ = new QSpinBox(page); slipLoadThreshSpin_->setObjectName(QStringLiteral("r9D06SlipLoadThreshSpin")); slipLoadThreshSpin_->setRange(0, 100); slipLoadThreshSpin_->setValue(50);
     slipTempThreshSpin_ = new QSpinBox(page); slipTempThreshSpin_->setObjectName(QStringLiteral("r9D06SlipTempThreshSpin")); slipTempThreshSpin_->setRange(0, 130); slipTempThreshSpin_->setValue(85);
     slipManualCheck_ = new QCheckBox(QStringLiteral("Manual Voltage Mode"), page); slipManualCheck_->setObjectName(QStringLiteral("r9D06SlipManualCheck"));
@@ -2387,7 +2479,7 @@ bool R9D06AmdOcPanel::evaluateByCoreLive() {
     }
 
     std::string logOut;
-    const int rc = core::evaluateByCoreStep(coreRules, powerRules, tempRules, tele, activeSmu(), logOut);
+    const int rc = core::evaluateByCoreStep(coreRules, powerRules, tempRules, tele, byCoreState_, activeSmu(), logOut);
     if (rc != 0) {
         setStatus(QStringLiteral("By-Core evaluation failed (errno=%1).").arg(rc), rc);
         return false;
@@ -3349,6 +3441,13 @@ bool R9D06AmdOcPanel::applyTr5BclkLive() {
     if (!confirmWrite(QStringLiteral("Apply TR5 BCLK"),
                       QStringLiteral("Program TR5 BCLK CLK1='%1' CLK0='%2' (probe_d2=%3)?")
                           .arg(clk1, clk0, tr5ProbeD2Check_->isChecked() ? QStringLiteral("external 0xd2") : QStringLiteral("internal FCH")))) {
+        return false;
+    }
+    syncPlatformContextFromUi();
+    // D06-R10-11: lock_tsc() (MSR 0xC0010015 bit 21) before TR5 BCLK writes
+    const int lrc = core::lockAmdTscAllThreads(*ctx_.transports.lowLevel, platformCtx_.logicalCpus);
+    if (lrc != 0) {
+        setStatus(QStringLiteral("TR5 BCLK lock_tsc failed (errno=%1).").arg(lrc), lrc);
         return false;
     }
     core::R8Tr5MbFallbackConfig cfg;

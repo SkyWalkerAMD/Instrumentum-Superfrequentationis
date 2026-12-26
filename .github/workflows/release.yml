@@ -1,0 +1,1021 @@
+name: release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing v* release tag to publish (never legacy-reference-*)'
+        type: string
+        required: true
+      prerelease:
+        description: 'Mark GitHub Release as pre-release (auto-true when tag contains "-")'
+        type: boolean
+        default: false
+      portability_run_id:
+        description: 'Optional green portability.yml run ID (blank = auto-locate latest green run for tagged commit SHA)'
+        type: string
+        default: ''
+      headless_cli_run_id:
+        description: 'Optional green headless-cli.yml run ID (blank = auto-locate latest green run for tagged commit SHA)'
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  release:
+    name: assemble and publish release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Validate tag, protect draft release 399746966, and resolve tagged commit
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          GITHUB_REF_FULL: ${{ github.ref }}
+          GITHUB_SHA_CTX: ${{ github.sha }}
+          INPUT_TAG: ${{ inputs.tag || '' }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease && 'true' || 'false' }}
+          INPUT_PORTABILITY_RUN_ID: ${{ inputs.portability_run_id || '' }}
+          INPUT_HEADLESS_CLI_RUN_ID: ${{ inputs.headless_cli_run_id || '' }}
+        run: |
+          set -euo pipefail
+          JST_DATE="$(TZ=Asia/Tokyo date +%Y%m%d)"
+          export JST_DATE
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.parse
+
+          PROTECTED_DRAFT_RELEASE_ID = 399746966
+          TAG_RE = re.compile(r"^v([0-9]+\.[0-9]+\.[0-9]+)(-[0-9A-Za-z][0-9A-Za-z.-]*)?$")
+          RUN_ID_RE = re.compile(r"^[1-9][0-9]*$")
+          SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+          def gh_api(endpoint, paginate=False):
+              cmd = ["gh", "api"]
+              if paginate:
+                  cmd += ["--paginate", "--slurp"]
+              cmd.append(endpoint)
+              raw = subprocess.check_output(cmd, text=True)
+              return json.loads(raw)
+
+
+          def write_output(values):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as out:
+                  for key, value in values.items():
+                      if "\n" in value or "\r" in value:
+                          raise ValueError(f"Output {key} contains newline")
+                      out.write(f"{key}={value}\n")
+
+
+          repo = os.environ["REPO"]
+          event_name = os.environ["EVENT_NAME"]
+          jst_date = os.environ["JST_DATE"]
+          if not re.fullmatch(r"[0-9]{8}", jst_date):
+              raise ValueError(f"Invalid Asia/Tokyo YYYYMMDD date: {jst_date!r}")
+
+          if event_name == "push":
+              if os.environ["REF_TYPE"] != "tag" or os.environ["GITHUB_REF_FULL"] != "refs/tags/" + os.environ["REF_NAME"]:
+                  raise ValueError("Push trigger must be a git tag ref")
+              tag = os.environ["REF_NAME"]
+          elif event_name == "workflow_dispatch":
+              tag = os.environ["INPUT_TAG"]
+              if not tag or tag != tag.strip():
+                  raise ValueError("workflow_dispatch input 'tag' must be non-empty without surrounding whitespace")
+          else:
+              raise ValueError(f"Unsupported event_name: {event_name}")
+
+          # Hard guard: never accept legacy-reference-* tags or touch private draft release 399746966.
+          if "legacy-reference" in tag.lower():
+              raise ValueError(
+                  f"Refusing forbidden tag {tag!r}: legacy-reference-* tags and private draft release "
+                  f"{PROTECTED_DRAFT_RELEASE_ID} must never be touched by release.yml"
+              )
+
+          match = TAG_RE.fullmatch(tag)
+          if not match:
+              raise ValueError(
+                  f"Tag {tag!r} must match vX.Y.Z or vX.Y.Z-suffix (strict semver v* tag)"
+              )
+          tag_version = match.group(1)
+          has_hyphen = match.group(2) is not None
+
+          portability_run_id = os.environ["INPUT_PORTABILITY_RUN_ID"].strip()
+          headless_cli_run_id = os.environ["INPUT_HEADLESS_CLI_RUN_ID"].strip()
+          for label, value in (
+              ("portability_run_id", portability_run_id),
+              ("headless_cli_run_id", headless_cli_run_id),
+          ):
+              if value and not RUN_ID_RE.fullmatch(value):
+                  raise ValueError(f"Input {label} must be a positive integer run ID, got {value!r}")
+
+          prerelease = has_hyphen or (os.environ["INPUT_PRERELEASE"].strip().lower() == "true")
+
+          # Inspect all existing releases (including drafts) to guard release 399746966 and prevent clobbering.
+          release_pages = gh_api(f"repos/{repo}/releases?per_page=100", paginate=True)
+          existing_releases = [item for page in release_pages for item in page]
+          for rel in existing_releases:
+              rel_id = rel.get("id")
+              rel_tag = rel.get("tag_name") or ""
+              if rel_id == PROTECTED_DRAFT_RELEASE_ID:
+                  if rel_tag.lower() == tag.lower():
+                      raise ValueError(
+                          f"Refusing to touch protected private draft release {PROTECTED_DRAFT_RELEASE_ID}"
+                      )
+                  print(
+                      f"Verified protected private draft release {PROTECTED_DRAFT_RELEASE_ID} "
+                      f"(draft={rel.get('draft')}) is untouched."
+                  )
+              if rel_tag == tag:
+                  raise ValueError(
+                      f"Release already exists for tag {tag!r} (id={rel_id}, draft={rel.get('draft')}); "
+                      "refusing to overwrite or mutate an existing release."
+                  )
+
+          # Resolve the git tag ref and dereference annotated tag objects to the underlying commit SHA.
+          quoted_tag = urllib.parse.quote(tag, safe="")
+          ref_data = gh_api(f"repos/{repo}/git/ref/tags/{quoted_tag}")
+          obj = ref_data["object"]
+          hops = 0
+          while obj.get("type") == "tag":
+              hops += 1
+              if hops > 8:
+                  raise ValueError(f"Annotated tag dereference exceeded limit for {tag!r}")
+              tag_obj = gh_api(obj["url"])
+              obj = tag_obj["object"]
+
+          if obj.get("type") != "commit" or not SHA_RE.fullmatch(obj.get("sha", "")):
+              raise ValueError(f"Tag {tag!r} did not resolve to a commit SHA: {obj!r}")
+          commit_sha = obj["sha"]
+
+          if event_name == "push":
+              ctx_sha = os.environ["GITHUB_SHA_CTX"]
+              if commit_sha != ctx_sha:
+                  raise ValueError(
+                      f"Resolved tag commit SHA {commit_sha} does not match github.sha {ctx_sha}"
+                  )
+
+          print(
+              json.dumps(
+                  {
+                      "tag": tag,
+                      "tag_version": tag_version,
+                      "commit_sha": commit_sha,
+                      "prerelease": prerelease,
+                      "jst_date": jst_date,
+                      "portability_run_id": portability_run_id,
+                      "headless_cli_run_id": headless_cli_run_id,
+                  },
+                  indent=2,
+              )
+          )
+          write_output(
+              {
+                  "tag": tag,
+                  "tag_version": tag_version,
+                  "commit_sha": commit_sha,
+                  "prerelease": "true" if prerelease else "false",
+                  "jst_date": jst_date,
+                  "portability_run_id": portability_run_id,
+                  "headless_cli_run_id": headless_cli_run_id,
+              }
+          )
+          PY
+
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve.outputs.commit_sha }}
+          persist-credentials: false
+
+      - name: Verify repository VERSION and 11-distro target matrix
+        env:
+          COMMIT_SHA: ${{ steps.resolve.outputs.commit_sha }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          TAG_VERSION: ${{ steps.resolve.outputs.tag_version }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          EXPECTED_RPM = {"el7", "el8", "el9", "el10"}
+          EXPECTED_DEB = {
+              "debian11",
+              "debian12",
+              "debian13",
+              "ubuntu20.04",
+              "ubuntu22.04",
+              "ubuntu24.04",
+              "ubuntu26.04",
+          }
+
+          head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if head_sha != os.environ["COMMIT_SHA"]:
+              raise ValueError(f"Checked-out HEAD {head_sha} != resolved commit {os.environ['COMMIT_SHA']}")
+
+          repo_ver = Path("VERSION").read_text(encoding="utf-8").strip()
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", repo_ver):
+              raise ValueError(f"Invalid VERSION file content: {repo_ver!r}")
+          if repo_ver != os.environ["TAG_VERSION"]:
+              raise ValueError(
+                  f"Tag {os.environ['TAG']!r} version {os.environ['TAG_VERSION']!r} does not match "
+                  f"repository VERSION {repo_ver!r}"
+              )
+
+          targets = json.loads(Path("port/ci/targets.json").read_text(encoding="utf-8"))
+          if len(targets) != 11:
+              raise ValueError(f"Expected 11 distros in port/ci/targets.json, found {len(targets)}")
+          rpm_ids = {t["id"] for t in targets if t["family"] == "rpm"}
+          deb_ids = {t["id"] for t in targets if t["family"] == "deb"}
+          if rpm_ids != EXPECTED_RPM or deb_ids != EXPECTED_DEB:
+              raise ValueError(
+                  f"Unexpected target matrix: rpm={sorted(rpm_ids)}, deb={sorted(deb_ids)}"
+              )
+          print(f"Verified HEAD={head_sha}, VERSION={repo_ver}, 11 distros (4 RPM + 7 DEB).")
+          PY
+
+      - name: Locate or verify green portability and headless-cli workflow runs
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ steps.resolve.outputs.commit_sha }}
+          PORTABILITY_RUN_ID: ${{ steps.resolve.outputs.portability_run_id }}
+          HEADLESS_CLI_RUN_ID: ${{ steps.resolve.outputs.headless_cli_run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+
+          def gh_api(endpoint, paginate=False):
+              cmd = ["gh", "api"]
+              if paginate:
+                  cmd += ["--paginate", "--slurp"]
+              cmd.append(endpoint)
+              raw = subprocess.check_output(cmd, text=True)
+              return json.loads(raw)
+
+
+          def gh_api_items(endpoint, key):
+              pages = gh_api(endpoint, paginate=True)
+              items = []
+              for page in pages:
+                  items.extend(page.get(key, []))
+              return items
+
+
+          def write_output(values):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as out:
+                  for key, value in values.items():
+                      if "\n" in value or "\r" in value:
+                          raise ValueError(f"Output {key} contains newline")
+                      out.write(f"{key}={value}\n")
+
+
+          repo = os.environ["REPO"]
+          commit_sha = os.environ["COMMIT_SHA"]
+          targets = json.loads(Path("port/ci/targets.json").read_text(encoding="utf-8"))
+          distros = [t["id"] for t in targets]
+
+          portability_required = [f"desktop-{d}" for d in distros] + [f"kernel-{d}" for d in distros]
+          cli_required = [f"cli-{d}" for d in distros]
+
+
+          def check_run(run, expected_path, required_artifacts, allow_ancestor):
+              run_id = str(run["id"])
+              if run.get("repository", {}).get("full_name") != repo:
+                  return False, f"run {run_id} belongs to unexpected repository"
+              head_repo = (run.get("head_repository") or {}).get("full_name")
+              if head_repo and head_repo != repo:
+                  return False, f"run {run_id} originates from fork repository {head_repo!r}"
+              if run.get("path") != expected_path:
+                  return False, f"run {run_id} workflow path {run.get('path')!r} != {expected_path!r}"
+              if run.get("status") != "completed" or run.get("conclusion") != "success":
+                  return (
+                      False,
+                      f"run {run_id} is not green (status={run.get('status')!r}, conclusion={run.get('conclusion')!r})",
+                  )
+
+              run_sha = run.get("head_sha", "")
+              if run_sha != commit_sha:
+                  if not allow_ancestor:
+                      return False, f"run {run_id} head_sha {run_sha} != tagged commit {commit_sha}"
+                  cmp_data = gh_api(f"repos/{repo}/compare/{run_sha}...{commit_sha}")
+                  if cmp_data.get("status") not in ("identical", "ahead"):
+                      return (
+                          False,
+                          f"explicit run {run_id} head_sha {run_sha} is not identical to or an ancestor of "
+                          f"{commit_sha} (compare status={cmp_data.get('status')!r})",
+                      )
+
+              artifacts = gh_api_items(
+                  f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100",
+                  "artifacts",
+              )
+              live_artifacts = {
+                  a["name"]: a
+                  for a in artifacts
+                  if not a.get("expired", False) and a.get("size_in_bytes", 0) > 0
+              }
+              missing = [name for name in required_artifacts if name not in live_artifacts]
+              if missing:
+                  return (
+                      False,
+                      f"run {run_id} is missing or has expired required artifacts ({len(missing)}): "
+                      + ", ".join(missing[:8])
+                      + ("..." if len(missing) > 8 else ""),
+                  )
+              return True, "ok"
+
+
+          def resolve_workflow_run(workflow_file, explicit_run_id, required_artifacts):
+              expected_path = f".github/workflows/{workflow_file}"
+              if explicit_run_id:
+                  run = gh_api(f"repos/{repo}/actions/runs/{explicit_run_id}")
+                  ok, reason = check_run(run, expected_path, required_artifacts, allow_ancestor=True)
+                  if not ok:
+                      raise ValueError(f"Explicit {workflow_file} run rejected: {reason}")
+                  return run
+
+              runs = gh_api_items(
+                  f"repos/{repo}/actions/workflows/{workflow_file}/runs?head_sha={commit_sha}&per_page=100",
+                  "workflow_runs",
+              )
+              candidates = [
+                  r for r in runs if r.get("status") == "completed" and r.get("conclusion") == "success"
+              ]
+              candidates.sort(
+                  key=lambda r: (
+                      r.get("event") in ("push", "workflow_dispatch"),
+                      r.get("created_at", ""),
+                      int(r.get("id", 0)),
+                  ),
+                  reverse=True,
+              )
+              reasons = []
+              for candidate in candidates:
+                  ok, reason = check_run(candidate, expected_path, required_artifacts, allow_ancestor=False)
+                  if ok:
+                      return candidate
+                  reasons.append(reason)
+
+              detail = "; ".join(reasons) if reasons else "no completed green runs found for exact head_sha"
+              raise ValueError(
+                  f"Could not locate a green {workflow_file} run with unexpired 11-distro artifacts for "
+                  f"commit {commit_sha} ({detail}). Wait for CI to complete green on this commit or dispatch "
+                  f"release.yml with an explicit verified run ID."
+              )
+
+
+          port_run = resolve_workflow_run(
+              "portability.yml",
+              os.environ["PORTABILITY_RUN_ID"].strip(),
+              portability_required,
+          )
+          cli_run = resolve_workflow_run(
+              "headless-cli.yml",
+              os.environ["HEADLESS_CLI_RUN_ID"].strip(),
+              cli_required,
+          )
+
+          summary = {
+              "portability": {
+                  "id": str(port_run["id"]),
+                  "head_sha": port_run["head_sha"],
+                  "event": port_run.get("event", ""),
+                  "url": port_run["html_url"],
+              },
+              "headless_cli": {
+                  "id": str(cli_run["id"]),
+                  "head_sha": cli_run["head_sha"],
+                  "event": cli_run.get("event", ""),
+                  "url": cli_run["html_url"],
+              },
+          }
+          print(json.dumps(summary, indent=2))
+          write_output(
+              {
+                  "portability_run_id": str(port_run["id"]),
+                  "portability_head_sha": port_run["head_sha"],
+                  "portability_url": port_run["html_url"],
+                  "headless_cli_run_id": str(cli_run["id"]),
+                  "headless_cli_head_sha": cli_run["head_sha"],
+                  "headless_cli_url": cli_run["html_url"],
+              }
+          )
+          PY
+
+      - name: Build deterministic source archive (JST YYYYMMDD)
+        id: source
+        env:
+          VERSION: ${{ steps.resolve.outputs.tag_version }}
+          JST_DATE: ${{ steps.resolve.outputs.jst_date }}
+          WORK_DIR: ${{ runner.temp }}/octool-release
+        run: |
+          set -euo pipefail
+          rm -rf "$WORK_DIR"
+          mkdir -p "$WORK_DIR/flat" "$WORK_DIR/src-build"
+          python3 port/tools/make_source.py --require-gui --output "$WORK_DIR/src-build"
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import shutil
+          import tarfile
+          from pathlib import Path, PurePosixPath
+
+          ver = os.environ["VERSION"]
+          jst_date = os.environ["JST_DATE"]
+          work_dir = Path(os.environ["WORK_DIR"])
+          src_build = work_dir / "src-build"
+          flat_dir = work_dir / "flat"
+
+          raw_archive = src_build / f"octool-{ver}-src.tar.gz"
+          raw_sidecar = src_build / f"octool-{ver}-src.tar.gz.sha256"
+          if not raw_archive.is_file() or not raw_sidecar.is_file():
+              raise FileNotFoundError("make_source.py did not produce expected archive and .sha256 sidecar")
+
+          expected_digest = raw_sidecar.read_text(encoding="ascii").strip().split()[0]
+          actual_digest = hashlib.sha256(raw_archive.read_bytes()).hexdigest()
+          if actual_digest != expected_digest:
+              raise ValueError(f"Source archive SHA-256 mismatch: {actual_digest} != {expected_digest}")
+
+          src_filename = f"octool-{ver}-{jst_date}-src.tar.gz"
+          dest = flat_dir / src_filename
+          if dest.exists():
+              raise FileExistsError(f"Collision staging source archive: {dest}")
+          shutil.copy2(raw_archive, dest)
+          dest.chmod(0o644)
+
+          if dest.read_bytes()[:2] != b"\x1f\x8b":
+              raise ValueError(f"Source archive lacks gzip magic: {dest}")
+
+          expected_root = f"octool-{ver}"
+          forbidden_dirs = {".git", ".tmp-codex", "build", "dist", "octool-linux", "__pycache__", "passwd"}
+          forbidden_suffixes = (".ko", ".key", ".pem", ".der", ".zip")
+          roots = set()
+          names = []
+          with tarfile.open(dest, "r:gz") as tar:
+              for member in tar.getmembers():
+                  p = PurePosixPath(member.name)
+                  if p.is_absolute() or ".." in p.parts or not p.parts:
+                      raise ValueError(f"Unsafe tar member path: {member.name}")
+                  if not (member.isfile() or member.isdir()):
+                      raise ValueError(f"Unsupported non-regular tar member: {member.name}")
+                  roots.add(p.parts[0])
+                  if forbidden_dirs.intersection(p.parts[1:]):
+                      raise ValueError(f"Forbidden directory leaked into source archive: {member.name}")
+                  if member.name.lower().endswith(forbidden_suffixes):
+                      raise ValueError(f"Forbidden file suffix leaked into source archive: {member.name}")
+                  names.append(member.name)
+
+          if roots != {expected_root}:
+              raise ValueError(f"Expected single root {expected_root!r} in source archive, got {sorted(roots)}")
+          for required in (f"{expected_root}/VERSION", f"{expected_root}/.github/workflows/release.yml"):
+              if required not in names:
+                  raise ValueError(f"Required entry missing from source archive: {required}")
+
+          print(f"Staged deterministic source archive: {src_filename} ({dest.stat().st_size} B, sha256={actual_digest})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as out:
+              out.write(f"src_filename={src_filename}\n")
+          PY
+
+      - name: Download verified CI artifacts and flatten release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ steps.resolve.outputs.tag_version }}
+          PORTABILITY_RUN_ID: ${{ steps.runs.outputs.portability_run_id }}
+          HEADLESS_CLI_RUN_ID: ${{ steps.runs.outputs.headless_cli_run_id }}
+          WORK_DIR: ${{ runner.temp }}/octool-release
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          MAGIC_DEB = b"!<arch>\n"
+          MAGIC_RPM = b"\xed\xab\xee\xdb"
+          MAGIC_ELF = b"\x7fELF"
+          KVER_RE = re.compile(r"^[0-9A-Za-z._+-]+$")
+
+          repo = os.environ["REPO"]
+          ver = os.environ["VERSION"]
+          port_run_id = os.environ["PORTABILITY_RUN_ID"]
+          cli_run_id = os.environ["HEADLESS_CLI_RUN_ID"]
+          work_dir = Path(os.environ["WORK_DIR"])
+          flat_dir = work_dir / "flat"
+          dl_root = work_dir / "dl"
+          dl_root.mkdir(parents=True, exist_ok=True)
+
+          targets = json.loads(Path("port/ci/targets.json").read_text(encoding="utf-8"))
+          staged = {p.name: "pre-staged" for p in flat_dir.iterdir()}
+
+
+          def download_artifact(run_id, artifact_name, dest):
+              if dest.exists():
+                  shutil.rmtree(dest)
+              dest.mkdir(parents=True, exist_ok=True)
+              subprocess.run(
+                  [
+                      "gh",
+                      "run",
+                      "download",
+                      run_id,
+                      "--repo",
+                      repo,
+                      "--name",
+                      artifact_name,
+                      "--dir",
+                      str(dest),
+                  ],
+                  check=True,
+              )
+
+
+          def stage_file(src, dest_name, expected_magic, source_label):
+              if "/" in dest_name or "\\" in dest_name or ".." in dest_name or "#" in dest_name:
+                  raise ValueError(f"Unsafe flattened filename: {dest_name!r}")
+              if src.is_symlink() or not src.is_file():
+                  raise ValueError(f"Expected regular file for {source_label}: {src}")
+              if src.stat().st_size == 0:
+                  raise ValueError(f"Zero-byte artifact file for {source_label}: {src}")
+              with src.open("rb") as fh:
+                  header = fh.read(len(expected_magic))
+              if header != expected_magic:
+                  raise ValueError(
+                      f"Magic header mismatch for {source_label} ({src.name}): "
+                      f"expected {expected_magic!r}, got {header!r}"
+                  )
+              dest = flat_dir / dest_name
+              if dest_name in staged or dest.exists():
+                  raise FileExistsError(
+                      f"Filename collision for {dest_name!r}: already staged from {staged.get(dest_name)}"
+                  )
+              shutil.copy2(src, dest)
+              dest.chmod(0o644)
+              staged[dest_name] = source_label
+              print(f"  staged {dest_name} <- {source_label} ({dest.stat().st_size} B)")
+
+
+          def single_match(candidates, label):
+              if len(candidates) != 1:
+                  raise ValueError(
+                      f"Expected exactly 1 file for {label}, found {len(candidates)}: "
+                      + str([p.name for p in candidates])
+                  )
+              return candidates[0]
+
+
+          skipped_test_signed = 0
+          for target in targets:
+              distro = target["id"]
+              family = target["family"]
+              print(f"Processing distro {distro} ({family})...")
+
+              # 1. GUI package from portability desktop-<distro>
+              desk_dir = dl_root / f"desktop-{distro}"
+              download_artifact(port_run_id, f"desktop-{distro}", desk_dir)
+              desk_pkgs = desk_dir / "packages"
+              if not desk_pkgs.is_dir():
+                  raise FileNotFoundError(f"desktop-{distro} missing packages/ directory")
+              if family == "deb":
+                  gui_matches = sorted(
+                      p
+                      for p in desk_pkgs.glob(f"octool-{ver}-*.deb")
+                      if not p.name.startswith(("octool-cli-", "octool-hwio-dkms-"))
+                  )
+                  gui_src = single_match(gui_matches, f"GUI deb ({distro})")
+                  stage_file(gui_src, f"octool-{ver}-1.{distro}.amd64.deb", MAGIC_DEB, f"desktop-{distro}/{gui_src.name}")
+              else:
+                  gui_matches = sorted(
+                      p
+                      for p in desk_pkgs.glob(f"octool-{ver}-*.x86_64.rpm")
+                      if not p.name.startswith(("octool-cli-", "octool-hwio-dkms-"))
+                      and "debuginfo" not in p.name
+                      and "debugsource" not in p.name
+                  )
+                  gui_src = single_match(gui_matches, f"GUI rpm ({distro})")
+                  stage_file(gui_src, f"octool-{ver}-1.{distro}.x86_64.rpm", MAGIC_RPM, f"desktop-{distro}/{gui_src.name}")
+              shutil.rmtree(desk_dir)
+
+              # 2. CLI package from headless-cli cli-<distro>
+              cli_dir = dl_root / f"cli-{distro}"
+              download_artifact(cli_run_id, f"cli-{distro}", cli_dir)
+              cli_pkgs = cli_dir / "packages"
+              if not cli_pkgs.is_dir():
+                  raise FileNotFoundError(f"cli-{distro} missing packages/ directory")
+              if family == "deb":
+                  cli_matches = sorted(cli_pkgs.glob(f"octool-cli-{ver}-*.deb"))
+                  cli_src = single_match(cli_matches, f"CLI deb ({distro})")
+                  stage_file(cli_src, f"octool-cli-{ver}-1.{distro}.amd64.deb", MAGIC_DEB, f"cli-{distro}/{cli_src.name}")
+              else:
+                  cli_matches = sorted(
+                      p
+                      for p in cli_pkgs.glob(f"octool-cli-{ver}-*.x86_64.rpm")
+                      if "debuginfo" not in p.name and "debugsource" not in p.name
+                  )
+                  cli_src = single_match(cli_matches, f"CLI rpm ({distro})")
+                  stage_file(cli_src, f"octool-cli-{ver}-1.{distro}.x86_64.rpm", MAGIC_RPM, f"cli-{distro}/{cli_src.name}")
+              shutil.rmtree(cli_dir)
+
+              # 3. DKMS package + unsigned prebuilt .ko module(s) from portability kernel-<distro>
+              kern_dir = dl_root / f"kernel-{distro}"
+              download_artifact(port_run_id, f"kernel-{distro}", kern_dir)
+              kern_pkgs = kern_dir / "packages"
+              if not kern_pkgs.is_dir():
+                  raise FileNotFoundError(f"kernel-{distro} missing packages/ directory")
+              if family == "deb":
+                  dkms_matches = sorted(kern_pkgs.glob(f"octool-hwio-dkms-{ver}-*.deb"))
+                  dkms_src = single_match(dkms_matches, f"DKMS deb ({distro})")
+                  stage_file(
+                      dkms_src,
+                      f"octool-hwio-dkms-{ver}-1.{distro}.amd64.deb",
+                      MAGIC_DEB,
+                      f"kernel-{distro}/{dkms_src.name}",
+                  )
+              else:
+                  dkms_matches = sorted(
+                      p
+                      for p in kern_pkgs.glob(f"octool-hwio-dkms-{ver}-*.noarch.rpm")
+                      if "debuginfo" not in p.name and "debugsource" not in p.name
+                  )
+                  dkms_src = single_match(dkms_matches, f"DKMS rpm ({distro})")
+                  stage_file(
+                      dkms_src,
+                      f"octool-hwio-dkms-{ver}-1.{distro}.noarch.rpm",
+                      MAGIC_RPM,
+                      f"kernel-{distro}/{dkms_src.name}",
+                  )
+
+              kernels_root = kern_dir / "kernels"
+              if not kernels_root.is_dir():
+                  raise FileNotFoundError(f"kernel-{distro} missing kernels/ directory")
+              distro_ko_count = 0
+              for kdir in sorted(p for p in kernels_root.iterdir() if p.is_dir()):
+                  kver = kdir.name
+                  if not KVER_RE.fullmatch(kver):
+                      raise ValueError(f"Unexpected kernel version directory name in kernel-{distro}: {kver!r}")
+                  ko_files = sorted(kdir.glob("*.ko"))
+                  unsigned_kos = []
+                  for ko in ko_files:
+                      if ko.name.endswith(".test-signed.ko"):
+                          skipped_test_signed += 1
+                          continue
+                      unsigned_kos.append(ko)
+                  if [p.name for p in unsigned_kos] != ["octool_hwio.ko"]:
+                      raise ValueError(
+                          f"Expected only octool_hwio.ko (plus optional *.test-signed.ko) in "
+                          f"kernel-{distro}/kernels/{kver}, found {[p.name for p in unsigned_kos]}"
+                      )
+                  stage_file(
+                      unsigned_kos[0],
+                      f"octool_hwio-{distro}-{kver}.ko",
+                      MAGIC_ELF,
+                      f"kernel-{distro}/kernels/{kver}/octool_hwio.ko",
+                  )
+                  distro_ko_count += 1
+              if distro_ko_count < 1:
+                  raise ValueError(f"kernel-{distro} produced 0 unsigned octool_hwio.ko modules")
+              shutil.rmtree(kern_dir)
+
+          shutil.rmtree(dl_root, ignore_errors=True)
+          print(f"Flattened {len(staged)} assets cleanly (skipped {skipped_test_signed} *.test-signed.ko files).")
+          PY
+
+      - name: Compute SHA256SUMS.txt, assert exact inventory, and generate release notes
+        id: verify
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          VERSION: ${{ steps.resolve.outputs.tag_version }}
+          COMMIT_SHA: ${{ steps.resolve.outputs.commit_sha }}
+          IS_PRERELEASE: ${{ steps.resolve.outputs.prerelease }}
+          JST_DATE: ${{ steps.resolve.outputs.jst_date }}
+          SRC_FILENAME: ${{ steps.source.outputs.src_filename }}
+          PORTABILITY_RUN_ID: ${{ steps.runs.outputs.portability_run_id }}
+          PORTABILITY_HEAD_SHA: ${{ steps.runs.outputs.portability_head_sha }}
+          PORTABILITY_URL: ${{ steps.runs.outputs.portability_url }}
+          HEADLESS_CLI_RUN_ID: ${{ steps.runs.outputs.headless_cli_run_id }}
+          HEADLESS_CLI_HEAD_SHA: ${{ steps.runs.outputs.headless_cli_head_sha }}
+          HEADLESS_CLI_URL: ${{ steps.runs.outputs.headless_cli_url }}
+          WORK_DIR: ${{ runner.temp }}/octool-release
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          ver = os.environ["VERSION"]
+          jst_date = os.environ["JST_DATE"]
+          src_filename = os.environ["SRC_FILENAME"]
+          work_dir = Path(os.environ["WORK_DIR"])
+          flat_dir = work_dir / "flat"
+
+          targets = json.loads(Path("port/ci/targets.json").read_text(encoding="utf-8"))
+          family_by_distro = {t["id"]: t["family"] for t in targets}
+          all_distros = set(family_by_distro)
+          distro_alt = "|".join(re.escape(d) for d in sorted(all_distros, key=len, reverse=True))
+          ver_esc = re.escape(ver)
+
+          gui_re = re.compile(rf"^octool-{ver_esc}-1\.({distro_alt})\.(amd64\.deb|x86_64\.rpm)$")
+          cli_re = re.compile(rf"^octool-cli-{ver_esc}-1\.({distro_alt})\.(amd64\.deb|x86_64\.rpm)$")
+          dkms_re = re.compile(rf"^octool-hwio-dkms-{ver_esc}-1\.({distro_alt})\.(amd64\.deb|noarch\.rpm)$")
+          ko_re = re.compile(rf"^octool_hwio-({distro_alt})-([0-9A-Za-z._+-]+)\.ko$")
+
+          entries = sorted(flat_dir.iterdir(), key=lambda p: p.name)
+          asset_files = []
+          for entry in entries:
+              if entry.is_symlink() or not entry.is_file():
+                  raise ValueError(f"Non-regular entry in flat release directory: {entry.name}")
+              if entry.name.startswith("."):
+                  raise ValueError(f"Hidden file in flat release directory: {entry.name}")
+              if entry.name == "SHA256SUMS.txt":
+                  raise ValueError("SHA256SUMS.txt must not exist before generation")
+              if entry.name.endswith(".test-signed.ko") or entry.name.endswith(".sha256"):
+                  raise ValueError(f"Forbidden file in flat release directory: {entry.name}")
+              if entry.stat().st_size == 0:
+                  raise ValueError(f"Zero-byte file in flat release directory: {entry.name}")
+              asset_files.append(entry)
+
+          def sha256_file(path):
+              digest = hashlib.sha256()
+              with path.open("rb") as fh:
+                  while True:
+                      chunk = fh.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+          checksum_lines = [f"{sha256_file(p)}  {p.name}\n" for p in asset_files]
+          sums_path = flat_dir / "SHA256SUMS.txt"
+          sums_path.write_text("".join(checksum_lines), encoding="utf-8", newline="\n")
+          sums_path.chmod(0o644)
+
+          subprocess.run(["sha256sum", "-c", "SHA256SUMS.txt"], cwd=flat_dir, check=True)
+
+          gui_distros = set()
+          cli_distros = set()
+          dkms_distros = set()
+          ko_distros = set()
+          gui_files, cli_files, dkms_files, ko_files, src_files, sums_files, unknown = [], [], [], [], [], [], []
+
+          for entry in sorted(flat_dir.iterdir(), key=lambda p: p.name):
+              name = entry.name
+              if name == "SHA256SUMS.txt":
+                  sums_files.append(name)
+                  continue
+              if name == src_filename:
+                  src_files.append(name)
+                  continue
+              m = gui_re.fullmatch(name)
+              if m:
+                  distro, ext = m.group(1), m.group(2)
+                  expected_ext = "amd64.deb" if family_by_distro[distro] == "deb" else "x86_64.rpm"
+                  if ext != expected_ext:
+                      raise ValueError(f"Wrong GUI extension for {distro}: {name}")
+                  gui_distros.add(distro)
+                  gui_files.append(name)
+                  continue
+              m = cli_re.fullmatch(name)
+              if m:
+                  distro, ext = m.group(1), m.group(2)
+                  expected_ext = "amd64.deb" if family_by_distro[distro] == "deb" else "x86_64.rpm"
+                  if ext != expected_ext:
+                      raise ValueError(f"Wrong CLI extension for {distro}: {name}")
+                  cli_distros.add(distro)
+                  cli_files.append(name)
+                  continue
+              m = dkms_re.fullmatch(name)
+              if m:
+                  distro, ext = m.group(1), m.group(2)
+                  expected_ext = "amd64.deb" if family_by_distro[distro] == "deb" else "noarch.rpm"
+                  if ext != expected_ext:
+                      raise ValueError(f"Wrong DKMS extension for {distro}: {name}")
+                  dkms_distros.add(distro)
+                  dkms_files.append(name)
+                  continue
+              m = ko_re.fullmatch(name)
+              if m and not name.endswith(".test-signed.ko"):
+                  ko_distros.add(m.group(1))
+                  ko_files.append(name)
+                  continue
+              unknown.append(name)
+
+          assert not unknown, f"Unclassified assets in release directory: {unknown}"
+          assert len(gui_files) == 11 and gui_distros == all_distros, f"GUI mismatch: {gui_files}"
+          assert len(cli_files) == 11 and cli_distros == all_distros, f"CLI mismatch: {cli_files}"
+          assert len(dkms_files) == 11 and dkms_distros == all_distros, f"DKMS mismatch: {dkms_files}"
+          assert len(ko_files) >= 11 and ko_distros == all_distros, f".ko mismatch: {ko_files}"
+          assert src_files == [f"octool-{ver}-{jst_date}-src.tar.gz"], f"Source mismatch: {src_files}"
+          assert sums_files == ["SHA256SUMS.txt"], f"SHA256SUMS mismatch: {sums_files}"
+          assert len(checksum_lines) == 11 + 11 + 11 + len(ko_files) + 1
+
+          total_assets = 11 + 11 + 11 + len(ko_files) + 1 + 1
+          assert len(list(flat_dir.iterdir())) == total_assets
+
+          tag = os.environ["TAG"]
+          commit_sha = os.environ["COMMIT_SHA"]
+          is_prerelease = os.environ["IS_PRERELEASE"] == "true"
+          jst_iso = f"{jst_date[:4]}-{jst_date[4:6]}-{jst_date[6:8]}"
+          heading_kind = "Pre-release" if is_prerelease else "Release"
+
+          notes_lines = [
+              f"# OCTool for Linux `{tag}` ({heading_kind}, {jst_iso} JST)",
+              "",
+              f"Automated release assembled from verified 11-distro CI artifacts for commit `{commit_sha[:12]}` (`{commit_sha}`).",
+              "",
+              "## Verified Provenance",
+              f"- **Tag**: `{tag}` (`VERSION={ver}`)",
+              f"- **Commit**: `{commit_sha}`",
+              f"- **Portability CI Run**: [#{os.environ['PORTABILITY_RUN_ID']}]({os.environ['PORTABILITY_URL']}) (head `{os.environ['PORTABILITY_HEAD_SHA'][:12]}`)",
+              f"- **Headless CLI CI Run**: [#{os.environ['HEADLESS_CLI_RUN_ID']}]({os.environ['HEADLESS_CLI_URL']}) (head `{os.environ['HEADLESS_CLI_HEAD_SHA'][:12]}`)",
+              "",
+              "## Asset Inventory",
+              f"- **11 GUI packages** (`octool-{ver}-1.<distro>.{{amd64.deb,x86_64.rpm}}`): EL7/8/9/10, Debian 11/12/13, Ubuntu 20.04/22.04/24.04/26.04",
+              f"- **11 Headless CLI packages** (`octool-cli-{ver}-1.<distro>.{{amd64.deb,x86_64.rpm}}`): zero Qt/display dependencies",
+              f"- **11 DKMS driver packages** (`octool-hwio-dkms-{ver}-1.<distro>.{{amd64.deb,noarch.rpm}}`)",
+              f"- **{len(ko_files)} Prebuilt unsigned kernel modules** (`octool_hwio-<distro>-<kver>.ko`, `*.test-signed.ko` excluded)",
+              f"- **1 Deterministic source archive** (`{src_filename}`)",
+              f"- **1 Checksum manifest** (`SHA256SUMS.txt`, covering all {total_assets - 1} payload assets; {total_assets} total release assets)",
+              "",
+              "## Verification and Installation",
+              "```bash",
+              "# Verify downloaded files against SHA256SUMS.txt",
+              "sha256sum -c SHA256SUMS.txt --ignore-missing",
+              "",
+              "# RPM example (EL9)",
+              f"sudo dnf install -y ./octool-hwio-dkms-{ver}-1.el9.noarch.rpm \\",
+              f"                    ./octool-{ver}-1.el9.x86_64.rpm \\",
+              f"                    ./octool-cli-{ver}-1.el9.x86_64.rpm",
+              "",
+              "# DEB example (Ubuntu 24.04)",
+              "sudo apt-get update",
+              f"sudo apt-get install -y ./octool-hwio-dkms-{ver}-1.ubuntu24.04.amd64.deb \\",
+              f"                        ./octool-{ver}-1.ubuntu24.04.amd64.deb \\",
+              f"                        ./octool-cli-{ver}-1.ubuntu24.04.amd64.deb",
+              "```",
+          ]
+          if is_prerelease:
+              notes_lines += [
+                  "",
+                  "## Pre-release Notice",
+                  "- Marked as a GitHub **Pre-release**.",
+                  "- Start with read-only diagnostics (`octool-cli diagnose`, `octool-cli r9-parity --json`) before performing hardware writes on physical hosts.",
+              ]
+
+          (work_dir / "release-notes.md").write_text(
+              "\n".join(notes_lines) + "\n", encoding="utf-8", newline="\n"
+          )
+
+          print(
+              f"Inventory PASS: 11 GUI + 11 CLI + 11 DKMS + {len(ko_files)} .ko + 1 src + 1 SHA256SUMS.txt = {total_assets} assets."
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as out:
+              out.write(f"ko_count={len(ko_files)}\n")
+              out.write(f"total_assets={total_assets}\n")
+          PY
+
+      - name: Publish GitHub Release and verify landed assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          COMMIT_SHA: ${{ steps.resolve.outputs.commit_sha }}
+          IS_PRERELEASE: ${{ steps.resolve.outputs.prerelease }}
+          JST_DATE: ${{ steps.resolve.outputs.jst_date }}
+          SRC_FILENAME: ${{ steps.source.outputs.src_filename }}
+          KO_COUNT: ${{ steps.verify.outputs.ko_count }}
+          TOTAL_ASSETS: ${{ steps.verify.outputs.total_assets }}
+          PORTABILITY_RUN_ID: ${{ steps.runs.outputs.portability_run_id }}
+          PORTABILITY_URL: ${{ steps.runs.outputs.portability_url }}
+          HEADLESS_CLI_RUN_ID: ${{ steps.runs.outputs.headless_cli_run_id }}
+          HEADLESS_CLI_URL: ${{ steps.runs.outputs.headless_cli_url }}
+          WORK_DIR: ${{ runner.temp }}/octool-release
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          lower_tag=$(printf '%s' "$TAG" | tr '[:upper:]' '[:lower:]')
+          case "$lower_tag" in
+            *legacy-reference*)
+              echo "Refusing to publish forbidden legacy-reference tag: $TAG" >&2
+              exit 1
+              ;;
+          esac
+          if ! printf '%s\n' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$'; then
+            echo "Refusing invalid release tag: $TAG" >&2
+            exit 1
+          fi
+
+          mapfile -t ASSETS < <(LC_ALL=C find "$WORK_DIR/flat" -maxdepth 1 -type f -printf '%p\n' | LC_ALL=C sort)
+          if [ "${#ASSETS[@]}" -ne "$TOTAL_ASSETS" ]; then
+            echo "Asset count mismatch before publish: got ${#ASSETS[@]}, expected $TOTAL_ASSETS" >&2
+            exit 1
+          fi
+
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            TITLE="OCTool ${TAG} (11-Distro GUI/CLI/DKMS Pre-release)"
+          else
+            TITLE="OCTool ${TAG} (11-Distro GUI/CLI/DKMS)"
+          fi
+
+          cmd=(
+            gh release create
+            --repo "$REPO"
+            --target "$COMMIT_SHA"
+            --verify-tag
+            --title "$TITLE"
+            --notes-file "$WORK_DIR/release-notes.md"
+          )
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            cmd+=(--prerelease)
+          fi
+          cmd+=(-- "$TAG" "${ASSETS[@]}")
+          "${cmd[@]}"
+
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import urllib.parse
+          from pathlib import Path
+
+          PROTECTED_DRAFT_RELEASE_ID = 399746966
+          repo = os.environ["REPO"]
+          tag = os.environ["TAG"]
+          is_prerelease = os.environ["IS_PRERELEASE"] == "true"
+          flat_dir = Path(os.environ["WORK_DIR"]) / "flat"
+
+          quoted_tag = urllib.parse.quote(tag, safe="")
+          rel = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/tags/{quoted_tag}"], text=True))
+          if rel.get("id") == PROTECTED_DRAFT_RELEASE_ID:
+              raise RuntimeError(f"Published release unexpectedly matched protected ID {PROTECTED_DRAFT_RELEASE_ID}")
+          if rel.get("draft") is not False:
+              raise RuntimeError(f"Published release {rel.get('id')} is unexpectedly still a draft")
+          if bool(rel.get("prerelease")) != is_prerelease:
+              raise RuntimeError(
+                  f"Release prerelease flag mismatch: remote={rel.get('prerelease')}, expected={is_prerelease}"
+              )
+
+          local_sizes = {p.name: p.stat().st_size for p in flat_dir.iterdir() if p.is_file()}
+          remote_sizes = {a["name"]: a["size"] for a in rel.get("assets", [])}
+          if remote_sizes != local_sizes:
+              missing = sorted(set(local_sizes) - set(remote_sizes))
+              extra = sorted(set(remote_sizes) - set(local_sizes))
+              mismatch = sorted(k for k in set(local_sizes) & set(remote_sizes) if local_sizes[k] != remote_sizes[k])
+              raise RuntimeError(
+                  f"Remote asset verification failed: missing={missing}, extra={extra}, size_mismatch={mismatch}"
+              )
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              lines = [
+                  f"## Published GitHub Release `{tag}`",
+                  "",
+                  f"- **Release URL**: {rel['html_url']}",
+                  f"- **Release ID**: `{rel['id']}` (protected draft `{PROTECTED_DRAFT_RELEASE_ID}` untouched)",
+                  f"- **Commit SHA**: `{os.environ['COMMIT_SHA']}`",
+                  f"- **Pre-release**: `{is_prerelease}`",
+                  f"- **JST Date**: `{os.environ['JST_DATE']}`",
+                  f"- **Portability Run**: [#{os.environ['PORTABILITY_RUN_ID']}]({os.environ['PORTABILITY_URL']})",
+                  f"- **Headless CLI Run**: [#{os.environ['HEADLESS_CLI_RUN_ID']}]({os.environ['HEADLESS_CLI_URL']})",
+                  f"- **Verified Assets**: `11 GUI + 11 CLI + 11 DKMS + {os.environ['KO_COUNT']} .ko + 1 src ({os.environ['SRC_FILENAME']}) + 1 SHA256SUMS.txt = {len(remote_sizes)} assets`",
+                  "",
+              ]
+              with open(summary_path, "a", encoding="utf-8", newline="\n") as fh:
+                  fh.write("\n".join(lines))
+
+          print(f"Verified published release {rel['html_url']} (id={rel['id']}, assets={len(remote_sizes)}).")
+          PY

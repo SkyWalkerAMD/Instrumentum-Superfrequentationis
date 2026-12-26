@@ -377,6 +377,7 @@ private slots:
     void writeConfirmationGateBlocksAllHardwareWrites();
     void applyVoltageRatiosFabricNpuNguGtWaterPresetLive();
     void gnrSpApplyVoltageDirectRailMapping();
+    void arrowLakeVoltageRoutingAndEnvDialogSuppression();
     void profileSaveLoadFormatsAndQ18Guard();
     void w790W890Z790GapsOfflineCaptureAndExport();
 };
@@ -476,7 +477,7 @@ void R9D07GuiTest::nvlStatusAndLvrQ13Guard() {
     bus->ocmbGetReplies[0x80000205u] = 0x55667788u;
     // SA Perf: IPU=42 (<<27), low=100, step=5 (bit8=0), hi=100 -> SAV = 1000 mV
     bus->memMap[0xfed10000ULL + 0x5918ULL] = (UINT64_C(42) << 27) | (UINT64_C(100) << 9) | UINT64_C(100);
-    bus->memMap[0xfed10000ULL + 0x5848ULL] = 0x00000024ULL; // SAF=36
+    bus->memMap[0xfed10000ULL + 0x5848ULL] = (UINT64_C(36) << 56) | (UINT64_C(24) << 24); // SAF=36, SA=24 (R10-D0708-07)
     bus->memMap[0xfe000000ULL + 0x1f64ULL] = 0x02ULL;       // Bandgap bypass bit 1 = 1
     bus->memMap[0xfed10000ULL + 0x12908ULL] = 0x00000028ULL; // MemSS QCLK=40
     bus->memMap[0xfed10000ULL + 0xe088ULL] = 0x01ULL;        // Geardown=1
@@ -497,6 +498,7 @@ void R9D07GuiTest::nvlStatusAndLvrQ13Guard() {
     QCOMPARE(nvlTable->item(1, 1)->text(), QStringLiteral("Present"));
     QCOMPARE(nvlTable->item(4, 1)->text(), QStringLiteral("42"));
     QCOMPARE(nvlTable->item(5, 1)->text(), QStringLiteral("1000 mV"));
+    QVERIFY(nvlTable->item(6, 1)->text().contains(QStringLiteral("SAF=36, SA=24")));
     QCOMPARE(nvlTable->item(8, 1)->text(), QStringLiteral("40"));
 
     // Valid LVR index 1 (raw=512 -> 800 * 5 / 4 = 1000 mV)
@@ -738,6 +740,44 @@ void R9D07GuiTest::gnrSpApplyVoltageDirectRailMapping() {
     QVERIFY(!panel.applyVoltage());
     QCOMPARE(panel.lastError(), -EINVAL);
     QCOMPARE(bus->writeCount, writesBeforeInvalid);
+}
+
+void R9D07GuiTest::arrowLakeVoltageRoutingAndEnvDialogSuppression() {
+    auto bus = std::make_shared<MockD07Bus>();
+    auto ec = std::make_shared<MockD07Ec>();
+    auto smbus = std::make_shared<MockD07Smbus>();
+    auto sysfs = std::make_shared<MockD07Sysfs>();
+
+    R9D07IntelCtlPanel panel(makeMockContext(bus, ec, smbus, sysfs));
+    panel.setConfirmHook([](const QString &, const QString &) { return true; });
+    panel.setGeneration(R9D07IntelCtlPanel::Generation::ArrowLakeCtl3);
+
+    auto *domCombo = panel.findChild<QComboBox *>(QStringLiteral("d07VoltageDomainCombo"));
+    auto *modeCombo = panel.findChild<QComboBox *>(QStringLiteral("d07VoltageModeCombo"));
+    auto *mvEdit = panel.findChild<QLineEdit *>(QStringLiteral("d07VoltageMvEdit"));
+    QVERIFY(domCombo && modeCombo && mvEdit);
+
+    // R10-D0708-10: ARL Offset routes through IntelCtl3Controller (0x80000010/11, NEVER NVL 0x80000033!)
+    domCombo->setCurrentIndex(0);
+    modeCombo->setCurrentIndex(2); // Offset
+    mvEdit->setText(QStringLiteral("-25"));
+    QVERIFY(panel.applyVoltage());
+    QVERIFY(bus->sawOcmbCmd(0x80000011u));
+    QVERIFY(!bus->sawOcmbCmd(0x80000033u));
+
+    // W-03: OCTOOL_SUPPRESS_DIALOGS env var suppresses all 5 QFileDialog sites even when suppressDialogs_==false!
+    panel.setSuppressDialogs(false);
+    const QByteArray prevEnv = qgetenv("OCTOOL_SUPPRESS_DIALOGS");
+    qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+    QVERIFY(!panel.saveProfileToPath(QString()));
+    QCOMPARE(panel.lastError(), -EINVAL);
+    QVERIFY(!panel.loadProfileFromPath(QString(), false));
+    QCOMPARE(panel.lastError(), -EINVAL);
+    QVERIFY(!panel.loadOfflineCaptureFromFile(QString()));
+    QCOMPARE(panel.lastError(), -EINVAL);
+    if (prevEnv.isEmpty()) qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+    else qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
+    panel.setSuppressDialogs(true);
 }
 
 void R9D07GuiTest::profileSaveLoadFormatsAndQ18Guard() {

@@ -41,6 +41,9 @@ public:
     // Select the requested OS logical CPU; restore any changed thread state.
     virtual CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) = 0;
     virtual Backend backend(Space space) const = 0;
+    // Optional atomic banked EC RAM access (routed through kernel module ACPI EC mutex).
+    virtual Reply readEcBank(std::uint8_t bank, std::uint8_t index);
+    virtual Reply writeEcBank(std::uint8_t bank, std::uint8_t index, std::uint8_t value);
 };
 
 // A borrowed session is valid only within HardwareService::transaction. Use
@@ -61,6 +64,8 @@ class HardwareService {
 public:
     explicit HardwareService(std::unique_ptr<HardwareBackend> backend);
     Reply execute(const Request &request);
+    Reply readEcBank(std::uint8_t bank, std::uint8_t index);
+    Reply writeEcBank(std::uint8_t bank, std::uint8_t index, std::uint8_t value);
     CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf = 0);
     Backend backend(Space space) const;
     // Deadline includes waiting for the lock. Checkpoints bound cooperative

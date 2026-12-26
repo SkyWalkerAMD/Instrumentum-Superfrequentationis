@@ -88,6 +88,10 @@ R8RgbColor qt5LighterColor(const R8RgbColor &in, int factor) {
         } else {
             h = 60.0 * (((r - g) / delta) + 4.0);
         }
+        // Qt 5.15 QColor::toHsv() quantizes hue to ushort centidegrees (0..35999).
+        int h100 = static_cast<int>(std::floor(h * 100.0 + 0.5)) % 36000;
+        if (h100 < 0) h100 += 36000;
+        h = static_cast<double>(h100) / 100.0;
     }
 
     // Qt 5.15 QColor::lighter(int factor) scales 16-bit HSV value and spills overflow
@@ -891,12 +895,12 @@ int R8GptMbController::vrm2825WriteOcpA(std::uint8_t page, int amps, int &resume
     rc = ecSmbus_->writeByte(kVrm2825Addr, 0x00, page);
     if (rc == 0) rc = ecSmbus_->readWord(kVrm2825Addr, 0x76, w76);
     if (rc == 0) {
-        const std::uint16_t next76 = static_cast<std::uint16_t>((w76 & 0x0007u) | 0x0030u | (static_cast<std::uint16_t>(code) << 8));
+        const std::uint16_t next76 = static_cast<std::uint16_t>((w76 & 0x0007u) | 0x0030u | (static_cast<unsigned>(code) << 8u));
         rc = ecSmbus_->writeWord(kVrm2825Addr, 0x76, next76);
     }
     if (rc == 0) rc = ecSmbus_->readWord(kVrm2825Addr, 0x75, w75);
     if (rc == 0) {
-        const std::uint16_t next75 = static_cast<std::uint16_t>((w75 & 0x008fu) | 0x0070u | (static_cast<std::uint16_t>(code) << 8));
+        const std::uint16_t next75 = static_cast<std::uint16_t>((w75 & 0x008fu) | 0x0070u | (static_cast<unsigned>(code) << 8u));
         rc = ecSmbus_->writeWord(kVrm2825Addr, 0x75, next75);
     }
     if (rc == 0) rc = ecSmbus_->readWord(kVrm2825Addr, 0x5f, w5f);

@@ -4,6 +4,9 @@
 
 #include <algorithm>
 #include <array>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
@@ -1347,6 +1350,82 @@ void testZ790IntelCtlButtonsAndDomain2() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Group 7: R10 Wave 2 Regressions (R10-D0708-19, F-02 UBSan, SA-05 POD init)
+// ---------------------------------------------------------------------------
+void testR10Wave2GapsFixes() {
+    // 1. SA-05: Default-constructed W890HiddenClockControl & W890HiddenClockState have deterministic zero init!
+    {
+        W890HiddenClockControl ctrl;
+        assert(ctrl.partialId == nullptr && ctrl.control == nullptr && ctrl.kind == nullptr);
+        assert(!ctrl.visible && !ctrl.populatedByRefresh && ctrl.slotBehavior == nullptr);
+
+        W890HiddenClockState st;
+        assert(st.clockReadsIssued == 0u && st.busOpsIssued == 0u);
+        for (std::size_t i = 0; i < st.controls.size(); ++i) {
+            assert(st.controls[i].partialId == nullptr && !st.controls[i].visible);
+        }
+    }
+
+    // 2. R10-D0708-19: wrRatioMaskedCore (Z790 domain_2 case 6) uses OCMB 0x8000001c/0x8000001d (NOT 0x10/0x11) + Q11 poll!
+    {
+        MockLowLevelBus bus;
+        Z790IntelCtlPlatformState plat;
+        plat.physCores = 2;
+        bus.ocmbRegs[0x1cu] = 0x00003830u; // live 0x1c value
+        bus.ocmbRegs[0x10u] = 0xdeadbeefu; // 0x10 MUST NOT be touched!
+        Z790IntelCtlDomain2Request rq;
+        rq.domain2Index = 6u; // OCMB Max Per Core Ratio
+        rq.valueText = "54";
+        const auto r = executeZ790IntelCtlDomain2(bus, plat, rq, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(r.error == 0);
+        assert(bus.ocmbRegs[0x10u] == 0xdeadbeefu); // 0x10/11 untouched!
+        assert(bus.ocmbRegs[0x1cu] == 0x00003836u); // 0x1d wrote byte0=54(0x36), preserved [31:8]=0x38!
+        // 2 cores x (GET 0x1c + SET 0x1d) = 4 polled transactions -> 4 reads
+        assert(bus.ocmb150Reads == 4u);
+    }
+
+    // 3. F-02 UBSan float-cast-overflow guards on loadZ790AdlMemProfileCsv & executeZ790IntelCtlLoadProfile
+    {
+        MockLowLevelBus bus;
+        std::size_t writes = 0u;
+        // Negative value in ADL mem profile CSV -> rejected with -EINVAL, 0 writes
+        std::string badMemCsv = "1,0,0,0\n-5";
+        for (std::size_t i = 1u; i < z790AdlTimingsDescriptors().size(); ++i) badMemCsv += ",1";
+        badMemCsv += "\n";
+        assert(loadZ790AdlMemProfileCsv(bus, badMemCsv, 1u, R8IntelExecutionMode::SafeHardwareWrite, 50u, &writes) == -EINVAL);
+        assert(writes == 0u);
+
+        // Huge finite value (1e20) -> rejected with -EINVAL, 0 writes
+        std::string hugeMemCsv = "1,0,0,0\n1e20";
+        for (std::size_t i = 1u; i < z790AdlTimingsDescriptors().size(); ++i) hugeMemCsv += ",1";
+        hugeMemCsv += "\n";
+        assert(loadZ790AdlMemProfileCsv(bus, hugeMemCsv, 1u, R8IntelExecutionMode::SafeHardwareWrite, 50u, &writes) == -EINVAL);
+        assert(writes == 0u);
+
+        // executeZ790IntelCtlLoadProfile: out-of-range / negative / 1e20 / extreme BCLK in Replay & Safe -> -EINVAL (0 UB!)
+        Z790IntelCtlPlatformState plat;
+        plat.physCores = 2;
+        plat.isAdl = true;
+        // Negative ratio in Row 0
+        std::string badRow0 = "-1,55,54,54,53,53,52,52\n1,2,3,4,5,6,7,8\n40,40,40,40,40,40,40,40\n1,2,3,4,5,6,7,8\n"
+                              "100,100\n55,54\n1200,1200\n0,0\n0,0\n0\n42,24\n100,0\n0,0\n0\n0\n0,0,50,0,0\n";
+        assert(executeZ790IntelCtlLoadProfile(bus, nullptr, nullptr, plat, badRow0, R8IntelExecutionMode::SafeHardwareWrite).error == -EINVAL);
+        // Huge voltage 1e20 in Row 6
+        std::string badRow6 = "55,55,54,54,53,53,52,52\n1,2,3,4,5,6,7,8\n40,40,40,40,40,40,40,40\n1,2,3,4,5,6,7,8\n"
+                              "100,100\n55,54\n1e20,1200\n0,0\n0,0\n0\n42,24\n100,0\n0,0\n0\n0\n0,0,50,0,0\n";
+        assert(executeZ790IntelCtlLoadProfile(bus, nullptr, nullptr, plat, badRow6, R8IntelExecutionMode::SafeHardwareWrite).error == -EINVAL);
+        // Huge BCLK 1e12 in Row 4 in Replay mode -> must reject cleanly (no UB, no hang!)
+        MockEc ec;
+        MockSmbus smb;
+        bus.ocmbRegs[0x05u] = 100000u; // force external ramp path
+        std::string hugeBclk = "55,55,54,54,53,53,52,52\n1,2,3,4,5,6,7,8\n40,40,40,40,40,40,40,40\n1,2,3,4,5,6,7,8\n"
+                               "1e12,100\n55,54\n1200,1200\n0,0\n0,0\n0\n42,24\n100,0\n0,0\n0\n0\n0,0,50,0,0\n";
+        assert(executeZ790IntelCtlLoadProfile(bus, &ec, &smb, plat, hugeBclk, R8IntelExecutionMode::FaithfulElfReplay).error == -EINVAL);
+        assert(ec.i2cWriteCount == 0u);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1356,6 +1435,7 @@ int main() {
     testZ790TimingsAdlAll109Rows();
     testZ790AdlTimingsTwoPartials();
     testZ790IntelCtlButtonsAndDomain2();
+    testR10Wave2GapsFixes();
 
     // Final hard assertion: EVERY SINGLE ONE of the 117 Intel partial IDs was explicitly verified!
     const auto &catalog = r8IntelPartialCatalog();
@@ -1365,7 +1445,7 @@ int main() {
         assert(gVerifiedIds.count(item.id) == 1u);
     }
 
-    std::cout << "r8_intel_gaps_core_test: ALL 117/117 Intel partial gaps verified PASS "
+    std::cout << "r8_intel_gaps_core_test: ALL 117/117 Intel partial gaps + R10 Wave 2 fixes verified PASS "
                  "(W790 1/1, W890 11/11, Z790 105/105; replay + safe + failure/abort/clamp modes)\n";
     return 0;
 }

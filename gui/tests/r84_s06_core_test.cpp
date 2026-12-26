@@ -840,11 +840,26 @@ void testGroup2Ddr5Spd() {
         // Verify critical WP re-lock applied
         CHECK(spd.mr[0x0Cu] == 0xFFu && (spd.mr[0x0Du] & 0x03u) == 0x03u);
 
-        // Fault injection: readback mismatch aborts cleanly
+        // Fault injection: readback mismatch at page 2 (offset 0x105) aborts with -EIO
+        // AND restores MR11=0 and original MR12/MR13 write-protect locks (D10-R10-06).
         MockSpd5118 badSpd;
+        badSpd.mr[0x0Cu] = 0xAAu;
+        badSpd.mr[0x0Du] = 0x55u;
         badSpd.corruptReadbackAtOffset = 0x105;
         const auto badRep = writeDdr5SpdImage(badSpd, 0xA0u, src, opts);
         CHECK(badRep.error == -EIO && badRep.readbackMismatchOffset == 0x105);
+        CHECK(badSpd.mr11 == 0u);
+        CHECK(badSpd.mr[0x0Cu] == 0xAAu && badSpd.mr[0x0Du] == 0x55u);
+
+        // Fault injection: mid-loop delay cancellation on page 2 also restores MR11=0 & MR12/MR13.
+        MockSpd5118 cancelSpd;
+        cancelSpd.mr[0x0Cu] = 0xF0u;
+        cancelSpd.mr[0x0Du] = 0x03u;
+        cancelSpd.clk.setCancelAt(260u); // trips inside page 2 (offset >= 256)
+        const auto cancelRep = writeDdr5SpdImage(cancelSpd, 0xA0u, src, opts);
+        CHECK(cancelRep.error == -ECANCELED);
+        CHECK(cancelSpd.mr11 == 0u);
+        CHECK(cancelSpd.mr[0x0Cu] == 0xF0u && cancelSpd.mr[0x0Du] == 0x03u);
     }
 
     // H04: CRC-16/XMODEM (EXPO clobber of XMP User 1 + Save Base CRC + XMP 3.0 CRCs)
@@ -905,20 +920,29 @@ void testGroup2Ddr5Spd() {
 // Group 3: DDR5 PMIC & EC_PMIC2 (H06, H07, H08, H09, H11, H12)
 // ============================================================================
 void testGroup3PmicAndEcPmic2() {
-    // All 5 Vendor IDs + Unknown
+    // All 5 Vendor IDs + Unknown (D10-R10-01: exact JEDEC JEP106 & ELF check_vendor IDs 1..5)
+    CHECK(static_cast<unsigned>(PmicVendor::Renesas) == 1u);
+    CHECK(static_cast<unsigned>(PmicVendor::Anpec) == 2u);
+    CHECK(static_cast<unsigned>(PmicVendor::Richtek) == 3u);
+    CHECK(static_cast<unsigned>(PmicVendor::Gmt) == 4u);
+    CHECK(static_cast<unsigned>(PmicVendor::Mps) == 5u);
     CHECK(decodePmicVendor(0x80u, 0xB3u) == PmicVendor::Renesas);
     CHECK(std::string(pmicVendorName(PmicVendor::Renesas, S06ExecutionPolicy::FaithfulElfReplay)) == "Renasas");
     CHECK(std::string(pmicVendorName(PmicVendor::Renesas, S06ExecutionPolicy::SafeHardwareWrite)) == "Renesas");
-    CHECK(decodePmicVendor(0x0Bu, 0x10u) == PmicVendor::Gmt);
-    CHECK(decodePmicVendor(0x8Au, 0x8Cu) == PmicVendor::Anpec);
-    CHECK(decodePmicVendor(0x0Du, 0x85u) == PmicVendor::Mps);
-    CHECK(decodePmicVendor(0x0Bu, 0x2Au) == PmicVendor::Richtek);
+    CHECK(decodePmicVendor(0x0Bu, 0x10u) == PmicVendor::Anpec);
+    CHECK(std::string(pmicVendorName(PmicVendor::Anpec)) == "Anpec");
+    CHECK(decodePmicVendor(0x8Au, 0x8Cu) == PmicVendor::Richtek);
+    CHECK(std::string(pmicVendorName(PmicVendor::Richtek)) == "Richtek");
+    CHECK(decodePmicVendor(0x0Du, 0x85u) == PmicVendor::Gmt);
+    CHECK(std::string(pmicVendorName(PmicVendor::Gmt)) == "GMT");
+    CHECK(decodePmicVendor(0x0Bu, 0x2Au) == PmicVendor::Mps);
+    CHECK(std::string(pmicVendorName(PmicVendor::Mps)) == "MPS");
     CHECK(decodePmicVendor(0x00u, 0x00u) == PmicVendor::Unknown);
 
     // PMIC settings, telemetry, and H06 (sum_current R1A->R1B clobber)
     MockSmbus smb;
-    smb.setReg(0x90u, 0x3Cu, 0x8Au);
-    smb.setReg(0x90u, 0x3Du, 0x8Cu); // Anpec
+    smb.setReg(0x90u, 0x3Cu, 0x0Bu);
+    smb.setReg(0x90u, 0x3Du, 0x10u); // Anpec (JEP106 Bank 12, ID 0x10)
     smb.setReg(0x90u, 0x2Fu, 0x04u); // Programmable mode (R2F[2] == 1)
     smb.setReg(0x90u, 0x2Bu, 0x6Au); // V18=1800(1<<6=0x40), SWA10mV(0x20), SWB10mV(0x08), V10=1000(1<<1=0x02) -> 0x6A
     smb.setReg(0x90u, 0x21u, 0x65u); // code=50 (0x32<<1=0x64) + bit0=1 -> 800 + 50*10 = 1300 mV
@@ -1120,36 +1144,59 @@ void testGroup3PmicAndEcPmic2() {
         CHECK(repMockReset.hardResetExecuted && bus.ioWrites.size() == 1u);
         CHECK(bus.ioWrites[0].port == 0x0CF9u && bus.ioWrites[0].width == 1 && bus.ioWrites[0].value == 0x0Eu);
 
-        // D10-BUG-3 regression: applyEcPmic2 MUST RMW EC Bank 1 0x73..0x77 preserving untouched bits:
-        //   0x73 keep [7:6] (0xC0); 0x74 keep bits 4,0 (0x11); 0x75..0x77 keep bit 0 (0x01).
+        // BUG-C1/C2/C3 regression: applyEcPmic2 RMW preservation masks & EC_PMIC2 threshold ladders:
+        //   0x73 keep [7:6] (0xC0); 0x74 keep bit 0 (0x01) with highVMode driving 0x38 (bits 5,4,3);
+        //   0x75..0x77 keep bit 0 (0x01); 0x78 keep [1:0] (0x03); 0x7A keep [7:2] (0xFC).
         {
             MockEc rmwEc;
             MockLowLevelBus rmwBus;
             rmwEc.ram[0x0173u] = 0xC0u;
-            rmwEc.ram[0x0174u] = 0x11u;
+            rmwEc.ram[0x0174u] = 0x11u; // bit 4=1 must be CLEARED when highVMode=false; bit 0=1 preserved!
             rmwEc.ram[0x0175u] = 0x01u;
             rmwEc.ram[0x0176u] = 0x01u;
             rmwEc.ram[0x0177u] = 0x01u;
             rmwEc.ram[0x0178u] = 0x03u;
+            rmwEc.ram[0x017Au] = 0xFCu; // bits [7:2] must be preserved!
             EcPmic2ApplyRequest rmwReq;
             rmwReq.slot = 2u;
-            rmwReq.fswAKhz = 1000u;
-            rmwReq.fswBKhz = 1250u;
-            rmwReq.fswCKhz = 1500u;
-            rmwReq.v18Mv = 1800u;
-            rmwReq.v10Mv = 1000u;
+            // Off-grid EC_PMIC2 thresholds: FSW 751->1, 1001->2, 1251->3; V18 1750->1; V10 950->1
+            rmwReq.fswAKhz = 751u;
+            rmwReq.fswBKhz = 1001u;
+            rmwReq.fswCKhz = 1251u;
+            rmwReq.v18Mv = 1750u;
+            rmwReq.v10Mv = 950u;
             rmwReq.highVMode = false;
+            rmwReq.renHack = true;
+            rmwReq.renHackVdroop = false;
             rmwReq.swaMv = 1100u;
             rmwReq.swbMv = 1150u;
             rmwReq.swcMv = 1800u;
             rmwReq.ocpA = 4.0;
             CHECK(applyEcPmic2(rmwEc, rmwBus, rmwReq, S06ExecutionPolicy::SafeHardwareWrite) == 0);
-            CHECK((rmwEc.ram[0x0173u] & 0xC0u) == 0xC0u);
-            CHECK((rmwEc.ram[0x0174u] & 0x11u) == 0x11u);
+            CHECK(rmwEc.ram[0x0173u] == static_cast<std::uint8_t>(0xC0u | 1u | (2u << 2u) | (3u << 4u)));
+            CHECK(rmwEc.ram[0x0174u] == static_cast<std::uint8_t>((1u << 6u) | 0x00u | (1u << 1u) | 0x01u));
+            CHECK((rmwEc.ram[0x0174u] & 0x38u) == 0x00u); // bits 5,4,3 all cleared!
             CHECK((rmwEc.ram[0x0175u] & 0x01u) == 0x01u);
             CHECK((rmwEc.ram[0x0176u] & 0x01u) == 0x01u);
             CHECK((rmwEc.ram[0x0177u] & 0x01u) == 0x01u);
             CHECK((rmwEc.ram[0x0178u] & 0x03u) == 0x03u);
+            CHECK(rmwEc.ram[0x017Au] == 0xFDu); // upper 0xFC preserved, bit 0 set!
+
+            // highVMode=true must set ALL of bits 5,4,3 (0x38) and check remaining threshold ladder edges
+            rmwEc.ram[0x0174u] = 0x01u;
+            rmwEc.ram[0x017Au] = 0xA8u;
+            rmwReq.highVMode = true;
+            rmwReq.renHack = false;
+            rmwReq.renHackVdroop = true;
+            rmwReq.fswAKhz = 750u;  // <=750 -> 0
+            rmwReq.fswBKhz = 1000u; // <=1000 -> 1
+            rmwReq.fswCKhz = 1250u; // <=1250 -> 2
+            rmwReq.v18Mv = 1901u;   // >1900 -> 3
+            rmwReq.v10Mv = 1101u;   // >1100 -> 3
+            CHECK(applyEcPmic2(rmwEc, rmwBus, rmwReq, S06ExecutionPolicy::SafeHardwareWrite) == 0);
+            CHECK(rmwEc.ram[0x0173u] == static_cast<std::uint8_t>(0xC0u | 0u | (1u << 2u) | (2u << 4u)));
+            CHECK(rmwEc.ram[0x0174u] == static_cast<std::uint8_t>((3u << 6u) | 0x38u | (3u << 1u) | 0x01u));
+            CHECK(rmwEc.ram[0x017Au] == 0xAAu); // 0xA8 preserved + bit 1 set!
         }
 
         // detectEcPmic2RenHack & clearEcPmic2VbootDone
@@ -1231,6 +1278,63 @@ void testGroup4CkdAndRcd() {
     std::array<std::uint8_t, 25> ckdOut;
     CHECK(readDdr5CkdRegs(ckdBus, 0xB0u, ckdOut) == 0 && ckdOut == ckdIn);
 
+    // F19: DDR5_CKD structured bit-packing helper (RW00[7:4] inverted QCK polarity & RW40..42 BCD)
+    {
+        std::array<std::uint8_t, 25> base;
+        base.fill(0u);
+        base[1] = 0xA0u; // upper nibble [7:4] must be preserved
+        base[3] = 0xCCu; // reserved bits preserved
+        base[4] = 0xE0u; // bits [7:5] preserved
+        base[8] = 0x7Cu; // RW28[6:2] preserved
+        base[9] = 0xFCu; // RW29[7:2] preserved
+        base[15] = 0x77u; // RW45 untouched
+        Ddr5CkdConfig cfg;
+        cfg.rw00HostMode = 2u;
+        cfg.rw00PllMode = 1u;
+        cfg.qckEnabled[0] = ckdQckEnabledFromComboIndex(0); // Enabled -> bit 4 = 1
+        cfg.qckEnabled[1] = ckdQckEnabledFromComboIndex(1); // Disabled -> bit 5 = 0
+        cfg.qckEnabled[2] = ckdQckEnabledFromComboIndex(0); // Enabled -> bit 6 = 1
+        cfg.qckEnabled[3] = ckdQckEnabledFromComboIndex(1); // Disabled -> bit 7 = 0
+        cfg.rw01OutputBits = {{true, false, true, true}};
+        cfg.rw02Fields = {{1u, 2u, 3u, 1u}};
+        cfg.rw03LoField = 3u;
+        cfg.rw03HiField = 2u;
+        cfg.rw04To07Fields = {{5u, 10u, 15u, 31u}};
+        cfg.rw28Bit0 = true;
+        cfg.rw28Bit1 = false;
+        cfg.rw28Bit7 = true;
+        cfg.rw29Bit0 = false;
+        cfg.rw29Bit1 = true;
+        cfg.rw40Bcd = 47u;
+        cfg.rw41To42Bcd = 2026u;
+        cfg.rw4eRaw = 0x99u;
+
+        std::array<std::uint8_t, 25> packed;
+        CHECK(packDdr5CkdConfig(cfg, base, packed) == 0);
+        CHECK(packed[0] == static_cast<std::uint8_t>(0x02u | (1u << 2u) | (1u << 4u) | (1u << 6u)));
+        CHECK(packed[1] == 0xADu); // 0xA0 | 0x0D
+        CHECK(packed[2] == static_cast<std::uint8_t>(1u | (2u << 2u) | (3u << 4u) | (1u << 6u)));
+        CHECK(packed[3] == 0xEFu); // 0xCC | 0x03 | 0x20
+        CHECK(packed[4] == 0xE5u);
+        CHECK(packed[8] == 0xFDu); // 0x7C | 0x01 | 0x80
+        CHECK(packed[9] == 0xFEu); // 0xFC | 0x02
+        CHECK(packed[10] == 0x47u);
+        CHECK(packed[11] == 0x20u && packed[12] == 0x26u);
+        CHECK(packed[15] == 0x77u && packed[24] == 0x99u);
+
+        Ddr5CkdConfig unpacked;
+        CHECK(unpackDdr5CkdConfig(packed, unpacked) == 0);
+        CHECK(unpacked.rw00HostMode == 2u && unpacked.rw00PllMode == 1u);
+        CHECK(ckdQckComboIndexFromEnabled(unpacked.qckEnabled[0]) == 0);
+        CHECK(ckdQckComboIndexFromEnabled(unpacked.qckEnabled[1]) == 1);
+        CHECK(unpacked.rw40Bcd == 47u && unpacked.rw41To42Bcd == 2026u && unpacked.rw4eRaw == 0x99u);
+
+        cfg.rw40Bcd = 100u;
+        CHECK(packDdr5CkdConfig(cfg, base, packed) == -ERANGE);
+        packed[10] = 0xABu;
+        CHECK(unpackDdr5CkdConfig(packed, unpacked) == -EINVAL);
+    }
+
     // DDR5 RCD JESD82-511 framing, H14, 576B snapshot, RW04 guard, DFE errors
     MockRcdSmbus rcdBus;
     rcdBus.presentRcds.insert(0xB0u);
@@ -1282,16 +1386,51 @@ void testGroup4CkdAndRcd() {
         }
     }
     rcdBus.rw04NonZeroSeen = false;
+    rcdBus.ops.clear();
     CHECK(writeRcdFullSnapshot(rcdBus, 0xB0u, snapIn, S06ExecutionPolicy::SafeHardwareWrite) == 0);
     CHECK(!rcdBus.rw04NonZeroSeen && rcdBus.lastRw04Written == 0x00u); // RW04 guard enforced!
 
+    // D10-R10-05: verify writeRcdFullSnapshot paged order is ChA PG0..5 BEFORE ChB PG0..5!
+    {
+        // Common space = 2 channels * 24 dwords * 8 ops = 384 ops.
+        // Paged space starts at op 384: first 6*8=48 dwords MUST be ch=0 (PG0..5), next 48 ch=1 (PG0..5).
+        CHECK(rcdBus.ops.size() == (48u + 96u) * 8u);
+        for (std::size_t d = 0u; d < 48u; ++d) {
+            const std::size_t baseOp = 384u + d * 8u;
+            CHECK(rcdBus.ops[baseOp + 1u].val == 0u); // ChA
+            CHECK(rcdBus.ops[baseOp + 2u].val == static_cast<std::uint8_t>(d / 8u)); // PG0..5
+        }
+        for (std::size_t d = 0u; d < 48u; ++d) {
+            const std::size_t baseOp = 384u + (48u + d) * 8u;
+            CHECK(rcdBus.ops[baseOp + 1u].val == 1u); // ChB
+            CHECK(rcdBus.ops[baseOp + 2u].val == static_cast<std::uint8_t>(d / 8u)); // PG0..5
+        }
+    }
+
     Ddr5RcdSnapshot snapOut;
+    rcdBus.ops.clear();
     CHECK(readRcdFullSnapshot(rcdBus, 0xB0u, snapOut) == 0);
     CHECK(snapOut.chCommon[0][4] == 0x00u && snapOut.chCommon[1][4] == 0x00u);
     snapIn.chCommon[0][4] = 0x00u;
     snapIn.chCommon[1][4] = 0x00u;
-    CHECK(snapOut.chCommon[0] == snapIn.chCommon[0] && snapOut.chCommon[1] == snapIn.chCommon[1]);
+    // D10-R10-05: 12 shared common regs mirror ChA -> ChB; non-shared regs remain independent!
+    static const std::uint8_t kShared[12] = {
+        0x00u, 0x01u, 0x02u, 0x03u, 0x04u, 0x05u,
+        0x06u, 0x07u, 0x10u, 0x27u, 0x2Au, 0x30u
+    };
+    auto expectedChBCommon = snapIn.chCommon[1];
+    for (std::size_t i = 0u; i < 12u; ++i) {
+        expectedChBCommon[kShared[i]] = snapIn.chCommon[0][kShared[i]];
+    }
+    CHECK(snapOut.chCommon[0] == snapIn.chCommon[0] && snapOut.chCommon[1] == expectedChBCommon);
+    CHECK(snapOut.chCommon[1][0x08u] == snapIn.chCommon[1][0x08u] &&
+          snapOut.chCommon[1][0x08u] != snapOut.chCommon[0][0x08u]);
     CHECK(snapOut.chPaged[0][5] == snapIn.chPaged[0][5] && snapOut.chPaged[1][5] == snapIn.chPaged[1][5]);
+    // Verify readRcdFullSnapshot paged order: 48 common dwords (48*9=432 ops), then ChA PG0..5, then ChB PG0..5
+    CHECK(rcdBus.ops.size() == (48u + 96u) * 9u);
+    CHECK(rcdBus.ops[432u + 1u].val == 0u && rcdBus.ops[432u + 2u].val == 0u); // ChA PG0
+    CHECK(rcdBus.ops[432u + 8u * 9u + 1u].val == 0u && rcdBus.ops[432u + 8u * 9u + 2u].val == 1u); // ChA PG1 (not ChB PG0!)
+    CHECK(rcdBus.ops[432u + 48u * 9u + 1u].val == 1u && rcdBus.ops[432u + 48u * 9u + 2u].val == 0u); // ChB PG0
 
     // executeRcdCommand is the sole path writing non-zero RW04, and RMW preserves RW05..RW07 without byte-swap
     const std::uint8_t rw05Before = rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x05u)];
@@ -1329,6 +1468,10 @@ void testGroup4CkdAndRcd() {
     std::string dumpText;
     CHECK(coord.runDumperThread(rcdBus, {0xB0u}, dumpText) == 0);
     CHECK(dumpText.find("RCD 0xB0") != std::string::npos && dumpText.find("PG5 RW60..RW7F") != std::string::npos);
+    // D10-R10-05: CHA PG5 must appear BEFORE CHB PG0 in formatRcdDumpText!
+    const std::size_t posChaPg5 = dumpText.find("CHA PG5 RW60..RW7F");
+    const std::size_t posChbPg0 = dumpText.find("CHB PG0 RW60..RW7F");
+    CHECK(posChaPg5 != std::string::npos && posChbPg0 != std::string::npos && posChaPg5 < posChbPg0);
     coord.setErrorWindowOpen(true);
     coord.setWorkerRunning(0u, true);
     MockClock rcdClk;
@@ -1362,13 +1505,21 @@ void testGroup5DimmFlex() {
     CHECK(setDimmFlexEnable(ec, false) == 0 && ec.ram[0x01C1u] == 0u);
     CHECK(setDimmFlexThresholds(ec, 40u, 60u) == 0 && ec.ram[0x01C6u] == 40u && ec.ram[0x01C7u] == 60u);
 
-    // .sav CSV profile round-trip + malformed rejection
+    // .sav CSV profile round-trip + D10-R10-04 trailing comma / multi-row support + malformed rejection
     const std::vector<std::uint32_t> prof = {32u, 38u, 38u, 76u};
     const std::string csv = encodeDimmFlexProfileCsv(prof);
     CHECK(csv == "32,38,38,76");
     std::vector<std::uint32_t> parsed;
     CHECK(decodeDimmFlexProfileCsv(csv, parsed) == 0 && parsed == prof);
+    CHECK(decodeDimmFlexProfileCsv("32,38,38,76,\n", parsed) == 0 && parsed == prof);
+    std::vector<std::vector<std::uint32_t>> rows;
+    CHECK(decodeDimmFlexProfileTable("32,38,\n40,42,\r\n\n", rows) == 0);
+    CHECK(rows.size() == 2u && rows[0].size() == 2u && rows[0][1] == 38u && rows[1][0] == 40u && rows[1][1] == 42u);
+    CHECK(decodeDimmFlexProfileCsv("32,38,\n40,42,\n", parsed) == 0 && parsed.size() == 4u && parsed[3] == 42u);
     CHECK(decodeDimmFlexProfileCsv("", parsed) == -EINVAL);
+    CHECK(decodeDimmFlexProfileCsv(",", parsed) == -EINVAL);
+    CHECK(decodeDimmFlexProfileCsv("32,,38", parsed) == -EINVAL);
+    CHECK(decodeDimmFlexProfileCsv("32,38,,", parsed) == -EINVAL);
     CHECK(decodeDimmFlexProfileCsv("32,abc,38", parsed) == -EINVAL);
 
     // H15: UI-thread combo snapshot + bounded wait (defeats infinite spin deadlock!)
@@ -1511,14 +1662,107 @@ void testGroup6MemTimeAndTuners() {
         CHECK(writeTimingMailbox(h16Bus, false, 0x00u, 0x01u, 0x00u, 0, 0xFFu, 32u,
                                  S06ExecutionPolicy::FaithfulElfReplay, skipped, 5u) == 0);
 
-        // Split tRDPDEN (0x21) & Memory freq register 0x13D98
-        MockLowLevelBus splitBus;
-        CHECK(writeSplitTrdpdenMailbox(splitBus, true, 0x10u, 0x00u, 0, 0x0Fu,
-                                       0x11u, 0x00u, 4, 0x0Fu, 4u, 0xA5u,
-                                       S06ExecutionPolicy::SafeHardwareWrite) == 0);
-        splitBus.mem[0xFEDC0000ULL + 0x13D98ULL] = 0x12345678ULL;
-        std::uint32_t freqReg = 0u;
-        CHECK(readIntelMemoryFreqReg(splitBus, 0xFEDC0000ULL, freqReg) == 0 && freqReg == 0x12345678u);
+        // D10-R10-02: writeTimingMailbox overflow rejection/saturation, GearDown ceil(v/2), & NVL post-GET extra Rdmsr
+        {
+            CHECK(encodeGear2Timing(0u) == 0u);
+            CHECK(encodeGear2Timing(1u) == 1u);
+            CHECK(encodeGear2Timing(2u) == 1u);
+            CHECK(encodeGear2Timing(3u) == 2u);
+            CHECK(encodeGear2Timing(35u) == 18u);
+            CHECK(encodeGear2Timing(36u) == 18u);
+            CHECK(encodeGear2Timing(0xFFFFFFFFu) == 0x80000000u);
+
+            MockLowLevelBus ovBus;
+            CHECK(writeTimingMailbox(ovBus, false, 0x00u, 0x01u, 0x00u, 0, 0x00u, 10u,
+                                     S06ExecutionPolicy::SafeHardwareWrite, skipped) == -EINVAL);
+            // Value 64 exceeds 6-bit mask 0x3F: Safe rejects with -ERANGE (0 MSR writes); Replay saturates to 63 (not 0!).
+            CHECK(writeTimingMailbox(ovBus, false, 0x00u, 0x01u, 0x00u, 0, 0x3Fu, 64u,
+                                     S06ExecutionPolicy::SafeHardwareWrite, skipped) == -ERANGE);
+            CHECK(ovBus.msrOps.empty());
+            ovBus.msrReadPayload = 0xFFFFFF00ULL;
+            CHECK(writeTimingMailbox(ovBus, false, 0x00u, 0x01u, 0x00u, 0, 0x3Fu, 64u,
+                                     S06ExecutionPolicy::FaithfulElfReplay, skipped) == 0);
+            CHECK((ovBus.msr[0x150u] & 0x3Fu) == 0x3Fu); // Saturated to 63, NOT wrapped to 0!
+
+            // GearDown ceil(35/2) = 18 & NVL post-GET extra Rdmsr(0x150)
+            MockLowLevelBus gdBus;
+            gdBus.msrReadPayload = 0xABCD0000ULL;
+            CHECK(writeTimingMailbox(gdBus, true, 0x00u, 0x02u, 0x00u, 0, 0x3Fu, 35u,
+                                     S06ExecutionPolicy::SafeHardwareWrite, skipped, 100u, true) == 0);
+            CHECK((gdBus.msr[0x150u] & 0xFFFFFFFFULL) == 0xABCD0012ULL); // 18 == 0x12!
+            unsigned rdCount = 0u;
+            for (std::size_t i = 0; i < gdBus.msrOps.size(); ++i) {
+                if (!gdBus.msrOps[i].write && gdBus.msrOps[i].reg == 0x150u) ++rdCount;
+            }
+            // NVL GET poll (1) + NVL post-GET extra read (1) + NVL SET poll (1) + NVL post-SET extra read (1) = 4 reads!
+            CHECK(rdCount == 4u);
+        }
+
+        // D10-R10-03: Split tRDPDEN (0x21) 5+5-bit (reg 6 [31:27] + reg 7 [4:0], hiValShift=5)
+        {
+            MockLowLevelBus splitBus;
+            // Seed untouched bits to verify strict RMW preservation on both reg 6 and reg 7
+            splitBus.msrReadPayload = 0x05A5A5A5ULL;
+            CHECK(writeSplitTrdpdenMailbox(splitBus, false,
+                                           kTrdpdenLoReg, 0x00u, kTrdpdenLoShift, kTrdpdenLoMask,
+                                           kTrdpdenHiReg, 0x00u, kTrdpdenHiShift, kTrdpdenHiMask,
+                                           kTrdpdenHiValShift, 0x2A5u,
+                                           S06ExecutionPolicy::SafeHardwareWrite) == 0);
+            // Collect the two 0x1F SET writes to MSR 0x150
+            std::vector<std::uint64_t> sets;
+            for (std::size_t i = 0; i < splitBus.msrOps.size(); ++i) {
+                if (splitBus.msrOps[i].write && ((splitBus.msrOps[i].value >> 32u) & 0xFFu) == 0x1Fu) {
+                    sets.push_back(splitBus.msrOps[i].value);
+                }
+            }
+            CHECK(sets.size() == 2u);
+            // Low 5 bits of 0x2A5 = 0x05 at reg 6 [31:27]
+            CHECK(((sets[0] >> 40u) & 0xFFu) == 0x06u);
+            CHECK((sets[0] & 0xFFFFFFFFULL) == ((0x05A5A5A5u & 0x07FFFFFFu) | (0x05u << 27u)));
+            // High 5 bits of 0x2A5 = 0x15 at reg 7 [4:0] (note mock payload became sets[0] lo)
+            CHECK(((sets[1] >> 40u) & 0xFFu) == 0x07u);
+            CHECK((sets[1] & 0x1Fu) == 0x15u);
+            // Overflow 1024 (> 10-bit 0x3FF) rejected in Safe mode
+            CHECK(writeSplitTrdpdenMailbox(splitBus, false,
+                                           kTrdpdenLoReg, 0x00u, kTrdpdenLoShift, kTrdpdenLoMask,
+                                           kTrdpdenHiReg, 0x00u, kTrdpdenHiShift, kTrdpdenHiMask,
+                                           kTrdpdenHiValShift, 1024u,
+                                           S06ExecutionPolicy::SafeHardwareWrite) == -ERANGE);
+
+            splitBus.mem[0xFEDC0000ULL + 0x13D98ULL] = 0x12345678ULL;
+            std::uint32_t freqReg = 0u;
+            CHECK(readIntelMemoryFreqReg(splitBus, 0xFEDC0000ULL, freqReg) == 0 && freqReg == 0x12345678u);
+        }
+
+        // F16: ARL / NVL per-MC/Channel RTL & IOL OCMB write (0x8000101F + 0x8000121F / 0x8000111F)
+        {
+            MockLowLevelBus rtlBus;
+            const std::array<std::uint8_t, 4> rtl{{0x40u, 0x41u, 0x42u, 0x43u}};
+            const std::array<std::uint8_t, 8> iol{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}};
+            CHECK(writeRtlIolMailbox(rtlBus, false, 1u, 0u, rtl, iol, S06ExecutionPolicy::SafeHardwareWrite) == 0);
+            // mc=1, ch=0 -> slot = 3 -> 0x8003101F (RTL) and 0x8003121F (ARL IOL)
+            std::vector<std::uint64_t> wrs;
+            for (std::size_t i = 0; i < rtlBus.msrOps.size(); ++i) {
+                if (rtlBus.msrOps[i].write) wrs.push_back(rtlBus.msrOps[i].value);
+            }
+            CHECK(wrs.size() == 2u);
+            CHECK((wrs[0] >> 32u) == 0x8003101Fu && (wrs[0] & 0xFFFFFFFFULL) == 0x43424140ULL);
+            CHECK((wrs[1] >> 32u) == 0x8003121Fu && (wrs[1] & 0xFFFFFFFFULL) == 0x87654321ULL);
+
+            rtlBus.msrOps.clear();
+            CHECK(writeRtlIolMailbox(rtlBus, true, 1u, 1u, rtl, iol, S06ExecutionPolicy::SafeHardwareWrite) == 0);
+            // mc=1, ch=1 -> slot = 4 -> 0x8004101F (RTL) and 0x8004111F (NVL IOL)
+            wrs.clear();
+            for (std::size_t i = 0; i < rtlBus.msrOps.size(); ++i) {
+                if (rtlBus.msrOps[i].write) wrs.push_back(rtlBus.msrOps[i].value);
+            }
+            CHECK(wrs.size() == 2u);
+            CHECK((wrs[0] >> 32u) == 0x8004101Fu && (wrs[1] >> 32u) == 0x8004111Fu);
+
+            std::array<std::uint8_t, 8> badIol = iol;
+            badIol[3] = 16u;
+            CHECK(writeRtlIolMailbox(rtlBus, false, 0u, 0u, rtl, badIol, S06ExecutionPolicy::SafeHardwareWrite) == -ERANGE);
+        }
     }
 
     // GNR-SP get_actual_timing formulas & RTL/IOL/IOCOMP reads
@@ -1690,9 +1934,13 @@ void testGroup7RegistryActions() {
 
     // 10. arl / s06-arl-memtime (editable)
     {
-        std::map<std::string, std::string> edits{{"trdpden", "165"}};
-        const auto r = invoke("arl", "s06-arl-memtime", "{\"mchbar_e088\":16777216}", &edits);
-        CHECK(fieldVal(r, "odt_matrix") == "1" && fieldVal(r, "trdpden") == "165");
+        std::map<std::string, std::string> edits{{"trdpden", "677"}};
+        const auto r = invoke("arl", "s06-arl-memtime",
+                              "{\"mchbar_e088\":16777216,\"write_rtl_iol\":true}", &edits);
+        CHECK(fieldVal(r, "odt_matrix") == "1" && fieldVal(r, "trdpden") == "677");
+        const auto rg = invoke("arl", "s06-arl-memtime",
+                               "{\"mchbar_e088\":16777216,\"geardown\":true,\"trdpden\":35}");
+        CHECK(fieldVal(rg, "trdpden") == "18");
     }
 
     // 11. global / s06-gnr-memtime (read-only)

@@ -78,8 +78,8 @@ public:
                               int minOscMv,
                               int minSioRawMv,
                               double maxCurrentA,
-                              int *dcLlOut = nullptr,
-                              int *acLlOut = nullptr);
+                              double *dcLlOut = nullptr,
+                              double *acLlOut = nullptr);
 
     // Optional user-started telemetry poll timer (OFF by default, zero ctor I/O).
     void startTelemetryPoll(int intervalMs = 500);
@@ -335,6 +335,7 @@ private:
     QCheckBox *peciWriteDirCheck_;
     QLineEdit *peciAddrEdit_;
     QLineEdit *peciCmdEdit_;
+    QSpinBox *peciWrLenSpin_;
     QSpinBox *peciRdLenSpin_;
     QLineEdit *peciWrDataEdit_;
     QLineEdit *peciScanStartMsrEdit_;

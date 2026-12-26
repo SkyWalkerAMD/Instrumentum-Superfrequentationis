@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r9_d01_cmd.h"
+#include "r9_cli_common.h"
 
 #include "core/r8_bus_vrm.h"
 #include "core/r8_new_panels.h"
@@ -14,6 +15,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <set>
@@ -1169,6 +1171,9 @@ int main() {
     testLiveAm5Tuners();
     testLiveTr5Vrm0AndVrm1();
     testOfflineCapturesZeroFactory();
+    // SA-09 regression: r9ErrnoMessage(INT_MIN) must not invoke signed negation UB.
+    assert(!r9ErrnoMessage(std::numeric_limits<int>::min()).empty());
+    assert(!r9ErrnoMessage(-EINVAL).empty());
     std::cout << "r9_d01_cli_test: PASS (all 9 D01 commands, safety gates, live buses, offline captures)\n";
     return 0;
 }

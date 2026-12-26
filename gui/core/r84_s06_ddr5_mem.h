@@ -292,11 +292,11 @@ private:
 
 enum class PmicVendor : std::uint8_t {
     Unknown = 0,
-    Renesas = 1, // R3C=0x80, R3D=0xB3 ("Renasas" sic in ELF)
-    Gmt     = 2, // R3C=0x0B, R3D=0x10 ("GMT")
-    Anpec   = 3, // R3C=0x8A, R3D=0x8C ("Anpec")
-    Mps     = 4, // R3C=0x0D, R3D=0x85 ("MPS")
-    Richtek = 5  // R3C=0x0B, R3D=0x2A ("Richtek")
+    Renesas = 1, // R3C=0x80, R3D=0xB3 ("Renasas" sic in ELF; JEP106 Bank 1, ID 0x33)
+    Anpec   = 2, // R3C=0x0B, R3D=0x10 ("Anpec"; JEP106 Bank 12, ID 0x10)
+    Richtek = 3, // R3C=0x8A, R3D=0x8C ("Richtek"; JEP106 Bank 11, ID 0x0C)
+    Gmt     = 4, // R3C=0x0D, R3D=0x85 ("GMT"; JEP106 Bank 14, ID 0x05)
+    Mps     = 5  // R3C=0x0B, R3D=0x2A ("MPS"; JEP106 Bank 12, ID 0x2A)
 };
 
 struct PmicTelemetry {
@@ -485,6 +485,37 @@ int writeDdr5CkdRegs(R8SmbusI2cTransport &bus,
                      std::uint8_t addr,
                      const std::array<std::uint8_t, 25> &regs);
 
+// Structured DDR5 CKD bit-packing helper (F19: RW00[7:4] inverted QCK polarity & RW40..42 BCD).
+struct Ddr5CkdConfig {
+    std::uint8_t rw00HostMode = 0u;           // RW00[1:0]
+    std::uint8_t rw00PllMode = 0u;            // RW00[3:2]
+    std::array<bool, 4> qckEnabled;           // RW00[4..7]: true=Enabled (UI combo idx 0), false=Disabled (idx 1)
+    std::array<bool, 4> rw01OutputBits;       // RW01[3:0]
+    std::array<std::uint8_t, 4> rw02Fields;   // RW02[1:0], [3:2], [5:4], [7:6]
+    std::uint8_t rw03LoField = 0u;            // RW03[1:0]
+    std::uint8_t rw03HiField = 0u;            // RW03[5:4]
+    std::array<std::uint8_t, 4> rw04To07Fields; // RW04..RW07[4:0]
+    bool rw28Bit0 = false;                    // RW28[0]
+    bool rw28Bit1 = false;                    // RW28[1]
+    bool rw28Bit7 = false;                    // RW28[7]
+    bool rw29Bit0 = false;                    // RW29[0]
+    bool rw29Bit1 = false;                    // RW29[1]
+    std::uint8_t rw40Bcd = 0u;                // RW40 2-digit BCD (0..99)
+    std::uint16_t rw41To42Bcd = 0u;           // RW41..RW42 4-digit BCD (0..9999)
+    std::uint8_t rw4eRaw = 0u;                // RW4E raw byte
+    Ddr5CkdConfig();
+};
+
+inline bool ckdQckEnabledFromComboIndex(int comboIdx) { return comboIdx == 0; }
+inline int ckdQckComboIndexFromEnabled(bool enabled) { return enabled ? 0 : 1; }
+
+int packDdr5CkdConfig(const Ddr5CkdConfig &cfg,
+                      const std::array<std::uint8_t, 25> &baseRegs,
+                      std::array<std::uint8_t, 25> &outRegs);
+
+int unpackDdr5CkdConfig(const std::array<std::uint8_t, 25> &regs,
+                        Ddr5CkdConfig &outCfg);
+
 struct Ddr5RcdSnapshot {
     std::array<std::uint8_t, 96> chCommon[2];   // ChA/ChB PG0 RW00..RW5F (2 x 96B)
     std::array<std::uint8_t, 32> chPaged[2][6]; // ChA/ChB PG0..PG5 RW60..RW7F (12 x 32B)
@@ -598,7 +629,10 @@ int setDimmFlexEnable(R8EcTransport &ec, bool enable);
 int setDimmFlexThresholds(R8EcTransport &ec, std::uint8_t l1C, std::uint8_t l2C);
 
 // CSV .sav profile codec for dimm_flex (mem_profile.sav).
+// Supports single-row and multi-row files with optional trailing comma per line.
 std::string encodeDimmFlexProfileCsv(const std::vector<std::uint32_t> &timings);
+int decodeDimmFlexProfileTable(const std::string &csv,
+                               std::vector<std::vector<std::uint32_t>> &rowsOut);
 int decodeDimmFlexProfileCsv(const std::string &csv, std::vector<std::uint32_t> &out);
 
 // Bounded worker shutdown & UI-thread combo snapshot (fixes H15 spin-wait deadlock & UI race).
@@ -671,8 +705,24 @@ int readNvlTimingMailbox(R8LowLevelBus &bus,
                          std::uint32_t &out,
                          bool *sagvSwitchedOut = nullptr);
 
+// Authoritative ARL/NVL Split tRDPDEN (UI index 0x21, 10-bit) bitfield layout:
+//   Low  5 bits: OCMB reg 6 bits [31:27] (shift 27, mask 0x1F)
+//   High 5 bits: OCMB reg 7 bits [4:0]   (shift 0,  mask 0x1F, hiValShift 5)
+static const std::uint8_t kTrdpdenLoReg = 0x06u;
+static const int kTrdpdenLoShift = 27;
+static const std::uint64_t kTrdpdenLoMask = 0x1Fu;
+static const std::uint8_t kTrdpdenHiReg = 0x07u;
+static const int kTrdpdenHiShift = 0;
+static const std::uint64_t kTrdpdenHiMask = 0x1Fu;
+static const unsigned kTrdpdenHiValShift = 5u;
+
+// GearDown / Gear-2 timing write encoder: ceil(value / 2) matching ELF ((u + 1) - ((u & 1) == 0)) >> 1.
+std::uint32_t encodeGear2Timing(std::uint32_t value);
+std::uint32_t encodeGeardownTimingValue(std::uint32_t value, bool geardownEnabled);
+
 // R8 Delta #4 + H16: ARL / NVL OC Mailbox (MSR 0x150) timing write.
 // Skips uiIndex == 0x3d (61 = tRPPB) on NVL. Bounds busy poll in SafeHardwareWrite.
+// Rejects value > mask with -ERANGE in SafeHardwareWrite (saturates to mask in Replay).
 int writeTimingMailbox(R8LowLevelBus &bus,
                        bool isNvl,
                        unsigned uiIndex,
@@ -683,7 +733,8 @@ int writeTimingMailbox(R8LowLevelBus &bus,
                        std::uint32_t value,
                        S06ExecutionPolicy policy,
                        bool &skippedOut,
-                       unsigned maxMsrPolls = 100u);
+                       unsigned maxMsrPolls = 100u,
+                       bool geardownEnabled = false);
 
 // Split-bitfield write for UI index 0x21 (33 = tRDPDEN) on ARL & NVL.
 int writeSplitTrdpdenMailbox(R8LowLevelBus &bus,
@@ -699,7 +750,18 @@ int writeSplitTrdpdenMailbox(R8LowLevelBus &bus,
                              unsigned hiShiftValue,
                              std::uint32_t combinedValue,
                              S06ExecutionPolicy policy,
-                             unsigned maxMsrPolls = 100u);
+                             unsigned maxMsrPolls = 100u,
+                             bool geardownEnabled = false);
+
+// ARL / NVL per-MC/Channel RTL & IOL OCMB write (0x8000101F + 0x8000121F ARL / 0x8000111F NVL).
+int writeRtlIolMailbox(R8LowLevelBus &bus,
+                       bool isNvl,
+                       std::uint8_t mc,
+                       std::uint8_t ch,
+                       const std::array<std::uint8_t, 4> &rtlBytes,
+                       const std::array<std::uint8_t, 8> &iolNibbles,
+                       S06ExecutionPolicy policy,
+                       unsigned maxMsrPolls = 100u);
 
 // R8 Delta #3: nvl_memtime::refresh() CR index 5 ("1" if 0, "2" if non-zero).
 std::string formatNvlTimingValue(unsigned uiIndex, std::uint64_t rawValue, bool r8Format = true);

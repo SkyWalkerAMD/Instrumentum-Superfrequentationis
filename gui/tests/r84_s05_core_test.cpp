@@ -96,11 +96,20 @@ public:
     std::uint32_t lastOcmbDataLo = 0;
     std::uint8_t lastOcmbStatus = 0;
     bool octvbSupported = true;
+    bool mockIsArl = false;
     std::uint32_t ocmbMisc18 = 0;
     std::uint32_t ocmbPerCore14 = 0;
     std::uint32_t ocmbBclkKhz = 100250u;
     std::size_t msr150ReadCount = 0;
     std::vector<OcmbWriteLog> ocmbWrites;
+    std::map<std::pair<unsigned, std::uint32_t>, std::uint32_t> perCoreRatioLimits;
+    std::uint32_t ocmbCache210 = 0x00123428u;
+    bool enableCache210 = false;
+    std::vector<std::uint64_t> pll196Sequence;
+    std::size_t pll196SeqIdx = 0u;
+    std::map<unsigned, std::vector<std::uint64_t>> msr199WritesByCpu;
+    std::vector<std::uint64_t> ring621PollSeq;
+    std::size_t ring621PollIdx = 0u;
 
     // Stateful simulated tables
     // Legacy/ADL OCTVB: key = (core << 8) | idx -> dataLo
@@ -182,6 +191,7 @@ public:
         }
         if (reg == 0x199u) {
             lastWrittenRatio = static_cast<int>((value >> 8) & 0xffu);
+            msr199WritesByCpu[cpu].push_back(value);
         }
         if (reg == 0x620u) {
             lastWrittenRingRatio = static_cast<int>(value & 0x7fu);
@@ -210,13 +220,25 @@ public:
             out = perfStatusByRatio[lastWrittenRatio];
             return 0;
         }
-        if (reg == 0x196u && pll196ByRatio.count(lastWrittenRatio) != 0u) {
-            out = pll196ByRatio[lastWrittenRatio];
-            return 0;
+        if (reg == 0x196u) {
+            if (pll196SeqIdx < pll196Sequence.size()) {
+                out = pll196Sequence[pll196SeqIdx++];
+                return 0;
+            }
+            if (pll196ByRatio.count(lastWrittenRatio) != 0u) {
+                out = pll196ByRatio[lastWrittenRatio];
+                return 0;
+            }
         }
-        if (reg == 0x621u && ring621ByRatio.count(lastWrittenRingRatio) != 0u) {
-            out = ring621ByRatio[lastWrittenRingRatio];
-            return 0;
+        if (reg == 0x621u) {
+            if (ring621PollIdx < ring621PollSeq.size()) {
+                out = ring621PollSeq[ring621PollIdx++];
+                return 0;
+            }
+            if (ring621ByRatio.count(lastWrittenRingRatio) != 0u) {
+                out = ring621ByRatio[lastWrittenRingRatio];
+                return 0;
+            }
         }
         auto it = msrs.find({cpu, reg});
         if (it == msrs.end() && cpu != 0u) it = msrs.find({0u, reg});
@@ -278,8 +300,29 @@ private:
             lastOcmbDataLo = dataLo;
             return;
         }
+        if (op == 0x1cu) { // Per-Core Ratio Limit GET
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            const auto it = perCoreRatioLimits.find({cpu, cid});
+            lastOcmbDataLo = (it == perCoreRatioLimits.end()) ? 0u : it->second;
+            return;
+        }
+        if (op == 0x1du) { // Per-Core Ratio Limit SET
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            perCoreRatioLimits[{cpu, cid}] = dataLo;
+            lastOcmbDataLo = dataLo;
+            return;
+        }
         if (op == 0x24u) { // OCTVB Read (Legacy/ADL/ARL/NVL)
-            if (cmdHi == 0x80000124u) { // octvb_support() probe OR ARL TRL id=0
+            if (mockIsArl && ((cmdHi & 0x00001100u) == 0x00000100u || (cmdHi & 0x00001100u) == 0x00001100u)) {
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                const std::uint32_t key = (1u << 24) | (isB << 16) | id;
+                const auto it = arlOctvb.find(key);
+                if (it == arlOctvb.end()) { lastOcmbStatus = 1u; return; }
+                lastOcmbDataLo = it->second;
+                return;
+            }
+            if (cmdHi == 0x80000124u) { // octvb_support() probe
                 lastOcmbStatus = octvbSupported ? 0u : 1u;
                 return;
             }
@@ -327,6 +370,13 @@ private:
             return;
         }
         if (op == 0x25u) { // OCTVB Write (Legacy/ADL/ARL/NVL)
+            if (mockIsArl) {
+                const std::uint32_t isTrl = (cmdHi & 0x00000100u) ? 1u : 0u;
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                arlOctvb[(isTrl << 24) | (isB << 16) | id] = dataLo;
+                return;
+            }
             if ((cmdHi & 0x04000000u) != 0u) { // NVL TRL
                 const std::uint32_t cu = (cmdHi & 0x00200000u) ? 1u : 0u;
                 const std::uint32_t isB = (cmdHi & 0x10000000u) ? 1u : 0u;
@@ -352,7 +402,11 @@ private:
             legacyOctvb[(core << 8) | idx] = dataLo;
             return;
         }
-        if (op == 0x10u) { // Legacy/ARL VF Point Read
+        if (op == 0x10u) { // Legacy/ARL VF Point Read (or Wr_Ratio_cache 0x80000210)
+            if (cmdHi == 0x80000210u && enableCache210) {
+                lastOcmbDataLo = ocmbCache210;
+                return;
+            }
             const std::uint32_t pt = (cmdHi >> 16) & 0xffu;
             const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
             const std::uint32_t key = (cpu << 16) | (dom << 8) | pt;
@@ -361,7 +415,12 @@ private:
             lastOcmbDataLo = it->second;
             return;
         }
-        if (op == 0x11u) { // Legacy/ARL VF Point Write
+        if (op == 0x11u) { // Legacy/ARL VF Point Write (or Wr_Ratio_cache 0x80000211)
+            if (cmdHi == 0x80000211u && enableCache210) {
+                ocmbCache210 = dataLo;
+                lastOcmbDataLo = dataLo;
+                return;
+            }
             const std::uint32_t pt = (cmdHi >> 16) & 0xffu;
             const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
             const std::uint32_t key = (cpu << 16) | (dom << 8) | pt;
@@ -1432,6 +1491,365 @@ void testAll11PanelActions() {
         tinyCfg.sweepRatios = {50};
         VfCurveSweepResult tinyRes = s05RunVfCurveSweep(bus, tinyCfg);
         assert(tinyRes.error == 0 && tinyRes.bigSamples.size() == 1u && tinyRes.bigSamples[0].ratio == 50);
+    }
+    // R10 Wave 2 Regressions: D09-R10-01, D09-R10-02, BUG-LS-CPU-01, D09-R10-03/04/05, F-03, F-10, SA-07, SA-08
+    {
+        // SA-07: s05ElfInvertBits unsigned shift edge values (including INT_MAX, zero UB)
+        assert(s05ElfInvertBits(std::numeric_limits<int>::max()) == 0);
+        assert(s05ElfInvertBits(0x40000000) == 0x3fffffff);
+
+        // BUG-LS-CPU-01: +1000 mV (ElfRoundingWithSub1) & +999 mV (ElfRoundingWithCallerP1) -> 0x7fe00000
+        std::uint32_t lo = 0u;
+        assert(s05EncodeVfOffsetLo32(1000, VfCodecVariant::ElfRoundingWithSub1, lo) == 0);
+        assert(lo == 0x7fe00000u);
+        assert(s05EncodeVfOffsetLo32(999, VfCodecVariant::ElfRoundingWithCallerP1, lo) == 0);
+        assert(lo == 0x7fe00000u);
+        assert(s05EncodeVfOffsetLo32(-1000, VfCodecVariant::ElfRoundingWithSub1, lo) == 0);
+        assert(lo == 0x80000000u);
+
+        // D09-R10-01: ARL OCTVB TRL 0-based indexing across boost, write, and read (slot 0 reachable!)
+        {
+            OctvbBoostRequest req;
+            req.kind = OctvbBoostRequest::Kind::Plus1;
+            req.bclkMhz = 100.0;
+            const OctvbBoostPlan arlPlan = s05ComputeOctvbBoost(
+                S05IntelGen::ArrowLake, {55, 54, 52}, {55, 54, 52}, {}, req);
+            assert(arlPlan.error == 0 && arlPlan.entries.size() == 3u);
+            assert(arlPlan.entries[0].index == 0);
+            assert(arlPlan.entries[1].index == 1);
+            assert(arlPlan.entries[2].index == 2);
+
+            MockS05Bus arlBus;
+            arlBus.mockIsArl = true;
+            arlBus.msrs[{0u, 0x1ADu}] = 0x3232323232343638ULL;
+            assert(s05WriteOctvb(arlBus, S05IntelGen::ArrowLake, 0, 0, {}, arlPlan.entries,
+                                 S05ExecutionMode::SafeHardwareWrite) == 0);
+            assert(arlBus.ocmbWrites.size() == 6u);
+            assert(arlBus.ocmbWrites[0].cmdHi == 0x80000125u); // Slot 0 Temp A!
+            assert(arlBus.ocmbWrites[1].cmdHi == 0x80001125u); // Slot 0 Temp B!
+            assert(arlBus.ocmbWrites[2].cmdHi == (0x80000125u | (1u << 16)));
+            assert(arlBus.ocmbWrites[3].cmdHi == (0x80001125u | (1u << 16)));
+
+            // Verify e.index < 0 falls back to 0-based i
+            std::vector<OctvbEntry> negIdxRows(1u);
+            negIdxRows[0].index = -1;
+            negIdxRows[0].tempA = 77;
+            negIdxRows[0].binsA = 1;
+            negIdxRows[0].tempB = 99;
+            negIdxRows[0].binsB = 1;
+            arlBus.ocmbWrites.clear();
+            assert(s05WriteOctvb(arlBus, S05IntelGen::ArrowLake, 0, 0, {}, negIdxRows,
+                                 S05ExecutionMode::SafeHardwareWrite) == 0);
+            assert(arlBus.ocmbWrites[0].cmdHi == 0x80000125u);
+
+            // Readback starts at slot 0 (0x80000124 / 0x80001124)
+            arlBus.ocmbWrites.clear();
+            std::vector<OctvbEntry> rb;
+            assert(s05ReadOctvb(arlBus, S05IntelGen::ArrowLake, 0, 0, {}, rb) == 0);
+            assert(rb.size() == 3u);
+            assert(arlBus.ocmbWrites[0].cmdHi == 0x80000124u);
+            assert(arlBus.ocmbWrites[1].cmdHi == 0x80001124u);
+            assert(rb[0].index == 0 && rb[0].tempA == 77 && rb[0].ratio == 0x38);
+            assert(rb[1].index == 1 && rb[1].ratio == 0x36);
+        }
+
+        // D09-R10-02: ADL/RPL/RKL per-core Core 0 read sends 0x80000024 (NOT 0x80000124!)
+        {
+            MockS05Bus adlBus;
+            // Seed distinct values for TRL-1C (0x80000124) vs Core 0 (0x80000024) vs Core 1 (0x80010024)
+            adlBus.legacyOctvb[(0u << 8) | 1u] = (2u << 24) | (99u << 16) | (88u << 8) | 2u; // TRL 1C
+            adlBus.legacyOctvb[(0u << 8) | 0u] = (1u << 24) | (91u << 16) | (73u << 8) | 1u; // Core 0
+            adlBus.legacyOctvb[(1u << 8) | 0u] = (1u << 24) | (92u << 16) | (74u << 8) | 1u; // Core 1
+
+            std::vector<OctvbEntry> c0;
+            assert(s05ReadOctvb(adlBus, S05IntelGen::AdlRplRkl, 1, 0, {}, c0) == 0);
+            assert(adlBus.ocmbWrites.size() == 1u && adlBus.ocmbWrites[0].cmdHi == 0x80000024u);
+            assert(c0.size() == 1u && c0[0].index == 0 && c0[0].tempA == 73 && c0[0].tempB == 91);
+
+            adlBus.ocmbWrites.clear();
+            c0[0].tempA = 79;
+            assert(s05WriteOctvb(adlBus, S05IntelGen::AdlRplRkl, 1, 0, {}, c0) == 0);
+            assert(adlBus.ocmbWrites[0].cmdHi == 0x80000025u);
+            assert(s05ReadOctvb(adlBus, S05IntelGen::AdlRplRkl, 1, 0, {}, c0) == 0);
+            assert(c0[0].tempA == 79);
+
+            adlBus.ocmbWrites.clear();
+            std::vector<OctvbEntry> c1;
+            assert(s05ReadOctvb(adlBus, S05IntelGen::AdlRplRkl, 2, 0, {}, c1) == 0);
+            assert(adlBus.ocmbWrites[0].cmdHi == 0x80010024u);
+            assert(c1.size() == 1u && c1[0].index == 1 && c1[0].tempA == 74);
+        }
+
+        // D09-R10-03 & F-10: DieSense TRL activePcores, monotonicity clamp, between-VF-point interpolation, F-10 guards
+        {
+            std::vector<VfPointEntry> pts;
+            pts.push_back(makeVfPoint(1, 45, 0, 45u));
+            pts.push_back(makeVfPoint(2, 50, 0, 50u));
+            pts.push_back(makeVfPoint(3, 55, 0, 55u));
+            pts.push_back(makeVfPoint(4, 60, 0, 60u));
+
+            // 1. TRL activePcores lookup: ratio 60 -> 1 active core, 55 -> 2 cores, 50 -> 8 cores
+            DieSenseModelParams trlModel;
+            trlModel.trlRatios = {60, 55, 53, 53, 52, 52, 50, 50};
+            std::vector<DieSenseProposalRow> trlProp;
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.5, 0.98, 3, 1300, trlProp, &trlModel) == 0);
+            const double exp60_1c = s05ComputeDieSenseLoadCurrentA({6000.0, 4300.0, 1.0, 16.0, 1.0, 125.0});
+            const double exp55_2c = s05ComputeDieSenseLoadCurrentA({5500.0, 4300.0, 2.0, 16.0, 1.0, 125.0});
+            const double exp50_8c = s05ComputeDieSenseLoadCurrentA({5000.0, 4300.0, 8.0, 16.0, 1.0, 125.0});
+            assert(approxEq(trlProp[3].loadCurrentA, exp60_1c, 1e-9));
+            assert(approxEq(trlProp[2].loadCurrentA, exp55_2c, 1e-9));
+            assert(approxEq(trlProp[1].loadCurrentA, exp50_8c, 1e-9));
+
+            // 2. Downward monotonicity clamp: pull row 3 (60x, base=1410) down to 1050 mV -> clamps rows 1 & 2!
+            DieSenseModelParams monoModel;
+            monoModel.baseVidsMv = {1100.0, 1190.0, 1295.0, 1410.0};
+            std::vector<DieSenseProposalRow> downProp;
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.98, 0.98, 3, 1050, downProp, &monoModel) == 0);
+            for (std::size_t i = 0; i + 1u < downProp.size(); ++i) {
+                const double vA = monoModel.baseVidsMv[i] + downProp[i].proposedOffsetMv;
+                const double vB = monoModel.baseVidsMv[i + 1u] + downProp[i + 1u].proposedOffsetMv;
+                assert(vA <= vB + 1e-6);
+            }
+            assert(downProp[2].proposedOffsetMv < 0 && downProp[1].proposedOffsetMv < 0);
+
+            // 3. Upward monotonicity clamp: push row 1 (50x, base=1190) up to 1450 mV -> raises rows 2 & 3!
+            std::vector<DieSenseProposalRow> upProp;
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.98, 0.98, 1, 1450, upProp, &monoModel) == 0);
+            for (std::size_t i = 0; i + 1u < upProp.size(); ++i) {
+                const double vA = monoModel.baseVidsMv[i] + upProp[i].proposedOffsetMv;
+                const double vB = monoModel.baseVidsMv[i + 1u] + upProp[i + 1u].proposedOffsetMv;
+                assert(vA <= vB + 1e-6);
+            }
+            assert(upProp[2].proposedOffsetMv > 0 && upProp[3].proposedOffsetMv > 0);
+
+            // 4. Between-VF-point inverse interpolation (5250 MHz strictly between 5000 and 5500 MHz)
+            // acLl == vrmLl (0.98) so netLlDelta == 0 -> targetVid == targetDieSenseMv
+            DieSenseModelParams interpModel = monoModel;
+            interpModel.targetFreqMhz = 5250.0; // midpoint between 5000 (v0=1190) and 5500 (v1=1295)
+            std::vector<DieSenseProposalRow> interpUp;
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.98, 0.98, 1, 1260, interpUp, &interpModel) == 0);
+            // vt=1260 > v0=1190 -> v1_new = 1190 + 2*(1260-1190) = 1330 -> offset[2] = +35!
+            assert(interpUp[2].proposedOffsetMv == 35);
+            assert(interpUp[1].proposedOffsetMv == 0);
+
+            std::vector<DieSenseProposalRow> interpDown;
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.98, 0.98, 1, 1150, interpDown, &interpModel) == 0);
+            // vt=1150 < v0=1190 and < v1=1295 -> v0_new = 1295 - 2*(1295-1150) = 1005 -> offset[1] = -185, row 0 clamped <= 1005!
+            assert(interpDown[1].proposedOffsetMv == -185);
+            assert(monoModel.baseVidsMv[0] + interpDown[0].proposedOffsetMv <= 1005.0 + 1e-6);
+
+            // 5. F-10: overflowing loadCurrentWeights (+Inf / -Inf) -> -ERANGE; non-finite fusedVfCurve -> -EINVAL
+            DieSenseModelParams infWeights;
+            infWeights.loadCurrentWeights = {1e308, 1e308};
+            std::vector<DieSenseProposalRow> badOut;
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.5, 0.98, 1, 1250, badOut, &infWeights) == -ERANGE);
+            infWeights.loadCurrentWeights = {-1e308, -1e308};
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.5, 0.98, 1, 1250, badOut, &infWeights) == -ERANGE);
+
+            DieSenseModelParams badCurve;
+            badCurve.fusedVfCurve = {{5000.0, std::numeric_limits<double>::quiet_NaN()}};
+            assert(s05ComputeDieSenseProposal(pts, 4, 0.5, 0.98, 1, 1250, badOut, &badCurve) == -EINVAL);
+        }
+
+        // D09-R10-04: VF Curve sweep multi-gen HW sequences (Atom E-core + NVL Set_OcTurboRatioLimits(isEcore=true),
+        // NVL Ring set_ufs_min_max_ratio, non-target 0x22 parking, NVL 8x/4x averaging, 0x198 fallback, useNvlAdc)
+        {
+            // (a) NVL Big (8x avg + ADC), Ring (UFS RMW CU0+CU1 preserving [63:16]), Atom (E-core CPU 8 + 4x avg + isEcore=true)
+            MockS05Bus nvlBus;
+            nvlBus.pciHost[0xe8u] = (1u << 29);
+            nvlBus.msrs[{0u, 0x194u}] = 0u;
+            nvlBus.msrs[{0u, 0x620u}] = 0xABCD000000001818ULL;
+            nvlBus.msrs[{4u, 0x620u}] = 0x1234000000001818ULL;
+            for (std::uint32_t cu = 0u; cu < 2u; ++cu) {
+                for (std::uint32_t s = 0u; s < 8u; ++s) {
+                    nvlBus.nvlTurboLimits[(0u << 16) | (cu << 8) | s] = ((s + 1u) << 8) | (55u - s);
+                    nvlBus.nvlTurboLimits[(1u << 16) | (cu << 8) | s] = ((s + 1u) << 8) | (42u - s);
+                }
+            }
+            // Feed 8 varying Big samples (mean = 1235 mV) + 4 varying Atom samples (mean = 1040 mV)
+            // Note: raw196 = ((mv / 2.5) << 16) | (freq / 16.67)
+            for (int k = 0; k < 8; ++k) {
+                const std::uint64_t vid = static_cast<std::uint64_t>(480 + k * 4); // 1200,1210,...,1270 -> mean 1235
+                nvlBus.pll196Sequence.push_back((vid << 16) | 300u);
+            }
+            for (int k = 0; k < 4; ++k) {
+                const std::uint64_t vid = static_cast<std::uint64_t>(410 + k * 4); // 1025,1035,1045,1055 -> mean 1040
+                nvlBus.pll196Sequence.push_back((vid << 16) | 240u);
+            }
+            nvlBus.ring621ByRatio[40] = (static_cast<std::uint64_t>(8192u) << 16) | 40u;
+
+            VfCurveSweepConfig nvlCfg;
+            nvlCfg.gen = S05IntelGen::NovaLake;
+            nvlCfg.perCoreMode = false;
+            nvlCfg.includeRing = true;
+            nvlCfg.includeAtom = true;
+            nvlCfg.numComputeUnits = 2;
+            nvlCfg.ringCpuCu0 = 0u;
+            nvlCfg.ringCpuCu1 = 4u;
+            nvlCfg.atomSampleCpu = 8u;
+            nvlCfg.sweepRatios = {40};
+            VfCurveSweepResult nvlRes = s05RunVfCurveSweep(nvlBus, nvlCfg);
+            assert(nvlRes.error == 0 && nvlRes.turboLimitsRestored);
+            assert(nvlRes.bigSamples.size() == 1u && nvlRes.bigSamples[0].voltMv == 1235);
+            assert(nvlRes.atomSamples.size() == 1u && nvlRes.atomSamples[0].voltMv == 1040);
+            assert(nvlBus.msr199WritesByCpu.count(8u) == 1u); // Atom swept CPU 8, NOT CPU 0!
+            // Verify Set_OcTurboRatioLimits(isEcore=true) was called during Atom sweep!
+            bool sawNvlEcoreSet = false;
+            for (std::size_t wi = 0; wi < nvlBus.ocmbWrites.size(); ++wi) {
+                if ((nvlBus.ocmbWrites[wi].cmdHi & 0xffu) == 0x2bu &&
+                    (nvlBus.ocmbWrites[wi].cmdHi & (1u << 26)) != 0u &&
+                    (nvlBus.ocmbWrites[wi].dataLo & 0xffu) == 40u) {
+                    sawNvlEcoreSet = true;
+                    break;
+                }
+            }
+            assert(sawNvlEcoreSet);
+            // Verify UFS MSR 0x620 upper bits [63:16] preserved on both CU0 & CU1 after restore!
+            assert((nvlBus.msrs[std::make_pair(0u, 0x620u)] >> 16) == 0xABCD00000000ULL);
+            assert((nvlBus.msrs[std::make_pair(4u, 0x620u)] >> 16) == 0x123400000000ULL);
+
+            // (b) NVL cfg.useNvlAdc + MSR 0x198 zero-freq fallback with granularMinusCents
+            nvlBus.pll196Sequence.clear();
+            nvlBus.pll196SeqIdx = 0u;
+            nvlBus.pll196ByRatio[50] = 0u; // Zero PLL freq triggers 0x198 fallback!
+            nvlBus.perfStatusByRatio[50] = (static_cast<std::uint64_t>(9830u) << 32) | (50u << 8);
+            nvlCfg.perCoreMode = true;
+            nvlCfg.coreIds = {0};
+            nvlCfg.sweepRatios = {50};
+            nvlCfg.granularMinusCents = {50.0}; // 50.0 - 0.50 = 49.5x -> 4950 MHz!
+            nvlCfg.useNvlAdc = true;
+            int adcCalls = 0;
+            nvlCfg.nvlAdcReader = [&](unsigned, int &mvOut) -> int {
+                ++adcCalls;
+                mvOut = 1315;
+                return 0;
+            };
+            VfCurveSweepResult fbRes = s05RunVfCurveSweep(nvlBus, nvlCfg);
+            assert(fbRes.error == 0 && adcCalls == 1);
+            assert(fbRes.perCoreSamples.size() == 1u);
+            assert(fbRes.perCoreSamples[0].freqMhz == 4950 && fbRes.perCoreSamples[0].voltMv == 1315);
+
+            // (c) Non-NVL Ring sweep Wr_Ratio_cache (0x80000210/0x80000211 RMW) + bounded Read_Ring_Ratio poll
+            MockS05Bus adlBus;
+            adlBus.enableCache210 = true;
+            adlBus.ocmbCache210 = 0x00123420u;
+            adlBus.msrs[{0u, 0x1ADu}] = 0x3535353535353535ULL;
+            adlBus.msrs[{0u, 0x620u}] = 0x00FF000000002020ULL;
+            adlBus.perfStatusByRatio[44] = (static_cast<std::uint64_t>(9830u) << 32) | (44u << 8);
+            adlBus.ring621PollSeq = {
+                (static_cast<std::uint64_t>(8192u) << 16) | 40u, // settling poll 1: still 40
+                (static_cast<std::uint64_t>(8600u) << 16) | 44u  // settling poll 2: reached 44!
+            };
+            VfCurveSweepConfig ringCfg;
+            ringCfg.gen = S05IntelGen::AdlRplRkl;
+            ringCfg.perCoreMode = false;
+            ringCfg.includeRing = true;
+            ringCfg.includeAtom = false;
+            ringCfg.sweepRatios = {44};
+            VfCurveSweepResult ringRes = s05RunVfCurveSweep(adlBus, ringCfg);
+            assert(ringRes.error == 0 && ringRes.ringSamples.size() == 1u);
+            assert(ringRes.ringSamples[0].ratio == 44);
+            assert(adlBus.ocmbCache210 == 0x0012342cu); // 44 = 0x2c, upper bits 0x001234 preserved!
+            assert(adlBus.ring621PollIdx == 2u);       // Polled until settled!
+
+            // (d) Per-core sweep non-target core parking (0x22 = 34x) + restore
+            adlBus.ocmbWrites.clear();
+            adlBus.perCoreRatioLimits[{0u, 0u}] = 0x00005537u; // Core 0 orig ratio = 0x37 (55)
+            adlBus.perCoreRatioLimits[{2u, 0u}] = 0x00005536u; // Core 2 orig ratio = 0x36 (54)
+            VfCurveSweepConfig parkCfg;
+            parkCfg.gen = S05IntelGen::AdlRplRkl;
+            parkCfg.perCoreMode = true;
+            parkCfg.coreIds = {0};
+            parkCfg.pcoreCpus = {0u, 2u};
+            parkCfg.sweepRatios = {44};
+            VfCurveSweepResult parkRes = s05RunVfCurveSweep(adlBus, parkCfg);
+            assert(parkRes.error == 0 && parkRes.turboLimitsRestored);
+            bool sawParkCore2 = false;
+            for (std::size_t wi = 0; wi < adlBus.ocmbWrites.size(); ++wi) {
+                if (adlBus.ocmbWrites[wi].cpu == 2u &&
+                    adlBus.ocmbWrites[wi].cmdHi == 0x8000001du &&
+                    (adlBus.ocmbWrites[wi].dataLo & 0xffu) == 0x22u) {
+                    sawParkCore2 = true;
+                    break;
+                }
+            }
+            assert(sawParkCore2);
+            // Restored after sweep!
+            assert((adlBus.perCoreRatioLimits[std::make_pair(0u, 0u)] & 0xffu) == 0x37u);
+            assert((adlBus.perCoreRatioLimits[std::make_pair(2u, 0u)] & 0xffu) == 0x36u);
+        }
+
+        // D09-R10-05: s05WritePerCoreRatioLimits helper (ADL & NVL)
+        {
+            MockS05Bus pcBus;
+            pcBus.perCoreRatioLimits[std::make_pair(0u, 0x10u)] = 0x00AA0030u;
+            assert(s05WritePerCoreRatioLimits(pcBus, S05IntelGen::NovaLake, 0, {0x10u}, {58}) == 0);
+            assert(pcBus.perCoreRatioLimits[std::make_pair(0u, 0x10u)] == 0x00AA003Au);
+            assert(pcBus.ocmbWrites.back().cmdHi == (0x8000001du | (0x10u << 13)));
+        }
+
+        // F-03: Embedded NUL bytes and hex-float strings rejected in S05 edit parsers
+        {
+            const std::string oct5Json =
+                "{\"compute_unit\":0,\"selector_idx\":0,\"bclk_mhz\":100.0,"
+                "\"boost_action\":\"until_mhz\",\"target_mhz\":6100.0,"
+                "\"trl_ratios_cu\":[56,56],\"percore_ratios\":[56,56]}";
+            const std::map<std::string, std::string> nulDouble = {
+                {"target_mhz", std::string("6200\0EVIL", 9)}
+            };
+            assert(runActionDirect("nvl", "s05-octvb5-apply", 0x8086u, oct5Json, &nulDouble).error == -EINVAL);
+            const std::map<std::string, std::string> hexFloat = {{"target_mhz", "0x1.8p+12"}};
+            assert(runActionDirect("nvl", "s05-octvb5-apply", 0x8086u, oct5Json, &hexFloat).error == -EINVAL);
+
+            const std::string vfJson =
+                "{\"raw_lo32_list\":[\"0x00000032\"],\"selected_row\":0,\"offset_mv\":0}";
+            const std::map<std::string, std::string> nulInt = {
+                {"offset_mv", std::string("-25\0EVIL", 8)}
+            };
+            assert(runActionDirect("z790", "s05-vfpoints-core-apply", 0x8086u, vfJson, &nulInt).error == -EINVAL);
+        }
+
+        // SA-08: ~TurboRestoreGuard swallows exceptions thrown during restore without std::terminate
+        {
+            class ThrowingRestoreBus final : public R8LowLevelBus {
+            public:
+                MockClock clk;
+                bool throwOnWrite = false;
+                int checkpoint() const override { return 0; }
+                R8Clock &clock() override { return clk; }
+                int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0u; return 0; }
+                int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
+                int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0u; return 0; }
+                int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
+                int memRead(std::uint64_t, int, std::uint64_t &out) override { out = 0u; return 0; }
+                int memWrite(std::uint64_t, int, std::uint64_t) override { return 0; }
+                int pciRead(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t &out) override { out = 0u; return 0; }
+                int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { return 0; }
+                CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply{}; }
+                int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override {
+                    out = 0x3232323232323232ULL;
+                    return 0;
+                }
+                int msrWrite(unsigned, std::uint32_t reg, std::uint64_t) override {
+                    if (throwOnWrite && reg == 0x1ADu) {
+                        throw std::runtime_error("simulated bus throw in destructor");
+                    }
+                    if (reg == 0x199u) {
+                        throwOnWrite = true;
+                        return -EIO; // Trigger early return into ~TurboRestoreGuard!
+                    }
+                    return 0;
+                }
+            };
+            ThrowingRestoreBus tbus;
+            VfCurveSweepConfig tcfg;
+            tcfg.gen = S05IntelGen::AdlRplRkl;
+            tcfg.includeRing = false;
+            tcfg.includeAtom = false;
+            tcfg.sweepRatios = {50};
+            const VfCurveSweepResult tres = s05RunVfCurveSweep(tbus, tcfg);
+            assert(tres.error == -EIO); // Returned cleanly without terminating!
+        }
     }
 }
 

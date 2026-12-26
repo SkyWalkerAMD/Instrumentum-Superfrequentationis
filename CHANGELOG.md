@@ -1,5 +1,24 @@
 # CHANGELOG
 
+<!-- r10-deep-rea-verification-2026-12-26 -->
+## 未发布 — 2026-12-26（R10 深度 REA、235 函数 Ghidra 审计闭环、4,764 向量双端锁步、真 Qt5 CI 与双固件深挖）
+
+- **Track 1 — 真 Linux Qt5 GUI 测试 CI 与元对象/弹窗审计**：
+  - 新增 `gui/tests/r9_gui_tests.pro`、`gui/tests/r9/r9_gui_test_app.pri`、`gui/tests/r9/support/support.pro`、`gui/tests/r9/d01..d13/dXX.pro`、`port/ci/run-r9-gui-tests.sh`（`0755`）及 `.github/workflows/r9-gui-tests.yml`（Ubuntu 24.04 Qt 5.15 + Ubuntu 20.04 Qt 5.12.8 容器无头实跑全部 13 域独立 GUI 测试）。
+  - 为 `R9SimpleCurveWidget`（`gui/r9_common_ui.h`）补齐 `Q_OBJECT` 宏，检查 D01/D02 `invokeMethod` 返回值，修复 `setSuppressDialogs(false)` 环境变量优先级，并为全量 29 处 `QFileDialog` 接入 `OCTOOL_SUPPRESS_DIALOGS` 静默门禁。
+- **Track 2 — 云端 Ghidra 12.1.4 全量 235 函数语义审计与 D00–D13 深度缺陷闭环**：
+  - 新增 `analysis/tools/audit-r10-ghidra-corpus.py`（18 项研究、235/235 函数、148,322 行反编译 C 代码），19 项重点差异全部闭环（`OPEN=0`, `FIXED=19/19`，6/6 安全红线通过），并在 D00–D13 落地百余处精确协议与边界修复：
+    - D00–D02：完整 3 线 AMD SVI3 状态机（`r8DecodeSviCsv`）+ 41 项寄存器名表、`MB_SMB` `HOST_BUSY`/RAII 清理、`checkVrm` 扩展、`Cryo` `SetPowerLevel` 置后与 10x `0xAA` 重同步 + Linux `termios2`/`BOTHER`、`LinuxHardwareBackend` EC Bank 接线、`dlsym` Intel IGCL、`vrm192c` `float32` 及 Qt 5.15 百分度色相量化。
+    - D03–D05：NVL Vcore `targetMv==0`、风扇自动模式门禁与 `0x37`->`0x36` 顺序、`FlashEC` 第二 `'-'`/双偏移 `0xE587`/`0xF436`/左补 `'0'`、`Get_AC_LL` 双精度 `mOhm`、`SlipstreamEC` `[0x200F..0x2018]` `"MB"` 扫描、PECI/SB-RMI/EC-SMBus 协议及 `LiveUsbOscTransport` FD 泄漏修复。
+    - D06：统一共享 `core::R8LiveAmdSmuTransport`（SVI3/SVI2 VID 编码、精确操作码与 MP1 邮箱）、`applyAmdPState` `Rdmsr` RMW 与前置 `0xC0010015` b21/b25、`stepSlipGovernor`/`evaluateByCoreStep` 安全 DVFS 升降序、`ClkStretchDetector` 20/20 连续窗口、PBO Fmax/Scalar 与 Strix Halo 非 GPT 分支精确对齐。
+    - D07–D09：`IntelCtl6BinaryProfile` 原生 `0x18f2` `u16*100`/SoA 线格式与 RMW 加载、`IntelCtl5` 192 项完整目录与 `MSR 0x610` TAU `[49:55]`、`IntelCtl6::onApplySpecificCores` 双斜率 V/F 公式（消除 `+66.7 mV` 过压）、`IntelCtl3::onApplyVLimits` 精确 ARL 域 `{0 逐核, 1, 2, 4, 6, 7}`、`onApplyFabric` 双 CCD 路由、`onApplyNpu` `0x26600` 下限、`NvlXoc` `(physId&0x1fff)<<13`、`decodeOcmbVid` 截断、`s05EncodeVfOffsetLo32` `+999/+1000 mV` 及 ARL TRL 0-based 修复。
+    - D10–D13：`decodePmicVendor` JEP106 映射、`applyEcPmic2` `0x74`/`0x7A`、ARL/NVL Gear-2 与拆分 `tRDPDEN`、`DimmFlex` 尾逗号、`DDR5_CKD` 打包、Capstone 实证 `readRcdDfeErrors` PG2 `RW60` 自增 FIFO、`hedt_query` AVX2 `<<5` 与 21 款 X299 SKU、`Affinity_Thread2` AMD `Wr_Scratch0/1`、7 条 x87 f80 曲线、`eff_cal` 决胜、蓝牙有符号下溢 UB 及 I3C `updateBus`/`getBusChar` 帧布局与 `<<1`/`>>1` 移位、`performBusInit34`、24 条 HAL 错误字符串与 Slave `0x26` 处理。
+- **Track 3 — 原版 ELF ↔ 重构 C++ Unicorn 双端锁步验证（4,764/4,764，0 意外差异）**：新增 `diff-r10-elf-vs-cpp.py`、`diff-r10-lockstep-board.py`、`diff-r10-lockstep-cpu.py`、`diff-r10-lockstep-mem-i3c.py` 及其 4 个 C++ 预言机（`r10_cpp_oracle.cpp`、`r10_oracle_{board,cpu,mem_i3c}.cpp`），实跑 4,764 组向量实现 **4,612 比特精确 + 152 记录在案的安全/策略加固、0 意外差异**。
+- **Track 4 — 三份原版 `.ko` 指令级 REA**：新增 `analysis/tools/rea-r10-kmod-{0,1,2}.py`，实证 6.2/6.8/6.17 三份原版 `.ko` 竞态/OOB/挂死/泄漏缺陷，确认加固版 `port/kmod/octool_hwio.c` + `port/hal/octool_hwio.c` 21/21 检查全通且 SHA-256 锁定未变。
+- **Track 5 — 双固件深挖与云端 8051 Ghidra 流水线**：新增 `analysis/tools/firmware-granite-opaque17.py`（解出 +11/17 无名 PM 字至 235/241 = 97.5%、总计 288/301 = 95.7% 及 +2/2 MP5 行至 30/30 100%）、`firmware-granite-unit-chains.py`（224 项生产者链分类）、`firmware-wrx90-banks456.py`（WRX90E BIOS 1405 Banks 4/5/6 103/103 远跳板全解与 Bank 0..4 映射）及 `.github/workflows/rea-wrx90-8051-study.yml`。
+- **Track 6 — 确定性解析器模糊测试、静态分析 CI 与自动化发版流水线**：新增 `gui/tests/r10_parser_fuzz_{a,b}_test.cpp`（20,390+ 向量，已接入 `gui/core/r9_core_tests.cmake`）、`.github/workflows/r10-static-fuzz.yml`（`cppcheck` + ASan/UBSan + 全量 16 项 Python `--selftest`）与 `.github/workflows/release.yml`（11 发行版自动构建发布 + 5 层私密草稿保护）；新增 [docs/r10-deep-rea-verification.md](docs/r10-deep-rea-verification.md) 并更新 [docs/recovery-status.md](docs/recovery-status.md)。
+<!-- /r10-deep-rea-verification-2026-12-26 -->
+
 <!-- r9-full-parity-integration-2026-12-26 -->
 ## 未发布 — 2026-12-26（R9 全量 13 域 GUI ↔ CLI 1:1 对齐、实时硬件接线与 Deep REA 总集成）
 

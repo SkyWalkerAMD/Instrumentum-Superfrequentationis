@@ -448,6 +448,20 @@ void R9D01GuiTest::testCatalogParityAndZeroIoInCtors() {
     QCOMPARE(ec->totalIoCount(), 0u);
     QCOMPARE(ecSmb->totalIoCount(), 0u);
     QCOMPARE(mbSmb->totalIoCount(), 0u);
+
+    // W-01 & W-04 regressions: R9SimpleCurveWidget supports qobject_cast (Q_OBJECT),
+    // and r9DialogsSuppressed(false) honors OCTOOL_SUPPRESS_DIALOGS=1 env var.
+    R9SimpleCurveWidget curve;
+    QObject *curveObj = &curve;
+    QVERIFY(qobject_cast<R9SimpleCurveWidget *>(curveObj) == &curve);
+    const QByteArray prevEnv = qgetenv("OCTOOL_SUPPRESS_DIALOGS");
+    qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+    QVERIFY(r9DialogsSuppressed(false));
+    auto *gptHost = tabs.findChild<R9D01GptMbHost *>(QStringLiteral("r9D01GptMbPanel"));
+    QVERIFY(gptHost != nullptr);
+    gptHost->setSuppressDialogs(false);
+    if (prevEnv.isEmpty()) qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+    else qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
     QCOMPARE(nvlI2c->totalIoCount(), 0u);
 
     for (int i = 0; i < tabs.count(); ++i) {

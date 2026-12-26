@@ -234,31 +234,34 @@ public:
     LiveFallbackMemCfgSeam(R8LowLevelBus *bus,
                            const std::vector<CoreDescriptor> &cores,
                            double adcRail0Mv = 1150.0,
-                           double adcRail1Mv = 1150.0)
+                           double adcRail1Mv = 1150.0,
+                           ExecutionMode mode = ExecutionMode::SafeHardwareWrite)
         : bus_(bus),
           cores_(cores),
           adcRail0Mv_(adcRail0Mv),
-          adcRail1Mv_(adcRail1Mv) {}
+          adcRail1Mv_(adcRail1Mv),
+          mode_(mode) {}
 
-    int setUfsMinMaxRatio(unsigned, std::uint8_t minRatio, std::uint8_t maxRatio) override {
+    int setUfsMinMaxRatio(unsigned ccd, std::uint8_t minRatio, std::uint8_t maxRatio) override {
         if (!bus_) return -ENODEV;
-        const std::uint64_t val =
-            (static_cast<std::uint64_t>(minRatio & 0x7fu) << 8) |
-            static_cast<std::uint64_t>(maxRatio & 0x7fu);
-        return bus_->msrWrite(0u, kMsrUncoreRatioLimit, val);
+        const unsigned targetCpu = representativeCpuForCcd(cores_, ccd);
+        return writeUfsMinMaxRatioMsr(*bus_, targetCpu, minRatio, maxRatio);
     }
 
-    int setOcTurboRatioLimits(bool isECore, unsigned,
+    int setOcTurboRatioLimits(bool isECore, unsigned ccd,
                               const std::vector<std::uint8_t> &ratios) override {
         if (!bus_) return -ENODEV;
         if (ratios.empty()) return -EINVAL;
-        const std::uint32_t reg = isECore ? kMsrAtomTurboLimit : kMsrTurboRatioLimit;
-        std::uint64_t packed = 0ULL;
-        for (unsigned i = 0u; i < 8u; ++i) {
-            const std::uint8_t r = (i < ratios.size()) ? ratios[i] : ratios.front();
-            packed |= (static_cast<std::uint64_t>(r) << (i * 8u));
+        return writeNvlOcTurboRatioLimitsOcmb(*bus_, isECore, ccd, ratios, mode_);
+    }
+
+    bool ccdRepresentativePhysId(unsigned ccd, std::uint32_t &physIdOut) const override {
+        if (cores_.empty()) {
+            physIdOut = 0u;
+            return false;
         }
-        return bus_->msrWrite(0u, reg, packed);
+        physIdOut = representativePhysIdForCcd(cores_, ccd);
+        return true;
     }
 
     int maxOutAllLimits() override {
@@ -349,6 +352,7 @@ private:
     std::vector<CoreDescriptor> cores_;
     double adcRail0Mv_;
     double adcRail1Mv_;
+    ExecutionMode mode_;
 };
 
 // Bridges the r84_s04b millivolt contract (readWord/writeWord on kVrmRegVcoreMv=0x0021
@@ -1101,7 +1105,9 @@ bool R9D08XocPmToolsPanel::isPollingActive() const {
 void R9D08XocPmToolsPanel::setLiveContext(const R9PanelLiveContext &ctx) {
     ctx_ = ctx;
     igclCachedBridge_.reset();
-    if (ctx_.suppressDialogs) suppressDialogs_ = true;
+    if (ctx_.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
+        suppressDialogs_ = true;
+    }
     if (baseCpuSpin_) baseCpuSpin_->setValue(static_cast<int>(ctx_.initialCpu));
     updateTransportBadge();
 }
@@ -1237,8 +1243,9 @@ void R9D08XocPmToolsPanel::setStatus(const QString &message, bool isError, int e
 }
 
 bool R9D08XocPmToolsPanel::confirmWrite(const QString &title, const QString &details) {
+    const bool suppressed = suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
     const bool ok = r9ConfirmHardwareWrite(
-        this, title, details, suppressDialogs_, defaultConfirmWhenSuppressed_, confirmHook_);
+        this, title, details, suppressed, defaultConfirmWhenSuppressed_, confirmHook_);
     if (!ok) {
         setStatus(QStringLiteral("Cancelled: %1 (no hardware write performed).").arg(title), false, -ECANCELED);
     }
@@ -1322,7 +1329,8 @@ std::shared_ptr<R8SmbusI2cTransport> R9D08XocPmToolsPanel::resolveEcSmbus() cons
 std::shared_ptr<PlatformMemCfgSeam> R9D08XocPmToolsPanel::resolveMemCfgSeam() const {
     if (memCfgOverride_) return memCfgOverride_;
     return std::shared_ptr<PlatformMemCfgSeam>(
-        new LiveFallbackMemCfgSeam(liveLowLevelBus(), currentCoreDescriptors()));
+        new LiveFallbackMemCfgSeam(liveLowLevelBus(), currentCoreDescriptors(),
+                                   1150.0, 1150.0, executionMode()));
 }
 
 std::shared_ptr<IgclAdapter> R9D08XocPmToolsPanel::resolveIgclAdapter() {
@@ -2749,10 +2757,11 @@ bool R9D08XocPmToolsPanel::exportCurrentTableCsv(const QString &directPath) {
     }
     const QString csv = r9ExportTableToCsv(table);
     QString err;
+    const bool suppressed = suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
     const bool ok = r9SaveTextFileOrPrompt(
         this, QStringLiteral("Export D08 Table CSV"),
         QStringLiteral("CSV Files (*.csv);;All Files (*)"),
-        csv, directPath, suppressDialogs_, &err);
+        csv, directPath, suppressed, &err);
     if (!ok) {
         if (!err.isEmpty()) {
             setStatus(QStringLiteral("CSV export failed: %1").arg(err), true, -EIO);
@@ -2771,10 +2780,11 @@ bool R9D08XocPmToolsPanel::exportCurrentTableJson(const QString &directPath) {
     }
     const QString json = r9ExportTableToJson(table);
     QString err;
+    const bool suppressed = suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
     const bool ok = r9SaveTextFileOrPrompt(
         this, QStringLiteral("Export D08 Table JSON"),
         QStringLiteral("JSON Files (*.json);;All Files (*)"),
-        json, directPath, suppressDialogs_, &err);
+        json, directPath, suppressed, &err);
     if (!ok) {
         if (!err.isEmpty()) {
             setStatus(QStringLiteral("JSON export failed: %1").arg(err), true, -EIO);
@@ -2786,7 +2796,7 @@ bool R9D08XocPmToolsPanel::exportCurrentTableJson(const QString &directPath) {
 }
 
 void R9D08XocPmToolsPanel::onLoadOfflineCaptureClicked() {
-    if (suppressDialogs_) {
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
         setStatus(QStringLiteral("File dialog suppressed; call loadOfflineCaptureFile/Json directly."),
                   true, -EINVAL);
         return;
@@ -2970,9 +2980,12 @@ bool R9D08XocPmToolsPanel::loadAdlProfileFile(const QString &filePath, bool appl
         vrm2940 = resolveAuxVrm();
     }
     std::shared_ptr<ProfileStore> store = resolveProfileStore();
+    const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
+    const int core0TempC = adlCore0TempSpin_ ? adlCore0TempSpin_->value() : 25;
     const ActionStatus st = adlCtl_.loadProfile(
         *store, filePath.toStdString(),
-        bus, vrm6926.get(), vrm2940.get(), executionMode());
+        bus, vrm6926.get(), vrm2940.get(), executionMode(),
+        applyToHardware ? &cores : nullptr, core0TempC);
     if (st.error == 0) {
         const AdlXocProfile &p = adlCtl_.state();
         adlVcoreSpin_->setValue(p.vcoreMv);
@@ -2992,7 +3005,7 @@ bool R9D08XocPmToolsPanel::loadAdlProfileFile(const QString &filePath, bool appl
 }
 
 void R9D08XocPmToolsPanel::onAdlSaveProfile() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save ADL XOC Profile"), QStringLiteral("adl_profile.sav"),
         QStringLiteral("XOC Profiles (*.sav);;All Files (*)"));
@@ -3000,7 +3013,7 @@ void R9D08XocPmToolsPanel::onAdlSaveProfile() {
 }
 
 void R9D08XocPmToolsPanel::onAdlLoadProfile() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Load ADL XOC Profile"), QString(),
         QStringLiteral("XOC Profiles (*.sav);;All Files (*)"));
@@ -3170,9 +3183,28 @@ bool R9D08XocPmToolsPanel::saveArlProfileFile(const QString &filePath) {
     return st.error == 0;
 }
 
-bool R9D08XocPmToolsPanel::loadArlProfileFile(const QString &filePath) {
+bool R9D08XocPmToolsPanel::loadArlProfileFile(const QString &filePath, bool applyToHardware) {
     std::shared_ptr<ProfileStore> store = resolveProfileStore();
-    const ActionStatus st = arlCtl_.loadProfile(*store, filePath.toStdString());
+    ActionStatus st;
+    if (applyToHardware) {
+        R8LowLevelBus *bus = liveLowLevelBus();
+        if (!bus) {
+            setStatus(QStringLiteral("ARL profile load+apply requires live low-level bus (-ENODEV)."),
+                      true, -ENODEV);
+            return false;
+        }
+        if (!confirmWrite(QStringLiteral("ARL XOC Load & Apply Profile"),
+                          QStringLiteral("Load %1 and apply ARL voltages, granular ratios, and ring to hardware?")
+                              .arg(filePath))) {
+            return false;
+        }
+        std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
+        std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
+        const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
+        st = arlCtl_.loadProfile(*store, filePath.toStdString(), *bus, *vrm, *ecSmb, cores, executionMode());
+    } else {
+        st = arlCtl_.loadProfile(*store, filePath.toStdString());
+    }
     if (st.error == 0) {
         const ArlXocProfile &p = arlCtl_.state();
         arlVcoreEdit_->setText(QString::number(p.vcoreMv));
@@ -3186,14 +3218,17 @@ bool R9D08XocPmToolsPanel::loadArlProfileFile(const QString &filePath) {
     }
     appendOpsLogRows(arlTable_, QStringLiteral("arl-xoc loadProfile"), st);
     setStatus(st.error == 0
-                  ? QStringLiteral("Loaded ARL profile from %1 into fields (not yet applied to HW).").arg(filePath)
+                  ? (applyToHardware
+                         ? QStringLiteral("Loaded & applied ARL profile from %1.").arg(filePath)
+                         : QStringLiteral("Loaded ARL profile from %1 into fields (not yet applied to HW).")
+                               .arg(filePath))
                   : QStringLiteral("ARL profile load failed (err=%1).").arg(st.error),
               st.error != 0, st.error);
     return st.error == 0;
 }
 
 void R9D08XocPmToolsPanel::onArlSaveProfile() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save ARL XOC Profile"), QStringLiteral("arl_profile.sav"),
         QStringLiteral("XOC Profiles (*.sav);;All Files (*)"));
@@ -3201,7 +3236,7 @@ void R9D08XocPmToolsPanel::onArlSaveProfile() {
 }
 
 void R9D08XocPmToolsPanel::onArlLoadProfile() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Load ARL XOC Profile"), QString(),
         QStringLiteral("XOC Profiles (*.sav);;All Files (*)"));
@@ -3532,8 +3567,10 @@ void R9D08XocPmToolsPanel::doNvlStepRing(int delta) {
     nvlCtl_.setState(cur);
 
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
+    const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const ActionStatus st = nvlCtl_.stepRingRatio(
-        *bus, *seam, delta, static_cast<unsigned>(nvlCcdCountSpin_->value()), executionMode());
+        *bus, *seam, delta, static_cast<unsigned>(nvlCcdCountSpin_->value()),
+        executionMode(), &cores);
     nvlRingRatioSpin_->setValue(nvlCtl_.state().ringRatio);
     nvlLabel14Readout_->setText(
         QStringLiteral("label_14: %1").arg(QString::fromStdString(nvlCtl_.label14Text())));
@@ -3654,7 +3691,7 @@ bool R9D08XocPmToolsPanel::loadNvlProfileFile(const QString &filePath) {
 }
 
 void R9D08XocPmToolsPanel::onNvlSaveProfile() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save NVL XOC Profile"), QStringLiteral("nvl_profile.sav"),
         QStringLiteral("XOC Profiles (*.sav);;All Files (*)"));
@@ -3662,7 +3699,7 @@ void R9D08XocPmToolsPanel::onNvlSaveProfile() {
 }
 
 void R9D08XocPmToolsPanel::onNvlLoadProfile() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Load && Apply NVL XOC Profile"), QString(),
         QStringLiteral("XOC Profiles (*.sav);;All Files (*)"));
@@ -4678,7 +4715,7 @@ bool R9D08XocPmToolsPanel::saveIntelReportFile(const QString &filePath) {
 }
 
 void R9D08XocPmToolsPanel::onIntelReportSave() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save Intel OC Report"), QStringLiteral("report.txt"),
         QStringLiteral("Text Files (*.txt);;All Files (*)"));

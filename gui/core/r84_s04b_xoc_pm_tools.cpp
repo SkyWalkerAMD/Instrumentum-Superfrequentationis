@@ -76,12 +76,31 @@ bool parseStrictDouble(const std::string &text, double &out) {
     return true;
 }
 
+bool parseStrictDoubleAsInt(const std::string &text, int &out) {
+    double v = 0.0;
+    if (!parseStrictDouble(text, v)) return false;
+    if (v < static_cast<double>(std::numeric_limits<int>::min()) ||
+        v > static_cast<double>(std::numeric_limits<int>::max())) {
+        return false;
+    }
+    out = static_cast<int>(v);
+    return true;
+}
+
 int parseReplayInt(const std::string &text) {
     const std::string t = trimWhitespace(text);
     if (t.empty()) return 0;
     char *endPtr = nullptr;
-    const long v = std::strtol(t.c_str(), &endPtr, 10);
+    errno = 0;
+    const long long v = std::strtoll(t.c_str(), &endPtr, 10);
     if (endPtr == t.c_str()) return 0;
+    const long long kIntMin = static_cast<long long>(std::numeric_limits<int>::min());
+    const long long kIntMax = static_cast<long long>(std::numeric_limits<int>::max());
+    if (errno == ERANGE) {
+        return (v < 0) ? std::numeric_limits<int>::min() : std::numeric_limits<int>::max();
+    }
+    if (v < kIntMin) return std::numeric_limits<int>::min();
+    if (v > kIntMax) return std::numeric_limits<int>::max();
     return static_cast<int>(v);
 }
 
@@ -357,7 +376,8 @@ std::uint32_t encodeOcmbVid(int mv) {
 }
 
 int decodeOcmbVid(std::uint32_t rawVid) {
-    return static_cast<int>(std::llround(static_cast<double>(rawVid & 0xfffu) * kOcmbVidScale));
+    // Match ELF cvttsd2si truncation (rawVid_12bit * 1000.0 / 1024.0).
+    return static_cast<int>(static_cast<double>(rawVid & 0xfffu) * kOcmbVidScale);
 }
 
 int encodeEcSmbus1p8V(int mv, std::uint8_t &encodedOut, ExecutionMode mode) {
@@ -398,6 +418,59 @@ std::uint64_t fillEightBytes(std::uint8_t value) {
         out |= (static_cast<std::uint64_t>(value) << (i * 8u));
     }
     return out;
+}
+
+unsigned representativeCpuForCcd(const std::vector<CoreDescriptor> &cores, unsigned ccd) {
+    for (std::size_t i = 0; i < cores.size(); ++i) {
+        if (cores[i].ccd == ccd) return cores[i].cpuIndex;
+    }
+    if (ccd < cores.size()) return cores[ccd].cpuIndex;
+    if (!cores.empty()) return cores[0].cpuIndex;
+    return 0u;
+}
+
+std::uint32_t representativePhysIdForCcd(const std::vector<CoreDescriptor> &cores, unsigned ccd) {
+    for (std::size_t i = 0; i < cores.size(); ++i) {
+        if (cores[i].ccd == ccd) return cores[i].physId;
+    }
+    if (ccd < cores.size()) return cores[ccd].physId;
+    if (!cores.empty()) return cores[0].physId;
+    return ccd;
+}
+
+int writeUfsMinMaxRatioMsr(R8LowLevelBus &bus, unsigned cpu,
+                           std::uint8_t minRatio, std::uint8_t maxRatio) {
+    std::uint64_t cur = 0ULL;
+    const int rc = bus.msrRead(cpu, kMsrUncoreRatioLimit, cur);
+    if (rc != 0) return rc;
+    const std::uint64_t next =
+        (cur & ~0xffffULL) |
+        (static_cast<std::uint64_t>(minRatio & 0x7fu) << 8) |
+        static_cast<std::uint64_t>(maxRatio & 0x7fu);
+    return bus.msrWrite(cpu, kMsrUncoreRatioLimit, next);
+}
+
+int writeNvlOcTurboRatioLimitsOcmb(R8LowLevelBus &bus, bool isECore, unsigned ccd,
+                                   const std::vector<std::uint8_t> &ratios,
+                                   ExecutionMode mode, unsigned maxPolls) {
+    if (ratios.empty()) return -EINVAL;
+    OcmbMailbox mb(bus, maxPolls);
+    const std::uint32_t ecoreBit = isECore ? (1u << 26) : 0u;
+    const std::uint32_t cuField = (ccd & 1u) << 21;
+    for (unsigned i = 0u; i < 8u; ++i) {
+        const std::uint8_t r = (i < ratios.size()) ? ratios[i] : ratios.front();
+        const std::uint32_t commitBit = (i == 7u) ? (1u << 28) : 0u;
+        const std::uint32_t cmdHi =
+            0x8000002bu | commitBit | ecoreBit | cuField | (i << 8);
+        const std::uint32_t dataLo =
+            static_cast<std::uint32_t>(r) | ((i + 1u) << 8);
+        const OcmbResult res = mb.transact(0u, cmdHi, dataLo, true, false, mode, true);
+        if (res.error != 0) return res.error;
+        if (mode == ExecutionMode::SafeHardwareWrite && res.statusByte != 0u) {
+            return -EIO;
+        }
+    }
+    return 0;
 }
 
 int rdCorePllRatioVoltageNew(R8LowLevelBus &bus, unsigned cpu,
@@ -735,10 +808,8 @@ ActionStatus AdlXocController::stepRingRatio(R8LowLevelBus &bus, int delta, Exec
         st.error = rc;
         return st;
     }
-    const std::uint64_t r620 =
-        (static_cast<std::uint64_t>(nextRatio & 0x7f) << 8) |
-        static_cast<std::uint64_t>(nextRatio & 0x7f);
-    rc = bus.msrWrite(0u, kMsrUncoreRatioLimit, r620);
+    const std::uint8_t rByte = static_cast<std::uint8_t>(nextRatio & 0x7f);
+    rc = writeUfsMinMaxRatioMsr(bus, 0u, rByte, rByte);
     if (rc != 0) {
         st.error = rc;
         return st;
@@ -836,7 +907,9 @@ ActionStatus AdlXocController::saveProfile(ProfileStore &store, const std::strin
 
 ActionStatus AdlXocController::loadProfile(ProfileStore &store, const std::string &path,
                                            R8LowLevelBus *bus, R8VrmController *vrm6926,
-                                           R8VrmController *vrm2940, ExecutionMode mode) {
+                                           R8VrmController *vrm2940, ExecutionMode mode,
+                                           const std::vector<CoreDescriptor> *cores,
+                                           int core0TempC) {
     ActionStatus st;
     std::vector<std::uint8_t> bytes;
     const int rc = store.readBytes(path, bytes);
@@ -857,6 +930,24 @@ ActionStatus AdlXocController::loadProfile(ProfileStore &store, const std::strin
             return st;
         }
     }
+    if (mode == ExecutionMode::SafeHardwareWrite) {
+        if (vals[4] < 0 || vals[4] > 120 ||
+            vals[5] < 0 || vals[5] > 120 ||
+            vals[6] < 0 || vals[6] > 120) {
+            st.error = -ERANGE;
+            return st;
+        }
+        if (bus && vrm6926 && vrm2940) {
+            if (vals[0] < 0 || vals[0] > 3000 ||
+                vals[1] < 0 || vals[1] > 3000 ||
+                vals[2] < 0 || vals[2] > 3000 ||
+                vals[3] < 0 || vals[3] > 3000) {
+                st.error = -ERANGE;
+                return st;
+            }
+        }
+    }
+
     state_.vcoreMv = vals[0];
     state_.vrm2940Mv = vals[1];
     state_.ivrSaMv = vals[2];
@@ -876,6 +967,104 @@ ActionStatus AdlXocController::loadProfile(ProfileStore &store, const std::strin
         v.applyIvrSa = true;
         v.applyIvrL2 = true;
         st = applyVoltages(*bus, *vrm6926, *vrm2940, v, mode);
+        if (st.error != 0) return st;
+
+        OcmbMailbox mb(*bus);
+        const auto writePerCoreRatio1c1d = [&](unsigned cpu, std::uint8_t ratioByte) -> int {
+            const OcmbResult g1c = mb.transact(cpu, 0x8000001cu, 0u, true, false, mode, true);
+            if (g1c.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (g1c.error != 0) return g1c.error;
+            const std::uint32_t next1d = (g1c.data & 0xffffff00u) | static_cast<std::uint32_t>(ratioByte);
+            const OcmbResult s1d = mb.transact(cpu, 0x8000001du, next1d, true, false, mode, true);
+            if (s1d.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (s1d.error != 0) return s1d.error;
+            if (mode == ExecutionMode::SafeHardwareWrite && s1d.statusByte != 0u) return -EIO;
+            return 0;
+        };
+
+        // Raw ELF adl_xoc::on_pushButton_7_clicked (0x6cd160): apply loaded P-ratio, E-ratio, Ring ratio.
+        if (state_.pRatio > 0) {
+            const ActionStatus pin = patchitIn(*bus, *vrm6926, core0TempC);
+            st.opsLog.insert(st.opsLog.end(), pin.opsLog.begin(), pin.opsLog.end());
+            if (pin.error != 0) { st.error = pin.error; return st; }
+
+            const std::uint8_t pByte = static_cast<std::uint8_t>(state_.pRatio & 0xff);
+            int opErr = bus->msrWrite(0u, kMsrTurboRatioLimit, fillEightBytes(pByte));
+            if (opErr == 0) {
+                const OcmbResult g10 = mb.transact(0u, 0x80000010u, 0u, true, false, mode, true);
+                if (g10.unboundedSpinWitnessed) st.addQuirk("Q11");
+                opErr = g10.error;
+                if (opErr == 0) {
+                    const std::uint32_t next11 = (g10.data & 0xffffff00u) | static_cast<std::uint32_t>(pByte);
+                    const OcmbResult s11 = mb.transact(0u, 0x80000011u, next11, true, false, mode, true);
+                    if (s11.unboundedSpinWitnessed) st.addQuirk("Q11");
+                    opErr = s11.error;
+                }
+            }
+            if (opErr == 0) {
+                bool wroteAnyP = false;
+                if (cores && !cores->empty()) {
+                    for (std::size_t ci = 0; ci < cores->size(); ++ci) {
+                        if (!(*cores)[ci].isPCore) continue;
+                        wroteAnyP = true;
+                        opErr = writePerCoreRatio1c1d((*cores)[ci].cpuIndex, pByte);
+                        if (opErr != 0) break;
+                    }
+                }
+                if (opErr == 0 && !wroteAnyP) {
+                    opErr = writePerCoreRatio1c1d(0u, pByte);
+                }
+            }
+            const ActionStatus pout = patchitOut(*bus, *vrm6926);
+            st.opsLog.insert(st.opsLog.end(), pout.opsLog.begin(), pout.opsLog.end());
+            if (opErr != 0) { st.error = opErr; return st; }
+            if (pout.error != 0) { st.error = pout.error; return st; }
+            st.opsLog.push_back("adl_load_p_ratio=" + std::to_string(state_.pRatio));
+        }
+
+        if (state_.eRatio > 0) {
+            const ActionStatus pin = patchitIn(*bus, *vrm6926, core0TempC);
+            st.opsLog.insert(st.opsLog.end(), pin.opsLog.begin(), pin.opsLog.end());
+            if (pin.error != 0) { st.error = pin.error; return st; }
+
+            const std::uint8_t eByte = static_cast<std::uint8_t>(state_.eRatio & 0xff);
+            int opErr = bus->msrWrite(0u, kMsrAtomTurboLimit, fillEightBytes(eByte));
+            if (opErr == 0 && cores && !cores->empty()) {
+                for (std::size_t ci = 0; ci < cores->size(); ++ci) {
+                    if ((*cores)[ci].isPCore) continue;
+                    opErr = writePerCoreRatio1c1d((*cores)[ci].cpuIndex, eByte);
+                    if (opErr != 0) break;
+                }
+            }
+            if (opErr == 0) {
+                const OcmbResult avxRes =
+                    mb.transact(0u, 0x8000001bu, 0x00000400u,
+                                mode == ExecutionMode::SafeHardwareWrite, false, mode, false);
+                opErr = avxRes.error;
+            }
+            const ActionStatus pout = patchitOut(*bus, *vrm6926);
+            st.opsLog.insert(st.opsLog.end(), pout.opsLog.begin(), pout.opsLog.end());
+            if (opErr != 0) { st.error = opErr; return st; }
+            if (pout.error != 0) { st.error = pout.error; return st; }
+            st.opsLog.push_back("adl_load_e_ratio=" + std::to_string(state_.eRatio));
+        }
+
+        if (state_.ringRatio > 0) {
+            const ActionStatus pin = patchitIn(*bus, *vrm6926, core0TempC);
+            st.opsLog.insert(st.opsLog.end(), pin.opsLog.begin(), pin.opsLog.end());
+            if (pin.error != 0) { st.error = pin.error; return st; }
+
+            int opErr = writeRingDownbinDisable(mb, true, mode, st);
+            if (opErr == 0) {
+                const std::uint8_t rByte = static_cast<std::uint8_t>(state_.ringRatio & 0x7f);
+                opErr = writeUfsMinMaxRatioMsr(*bus, 0u, rByte, rByte);
+            }
+            const ActionStatus pout = patchitOut(*bus, *vrm6926);
+            st.opsLog.insert(st.opsLog.end(), pout.opsLog.begin(), pout.opsLog.end());
+            if (opErr != 0) { st.error = opErr; return st; }
+            if (pout.error != 0) { st.error = pout.error; return st; }
+            st.opsLog.push_back("adl_load_ring_ratio=" + std::to_string(state_.ringRatio));
+        }
     }
     return st;
 }
@@ -975,10 +1164,8 @@ ActionStatus ArlXocController::stepRingRatio(R8LowLevelBus &bus, int delta, Exec
     const OcmbResult setRes = mb.transact(0u, 0x80000211u, nextEax, true, false, mode, true);
     if (setRes.error != 0) { st.error = setRes.error; return st; }
 
-    const std::uint64_t r620 =
-        (static_cast<std::uint64_t>(nextRatio & 0x7f) << 8) |
-        static_cast<std::uint64_t>(nextRatio & 0x7f);
-    const int rc = bus.msrWrite(0u, kMsrUncoreRatioLimit, r620);
+    const std::uint8_t rByte = static_cast<std::uint8_t>(nextRatio & 0x7f);
+    const int rc = writeUfsMinMaxRatioMsr(bus, 0u, rByte, rByte);
     if (rc != 0) { st.error = rc; return st; }
     state_.ringRatio = nextRatio;
     st.opsLog.push_back("arl_ring_ratio=" + std::to_string(nextRatio));
@@ -1122,18 +1309,162 @@ ActionStatus ArlXocController::loadProfile(ProfileStore &store, const std::strin
     if (lines.size() < 8u) { st.error = -EINVAL; return st; }
 
     ArlXocProfile next;
-    if (!parseStrictInt(lines[0], next.vcoreMv) ||
-        !parseStrictInt(lines[1], next.pcoreMv) ||
-        !parseStrictInt(lines[2], next.ecoreMv) ||
-        !parseStrictInt(lines[3], next.ringMv) ||
-        !parseStrictInt(lines[4], next.ec1p8Mv) ||
+    // Raw ELF arl_xoc::on_pushButton_7_clicked (0x51f960): all 8 lines parsed via toDouble().
+    if (!parseStrictDoubleAsInt(lines[0], next.vcoreMv) ||
+        !parseStrictDoubleAsInt(lines[1], next.pcoreMv) ||
+        !parseStrictDoubleAsInt(lines[2], next.ecoreMv) ||
+        !parseStrictDoubleAsInt(lines[3], next.ringMv) ||
+        !parseStrictDoubleAsInt(lines[4], next.ec1p8Mv) ||
         !parseStrictDouble(lines[5], next.pRatio) ||
         !parseStrictDouble(lines[6], next.eRatio) ||
-        !parseStrictInt(lines[7], next.ringRatio)) {
+        !parseStrictDoubleAsInt(lines[7], next.ringRatio)) {
         st.error = -EINVAL;
         return st;
     }
     state_ = next;
+    return st;
+}
+
+ActionStatus ArlXocController::loadProfile(ProfileStore &store, const std::string &path,
+                                           R8LowLevelBus &bus, R8VrmController &vrmParent,
+                                           R8SmbusI2cTransport &ecSmbus,
+                                           const std::vector<CoreDescriptor> &cores,
+                                           ExecutionMode mode) {
+    ActionStatus st;
+    std::vector<std::uint8_t> bytes;
+    const int rc = store.readBytes(path, bytes);
+    if (rc != 0) { st.error = rc; return st; }
+    const std::vector<std::string> lines = splitLines(std::string(bytes.begin(), bytes.end()));
+    if (lines.size() < 8u) { st.error = -EINVAL; return st; }
+
+    ArlXocProfile next;
+    if (!parseStrictDoubleAsInt(lines[0], next.vcoreMv) ||
+        !parseStrictDoubleAsInt(lines[1], next.pcoreMv) ||
+        !parseStrictDoubleAsInt(lines[2], next.ecoreMv) ||
+        !parseStrictDoubleAsInt(lines[3], next.ringMv) ||
+        !parseStrictDoubleAsInt(lines[4], next.ec1p8Mv) ||
+        !parseStrictDouble(lines[5], next.pRatio) ||
+        !parseStrictDouble(lines[6], next.eRatio) ||
+        !parseStrictDoubleAsInt(lines[7], next.ringRatio)) {
+        st.error = -EINVAL;
+        return st;
+    }
+
+    if (mode == ExecutionMode::SafeHardwareWrite) {
+        if (next.vcoreMv < 0 || next.vcoreMv > 3000 ||
+            next.pcoreMv < 0 || next.pcoreMv > 3000 ||
+            next.ecoreMv < 0 || next.ecoreMv > 3000 ||
+            next.ringMv < 0 || next.ringMv > 3000) {
+            st.error = -ERANGE;
+            return st;
+        }
+        std::uint8_t encCheck = 0u;
+        if (encodeEcSmbus1p8V(next.ec1p8Mv, encCheck, mode) != 0) {
+            st.error = -ERANGE;
+            return st;
+        }
+        if (next.pRatio < 0.0 || (next.pRatio > 0.0 && (next.pRatio < 1.0 || next.pRatio > 120.0)) ||
+            next.eRatio < 0.0 || (next.eRatio > 0.0 && (next.eRatio < 1.0 || next.eRatio > 120.0)) ||
+            next.ringRatio < 0 || next.ringRatio > 120) {
+            st.error = -ERANGE;
+            return st;
+        }
+    }
+
+    OcmbMailbox mb(bus);
+    // Raw ELF 0x51f960 enables per-core override (OCMB 0x80000014/15 bit 3) before applying voltages/ratios.
+    const int ovRc = writePerCoreOverrideEnable(mb, mode, st);
+    if (ovRc != 0) { st.error = ovRc; return st; }
+
+    ArlXocVoltageInputs vin;
+    vin.vcoreIn = std::to_string(next.vcoreMv);
+    vin.pcoreV = std::to_string(next.pcoreMv);
+    vin.ecoreV = std::to_string(next.ecoreMv);
+    vin.ringV = std::to_string(next.ringMv);
+    vin.v1p8Cpu = std::to_string(next.ec1p8Mv);
+    const ActionStatus vst = applyVoltages(bus, vrmParent, ecSmbus, cores, vin, mode);
+    st.opsLog.insert(st.opsLog.end(), vst.opsLog.begin(), vst.opsLog.end());
+    for (std::size_t q = 0; q < vst.quirksTriggered.size(); ++q) {
+        st.addQuirk(vst.quirksTriggered[q].c_str());
+    }
+    if (vst.error != 0) { st.error = vst.error; return st; }
+
+    const auto applyLoadedArlCoreRatio = [&](bool isECore, double targetRatio) -> int {
+        if (targetRatio <= 0.0) return 0;
+        const double clampedRatio = std::min(std::max(targetRatio, 1.0), 120.0);
+        const int ceilInt = static_cast<int>(std::ceil(clampedRatio));
+        const double minusMhz = std::max(0.0, (static_cast<double>(ceilInt) - clampedRatio) * 100.0);
+        const std::uint8_t rByte = static_cast<std::uint8_t>(ceilInt & 0xff);
+
+        for (std::size_t ci = 0; ci < cores.size(); ++ci) {
+            if (isECore ? cores[ci].isPCore : !cores[ci].isPCore) continue;
+            const ActionStatus gs =
+                setGranularFrequencyMinus(bus, cores[ci].cpuIndex, false, 0u, minusMhz, mode);
+            for (std::size_t q = 0; q < gs.quirksTriggered.size(); ++q) {
+                st.addQuirk(gs.quirksTriggered[q].c_str());
+            }
+            if (gs.error != 0) return gs.error;
+
+            // wrratio (OCMB 0x8000001c -> 0x8000001d)
+            const OcmbResult g1c = mb.transact(cores[ci].cpuIndex, 0x8000001cu, 0u, true, false, mode, true);
+            if (g1c.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (g1c.error != 0) return g1c.error;
+            const OcmbResult s1d = mb.transact(cores[ci].cpuIndex, 0x8000001du,
+                                               (g1c.data & 0xffffff00u) | static_cast<std::uint32_t>(rByte),
+                                               true, false, mode, true);
+            if (s1d.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (s1d.error != 0) return s1d.error;
+            if (mode == ExecutionMode::SafeHardwareWrite && s1d.statusByte != 0u) return -EIO;
+
+            // Per-core OC max ratio (OCMB 0x80000010 -> 0x80000011)
+            const OcmbResult g10 = mb.transact(cores[ci].cpuIndex, 0x80000010u, 0u, true, false, mode, true);
+            if (g10.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (g10.error != 0) return g10.error;
+            const OcmbResult s11 = mb.transact(cores[ci].cpuIndex, 0x80000011u,
+                                               (g10.data & 0xffffff00u) | static_cast<std::uint32_t>(rByte),
+                                               true, false, mode, true);
+            if (s11.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (s11.error != 0) return s11.error;
+            if (mode == ExecutionMode::SafeHardwareWrite && s11.statusByte != 0u) return -EIO;
+        }
+        const int mrc = bus.msrWrite(0u, isECore ? kMsrAtomTurboLimit : kMsrTurboRatioLimit,
+                                     fillEightBytes(rByte));
+        if (mrc != 0) return mrc;
+        st.opsLog.push_back(std::string(isECore ? "arl_load_e_ratio=" : "arl_load_p_ratio=") +
+                            formatFixed(clampedRatio, 2));
+        return 0;
+    };
+
+    if (next.pRatio > 0.0) {
+        const int prc = applyLoadedArlCoreRatio(false, next.pRatio);
+        if (prc != 0) { st.error = prc; return st; }
+        state_.pRatio = next.pRatio;
+    }
+    if (next.eRatio > 0.0) {
+        const int erc = applyLoadedArlCoreRatio(true, next.eRatio);
+        if (erc != 0) { st.error = erc; return st; }
+        state_.eRatio = next.eRatio;
+    }
+    if (next.ringRatio > 0) {
+        const OcmbResult g210 = mb.transact(0u, 0x80000210u, 0u, true, false, mode, true);
+        if (g210.unboundedSpinWitnessed) st.addQuirk("Q11");
+        if (g210.error != 0) { st.error = g210.error; return st; }
+        const std::uint32_t base = (g210.data == 0u) ? kRingFallbackTemplate : g210.data;
+        const std::uint32_t next211 = (base & 0xffffff00u) | static_cast<std::uint32_t>(next.ringRatio & 0xff);
+        const OcmbResult s211 = mb.transact(0u, 0x80000211u, next211, true, false, mode, true);
+        if (s211.unboundedSpinWitnessed) st.addQuirk("Q11");
+        if (s211.error != 0) { st.error = s211.error; return st; }
+        if (mode == ExecutionMode::SafeHardwareWrite && s211.statusByte != 0u) {
+            st.error = -EIO;
+            return st;
+        }
+        const std::uint8_t rByte = static_cast<std::uint8_t>(next.ringRatio & 0x7f);
+        const int rrc = writeUfsMinMaxRatioMsr(bus, 0u, rByte, rByte);
+        if (rrc != 0) { st.error = rrc; return st; }
+        state_.ringRatio = next.ringRatio;
+        st.opsLog.push_back("arl_load_ring_ratio=" + std::to_string(next.ringRatio));
+    }
+
     return st;
 }
 
@@ -1311,6 +1642,10 @@ GnrXocR23Result GnrXocController::applyMinus110CR23Config(R8LowLevelBus &bus,
                                                           const std::vector<CoreDescriptor> &cores,
                                                           const GnrXocR23Config &cfg,
                                                           ExecutionMode mode) {
+    static constexpr int kSearchStartFreqMhz = 3000;
+    static constexpr int kSearchStepFreqMhz  = 100;
+    static constexpr int kMaxSearchFreqMhz   = 20000;
+
     GnrXocR23Result res;
     if (cores.empty()) {
         res.status.error = -EINVAL;
@@ -1320,14 +1655,20 @@ GnrXocR23Result GnrXocController::applyMinus110CR23Config(R8LowLevelBus &bus,
         if (!std::isfinite(cfg.optimismScale) || cfg.optimismScale <= 0.0 ||
             !std::isfinite(cfg.lowCurveThresholdMhz) || !std::isfinite(cfg.midCurveThresholdMhz) ||
             cfg.lowCurveThresholdMhz > cfg.midCurveThresholdMhz ||
-            cfg.maxVoltageMv <= 0 || cfg.minFreqMhz <= 0 || cfg.maxFreqMhz < cfg.minFreqMhz) {
+            cfg.maxVoltageMv <= 0 || cfg.minFreqMhz <= 0 ||
+            cfg.maxFreqMhz < cfg.minFreqMhz || cfg.maxFreqMhz > kMaxSearchFreqMhz) {
             res.status.error = -EINVAL;
             return res;
         }
     }
 
+    // Raw ELF gnr_xoc::on_pushButton_3_clicked (0x583960): pre-drop Wr1AD(0x23) before per-core writes.
+    int rc = bus.msrWrite(0u, kMsrTurboRatioLimit, fillEightBytes(0x23u));
+    if (rc != 0) { res.status.error = rc; return res; }
+
     OcmbMailbox mb(bus);
     int maxSelectedRatio = 1;
+    const int loopMaxFreqMhz = std::min(cfg.maxFreqMhz, kMaxSearchFreqMhz);
 
     for (std::size_t i = 0; i < cores.size(); ++i) {
         const CoreDescriptor &core = cores[i];
@@ -1336,7 +1677,10 @@ GnrXocR23Result GnrXocController::applyMinus110CR23Config(R8LowLevelBus &bus,
         int chosenBranch = 1;
         bool foundWithinBudget = false;
 
-        for (double f = 3000.0; f <= static_cast<double>(cfg.maxFreqMhz); f += 100.0) {
+        // Bounded integer induction variable (SA-03: eliminates float loop counter & DoS).
+        for (int freqMhz = kSearchStartFreqMhz; freqMhz <= loopMaxFreqMhz;
+             freqMhz += kSearchStepFreqMhz) {
+            const double f = static_cast<double>(freqMhz);
             int branch = 0;
             int perr = 0;
             bool q08 = false;
@@ -1375,28 +1719,52 @@ GnrXocR23Result GnrXocController::applyMinus110CR23Config(R8LowLevelBus &bus,
             chosenBranch = branch;
         }
 
-        const int targetRatio = std::max(1, static_cast<int>(chosenFreq / 100.0));
+        const int targetRatio = std::max(1, std::min(255, static_cast<int>(chosenFreq / 100.0)));
         if (targetRatio > maxSelectedRatio) maxSelectedRatio = targetRatio;
+        const int ocmbRatio =
+            std::min(255, std::max(static_cast<int>(core.fusedRatio) + 1, targetRatio));
 
         const double boundedVolt = std::isfinite(chosenVolt)
             ? std::min(std::max(chosenVolt, 0.0), static_cast<double>(cfg.maxVoltageMv))
             : 0.0;
         const int vWriteMv = static_cast<int>(std::llround(boundedVolt));
         const OcmbResult getRes = mb.transact(core.cpuIndex, 0x80000010u, 0u, true, false, mode, true);
+        if (getRes.unboundedSpinWitnessed) res.status.addQuirk("Q11");
         if (getRes.error != 0) { res.status.error = getRes.error; return res; }
         const std::uint32_t eax =
-            static_cast<std::uint32_t>(targetRatio & 0xff) |
+            (getRes.data & 0xffe00000u) |
+            static_cast<std::uint32_t>(ocmbRatio & 0xff) |
             ((encodeOcmbVid(vWriteMv) & 0xfffu) << 8) |
             NvlXocController::kOverrideModeBit;
         const OcmbResult setRes = mb.transact(core.cpuIndex, 0x80000011u, eax, true, false, mode, true);
+        if (setRes.unboundedSpinWitnessed) res.status.addQuirk("Q11");
         if (setRes.error != 0) { res.status.error = setRes.error; return res; }
+        if (mode == ExecutionMode::SafeHardwareWrite && setRes.statusByte != 0u) {
+            res.status.error = -EIO;
+            return res;
+        }
 
-        // wr_pc_hwp_ratio via MSR 0x774 (min=max=desired=targetRatio)
-        const std::uint64_t hwp =
-            static_cast<std::uint64_t>(targetRatio & 0xff) |
-            (static_cast<std::uint64_t>(targetRatio & 0xff) << 8) |
-            (static_cast<std::uint64_t>(targetRatio & 0xff) << 16);
-        const int hrc = bus.msrWrite(core.cpuIndex, kMsrHwpRequest, hwp);
+        // wrratio (OCMB 0x8000001c -> 0x8000001d, Q11-bounded).
+        const OcmbResult get1c = mb.transact(core.cpuIndex, 0x8000001cu, 0u, true, false, mode, true);
+        if (get1c.unboundedSpinWitnessed) res.status.addQuirk("Q11");
+        if (get1c.error != 0) { res.status.error = get1c.error; return res; }
+        const std::uint32_t eax1d =
+            (get1c.data & 0xffffff00u) | static_cast<std::uint32_t>(ocmbRatio & 0xff);
+        const OcmbResult set1d = mb.transact(core.cpuIndex, 0x8000001du, eax1d, true, false, mode, true);
+        if (set1d.unboundedSpinWitnessed) res.status.addQuirk("Q11");
+        if (set1d.error != 0) { res.status.error = set1d.error; return res; }
+        if (mode == ExecutionMode::SafeHardwareWrite && set1d.statusByte != 0u) {
+            res.status.error = -EIO;
+            return res;
+        }
+
+        // wr_pc_hwp_ratio via MSR 0x774: RMW bits [15:0] (min & max), preserving [63:16] (EPP/desired).
+        std::uint64_t curHwp = 0ULL;
+        int hrc = bus.msrRead(core.cpuIndex, kMsrHwpRequest, curHwp);
+        if (hrc != 0) { res.status.error = hrc; return res; }
+        const std::uint64_t r8 = static_cast<std::uint64_t>(targetRatio & 0xff);
+        const std::uint64_t hwp = (curHwp & ~0xffffULL) | r8 | (r8 << 8);
+        hrc = bus.msrWrite(core.cpuIndex, kMsrHwpRequest, hwp);
         if (hrc != 0) { res.status.error = hrc; return res; }
 
         GnrXocR23CoreSelection sel;
@@ -1407,11 +1775,14 @@ GnrXocR23Result GnrXocController::applyMinus110CR23Config(R8LowLevelBus &bus,
         res.selections.push_back(sel);
     }
 
-    int rc = bus.msrWrite(0u, kMsrTurboRatioLimit,
-                          fillEightBytes(static_cast<std::uint8_t>(maxSelectedRatio & 0xff)));
+    rc = bus.msrWrite(0u, kMsrTurboRatioLimit,
+                      fillEightBytes(static_cast<std::uint8_t>(maxSelectedRatio & 0xff)));
     if (rc != 0) { res.status.error = rc; return res; }
-    rc = bus.msrWrite(0u, kMsrPerfCtl, static_cast<std::uint64_t>(maxSelectedRatio & 0xff) << 8);
-    if (rc != 0) { res.status.error = rc; return res; }
+    const std::uint64_t perfCtl = static_cast<std::uint64_t>(maxSelectedRatio & 0xff) << 8;
+    for (std::size_t i = 0; i < cores.size(); ++i) {
+        rc = bus.msrWrite(cores[i].cpuIndex, kMsrPerfCtl, perfCtl);
+        if (rc != 0) { res.status.error = rc; return res; }
+    }
 
     ++xocSetEmitCount_;
     res.xocSetEmitted = true;
@@ -1481,6 +1852,94 @@ ActionStatus NvlXocController::refresh(R8VrmController &vrmParent, int &vcoreMvO
     }
     vcoreMvOut = static_cast<int>(rd.rawValue);
     state_.vcoreMv = vcoreMvOut;
+    return st;
+}
+
+ActionStatus NvlXocController::refresh(R8LowLevelBus &bus, R8VrmController &vrmParent,
+                                       R8SmbusI2cTransport &ecSmbus,
+                                       const std::vector<CoreDescriptor> &cores,
+                                       unsigned ccdCount, ExecutionMode mode) {
+    ActionStatus st;
+    int vcoreMv = 0;
+    st = refresh(vrmParent, vcoreMv);
+    if (st.error != 0) return st;
+
+    std::uint8_t raw1p8 = 0u;
+    if (ecSmbus.readByte(kEcSmbus1p8Addr, kEcSmbus1p8Cmd, raw1p8) == 0) {
+        state_.ec1p8Mv = decodeEcSmbus1p8V(raw1p8);
+    }
+
+    OcmbMailbox mb(bus);
+    // P-core TRL (0x1AD), granular minus, and OCMB voltage readback
+    const CoreDescriptor *firstP = nullptr;
+    const CoreDescriptor *firstE = nullptr;
+    for (std::size_t i = 0; i < cores.size(); ++i) {
+        if (cores[i].isPCore && !firstP) firstP = &cores[i];
+        if (!cores[i].isPCore && !firstE) firstE = &cores[i];
+    }
+
+    std::uint64_t msr1ad = 0ULL;
+    if (bus.msrRead(0u, kMsrTurboRatioLimit, msr1ad) == 0) {
+        double pRatio = static_cast<double>(msr1ad & 0xffu);
+        if (firstP) {
+            double granMinus = 0.0;
+            if (readGranularFrequencyMinus(bus, firstP->cpuIndex, true, firstP->physId,
+                                           granMinus, mode) == 0) {
+                pRatio = std::max(0.0, pRatio - granMinus / 100.0);
+            }
+            const OcmbResult pRes = mb.transactNvlCore(
+                firstP->cpuIndex, firstP->physId, 0x80000010u, 0u, true, mode, true);
+            if (pRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (pRes.error == 0) {
+                const int pVid = decodeOcmbVid((pRes.data >> 8) & 0xfffu);
+                if (pVid > 0) state_.pcoreMv = pVid;
+            }
+        }
+        if (pRatio > 0.0) state_.pRatio = pRatio;
+    }
+
+    std::uint64_t msr650 = 0ULL;
+    if (bus.msrRead(0u, kMsrAtomTurboLimit, msr650) == 0) {
+        double eRatio = static_cast<double>(msr650 & 0xffu);
+        if (firstE) {
+            double granMinus = 0.0;
+            if (readGranularFrequencyMinus(bus, firstE->cpuIndex, true, firstE->physId,
+                                           granMinus, mode) == 0) {
+                eRatio = std::max(0.0, eRatio - granMinus / 100.0);
+            }
+            const OcmbResult eRes = mb.transactNvlCore(
+                firstE->cpuIndex, firstE->physId, 0x80000010u, 0u, true, mode, true);
+            if (eRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (eRes.error == 0) {
+                const int eVid = decodeOcmbVid((eRes.data >> 8) & 0xfffu);
+                if (eVid > 0) state_.ecoreMv = eVid;
+            }
+        }
+        if (eRatio > 0.0) state_.eRatio = eRatio;
+    }
+
+    // Ring ratio (MSR 0x620 on CCD0 rep CPU) & Ring OCMB 0x80000210 tile-routed voltage
+    const unsigned ringCpu0 = representativeCpuForCcd(cores, 0u);
+    std::uint64_t msr620 = 0ULL;
+    if (bus.msrRead(ringCpu0, kMsrUncoreRatioLimit, msr620) == 0) {
+        const int rRatio = static_cast<int>(msr620 & 0x7fu);
+        if (rRatio > 0) {
+            state_.ringRatio = rRatio;
+            label14Text_ = std::to_string(rRatio);
+        }
+    }
+    const unsigned loops = std::max(1u, std::min(ccdCount, 2u));
+    for (unsigned ccd = 0u; ccd < loops; ++ccd) {
+        const std::uint32_t ringPhys = representativePhysIdForCcd(cores, ccd);
+        const OcmbResult rRes = mb.transactNvlCore(0u, ringPhys, 0x80000210u, 0u, true, mode, true);
+        if (rRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+        if (rRes.error == 0 && ccd == 0u) {
+            const int rVid = decodeOcmbVid((rRes.data >> 8) & 0xfffu);
+            if (rVid > 0) state_.ringMv = rVid;
+        }
+    }
+
+    st.opsLog.push_back("nvl_refresh_full_vcore=" + std::to_string(state_.vcoreMv));
     return st;
 }
 
@@ -1571,7 +2030,8 @@ ActionStatus NvlXocController::stepECoreRatio(R8LowLevelBus &bus, PlatformMemCfg
 }
 
 ActionStatus NvlXocController::stepRingRatio(R8LowLevelBus &bus, PlatformMemCfgSeam &memCfg,
-                                             int delta, unsigned ccdCount, ExecutionMode mode) {
+                                             int delta, unsigned ccdCount, ExecutionMode mode,
+                                             const std::vector<CoreDescriptor> *cores) {
     ActionStatus st;
     const int nextRatio = state_.ringRatio + delta;
     if (mode == ExecutionMode::SafeHardwareWrite && (nextRatio < 1 || nextRatio > 120)) {
@@ -1579,15 +2039,32 @@ ActionStatus NvlXocController::stepRingRatio(R8LowLevelBus &bus, PlatformMemCfgS
         return st;
     }
     OcmbMailbox mb(bus);
-    const OcmbResult getRes = mb.transact(0u, 0x80000210u, 0u, true, false, mode, true);
-    if (getRes.error != 0) { st.error = getRes.error; return st; }
-    const std::uint32_t base = (getRes.data == 0u) ? kRingFallbackTemplate : getRes.data;
-    const std::uint32_t eax = (base & 0xffffff00u) | static_cast<std::uint32_t>(nextRatio & 0xff);
-    const OcmbResult setRes = mb.transact(0u, 0x80000211u, eax, true, false, mode, true);
-    if (setRes.error != 0) { st.error = setRes.error; return st; }
-
+    const unsigned loops = std::max(1u, std::min(ccdCount, 2u));
     const std::uint8_t rByte = static_cast<std::uint8_t>(nextRatio & 0xff);
-    for (unsigned ccd = 0u; ccd < ccdCount; ++ccd) {
+    for (unsigned ccd = 0u; ccd < loops; ++ccd) {
+        std::uint32_t ringPhysId = ccd;
+        if (cores && !cores->empty()) {
+            ringPhysId = representativePhysIdForCcd(*cores, ccd);
+        } else {
+            std::uint32_t seamPhys = 0u;
+            if (memCfg.ccdRepresentativePhysId(ccd, seamPhys)) {
+                ringPhysId = seamPhys;
+            }
+        }
+        const OcmbResult getRes =
+            mb.transactNvlCore(0u, ringPhysId, 0x80000210u, 0u, true, mode, true);
+        if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+        if (getRes.error != 0) { st.error = getRes.error; return st; }
+        const std::uint32_t base = (getRes.data == 0u) ? kRingFallbackTemplate : getRes.data;
+        const std::uint32_t eax = (base & 0xffffff00u) | static_cast<std::uint32_t>(rByte);
+        const OcmbResult setRes =
+            mb.transactNvlCore(0u, ringPhysId, 0x80000211u, eax, true, mode, true);
+        if (setRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+        if (setRes.error != 0) { st.error = setRes.error; return st; }
+        if (mode == ExecutionMode::SafeHardwareWrite && setRes.statusByte != 0u) {
+            st.error = -EIO;
+            return st;
+        }
         const int rc = memCfg.setUfsMinMaxRatio(ccd, rByte, rByte);
         if (rc != 0) { st.error = rc; return st; }
     }
@@ -1628,15 +2105,15 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
 
     // Helper implementing R8 PB9/PB7 per-core & ring OCMB write with:
     // - rd_fused_pcratio(core) + 1 fallback when current ratio byte == 0
-    // - bit 20 (0x100000) override mode set
-    // - automatic -10 mV stepdown retry when OCMB statusByte == 0x12
-    const auto writeWithStepdown = [&](unsigned cpu, bool usePhysRoute, std::uint32_t physId,
+    // - bit 20 override forced ONLY on cores (Ring preserves bit 20 via & 0xfff00000u)
+    // - automatic -10 raw 12-bit VID stepdown retry on status 0x12/0x04 (and 0x01 on Ring), Q11-bounded
+    const auto writeWithStepdown = [&](unsigned cpu, std::uint32_t physId,
                                        std::uint32_t getCmd, std::uint32_t setCmd,
                                        int startMv, std::uint8_t zeroFallbackRatio,
+                                       bool forceOverrideBit,
                                        const char *tag) -> int {
-        const OcmbResult getRes = usePhysRoute
-            ? mb.transactNvlCore(cpu, physId, getCmd, 0u, true, mode, true)
-            : mb.transact(cpu, getCmd, 0u, true, false, mode, true);
+        const OcmbResult getRes =
+            mb.transactNvlCore(cpu, physId, getCmd, 0u, true, mode, true);
         if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
         if (getRes.error != 0) return getRes.error;
 
@@ -1645,27 +2122,33 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
             ratioByte = static_cast<std::uint32_t>(zeroFallbackRatio);
         }
 
-        int curMv = startMv;
+        std::uint32_t curVid = encodeOcmbVid(startMv) & 0xfffu;
+        const std::uint32_t upperMask = forceOverrideBit ? 0xffe00000u : 0xfff00000u;
+        const std::uint32_t ovBit = forceOverrideBit ? kOverrideModeBit : 0u;
         for (unsigned attempt = 0; attempt < 64u; ++attempt) {
-            const std::uint32_t vid = encodeOcmbVid(curMv) & 0xfffu;
             const std::uint32_t eax =
-                (getRes.data & 0xffe00000u) | ratioByte | (vid << 8) | kOverrideModeBit;
-            const OcmbResult setRes = usePhysRoute
-                ? mb.transactNvlCore(cpu, physId, setCmd, eax, true, mode, true)
-                : mb.transact(cpu, setCmd, eax, true, false, mode, true);
+                (getRes.data & upperMask) | ratioByte | ((curVid & 0xfffu) << 8) | ovBit;
+            const OcmbResult setRes =
+                mb.transactNvlCore(cpu, physId, setCmd, eax, true, mode, true);
+            if (setRes.unboundedSpinWitnessed) st.addQuirk("Q11");
             if (setRes.error != 0) return setRes.error;
-            if (setRes.statusByte == kOcmbStepdownStatus) {
+            const bool retryStatus =
+                (setRes.statusByte == kOcmbStepdownStatus) ||
+                (setRes.statusByte == 0x04u) ||
+                (!forceOverrideBit && setRes.statusByte == 0x01u);
+            if (retryStatus) {
                 ++lastStepdownRetries_;
-                st.opsLog.push_back(std::string(tag) + "_status_0x12_stepdown_from=" +
-                                    std::to_string(curMv));
-                if (curMv <= kOcmbStepdownDeltaMv) return -EIO;
-                curMv -= kOcmbStepdownDeltaMv;
+                st.opsLog.push_back(std::string(tag) + "_status_retry_vid=" +
+                                    std::to_string(curVid));
+                if (curVid <= static_cast<std::uint32_t>(kOcmbStepdownDeltaMv)) return -EIO;
+                curVid -= static_cast<std::uint32_t>(kOcmbStepdownDeltaMv);
                 continue;
             }
             if (mode == ExecutionMode::SafeHardwareWrite && setRes.statusByte != 0u) {
                 return -EIO;
             }
-            st.opsLog.push_back(std::string(tag) + "_applied_mv=" + std::to_string(curMv) +
+            st.opsLog.push_back(std::string(tag) + "_applied_mv=" +
+                                std::to_string(decodeOcmbVid(curVid)) +
                                 "_ratio=" + std::to_string(ratioByte));
             return 0;
         }
@@ -1687,8 +2170,8 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
             if (!cores[i].isPCore) continue;
             const std::uint8_t fb = static_cast<std::uint8_t>(
                 std::min<unsigned>(255u, static_cast<unsigned>(cores[i].fusedRatio) + 1u));
-            const int rc = writeWithStepdown(cores[i].cpuIndex, true, cores[i].physId,
-                                             0x80000010u, 0x80000011u, pMv, fb, "nvl_pcore");
+            const int rc = writeWithStepdown(cores[i].cpuIndex, cores[i].physId,
+                                             0x80000010u, 0x80000011u, pMv, fb, true, "nvl_pcore");
             if (rc != 0) { st.error = rc; return st; }
         }
         state_.pcoreMv = pMv;
@@ -1709,8 +2192,8 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
             if (cores[i].isPCore) continue;
             const std::uint8_t fb = static_cast<std::uint8_t>(
                 std::min<unsigned>(255u, static_cast<unsigned>(cores[i].fusedRatio) + 1u));
-            const int rc = writeWithStepdown(cores[i].cpuIndex, true, cores[i].physId,
-                                             0x80000010u, 0x80000011u, eMv, fb, "nvl_ecore");
+            const int rc = writeWithStepdown(cores[i].cpuIndex, cores[i].physId,
+                                             0x80000010u, 0x80000011u, eMv, fb, true, "nvl_ecore");
             if (rc != 0) { st.error = rc; return st; }
         }
         state_.ecoreMv = eMv;
@@ -1736,7 +2219,8 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
         st.opsLog.push_back("nvl_ec_1p8=" + std::to_string(mv1p8));
     }
 
-    // 5. Ring CCD0/CCD1 OCMB 0x80000210/0x80000211 with bit 20 & status 0x12 stepdown
+    // 5. Ring CCD0/CCD1 OCMB 0x80000210/0x80000211 tile-routed via (physId & 0x1fff) << 13,
+    //    preserving bit 20 (& 0xfff00000u) with raw VID -10 retry on 0x12/0x04/0x01.
     if (!trimWhitespace(in.ringV).empty()) {
         int rMv = 0;
         if (mode == ExecutionMode::SafeHardwareWrite) {
@@ -1751,10 +2235,10 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
         const std::uint8_t fbRing = static_cast<std::uint8_t>(
             state_.ringRatio > 0 ? (state_.ringRatio & 0xff) : 32);
         for (unsigned ccd = 0u; ccd < loops; ++ccd) {
-            const std::uint32_t ccdRoute = ccd << 13;
-            const int rc = writeWithStepdown(0u, false, 0u,
-                                             0x80000210u | ccdRoute, 0x80000211u | ccdRoute,
-                                             rMv, fbRing, "nvl_ring");
+            const std::uint32_t ringPhysId = representativePhysIdForCcd(cores, ccd);
+            const int rc = writeWithStepdown(0u, ringPhysId,
+                                             0x80000210u, 0x80000211u,
+                                             rMv, fbRing, false, "nvl_ring");
             if (rc != 0) { st.error = rc; return st; }
         }
         state_.ringMv = rMv;
@@ -1794,22 +2278,35 @@ ActionStatus NvlXocController::loadProfile(ProfileStore &store, const std::strin
     if (lines.size() < 8u) { st.error = -EINVAL; return st; }
 
     NvlXocProfile next;
-    if (!parseStrictInt(lines[0], next.vcoreMv) ||
-        !parseStrictInt(lines[1], next.pcoreMv) ||
-        !parseStrictInt(lines[2], next.ecoreMv) ||
-        !parseStrictInt(lines[3], next.ringMv) ||
-        !parseStrictInt(lines[4], next.ec1p8Mv) ||
+    // Raw ELF nvl_xoc::on_pushButton_7_clicked (0x691680): all 8 lines parsed via toDouble().
+    if (!parseStrictDoubleAsInt(lines[0], next.vcoreMv) ||
+        !parseStrictDoubleAsInt(lines[1], next.pcoreMv) ||
+        !parseStrictDoubleAsInt(lines[2], next.ecoreMv) ||
+        !parseStrictDoubleAsInt(lines[3], next.ringMv) ||
+        !parseStrictDoubleAsInt(lines[4], next.ec1p8Mv) ||
         !parseStrictDouble(lines[5], next.pRatio) ||
         !parseStrictDouble(lines[6], next.eRatio) ||
-        !parseStrictInt(lines[7], next.ringRatio)) {
+        !parseStrictDoubleAsInt(lines[7], next.ringRatio)) {
         st.error = -EINVAL;
         return st;
     }
 
     if (mode == ExecutionMode::SafeHardwareWrite) {
+        if (next.vcoreMv < 0 ||
+            next.pcoreMv < 0 || next.pcoreMv > 3000 ||
+            next.ecoreMv < 0 || next.ecoreMv > 3000 ||
+            next.ringMv < 0 || next.ringMv > 3000) {
+            st.error = -ERANGE;
+            return st;
+        }
+        std::uint8_t encCheck = 0u;
+        if (encodeEcSmbus1p8V(next.ec1p8Mv, encCheck, mode) != 0) {
+            st.error = -ERANGE;
+            return st;
+        }
         if (next.pRatio < 0.0 || (next.pRatio > 0.0 && (next.pRatio < 1.0 || next.pRatio > 120.0)) ||
             next.eRatio < 0.0 || (next.eRatio > 0.0 && (next.eRatio < 1.0 || next.eRatio > 120.0)) ||
-            next.ringRatio < 0 || (next.ringRatio > 0 && next.ringRatio > 120)) {
+            next.ringRatio < 0 || next.ringRatio > 120) {
             st.error = -ERANGE;
             return st;
         }
@@ -1819,6 +2316,11 @@ ActionStatus NvlXocController::loadProfile(ProfileStore &store, const std::strin
     state_.eRatio = next.eRatio;
     state_.ringRatio = next.ringRatio;
 
+    OcmbMailbox mb(bus);
+    // Raw ELF PB7 (0x691680): enable per-core override (0x80000014/15 bit 3) before applying profile.
+    const int ovRc = writePerCoreOverrideEnable(mb, mode, st);
+    if (ovRc != 0) { st.error = ovRc; return st; }
+
     NvlXocVoltageInputs vin;
     vin.vcoreIn = std::to_string(next.vcoreMv);
     vin.pcoreV = std::to_string(next.pcoreMv);
@@ -1826,31 +2328,55 @@ ActionStatus NvlXocController::loadProfile(ProfileStore &store, const std::strin
     vin.ringV = std::to_string(next.ringMv);
     vin.v1p8Cpu = std::to_string(next.ec1p8Mv);
 
-    st = applyVoltages(bus, vrmParent, ecSmbus, cores, vin, ccdCount, mode);
-    if (st.error != 0) return st;
+    const ActionStatus vst = applyVoltages(bus, vrmParent, ecSmbus, cores, vin, ccdCount, mode);
+    st.opsLog.insert(st.opsLog.end(), vst.opsLog.begin(), vst.opsLog.end());
+    for (std::size_t q = 0; q < vst.quirksTriggered.size(); ++q) {
+        st.addQuirk(vst.quirksTriggered[q].c_str());
+    }
+    if (vst.error != 0) { st.error = vst.error; return st; }
 
     // Raw ELF PB7 (0x691680) applies loaded P-core & E-core ratios to hardware:
-    // per-core set_granular_frequency_minus + OCMB 0x80000010/11 + MSR 0x1AD/0x650 + Set_OcTurboRatioLimits.
-    OcmbMailbox mb(bus);
+    // per-core set_granular_frequency_minus + wrratio (0x8000001c/1d) + OCMB 0x80000010/11
+    // + MSR 0x1AD/0x650 + Set_OcTurboRatioLimits.
     const auto applyLoadedCoreRatio = [&](bool isECore, double targetRatio) -> int {
         if (targetRatio <= 0.0) return 0;
         const double clampedRatio = std::min(std::max(targetRatio, 1.0), 120.0);
         const int ceilInt = static_cast<int>(std::ceil(clampedRatio));
         const double minusMhz = std::max(0.0, (static_cast<double>(ceilInt) - clampedRatio) * 100.0);
         const std::uint8_t rByte = static_cast<std::uint8_t>(ceilInt & 0xff);
-        for (std::size_t i = 0; i < cores.size(); ++i) {
-            if (isECore ? cores[i].isPCore : !cores[i].isPCore) continue;
+        for (std::size_t ci = 0; ci < cores.size(); ++ci) {
+            if (isECore ? cores[ci].isPCore : !cores[ci].isPCore) continue;
             const ActionStatus gs =
-                setGranularFrequencyMinus(bus, cores[i].cpuIndex, true, cores[i].physId, minusMhz, mode);
+                setGranularFrequencyMinus(bus, cores[ci].cpuIndex, true, cores[ci].physId, minusMhz, mode);
+            for (std::size_t q = 0; q < gs.quirksTriggered.size(); ++q) {
+                st.addQuirk(gs.quirksTriggered[q].c_str());
+            }
             if (gs.error != 0) return gs.error;
+
+            // wrratio (OCMB 0x8000001c -> 0x8000001d tile-routed)
+            const OcmbResult g1c =
+                mb.transactNvlCore(cores[ci].cpuIndex, cores[ci].physId, 0x8000001cu, 0u, true, mode, true);
+            if (g1c.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (g1c.error != 0) return g1c.error;
+            const OcmbResult s1d =
+                mb.transactNvlCore(cores[ci].cpuIndex, cores[ci].physId, 0x8000001du,
+                                   (g1c.data & 0xffffff00u) | static_cast<std::uint32_t>(rByte),
+                                   true, mode, true);
+            if (s1d.unboundedSpinWitnessed) st.addQuirk("Q11");
+            if (s1d.error != 0) return s1d.error;
+            if (mode == ExecutionMode::SafeHardwareWrite && s1d.statusByte != 0u) return -EIO;
+
             const OcmbResult getRes =
-                mb.transactNvlCore(cores[i].cpuIndex, cores[i].physId, 0x80000010u, 0u, true, mode, true);
+                mb.transactNvlCore(cores[ci].cpuIndex, cores[ci].physId, 0x80000010u, 0u, true, mode, true);
+            if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
             if (getRes.error != 0) return getRes.error;
             const std::uint32_t base = (getRes.data == 0u) ? kCoreFallbackTemplate : getRes.data;
-            const std::uint32_t nextEax = (base & 0xffffff00u) | rByte;
+            const std::uint32_t nextEax = (base & 0xffffff00u) | static_cast<std::uint32_t>(rByte);
             const OcmbResult setRes =
-                mb.transactNvlCore(cores[i].cpuIndex, cores[i].physId, 0x80000011u, nextEax, true, mode, true);
+                mb.transactNvlCore(cores[ci].cpuIndex, cores[ci].physId, 0x80000011u, nextEax, true, mode, true);
+            if (setRes.unboundedSpinWitnessed) st.addQuirk("Q11");
             if (setRes.error != 0) return setRes.error;
+            if (mode == ExecutionMode::SafeHardwareWrite && setRes.statusByte != 0u) return -EIO;
         }
         const int mrc = bus.msrWrite(0u, isECore ? kMsrAtomTurboLimit : kMsrTurboRatioLimit,
                                      fillEightBytes(rByte));
@@ -1875,7 +2401,11 @@ ActionStatus NvlXocController::loadProfile(ProfileStore &store, const std::strin
     }
 
     if (next.ringRatio > 0) {
-        const ActionStatus ringSt = stepRingRatio(bus, memCfg, 0, ccdCount, mode);
+        const ActionStatus ringSt = stepRingRatio(bus, memCfg, 0, ccdCount, mode, &cores);
+        st.opsLog.insert(st.opsLog.end(), ringSt.opsLog.begin(), ringSt.opsLog.end());
+        for (std::size_t q = 0; q < ringSt.quirksTriggered.size(); ++q) {
+            st.addQuirk(ringSt.quirksTriggered[q].c_str());
+        }
         if (ringSt.error != 0) {
             st.error = ringSt.error;
             return st;
@@ -2780,7 +3310,17 @@ PerfMetricSnapshot IntelPerfMetricTool::sample(R8LowLevelBus &bus,
 
     const double denom = static_cast<double>(cpus.size());
     for (std::size_t b = 0; b < 8u; ++b) {
-        snap.overallValues[b] = sums[b] / denom;
+        if (mode == ExecutionMode::FaithfulElfReplay) {
+            // Raw ELF intel_perf_metric::pm0_monitor (0x8d64f0):
+            // cols 0..3 remain unaveraged SUMS across threads; cols 4..7 average with int truncation.
+            if (b < 4u) {
+                snap.overallValues[b] = sums[b];
+            } else {
+                snap.overallValues[b] = static_cast<double>(static_cast<int>(sums[b] / denom));
+            }
+        } else {
+            snap.overallValues[b] = sums[b] / denom;
+        }
         if (sampleCount_ == 0u) {
             runningMin_[b] = snap.overallValues[b];
             runningMax_[b] = snap.overallValues[b];
@@ -2853,7 +3393,12 @@ HedtVoltageSkewResult IntelHedtWindowTool::applyVoltageSkew(
         } else {
             if (targetMv > lin) {
                 const double diff = std::min(targetMv - lin, 1000000.0);
-                outV = lin + static_cast<double>(static_cast<int>(diff) / 2);
+                if (mode == ExecutionMode::FaithfulElfReplay) {
+                    // Exact ELF (int)ROUND(diff) / 2 for diff > 0 without integer-division warning.
+                    outV = lin + std::floor(std::round(diff) / 2.0);
+                } else {
+                    outV = lin + (static_cast<double>(diff) / 2.0);
+                }
             }
         }
         res.computedVoltagesMv.push_back(outV);

@@ -1659,6 +1659,7 @@ const std::vector<R84S01PresetEntry> &r84OcmbDomainPresets(R84OcmbVariant varian
     };
     static const std::vector<R84S01PresetEntry> kGnrSp = {
         {"ID_IA_CORE            0x00", 0x00u, "0"},
+        {"ID_GT                 0x01", 0x01u, "1"},
         {"ID_RING               0x02", 0x02u, "2"},
         {"ID_RESERVED           0x03", 0x03u, "3"},
         {"ID_VCC_CFN            0x04", 0x04u, "4"},
@@ -2772,8 +2773,10 @@ void decodeR84S01RwIoPort(const Json &inputs, BoardPanelResult &result,
     const R84IoWidth width = (widthText == "byte") ? R84IoWidth::Byte : R84IoWidth::Word;
     std::uint64_t portVal = 0;
     if (r84ParseHexStrict(portHex, portVal, 0xFFFFu) == 0 && inputs.has("port_value_hex")) {
+        const Json &pv = inputs.at("port_value_hex");
+        check(pv.kind == Json::String, "Expected string for port_value_hex");
         std::uint64_t v = 0;
-        check(r84ParseHexStrict(inputs.at("port_value_hex").text, v, 0xFFFFu) == 0,
+        check(r84ParseHexStrict(pv.text, v, 0xFFFFu) == 0,
               "Invalid port_value_hex");
         bus.ioRegs[static_cast<std::uint16_t>(portVal)] = static_cast<std::uint32_t>(v);
     }
@@ -2849,8 +2852,10 @@ void decodeR84S01RwMemory(const Json &inputs, BoardPanelResult &result,
     std::uint64_t baseAddr = 0;
     if (r84ParseHexStrict(addrHex, baseAddr, std::numeric_limits<std::uint64_t>::max()) == 0 &&
         inputs.has("dword0_hex")) {
+        const Json &d0j = inputs.at("dword0_hex");
+        check(d0j.kind == Json::String, "Expected string for dword0_hex");
         std::uint64_t d0 = 0;
-        check(r84ParseHexStrict(inputs.at("dword0_hex").text, d0, 0xFFFFFFFFu) == 0, "Invalid dword0_hex");
+        check(r84ParseHexStrict(d0j.text, d0, 0xFFFFFFFFu) == 0, "Invalid dword0_hex");
         bus.memRegs[baseAddr] = d0;
     }
 
@@ -2883,8 +2888,10 @@ void decodeR84S01RwEcRam(const Json &inputs, BoardPanelResult &result,
     const std::string bankHex = getOptString(inputs, "bank_hex", edits, "lineEdit_3", "0");
     std::uint64_t bankNum = 0;
     if (r84ParseHexStrict(bankHex, bankNum, 0xFFu) == 0 && inputs.has("byte0_hex")) {
+        const Json &b0j = inputs.at("byte0_hex");
+        check(b0j.kind == Json::String, "Expected string for byte0_hex");
         std::uint64_t b0 = 0;
-        check(r84ParseHexStrict(inputs.at("byte0_hex").text, b0, 0xFFu) == 0, "Invalid byte0_hex");
+        check(r84ParseHexStrict(b0j.text, b0, 0xFFu) == 0, "Invalid byte0_hex");
         ec.ram[static_cast<std::uint16_t>(bankNum << 8u)] = static_cast<std::uint8_t>(b0);
     }
 
@@ -2926,8 +2933,10 @@ void decodeR84S01RwOcmbCommon(const Json &inputs, BoardPanelResult &result,
         bus.mailboxCompletion = capture_json::uint(inputs.at("completion_code"), 255u);
     }
     if (inputs.has("response_data_hex")) {
+        const Json &rdj = inputs.at("response_data_hex");
+        check(rdj.kind == Json::String, "Expected string for response_data_hex");
         std::uint64_t d = 0;
-        check(r84ParseHexStrict(inputs.at("response_data_hex").text, d, 0xFFFFFFFFu) == 0,
+        check(r84ParseHexStrict(rdj.text, d, 0xFFFFFFFFu) == 0,
               "Invalid response_data_hex");
         bus.mailboxData = static_cast<std::uint32_t>(d);
     }
@@ -2981,8 +2990,10 @@ void decodeR84S01RwBiosMb(const Json &inputs, BoardPanelResult &result,
         : 0u;
     std::uint32_t respData = 0u;
     if (inputs.has("response_data_hex")) {
+        const Json &rdj = inputs.at("response_data_hex");
+        check(rdj.kind == Json::String, "Expected string for response_data_hex");
         std::uint64_t d = 0;
-        check(r84ParseHexStrict(inputs.at("response_data_hex").text, d, 0xFFFFFFFFu) == 0,
+        check(r84ParseHexStrict(rdj.text, d, 0xFFFFFFFFu) == 0,
               "Invalid response_data_hex");
         respData = static_cast<std::uint32_t>(d);
     }

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -238,10 +239,14 @@ R8I3cDecodedRxFrame decodeRxFrame(const R8I3cFrame64 &frame);
 // &accum_[accumLen_] instead of overwriting &accum_[0]).
 class R8I3cFrameReassembler {
 public:
+    static const std::size_t kMaxOverflowBytes = 65536u;
+
     explicit R8I3cFrameReassembler(R84S10Mode mode = R84S10Mode::SafeHardwareWrite);
 
     void reset();
     std::size_t bufferedBytes() const { return accumLen_; }
+    std::size_t overflowBytes() const { return overflow_.size(); }
+    std::uint64_t overflowDroppedBytes() const { return overflowDroppedBytes_; }
     bool legacyBuf0OverwriteWitnessed() const { return legacyOverwriteWitnessed_; }
 
     // Feeds a chunk (1..64 bytes). Returns true and writes frameOut when a full
@@ -257,6 +262,7 @@ private:
     R8I3cFrame64 accum_;
     std::size_t accumLen_;
     std::deque<std::uint8_t> overflow_;
+    std::uint64_t overflowDroppedBytes_;
     bool legacyOverwriteWitnessed_;
 };
 
@@ -304,10 +310,15 @@ struct R8I3cPollStepResult {
 class R8I3cReceivePoller {
 public:
     static const std::uint32_t kDefaultReconnectBackoffUs = 1000u;
+    static const std::uint32_t kDefaultConnectedIdleYieldUs = 100u; // Matches ELF QThread::usleep(100)
 
     explicit R8I3cReceivePoller(
         R84S10Mode mode = R84S10Mode::SafeHardwareWrite,
-        std::uint32_t reconnectBackoffUs = kDefaultReconnectBackoffUs);
+        std::uint32_t reconnectBackoffUs = kDefaultReconnectBackoffUs,
+        std::uint32_t connectedIdleYieldUs = kDefaultConnectedIdleYieldUs);
+
+    void setConnectedIdleYieldUs(std::uint32_t us) { connectedIdleYieldUs_ = us; }
+    std::uint32_t connectedIdleYieldUs() const { return connectedIdleYieldUs_; }
 
     R8I3cPollStepResult pollStep(R8I3cUartSession &session,
                                  R8I3cFrameQueue &queue);
@@ -318,6 +329,7 @@ public:
 private:
     R84S10Mode mode_;
     std::uint32_t reconnectBackoffUs_;
+    std::uint32_t connectedIdleYieldUs_;
     R8I3cFrameReassembler reassembler_;
 };
 
@@ -372,6 +384,9 @@ struct R8I3cEntdaaDescriptor {
     std::uint16_t partId;
     std::uint8_t mipiId;
     std::string formattedLog;
+    // D13-G-06: real ELF uStack_448 overwrite bug (DCR/PID overwrite offset 0, dropping BCR & DCR).
+    bool legacyEntdaaBcrDcrClobberedWitnessed;
+    // Deprecated compatibility alias synchronized with legacyEntdaaBcrDcrClobberedWitnessed.
     bool legacyVClamp2BleedWitnessed;
 
     R8I3cEntdaaDescriptor()
@@ -387,11 +402,12 @@ struct R8I3cEntdaaDescriptor {
           idtsel(0),
           partId(0),
           mipiId(0),
+          legacyEntdaaBcrDcrClobberedWitnessed(false),
           legacyVClamp2BleedWitnessed(false) {}
 };
 
 // Decodes async opcode 0x1e ENTDAA slave descriptor frame [11..28].
-// Fixes S10-B7 "ENTDAA Slave BCRv_clamp2" bleed in SafeHardwareWrite.
+// Fixes D13-G-06 ELF uStack_448 BCR/DCR overwrite in SafeHardwareWrite.
 R8I3cEntdaaDescriptor decodeEntdaaDescriptor(
     const R8I3cFrame64 &frame,
     R84S10Mode mode = R84S10Mode::SafeHardwareWrite);
@@ -595,6 +611,7 @@ class R8I3cRegisterGrid {
 public:
     static const int kAlignRightVCenter = 0x82; // Qt::AlignRight | Qt::AlignVCenter
     static const int kQtBlueColorId = 9;        // Qt::blue
+    static const std::size_t kMaxBufferBytes = 1048576u; // 1 MiB cap preventing SIZE_MAX round-up wrap
 
     R8I3cRegisterGrid(std::size_t bufferBytes = 64u,
                       R8I3cGridViewMode viewMode = R8I3cGridViewMode::Byte,
@@ -608,7 +625,13 @@ public:
     std::size_t cols() const { return cols_; }
     std::size_t colWidthChars() const { return colW_; }
     int columnPixelWidth(int fontHeight) const {
-        return static_cast<int>(colW_) * fontHeight + 5;
+        if (fontHeight <= 0) return 5;
+        const std::int64_t width =
+            static_cast<std::int64_t>(colW_) * static_cast<std::int64_t>(fontHeight) + 5;
+        if (width > static_cast<std::int64_t>(std::numeric_limits<int>::max())) {
+            return std::numeric_limits<int>::max();
+        }
+        return static_cast<int>(width);
     }
 
     // Uppercase hex headers "0".."F".
@@ -695,8 +718,10 @@ const std::vector<R8I3cDefiningByteDescriptor> &r84S10DefBytes(); // 33 DefBytes
 const std::vector<std::string> &r84S10BusInitStepNames();         // 34 exact Bus Init steps
 
 struct R8I3cMasterBusCharacteristics {
-    std::uint8_t staticAddrStart;
-    std::uint8_t staticAddrEnd;
+    std::uint16_t maxWrLen;       // payload[2] / rx[13] (I3C_MASTER+0x3d2)
+    std::uint16_t maxRdLen;       // payload[3] / rx[14] (I3C_MASTER+0x3d4)
+    std::uint8_t staticAddrStart; // 7-bit; wire payload[4] / rx[15] is shifted << 1
+    std::uint8_t staticAddrEnd;   // 7-bit; wire payload[5] / rx[16] is shifted << 1
     std::uint8_t hjPolicy;
     std::uint8_t reqMasterPolicy;
     std::uint8_t ibiPolicy;
@@ -704,7 +729,9 @@ struct R8I3cMasterBusCharacteristics {
     std::uint32_t dcr;
 
     R8I3cMasterBusCharacteristics()
-        : staticAddrStart(0),
+        : maxWrLen(0),
+          maxRdLen(0),
+          staticAddrStart(0),
           staticAddrEnd(0),
           hjPolicy(0),
           reqMasterPolicy(0),
@@ -714,23 +741,23 @@ struct R8I3cMasterBusCharacteristics {
 };
 
 struct R8I3cMasterStatus {
-    bool txComplete;
-    bool ack;
-    bool rxReady;
-    bool errorFlag;
-    std::uint16_t statusWord;
-    std::uint8_t busState;
-    std::uint8_t staticSlaveCount;  // clamped <= 16
-    std::uint8_t dynamicSlaveCount; // clamped <= 16
+    bool ack;                       // rx[11] bit 0 (I3C_MASTER+0x3e4)
+    bool slaveStopPrematurely;      // rx[11] bit 1 (I3C_MASTER+0x3e7)
+    bool parError;                  // rx[11] bit 2 (I3C_MASTER+0x3e6)
+    bool crcError;                  // rx[11] bit 3 (I3C_MASTER+0x3e5)
+    std::uint16_t readBytes;        // rx[12..13] LE u16 (I3C_MASTER+0x3e8)
+    std::uint8_t interruptBytes;    // rx[15] (I3C_MASTER+0x3ea)
+    std::uint8_t staticSlaveCount;  // rx[16] clamped <= 16 (I3C_MASTER+0x3ed)
+    std::uint8_t dynamicSlaveCount; // rx[17] clamped <= 16 (I3C_MASTER+0x3eb)
     std::vector<std::uint8_t> dynamicAddresses; // default 0x10, 0x12, ...
 
     R8I3cMasterStatus()
-        : txComplete(false),
-          ack(false),
-          rxReady(false),
-          errorFlag(false),
-          statusWord(0),
-          busState(0),
+        : ack(false),
+          slaveStopPrematurely(false),
+          parError(false),
+          crcError(false),
+          readBytes(0),
+          interruptBytes(0),
           staticSlaveCount(0),
           dynamicSlaveCount(0) {}
 };
@@ -779,13 +806,16 @@ struct R8I3cMasterEventSummary {
     std::vector<R8I3cErrorDecodeResult> errors;
     bool rebuildSlaveTabsRequested;
     bool roleSwitchToSlaveRequested;
+    bool busCharUpdated;
     std::uint8_t handoverTargetAddr;
     std::vector<std::uint8_t> lastIbiPayload;
     std::uint8_t lastIbiAddr;
+    std::vector<std::uint8_t> lastRdBytes;
 
     R8I3cMasterEventSummary()
         : rebuildSlaveTabsRequested(false),
           roleSwitchToSlaveRequested(false),
+          busCharUpdated(false),
           handoverTargetAddr(0),
           lastIbiAddr(0) {}
 };
@@ -856,6 +886,12 @@ public:
 
     void setEventFlags(bool hjAllowed, bool reqMasterAllowed, bool ibiAllowed);
     void setDynamicSlaveAddresses(const std::vector<std::uint8_t> &addrs);
+    void setSlaveDescriptors(const std::vector<std::uint8_t> &bcrs,
+                             const std::vector<std::uint8_t> &dcrs);
+
+    // MIPI I3C odd-parity 7-bit address byte for GETACCMST (0x91):
+    // (addr7 << 1) | ((popcount(addr7) & 1) ^ 1).
+    static std::uint8_t encodeOddParityAddr7(std::uint8_t addr7);
 
     // Core Master protocol operations (all waits bounded via R8Clock - S10-B3).
     int configureComport();
@@ -863,6 +899,7 @@ public:
     int updateBus();
     int getBusChar(R8I3cMasterBusCharacteristics *out = nullptr);
     int updateStatus(R8I3cMasterStatus *out = nullptr);
+    int getAccmst(std::uint8_t addr8, bool &acceptedOut, std::uint8_t *rawRespOut = nullptr);
     int resetNumStaticSlaves();
     int cccReset();
     int setAasa();
@@ -938,6 +975,8 @@ private:
     R8I3cMasterBusCharacteristics busChar_;
     R8I3cMasterStatus status_;
     std::vector<std::uint8_t> staticAddrs_;
+    std::vector<std::uint8_t> slaveBcrs_;
+    std::vector<std::uint8_t> slaveDcrs_;
     R8I3cRegisterGrid wrGrid_;
     R8I3cRegisterGrid rdGrid_;
     bool hjAllowed_;

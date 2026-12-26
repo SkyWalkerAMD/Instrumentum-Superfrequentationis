@@ -448,17 +448,20 @@ public:
         return 0;
     }
     int readEcRamWord(std::uint8_t bank, std::uint8_t offset, std::uint16_t &out) override {
-        std::uint8_t hi = 0;
+        out = 0;
+        if (offset == 0xffu) return -EINVAL;
         std::uint8_t lo = 0;
-        (void)readEcRamByte(bank, offset, hi);
-        (void)readEcRamByte(bank, static_cast<std::uint8_t>(offset + 1u), lo);
-        out = static_cast<std::uint16_t>((static_cast<std::uint16_t>(hi) << 8) | lo);
+        std::uint8_t hi = 0;
+        (void)readEcRamByte(bank, offset, lo);
+        (void)readEcRamByte(bank, static_cast<std::uint8_t>(offset + 1u), hi);
+        out = static_cast<std::uint16_t>(static_cast<unsigned>(lo) | (static_cast<unsigned>(hi) << 8u));
         return 0;
     }
     int writeEcRamWord(std::uint8_t bank, std::uint8_t offset, std::uint16_t value) override {
-        (void)writeEcRamByte(bank, offset, static_cast<std::uint8_t>((value >> 8) & 0xffu));
+        if (offset == 0xffu) return -EINVAL;
+        (void)writeEcRamByte(bank, offset, static_cast<std::uint8_t>(value & 0xffu));
         return writeEcRamByte(bank, static_cast<std::uint8_t>(offset + 1u),
-                              static_cast<std::uint8_t>(value & 0xffu));
+                              static_cast<std::uint8_t>((value >> 8u) & 0xffu));
     }
     int stopEc() override { return 0; }
     int startEc() override { return 0; }
@@ -728,7 +731,7 @@ bool resolveOpenPath(QWidget *parent,
         pathOut = directPath;
         return true;
     }
-    if (suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
+    if (r9DialogsSuppressed(suppressDialogs)) {
         errOut = QStringLiteral("No input path provided while dialogs are suppressed");
         return false;
     }
@@ -754,7 +757,7 @@ bool resolveSavePath(QWidget *parent,
         pathOut = directPath;
         return true;
     }
-    if (suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
+    if (r9DialogsSuppressed(suppressDialogs)) {
         errOut = QStringLiteral("No output path provided while dialogs are suppressed");
         return false;
     }
@@ -1397,7 +1400,7 @@ R9D01GptMbHost::~R9D01GptMbHost() {
 void R9D01GptMbHost::syncInnerConfirmPolicy() {
     if (!inner_) return;
     inner_->setConfirmWrites(true);
-    inner_->setShowInfoDialogs(!suppressDialogs_);
+    inner_->setShowInfoDialogs(!r9DialogsSuppressed(suppressDialogs_));
     inner_->setConfirmCallback([this](const QString &title, const QString &message) -> bool {
         return r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_);
     });
@@ -1828,7 +1831,7 @@ int R9D01NvlMb3I2cHost::ensureVrmInitialized() {
 void R9D01NvlMb3I2cHost::syncInnerConfirmPolicy() {
     if (!inner_) return;
     inner_->setConfirmWrites(true);
-    inner_->setShowInfoDialogs(!suppressDialogs_);
+    inner_->setShowInfoDialogs(!r9DialogsSuppressed(suppressDialogs_));
     inner_->setConfirmCallback([this](const QString &title, const QString &message) -> bool {
         if (!r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_)) {
             return false;
@@ -2127,7 +2130,7 @@ int R9D01NvlMb3EcSmbHost::ensureVrmInitialized() {
 void R9D01NvlMb3EcSmbHost::syncInnerConfirmPolicy() {
     if (!inner_) return;
     inner_->setConfirmWrites(true);
-    inner_->setShowInfoDialogs(!suppressDialogs_);
+    inner_->setShowInfoDialogs(!r9DialogsSuppressed(suppressDialogs_));
     inner_->setConfirmCallback([this](const QString &title, const QString &message) -> bool {
         if (!r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_)) {
             return false;
@@ -2354,11 +2357,15 @@ int R9D01MountCompassHost::pollOnce() {
         const int rc = ctx_.transports.ec->readEcRamByte(core::R8NvlPressureEngine::kEcBank,
                                                          offsets[i], raw);
         if (rc != 0) {
-            QMetaObject::invokeMethod(inner_, "onReadFailed", Qt::DirectConnection, Q_ARG(int, rc));
+            const bool invoked = QMetaObject::invokeMethod(
+                inner_, "onReadFailed", Qt::DirectConnection, Q_ARG(int, rc));
             r9SetStatusBanner(statusBanner_,
-                              QStringLiteral("Mount Compass EC read failed (%1) at bank 2 offset %2")
-                                  .arg(rc)
-                                  .arg(formatHexU8(offsets[i])),
+                              invoked
+                                  ? QStringLiteral("Mount Compass EC read failed (%1) at bank 2 offset %2")
+                                        .arg(rc)
+                                        .arg(formatHexU8(offsets[i]))
+                                  : QStringLiteral("Mount Compass EC read failed (%1); internal slot dispatch failed")
+                                        .arg(rc),
                               true);
             return rc;
         }
@@ -2717,7 +2724,12 @@ int R9D01ForceSensorHost::setLedMode(int mode) {
         return -ECANCELED;
     }
     if (!inner_) return -ENODEV;
-    QMetaObject::invokeMethod(inner_, "onLedModeActivated", Qt::DirectConnection, Q_ARG(int, mode));
+    const bool invoked = QMetaObject::invokeMethod(
+        inner_, "onLedModeActivated", Qt::DirectConnection, Q_ARG(int, mode));
+    if (!invoked) {
+        r9SetStatusBanner(statusBanner_, QStringLiteral("Force Sensor LED write failed (internal slot dispatch error)"), true);
+        return -ENOSYS;
+    }
     const int rc = inner_->lastLedWriteError();
     if (rc == 0) {
         lastLedMode_ = mode;
@@ -3131,7 +3143,7 @@ void R9D01DramRgbHost::onBusIndexChanged(int index) {
 
 void R9D01DramRgbHost::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 void R9D01DramRgbHost::setConfirmHook(R9ConfirmHook hook) {
@@ -3170,7 +3182,15 @@ bool R9D01DramRgbHost::runGatedInnerApply(const QString &actionDesc) {
         return false;
     }
     busAdapter_->clearLastError();
-    QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
+    const bool invoked = QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
+    if (!invoked) {
+        lastApplyError_ = -ENOSYS;
+        r9SetStatusBanner(statusBanner_,
+                          QStringLiteral("DRAM RGB %1 failed on bus '%2': internal slot dispatch error")
+                              .arg(actionDesc, selectedBusName()),
+                          true);
+        return false;
+    }
 
     const int busErr = busAdapter_->lastError();
     QString innerErrText;
@@ -3509,7 +3529,7 @@ R9D01Am5TunersHost::~R9D01Am5TunersHost() {
 
 void R9D01Am5TunersHost::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 void R9D01Am5TunersHost::setConfirmHook(R9ConfirmHook hook) {
@@ -3858,7 +3878,7 @@ R9D01Tr5Vrm0Host::~R9D01Tr5Vrm0Host() {
 
 void R9D01Tr5Vrm0Host::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 void R9D01Tr5Vrm0Host::setConfirmHook(R9ConfirmHook hook) {
@@ -4066,7 +4086,7 @@ R9D01Tr5Vrm1Host::~R9D01Tr5Vrm1Host() {
 
 void R9D01Tr5Vrm1Host::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 void R9D01Tr5Vrm1Host::setConfirmHook(R9ConfirmHook hook) {

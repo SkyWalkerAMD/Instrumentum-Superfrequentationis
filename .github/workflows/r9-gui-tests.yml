@@ -1,0 +1,107 @@
+name: R9 GUI Qt5 Tests
+on:
+  push:
+    paths:
+      - 'gui/**'
+      - 'port/abi/**'
+      - 'port/hal/**'
+      - 'port/ci/run-r9-gui-tests.sh'
+      - '.github/workflows/r9-gui-tests.yml'
+  pull_request:
+    paths:
+      - 'gui/**'
+      - 'port/abi/**'
+      - 'port/hal/**'
+      - 'port/ci/run-r9-gui-tests.sh'
+      - '.github/workflows/r9-gui-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r9-gui-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qt515-ubuntu2404:
+    name: R9 GUI Qt 5.15 (Ubuntu 24.04 / GCC 13)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Qt 5.15 build and offscreen runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ make qt5-qmake qtbase5-dev qtbase5-dev-tools \
+            fonts-dejavu-core fontconfig python3
+      - name: Build and run all 13 R9 GUI QtTest suites (Qt 5.15, offscreen)
+        run: |
+          bash port/ci/run-r9-gui-tests.sh \
+            --build-dir "$PWD/build/r9-gui-qt515" \
+            --results-dir "$PWD/build/r9-gui-qt515/results" \
+            --jobs 4 \
+            --platform offscreen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r9-gui-tests-qt515-ubuntu2404
+          path: build/r9-gui-qt515/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  qt512-ubuntu2004:
+    name: R9 GUI Qt 5.12.8 (Ubuntu 20.04 / GCC 9)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and run all 13 R9 GUI QtTest suites in ubuntu:20.04 (Qt 5.12.8, GCC 9)
+        run: |
+          mkdir -p "$PWD/build/r9-gui-qt512/results"
+          docker pull ubuntu:20.04
+          docker run --rm --init \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -e JOBS=4 \
+            -v "$PWD:/src:ro" \
+            -v "$PWD/build/r9-gui-qt512/results:/results" \
+            -w /src \
+            ubuntu:20.04 \
+            bash -euo pipefail -c '
+              trap "chmod -R a+rX /results 2>/dev/null || true" EXIT
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                ca-certificates g++ make qt5-qmake qtbase5-dev qtbase5-dev-tools \
+                fonts-dejavu-core fontconfig python3
+              bash port/ci/run-r9-gui-tests.sh \
+                --build-dir /tmp/r9-gui-build \
+                --results-dir /results \
+                --jobs "${JOBS:-4}" \
+                --platform offscreen
+            '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r9-gui-tests-qt512-ubuntu2004
+          path: build/r9-gui-qt512/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  gate:
+    name: R9 GUI Qt5 Gate (5.12.8 + 5.15)
+    if: always()
+    needs: [qt515-ubuntu2404, qt512-ubuntu2004]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify both Qt 5.15 (Ubuntu 24.04) and Qt 5.12.8 (Ubuntu 20.04) passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          failed = {k: v['result'] for k, v in results.items() if v['result'] != 'success'}
+          assert not failed, failed
+          PY

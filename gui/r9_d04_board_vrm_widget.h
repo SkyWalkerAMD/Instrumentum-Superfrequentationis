@@ -102,7 +102,7 @@ private slots:
 
 private:
     struct HistoryEntry {
-        int sampleIndex;
+        int sampleIndex = 0;
         std::vector<core::s02a::VrmTelemetrySample> samples;
     };
 
@@ -419,8 +419,10 @@ private:
     QSpinBox *fanTempTolSpin_;
     QSpinBox *fanCritTolSpin_;
     QSpinBox *fanStepUpTimeSpin_;
+    QLabel *fanStepUpSpeedPctLabel_;
     QSpinBox *fanStepUpValSpin_;
     QSpinBox *fanStepDownTimeSpin_;
+    QLabel *fanStepDownSpeedPctLabel_;
     QSpinBox *fanStepDownValSpin_;
     R9SimpleCurveWidget *fanCurvePlot_;
 

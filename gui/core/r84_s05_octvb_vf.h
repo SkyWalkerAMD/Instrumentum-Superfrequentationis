@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -97,6 +98,17 @@ int s05SetNvlOcTurboRatioLimits(R8LowLevelBus &bus, bool isEcore, int cu,
                                 const std::vector<int> &coreCounts,
                                 const OcmbLimits &limits = OcmbLimits());
 
+// NVL_MEM_CFG::set_ufs_min_max_ratio (0x24d580): per-CU MSR 0x620 RMW preserving bits [63:16]
+int s05SetNvlUfsMinMaxRatio(R8LowLevelBus &bus, unsigned cpu,
+                            int minRatio, int maxRatio);
+
+// Per-core ratio limits (ELF wrratio 0x386060): OCMB 0x8000001c GET / 0x8000001d SET
+int s05WritePerCoreRatioLimits(R8LowLevelBus &bus, S05IntelGen gen, int computeUnit,
+                               const std::vector<std::uint32_t> &coreIds,
+                               const std::vector<int> &ratios,
+                               S05ExecutionMode mode = S05ExecutionMode::SafeHardwareWrite,
+                               const OcmbLimits &limits = OcmbLimits());
+
 // ---------------------------------------------------------------------------
 // 2. Bit-Exact S11.0.10 VF Offset Codec (Safe vs FaithfulElfReplay)
 // ---------------------------------------------------------------------------
@@ -162,7 +174,7 @@ S05ScrollBarAudit s05AuditOctvbScrollSafety(S05ExecutionMode mode);
 // 4. OCTVB Engine (octvb / octvb3 / octvb4 / octvb5 / OCTVB_ARL / OCTVB_NVL)
 // ---------------------------------------------------------------------------
 struct OctvbEntry {
-    int index = 0;     // 1..10 active cores (Legacy/ADL/ARL), 0..7 (NVL TRL), or core/cluster ID
+    int index = 0;     // 1..10 active cores (Legacy/ADL), 0..9 (ARL TRL), 0..7 (NVL TRL), or core/cluster ID
     int ratio = 0;     // Reference turbo ratio (from MSR 0x1AD / per-core)
     int tempA = 0;     // degC
     int binsA = 0;     // ratio offset bins
@@ -281,6 +293,9 @@ struct DieSenseModelParams {
     std::vector<double> loadCurrentWeights; // Empty => ELF 7-weight .rodata table (0x1688a10 + -0.15)
     std::vector<double> baseVidsMv;         // Optional per-row base VID (mV), indexed like currentPoints
     std::vector<std::pair<double, double>> fusedVfCurve; // Optional (freqMhz, vidMv) anchors (0x9dcb22)
+    std::vector<int> trlRatios;             // Optional MSR 0x1AD TRL ratios for per-VF-point activePcores lookup
+    bool enforceMonotonicity = true;        // Downward & upward neighbor VID monotonicity clamp
+    double targetFreqMhz = 0.0;             // Optional (>0) between-VF-point target frequency for inverse interpolation
 };
 
 // Exact ELF target_diesense::get_load_current (0x9db1c0):
@@ -334,6 +349,16 @@ struct VfCurveSweepConfig {
     double bclkMhz = 100.0;
     std::vector<int> sweepRatios;
     std::vector<int> coreIds;
+    unsigned atomSampleCpu = 0u;            // Representative E-core logical CPU (falls back to ecoreCpus[0] if 0)
+    std::vector<unsigned> pcoreCpus;        // Optional active P-core logical CPUs (enables non-target 0x22 parking)
+    std::vector<unsigned> ecoreCpus;        // Optional E-core logical CPUs (Atom sweep + E-core clamp)
+    std::vector<std::uint32_t> nvlCoreIds;  // Optional NVL physical core IDs (cid << 13) for OCMB 0x1c/0x1d routing
+    std::vector<double> granularMinusCents; // Optional per-core granular minus (cents) for 0x198 zero-freq fallback
+    int computeUnit = 0;                    // NVL compute unit (0 or 1)
+    int numComputeUnits = 1;                // NVL compute unit count (1 or 2)
+    unsigned ringCpuCu0 = 0u;               // Representative CPU for NVL CU0 UFS MSR 0x620
+    unsigned ringCpuCu1 = 1u;               // Representative CPU for NVL CU1 UFS MSR 0x620
+    std::function<int(unsigned, int &)> nvlAdcReader; // Optional NVL_ADC_READER::get_percore_voltage(cpu, mvOut)
     S05ExecutionMode mode = S05ExecutionMode::SafeHardwareWrite;
     OcmbLimits limits;
 };

@@ -609,12 +609,13 @@ private slots:
         QCOMPARE(cmdCombo->count(), 31);
         QCOMPARE(domCombo->count(), 9);
 
-        // Toggle GNR mode -> switches to GNR-SP (33 cmds, 10 domains)
+        // Toggle GNR mode -> switches to GNR-SP (33 cmds, 11 domains incl. ID_GT 0x01)
         gnrCheck->setChecked(true);
         QCOMPARE(variantCombo->currentData().toInt(),
                  static_cast<int>(R84OcmbVariant::GnrSp));
         QCOMPARE(cmdCombo->count(), 33);
-        QCOMPARE(domCombo->count(), 10);
+        QCOMPARE(domCombo->count(), 11);
+        QVERIFY(domCombo->itemText(1).contains(QStringLiteral("ID_GT")));
 
         // GNR-SP read with 13-bit InstanceID 0x201 (> 0xFF!)
         cmdEdit->setText("10");

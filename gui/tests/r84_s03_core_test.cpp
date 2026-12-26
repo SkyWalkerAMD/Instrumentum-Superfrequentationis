@@ -226,37 +226,49 @@ public:
     std::vector<std::pair<std::uint32_t, std::uint32_t>> testCmds;
     std::vector<std::pair<int, int>> perCcxWrites;
     std::vector<int> allCoreFreqWrites;
+    std::vector<std::string> callOrder;
     int perCoreCalls = 0;
     int legacyCoAllCalls = 0;
     int legacyCoPerCoreCalls = 0;
 
     R8AmdSmuReply biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) override {
         biosCmds.push_back(std::make_pair(cmd, arg));
+        callOrder.push_back("bios:" + std::to_string(cmd));
         R8AmdSmuReply r; r.transportError = transportError; r.smuStatus = nextSmuStatus; r.data = nextData; return r;
     }
     R8AmdSmuReply mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) override {
         mp1Cmds.push_back(std::make_pair(cmd, arg));
+        callOrder.push_back("mp1:" + std::to_string(cmd));
         R8AmdSmuReply r; r.transportError = transportError; r.smuStatus = nextSmuStatus; r.data = nextData; return r;
     }
     R8AmdSmuReply testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool) override {
         testCmds.push_back(std::make_pair(cmd, arg));
+        callOrder.push_back("test:" + std::to_string(cmd));
         R8AmdSmuReply r; r.transportError = transportError; r.smuStatus = nextSmuStatus; r.data = nextData; return r;
     }
     int setOcMode(bool enable) override {
         if (transportError != 0) return transportError;
-        ocEnabled = enable; ++ocModeCalls; return 0;
+        ocEnabled = enable; ++ocModeCalls;
+        callOrder.push_back(enable ? "oc_on" : "oc_off");
+        return 0;
     }
     int setOcVidMv(int mv) override {
         if (ocVidError != 0) return ocVidError;
-        lastOcVidMv = mv; return 0;
+        lastOcVidMv = mv;
+        callOrder.push_back("vid:" + std::to_string(mv));
+        return 0;
     }
     int setAllCoreFreqMhz(int mhz) override {
         if (transportError != 0) return transportError;
-        lastAllCoreMhz = mhz; allCoreFreqWrites.push_back(mhz); return 0;
+        lastAllCoreMhz = mhz; allCoreFreqWrites.push_back(mhz);
+        callOrder.push_back("all_freq:" + std::to_string(mhz));
+        return 0;
     }
     int setPerCcxFreqMhz(int ccx, int mhz) override {
         if (perCcxErrorAtCall == static_cast<int>(perCcxWrites.size()) + 1) return -EIO;
-        perCcxWrites.push_back(std::make_pair(ccx, mhz)); return 0;
+        perCcxWrites.push_back(std::make_pair(ccx, mhz));
+        callOrder.push_back("ccx" + std::to_string(ccx) + ":" + std::to_string(mhz));
+        return 0;
     }
     int setPerCoreFreqMhz(int, int, int, int) override { ++perCoreCalls; return transportError; }
     int setPboFmaxOffset(std::uint32_t offsetMhz) override { lastFmax = offsetMhz; return transportError; }
@@ -1050,9 +1062,15 @@ void testSmallClassesAndByCore() {
     tele.coreTempC[0] = 65.0f; tele.coreTempC[4] = 72.0f; tele.coreTempC[8] = 68.0f; tele.coreTempC[12] = 70.0f;
     std::string log;
     smu.perCcxWrites.clear();
+    smu.callOrder.clear();
     assert(evaluateByCoreStep(rows, powerRules, tempRules, tele, smu, log) == 0);
-    assert(smu.ocEnabled && smu.lastOcVidMv == 1150 && smu.perCcxWrites.size() == 4u);
-    assert(smu.perCcxWrites[0].second == 4900 && smu.perCcxWrites[3].second == 4650);
+    // D06-R10-06: CCX0(65C) & CCX2(68C) < 70C inherit non-temp baseline (4950/4800, 1170 mV);
+    // CCX1(72C) & CCX3(70C) hit 70C rule (4850/4650, 1150 mV); max(vid) preserves 1170 mV so CCX0 isn't undervolted!
+    assert(smu.ocEnabled && smu.lastOcVidMv == 1170 && smu.perCcxWrites.size() == 4u);
+    assert(smu.perCcxWrites[0].second == 4950 && smu.perCcxWrites[1].second == 4850 &&
+           smu.perCcxWrites[2].second == 4800 && smu.perCcxWrites[3].second == 4650);
+    // VID MUST be raised BEFORE frequency changes!
+    assert(smu.callOrder.size() >= 6u && smu.callOrder[0] == "vid:1170" && smu.callOrder[1] == "oc_on");
     assert(log.find("Loaded Cores: 4") != std::string::npos);
     assert(log.find("Power: 140w") != std::string::npos);
     assert(log.find("CCX3 Temp: 70C") != std::string::npos);
@@ -1361,6 +1379,410 @@ void testPanelActionRegistryAndDecoders() {
         threw = true;
     }
     assert(threw);
+
+    // F-03: Embedded NUL byte and hex float MUST be rejected in elapsed_sec edits!
+    std::map<std::string, std::string> nulEdits;
+    nulEdits["elapsed_sec"] = std::string("5.0\0EVIL", 8);
+    threw = false;
+    try {
+        (void)runAction("global", "r84-s03-amdvf",
+                        "{\"mode\":\"safe\",\"msr_c0010293_lo\":\"0x003208c8\",\"elapsed_sec\":10,\"worker_count\":4}",
+                        &nulEdits);
+    } catch (const std::invalid_argument &) {
+        threw = true;
+    }
+    assert(threw);
+
+    std::map<std::string, std::string> hexFloatEdits;
+    hexFloatEdits["elapsed_sec"] = "0x1.8p+1";
+    threw = false;
+    try {
+        (void)runAction("global", "r84-s03-amdvf",
+                        "{\"mode\":\"safe\",\"msr_c0010293_lo\":\"0x003208c8\",\"elapsed_sec\":10,\"worker_count\":4}",
+                        &hexFloatEdits);
+    } catch (const std::invalid_argument &) {
+        threw = true;
+    }
+    assert(threw);
+}
+
+// ============================================================================
+// Group 7: R10 Wave 2 D06 Regressions (D06-R10-01..11, BUG-LS-CPU-02/03, -20, F-03/F-08)
+// ============================================================================
+class MockSmnLowLevelBus final : public R8LowLevelBus {
+public:
+    std::map<std::uint64_t, std::uint64_t> msrs;
+    std::map<std::uint32_t, std::uint32_t> smn;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> smnWrites;
+    std::vector<std::pair<unsigned, std::pair<std::uint32_t, std::uint64_t>>> msrWrites;
+    std::vector<std::string> orderedEvents;
+    std::uint32_t lastSmnIdx = 0;
+
+    MockSmnLowLevelBus() {
+        smn[0x03b10978u] = 0x01u;
+        smn[0x03b10578u] = 0x01u;
+        smn[0x03b10970u] = 0x01u;
+        smn[0x03b10570u] = 0x01u;
+        smn[0x03b1057cu] = 0x01u;
+        smn[0x03b10a80u] = 0x01u;
+    }
+
+    int checkpoint() const override { return 0; }
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return 0; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0; return 0; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
+    int memRead(std::uint64_t, int, std::uint64_t &out) override { out = 0; return 0; }
+    int memWrite(std::uint64_t phys, int, std::uint64_t) override {
+        orderedEvents.push_back("mmio:" + std::to_string(phys));
+        return 0;
+    }
+    int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+        if (b == 0u && d == 0u && f == 0u && off == 0xfcu) {
+            const auto it = smn.find(lastSmnIdx);
+            out = (it != smn.end()) ? it->second : 0u;
+            return 0;
+        }
+        out = 0;
+        return 0;
+    }
+    int pciWrite(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t val) override {
+        if (b == 0u && d == 0u && f == 0u && off == 0xf8u) {
+            lastSmnIdx = val;
+            return 0;
+        }
+        if (b == 0u && d == 0u && f == 0u && off == 0xfcu) {
+            smn[lastSmnIdx] = val;
+            smnWrites.push_back(std::make_pair(lastSmnIdx, val));
+            // Complete mailbox writes immediately with OK=0x01
+            if (lastSmnIdx == 0x03b10928u) smn[0x03b10978u] = 0x01u;
+            else if (lastSmnIdx == 0x03b10528u) smn[0x03b10578u] = 0x01u;
+            else if (lastSmnIdx == 0x03b10924u) smn[0x03b10970u] = 0x01u;
+            else if (lastSmnIdx == 0x03b10524u) smn[0x03b10570u] = 0x01u;
+            else if (lastSmnIdx == 0x03b10530u) smn[0x03b1057cu] = 0x01u;
+            else if (lastSmnIdx == 0x03b10a20u) smn[0x03b10a80u] = 0x01u;
+            return 0;
+        }
+        return 0;
+    }
+    int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        const std::uint64_t k = (static_cast<std::uint64_t>(cpu) << 32) | reg;
+        const auto it = msrs.find(k);
+        out = (it != msrs.end()) ? it->second : 0u;
+        return 0;
+    }
+    int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
+        const std::uint64_t k = (static_cast<std::uint64_t>(cpu) << 32) | reg;
+        msrs[k] = value;
+        msrWrites.push_back(std::make_pair(cpu, std::make_pair(reg, value)));
+        orderedEvents.push_back("msr:" + std::to_string(cpu) + ":" + std::to_string(reg));
+        return 0;
+    }
+    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    R8Clock &clock() override { return clk_; }
+private:
+    MockClock clk_;
+};
+
+void testR10Wave2D06Regressions() {
+    // 1. D06-R10-01 + BUG-LS-CPU-03: encodeAmdOcVidCode & R8LiveAmdSmuTransport
+    {
+        R8AmdPlatformContext am5;
+        am5.isGranite = true;
+        am5.logicalCpus = 2u;
+        std::uint32_t vid = 0;
+        assert(encodeAmdOcVidCode(am5, 0, R84S03Mode::SafeHardwareWrite, vid) == -EINVAL);
+        // SVI3: (1250 - 245) / 5 = 201 (0xc9), NEVER raw 1250!
+        assert(encodeAmdOcVidCode(am5, 1250, R84S03Mode::SafeHardwareWrite, vid) == 0 && vid == 201u);
+        assert(encodeAmdOcVidCode(am5, 500, R84S03Mode::SafeHardwareWrite, vid) == 0 && vid == 91u); // clamped to 700 mV
+        assert(encodeAmdOcVidCode(am5, 3000, R84S03Mode::SafeHardwareWrite, vid) == 0 && vid == 431u); // clamped to 2400 mV
+
+        // SVI2 (Zen 2/3): (1550 - mv) / 6.25; Safe clamps <= 1550 mV (vid == 0, no negative underflow!)
+        R8AmdPlatformContext zen2;
+        zen2.logicalCpus = 2u;
+        assert(encodeAmdOcVidCode(zen2, 1250, R84S03Mode::SafeHardwareWrite, vid) == 0 && vid == 48u);
+        assert(encodeAmdOcVidCode(zen2, 1700, R84S03Mode::SafeHardwareWrite, vid) == 0 && vid == 0u);
+        assert(encodeAmdOcVidCode(zen2, 1700, R84S03Mode::FaithfulElfReplay, vid) == 0 &&
+               static_cast<std::int32_t>(vid) == -24); // Replay witnesses ELF underflow!
+
+        // Live transport on AM5 Granite: 0x24/0x25, 0x28(vid=201), 0x27 x 8 cores, SMU_ARG2..5 zeroed, lock_tsc!
+        MockSmnLowLevelBus bus;
+        bus.smn[0x03b10a48u] = 0xdeadbeefu; // dirty SMU_ARG2
+        bus.smn[0x03b10a54u] = 0xbaadf00du; // dirty SMU_ARG5
+        R8LiveAmdSmuTransport smu(bus, am5, R84S03Mode::SafeHardwareWrite);
+        assert(smu.setOcMode(true) == 0);
+        assert(smu.trace().size() == 1u && smu.trace()[0].cmd == 0x24u && smu.trace()[0].arg == 1u);
+        // SMU_ARG2..ARG5 explicitly zeroed!
+        assert(bus.smn[0x03b10a48u] == 0u && bus.smn[0x03b10a4cu] == 0u &&
+               bus.smn[0x03b10a50u] == 0u && bus.smn[0x03b10a54u] == 0u);
+        // lock_tsc() set bit 21 on MSR 0xC0010015 across both logical CPUs!
+        assert((bus.msrs[(UINT64_C(0) << 32) | 0xc0010015u] & (UINT64_C(1) << 21)) != 0u);
+        assert((bus.msrs[(UINT64_C(1) << 32) | 0xc0010015u] & (UINT64_C(1) << 21)) != 0u);
+
+        assert(smu.setOcVidMv(1250) == 0);
+        assert(smu.trace().back().cmd == 0x28u && smu.trace().back().arg == 201u); // SVI3 VID 201, NOT 1250!
+
+        smu.clearTrace();
+        assert(smu.setPerCcxFreqMhz(1, 5200) == 0);
+        assert(smu.trace().size() == 8u); // 8-core CCD loop!
+        for (unsigned c = 0; c < 8u; ++c) {
+            assert(smu.trace()[c].cmd == 0x27u);
+            assert(smu.trace()[c].arg == ((UINT64_C(1) << 28) | (static_cast<std::uint64_t>(c) << 20) | 5200u));
+        }
+
+        // Live transport on Zen 2 (4-core CCX loop)
+        smu.setPlatformContext(zen2);
+        smu.clearTrace();
+        assert(smu.setPerCcxFreqMhz(3, 4400) == 0); // ccd=1, localCcx=1, core=0..3
+        assert(smu.trace().size() == 4u);
+        assert(smu.trace()[0].arg == ((UINT64_C(1) << 28) | (UINT64_C(1) << 24) | 4400u));
+        assert(smu.trace()[3].arg == ((UINT64_C(1) << 28) | (UINT64_C(1) << 24) | (UINT64_C(3) << 20) | 4400u));
+
+        // Live transport on GPT/Strix Halo: 0x57+0x17, 0x5b+0x1b(vid), 0x5a+0x1a x 8, MP1 0x03b10a20/a80/a88
+        R8AmdPlatformContext gpt;
+        gpt.isGpt = true;
+        gpt.isStrixHalo = true;
+        gpt.logicalCpus = 1u;
+        smu.setPlatformContext(gpt);
+        smu.clearTrace();
+        assert(smu.setOcMode(true) == 0);
+        assert(smu.trace().size() == 2u && smu.trace()[0].cmd == 0x57u && smu.trace()[1].cmd == 0x17u);
+        assert(smu.setOcVidMv(1250) == 0);
+        assert(smu.trace().size() == 4u && smu.trace()[2].cmd == 0x5bu && smu.trace()[2].arg == 201u &&
+               smu.trace()[3].cmd == 0x1bu && smu.trace()[3].arg == 201u);
+        assert(smu.setOcMode(false) == 0);
+        assert(smu.trace().back().kind == "mp1_smu" && smu.trace().back().cmd == 0x18u);
+        // Curve Opt GPT uses 0x4c (sign-extended int64) and 0x4b
+        assert(smu.setCurveOptAllCore(-15) == 0);
+        assert(smu.trace().back().cmd == 0x4cu && smu.trace().back().arg == static_cast<std::uint64_t>(static_cast<std::int64_t>(-15)));
+    }
+
+    // 2. D06-R10-02: applySmnMailbox subpanel 1 exact switch/LUT + customCmdHex
+    {
+        MockSmu smu;
+        // customCmdHex overrides comboIdx!
+        auto st = applySmnMailbox(1, 0, "0x38", 55u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.mp1Cmds.back().first == 0x38u && smu.mp1Cmds.back().second == 55u);
+        // comboIdx 0 -> MP1 0x53 (PPT), NOT 0x00!
+        st = applySmnMailbox(1, 0x00, "", 100u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.mp1Cmds.back().first == 0x53u);
+        // comboIdx 0x0a -> TEST_SMC_MSG 0x0e with arg; 0x0b -> TEST_SMC_MSG 0x0f with arg=0
+        st = applySmnMailbox(1, 0x0a, "", 77u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.testCmds.back().first == 0x0eu && smu.testCmds.back().second == 77u);
+        st = applySmnMailbox(1, 0x0b, "", 77u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.testCmds.back().first == 0x0fu && smu.testCmds.back().second == 0u);
+        // comboIdx 0x40 -> MP1 0x6e (NOT kMp1GptOpcodeLut[0]=0x17!), 0x46 -> 0xde, 0x47 -> 0x33
+        st = applySmnMailbox(1, 0x40, "", 1u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.mp1Cmds.back().first == 0x6eu);
+        st = applySmnMailbox(1, 0x46, "", 1u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.mp1Cmds.back().first == 0xdeu);
+        st = applySmnMailbox(1, 0x47, "", 1u, false, 0, 0, 0, smu, R84S03Mode::SafeHardwareWrite);
+        assert(st.error == 0 && smu.mp1Cmds.back().first == 0x33u);
+    }
+
+    // 3. D06-R10-03: perfBiasMsrSequence (YCruncher25B4Dimm active vector, Granite Defaults/GB3, GpuPi Replay)
+    {
+        bool fl = false;
+        R8AmdPlatformContext granite; granite.isGranite = true; granite.logicalCpus = 1u;
+        R8AmdPlatformContext preZen5; preZen5.logicalCpus = 1u;
+
+        // YCruncher25B4Dimm active vector (0x77a444)
+        const auto yc = perfBiasMsrSequence(granite, PerfBiasPreset::YCruncher25B4Dimm, fl);
+        assert(fl && yc.size() == 13u);
+        assert(yc[0].msr == 0xc0011020u && yc[0].value == UINT64_C(0x4404400000620000));
+        assert(yc[5].msr == 0xc0011029u && yc[5].value == UINT64_C(0x8080050300e09003));
+        assert(yc[8].msr == 0xc001102cu && yc[8].value == UINT64_C(0x0000058c00000000));
+        assert(yc[9].msr == 0xc001102du && yc[9].value == UINT64_C(0x0000102c12280020));
+        assert(yc[10].msr == 0xc001102eu && yc[10].value == UINT64_C(0x0000000000420000));
+
+        // Granite Defaults (Wr_perf_bias_chunk 13 MSRs + 0x10e9/0x10ea) vs Pre-Zen5 Defaults (7 + 2 = 9 MSRs)
+        const auto grDef = perfBiasMsrSequence(granite, PerfBiasPreset::Defaults, fl);
+        assert(!fl && grDef.size() == 15u);
+        assert(grDef[1].msr == 0xc0011021u && grDef[1].value == UINT64_C(0x2020000000000040));
+        assert(grDef[2].msr == 0xc001102du && grDef[2].value == UINT64_C(0x0100102c00000020));
+        assert(grDef[13].msr == 0xc00110e9u && grDef[14].msr == 0xc00110eau);
+
+        const auto preDef = perfBiasMsrSequence(preZen5, PerfBiasPreset::Defaults, fl);
+        assert(!fl && preDef.size() == 9u && preDef[7].msr == 0xc00110e9u && preDef[8].msr == 0xc00110eau);
+
+        // Granite GeekBench3 dedicated 3-MSR branch
+        const auto grGb3 = perfBiasMsrSequence(granite, PerfBiasPreset::GeekBench3, fl);
+        assert(!fl && grGb3.size() == 3u);
+        assert(grGb3[0].value == UINT64_C(0x4004400010c00800));
+        assert(grGb3[1].value == UINT64_C(0x202b0c0000000040));
+        assert(grGb3[2].value == UINT64_C(0x0370000010080000));
+
+        // GpuPi Replay rbx-reuse witness
+        const auto gpSafe = perfBiasMsrSequence(granite, PerfBiasPreset::GpuPi, fl, R84S03Mode::SafeHardwareWrite);
+        const auto gpRep = perfBiasMsrSequence(granite, PerfBiasPreset::GpuPi, fl, R84S03Mode::FaithfulElfReplay);
+        assert(gpSafe[4].value == UINT64_C(0x0) && gpRep[4].value == UINT64_C(0x810202c000000000));
+        assert(gpRep[10].value == UINT64_C(0x0000102c10000020) && gpRep[12].value == UINT64_C(0x0000102c10000020));
+        MockSmnLowLevelBus pbBus;
+        MockSmu pbSmu;
+        const auto gpSt = applyPerfBiasPreset(granite, PerfBiasPreset::GpuPi, pbBus, pbSmu, R84S03Mode::FaithfulElfReplay);
+        assert(gpSt.error == 0 && gpSt.legacyQuirkWitnessed && gpSt.legacyQuirkId == "perfbias_gpupi_rbx_reuse");
+    }
+
+    // 4. D06-R10-04 + BUG-LS-CPU-02: applyAmdPState RMW [62:22], Pre-Zen5 DID=8, HWCR b21+b25 BEFORE PState
+    {
+        MockSmnLowLevelBus bus;
+        const std::uint64_t sentinelUpper = UINT64_C(0x000000014ac00000); // preserves [62:22] incl bit32 & Idd
+        bus.msrs[(UINT64_C(0) << 32) | 0xc0010064u] = sentinelUpper;
+        bus.msrs[(UINT64_C(1) << 32) | 0xc0010064u] = sentinelUpper;
+
+        R8AmdPlatformContext zen3;
+        zen3.logicalCpus = 2u;
+        AmdPStateConfig cfg;
+        cfg.pstateIndex = 0u;
+        cfg.enable = true;
+        cfg.did = 16u; // MUST be forced to DID=8 when targetFreqMhz > 0!
+        cfg.targetFreqMhz = 4000u; // 4000 / 25 = 160 = 0xa0
+        cfg.targetVidMv = 1250u;   // SVI2 (1550 - 1250) / 6.25 = 48 = 0x30
+        cfg.cpbEnable = false;
+        const auto st = applyAmdPState(zen3, cfg, bus);
+        assert(st.error == 0);
+        // Pass 1 (HWCR 0xC0010015 on CPUs 0,1) MUST happen strictly BEFORE Pass 2 (PState 0xC0010064)!
+        assert(bus.msrWrites.size() == 4u);
+        assert(bus.msrWrites[0].second.first == 0xc0010015u && bus.msrWrites[1].second.first == 0xc0010015u);
+        assert(bus.msrWrites[2].second.first == 0xc0010064u && bus.msrWrites[3].second.first == 0xc0010064u);
+        // Both bit 21 (lock_tsc) AND bit 25 (CpbDis) set!
+        assert((bus.msrWrites[0].second.second & ((UINT64_C(1) << 21) | (UINT64_C(1) << 25))) ==
+               ((UINT64_C(1) << 21) | (UINT64_C(1) << 25)));
+        // Preserved [62:22], forced DID=8, FID=0xa0, VID=0x30!
+        const std::uint64_t p0 = bus.msrs[(UINT64_C(0) << 32) | 0xc0010064u];
+        assert((p0 & UINT64_C(0x7fffffffffc00000)) == sentinelUpper);
+        assert((p0 & 0xffu) == 0xa0u);
+        assert(((p0 >> 8) & 0x3fu) == 8u);
+        assert(((p0 >> 14) & 0xffu) == 0x30u);
+    }
+
+    // 5. D06-R10-05 + D06-R10-06: Safe DVFS ordering in slip & bycore (step-up VID-first, step-down freq-first)
+    {
+        // Slip rejects >1560 mV and <800 mV (non-zero) in Safe parser, clamps & raises VID BEFORE freq!
+        SlipProfile sp;
+        sp.ccxMhz[0] = 5200; sp.ccxMhz[1] = 5100;
+        sp.voltageMv = 2000; // over 1560 -> clamped to 1560 in stepSlipGovernor!
+        sp.loadThresholdPct = 40;
+        sp.tempThresholdC = 90;
+        const auto badLines = serializeSlipProfileLines(sp, false);
+        SlipProfile outBad;
+        assert(parseSlipProfileLines(badLines, R84S03Mode::SafeHardwareWrite, outBad) == -EINVAL);
+        sp.voltageMv = 750;
+        assert(parseSlipProfileLines(serializeSlipProfileLines(sp, false), R84S03Mode::SafeHardwareWrite, outBad) == -EINVAL);
+
+        sp.voltageMv = 2000;
+        MockSmu smu;
+        bool ocActive = false;
+        assert(stepSlipGovernor(sp, 80.0f, 60.0f, smu, R84S03Mode::SafeHardwareWrite, ocActive) == 0);
+        assert(ocActive && smu.lastOcVidMv == 1560);
+        assert(smu.callOrder.size() == 4u);
+        assert(smu.callOrder[0] == "vid:1560" && smu.callOrder[1] == "oc_on" &&
+               smu.callOrder[2] == "ccx0:5200" && smu.callOrder[3] == "ccx1:5100");
+
+        // By-Core stateful step-up (VID BEFORE freq) & step-down (freq BEFORE VID)!
+        std::vector<ByCoreRuleRow> coreR;
+        assert(parseByCoreCsv("1,5200,5200,5200,5200,1350\n4,4600,4600,4600,4600,1180\n", coreR) == 0);
+        ByCoreGovernorState govState;
+        ByCoreTelemetry tele;
+        tele.coreCount = 8u;
+        tele.coreC0Pct = {90.0f, 5.0f, 5.0f, 5.0f}; // 1 loaded core -> 5200 MHz @ 1350 mV
+        std::string logOut;
+        smu.callOrder.clear();
+        assert(evaluateByCoreStep(coreR, {}, {}, tele, govState, smu, logOut) == 0);
+        assert(smu.callOrder[0] == "vid:1350" && smu.callOrder[1] == "oc_on" && smu.callOrder[2] == "ccx0:5200");
+
+        // Now step down to 4 loaded cores -> 4600 MHz @ 1180 mV: MUST drop freqs BEFORE lowering VID!
+        tele.coreC0Pct = {90.0f, 90.0f, 90.0f, 90.0f};
+        smu.callOrder.clear();
+        assert(evaluateByCoreStep(coreR, {}, {}, tele, govState, smu, logOut) == 0);
+        assert(smu.callOrder.size() == 5u);
+        assert(smu.callOrder[0] == "ccx0:4600" && smu.callOrder[3] == "ccx3:4600" &&
+               smu.callOrder[4] == "vid:1180");
+    }
+
+    // 6. D06-R10-09: applyQuadrantSkewRatios ELF floor division ccxCount / 4
+    {
+        MockSmu smu;
+        const std::array<int, 4> qMhz{{5300, 5200, 5100, 5000}};
+        // ccxCount = 10 -> q = 2: [0,1]=5300, [2,3]=5200, [4,5]=5100, [6,7,8,9]=5000
+        assert(applyQuadrantSkewRatios(qMhz, 10u, smu).error == 0);
+        assert(smu.perCcxWrites.size() == 10u);
+        assert(smu.perCcxWrites[1].second == 5300 && smu.perCcxWrites[2].second == 5200 &&
+               smu.perCcxWrites[5].second == 5100 && smu.perCcxWrites[6].second == 5000 &&
+               smu.perCcxWrites[9].second == 5000);
+        // ccxCount = 2 -> q = 0: all CCXs map to Q3 (5000)
+        smu.perCcxWrites.clear();
+        assert(applyQuadrantSkewRatios(qMhz, 2u, smu).error == 0);
+        assert(smu.perCcxWrites.size() == 2u && smu.perCcxWrites[0].second == 5000 && smu.perCcxWrites[1].second == 5000);
+    }
+
+    // 7. D06-R10-10: ClkStretchDetector 20/20 consecutive all-core window (19+1 clean+1 MUST NOT trigger!)
+    {
+        ClkStretchDetector det(R84S03Mode::SafeHardwareWrite);
+        det.start();
+        for (int i = 0; i < 19; ++i) assert(!det.ingest({98.0f, 5.200f, 5.150f}));
+        assert(!det.ingest({98.0f, 5.200f, 5.190f})); // clean sample resets streak!
+        assert(det.sampleCount() == 0u && !det.stretchDetected());
+        assert(!det.ingest({98.0f, 5.200f, 5.150f})); // only 1, NOT 20!
+        assert(det.sampleCount() == 1u && !det.stretchDetected());
+
+        // Multi-core 20/20 snapshot window
+        det.reset();
+        det.start();
+        const std::vector<ClkStretchSample> hotTick = {{50.0f, 5.2f, 5.2f}, {95.0f, 5.2f, 5.1f}};
+        const std::vector<ClkStretchSample> cleanTick = {{95.0f, 5.2f, 5.19f}, {95.0f, 5.2f, 5.18f}};
+        for (int i = 0; i < 19; ++i) assert(!det.ingestSnapshot(hotTick));
+        assert(!det.ingestSnapshot(cleanTick)); // 19/20 -> window resets without triggering!
+        assert(!det.stretchDetected() && det.windowTickCount() == 0u);
+        for (int i = 0; i < 19; ++i) assert(!det.ingestSnapshot(hotTick));
+        assert(det.ingestSnapshot(hotTick)); // 20/20 consecutive -> triggers!
+        assert(det.stretchDetected() && det.state() == ClkStretchDetector::State::Complete);
+    }
+
+    // 8. D06-R10-11: lock_tsc() before FCH BCLK read(0) and apply(0)
+    {
+        MockSmnLowLevelBus bus;
+        assert(applyFchBclk(0, 101.0, 100.0, bus, nullptr, nullptr, R84S03Mode::SafeHardwareWrite, 2u).error == 0);
+        assert(!bus.orderedEvents.empty() && bus.orderedEvents[0] == "msr:0:3221291029"); // 0xc0010015
+        assert((bus.msrs[(UINT64_C(0) << 32) | 0xc0010015u] & (UINT64_C(1) << 21)) != 0u);
+        assert((bus.msrs[(UINT64_C(1) << 32) | 0xc0010015u] & (UINT64_C(1) << 21)) != 0u);
+    }
+
+    // 9. R10-D0708-20: applyPerCcxOcLimits Fields 5 & 6 (Fmax 0x6d/0x70 & FIT Scalar 0x2f/0x5b)
+    {
+        MockSmu smu;
+        PerCcxOcLimitsRequest req;
+        req.hasFmax = true; req.fmaxMhz = 200u;
+        req.hasScalar = true; req.scalar = 10u;
+
+        // AM5 / Shimada: MP1(0x70, 200) + MP1(0x5b, 10)
+        R8AmdPlatformContext shimada; shimada.isShimada = true;
+        assert(applyPerCcxOcLimits(shimada, req, smu).error == 0);
+        assert(smu.mp1Cmds.size() == 2u && smu.biosCmds.empty());
+        assert(smu.mp1Cmds[0].first == 0x70u && smu.mp1Cmds[0].second == 200u);
+        assert(smu.mp1Cmds[1].first == 0x5bu && smu.mp1Cmds[1].second == 10u);
+
+        // Legacy AM4: MP1(0x6d, 200) + biosSmuCmd(0x2f, 10)
+        smu.mp1Cmds.clear(); smu.biosCmds.clear();
+        R8AmdPlatformContext legacy;
+        assert(applyPerCcxOcLimits(legacy, req, smu).error == 0);
+        assert(smu.mp1Cmds.size() == 1u && smu.mp1Cmds[0].first == 0x6du && smu.mp1Cmds[0].second == 200u);
+        assert(smu.biosCmds.size() == 1u && smu.biosCmds[0].first == 0x2fu && smu.biosCmds[0].second == 10u);
+
+        // GPT/Strix Halo: skips Field 5 (Fmax), still sends Field 6 via biosSmuCmd(0x2f)
+        smu.mp1Cmds.clear(); smu.biosCmds.clear();
+        R8AmdPlatformContext gpt; gpt.isGpt = true;
+        assert(applyPerCcxOcLimits(gpt, req, smu).error == 0);
+        assert(smu.mp1Cmds.empty() && smu.biosCmds.size() == 1u && smu.biosCmds[0].first == 0x2fu);
+    }
+
+    // 10. F-08: parseByCoreCsv rejects trailing comma, garbage tokens, and embedded NUL
+    {
+        std::vector<ByCoreRuleRow> out;
+        assert(parseByCoreCsv("4,5200,5200,5100,5100,1250,\n", out) == -EINVAL);
+        assert(parseByCoreCsv("4,5200,5200,5100,5100,1250,garbage\n", out) == -EINVAL);
+        assert(parseByCoreCsv(std::string("4,5200,5200,5100,5100,1250\0extra", 32), out) == -EINVAL);
+    }
 }
 
 } // namespace
@@ -1372,6 +1794,7 @@ int main() {
     testSmallClassesAndByCore();
     testXfrSimAndAmdVf();
     testPanelActionRegistryAndDecoders();
-    std::cout << "r84_s03_core_test: 6 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions)\n";
+    testR10Wave2D06Regressions();
+    std::cout << "r84_s03_core_test: 7 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10 Wave 2 regressions)\n";
     return 0;
 }

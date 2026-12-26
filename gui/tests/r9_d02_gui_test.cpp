@@ -170,35 +170,47 @@ public:
     }
 };
 
-// Builds a deterministic SVI CSV sample train containing one valid packet
-// (start bit = 1, 8-bit reg, 8-bit data, 3-bit CRC on rising SVC edges).
+// Builds a deterministic 3-wire SVI3 CSV sample train containing one valid Write packet
+// (bit 2 = SVC clock, bit 0 = SVD data, bit 1 = SVT ack/telemetry):
+// 0->1 Start bit, 8-bit Write Cmd (type=2), 8-bit reg, 8-bit data, 3-bit CRC, 2-bit Endpacket,
+// followed by SVT Slave Ack + Completed Ack (1).
 QString makeValidSviCsv(std::uint8_t regIdx, std::uint8_t dataVal, std::uint8_t crc3) {
     auto mirror = [](std::uint8_t v, int bits) -> std::uint8_t {
-        std::uint8_t out = 0;
+        unsigned out = 0u;
+        unsigned cur = static_cast<unsigned>(v);
         for (int i = 0; i < bits; ++i) {
-            out = static_cast<std::uint8_t>((out << 1) | (v & 1u));
-            v = static_cast<std::uint8_t>(v >> 1);
+            out = (out << 1u) | (cur & 1u);
+            cur >>= 1u;
         }
-        return out;
+        return static_cast<std::uint8_t>(out & 0xFFu);
     };
 
+    const std::uint8_t wireCmd = static_cast<std::uint8_t>(mirror(2u, 3) << 2u); // Write Cmd
     const std::uint8_t wireReg = mirror(regIdx, 8);
     const std::uint8_t wireData = mirror(dataVal, 8);
     const std::uint8_t wireCrc = mirror(crc3, 3);
+    const std::uint8_t wireEnd = mirror(1u, 2);
+    const std::uint8_t wireAck = mirror(1u, 2); // Completed Ack
 
-    std::vector<int> bits;
-    bits.push_back(1); // start bit
-    for (int i = 0; i < 8; ++i) bits.push_back((wireReg >> i) & 1);
-    for (int i = 0; i < 8; ++i) bits.push_back((wireData >> i) & 1);
-    for (int i = 0; i < 3; ++i) bits.push_back((wireCrc >> i) & 1);
+    QString csv;
+    auto pushClk = [&](int svd, int svt) {
+        const int low = (svd & 1) | ((svt & 1) << 1);
+        const int high = low | 4; // SVC = bit 2
+        csv += QString::number(low) + QStringLiteral(",\n");
+        csv += QString::number(high) + QStringLiteral(",\n");
+    };
 
-    QString csv = QStringLiteral("0,\n");
-    for (std::size_t i = 0; i < bits.size(); ++i) {
-        const int svd = bits[i] & 1;
-        // SVC=0 followed by rising edge SVC=1 with SVD=svd
-        csv += QString::number(svd) + QStringLiteral(",\n");
-        csv += QString::number(2 | svd) + QStringLiteral(",\n");
-    }
+    pushClk(0, 1);
+    pushClk(1, 1); // Start bit
+    for (int i = 0; i < 8; ++i) pushClk((wireCmd >> i) & 1, 1);
+    for (int i = 0; i < 8; ++i) pushClk((wireReg >> i) & 1, 1);
+    for (int i = 0; i < 8; ++i) pushClk((wireData >> i) & 1, 1);
+    for (int i = 0; i < 3; ++i) pushClk((wireCrc >> i) & 1, 1);
+    for (int i = 0; i < 2; ++i) pushClk((wireEnd >> i) & 1, 1);
+    pushClk(0, 0);
+    pushClk(0, 0); // Slave Ack
+    pushClk(0, wireAck & 1);
+    pushClk(0, (wireAck >> 1) & 1);
     return csv;
 }
 
@@ -448,12 +460,24 @@ void R9D02GuiTest::testCryoCoolerHostPortsTelemetryGatedWritesResetAndOffline() 
     QCOMPARE(confirmCount, 2u); // Confirm hook NOT invoked on invalid input
     QCOMPARE(cryo->sentCmds.size(), static_cast<std::size_t>(0u));
 
-    // 5. Valid custom apply confirmed -> 9 write frames sent
+    // 5. Valid custom apply confirmed -> 9 write frames sent (D02-05: SetPowerLevel 0x1D LAST!)
     host.innerWidget()->settingLineEdit(0)->setText(QStringLiteral("128"));
     QCOMPARE(host.applySettingsWithConfirm(), 0);
     QCOMPARE(confirmCount, 3u);
     QCOMPARE(cryo->sentCmds.size(), static_cast<std::size_t>(9u));
-    QCOMPARE(cryo->sentCmds[0], static_cast<std::uint8_t>(R8CryoCmd::SetPowerLevel));
+    QCOMPARE(cryo->sentCmds[0], static_cast<std::uint8_t>(R8CryoCmd::SetSetpointOffset));
+    QCOMPARE(cryo->sentCmds[8], static_cast<std::uint8_t>(R8CryoCmd::SetPowerLevel));
+
+    // W-04 regression: setSuppressDialogs(false) preserves env-var suppression when OCTOOL_SUPPRESS_DIALOGS=1.
+    {
+        const QByteArray prevEnv = qgetenv("OCTOOL_SUPPRESS_DIALOGS");
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        host.setSuppressDialogs(false);
+        QVERIFY(r9DialogsSuppressed(false));
+        if (prevEnv.isEmpty()) qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+        else qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
+        host.setSuppressDialogs(true);
+    }
 
     // 5b. Unregulated preset apply confirmed -> 9 preset write frames sent
     cryo->sentCmds.clear();
@@ -596,6 +620,9 @@ void R9D02GuiTest::testSerialMonitorHostPortsGatedSendRecordSviSlewAndExport() {
     QCOMPARE(slewLive.samples[0].rawCode, static_cast<double>(0x1234u));
     QCOMPARE(slewLive.samples[1].rawCode, static_cast<double>(0xABCDu));
     QCOMPARE(host.slewCurveWidget()->seriesCount(), 1);
+    // W-01 regression: R9SimpleCurveWidget has Q_OBJECT and supports qobject_cast.
+    QObject *curveObj = host.slewCurveWidget();
+    QVERIFY(qobject_cast<R9SimpleCurveWidget *>(curveObj) == host.slewCurveWidget());
     const QPixmap plotShot = host.slewCurveWidget()->grab();
     QVERIFY(!plotShot.isNull() && plotShot.width() > 0 && plotShot.height() > 0);
     QVERIFY(host.slewCurveWidget()->paintCount() >= 1u);
@@ -621,16 +648,20 @@ void R9D02GuiTest::testSerialMonitorHostPortsGatedSendRecordSviSlewAndExport() {
     // Empty SVI input safely returns -ENODATA
     QCOMPARE(offHost.decodeOfflineSviCsv(QString()).error, -ENODATA);
 
-    // Valid SVI packet decoded offline from file
-    const QString sviCsv = makeValidSviCsv(0x1Au, 0x5Cu, 0x05u);
+    // Valid SVI3 Write packet decoded offline from file (with reg name & real SVT Ack)
+    const QString sviCsv = makeValidSviCsv(0x27u, 0x5Cu, 0x05u);
     const QString sviPath = tmpDir.filePath(QStringLiteral("decode.csv"));
     QVERIFY(writeTextFile(sviPath, sviCsv));
     QVERIFY(offHost.loadOfflineSviFile(sviPath, &err));
     QCOMPARE(offHost.lastSviResult().error, 0);
     QCOMPARE(offHost.lastSviResult().packets.size(), static_cast<std::size_t>(1u));
-    QCOMPARE(offHost.lastSviResult().packets[0].regIndex, static_cast<std::uint8_t>(0x1Au));
+    QCOMPARE(offHost.lastSviResult().packets[0].regIndex, static_cast<std::uint8_t>(0x27u));
+    QCOMPARE(QString::fromStdString(offHost.lastSviResult().packets[0].regName), QStringLiteral("OCP_THRESH"));
     QCOMPARE(offHost.lastSviResult().packets[0].data, static_cast<std::uint8_t>(0x5Cu));
     QCOMPARE(offHost.lastSviResult().packets[0].crc, static_cast<std::uint8_t>(0x05u));
+    QVERIFY(offHost.lastSviResult().packets[0].slaveAck);
+    QCOMPARE(QString::fromStdString(offHost.lastSviResult().packets[0].ackStatus),
+             QStringLiteral("Completed Ack"));
 
     // Offline Slew Rate JSON capture
     const QString slewJsonPath = tmpDir.filePath(QStringLiteral("slew_capture.json"));

@@ -144,6 +144,7 @@ R9D03RwDebugPanel::R9D03RwDebugPanel(const R9PanelLiveContext &ctx, QWidget *par
       pciDevices_() {
     setObjectName(QStringLiteral("r9D03RwDebugPanel"));
     setWindowTitle(QStringLiteral("Low-Level RW Debug Suite (D03)"));
+    ctx_.suppressDialogs = ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
 
     auto *root = new QVBoxLayout(this);
 
@@ -261,7 +262,7 @@ void R9D03RwDebugPanel::closeEvent(QCloseEvent *event) {
 }
 
 void R9D03RwDebugPanel::setSuppressDialogs(bool suppress) {
-    ctx_.suppressDialogs = suppress;
+    ctx_.suppressDialogs = suppress || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
 }
 
 void R9D03RwDebugPanel::setConfirmHook(R9ConfirmHook hook) {

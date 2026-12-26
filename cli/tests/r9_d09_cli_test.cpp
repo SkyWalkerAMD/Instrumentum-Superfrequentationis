@@ -75,6 +75,7 @@ private:
 class MockD09Hardware final : public HardwareBackend {
 public:
     bool octvbSupported = true;
+    bool mockIsArl = false;
     std::uint32_t ocmbMisc18 = 0u;
     std::uint32_t ocmbPerCore14 = 0u;
     std::uint32_t ocmbBclkKhz = 100250u;
@@ -89,6 +90,7 @@ public:
     std::map<std::uint32_t, std::uint32_t> legacyVfPoints;
     std::map<std::uint32_t, std::uint32_t> nvlVfPoints;
     std::map<std::uint32_t, std::uint32_t> nvlTurboLimits;
+    std::map<std::pair<unsigned, std::uint32_t>, std::uint32_t> perCoreRatioLimits;
 
     std::map<std::uint32_t, std::uint32_t> pcodeData;
     std::uint32_t lastPcodeCmd = 0u;
@@ -242,7 +244,31 @@ private:
             lastOcmbDataLo = dataLo;
             return;
         }
+        if (op == 0x1cu) {
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            const auto it = perCoreRatioLimits.find(std::make_pair(cpu, cid));
+            lastOcmbDataLo = (it == perCoreRatioLimits.end()) ? 0u : it->second;
+            return;
+        }
+        if (op == 0x1du) {
+            const std::uint32_t cid = (cmdHi >> 13) & 0x1fffu;
+            perCoreRatioLimits[std::make_pair(cpu, cid)] = dataLo;
+            lastOcmbDataLo = dataLo;
+            return;
+        }
         if (op == 0x24u) {
+            if (mockIsArl && ((cmdHi & 0x00001100u) == 0x00000100u || (cmdHi & 0x00001100u) == 0x00001100u)) {
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                const auto it = arlOctvb.find((1u << 24) | (isB << 16) | id);
+                if (it != arlOctvb.end()) { lastOcmbDataLo = it->second; return; }
+                if (cmdHi == 0x80000124u && arlOctvb.empty()) {
+                    lastOcmbStatus = octvbSupported ? 0u : 1u;
+                    return;
+                }
+                lastOcmbStatus = 1u;
+                return;
+            }
             if (cmdHi == 0x80000124u) {
                 if (!octvbSupported) {
                     lastOcmbStatus = 1u;
@@ -290,6 +316,13 @@ private:
             return;
         }
         if (op == 0x25u) {
+            if (mockIsArl) {
+                const std::uint32_t isTrl = (cmdHi & 0x00000100u) ? 1u : 0u;
+                const std::uint32_t isB = (cmdHi & 0x00001000u) ? 1u : 0u;
+                const std::uint32_t id = (cmdHi >> 16) & 0xffu;
+                arlOctvb[(isTrl << 24) | (isB << 16) | id] = dataLo;
+                return;
+            }
             if ((cmdHi & 0x04000000u) != 0u) {
                 const std::uint32_t cu = (cmdHi & 0x00200000u) ? 1u : 0u;
                 const std::uint32_t isB = (cmdHi & 0x10000000u) ? 1u : 0u;
@@ -587,6 +620,55 @@ void testOctvbReadWriteBoost() {
             "--kind", "plus1", "--bclk-mhz", "100", "--trl-ratios", "50,50"
         });
         assert(cmlNo.code == 3 && cmlNo.json.at("error").text == std::to_string(-ENOTSUP));
+
+        // R10 Regressions: D09-R10-01 (ARL 0-based slot 0), D09-R10-02 (ADL Core 0 read),
+        // D09-R10-05 (NVL boost preserves live coreCounts + writes newPerCoreRatios!)
+        {
+            MockD09Hardware arlHw;
+            arlHw.mockIsArl = true;
+            const RunOut arlWr = runCmd(arlHw, {
+                "r9-octvb-vf", "octvb-write", "--apply", "--gen", "arl",
+                "--rows", "70:1:90:1;72:1:92:2"
+            });
+            assert(arlWr.code == 0);
+            assert(arlHw.arlOctvb.count((1u << 24) | (0u << 16) | 0u) == 1u); // Slot 0 written!
+            assert(arlHw.arlOctvb.count((1u << 24) | (0u << 16) | 1u) == 1u); // Slot 1 written!
+            const RunOut arlRd = runCmd(arlHw, {"r9-octvb-vf", "octvb-read", "--gen", "arl"});
+            assert(arlRd.code == 0);
+            const Json &arlEnts = arlRd.json.at("data").at("entries");
+            assert(arlEnts.items.size() == 2u);
+            assert(arlEnts.items[0].at("index").text == "0" && arlEnts.items[0].at("temp_a").text == "70");
+            assert(arlEnts.items[1].at("index").text == "1" && arlEnts.items[1].at("bins_b").text == "2");
+
+            // D09-R10-02: ADL Core 0 (--selector 1) reads 0x80000024, distinct from TRL 1C (0x80000124)
+            hw.legacyOctvb[(0u << 8) | 1u] = (2u << 24) | (99u << 16) | (88u << 8) | 2u; // TRL 1C
+            hw.legacyOctvb[(0u << 8) | 0u] = (1u << 24) | (91u << 16) | (73u << 8) | 1u; // Core 0
+            const RunOut adlC0 = runCmd(hw, {"r9-octvb-vf", "octvb-read", "--gen", "adl", "--selector", "1"});
+            assert(adlC0.code == 0);
+            assert(adlC0.json.at("data").at("entries").items.size() == 1u);
+            assert(adlC0.json.at("data").at("entries").items[0].at("index").text == "0");
+            assert(adlC0.json.at("data").at("entries").items[0].at("temp_a").text == "73");
+
+            // D09-R10-05: NVL octvb-boost preserves live non-sequential coreCounts even with --trl-ratios
+            // AND writes plan.newPerCoreRatios to per-core ratio limits!
+            static const std::uint32_t kNonSeq[8] = {1u, 2u, 4u, 6u, 8u, 10u, 12u, 16u};
+            for (std::uint32_t s = 0u; s < 8u; ++s) {
+                hw.nvlTurboLimits[(0u << 16) | (1u << 8) | s] = (kNonSeq[s] << 8) | (56u - (s / 2u));
+            }
+            hw.perCoreRatioLimits.clear();
+            const RunOut nvlB = runCmd(hw, {
+                "r9-octvb-vf", "octvb-boost", "--apply", "--gen", "nvl", "--cu", "1",
+                "--kind", "plus2", "--bclk-mhz", "100",
+                "--trl-ratios", "56,56,54,54", "--percore-ratios", "56,55,54,53",
+                "--nvl-core-ids", "0x10,0x11,0x12,0x13"
+            });
+            assert(nvlB.code == 0);
+            for (std::uint32_t s = 0u; s < 8u; ++s) {
+                assert(((hw.nvlTurboLimits[(0u << 16) | (1u << 8) | s] >> 8) & 0xffu) == kNonSeq[s]);
+            }
+            assert((hw.perCoreRatioLimits[std::make_pair(0u, 0x10u)] & 0xffu) == 58u);
+            assert((hw.perCoreRatioLimits[std::make_pair(0u, 0x13u)] & 0xffu) == 55u);
+        }
     }
 
     // 5. Offline --capture FILE for octvb-read, octvb-write, octvb-boost (zero hardware access!)

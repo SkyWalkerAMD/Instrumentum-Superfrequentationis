@@ -653,7 +653,7 @@ void testIntelCtl6AllR8DiffsAndHazards() {
     MockPrimer primer;
 
     const std::uint64_t mchbar = 0xfed10000ULL;
-    bus.mmio[mchbar + 0x5848u] = 0x26ULL; // SA PLL status -> ratio 38
+    bus.mmio[mchbar + 0x5848u] = (UINT64_C(38) << 56) | (UINT64_C(24) << 24); // SA PLL status -> SAF=38, SA=24
     bus.msrs[{0u, 0x1adu}] = 0x3434343434343434ULL;
     bus.msrs[{0u, 0x650u}] = 0x2a2a2a2a2a2a2a2aULL;
 
@@ -679,7 +679,7 @@ void testIntelCtl6AllR8DiffsAndHazards() {
     assert(std::fabs(clkgen.step - 0.1f) < 1e-5f);
     assert(ctl.xocConnectCount() == 1u);
     assert(ctl.isMaximusOrVzedc());
-    assert(ctl.lastSaPllStatus() == 0x26ULL);
+    assert(ctl.lastSaPllStatus() == ((UINT64_C(38) << 56) | (UINT64_C(24) << 24)));
     assert(ctl.leftPanel().safRatio == "38");
 
     // R8 #2: on_dynamic_clicked (SET_DYNAMIC_FREQ(1) + 100ms + 0x8040001e + bounded polls + trailing read)
@@ -1061,9 +1061,9 @@ void testGroupCControlsAndWorkers() {
         assert(bus.ocmbWrites[5].first == (0x80001124u | (2u << 16)));
     }
 
-    // --- intel_ctl5 (Granite Rapids-SP: 180 settings + exact 0x7aa binary .pro Q18) ---
+    // --- intel_ctl5 (Granite Rapids-SP: 192 settings + exact 0x7aa binary .pro Q18) ---
     const auto &gnrCat = intelCtl5Domain2Catalog();
-    assert(gnrCat.size() == 180u);
+    assert(gnrCat.size() == 192u);
     assert(std::string(gnrCat.front().name) == "PL1");
     assert(std::string(gnrCat.back().name) == "SST_CLOS_CONFIG_3 MAX");
     assert(intelCtl5VoltageDomains().size() == 10u);
@@ -1071,9 +1071,9 @@ void testGroupCControlsAndWorkers() {
     IntelCtl5Controller ctl5(topo, 0xfed20000ULL);
     assert(ctl5.onWriteSetting(bus, 0u, "500").error == 0);   // MSR 0x610 PL1
     assert(ctl5.onWriteSetting(bus, 3u, "300").error == 0);   // OCMB ICCMAX
-    assert(ctl5.onWriteSetting(bus, 24u, "450").error == 0);  // PCI32 PKG_PWR_LIM_1
-    assert(ctl5.onWriteSetting(bus, 179u, "48").error == 0);  // MMIO64 SST_CLOS_CONFIG_3 MAX
-    assert(ctl5.onWriteSetting(bus, 180u, "1").error == -EINVAL); // OOB setting index
+    assert(ctl5.onWriteSetting(bus, 34u, "450").error == 0);  // PCI32 0x178 PKG_PWR_LIM_1
+    assert(ctl5.onWriteSetting(bus, 191u, "48").error == 0);  // MMIO64 SST_CLOS_CONFIG_3 MAX
+    assert(ctl5.onWriteSetting(bus, 192u, "1").error == -EINVAL); // OOB setting index
 
     // GNR-SP Water Preset: "698"/"696" only, NOT "674"
     env.brand = "Xeon 696X";
@@ -1315,7 +1315,7 @@ void testDeepReaD07AndDelta46Regressions() {
         assert(bus.ocmbWrites.size() == 2u);
         assert(bus.ocmbWrites[0].first == nvlGet1c);
         assert(bus.ocmbWrites[1].first == nvlSet1d);
-        assert(bus.ocmbWrites[1].second == 0x00003a37u); // preserves byte 1, sets byte 0 = 55
+        assert(bus.ocmbWrites[1].second == 0x00000037u); // BUG-LS-CPU-04: NVL writes [31:8]=0, byte 0 = 55!
 
         // ARL / non-NVL core 3 -> WrmsrTx/RdmsrTx on cpu == 3 (NOT cpu == 0!)
         bus.ocmbWrites.clear();
@@ -1357,28 +1357,38 @@ void testDeepReaD07AndDelta46Regressions() {
         assert(ocmbOpCount >= 4u); // GET write/read + SET write/read
     }
 
-    // 3. D07-BUG-3: IntelCtl3Controller::onApplyVLimits uses OCMB 0x80000028 (GET) / 0x80000029 (SET)
-    //    preserving upper byte [31:24] (old & 0xff000000u) with exact cvttsd2si truncation (1620mV -> 0x67a)!
+    // 3. D07-BUG-3 + R10-D0708-05: IntelCtl3Controller::onApplyVLimits uses exact ARL hardware domains
+    //    {0 (per-core), 1 (GT), 2 (Ring), 4 (SA), 6 (MemSS), 7 (NGU)} — NEVER dense 0..6 (domains 3 & 5 skipped)!
     {
         MockLowLevelBus bus;
-        for (unsigned dom = 0u; dom < 7u; ++dom) {
+        for (unsigned dom : {0u, 1u, 2u, 4u, 6u, 7u}) {
             bus.ocmbReadData[0x80000028u | (dom << 8)] = 0xaa000123u;
         }
         IntelCtl3Controller ctl3(topo, 0xfed10000ULL);
         const std::array<std::uint32_t, 7> vlims{{1620u, 1620u, 1300u, 1200u, 1150u, 1100u, 1400u}};
         const auto st = ctl3.onApplyVLimits(bus, vlims);
         assert(st.error == 0);
-        assert(bus.ocmbWrites.size() == 14u); // 7 x (GET + SET)
-        for (unsigned dom = 0u; dom < 7u; ++dom) {
-            assert(bus.ocmbWrites[dom * 2u].first == (0x80000028u | (dom << 8)));
-            assert(bus.ocmbWrites[dom * 2u + 1u].first == (0x80000029u | (dom << 8)));
-            assert((bus.ocmbWrites[dom * 2u + 1u].second & 0xff000000u) == 0xaa000000u);
+        // 6 cores (domain 0) + 5 global domains {1, 2, 4, 6, 7} = 11 GET+SET pairs = 22 writes
+        assert(bus.ocmbWrites.size() == 22u);
+        std::set<std::uint32_t> writtenSetCmds;
+        for (const auto &w : bus.ocmbWrites) {
+            if ((w.first & 0xffu) == 0x29u) writtenSetCmds.insert(w.first);
         }
-        // 1620 mV -> int(1620.0 / 0.9766129) = 1658 = 0x67a (exact ELF cvttsd2si!)
+        assert(writtenSetCmds.count(0x80000029u) == 1u);
+        assert(writtenSetCmds.count(0x80000129u) == 1u);
+        assert(writtenSetCmds.count(0x80000229u) == 1u);
+        assert(writtenSetCmds.count(0x80000329u) == 0u); // Domain 3 NEVER written!
+        assert(writtenSetCmds.count(0x80000429u) == 1u); // SA = domain 4!
+        assert(writtenSetCmds.count(0x80000529u) == 0u); // Domain 5 NEVER written!
+        assert(writtenSetCmds.count(0x80000629u) == 1u); // MemSS = domain 6!
+        assert(writtenSetCmds.count(0x80000729u) == 1u); // NGU = domain 7!
+        // Core 0 (P-core): 1620 mV -> 0x67a; Core 4 (E-core): 1400 mV -> int(1400/0.9766129) = 1433 = 0x599
         assert(bus.ocmbWrites[1].second == 0xaa00067au);
-        assert(bus.ocmbWrites[3].second == 0xaa00067au);
-        // 1200 mV -> int(1200.0 / 0.9766129) = 1228 = 0x4cc
-        assert(bus.ocmbWrites[7].second == 0xaa0004ccu);
+        assert(bus.ocmbWrites[9].second == 0xaa000599u);
+        // Domain 4 (SA = vlims[3] = 1200 mV -> 0x4cc) is at index 16/17
+        assert(bus.ocmbWrites[16].first == 0x80000428u);
+        assert(bus.ocmbWrites[17].first == 0x80000429u);
+        assert(bus.ocmbWrites[17].second == 0xaa0004ccu);
     }
 
     // 4. D07-BUG-4: setNguRatio ARL path sends PCode READ 0x80000022 (NOT WRITE 0x80000122) + delayUs(1000)!
@@ -1500,6 +1510,345 @@ void testDeepReaD07AndDelta46Regressions() {
     }
 }
 
+// ============================================================================
+// Test 10: R10 Wave 2 Regressions (R10-D0708-01..11 + BUG-LS-CPU-04)
+// ============================================================================
+void testR10Wave2D0708Fixes() {
+    const R8CoreTopology topo = makeSampleTopology(2u);
+
+    // 1. R10-D0708-01: IntelCtl6BinaryProfile exact 0x18f2 wire offsets & non-destructive RMW onLoadProfile
+    {
+        IntelCtl6BinaryProfile p;
+        p.reservedHeader[0] = 0x5au;
+        p.cpuBclkMhz = 101.25f;
+        p.socBclkMhz = 100.50f;
+        p.pcieBclkMhz = 99.75f;
+        p.gtOcmb110 = 0x0012341eu;
+        p.memssOcmb610 = 0x00000024u; // low-byte only -> onLoadProfile MUST RMW & preserve [31:8]!
+        p.safOcmb710 = 0x00567822u;
+        p.npuOcmb810 = 0x0002661cu;
+        p.nguRatio = 35u;
+        p.ccd0PTrl = {{58, 57, 56, 55, 54, 53, 52, 51}};
+        p.ccd0PCounts = {{1, 2, 3, 4, 6, 8, 10, 12}};
+        p.ocmb0014 = 0x0000000cu;
+        p.ocmb0018 = 0x0000003au;
+        p.ocmb0016 = 0x800003ffu;
+        p.ocmb001a = 0x00000040u;
+        p.ocmb0020 = 0x00000001u;
+        p.ufsCcd0Max = 44u;
+        p.ufsCcd1Max = 42u;
+        p.ufsCcd0Min = 24u;
+        p.ufsCcd1Min = 22u;
+        p.flags = 1u;
+        p.octvbPTrl[0] = {91, 2, 101, 4};
+        p.octvbPerCore[1] = {88, 3, 98, 5};
+        p.octvbETrl[2] = {85, 1, 95, 2};
+        p.octvbEPerCore[3] = {82, 2, 92, 4};
+
+        const auto wire = serializeIntelCtl6Profile(p);
+        assert(wire.size() == kIntelCtl6ProfileBytes);
+        // Verify exact wire offsets per ELF 0x62aa80/0x62d720:
+        assert(wire[0x0000u] == 0x5au);
+        assert(static_cast<std::uint16_t>(wire[0x0020u] | (wire[0x0021u] << 8)) == 10125u); // u16*100
+        assert(static_cast<std::uint16_t>(wire[0x0022u] | (wire[0x0023u] << 8)) == 10050u);
+        assert(static_cast<std::uint16_t>(wire[0x0024u] | (wire[0x0025u] << 8)) == 9975u);
+        assert(wire[0x1626u] == 0x1eu && wire[0x1627u] == 0x34u && wire[0x1628u] == 0x12u); // gtOcmb110
+        assert(wire[0x1637u] == 35u); // nguRatio
+        assert(wire[0x1640u + 7u] == 12u); // ccd0PCounts[7]
+        assert(wire[0x1678u] == 0x0cu && wire[0x167cu] == 0x3au && wire[0x1680u] == 0xffu); // 5 OCMB flags
+        assert(wire[0x168eu] == 44u && wire[0x168fu] == 42u && wire[0x1690u] == 24u && wire[0x1691u] == 22u);
+        // SoA planar OCTVB layout check:
+        assert(wire[0x16b2u] == 91u && wire[0x16bau] == 2u && wire[0x16c2u] == 101u && wire[0x16cau] == 4u);
+        assert(wire[0x16d2u + 1u] == 88u && wire[0x1712u + 1u] == 3u && wire[0x1752u + 1u] == 98u && wire[0x1792u + 1u] == 5u);
+        assert(wire[0x17d2u + 2u] == 85u && wire[0x17dau + 2u] == 1u);
+        assert(wire[0x17f2u + 3u] == 82u && wire[0x1832u + 3u] == 2u);
+
+        MockLowLevelBus bus;
+        MockProfileStore store;
+        store.files["r10_nvl.pro"] = wire;
+        bus.ocmbReadData[0x80000610u] = 0x000abc00u; // live MemSS VID bits [31:8] MUST survive!
+
+        IntelCtl6Deps deps;
+        deps.bus = &bus;
+        deps.profileStore = &store;
+        IntelCtl6Controller ctl(topo, 0xfed10000ULL);
+        IntelCtl6BinaryProfile dec;
+        assert(ctl.onLoadProfile(deps, "r10_nvl.pro", dec).error == 0);
+        assert(nearDouble(dec.cpuBclkMhz, 101.25));
+        assert(dec.gtOcmb110 == 0x0012341eu && dec.safOcmb710 == 0x00567822u);
+        assert(dec.octvbEPerCore[3].temp1C == 92 && dec.octvbEPerCore[3].ratio1 == 4);
+
+        // Verify Wr1AD(0x23) pre-drop, RMW on 0x80000611 preserving 0x000abc00, full write on 0x80000111, and internal BCLK 0x80000023
+        bool sawPreDrop1ad = false, sawRmwMemss = false, sawFullGt = false, sawFlag19 = false, sawIntBclk = false;
+        for (const auto &op : bus.trace) {
+            if (op.kind == "msr_w" && op.addr == 0x1adu && op.value == 0x2323232323232323ULL) sawPreDrop1ad = true;
+        }
+        for (const auto &w : bus.ocmbWrites) {
+            if (w.first == 0x80000611u && w.second == 0x000abc24u) sawRmwMemss = true;
+            if (w.first == 0x80000111u && w.second == 0x0012341eu) sawFullGt = true;
+            if (w.first == 0x80000019u && w.second == 0x0000003au) sawFlag19 = true;
+            if (w.first == 0x80000023u && (w.second & 0x1fffffu) == 101250u) sawIntBclk = true;
+        }
+        assert(sawPreDrop1ad && sawRmwMemss && sawFullGt && sawFlag19 && sawIntBclk);
+    }
+
+    // 2. R10-D0708-02 & -11b: IntelCtl5 192-entry catalog, real PCI/TPMI offsets, case 0x11 Safe break, refresh + onApplyFabric (3 CU + 2 IO)
+    {
+        const auto &cat = intelCtl5Domain2Catalog();
+        assert(cat.size() == 192u);
+        assert(std::string(cat[19].name) == "FIVR Spread");
+        assert(std::string(cat[28].name) == "HW_Guide_Sch");
+        assert(std::string(cat[29].name) == "PKG_CLMP_LIM_2" && cat[29].address == 0x17cu);
+        assert(std::string(cat[35].name) == "DYNAMIC_PERF_POWER_CTL2_EN" && cat[35].address == 0x268u);
+        assert(std::string(cat[124].name) == "UFS_THROTTLE_MODE" && cat[124].address == 0x08u && cat[124].tpmiGroup == GnrTpmiGroup::Ufs);
+        assert(std::string(cat[134].name) == "SOCKET_RAPL_PL1_PWR_LIM" && cat[134].address == 0x10u && cat[134].tpmiGroup == GnrTpmiGroup::Rapl);
+        assert(std::string(cat[177].name) == "SST_CP_ENABLE" && cat[177].address == 0x08u && cat[177].tpmiGroup == GnrTpmiGroup::Sst);
+
+        MockLowLevelBus bus;
+        IntelCtl5Controller ctl5(topo, 0xfed20000ULL);
+        GnrTpmiLayout layout = ctl5.tpmiLayout();
+        layout.pciBus = 0x3eu;
+        layout.pciDev = 0x1eu;
+        layout.pciFunc = 0x02u;
+        ctl5.setTpmiLayout(layout);
+
+        // PCI setting uses layout BDF (0x3e:0x1e.2, NOT hardcoded 0:30:0!) & real offset 0x268
+        assert(ctl5.onWriteSetting(bus, 35u, "1").error == 0);
+        assert((bus.pci[MockLowLevelBus::pciKey(0x3eu, 0x1eu, 0x02u, 0x268u)] & (1u << 17)) != 0u);
+
+        // Case 0x11 (idx 17 Disable TVB V Opt): Safe mode does NOT clobber bit 5 (Vmax Stress); Replay witnesses fallthrough
+        bus.ocmbReadData[0x80000018u] = 0x00000001u; // bit 0 must survive!
+        bus.ocmbWrites.clear();
+        assert(ctl5.onWriteSetting(bus, 17u, "1", R84S04aMode::SafeHardwareWrite).error == 0);
+        assert(bus.ocmbWrites.back().second == 0x00000011u); // bit 4 set, bit 5 untouched, bit 0 preserved!
+        assert(ctl5.onWriteSetting(bus, 17u, "1", R84S04aMode::FaithfulElfReplay).error == 0);
+        assert(bus.ocmbWrites.back().second == 0x00000031u); // Replay witnesses bit 4+5 fallthrough
+
+        // GNR-SP refresh & onApplyFabric (3 compute dies + 2 IO dies)
+        bus.msrs[{0u, 0x1adu}] = 0x3232323232323232ULL;
+        bus.msrs[{0u, 0x1aeu}] = 0x0807060504030201ULL;
+        bus.mmio[0xfed20008ULL] = (20ULL << 8) | 38ULL; // CU0
+        bus.mmio[0xfed21008ULL] = (18ULL << 8) | 36ULL; // CU1
+        bus.mmio[0xfed22008ULL] = (16ULL << 8) | 34ULL; // CU2
+        bus.mmio[0xfed23008ULL] = (12ULL << 8) | 28ULL; // IO0
+        bus.mmio[0xfed24008ULL] = (10ULL << 8) | 26ULL; // IO1
+        const auto snap = ctl5.refresh(bus);
+        assert(snap.error == 0 && snap.trlRatios[0] == 0x32u);
+        assert(snap.cuMaxFclk[0] == 38u && snap.cuMaxFclk[2] == 34u);
+        assert(snap.ioMaxFclk[0] == 28u && snap.ioMaxFclk[1] == 26u);
+
+        GnrFabricApplyRequest freq;
+        freq.cuApplyMax = {{true, true, true}};
+        freq.cuMax = {{30u, 28u, 20u}}; // CU2=20 clamped to floor 23 (0x17) in Ring OCMB!
+        freq.ioApplyMax = {{true, true}};
+        freq.ioMax = {{26u, 24u}};
+        bus.ocmbWrites.clear();
+        assert(ctl5.onApplyFabric(bus, freq).error == 0);
+        assert((bus.mmio[0xfed22008ULL] & 0x7fu) == 20u);
+        assert((bus.mmio[0xfed24008ULL] & 0x7fu) == 24u);
+        // Verify CU2 Ring OCMB write got ratio floor 23 (0x17)
+        assert((bus.ocmbWrites.back().second & 0xffu) == 23u);
+    }
+
+    // 3. R10-D0708-03: IntelCtl6 domain_2 catalog bitLo/bitHi (14..18) & never clobber bit 0 of 0x80000018/19!
+    {
+        const auto &cat = intelCtl6Domain2Catalog();
+        assert(cat[14].ocmbGetCmd == 0x80000014u && cat[14].bitLo == 2u);
+        assert(cat[15].ocmbGetCmd == 0x80000018u && cat[15].bitLo == 1u);
+        assert(cat[16].ocmbGetCmd == 0x80000018u && cat[16].bitLo == 3u);
+        assert(cat[17].ocmbGetCmd == 0x80000018u && cat[17].bitLo == 4u);
+        assert(cat[18].ocmbGetCmd == 0x80000018u && cat[18].bitLo == 5u);
+
+        MockLowLevelBus bus;
+        bus.ocmbReadData[0x80000014u] = 0x00000008u;
+        bus.ocmbReadData[0x80000018u] = 0x00000001u; // bit 0 MUST NEVER be clobbered!
+        IntelCtl6Deps deps;
+        deps.bus = &bus;
+        IntelCtl6Controller ctl(topo, 0xfed10000ULL);
+
+        bus.ocmbWrites.clear();
+        assert(ctl.onWriteSetting(deps, 14u, "1").error == 0); // BCLK Aware -> 0x80000014/15 bit 2
+        assert(bus.ocmbWrites.back().first == 0x80000015u && bus.ocmbWrites.back().second == 0x0000000cu);
+
+        bus.ocmbWrites.clear();
+        assert(ctl.onWriteSetting(deps, 15u, "1").error == 0); // Disable Ring DownBin -> bit 1
+        assert(bus.ocmbWrites.back().first == 0x80000019u && bus.ocmbWrites.back().second == 0x00000003u);
+
+        bus.ocmbWrites.clear();
+        assert(ctl.onWriteSetting(deps, 16u, "0").error == 0); // Disable TVB Clipping inverted -> val=0 sets bit 3!
+        assert(bus.ocmbWrites.back().first == 0x80000019u && bus.ocmbWrites.back().second == 0x00000009u);
+
+        bus.ocmbWrites.clear();
+        assert(ctl.onWriteSetting(deps, 18u, "1").error == 0); // Disable TVB Vmax Stress -> bit 5
+        assert(bus.ocmbWrites.back().first == 0x80000019u && bus.ocmbWrites.back().second == 0x00000021u);
+    }
+
+    // 4. R10-D0708-04: onApplySpecificCores (-86.7264035, 1250 mV cap, >=6000 dual-slope, Adaptive +20/-20, manual override)
+    {
+        MockLowLevelBus bus;
+        IntelCtl6Deps deps;
+        deps.bus = &bus;
+        IntelCtl6Controller ctl(topo, 0xfed10000ULL);
+        auto &r0 = ctl.coreWidget().rows()[0];
+        r0.fusedRatio = 55;
+        r0.fusedVidMv = 1200;
+        r0.ratioText = "62"; // >= 6000 MHz dual-slope + high VID -> must clamp at 1250 mV (0x4e2 -> vid=1280=0x500)!
+        r0.overrideChecked = false; // Adaptive -> +20 mV VID & -20 mV global offset via 0x80000033!
+
+        bus.ocmbWrites.clear();
+        assert(ctl.onApplySpecificCores(deps, true, false).error == 0);
+        bool sawCapVid = false, sawNeg20Off = false;
+        for (const auto &w : bus.ocmbWrites) {
+            if (w.first == (0x80000011u | (0x10u << 13))) {
+                const std::uint32_t vid = (w.second >> 8) & 0xfffu;
+                // 1250 mV -> int(1250 / 0.9766129) = 1279 = 0x4ff (never > 1250 mV!)
+                assert(vid <= 0x500u && (w.second & 0xffu) == 62u);
+                sawCapVid = true;
+            }
+            if (w.first == (0x80000033u | (0x10u << 13))) {
+                const std::uint32_t wantNeg20 = (static_cast<std::uint32_t>(-20 & 0x3ff) << 21) | 0x80000000u;
+                assert(w.second == wantNeg20);
+                sawNeg20Off = true;
+            }
+        }
+        assert(sawCapVid && sawNeg20Off);
+
+        // Manual branch (!voltageRuleChecked): applies voltageMvText & offsetMvText + ratio floor max(fused+1, target)
+        bus.ocmbWrites.clear();
+        r0.ratioText = "50"; // <= fusedRatio(55) -> OCMB ratio floor MUST be 56!
+        r0.voltageMvText = "1180";
+        r0.offsetMvText = "-15";
+        r0.overrideChecked = true;
+        assert(ctl.onApplySpecificCores(deps, false, false).error == 0);
+        bool sawManualFloor = false, sawManualOff = false;
+        for (const auto &w : bus.ocmbWrites) {
+            if (w.first == (0x80000011u | (0x10u << 13))) {
+                assert((w.second & 0xffu) == 56u); // max(55+1, 50)
+                assert((w.second & 0x100000u) != 0u);
+                sawManualFloor = true;
+            }
+            if (w.first == (0x80000033u | (0x10u << 13))) sawManualOff = true;
+        }
+        assert(sawManualFloor && sawManualOff);
+    }
+
+    // 5. R10-D0708-06: IntelCtl3CsvProfile 4-byte MSB-first rows, 99999.0 Ring VF sentinel, non-destructive RMW onLoadProfile
+    {
+        IntelCtl3CsvProfile p3;
+        p3.base.pCoreRatios = {{55, 55, 54, 54, 53, 53, 52, 52}};
+        p3.base.pCoreCounts = {{1, 2, 3, 4, 5, 6, 7, 8}};
+        p3.base.eCoreRatios = {{44, 44, 43, 43, 42, 42, 41, 41}};
+        p3.base.eCoreCounts = {{1, 2, 3, 4, 5, 6, 7, 8}};
+        p3.base.cacheRatio620 = {{42, 24}};
+        p3.ringOcmb210Dword = 0x1234562au;
+        p3.tvbOcmb018Dword = 0x0000001bu;
+        p3.base.ringVfOffsetsMv = {-10, -20};
+        p3.vLimitsMv = {{1500, 1200, 1250, 1150, 1100, 1050, 1350}};
+        p3.subDomainOcmbDwords = {{0x00112233u, 0u, 0x00000026u, 0x00445520u, 0u}};
+
+        const std::string csv = serializeIntelCtl3CsvProfile(p3);
+        assert(csv.find("18,52,86,42\n") != std::string::npos); // 0x12,0x34,0x56,0x2a MSB-first!
+        assert(csv.find("99999,-10,-20\n") != std::string::npos); // 99999.0 Ring VF sentinel!
+        assert(csv.find("0,17,34,51\n") != std::string::npos); // domain 4 full dword 0x00112233!
+
+        IntelCtl3CsvProfile parsed;
+        assert(parseIntelCtl3CsvProfile(csv, parsed) == 0);
+        assert(parsed.ringOcmb210Dword == 0x1234562au);
+        assert(parsed.tvbOcmb018Dword == 0x0000001bu);
+        assert(parsed.base.ringVfOffsetsMv.size() == 2u && parsed.base.ringVfOffsetsMv[0] == -10.0);
+        assert(parsed.subDomainOcmbDwords[0] == 0x00112233u && parsed.subDomainOcmbDwords[2] == 0x00000026u);
+
+        MockLowLevelBus bus;
+        MockProfileStore store;
+        bus.ocmbReadData[0x80000610u] = 0x000def00u; // live VID bits MUST survive when subDomainOcmbDwords[2] has [31:8]==0!
+        IntelCtl3Controller ctl3(topo, 0xfed10000ULL);
+        assert(ctl3.onSaveProfile(store, "r10_arl.pro", p3).error == 0);
+        IntelCtl3CsvProfile loaded;
+        assert(ctl3.onLoadProfile(bus, store, "r10_arl.pro", loaded).error == 0);
+        bool sawFullDom4 = false, sawRmwDom6 = false;
+        for (const auto &w : bus.ocmbWrites) {
+            if (w.first == 0x80000411u && w.second == 0x00112233u) sawFullDom4 = true;
+            if (w.first == 0x80000611u && w.second == 0x000def26u) sawRmwDom6 = true;
+        }
+        assert(sawFullDom4 && sawRmwDom6);
+    }
+
+    // 6. R10-D0708-07, -08, -09, -10, -11a: SA_PLL_STATUS 0->48, Fabric dual-CCD + offset clear, NPU 0x26600, Voltage bit-20 clear, LVR 10 rails!
+    {
+        MockLowLevelBus bus;
+        IntelCtl6Deps deps;
+        deps.bus = &bus;
+        IntelCtl6Controller ctl(topo, 0xfed10000ULL);
+
+        // D0708-07: SA_PLL_STATUS byte 7 == 0 -> fallback 48
+        bus.mmio[0xfed10000ULL + 0x5848u] = (UINT64_C(0) << 56) | (UINT64_C(20) << 24) | 0x99ULL;
+        assert(ctl.refresh(deps).error == 0);
+        assert(ctl.leftPanel().safRatio == "48");
+
+        // D0708-08: Fabric dual-CCD tile routing + & 0x1000ff offset clear!
+        bus.ocmbReadData[0x80000210u | (0x10u << 13)] = 0xffe00010u; // offset bits [31:21] set -> MUST be cleared!
+        bus.ocmbReadData[0x80000210u | (0x20u << 13)] = 0xffe00010u;
+        bus.ocmbWrites.clear();
+        assert(ctl.onApplyFabric(deps, 24u, 36u, 22u, 34u, 3200.0).error == 0);
+        bool sawCcd0Fab = false, sawCcd1Fab = false;
+        for (const auto &w : bus.ocmbWrites) {
+            if (w.first == (0x80000211u | (0x10u << 13))) {
+                assert((w.second & 0xffe00000u) == 0u); // offset [31:21] CLEARED!
+                assert((w.second & 0xffu) == 36u);
+                sawCcd0Fab = true;
+            }
+            if (w.first == (0x80000211u | (0x20u << 13))) {
+                assert((w.second & 0xffe00000u) == 0u);
+                assert((w.second & 0xffu) == 34u);
+                sawCcd1Fab = true;
+            }
+        }
+        assert(sawCcd0Fab && sawCcd1Fab);
+
+        // D0708-09: NPU 0x26600 zero-VID floor when upper bits == 0 vs preserve when non-zero
+        bus.ocmbReadData[0x80000810u] = 0x00000010u; // upper == 0 -> inject 0x26600!
+        bus.ocmbWrites.clear();
+        assert(ctl.onApplyNpu(deps, "28").error == 0);
+        assert(bus.ocmbWrites.back().first == 0x80000811u && bus.ocmbWrites.back().second == 0x0002661cu);
+
+        bus.ocmbReadData[0x80000810u] = 0x00033310u; // non-zero upper -> preserved!
+        bus.ocmbWrites.clear();
+        assert(ctl.onApplyNpu(deps, "28").error == 0);
+        assert(bus.ocmbWrites.back().second == 0x0003331cu);
+
+        // D0708-10: IntelCtl6 non-core global domain Manual clears bit 20 (& 0xffe000ffu)!
+        bus.ocmbReadData[0x80000110u] = 0x00100020u; // bit 20 pre-set
+        bus.ocmbWrites.clear();
+        assert(ctl.onApplyVoltage(deps, 2u /*GT*/, IntelVoltageMode::Manual, "1100").error == 0);
+        assert(bus.ocmbWrites.back().first == 0x80000111u);
+        assert((bus.ocmbWrites.back().second & 0x00100000u) == 0u); // bit 20 MUST be cleared!
+
+        // D0708-10: IntelCtl3 dedicated onApplyVoltage NEVER emits 0x80000033!
+        IntelCtl3Controller ctl3(topo, 0xfed10000ULL);
+        bus.ocmbWrites.clear();
+        assert(ctl3.onApplyVoltage(bus, 0u, IntelVoltageMode::Offset, "-20").error == 0);
+        for (const auto &w : bus.ocmbWrites) {
+            assert((w.first & 0xffu) != 0x33u);
+        }
+
+        // D0708-11a: NovaLakeCpu::getLvrRails (10 offsets; Rail 4 0xa030 bit 21 vs others bit 12!)
+        bus.mmio[0xfed10000ULL + 0x4148u] = 0x00001100u; // Rail 0: bit 12 set -> enabled
+        bus.mmio[0xfed10000ULL + 0x4158u] = 0x00200100u; // Rail 1: bit 21 set, bit 12 clear -> disabled!
+        bus.mmio[0xfed10000ULL + 0xa030u] = 0x00200100u; // Rail 4: bit 21 set, bit 12 clear -> ENABLED!
+        std::vector<NovaLakeLvrRail> rails;
+        assert(ctl.cpu().getLvrRails(bus, rails) == 0);
+        assert(rails.size() == 10u);
+        assert(rails[0].mmioOffset == 0x4148u && rails[0].enabled);
+        assert(rails[1].mmioOffset == 0x4158u && !rails[1].enabled);
+        assert(rails[4].mmioOffset == 0xa030u && rails[4].enabled);
+        assert(rails[9].mmioOffset == 0x4890u);
+        // Flip bit 21 off and bit 12 on at Rail 4 -> MUST report disabled!
+        bus.mmio[0xfed10000ULL + 0xa030u] = 0x00001100u;
+        assert(ctl.cpu().getLvrRails(bus, rails) == 0);
+        assert(!rails[4].enabled);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1512,6 +1861,7 @@ int main() {
     testRegistryAndCaptures();
     testCriticalGuardInvariants();
     testDeepReaD07AndDelta46Regressions();
-    std::cout << "r84 s04a intel ctl core: 9 scenario groups passed\n";
+    testR10Wave2D0708Fixes();
+    std::cout << "r84 s04a intel ctl core: 10 scenario groups passed\n";
     return 0;
 }

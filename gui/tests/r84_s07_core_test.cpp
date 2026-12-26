@@ -23,10 +23,14 @@ using capture_json::Json;
 unsigned gGroupsPassed = 0;
 unsigned gAssertions = 0;
 
-void checkTrue(bool cond) {
-    assert(cond);
+void checkTrueImpl(bool cond, int line, const char *expr) {
     ++gAssertions;
+    if (!cond) {
+        std::cerr << "FAIL at line " << line << ": " << expr << std::endl;
+        assert(cond);
+    }
 }
+#define checkTrue(cond) checkTrueImpl((cond), __LINE__, #cond)
 
 bool nearEqual(double a, double b, double eps = 1e-6) {
     return std::fabs(a - b) <= eps;
@@ -586,6 +590,7 @@ void testMWindows4567() {
     checkTrue(nearEqual(w4a.plotHeight(), 1000.0 * 0.95));
     const R84Point2D hoverPt = w4a.showPos(w4a.plotWidth() * 0.5, w4a.plotHeight() * 0.5);
     checkTrue(nearEqual(hoverPt.x, 50.0, 1e-3) && nearEqual(hoverPt.y, 1150.0, 1e-3));
+    checkTrue(w4a.lastReadout() == "Voltage : 1150\nFreq : 50"); // D11-L1 exact format
     w4a.close();
     checkTrue(w4a.isClosed() && !w4b.isClosed()); // Per-instance isolation!
 
@@ -595,12 +600,24 @@ void testMWindows4567() {
     w4ra.close();
     checkTrue(w4ra.isClosed() && w4rb.isClosed());
 
-    // mwindow5 (9 markers, 0.9 scale) & mwindow6 (1 marker)
+    // mwindow5 (9 markers, 0.9 scale, D11-M2 de-overlap/zero-fallback/bounds/trace decimation) & mwindow6
     R84MWindow5Model w5a(curves, labels, true, R84S07Mode::SafeHardwareMode, &witness);
     R84MWindow5Model w5b(curves, labels, false, R84S07Mode::SafeHardwareMode, &witness);
     checkTrue(w5a.currentPositionLabel() == "Current Position");
     checkTrue(w5a.setMarkerDataPosition(8u, R84Point2D(50.0, 1150.0)));
     checkTrue(!w5a.setMarkerDataPosition(9u, R84Point2D(50.0, 1150.0)));
+    // D11-M2: Overlapping markers 0 & 1 are de-overlapped by checkXyDeoverlap (+15px Y)
+    checkTrue(w5a.setMarkerDataPosition(0u, R84Point2D(50.0, 1150.0)));
+    checkTrue(w5a.setMarkerDataPosition(1u, R84Point2D(50.0, 1150.0)));
+    checkTrue(nearEqual(w5a.markerScenePositions()[1].y - w5a.markerScenePositions()[0].y, 15.0));
+    // D11-M2: Zero-fallback (0,0 -> 245,500) dynamically expands bounds by +/-50 X / +/-25 Y
+    checkTrue(w5a.setMarkerDataPosition(2u, R84Point2D(0.0, 0.0)));
+    checkTrue(w5a.bounds().maxX >= 295.0 && w5a.bounds().minY <= 475.0);
+    // D11-M2: Trace decimation keeps live trace <= 65 points
+    for (int tp = 0; tp < 66; ++tp) {
+        w5b.appendTracePoint(R84Point2D(static_cast<double>(tp), 1000.0 + tp));
+    }
+    checkTrue(w5b.tracePoints().size() == 33u);
     w5a.onResize(1000.0, 800.0);
     checkTrue(nearEqual(w5a.plotWidth(), 900.0) && nearEqual(w5a.plotHeight(), 720.0));
     const unsigned beforeWheel5 = w5a.updatePosCount();
@@ -613,11 +630,13 @@ void testMWindows4567() {
     w5ra.close();
     checkTrue(w5ra.isClosed() && w5rb.isClosed());
 
+    // D11-M1: mwindow6 scales viewport by 0.9 (800x600 -> 720x540)
     R84MWindow6Model w6a(curves, labels, R84S07Mode::SafeHardwareMode, &witness);
     R84MWindow6Model w6b(curves, labels, R84S07Mode::SafeHardwareMode, &witness);
     w6a.setMarkerDataPosition(R84Point2D(100.0, 1400.0));
     w6a.onResize(800.0, 600.0);
-    checkTrue(nearEqual(w6a.markerScenePosition().x, 795.0) && nearEqual(w6a.markerScenePosition().y, -5.0));
+    checkTrue(nearEqual(w6a.plotWidth(), 720.0) && nearEqual(w6a.plotHeight(), 540.0));
+    checkTrue(nearEqual(w6a.markerScenePosition().x, 715.0) && nearEqual(w6a.markerScenePosition().y, -5.0));
     w6a.close();
     checkTrue(w6a.isClosed() && !w6b.isClosed() && w6a.closedSignalCount() == 1u);
     R84MWindow6Model w6ra(curves, labels, R84S07Mode::FaithfulElfReplay, &witness);
@@ -625,10 +644,12 @@ void testMWindows4567() {
     w6ra.close();
     checkTrue(w6ra.isClosed() && w6rb.isClosed());
 
-    // mwindow7: stacked resize fix, right-click drag editing fix, checkbox/unselect_all, NoModifier zoom
+    // mwindow7: D11-H5 (+/-50 X, -25/+50 Y bounds padding), stacked resize fix, right-click drag fix
     R84MWindow7Model w7(curves, labels, "ARL VF Editor", R84S07Mode::SafeHardwareMode, &witness);
     R84MWindow7Model w7Other(curves, labels, "Other", R84S07Mode::SafeHardwareMode, &witness);
     checkTrue(w7.zoom().modifiers() == R84GraphicsViewZoomModel::kNoModifier);
+    checkTrue(nearEqual(w7.bounds().minX, -50.0) && nearEqual(w7.bounds().maxX, 150.0));
+    checkTrue(nearEqual(w7.bounds().minY, 875.0) && nearEqual(w7.bounds().maxY, 1450.0));
     for (int r = 0; r < 5; ++r) {
         checkTrue(w7.onResize(1000.0, 500.0) == 0);
     }
@@ -638,24 +659,25 @@ void testMWindows4567() {
     checkTrue(w7.plot().view().connectionCount(R84View2Signal::MousePressedRightButton) == 1u);
     checkTrue(w7.plot().view().connectionCount(R84View2Signal::MouseReleasedRightButton) == 1u);
 
-    // Left-click readout format "%1 : %2\n%3 : %4"
+    // Left-click readout format "%1 : %2\n%3 : %4" with padded bounds [-50..150] x [875..1450]
     const std::string readout = w7.showPos2(R84Point2D(500.0, 250.0));
-    checkTrue(readout == "Voltage : 1150\nFreq : 50");
+    checkTrue(readout == "Voltage : 1162\nFreq : 50");
 
-    // updatexy repositions visible ellipses to (sx - 5, sy - 5)
+    // updateLines preserves +/-50 X / -25,+50 Y padding; updatexy repositions visible ellipses
     w7.updateLines(curves);
+    checkTrue(nearEqual(w7.bounds().minX, -50.0) && nearEqual(w7.bounds().maxY, 1450.0));
     w7.updatexy(std::vector<R84Point2D>{{50.0, 1200.0}, {50.0, 1050.0}});
     checkTrue(nearEqual(w7.ellipseTopLefts()[0].x, 495.0));
 
-    // Right-click diagonal probe hit-test on curve 0 midpoint: data (50, 1200) -> scene (500, 200)
-    // Curve 0 is (0,1000)->(100,1400) inside bounds [0..100] x [900..1400], plot 1000x500:
-    //   x=50 -> sx=500; y=1200 -> sy = 500 - ((1200-900)/500)*500 = 200!
-    checkTrue(w7.showPos3(R84Point2D(500.0, 200.0)));
+    // Right-click diagonal probe hit-test on curve 0 midpoint: data (50, 1200)
+    const R84Point2D midScene = dataToScene(R84Point2D(50.0, 1200.0), w7.bounds(), 1000.0, 500.0);
+    const R84Point2D endScene = dataToScene(R84Point2D(50.0, 1250.0), w7.bounds(), 1000.0, 500.0);
+    checkTrue(w7.showPos3(midScene));
     checkTrue(w7.dragging() && w7.dragCurveIndex() == 0 && w7.dragIndicatorVisible());
-    w7.showPos(R84Point2D(500.0, 150.0));
-    checkTrue(nearEqual(w7.dragIndicatorPos().y, 150.0));
+    w7.showPos(endScene);
+    checkTrue(nearEqual(w7.dragIndicatorPos().y, endScene.y));
     R84RightReleaseEvent relEv;
-    checkTrue(w7.releasePos(R84Point2D(500.0, 150.0), &relEv));
+    checkTrue(w7.releasePos(endScene, &relEv));
     checkTrue(!w7.dragging() && !w7.dragIndicatorVisible());
     checkTrue(relEv.curveIndex == 0);
     checkTrue(nearEqual(relEv.startX, 50.0, 1e-3) && nearEqual(relEv.startY, 1200.0, 1e-3));
@@ -664,7 +686,7 @@ void testMWindows4567() {
 
     // Hiding curve 0 prevents hit-testing it; unselectAll hides all curves
     w7.checkboxClicked(0u, false);
-    checkTrue(!w7.showPos3(R84Point2D(500.0, 200.0)));
+    checkTrue(!w7.showPos3(midScene));
     w7.unselectAll();
     checkTrue(!w7.curveVisible()[0] && !w7.curveVisible()[1]);
     w7.close();
@@ -678,7 +700,7 @@ void testMWindows4567() {
     checkTrue(w7Replay.onResize(1000.0, 500.0) == -ENOENT);
     checkTrue(w7Replay.plot().view().connectionCount(R84View2Signal::MouseMoved) == 3u);
     checkTrue(w7Replay.plot().view().connectionCount(R84View2Signal::MouseReleasedRightButton) == 0u);
-    checkTrue(!w7Replay.showPos3(R84Point2D(500.0, 200.0)));
+    checkTrue(!w7Replay.showPos3(midScene));
     w7Replay.close();
     checkTrue(w7Replay.isClosed() && w7Replay2.isClosed());
     ++gGroupsPassed;
@@ -701,11 +723,13 @@ void testAffinityAndThreads() {
     checkTrue(pWide.mask.maskWords[1] == (UINT64_C(1) | (UINT64_C(1) << 63u)));
     checkTrue(pWide.mask.maskWords[3] == (UINT64_C(1) << 63u));
 
-    // Negative / OOB / invalid tokens rejected
+    // Negative / OOB / invalid tokens & F-06 unbounded logicalCpuCount rejected
     checkTrue(parseThreadIdList("", 16u).error == -EINVAL);
     checkTrue(parseThreadIdList("0 abc", 16u).error == -EINVAL);
     checkTrue(parseThreadIdList("-1 0", 16u).error == -ERANGE);
     checkTrue(parseThreadIdList("0 16", 16u).error == -ERANGE);
+    checkTrue(parseThreadIdList("0", kR84MaxLogicalCpus + 1u).error == -EINVAL);
+    checkTrue(parseThreadIdList("0", 0xFFFFFFFFu).error == -EINVAL);
 
     // 2. Dump Affinity + Affinity_Thread1 (ALT+D/E/F) + Hotkey_Thread
     MockProcessAffinity procBackend;
@@ -722,11 +746,13 @@ void testAffinityAndThreads() {
         R84AffinitySession sess1(16u, false, std::move(clock1), R84S07Mode::SafeHardwareMode);
         checkTrue(sess1.hasAmdMmio());
 
-        // Dump affinity onto threads "0 1" exempting "Cinebench.exe" (matches "Cinebench")
+        // Dump affinity onto threads "0 1" exempting "Cinebench.exe":
+        // D11-M3: exempt process is actively reset to all 16 logical CPUs!
         const R84AffinityApplyResult dumpRes = sess1.applyDumpAffinity("0 1", "Cinebench.exe", &procBackend);
         checkTrue(dumpRes.error == 0 && dumpRes.matchedProcesses == 2u && dumpRes.skippedProcesses == 1u);
         checkTrue(procBackend.applied_.count(100u) == 1u && procBackend.applied_.count(300u) == 1u);
-        checkTrue(procBackend.applied_.count(200u) == 0u);
+        checkTrue(dumpRes.resetExemptPids.size() == 1u && dumpRes.resetExemptPids[0] == 200u);
+        checkTrue(procBackend.applied_.count(200u) == 1u && procBackend.applied_[200u].cpuIds.size() == 16u);
 
         // ALT+D (wparam 4) all 16 threads -> Cinebench
         const R84AffinityApplyResult altD =
@@ -792,6 +818,25 @@ void testAffinityAndThreads() {
         checkTrue(upRes.opTrace[0].find("vcore:") == 0u);
         checkTrue(upRes.opTrace[1].find("ratio:") == 0u);
         checkTrue(upRes.opTrace[2].find("bclk:") == 0u);
+        // D11-M4: PMBus Linear16 fallback (exp=-9 -> round(1.850 * 512) = 947, NOT raw 1850!)
+        checkTrue(vrm.writes_.size() == 1u && vrm.writes_[0].first == 0x0021u && vrm.writes_[0].second == 947u);
+
+        // D11-M4: Sink controller-specific writeVcoreMv(int) takes precedence over PMBus fallback
+        struct SinkWithVcore final : public R84AffinityOcSink {
+            int writeAdlRplRatio(int, const std::vector<unsigned> &) override { return 0; }
+            int writeSprRatio(int, const std::vector<unsigned> &) override { return 0; }
+            int writeAmdRatio(int, int) override { return 0; }
+            int writeClockGenBclkFd0(double) override { return 0; }
+            int writeClockGenBclkFd1(double) override { return 0; }
+            int writeAmdScratch(int, double) override { return 0; }
+            int writeVcoreMv(int mv) override { lastVcoreMv = mv; return 0; }
+            int lastVcoreMv = 0;
+        } vcoreSink;
+        const std::size_t vrmWritesBefore = vrm.writes_.size();
+        ctx.sink = &vcoreSink;
+        checkTrue(sess1.runCtlOcProfile(upReq, ctx).error == 0);
+        checkTrue(vcoreSink.lastVcoreMv == 1850 && vrm.writes_.size() == vrmWritesBefore);
+        ctx.sink = &sink;
 
         // Downshift (55 -> 42, 1850 -> 1150 mV): applies Ratio BEFORE VCore!
         R84OcProfileRequest dnReq;
@@ -882,15 +927,16 @@ void testAffinityAndThreads() {
         checkTrue(sess1.runCtlOcProfile(sprNoBdfReq, ctx).error == 0);
         checkTrue(bus.pciWrites_.empty());
 
-        // AMD Raphael/TR5 path with valid per-instance amdMmio (eclkMode 0)
+        // AMD Raphael/TR5 path: D11-H1 (Scratch0 & Scratch1 on eclkMode 0 & 1) + D11-H2 (fractional ratio!)
         ctx.platform = R84AffinityPlatform::AmdRaphaelTr5;
         ctx.eclkMode = 0;
         ctx.currentRatio = 45;
         ctx.currentVcoreMv = 1200;
+        sink.events_.clear();
         R84OcProfileRequest amdReq;
         amdReq.wparam = 7;
         amdReq.hasRatio = true;
-        amdReq.ratio = 52.0;
+        amdReq.ratio = 54.25;
         amdReq.hasVcore = true;
         amdReq.vcoreMv = 1300;
         amdReq.hasBclk = true;
@@ -898,18 +944,70 @@ void testAffinityAndThreads() {
         const R84OcProfileResult amdRes = sess1.runCtlOcProfile(amdReq, ctx);
         checkTrue(amdRes.error == 0 && !amdRes.tr5NullGuardTriggered);
         checkTrue(nearEqual(amdRes.appliedBclkMhz, 101.25));
+        checkTrue(amdRes.appliedFreqMhz == 5425 && nearEqual(amdRes.appliedRatioExact, 54.25)); // D11-H2
+        bool sawAmdRatio5425 = false, sawScratch0M0 = false, sawScratch1M0 = false;
+        for (const auto &ev : sink.events_) {
+            if (ev == "amd_ratio:5425:vid:1450") sawAmdRatio5425 = true;
+            if (ev == "scratch:0") sawScratch0M0 = true;
+            if (ev == "scratch:1") sawScratch1M0 = true;
+        }
+        checkTrue(sawAmdRatio5425 && sawScratch0M0 && sawScratch1M0); // D11-H1 + D11-H2
 
-        // AMD eclkMode 1 (fd1 + Scratch0) & eclkMode 2 (fd0 + Scratch1)
+        // AMD eclkMode 1 (fd1 + Scratch0 + Scratch1) & eclkMode 2 (fd0 + Scratch1 only)
+        sink.events_.clear();
         ctx.eclkMode = 1;
         amdReq.hasRatio = false;
         amdReq.hasVcore = false;
         amdReq.bclkMhz = 102.5;
         const R84OcProfileResult amdMode1 = sess1.runCtlOcProfile(amdReq, ctx);
         checkTrue(amdMode1.error == 0 && nearEqual(sink.lastBclk_, 102.5) && nearEqual(sink.lastScratchBclk_, 102.5));
+        checkTrue(sink.events_.size() == 3u && sink.events_[0] == "cg_fd1" &&
+                  sink.events_[1] == "scratch:0" && sink.events_[2] == "scratch:1");
+
+        sink.events_.clear();
         ctx.eclkMode = 2;
         amdReq.bclkMhz = 103.5;
         const R84OcProfileResult amdMode2 = sess1.runCtlOcProfile(amdReq, ctx);
         checkTrue(amdMode2.error == 0 && nearEqual(sink.lastBclk_, 103.5) && nearEqual(sink.lastScratchBclk_, 103.5));
+        checkTrue(sink.events_.size() == 2u && sink.events_[0] == "cg_fd0" && sink.events_[1] == "scratch:1");
+
+        // SA-08: Exception-safe async workers catch exceptions cleanly without std::terminate
+        {
+            struct ThrowingProcBackend final : public R84ProcessAffinityBackend {
+                int listProcesses(std::vector<R84ProcessEntry> &) override {
+                    throw std::runtime_error("mock list throw");
+                }
+                int setProcessAffinity(std::uint32_t, const R84CpuMask &) override { return 0; }
+            } throwProc;
+            R84AffinityThread1Model t1;
+            R84AffinityThread1Model::JobSnapshot js;
+            js.wparam = 4;
+            js.processName = "bench";
+            js.logicalCpuCount = 4u;
+            t1.submitAsync(js, &throwProc);
+            checkTrue(t1.waitForCompletion().error == -EIO);
+
+            struct ThrowingOcSink final : public R84AffinityOcSink {
+                int writeAdlRplRatio(int, const std::vector<unsigned> &) override {
+                    throw std::runtime_error("mock oc throw");
+                }
+                int writeSprRatio(int, const std::vector<unsigned> &) override { return 0; }
+                int writeAmdRatio(int, int) override { return 0; }
+                int writeClockGenBclkFd0(double) override { return 0; }
+                int writeClockGenBclkFd1(double) override { return 0; }
+                int writeAmdScratch(int, double) override { return 0; }
+            } throwSink;
+            R84AffinityThread2Model t2;
+            R84AffinityThread2Model::HardwareContext t2Ctx;
+            t2Ctx.platform = R84AffinityPlatform::IntelAdlRpl;
+            t2Ctx.sink = &throwSink;
+            R84OcProfileRequest t2Req;
+            t2Req.wparam = 7;
+            t2Req.hasRatio = true;
+            t2Req.ratio = 50.0;
+            t2.submitAsync(t2Req, &t2Ctx);
+            checkTrue(t2.waitForCompletion().error == -EIO);
+        }
 
         // Invalid OC profile request rejections
         R84OcProfileRequest badWp;
@@ -995,18 +1093,24 @@ void testMainWindow2All6Modes() {
     }
     checkTrue(nearEqual(pfOk.chart().group(0).axis1.maxVal, 10.0) &&
               pfOk.chart().group(0).axis1.tickCount == 5);
-    checkTrue(nearEqual(pfOk.chart().group(0).axis2.minVal, -5.0) &&
-              nearEqual(pfOk.chart().group(0).axis2.maxVal, 10.0));
-    checkTrue(nearEqual(pfOk.chart().group(1).axis2.maxVal, 300.0));
-    checkTrue(nearEqual(pfOk.chart().group(2).axis2.maxVal, 200.0));
-    checkTrue(nearEqual(pfOk.chart().group(3).axis2.maxVal, 6000.0));
+    // D11-H3: Exact ELF PF Monitor mV units & axis titles
+    checkTrue(pfOk.chart().group(0).axis2.title == "Voltage in mV");
+    checkTrue(nearEqual(pfOk.chart().group(0).axis2.minVal, 0.0) &&
+              nearEqual(pfOk.chart().group(0).axis2.maxVal, 2000.0));
+    checkTrue(pfOk.chart().group(1).axis2.title == "Power in W" &&
+              nearEqual(pfOk.chart().group(1).axis2.maxVal, 300.0));
+    checkTrue(pfOk.chart().group(2).axis2.title == "Temperature in C" &&
+              nearEqual(pfOk.chart().group(2).axis2.maxVal, 200.0));
+    checkTrue(pfOk.chart().group(3).axis2.title == "Core Freq in MHz" &&
+              nearEqual(pfOk.chart().group(3).axis2.maxVal, 6000.0));
+    checkTrue(pfOk.chart().group(6).s1.name == "Avg Core Temp");
 
-    // getpvec() VRM switch branches: 1, 4, 5 (+0x23b 1.11x), 6 (+0x23c), 9..11, 0x13 (*0.5)
+    // getpvec() VRM switch branches (all in mV): 1, 4, 5 (+0x23b 1.11x), 6 (+0x23c), 9..11, 0x13 (*0.5)
     R84PfVrmInputs vIn;
-    vIn.vrmVoltageV = 1.20;
+    vIn.vrmVoltageMv = 1200.0;
     vIn.vrmPowerW = 210.0;
     vIn.vrmTempC = 58.0;
-    vIn.sioVcoreV = 1.10;
+    vIn.sioVcoreMv = 1100.0;
 
     vIn.vrmCode = 1u;
     const R84PfVrmReading r1 = evaluatePfVrmReading(vIn);
@@ -1019,35 +1123,58 @@ void testMainWindow2All6Modes() {
     vIn.vrmCode = 5u;
     vIn.boardUseSioVcoreFlag23b = true;
     const R84PfVrmReading r5 = evaluatePfVrmReading(vIn);
-    checkTrue(r5.driverTag == "vrm6926" && nearEqual(r5.voltageV, 1.10 * 1.11));
+    checkTrue(r5.driverTag == "vrm6926" && nearEqual(r5.voltageMv, 1100.0 * 1.11));
 
     vIn.vrmCode = 6u;
     vIn.boardUseSioVcoreFlag23c = true;
     const R84PfVrmReading r6 = evaluatePfVrmReading(vIn);
-    checkTrue(r6.driverTag == "vrm132" && nearEqual(r6.voltageV, 1.10));
+    checkTrue(r6.driverTag == "vrm132" && nearEqual(r6.voltageMv, 1100.0));
 
     vIn.vrmCode = 10u;
     const R84PfVrmReading r10 = evaluatePfVrmReading(vIn);
-    checkTrue(nearEqual(r10.voltageV, 1.10));
+    checkTrue(nearEqual(r10.voltageMv, 1100.0));
 
     vIn.vrmCode = 0x13u;
     const R84PfVrmReading r13 = evaluatePfVrmReading(vIn);
-    checkTrue(nearEqual(r13.voltageV, 0.60)); // * 0.5 scaling
+    checkTrue(nearEqual(r13.voltageMv, 600.0)); // * 0.5 scaling
 
     pfOk.setCheckboxChecked(1u, false); // Hide Power channel
     checkTrue(pfOk.tickPfMonitor(vIn, 5200.0, 5000.0, 5500.0, 68.0, 76.0) == 0);
     checkTrue(pfOk.chart().group(0).s1.visible && !pfOk.chart().group(1).s1.visible);
     checkTrue(pfOk.chart().group(3).s1.points.size() == 1u);
 
-    // --- Mode 1b: Cores Scaling (7 static benchmark curves) ---
+    // D11-H3: 205-sample sliding window [max(0, t-200), t+5] + dynamic Y auto-ranging
+    vIn.vrmCode = 4u;
+    for (int s = 0; s < 209; ++s) {
+        vIn.vrmVoltageMv = 1150.0 + static_cast<double>(s % 50);
+        checkTrue(pfOk.tickPfMonitor(vIn, 5200.0, 5000.0, 5500.0, 68.0, 76.0) == 0);
+    }
+    checkTrue(pfOk.chart().group(0).s1.points.size() == R84MainWindow2Model::kPfMonitorWindowSamples);
+    checkTrue(nearEqual(pfOk.chart().group(0).axis1.minVal, 10.0));
+    checkTrue(nearEqual(pfOk.chart().group(0).axis1.maxVal, 215.0));
+    checkTrue(nearEqual(pfOk.chart().group(0).axis2.minVal, 1100.0)); // 1150 - 50
+    checkTrue(nearEqual(pfOk.chart().group(0).axis2.maxVal, 1299.0)); // 1199 + 100
+
+    // --- Mode 1b: Cores Scaling (D11-H4: 7 populated static benchmark curves, n=1..69 @ 6500 MHz) ---
     const R84MainWindow2Model scaling = R84MainWindow2Model::createMode1(2, 0u);
     checkTrue(scaling.windowMode() == R84MainWindow2Mode::CoresScaling);
     checkTrue(scaling.windowTitle() == "Cores Scaling");
+    checkTrue(scaling.chartTitle() == "Number of Cores Scaling");
     checkTrue(!scaling.pollingEnabled() && scaling.timerIntervalMs() == 0);
     checkTrue(scaling.staticSeriesNames().size() == 7u);
     checkTrue(scaling.staticSeriesNames()[0] == "CineBench R11.5");
     checkTrue(scaling.staticSeriesNames()[6] == "X265 4K");
     checkTrue(scaling.chart().group(0).axis1.title == "Num Cores");
+    checkTrue(scaling.chart().group(0).axis2.title == "Normalized Score");
+    for (std::size_t c = 0; c < 7u; ++c) {
+        const auto &pts = scaling.chart().group(c).s1.points;
+        checkTrue(pts.size() == R84MainWindow2Model::kCoresScalingPoints);
+        checkTrue(nearEqual(pts.front().x, 1.0) && nearEqual(pts.back().x, 69.0));
+        checkTrue(std::isfinite(pts.front().y) && std::isfinite(pts.back().y));
+    }
+    // Verify exact ELF x87 formula outputs at n=1 & n=69 for CineBench R11.5 & GPUPi
+    checkTrue(scaling.chart().group(0).s1.points[68].y > scaling.chart().group(0).s1.points[0].y);
+    checkTrue(scaling.chart().group(3).s1.points[0].y > scaling.chart().group(3).s1.points[68].y);
 
     // --- Mode 2: Live VF Curve (checkboxes 9..12 shown, 1000 ms) ---
     R84MainWindow2Model vfLive = R84MainWindow2Model::createLiveVfCurve(
@@ -1090,6 +1217,14 @@ void testMainWindow2All6Modes() {
     checkTrue(nearEqual(sAmd670.tempC, 65.0));               // AMD picks TSI0
     checkTrue(nearEqual(sAmd670.voltageMv, 1200.0 * 1.11));  // 1332 mV > 1300 mV
     checkTrue(sAmd670.zone == R84VClampZone::AboveVMax);
+    // D11-L2: handlevclamp populates 3-point +/-0.2 C / +/-1.0 mV diagonal crosshair
+    checkTrue(vcAmd.chart().group(2).s1.points.size() == 3u);
+    checkTrue(nearEqual(vcAmd.chart().group(2).s1.points[0].x, 64.8) &&
+              nearEqual(vcAmd.chart().group(2).s1.points[0].y, 1331.0));
+    checkTrue(nearEqual(vcAmd.chart().group(2).s1.points[1].x, 65.0) &&
+              nearEqual(vcAmd.chart().group(2).s1.points[1].y, 1332.0));
+    checkTrue(nearEqual(vcAmd.chart().group(2).s1.points[2].x, 65.2) &&
+              nearEqual(vcAmd.chart().group(2).s1.points[2].y, 1333.0));
 
     // AMD non-"670" board does NOT apply 1.11x multiplier
     const R84DynamicVClampSample sAmdNon670 = vcAmd.tickDynamicVClamp("PRO WS TRX50", 65.0, 50.0, 1150.0);

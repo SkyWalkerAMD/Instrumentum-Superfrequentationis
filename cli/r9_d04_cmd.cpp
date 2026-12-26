@@ -543,8 +543,10 @@ std::string serializeFanSettings(const s02a::FanChannelSettings &c) {
         {"crit_tol", number(c.critTol)},
         {"crit_temp", number(c.critTemp)},
         {"step_up_time", number(c.stepUpTime)},
+        {"step_up_speed_percent", number(s02a::fanStepSpeedPercent(c.stepUpTime))},
         {"step_up_val", number(c.stepUpVal)},
         {"step_down_time", number(c.stepDownTime)},
+        {"step_down_speed_percent", number(s02a::fanStepSpeedPercent(c.stepDownTime))},
         {"step_down_val", number(c.stepDownVal)},
         {"crit_duty", number(c.critDuty)},
         {"crit_duty_enable", boolean(c.critDutyEnable)},
@@ -1572,19 +1574,19 @@ int runBoardVrmVClamp(const std::string &cmd,
                               {{"subcommand", quote(sub)}});
     }
 
-    const bool hasStaticWrite = opts.hasValue("--vmin-mv") || opts.hasValue("--vmax-mv") ||
-                                opts.hasValue("--co-mitigator-mv");
+    const bool hasStaticOnlyWrite = opts.hasValue("--vmin-mv") || opts.hasValue("--vmax-mv");
+    const bool hasCoMitigator = opts.hasValue("--co-mitigator-mv");
     const bool hasDynWrite = opts.hasValue("--ceil-low-mv") || opts.hasValue("--ceil-high-mv") ||
                              opts.hasValue("--ceil-cold-c") || opts.hasValue("--ceil-hot-c") ||
                              opts.hasValue("--floor-low-mv") || opts.hasValue("--floor-high-mv") ||
                              opts.hasValue("--floor-cold-c") || opts.hasValue("--floor-hot-c");
-    if (hasStaticWrite && hasDynWrite) {
+    if (hasStaticOnlyWrite && hasDynWrite) {
         return r9EmitEnvelope(out, cmd, 2, -EINVAL,
                               "Cannot combine static and dynamic VClamp write options in one call",
                               {{"subcommand", quote(sub)}});
     }
     const bool isDynamic = opts.hasFlag("--dynamic") || hasDynWrite;
-    const bool hasWrite = hasStaticWrite || hasDynWrite || opts.hasValue("--enable");
+    const bool hasWrite = hasStaticOnlyWrite || hasCoMitigator || hasDynWrite || opts.hasValue("--enable");
 
     if (opts.hasValue("--capture")) {
         if (opts.hasFlag("--apply") || hasWrite) {
@@ -1698,19 +1700,26 @@ int runBoardVrmVClamp(const std::string &cmd,
         if (opts.hasValue("--floor-cold-c"))  cfg.floorColdC = static_cast<std::uint8_t>(floorColdC);
         if (opts.hasValue("--floor-hot-c"))   cfg.floorHotC = static_cast<std::uint8_t>(floorHotC);
         if (opts.hasValue("--enable"))        cfg.enableDynamic = enableVal;
+        if (hasCoMitigator && isAmd && !isArl) {
+            cfg.writeCoMitigator = true;
+            cfg.coMitigatorMv = coMv;
+        }
 
         st = s02a::applyVClampDynamic(*bundle.ec, cfg, s02a::S02aExecMode::SafeHardwareWrite);
         if (st.error != 0) return emitS02aFailure(out, cmd, sub, st, true);
 
-        return r9EmitEnvelope(out, cmd, 0, 0, "", {
-            {"subcommand", quote(sub)},
-            {"offline", boolean(false)},
-            {"hardware_accessed", boolean(true)},
-            {"applied", boolean(true)},
-            {"mode", quote("dynamic")},
-            {"is_arl_vclamp3", boolean(cfg.isArlVClamp3)},
-            {"enable_dynamic", boolean(cfg.enableDynamic)}
-        });
+        Fields data;
+        data.push_back(std::make_pair(std::string("subcommand"), quote(sub)));
+        data.push_back(std::make_pair(std::string("offline"), boolean(false)));
+        data.push_back(std::make_pair(std::string("hardware_accessed"), boolean(true)));
+        data.push_back(std::make_pair(std::string("applied"), boolean(true)));
+        data.push_back(std::make_pair(std::string("mode"), quote("dynamic")));
+        data.push_back(std::make_pair(std::string("is_arl_vclamp3"), boolean(cfg.isArlVClamp3)));
+        data.push_back(std::make_pair(std::string("enable_dynamic"), boolean(cfg.enableDynamic)));
+        if (cfg.writeCoMitigator) {
+            data.push_back(std::make_pair(std::string("co_mitigator_mv"), number(cfg.coMitigatorMv)));
+        }
+        return r9EmitEnvelope(out, cmd, 0, 0, "", data);
     }
 
     s02a::VClampStaticConfig cfg;
@@ -2641,7 +2650,12 @@ int runBoardVrmFanApply(const std::string &cmd,
         *bundle.lowLevel, hwmPort, ch, cfg, s02a::S02aExecMode::SafeHardwareWrite);
     if (st.error != 0) return emitS02aFailure(out, cmd, sub, st, true);
 
-    if (opts.hasValue("--mode"))             cfg.mode = static_cast<std::uint8_t>(modeVal);
+    if (opts.hasValue("--mode")) {
+        cfg.mode = static_cast<std::uint8_t>(modeVal);
+        if (!opts.hasValue("--smart-fan4")) {
+            cfg.smartFan4Enable = (cfg.mode == 4u);
+        }
+    }
     if (opts.hasValue("--duty"))             cfg.manualDuty = static_cast<std::uint8_t>(dutyVal);
     if (opts.hasValue("--temp-src0"))        cfg.tempSrc[0] = static_cast<std::uint8_t>(src0);
     if (opts.hasValue("--temp-src1"))        cfg.tempSrc[1] = static_cast<std::uint8_t>(src1);
@@ -2662,7 +2676,16 @@ int runBoardVrmFanApply(const std::string &cmd,
     if (opts.hasValue("--step-down-val"))    cfg.stepDownVal = static_cast<std::uint8_t>(dnVal);
     if (opts.hasValue("--crit-duty"))        cfg.critDuty = static_cast<std::uint8_t>(critDuty);
     if (opts.hasValue("--crit-duty-enable")) cfg.critDutyEnable = critDutyEn;
-    if (opts.hasValue("--smart-fan4"))       cfg.smartFan4Enable = smartFan4;
+    if (opts.hasValue("--smart-fan4")) {
+        cfg.smartFan4Enable = smartFan4;
+        if (!opts.hasValue("--mode")) {
+            if (smartFan4) {
+                cfg.mode = 4u;
+            } else if (cfg.mode == 4u) {
+                cfg.mode = 0u;
+            }
+        }
+    }
 
     st = s02a::applyFanChannel(
         *bundle.lowLevel, hwmPort, ch, cfg, s02a::S02aExecMode::SafeHardwareWrite);

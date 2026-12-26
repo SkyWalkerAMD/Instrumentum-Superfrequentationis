@@ -463,13 +463,26 @@ void testBody1ArcMonitor() {
         s.power.fanSpeedRpm = 1850.0;
         s.power.vramReadBwGibs = 256.5;
         s.power.vramWriteBwGibs = 128.25;
-        s.frequencies.push_back({"Gpu_Hand", true, 2400.0, 2400.0, 2100.0, 300.0, 2400.0, 300.0, 0x0});
+        s.power.vramFreqUnit = 1u; // GT/s
+        s.power.vramEffFreqUnit = 2u; // MT/s
+        s.frequencies.push_back(R8ArcFrequencyDomain(
+            "Gpu_Hand", true, 2400.0, 2400.0, 2100.0, 300.0, 2400.0, 300.0, 0x09u,
+            true, 2350.0, 2500.0, 123u, 1.05, 2600.0));
         s.frequencies.push_back({"Mem_Hand", false, 0, 0, 0, 0, 0, 0, 0});
         s.memoryModules.push_back({"Device", true, 256u, 16ULL * 1073741824ULL, 16ULL * 1073741824ULL, R8ArcMemoryType::Gddr6});
         s.engines.push_back({"Gt_Engine", true, 92.0});
-        s.powerDomains.push_back({"PwrHandle0", true, 30000.0, 225000.0});
+        s.powerDomains.push_back(R8ArcPowerDomain(
+            "PwrHandle0", true, 30000.0, 225000.0, 250000.0, 28.0, true, 240000.0, 300000.0, 280000.0));
         s.temperatures.push_back({"Gpu_TSTS", true, 62.5});
         s.fans.push_back({"Fan0", false, 0.0});
+        s.pci.available = true;
+        s.pci.domain = 0u;
+        s.pci.maxGen = 4;
+        s.pci.maxWidth = 16;
+        s.pci.maxBwGibs = 32.0;
+        s.pci.currentGen = 4;
+        s.pci.currentWidth = 16;
+        s.pci.currentMaxBwGibs = 32.0;
         igcl.nextSnapshot = s;
 
         {
@@ -491,6 +504,10 @@ void testBody1ArcMonitor() {
             assert(t1.formattedText.find("200.00 W") != std::string::npos);
             assert(t1.formattedText.find("30.00 W") != std::string::npos);
             assert(t1.formattedText.find("GDDR6") != std::string::npos);
+            assert(t1.formattedText.find("GT/s") != std::string::npos);
+            assert(t1.formattedText.find("Yes") != std::string::npos);
+            assert(t1.formattedText.find("PL1|TjMax") != std::string::npos);
+            assert(t1.formattedText.find("Domain0") != std::string::npos);
             assert(t1.formattedText.find("N/A") != std::string::npos);
 
             assert(ctrl.computeGpuPowerW(210.0, 1500000000LL) == 0.0);
@@ -502,6 +519,12 @@ void testBody1ArcMonitor() {
         assert(igcl.closeCalls == 1u);
     }
 
+    // D02-02 regression: IGCL ctl_mem_type_t exact enum alignment starting at Hbm = 0..Unknown = 15.
+    assert(static_cast<int>(R8ArcMemoryType::Hbm) == 0);
+    assert(static_cast<int>(R8ArcMemoryType::Ddr) == 1);
+    assert(static_cast<int>(R8ArcMemoryType::Gddr6) == 12);
+    assert(static_cast<int>(R8ArcMemoryType::Unknown) == 15);
+    assert(std::string(r8ArcMemoryTypeName(R8ArcMemoryType::Hbm)) == "HBM");
     assert(std::string(r8ArcMemoryTypeName(R8ArcMemoryType::Gddr7)) == "GDDR7");
     assert(std::string(r8ArcMemoryTypeName(R8ArcMemoryType::Unknown)) == "UNKNOWN");
 }
@@ -530,6 +553,8 @@ void testBody2CryoCooler() {
         assert(tx[0] == 0xAAu && tx[1] == 0x23u && tx[2] == 0x01u);
         const std::uint16_t embedded = static_cast<std::uint16_t>(tx[6] | (tx[7] << 8));
         assert(embedded == crcSafe);
+        // F-09 regression: null output buffer is safely ignored (no dereference).
+        r8CryoEncodeFrame(0x23u, 1u, nullptr, R8CryoCrcMode::SafeUnsigned);
     }
 
     assert(std::fabs(r8CryoDecodeTecVoltage(211u) - 10.0) < 1e-6);
@@ -601,6 +626,21 @@ void testBody2CryoCooler() {
         R8CryoSettings custom;
         custom.powerLevel = 120u;
         assert(ctrl.applySettings(custom) == 0 && !ctrl.unregulatedActive());
+        // D02-05 regression: applySettings() MUST send SetPowerLevel (0x1D) LAST (exact ELF order).
+        assert(tr.sentLog.size() == 9u);
+        for (std::size_t i = 0; i < 9; ++i) assert(tr.sentLog[i].first == expectedUnreg[i]);
+        assert(tr.sentLog[8].first == 0x1Du && tr.sentLog[8].second == 120u);
+
+        // F-09 regression: non-finite IEEE-754 RX float rejected with -EBADMSG.
+        {
+            const std::uint32_t savedTecTemp = tr.readReplies[0x01u];
+            tr.readReplies[0x01u] = 0x7FC00000u; // quiet NaN
+            R8CryoTelemetry nanTel;
+            assert(ctrl.pollTelemetry(nanTel) == -EBADMSG);
+            tr.readReplies[0x01u] = 0x7F800000u; // +Inf
+            assert(ctrl.pollTelemetry(nanTel) == -EBADMSG);
+            tr.readReplies[0x01u] = savedTecTemp;
+        }
 
         tr.sentLog.clear();
         R8CryoSettings bad;
@@ -746,26 +786,165 @@ void testBody4SerialMon() {
 
         assert(ctrl.runSviDecode("").error == -ENODATA);
         assert(ctrl.runSviDecode("not_numbers").error == -ENODATA);
-        std::ostringstream sviCsv;
-        sviCsv << "0\n";
-        auto pushBit = [&](int bit) {
-            sviCsv << (bit & 1) << "\n";
-            sviCsv << ((bit & 1) | 2) << "\n";
+        // F-09 regressions: reject mixed garbage, embedded NUL, and safely handle negative ints.
+        assert(ctrl.runSviDecode("0,garbage,4").error == -ENODATA);
+        assert(ctrl.runSviDecode(std::string("7,\0,7", 5u)).error == -ENODATA);
+        assert(ctrl.runSviDecode("-1,-2,-3,-4").error == 0);
+
+        // D02-01 regression: 41 SVI3 register name table spot checks.
+        assert(std::string(r8Svi3RegisterName(0x01u)) == "SVI3 Ver");
+        assert(std::string(r8Svi3RegisterName(0x11u)) == "Nack Satus");
+        assert(std::string(r8Svi3RegisterName(0x27u)) == "OCP_THRESH");
+        assert(std::string(r8Svi3RegisterName(0x46u)) == "DEBUG_OUTPUT_OVERRIDE");
+        assert(std::string(r8Svi3RegisterName(0x57u)) == "GEN_PURPOSE_7");
+        assert(std::string(r8Svi3RegisterName(0xFFu)).empty());
+
+        // Helper for real 3-wire SVI3 waveforms: bit 2 = SVC (clock), bit 0 = SVD, bit 1 = SVT.
+        auto mirrorU16 = [](std::uint16_t v, int bits) -> std::uint16_t {
+            unsigned out = 0u;
+            unsigned cur = static_cast<unsigned>(v);
+            for (int i = 0; i < bits; ++i) {
+                out = (out << 1u) | (cur & 1u);
+                cur >>= 1u;
+            }
+            return static_cast<std::uint16_t>(out);
         };
-        pushBit(1);
-        const std::uint8_t regBits = 0x5Au;
-        for (int b = 0; b < 8; ++b) pushBit((regBits >> b) & 1);
-        const std::uint8_t dataBits = 0xA5u;
-        for (int b = 0; b < 8; ++b) pushBit((dataBits >> b) & 1);
-        const std::uint8_t crcBits = 0x5u;
-        for (int b = 0; b < 3; ++b) pushBit((crcBits >> b) & 1);
+        auto emitClk = [](std::ostringstream &os, int svd, int svt) {
+            const int low = (svd & 1) | ((svt & 1) << 1);
+            const int high = low | 4; // SVC = bit 2
+            os << low << ",\n" << high << ",\n";
+        };
+        auto emitBitsSvd = [&](std::ostringstream &os, std::uint16_t value, int bits) {
+            const std::uint16_t wire = mirrorU16(value, bits);
+            for (int b = 0; b < bits; ++b) emitClk(os, (wire >> b) & 1, 1);
+        };
+        auto emitAckSvt = [&](std::ostringstream &os, std::uint8_t statusCode) {
+            emitClk(os, 0, 0);
+            emitClk(os, 0, 0); // 2 consecutive SVT=0 -> "Slave Ack"
+            const std::uint8_t wire = static_cast<std::uint8_t>(mirrorU16(statusCode, 2));
+            emitClk(os, 0, wire & 1u);
+            emitClk(os, 0, (wire >> 1u) & 1u);
+        };
+
+        // 1) Write Cmd (type=2 -> wire cmd byte 0x08), Reg 0x27 (OCP_THRESH), Data 0xA5, CRC 0x5, End 0x1, Completed Ack (1)
+        // 2) Read Cmd (type=3 -> wire cmd byte 0x18), Reg 0x11 (Nack Satus), CRC 0x3, End 0x2, Nack Invalid Cmd (2)
+        // 3) VID Cmd (addr=0x15, 9-bit VID=0x1A5 = 421), CRC 0x6, End 0x0, Completed Ack (1)
+        // 4) ADR_SEL (addr=0x2A), CRC 0x2, End 0x3, Nack Comm Error (3)
+        // 5) Global Command Initialization (type=7, val=0 -> wire cmd 0x1C), Slave Enum (3 slaves)
+        // 6) Partial packet interrupted by 501 idle-high samples (value 7) -> FSM resets cleanly!
+        std::ostringstream sviCsv;
+        // Packet 1: Write Cmd
+        emitClk(sviCsv, 0, 1);
+        emitClk(sviCsv, 1, 1); // Start bit
+        {
+            const std::uint8_t cmdWrite = static_cast<std::uint8_t>(mirrorU16(2u, 3) << 2u);
+            for (int b = 0; b < 8; ++b) emitClk(sviCsv, (cmdWrite >> b) & 1, 1);
+        }
+        emitBitsSvd(sviCsv, 0x27u, 8);
+        emitBitsSvd(sviCsv, 0xA5u, 8);
+        emitBitsSvd(sviCsv, 0x5u, 3);
+        emitBitsSvd(sviCsv, 0x1u, 2);
+        emitAckSvt(sviCsv, 1u);
+
+        // Packet 2: Read Cmd + Nack Invalid Cmd
+        emitClk(sviCsv, 0, 1);
+        emitClk(sviCsv, 1, 1);
+        {
+            const std::uint8_t cmdRead = static_cast<std::uint8_t>(mirrorU16(3u, 3) << 2u);
+            for (int b = 0; b < 8; ++b) emitClk(sviCsv, (cmdRead >> b) & 1, 1);
+        }
+        emitBitsSvd(sviCsv, 0x11u, 8);
+        emitBitsSvd(sviCsv, 0x3u, 3);
+        emitBitsSvd(sviCsv, 0x2u, 2);
+        emitAckSvt(sviCsv, 2u);
+
+        // Packet 3: VID Cmd with 9-bit VID = 0x1A5 (421 > 255!)
+        emitClk(sviCsv, 0, 1);
+        emitClk(sviCsv, 1, 1);
+        {
+            const std::uint16_t vidWire = mirrorU16(0x1A5u, 9);
+            const std::uint8_t addrWire = static_cast<std::uint8_t>(mirrorU16(0x15u, 6));
+            const std::uint8_t cmdVid = static_cast<std::uint8_t>(
+                1u | ((addrWire & 0x3Fu) << 1u) | ((vidWire & 1u) << 7u));
+            for (int b = 0; b < 8; ++b) emitClk(sviCsv, (cmdVid >> b) & 1, 1);
+            for (int b = 1; b < 9; ++b) emitClk(sviCsv, (vidWire >> b) & 1, 1);
+        }
+        emitBitsSvd(sviCsv, 0x6u, 3);
+        emitBitsSvd(sviCsv, 0x0u, 2);
+        emitAckSvt(sviCsv, 1u);
+
+        // Packet 4: ADR_SEL + Nack Comm Error
+        emitClk(sviCsv, 0, 1);
+        emitClk(sviCsv, 1, 1);
+        {
+            const std::uint8_t addrWire = static_cast<std::uint8_t>(mirrorU16(0x2Au, 6));
+            const std::uint8_t cmdAdr = static_cast<std::uint8_t>(2u | ((addrWire & 0x3Fu) << 2u));
+            for (int b = 0; b < 8; ++b) emitClk(sviCsv, (cmdAdr >> b) & 1, 1);
+        }
+        emitBitsSvd(sviCsv, 0x2u, 3);
+        emitBitsSvd(sviCsv, 0x3u, 2);
+        emitAckSvt(sviCsv, 3u);
+
+        // Partial garbage frame aborted by 501 idle-high samples (SVC=1,SVD=1,SVT=1 -> 7)
+        emitClk(sviCsv, 0, 1);
+        emitClk(sviCsv, 1, 1);
+        emitClk(sviCsv, 0, 1);
+        for (int idle = 0; idle < 501; ++idle) sviCsv << "7,\n";
+
+        // Packet 5: Global Command Initialization + 3 slaves enumerated
+        emitClk(sviCsv, 0, 1);
+        emitClk(sviCsv, 1, 1);
+        {
+            const std::uint8_t cmdInit = static_cast<std::uint8_t>(
+                (mirrorU16(7u, 3) << 2u) | (mirrorU16(0u, 3) << 5u));
+            for (int b = 0; b < 8; ++b) emitClk(sviCsv, (cmdInit >> b) & 1, 1);
+        }
+        emitBitsSvd(sviCsv, 0x7u, 3);
+        emitBitsSvd(sviCsv, 0x1u, 2);
+        emitClk(sviCsv, 0, 0);
+        emitClk(sviCsv, 0, 1); // SLAVE_START_PACKET
+        emitClk(sviCsv, 0, 0);
+        emitClk(sviCsv, 0, 0);
+        emitClk(sviCsv, 0, 0); // 3 slaves
+        emitClk(sviCsv, 0, 1); // End slave count
 
         const R8SerialSviResult svi = ctrl.runSviDecode(sviCsv.str());
-        assert(svi.error == 0 && svi.packets.size() == 1u);
-        assert(svi.packets[0].regIndex == 0x5Au && svi.packets[0].data == 0xA5u && svi.packets[0].crc == 0x5u);
+        assert(svi.error == 0 && svi.packets.size() == 5u);
+        assert(svi.packets[0].cmdType == "Write Cmd" && svi.packets[0].regIndex == 0x27u &&
+               svi.packets[0].regName == "OCP_THRESH" && svi.packets[0].data == 0xA5u &&
+               svi.packets[0].crc == 0x5u && svi.packets[0].endPacket == 0x1u &&
+               svi.packets[0].slaveAck && svi.packets[0].ackStatus == "Completed Ack");
+        assert(svi.packets[1].cmdType == "Read Cmd" && svi.packets[1].regIndex == 0x11u &&
+               svi.packets[1].regName == "Nack Satus" && !svi.packets[1].slaveAck &&
+               svi.packets[1].ackStatus == "Nack Invalid Cmd");
+        assert(svi.packets[2].cmdType == "VID Cmd" && svi.packets[2].address == 0x15u &&
+               svi.packets[2].vid == 0x1A5u && svi.packets[2].slaveAck);
+        assert(svi.packets[3].cmdType == "ADR_SEL" && svi.packets[3].address == 0x2Au &&
+               !svi.packets[3].slaveAck && svi.packets[3].ackStatus == "Nack Comm Error");
+        assert(svi.packets[4].cmdType == "Global Command" && svi.packets[4].data == 3u);
         assert(svi.debugMessageTxt.find("Start bit") != std::string::npos);
-        assert(svi.sviResultsCsv.find("Reg Indx: 0x5a") != std::string::npos);
+        assert(svi.debugMessageTxt.find("SLAVE_START_PACKET") != std::string::npos);
+        assert(svi.debugMessageTxt.find("Number of Slaves 3") != std::string::npos);
+        assert(svi.sviResultsCsv.find("Reg Indx: 0x27 , Data : 0xa5") != std::string::npos);
         assert(svi.dialogMessage == "svi_d Saved!");
+
+        // Global Telemetry Request -> TELE_TIMEOUT after >8 clocks with SVT=1
+        {
+            std::ostringstream teleCsv;
+            emitClk(teleCsv, 0, 1);
+            emitClk(teleCsv, 1, 1);
+            const std::uint8_t cmdTele = static_cast<std::uint8_t>(
+                (mirrorU16(7u, 3) << 2u) | (mirrorU16(1u, 3) << 5u));
+            for (int b = 0; b < 8; ++b) emitClk(teleCsv, (cmdTele >> b) & 1, 1);
+            emitBitsSvd(teleCsv, 0x1u, 3);
+            emitBitsSvd(teleCsv, 0x0u, 2);
+            emitAckSvt(teleCsv, 1u);
+            for (int c = 0; c < 10; ++c) emitClk(teleCsv, 0, 1);
+            const R8SerialSviResult tRes = ctrl.runSviDecode(teleCsv.str());
+            assert(tRes.error == 0 && tRes.packets.size() == 1u);
+            assert(tRes.packets[0].ackStatus == "TELE_TIMEOUT");
+            assert(tRes.debugMessageTxt.find("TELE_TIMEOUT") != std::string::npos);
+        }
 
         tr.boundCapture = {0x01u};
         assert(ctrl.runSlewRate().error == -ENODATA);
@@ -776,6 +955,10 @@ void testBody4SerialMon() {
         assert(slew.samples[0].timeNs == 440.0 && slew.samples[0].rawCode == static_cast<double>(0x1234u));
         assert(slew.samples[1].timeNs == 880.0 && slew.samples[1].rawCode == static_cast<double>(0xABCDu));
         assert(slew.plotTitle == "Slew Rate" && slew.xAxisLabel == "Time in ns" && slew.yAxisLabel == "Voltage");
+        // D02-08 optional trailing 2-byte hardware trailer drop
+        const R8SerialSlewResult slewTrim = r8DecodeSlewRateBytes({0x34u, 0x12u, 0xCDu, 0xABu, 0xEEu, 0xFFu}, true);
+        assert(slewTrim.error == 0 && slewTrim.samples.size() == 2u);
+        assert(r8DecodeSlewRateBytes({0x34u, 0x12u}, true).error == -ENODATA);
     }
 }
 
@@ -823,10 +1006,25 @@ void testBody5WheaMonitor() {
         assert(r.recentBoot.size() == 10u);
         assert(r.previousBoot.size() == 3u);
         assert(r.malformedRecordsSkipped == 2u);
+        // D02-07: newest-first ordering (ELF backwards scan)
+        assert(r.recentBoot[0].timestamp.timeStr == "10:05:11.000");
+        assert(r.recentBoot[9].timestamp.timeStr == "10:05:02.000");
         assert(r.recentBoot[0].threadId == 4 && r.recentBoot[0].processName == "prime95.exe");
-        assert(r.previousBoot[2].threadId == -1 && r.previousBoot[2].processName == "Unknown (9999)");
+        assert(r.previousBoot[0].threadId == -1 && r.previousBoot[0].processName == "Unknown (9999)");
         assert(r.formattedText.find("Total WHEA Errors this boot: 12") != std::string::npos);
         assert(r.formattedText.find("Previous Boot WHEA Loggers: ") != std::string::npos);
+
+        // D02-07 regression: strict '>' boot boundary (equal timestamp -> previousBoot) & optional ProcessID.
+        const std::vector<std::string> edgeLines = {
+            "<Event><System><EventID>12</EventID><TimeCreated SystemTime='2026-12-25T10:00:00.000Z'/></System></Event>",
+            "<Event>Microsoft-Windows-WHEA-Logger SystemTime='2026-12-25T10:00:00.000Z' 'ApicId'>4< Execution ProcessID='5'</Event>",
+            "<Event>Microsoft-Windows-WHEA-Logger SystemTime='2026-12-25T10:00:01.000Z' 'ApicId'>8<</Event>"
+        };
+        const R8WheaReport edgeRep = R8WheaMonitorController::parseLines(edgeLines, &src);
+        assert(edgeRep.status == "ok" && edgeRep.malformedRecordsSkipped == 0u);
+        assert(edgeRep.totalRecentBootErrors == 1u && edgeRep.recentBoot.size() == 1u);
+        assert(edgeRep.recentBoot[0].pid == 0u && edgeRep.recentBoot[0].processName == "Unknown");
+        assert(edgeRep.previousBoot.size() == 1u && edgeRep.previousBoot[0].timestamp.timeStr == "10:00:00.000");
     }
 }
 
@@ -862,6 +1060,9 @@ void testBody6ForceSensorCompat() {
     assert(c37.r == 62 && c37.g == 176 && c37.b == 248);
     const auto c87 = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 87);
     assert(c87.r == 255 && c87.g == 88 && c87.b == 93);
+    // BUG-C4 Qt 5.15 centidegree hue quantization parity:
+    const auto c94 = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 94);
+    assert(c94.r == 255 && c94.g == 51 && c94.b == 52);
     const auto cRed = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 100);
     assert(cRed.r == 255 && cRed.g == 20 && cRed.b == 20);
     const auto cLegBlue = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Legacy4ZoneEcPage3, 0);
@@ -977,6 +1178,10 @@ void testBody7Am5Tuners() {
 void testBody8Am5VrmModule() {
     assert(r8Vrm192cDecodeExponent(0x17u) == -9);
     assert(r8Vrm192cDecodeExponent(0x18u) == -8);
+    // D-01 ELF parity: float32 cvttss2si truncation in r8Vrm192cDecodeLinear16Mv.
+    assert(r8Vrm192cDecodeLinear16Mv(1u, -10) == 0);
+    assert(r8Vrm192cDecodeLinear16Mv(777u, -9) == 1517);
+    assert(r8Vrm192cDecodeLinear16Mv(1542u, -10) == 1505);
     assert(r8Vrm192cDecodeFrequencyKhz(0x08FAu) == 500);
     assert(r8Vrm192cEncodeFrequencyKhz(500) == 0x08FAu);
     assert(r8Vrm192cEncodeGamerLl(25.0) == 0x03FEu);

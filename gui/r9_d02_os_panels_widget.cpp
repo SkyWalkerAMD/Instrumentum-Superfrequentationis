@@ -109,7 +109,7 @@ QString promptOpenFileIfEmpty(QWidget *parent,
                               bool suppressDialogs,
                               QString *errorOut) {
     if (!directPath.isEmpty()) return directPath;
-    if (suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) {
+    if (r9DialogsSuppressed(suppressDialogs)) {
         if (errorOut) *errorOut = QStringLiteral("No input path provided while dialogs are suppressed");
         return QString();
     }
@@ -247,7 +247,7 @@ QStringList scanLinuxSysfsTtyPorts() {
 R9D02ArcMonitorHost::R9D02ArcMonitorHost(const R9PanelLiveContext &ctx, QWidget *parent)
     : QWidget(parent),
       ctx_(ctx),
-      suppressDialogs_(ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")),
+      suppressDialogs_(r9DialogsSuppressed(ctx.suppressDialogs)),
       offlineLoaded_(false),
       openButton_(new QPushButton(QStringLiteral("Open"), this)),
       refreshButton_(new QPushButton(QStringLiteral("Refresh"), this)),
@@ -305,7 +305,7 @@ R9D02ArcMonitorHost::~R9D02ArcMonitorHost() {
 
 void R9D02ArcMonitorHost::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 core::R8ArcOpenResult R9D02ArcMonitorHost::openLive() {
@@ -554,7 +554,7 @@ void R9D02ArcMonitorHost::onExportClicked() {
 R9D02CryoCoolerHost::R9D02CryoCoolerHost(const R9PanelLiveContext &ctx, QWidget *parent)
     : QWidget(parent),
       ctx_(ctx),
-      suppressDialogs_(ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")),
+      suppressDialogs_(r9DialogsSuppressed(ctx.suppressDialogs)),
       offlineLoaded_(false),
       portCombo_(new QComboBox(this)),
       scanPortsButton_(new QPushButton(QStringLiteral("Scan Ports"), this)),
@@ -649,7 +649,7 @@ R9D02CryoCoolerHost::~R9D02CryoCoolerHost() {
 
 void R9D02CryoCoolerHost::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 QStringList R9D02CryoCoolerHost::scanPorts() {
@@ -813,8 +813,12 @@ int R9D02CryoCoolerHost::applySettingsWithConfirm() {
 
     const bool prevSuppress = suppressDialogs_;
     inner_->setSuppressDialogs(true);
-    QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
-    inner_->setSuppressDialogs(prevSuppress);
+    const bool invoked = QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
+    inner_->setSuppressDialogs(r9DialogsSuppressed(prevSuppress));
+    if (!invoked) {
+        r9SetStatusBanner(statusBanner_, QStringLiteral("Internal error: failed to invoke Cryo apply slot"), true);
+        return -EIO;
+    }
 
     const QString innerStatus = inner_->statusLabel()->text();
     const bool failed = innerStatus.contains(QStringLiteral("failed"), Qt::CaseInsensitive) ||
@@ -825,7 +829,7 @@ int R9D02CryoCoolerHost::applySettingsWithConfirm() {
 }
 
 int R9D02CryoCoolerHost::resetBoardWithConfirm() {
-    if (!ctx_.transports.cryo || !inner_->controller().isConnected()) {
+    if (!inner_ || !inner_->controller().isConnected() || !ctx_.transports.cryo) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Cryo Cooler not connected — cannot reset board"), true);
         return -ENODEV;
     }
@@ -841,14 +845,16 @@ int R9D02CryoCoolerHost::resetBoardWithConfirm() {
         return -ECANCELED;
     }
 
+    const core::R8CryoCrcMode crcMode = inner_->controller().crcMode();
+    const bool verifyRxCrc = inner_->controller().verifyRxCrc();
+    const std::uint8_t cmdByte = static_cast<std::uint8_t>(core::R8CryoCmd::ResetBoard);
     std::uint8_t tx[8] = {0};
     std::uint8_t rx[8] = {0};
-    const std::uint8_t cmd = static_cast<std::uint8_t>(core::R8CryoCmd::ResetBoard);
-    core::r8CryoEncodeFrame(cmd, 1u, tx, core::R8CryoCrcMode::SafeUnsigned);
+    core::r8CryoEncodeFrame(cmdByte, 1u, tx, crcMode);
     int rc = ctx_.transports.cryo->exchangeFrame(tx, rx);
     if (rc == 0) {
-        std::uint32_t payload = 0;
-        rc = core::r8CryoDecodeReply(cmd, rx, payload, false, core::R8CryoCrcMode::SafeUnsigned);
+        std::uint32_t rxPayload = 0;
+        rc = core::r8CryoDecodeReply(cmdByte, rx, rxPayload, verifyRxCrc, crcMode);
     }
 
     if (rc == 0) {
@@ -1059,12 +1065,15 @@ void R9D02CryoCoolerHost::onEnableCryoToggled(bool checked) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Cryo PID toggle cancelled — zero frames written"), false);
         return;
     }
-    QMetaObject::invokeMethod(inner_, "onEnableCryoToggled", Qt::DirectConnection, Q_ARG(bool, checked));
-    if (inner_->controller().cryoEnabled() != checked) {
+    const bool invoked = QMetaObject::invokeMethod(inner_, "onEnableCryoToggled", Qt::DirectConnection, Q_ARG(bool, checked));
+    if (!invoked || inner_->controller().cryoEnabled() != checked) {
         inner_->enableCryoCheckBox()->blockSignals(true);
         inner_->enableCryoCheckBox()->setChecked(inner_->controller().cryoEnabled());
         inner_->enableCryoCheckBox()->blockSignals(false);
-        r9SetStatusBanner(statusBanner_, QStringLiteral("Cryo Cooler PID state write failed"), true);
+        r9SetStatusBanner(statusBanner_,
+                          invoked ? QStringLiteral("Cryo Cooler PID state write failed")
+                                  : QStringLiteral("Internal error: failed to invoke Cryo PID toggle slot"),
+                          true);
         return;
     }
     r9SetStatusBanner(statusBanner_,
@@ -1088,7 +1097,7 @@ void R9D02CryoCoolerHost::onExportClicked() {
 R9D02SerialMonitorHost::R9D02SerialMonitorHost(const R9PanelLiveContext &ctx, QWidget *parent)
     : QWidget(parent),
       ctx_(ctx),
-      suppressDialogs_(ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")),
+      suppressDialogs_(r9DialogsSuppressed(ctx.suppressDialogs)),
       scanPortsButton_(new QPushButton(QStringLiteral("Scan / Open Ports"), this)),
       pollRxButton_(new QPushButton(QStringLiteral("Poll RX"), this)),
       sendButton_(new QPushButton(QStringLiteral("Send..."), this)),
@@ -1172,7 +1181,7 @@ R9D02SerialMonitorHost::~R9D02SerialMonitorHost() {
 
 void R9D02SerialMonitorHost::setSuppressDialogs(bool suppress) {
     suppressDialogs_ = suppress;
-    if (inner_) inner_->setSuppressDialogs(suppress);
+    if (inner_) inner_->setSuppressDialogs(r9DialogsSuppressed(suppress));
 }
 
 int R9D02SerialMonitorHost::scanAndOpenPorts() {
@@ -1258,8 +1267,12 @@ int R9D02SerialMonitorHost::runRecordCapture() {
     inner_->modeCombo()->setCurrentIndex(static_cast<int>(core::R8SerialApplyMode::Record));
     const bool prevSuppress = suppressDialogs_;
     inner_->setSuppressDialogs(true);
-    QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
-    inner_->setSuppressDialogs(prevSuppress);
+    const bool invoked = QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
+    inner_->setSuppressDialogs(r9DialogsSuppressed(prevSuppress));
+    if (!invoked) {
+        r9SetStatusBanner(statusBanner_, QStringLiteral("Internal error: failed to invoke Serial record slot"), true);
+        return -EIO;
+    }
 
     const int err = inner_->lastApplyError();
     if (err == 0) {
@@ -1280,8 +1293,15 @@ core::R8SerialSviResult R9D02SerialMonitorHost::decodeOfflineSviCsv(const QStrin
     inner_->modeCombo()->setCurrentIndex(static_cast<int>(core::R8SerialApplyMode::SviDecode));
     const bool prevSuppress = suppressDialogs_;
     inner_->setSuppressDialogs(true);
-    QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
-    inner_->setSuppressDialogs(prevSuppress);
+    const bool invoked = QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
+    inner_->setSuppressDialogs(r9DialogsSuppressed(prevSuppress));
+    if (!invoked) {
+        core::R8SerialSviResult errRes;
+        errRes.error = -EIO;
+        lastSviResult_ = errRes;
+        r9SetStatusBanner(statusBanner_, QStringLiteral("Internal error: failed to invoke SVI decode slot"), true);
+        return lastSviResult_;
+    }
 
     lastSviResult_ = core::r8DecodeSviCsv(csvText.toStdString());
     if (lastSviResult_.error == 0) {
@@ -1508,8 +1528,12 @@ void R9D02SerialMonitorHost::onInnerApplyClicked() {
     } else if (mode == static_cast<int>(core::R8SerialApplyMode::SviDecode)) {
         const bool prevSuppress = suppressDialogs_;
         inner_->setSuppressDialogs(true);
-        QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
-        inner_->setSuppressDialogs(prevSuppress);
+        const bool invoked = QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
+        inner_->setSuppressDialogs(r9DialogsSuppressed(prevSuppress));
+        if (!invoked) {
+            r9SetStatusBanner(statusBanner_, QStringLiteral("Internal error: failed to invoke SVI decode slot"), true);
+            return;
+        }
         const int err = inner_->lastApplyError();
         if (err == 0) {
             lastExportContent_ = inner_->lastSviResultsCsv();
@@ -1535,7 +1559,7 @@ void R9D02SerialMonitorHost::onExportClicked() {
 R9D02WheaMonitorHost::R9D02WheaMonitorHost(const R9PanelLiveContext &ctx, QWidget *parent)
     : QWidget(parent),
       ctx_(ctx),
-      suppressDialogs_(ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")),
+      suppressDialogs_(r9DialogsSuppressed(ctx.suppressDialogs)),
       pollButton_(new QPushButton(QStringLiteral("Poll Live"), this)),
       autoPollCheck_(new QCheckBox(QStringLiteral("Auto-Poll (10s)"), this)),
       parseTextButton_(new QPushButton(QStringLiteral("Parse Offline Text"), this)),

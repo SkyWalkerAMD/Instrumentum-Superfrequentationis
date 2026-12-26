@@ -103,6 +103,7 @@ public:
         smn[0x03b10578u] = 0x01u;
         smn[0x03b1057cu] = 0x01u;
         smn[0x03b10970u] = 0x01u;
+        smn[0x03b10a80u] = 0x01u;
     }
 
     static std::uint64_t msrKey(unsigned cpu, std::uint32_t reg) {
@@ -202,6 +203,7 @@ private:
         }
         else if (addr == 0x03b10530u) { respReg = 0x03b1057cu; argReg = 0x03b109c4u; }
         else if (addr == 0x03b10924u) { respReg = 0x03b10970u; argReg = 0x03b10a40u; }
+        else if (addr == 0x03b10a20u) { respReg = 0x03b10a80u; argReg = 0x03b10a88u; }
 
         if (respReg != 0u) {
             ++smuMessages;
@@ -1207,6 +1209,74 @@ void testTr5FallbackSubcommand() {
     assert(calls == 0u);
     assert(jCap.find("\"offline\":true") != std::string::npos);
     assert(jCap.find("mbec-1405/callers") != std::string::npos);
+
+    // D06-R10-11: TR5 BCLK write set MSR_HWCR bit 21 (lock_tsc)
+    assert((hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010015u)] & (UINT64_C(1) << 21)) != 0u);
+}
+
+void testR10Wave2CliRegressions() {
+    MockAmdHardware hw;
+    unsigned calls = 0;
+
+    // 1. D06-R10-01 + D06-R10-07 + BUG-LS-CPU-03: amdvf sweep raises SVI3 VID (201 = 0xc9, NOT raw 1250)
+    // BEFORE enabling OC and BEFORE setting all-core frequency!
+    hw.hostPciId = 0x14d81022u; // Raphael AM5 (RSMU 0x28 / 0x24 / 0x26)
+    hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010293u)] = (UINT64_C(200) << 14) | (UINT64_C(8) << 8) | UINT64_C(200);
+    const std::string jSweep = invokeD06(
+        hw, {"r9-amd-oc", "amdvf", "--op", "sweep", "--freq-mhz", "5200", "--vid-mv", "1250", "--apply"}, 0, &calls);
+    assert(calls == 1u);
+    const std::size_t posVid = jSweep.find("\"cmd\":\"0x28\"");
+    const std::size_t posOc = jSweep.find("\"cmd\":\"0x24\"");
+    const std::size_t posFreq = jSweep.find("\"cmd\":\"0x26\"");
+    assert(posVid != std::string::npos && posOc != std::string::npos && posFreq != std::string::npos);
+    assert(posVid < posOc && posOc < posFreq); // VID BEFORE OC enable BEFORE freq!
+    assert(jSweep.find("\"arg\":\"0xc9\"") != std::string::npos); // SVI3 (1250-245)/5 = 201 = 0xc9, NEVER 0x4e2!
+    assert(jSweep.find("\"cmd\":\"0x61\"") == std::string::npos); // fabricated 0x61 gone!
+
+    // Safe mode rejects sweep --vid-mv > 1560 before factory()!
+    invokeD06(hw, {"r9-amd-oc", "amdvf", "--op", "sweep", "--freq-mhz", "5200", "--vid-mv", "1700", "--apply"}, 2, &calls);
+    assert(calls == 0u);
+
+    // 2. D06-R10-05: slip rejects --voltage-mv > 1560 or 1..799 in Safe mode
+    invokeD06(hw, {"r9-amd-oc", "slip", "--op", "step", "--ccx-mhz", "5200", "--voltage-mv", "1700",
+                   "--load-threshold", "40", "--cpu-load", "80", "--apply"}, 2, &calls);
+    assert(calls == 0u);
+    invokeD06(hw, {"r9-amd-oc", "slip", "--op", "step", "--ccx-mhz", "5200", "--voltage-mv", "600",
+                   "--load-threshold", "40", "--cpu-load", "80", "--apply"}, 2, &calls);
+    assert(calls == 0u);
+
+    // 3. R10-D0708-20: cpufunctions --op limits Fields 5 & 6 (--fmax & --scalar)
+    const std::string jLimAm5 = invokeD06(
+        hw, {"r9-amd-oc", "cpufunctions", "--op", "limits", "--raphael", "--fmax", "200", "--scalar", "10", "--apply"}, 0, &calls);
+    assert(jLimAm5.find("mp1_c2pmsg(0x70,200)") != std::string::npos);
+    assert(jLimAm5.find("mp1_c2pmsg(0x5b,10)") != std::string::npos);
+
+    hw.hostPciId = 0x14801022u; // Legacy AM4
+    const std::string jLimLeg = invokeD06(
+        hw, {"r9-amd-oc", "cpufunctions", "--op", "limits", "--fmax", "150", "--scalar", "5", "--apply"}, 0, &calls);
+    assert(jLimLeg.find("mp1_c2pmsg(0x6d,150)") != std::string::npos);
+    assert(jLimLeg.find("smu_cmd2(0x2f,5)") != std::string::npos);
+
+    // 4. D06-R10-04 + BUG-LS-CPU-02: pstate preserves [62:22] and supports --vid-mv & --idd
+    hw.hostPciId = 0x14d81022u; // Raphael
+    hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010064u)] = UINT64_C(0x000000014ac00000);
+    const std::string jPstRmw = invokeD06(
+        hw, {"r9-amd-oc", "cpufunctions", "--op", "pstate", "--granite", "--pstate", "0",
+             "--freq-mhz", "5000", "--vid-mv", "1250", "--logical-cpus", "1", "--apply"}, 0, &calls);
+    assert(jPstRmw.find("pstate_zen5_msr(0xc0010064)") != std::string::npos);
+    const std::uint64_t p0 = hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010064u)];
+    assert((p0 & 0xfffu) == 1000u && ((p0 >> 14) & 0xffu) == 201u);
+    assert((p0 & UINT64_C(0x00000000ffc00000)) == UINT64_C(0x000000004ac00000)); // Idd preserved!
+    assert((hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010015u)] & (UINT64_C(1) << 21)) != 0u); // lock_tsc!
+
+    // 5. D06-R10-08: null backend factory for smbus-read / smbus-write / dram-mv fails cleanly (no crash!)
+    BackendFactory nullFactory = []() -> std::unique_ptr<HardwareBackend> { return nullptr; };
+    std::ostringstream ossNull;
+    assert(runR9D06Command({"r9-amd-oc", "cpufunctions", "--op", "smbus-read", "--port", "0",
+                            "--addr", "0x30", "--reg", "0x01"}, ossNull, nullFactory) == 3);
+    ossNull.str(""); ossNull.clear();
+    assert(runR9D06Command({"r9-amd-oc", "cpufunctions", "--op", "dram-mv", "--dram-mv", "1350", "--apply"},
+                           ossNull, nullFactory) == 3);
 }
 
 } // namespace
@@ -1224,6 +1294,7 @@ int main() {
     testAmdVfSubcommand();
     testGraniteAuditSubcommand();
     testTr5FallbackSubcommand();
-    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS PASSED\n";
+    testR10Wave2CliRegressions();
+    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10 WAVE 2 REGRESSIONS PASSED\n";
     return 0;
 }

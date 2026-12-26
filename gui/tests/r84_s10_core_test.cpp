@@ -11,6 +11,7 @@
 #include <cstring>
 #include <deque>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <stdexcept>
 #include <string>
@@ -227,6 +228,30 @@ void testInventoryAndCatalogs() {
     assert(std::string(inv[2].className) == "I3C_SLAVE");
     assert(std::string(inv[3].className) == "SpreadSheetItem");
 
+    // D13-G-10: verify all 18 corrected ELF operator-new sizes in r84S10ClassInventory().
+    std::map<std::string, std::uint32_t> invSizeByName;
+    for (std::size_t i = 0u; i < inv.size(); ++i) {
+        invSizeByName[inv[i].className] = inv[i].elfSizeOf;
+    }
+    assert(invSizeByName["i3c_i2c_slave_activity"] == 0x378u);
+    assert(invSizeByName["i3c_bus_characteristics"] == 0x180u);
+    assert(invSizeByName["i3c_slave_characteristics"] == 0x2d0u);
+    assert(invSizeByName["true_i3c_master_I3C_CCC_NONE"] == 0x48u);
+    assert(invSizeByName["true_i3c_master_i3c_ccctype_fc"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i3c_ccctype_fc_direct"] == 0x58u);
+    assert(invSizeByName["true_i3c_master_i3c_ccctype_fc_direct_just_addr"] == 0x48u);
+    assert(invSizeByName["true_i3c_master_i3c_ccctype_hdr_ddr"] == 0x58u);
+    assert(invSizeByName["true_i3c_master_i3c_ccctype_DefiningByte_Broadcast"] == 0x58u);
+    assert(invSizeByName["true_i3c_master_i3c_ccctype_DefiningByte_Direct"] == 0x60u);
+    assert(invSizeByName["true_i3c_master_i3c_Broadcast_Header"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i3c_Byte"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i3c_Word"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i3c_Block"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i2c_Byte"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i2c_Word"] == 0x50u);
+    assert(invSizeByName["true_i3c_master_i2c_Block"] == 0x58u);
+    assert(invSizeByName["true_i3c_master_role_handover"] == 0x40u);
+
     assert(r84S10MasterModeNames().size() == 20u);
     assert(r84S10MasterModeNames()[0] == "I3C_CCC_NONE");
     assert(r84S10MasterModeNames()[8] == "I3C_CCC_HDR_DDR");
@@ -357,6 +382,14 @@ void testUartDiscoveryDisconnectAndS10B10() {
         assert(mock.closeCalls == 1u);
     }
 
+    // F-03: computeVtime must saturate to 255 on >= 0xFFFFFF9Du instead of wrapping to 0!
+    assert(R8I3cUartSession::computeVtime(0u) == 0u);
+    assert(R8I3cUartSession::computeVtime(200u) == 2u);
+    assert(R8I3cUartSession::computeVtime(25499u) == 255u);
+    assert(R8I3cUartSession::computeVtime(25500u) == 255u);
+    assert(R8I3cUartSession::computeVtime(0xFFFFFF9Du) == 255u);
+    assert(R8I3cUartSession::computeVtime(0xFFFFFFFFu) == 255u);
+
     recordPass("testUartDiscoveryDisconnectAndS10B10");
 }
 
@@ -444,9 +477,44 @@ void testCodecFramingReassemblyQueueAndS10B1B2B6B9() {
         assert(buggyReasm.feedChunk(&expected[20], 44u, corrupted));
         assert(buggyReasm.legacyBuf0OverwriteWitnessed());
         assert(corrupted != expected); // Proof S10-B2 corrupts header bytes!
+
+        // F-04a: pollOnce must drain & refill accum_ from overflow_ in strict FIFO order!
+        {
+            MockI3cUartTransport mockF4;
+            mockF4.devices.push_back(R8UsbSerialDevice("/dev/ttyACM0", "0483", "5740"));
+            R8I3cUartSession sessF4(mockF4);
+            assert(sessF4.openMatchingStm32().error == 0);
+            const R8I3cFrame64 fA = makeArbRx(0x11u, 0u, 1u, 0xA1u, {0xAAu});
+            const R8I3cFrame64 fB = makeArbRx(0x11u, 0u, 1u, 0xB2u, {0xBBu});
+            const R8I3cFrame64 fC = makeArbRx(0x11u, 0u, 1u, 0xC3u, {0xCCu});
+            const R8I3cFrame64 fD = makeArbRx(0x11u, 0u, 1u, 0xD4u, {0xDDu});
+            std::vector<std::uint8_t> burst192;
+            burst192.insert(burst192.end(), fA.begin(), fA.end());
+            burst192.insert(burst192.end(), fB.begin(), fB.end());
+            burst192.insert(burst192.end(), fC.begin(), fC.end());
+            mockF4.pushRxFrame(fD);
+
+            R8I3cFrameReassembler fifoReasm(R84S10Mode::SafeHardwareWrite);
+            R8I3cFrame64 gotA, gotB, gotC, gotD;
+            assert(fifoReasm.feedChunk(burst192.data(), burst192.size(), gotA));
+            assert(gotA == fA);
+            assert(fifoReasm.pollOnce(sessF4, gotB) == 1 && gotB == fB);
+            assert(fifoReasm.pollOnce(sessF4, gotC) == 1 && gotC == fC);
+            assert(fifoReasm.pollOnce(sessF4, gotD) == 1 && gotD == fD);
+        }
+
+        // F-04b: overflow_ capped at kMaxOverflowBytes (65536 B).
+        {
+            R8I3cFrameReassembler capReasm(R84S10Mode::SafeHardwareWrite);
+            std::vector<std::uint8_t> flood(R8I3cFrameReassembler::kMaxOverflowBytes + 1024u, 0x5Au);
+            R8I3cFrame64 firstFrame;
+            assert(capReasm.feedChunk(flood.data(), flood.size(), firstFrame));
+            assert(capReasm.overflowBytes() <= R8I3cFrameReassembler::kMaxOverflowBytes);
+            assert(capReasm.overflowDroppedBytes() > 0u);
+        }
     }
 
-    // 4. S10-B1: Receive poller inverted-connect fix + mutation witness.
+    // 4. S10-B1 + D13-G-12: Receive poller inverted-connect fix + connected-idle 100 us yield.
     {
         MockI3cUartTransport mock;
         mock.devices.push_back(R8UsbSerialDevice("/dev/ttyACM0", "0483", "5740"));
@@ -457,11 +525,19 @@ void testCodecFramingReassemblyQueueAndS10B1B2B6B9() {
 
         // Safe: connected -> reads UART and enqueues frame!
         R8I3cReceivePoller safePoller(R84S10Mode::SafeHardwareWrite, 2500u);
+        assert(safePoller.connectedIdleYieldUs() == R8I3cReceivePoller::kDefaultConnectedIdleYieldUs);
+        assert(safePoller.connectedIdleYieldUs() == 100u);
         R8I3cFrameQueue q;
         const R8I3cPollStepResult r1 = safePoller.pollStep(sess, q);
         assert(r1.error == 0 && r1.readAttempted && r1.frameProduced && !r1.backedOff);
         assert(!r1.legacyInvertedConnectSpinWitnessed);
         assert(q.size() == 1u);
+
+        // D13-G-12: connected-idle pollStep yields 100 us via virtual R8Clock!
+        const std::uint64_t tIdleBefore = mock.testClock.nowUs();
+        const R8I3cPollStepResult rIdle = safePoller.pollStep(sess, q);
+        assert(rIdle.error == 0 && rIdle.readAttempted && !rIdle.frameProduced && rIdle.backedOff);
+        assert(mock.testClock.nowUs() == tIdleBefore + 100u);
 
         // FaithfulElfReplay witness: connected -> skips UART read and spins!
         mock.pushRxFrame(incoming);
@@ -506,41 +582,51 @@ void testCodecFramingReassemblyQueueAndS10B1B2B6B9() {
 }
 
 // ---------------------------------------------------------------------------
-// Test 4: Error Decoder & ENTDAA Descriptor (S10-B7)
+// Test 4: Error Decoder & ENTDAA Descriptor (S10-B7 / D13-G-06)
 // ---------------------------------------------------------------------------
 void testErrorDecoderEntdaaAndS10B7() {
-    // S10-B7a: Bit 4 (0x10) fires ONLY 1 clean error in SafeHardwareWrite, vs 11 in Faithful!
+    // S10-B7a + D13-G-06: Bit 4 (0x10) fires ONLY 1 clean error in SafeHardwareWrite, vs 11 in Faithful,
+    // and combinedLog carries the ELF "I3C Error " prefix whenever non-empty!
+    const R8I3cErrorDecodeResult emptyErr = decodeI3cErrorMask(0u, R84S10Mode::SafeHardwareWrite);
+    assert(emptyErr.messages.empty() && emptyErr.combinedLog.empty());
+
     const R8I3cErrorDecodeResult safe10 = decodeI3cErrorMask(0x000010u, R84S10Mode::SafeHardwareWrite);
     assert(safe10.messages.size() == 1u);
     assert(safe10.messages[0] == "Ill Format CCC");
+    assert(safe10.combinedLog.find("I3C Error ") == 0u);
     assert(!safe10.legacyMultiBitFanoutWitnessed);
     assert(!safe10.legacyNonNulBleedWitnessed);
 
     const R8I3cErrorDecodeResult legacy10 = decodeI3cErrorMask(0x000010u, R84S10Mode::FaithfulElfReplay);
     assert(legacy10.messages.size() == 11u);
+    assert(legacy10.combinedLog.find("I3C Error ") == 0u);
     assert(legacy10.legacyMultiBitFanoutWitnessed);
 
-    // S10-B7b: 0x200000 ("I3C Not Allowed") has zero "Target Address Hex" bleed in Safe mode.
+    // D13-G-06: Verify all 4 corrected HAL_I3C error strings + zero fabricated "Target Address Hex" bleed.
     const R8I3cErrorDecodeResult safeNotAllowed =
         decodeI3cErrorMask(0x200000u, R84S10Mode::SafeHardwareWrite);
     assert(safeNotAllowed.messages.size() == 1u);
     assert(safeNotAllowed.messages[0] == "I3C Not Allowed");
+    assert(safeNotAllowed.combinedLog == "I3C Error I3C Not Allowed\n");
     assert(safeNotAllowed.combinedLog.find("Target Address Hex") == std::string::npos);
 
-    const R8I3cErrorDecodeResult legacyNotAllowed =
-        decodeI3cErrorMask(0x200000u, R84S10Mode::FaithfulElfReplay);
-    assert(legacyNotAllowed.legacyNonNulBleedWitnessed);
-    assert(legacyNotAllowed.combinedLog.find("Target Address Hex") != std::string::npos);
+    const R8I3cErrorDecodeResult err18 = decodeI3cErrorMask(0x000018u, R84S10Mode::SafeHardwareWrite);
+    assert(err18.messages.size() == 1u && err18.messages[0] == "Invalid Broadcast Address");
+    const R8I3cErrorDecodeResult err1B = decodeI3cErrorMask(0x00001Bu, R84S10Mode::SafeHardwareWrite);
+    assert(err1B.messages.size() == 1u && err1B.messages[0] == "Par Error When SetDASA");
+    const R8I3cErrorDecodeResult err40 = decodeI3cErrorMask(0x000040u, R84S10Mode::SafeHardwareWrite);
+    assert(err40.messages.size() == 1u && err40.messages[0] == "RxTx FIFO ov/underun");
 
     // S10-B7c: Combined low-5-bit protocol code (0x1A) + high bit flags (0x100 | 0x20000).
     const R8I3cErrorDecodeResult combo =
         decodeI3cErrorMask(0x00001Au | 0x000100u | 0x020000u, R84S10Mode::SafeHardwareWrite);
     assert(combo.messages.size() == 3u);
     assert(combo.messages[0] == "TIMEOUT");
-    assert(combo.messages[1] == "Par Error when Write");
+    assert(combo.messages[1] == "Par Error when Wr");
     assert(combo.messages[2] == "Addr Nack");
 
-    // S10-B7d: ENTDAA descriptor 0x1e clean header vs "ENTDAA Slave BCRv_clamp2" witness.
+    // D13-G-06: ENTDAA descriptor 0x1e emits all 3 lines (BCR+DCR+PID) in SafeHardwareWrite,
+    // vs ELF uStack_448 BCR/DCR overwrite (PID line only, zero fake v_clamp2 bleed) in FaithfulElfReplay.
     R8I3cFrame64 entdaa = makeArbRx(0x1Eu);
     entdaa[11] = 1u; // maxDataSpeedLimit
     entdaa[12] = 1u; // ibiReqCapable
@@ -559,13 +645,19 @@ void testErrorDecoderEntdaaAndS10B7() {
     assert(cleanDesc.maxDataSpeedLimit == 1u && cleanDesc.deviceRole == 2u);
     assert(cleanDesc.dcr == 0x13u && cleanDesc.mipiMid == 0x0104u && cleanDesc.partId == 0x1234u);
     assert(cleanDesc.mipiId == 0x05u);
+    assert(!cleanDesc.legacyEntdaaBcrDcrClobberedWitnessed);
     assert(!cleanDesc.legacyVClamp2BleedWitnessed);
     assert(cleanDesc.formattedLog.find("v_clamp2") == std::string::npos);
     assert(cleanDesc.formattedLog.find("ENTDAA Slave BCR MaxDataSpeedLimit 1,") == 0u);
+    assert(cleanDesc.formattedLog.find("DCR 0x13\n") != std::string::npos);
+    assert(cleanDesc.formattedLog.find("PID MIPIMID 0x104,IDTSEL 0x0,PartID 0x1234,MIPIID 0x5,") != std::string::npos);
 
-    const R8I3cEntdaaDescriptor bleedDesc = decodeEntdaaDescriptor(entdaa, R84S10Mode::FaithfulElfReplay);
-    assert(bleedDesc.legacyVClamp2BleedWitnessed);
-    assert(bleedDesc.formattedLog.find("ENTDAA Slave BCRv_clamp2 ") == 0u);
+    const R8I3cEntdaaDescriptor elfClobberDesc = decodeEntdaaDescriptor(entdaa, R84S10Mode::FaithfulElfReplay);
+    assert(elfClobberDesc.legacyEntdaaBcrDcrClobberedWitnessed);
+    assert(elfClobberDesc.legacyVClamp2BleedWitnessed);
+    assert(elfClobberDesc.formattedLog == "PID MIPIMID 0x104,IDTSEL 0x0,PartID 0x1234,MIPIID 0x5,");
+    assert(elfClobberDesc.formattedLog.find("ENTDAA Slave BCR") == std::string::npos);
+    assert(elfClobberDesc.formattedLog.find("v_clamp2") == std::string::npos);
 
     recordPass("testErrorDecoderEntdaaAndS10B7");
 }
@@ -648,6 +740,17 @@ void testWizardFsmSelectionKitAndS10B8() {
     assert(rt.pidMfgId == 0x0104u && rt.pidRandom && rt.pidPartId == 0x1234u);
     assert(rt.pidInstanceId == 0x0Bu && rt.pidDescriptor == 0x0ABCu);
     assert(rt.impersonateEn == 1u && rt.impersonateDynAddr == 0x24u);
+
+    // F-06: NaN and +-Inf must encode to 0u rather than silently clamping to 255u!
+    {
+        R8I3cSelectionKit nanKit;
+        nanKit.setSlaveIntOscMhz(std::numeric_limits<double>::quiet_NaN());
+        nanKit.setSlaveInaccuracyPct(std::numeric_limits<double>::quiet_NaN());
+        assert(nanKit.slaveConfigBlock[0x10u] == 0u && nanKit.slaveConfigBlock[0x11u] == 0u);
+        nanKit.setSlaveIntOscMhz(std::numeric_limits<double>::infinity());
+        nanKit.setSlaveInaccuracyPct(-std::numeric_limits<double>::infinity());
+        assert(nanKit.slaveConfigBlock[0x10u] == 0u && nanKit.slaveConfigBlock[0x11u] == 0u);
+    }
 
     // 2. Full Wizard -> Master (0 -> 1 -> 2 -> 5 -> Finished).
     {
@@ -739,18 +842,27 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
     // 1. Simple opcodes: 0x24, 0x1f, 0x31/0x32, 0x17, 0x08 (SETAASA).
     assert(master.configureComport() == 0);
     assert(mock.sentFrames.back()[4] == 0x24u);
-    // D13-BUG-2 regression: updateBus() MUST write 0x00 to payload[9] (frame[20]) even when spikeFilter == 1!
+    // D13-BUG-2 + D13-G-02 regression: updateBus() MUST write:
+    //   frame[13]=maxWrLen, frame[14]=maxRdLen, frame[15]=staticAddrStart<<1,
+    //   frame[16]=staticAddrEnd<<1, and frame[20]=0x00 even when spikeFilter == 1!
     {
         R8I3cSelectionKit sfKit = R8I3cSelectionKit::makeMainWindowDefaults();
         sfKit.spikeFilter = 1u;
+        sfKit.maxWrLen = 0x44u;
+        sfKit.maxRdLen = 0x55u;
+        sfKit.setStaticAddrRange(0x10u, 0x6Fu);
         R8I3cMasterController sfMaster(sess, sfKit);
         assert(sfMaster.kit().spikeFilter == 1u);
         assert(sfMaster.updateBus() == 0);
-        assert(mock.sentFrames.back()[4] == 0x1Fu && mock.sentFrames.back()[5] == 12u);
-        assert(mock.sentFrames.back()[20] == 0x00u);
+        const R8I3cFrame64 &ub = mock.sentFrames.back();
+        assert(ub[4] == 0x1Fu && ub[5] == 12u);
+        assert(ub[13] == 0x44u && ub[14] == 0x55u);
+        assert(ub[15] == 0x20u && ub[16] == 0xDEu);
+        assert(ub[20] == 0x00u);
     }
     assert(master.initialize() == 0);
     assert(mock.sentFrames.back()[4] == 0x1Fu && mock.sentFrames.back()[5] == 12u);
+    assert(mock.sentFrames.back()[13] == 0x40u && mock.sentFrames.back()[14] == 0x40u);
     assert(mock.sentFrames.back()[20] == 0x00u);
     assert(master.forceMode(true) == 0);
     assert(mock.sentFrames.back()[4] == 0x31u);
@@ -759,33 +871,66 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
     assert(master.setAasa() == 0);
     assert(mock.sentFrames.back()[4] == 0x08u && mock.sentFrames.back()[8] == 0x29u);
 
-    // 2. getBusChar (0x20) & updateStatus (0x21) unpack.
+    // 2. D13-G-02 getBusChar (0x20) & D13-G-01 updateStatus (0x21) unpack.
     {
         std::vector<std::uint8_t> busPayload = {
-            0x00u, 0x00u, 0x10u, 0xEFu, // [11..14]: staticStart=0x10, staticEnd=0xEF
-            0x00u, 0x00u, 0x5Au, 0x66u, // [15..18]: policy=0x5A (hj=2, mr=2, ibi=5), bcr=0x66
+            0x00u, 0x00u, 0x40u, 0x80u, // [11..14]: ctl0, maxWrLen=0x40, maxRdLen=0x80
+            0x20u, 0xDEu, 0x5Au, 0x66u, // [15..18]: staticStart<<1=0x20 (0x10), staticEnd<<1=0xDE (0x6F), policy=0x5A, bcr=0x66
             0x13u                       // [19]: dcr=0x13
         };
         mock.pushRxFrame(makeArbRx(0x20u, 0u, 9u, 0u, busPayload));
         R8I3cMasterBusCharacteristics bc;
         assert(master.getBusChar(&bc) == 0);
-        assert(bc.staticAddrStart == 0x10u && bc.staticAddrEnd == 0xEFu);
+        assert(bc.maxWrLen == 0x40u && bc.maxRdLen == 0x80u);
+        assert(bc.staticAddrStart == 0x10u && bc.staticAddrEnd == 0x6Fu);
         assert(bc.hjPolicy == 2u && bc.reqMasterPolicy == 2u && bc.ibiPolicy == 5u);
         assert(bc.bcr == 0x66u && bc.dcr == 0x13u);
 
-        // Status with dynCount = 20 (>16 clamped to 16) and staticCount = 2.
+        // D13-G-01: verify all 4 rx[11] flags bit-by-bit + readBytes (rx[12..13]) + interruptBytes (rx[15]).
+        // b0 = 0x05 -> bit0=ack(1), bit1=slaveStopPrematurely(0), bit2=parError(1), bit3=crcError(0).
         std::vector<std::uint8_t> stPayload = {
-            0x07u, 0x34u, 0x12u, 0x00u, 0x05u, 0x02u, 0x14u, 0x00u
+            0x05u, 0x34u, 0x12u, 0x00u, 0x07u, 0x02u, 0x14u, 0x00u
         };
         mock.pushRxFrame(makeArbRx(0x21u, 0u, 8u, 0u, stPayload));
         R8I3cMasterStatus st;
         assert(master.updateStatus(&st) == 0);
-        assert(st.txComplete && st.ack && st.rxReady && !st.errorFlag);
-        assert(st.statusWord == 0x1234u && st.busState == 0x05u);
+        assert(st.ack && !st.slaveStopPrematurely && st.parError && !st.crcError);
+        assert(st.readBytes == 0x1234u && st.interruptBytes == 0x07u);
         assert(st.staticSlaveCount == 2u && st.dynamicSlaveCount == 16u);
         assert(st.dynamicAddresses.size() == 16u);
         assert(st.dynamicAddresses[0] == 0x10u && st.dynamicAddresses[1] == 0x12u);
         assert(st.dynamicAddresses[15] == 0x2Eu);
+
+        // Second bit-isolation check: b0 = 0x0A -> bit1=slaveStopPrematurely(1), bit3=crcError(1).
+        mock.pushRxFrame(makeArbRx(0x21u, 0u, 8u, 0u, {0x0Au, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u}));
+        assert(master.updateStatus(&st) == 0);
+        assert(!st.ack && st.slaveStopPrematurely && !st.parError && st.crcError);
+    }
+
+    // 2b. D13-G-05: GETACCMST (0x91) odd-parity acceptance vs rejection.
+    {
+        assert(R8I3cMasterController::encodeOddParityAddr7(0x10u) == 0x20u); // 1 one-bit -> parity 0
+        assert(R8I3cMasterController::encodeOddParityAddr7(0x11u) == 0x23u); // 2 one-bits -> parity 1
+        assert(R8I3cMasterController::encodeOddParityAddr7(0x00u) == 0x01u); // 0 one-bits -> parity 1
+
+        bool accepted = false;
+        std::uint8_t rawResp = 0u;
+        // Valid odd-parity acceptance for addr7=0x11 (addr8=0x22 -> expected 0x23)
+        mock.pushRxFrame(makeArbRx(0x03u, 0u, 1u, 0x22u, {0x23u}));
+        assert(master.getAccmst(0x22u, accepted, &rawResp) == 0);
+        assert(mock.sentFrames.back()[4] == 0x03u && mock.sentFrames.back()[8] == 0x91u &&
+               mock.sentFrames.back()[6] == 1u);
+        assert(accepted && rawResp == 0x23u);
+
+        // Bad parity (even parity 0x22 instead of 0x23) -> rejected!
+        mock.pushRxFrame(makeArbRx(0x03u, 0u, 1u, 0x22u, {0x22u}));
+        assert(master.getAccmst(0x22u, accepted, &rawResp) == 0);
+        assert(!accepted && rawResp == 0x22u);
+
+        // Wrong address (0x20 instead of 0x23) -> rejected!
+        mock.pushRxFrame(makeArbRx(0x03u, 0u, 1u, 0x22u, {0x20u}));
+        assert(master.getAccmst(0x22u, accepted, &rawResp) == 0);
+        assert(!accepted && rawResp == 0x20u);
     }
 
     // 3. startTransaction opcodes 0x01..0x04, 0x08..0x10, 0x19, 0x22 + wrLen > 32 clamp.
@@ -852,11 +997,17 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
         std::uint16_t wordOut = 0u;
         assert(master.i2cSmbReadWord(0xA0u, 0x05u, wordOut) == 0 && wordOut == 0x5678u);
 
+        // D13-G-03: SMBus Block Write sends {cmd, byteCount, data...} with wrLen = len + 2 (max 30 B);
+        // SMBus Block Read sends rdLen = len + 1 (max 31 B) and strips leading count rx[11]!
         assert(master.i2cSmbWriteBlock(0xA0u, 0x08u, {0x10u, 0x20u}) == 0);
-        assert(mock.sentFrames.back()[4] == 0x10u && mock.sentFrames.back()[5] == 3u);
-        mock.pushRxFrame(makeArbRx(0x0Fu, 0u, 2u, 0xA0u, {0x99u, 0x88u}));
+        assert(mock.sentFrames.back()[4] == 0x10u && mock.sentFrames.back()[5] == 4u);
+        assert(mock.sentFrames.back()[11] == 0x08u && mock.sentFrames.back()[12] == 2u &&
+               mock.sentFrames.back()[13] == 0x10u && mock.sentFrames.back()[14] == 0x20u);
+        mock.pushRxFrame(makeArbRx(0x0Fu, 0u, 3u, 0xA0u, {2u, 0x99u, 0x88u}));
         std::vector<std::uint8_t> i2cBlk;
-        assert(master.i2cSmbReadBlock(0xA0u, 0x08u, 2u, i2cBlk) == 0 && i2cBlk.size() == 2u && i2cBlk[1] == 0x88u);
+        assert(master.i2cSmbReadBlock(0xA0u, 0x08u, 2u, i2cBlk) == 0);
+        assert(mock.sentFrames.back()[6] == 3u); // rdLen = len + 1
+        assert(i2cBlk.size() == 2u && i2cBlk[0] == 0x99u && i2cBlk[1] == 0x88u);
 
         assert(master.i3cSmbWriteByte(0x20u, 0x01u, 0x7Fu) == 0 && mock.sentFrames.back()[4] == 0x0Au);
         mock.pushRxFrame(makeArbRx(0x09u, 0u, 1u, 0x20u, {0x55u}));
@@ -867,15 +1018,26 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
         assert(master.i3cSmbReadWord(0x20u, 0x02u, wordOut) == 0 && wordOut == 0xABCDu);
 
         assert(master.i3cSmbWriteBlock(0x20u, 0x10u, {0xAAu, 0xBBu, 0xCCu}) == 0);
-        assert(mock.sentFrames.back()[4] == 0x0Au && mock.sentFrames.back()[5] == 4u);
-        mock.pushRxFrame(makeArbRx(0x09u, 0u, 3u, 0x20u, {0x11u, 0x22u, 0x33u}));
+        assert(mock.sentFrames.back()[4] == 0x0Au && mock.sentFrames.back()[5] == 5u);
+        assert(mock.sentFrames.back()[11] == 0x10u && mock.sentFrames.back()[12] == 3u &&
+               mock.sentFrames.back()[13] == 0xAAu && mock.sentFrames.back()[15] == 0xCCu);
+        mock.pushRxFrame(makeArbRx(0x09u, 0u, 4u, 0x20u, {3u, 0x11u, 0x22u, 0x33u}));
         std::vector<std::uint8_t> blk;
         assert(master.i3cSmbReadBlock(0x20u, 0x10u, 3u, blk) == 0);
+        assert(mock.sentFrames.back()[6] == 4u); // rdLen = len + 1
         assert(blk.size() == 3u && blk[0] == 0x11u && blk[2] == 0x33u);
 
-        // Bounds rejection (-ERANGE).
-        assert(master.i2cSmbWriteBlock(0xA0u, 0u, std::vector<std::uint8_t>(32u, 0u)) == -ERANGE);
-        assert(master.i3cSmbReadBlock(0x20u, 0u, 33u, blk) == -ERANGE);
+        // Short slave byte count (rx[11] < requested len) truncates to rx[11]!
+        mock.pushRxFrame(makeArbRx(0x09u, 0u, 4u, 0x20u, {1u, 0x7Au, 0xFFu, 0xFFu}));
+        assert(master.i3cSmbReadBlock(0x20u, 0x10u, 3u, blk) == 0);
+        assert(blk.size() == 1u && blk[0] == 0x7Au);
+
+        // Exact bounds: 30 B write OK, 31 B write -> -ERANGE; 31 B read OK, 32 B read -> -ERANGE.
+        assert(master.i2cSmbWriteBlock(0xA0u, 0u, std::vector<std::uint8_t>(30u, 0x55u)) == 0);
+        assert(master.i2cSmbWriteBlock(0xA0u, 0u, std::vector<std::uint8_t>(31u, 0u)) == -ERANGE);
+        assert(master.i3cSmbWriteBlock(0x20u, 0u, std::vector<std::uint8_t>(31u, 0u)) == -ERANGE);
+        assert(master.i2cSmbReadBlock(0xA0u, 0u, 32u, blk) == -ERANGE);
+        assert(master.i3cSmbReadBlock(0x20u, 0u, 32u, blk) == -ERANGE);
 
         // i3cScan (0x1b).
         mock.pushRxFrame(makeArbRx(0x1Bu, 2u, 0u, 0u, {0x10u, 0x12u}));
@@ -923,12 +1085,25 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
         mock.testClock.cancelAfterCalls = 0u;
     }
 
-    // 7. Full 34-Step Bus Init (performBusInit34) with scripted auto-responder!
+    // 7. Full 34-Step Bus Init (performBusInit34) + D13-G-04 per-frame wire assertions!
     {
+        R8I3cSelectionKit initKit = R8I3cSelectionKit::makeMainWindowDefaults();
+        initKit.masterBcr = 0x66u;
+        initKit.masterDcrIndex = 0x13u;
+        initKit.masterStaticAddr = 0xFCu;
+        initKit.maxRdLen = 0x0123u;
+        initKit.ibiLen = 0x2Au;
+        initKit.repPeriod = 0x1234u; // Verify LE order {0x34, 0x12} in step 28!
+        initKit.setVersion(true, 2u); // versionByte = 0x23
+        R8I3cMasterController biMaster(sess, initKit);
+        biMaster.setAckWaitBudget(10000u, 1000u);
+        biMaster.setSlaveDescriptors({0x61u, 0x62u}, {0xD1u, 0xD2u});
+
+        const std::size_t biFrameStart = mock.sentFrames.size();
         mock.autoResponder = [](const R8I3cFrame64 &tx, R8I3cFrame64 &rx) -> bool {
             const std::uint8_t op = tx[4];
             if (op == 0x21u) { // update_status -> 2 dynamic slaves (0x10, 0x12)
-                rx = makeArbRx(0x21u, 0u, 8u, 0u, {0x07u, 0, 0, 0, 1u, 1u, 2u, 0});
+                rx = makeArbRx(0x21u, 0u, 8u, 0u, {0x01u, 0, 0, 0, 0, 1u, 2u, 0});
                 return true;
             }
             if (op == 0x1Cu) { // static scan -> 1 static slave 0x50
@@ -941,7 +1116,7 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
             }
             return false;
         };
-        const R8I3cBusInitResult bi = master.performBusInit34();
+        const R8I3cBusInitResult bi = biMaster.performBusInit34();
         mock.autoResponder = nullptr;
         assert(bi.error == 0);
         assert(bi.stepsCompleted == 34u);
@@ -951,6 +1126,51 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
         assert(bi.executedSteps[25] == "GETXTIME_pre_sync");
         assert(bi.executedSteps[32] == "GETXTIME_post_sync");
         assert(bi.executedSteps[33] == "set_buscon");
+
+        // D13-G-04 wire checks on captured frames:
+        bool sawDefslvs = false, sawSetMrl = false, sawGetMxds = false, sawGetCap = false;
+        bool sawCrcaps = false, sawRepPeriod = false, sawSetBuscon = false;
+        unsigned setXtimeBroadcastCount = 0u;
+        for (std::size_t i = biFrameStart; i < mock.sentFrames.size(); ++i) {
+            const R8I3cFrame64 &f = mock.sentFrames[i];
+            if (f[4] == 0x08u && f[8] == 0x08u) { // Step 9: define_slaves (N=2 -> wrLen=5+4*2=13)
+                sawDefslvs = true;
+                assert(f[5] == 13u);
+                assert(f[11] == 2u && f[12] == 0xFCu && f[13] == 0x13u && f[14] == 0x66u && f[15] == 0xFCu);
+                assert(f[16] == 0x10u && f[17] == 0xD1u && f[18] == 0x61u && f[19] == 0x50u);
+                assert(f[20] == 0x12u && f[21] == 0xD2u && f[22] == 0x62u && f[23] == 0x00u);
+            }
+            if (f[4] == 0x08u && f[8] == 0x0Au) { // Step 11: set_max_rl with ibiLen
+                sawSetMrl = true;
+                assert(f[5] == 3u && f[11] == 0x01u && f[12] == 0x23u && f[13] == 0x2Au);
+            }
+            if (f[4] == 0x03u && f[8] == 0x94u) { // Step 16: GETMXDS rdLen=5
+                sawGetMxds = true;
+                assert(f[6] == 5u);
+            }
+            if (f[4] == 0x03u && f[8] == 0x95u && f[9] == 0u) { // Step 17: get_capability rdLen=1
+                sawGetCap = true;
+                assert(f[6] == 1u);
+            }
+            if (f[4] == 0x01u && f[8] == 0x95u && f[9] == 1u && f[10] == 0x91u) { // Step 20: crcaps rdLen=2
+                sawCrcaps = true;
+                assert(f[6] == 2u);
+            }
+            if (f[4] == 0x08u && f[8] == 0x28u && f[9] == 0u) { // Steps 26..31: SETXTIME Mode 3 (0x08)
+                ++setXtimeBroadcastCount;
+                if (f[11] == 0x3Fu) { // Step 28: LE repPeriod 0x1234 -> {0x34, 0x12}
+                    sawRepPeriod = true;
+                    assert(f[5] == 3u && f[12] == 0x34u && f[13] == 0x12u);
+                }
+            }
+            if (f[4] == 0x02u && f[8] == 0x0Cu && f[9] == 1u) { // Step 33: set_buscon Mode 9 (0x02)
+                sawSetBuscon = true;
+                assert(f[5] == 0u && f[10] == initKit.versionByte);
+            }
+        }
+        assert(sawDefslvs && sawSetMrl && sawGetMxds && sawGetCap &&
+               sawCrcaps && sawRepPeriod && sawSetBuscon);
+        assert(setXtimeBroadcastCount == 6u);
     }
 
     // 8. 500 ms Monitor Timer & 7th-Tick update_hj_role_ibi + Async Event Handling.
@@ -975,17 +1195,31 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
         assert(mock.sentFrames[sendsBefore7 + 1u][4] == 0x11u);
         assert(mock.sentFrames[sendsBefore7 + 3u][4] == 0x15u);
 
-        // Async 0x23 role handover + 0x13 HotJoin + 0x18 ENTDAA + 0x1d error + "mes".
+        // Async 0x23 role handover + 0x13 HotJoin + 0x18 ENTDAA + 0x1c static scan + 0x20 busChar + 0x0b read + 0x1d error + "mes".
         master.rxQueue().push(makeArbRx(0x13u));
         master.rxQueue().push(makeArbRx(0x18u, 0u, 3u));
+        master.rxQueue().push(makeArbRx(0x1Cu, 2u, 0u, 0u, {0x50u, 0x52u}));
+        master.rxQueue().push(makeArbRx(0x20u, 0u, 9u, 0u, {0x00u, 0x00u, 0x33u, 0x44u, 0x24u, 0xAAu, 0x12u, 0x77u, 0x05u}));
+        master.rxQueue().push(makeArbRx(0x0Bu, 0u, 3u, 0x20u, {0xDEu, 0xADu, 0xBEu}));
         master.rxQueue().push(makeArbRx(0x23u, 0u, 0u, 0x12u));
         master.rxQueue().push(makeArbRx(0x1Du, 0u, 4u, 0u, {0x10u, 0x00u, 0x00u, 0x00u}));
         master.rxQueue().push(makeMesRx("dbg ok"));
         const R8I3cMasterEventSummary ev = master.clearPending();
         assert(ev.rebuildSlaveTabsRequested);
         assert(ev.roleSwitchToSlaveRequested && ev.handoverTargetAddr == 0x12u);
+        assert(ev.busCharUpdated);
+        assert(master.busCharacteristics().maxWrLen == 0x33u && master.busCharacteristics().maxRdLen == 0x44u);
+        assert(master.busCharacteristics().staticAddrStart == 0x12u && master.busCharacteristics().staticAddrEnd == 0x55u);
+        assert(ev.lastRdBytes.size() == 3u && ev.lastRdBytes[0] == 0xDEu && ev.lastRdBytes[2] == 0xBEu);
+        assert(master.rdGrid().dumpBytes()[0] == 0xDEu && master.rdGrid().dumpBytes()[2] == 0xBEu);
         assert(ev.errors.size() == 1u && ev.errors[0].messages.size() == 1u);
         assert(ev.errors[0].messages[0] == "Ill Format CCC");
+        bool sawStaticScanLog = false, sawRdLog = false;
+        for (std::size_t i = 0u; i < ev.logLines.size(); ++i) {
+            if (ev.logLines[i] == "Num Devices 2\n0x50,0x52,\n") sawStaticScanLog = true;
+            if (ev.logLines[i] == "Rd bytes Received 3\n") sawRdLog = true;
+        }
+        assert(sawStaticScanLog && sawRdLog);
     }
 
     recordPass("testMasterProtocolBusInitTimerAndS10B3B4");
@@ -1003,9 +1237,35 @@ void testSlaveProtocolEventsAndS10B5() {
     R8I3cSlaveController slave(sess);
     slave.setAckWaitBudget(10000u, 1000u);
 
-    // 1. configureComport (0x23) & initialize/updateConfig (0x26).
+    // 1. configureComport (0x23) & initialize/updateConfig (0x26) + D13-G-07 impersonation & PID tail.
     assert(slave.configureComport() == 0);
     assert(mock.sentFrames.back()[4] == 0x23u);
+    assert(slave.initialize() == 0);
+    {
+        // Default kit: impersonateEn=0, impersonateDynAddr=0x10 -> configBlock_[2]=0x20,
+        // default PID tail [28..31] = 0x34, 0x12, 0x71, 0x56 (0x1234 / 0x5671 LE).
+        const R8I3cFrame64 &init26 = mock.sentFrames.back();
+        assert(init26[4] == 0x26u && init26[5] == 32u);
+        assert(init26[11u + 2u] == 0x20u);
+        assert(init26[11u + 28u] == 0x34u && init26[11u + 29u] == 0x12u &&
+               init26[11u + 30u] == 0x71u && init26[11u + 31u] == 0x56u);
+
+        // Custom impersonation + custom PID tail:
+        R8I3cSelectionKit impKit = R8I3cSelectionKit::makeMainWindowDefaults();
+        impKit.impersonateEn = 1u;
+        impKit.impersonateDynAddr = 0x24u;
+        impKit.spikeFilter = 1u;
+        impKit.pidPartId = 0xABCDu;
+        impKit.pidInstanceId = 0x05u;
+        impKit.pidDescriptor = 0x0321u;
+        R8I3cSlaveController impSlave(sess, impKit);
+        assert(impSlave.initialize() == 0);
+        const R8I3cFrame64 &fImp = mock.sentFrames.back();
+        assert(fImp[11u + 2u] == static_cast<std::uint8_t>((1u) | (0x24u << 1u)));
+        assert(fImp[11u + 0x1Bu] == 1u);
+        assert(fImp[11u + 28u] == 0xCDu && fImp[11u + 29u] == 0xABu &&
+               fImp[11u + 30u] == 0x15u && fImp[11u + 31u] == 0x32u);
+    }
     std::array<std::uint8_t, 32> cfg;
     cfg.fill(0xA5u);
     assert(slave.updateConfig(cfg) == 0);
@@ -1175,6 +1435,12 @@ void testSpreadSheetRegisterGrid() {
     assert(g256.rows() == 16u && g256.cols() == 16u);
     assert(g256.setViewMode(R8I3cGridViewMode::Word) == 0 && g256.rows() == 16u && g256.cols() == 8u);
     assert(g256.setViewMode(R8I3cGridViewMode::Dword) == 0 && g256.rows() == 16u && g256.cols() == 4u);
+
+    // 3. F-10: near-SIZE_MAX bufferBytes clamp & extreme fontHeight saturation (zero wrap/UB).
+    R8I3cRegisterGrid gHuge(std::numeric_limits<std::size_t>::max(), R8I3cGridViewMode::Byte);
+    assert(gHuge.bufferBytes() == R8I3cRegisterGrid::kMaxBufferBytes);
+    assert(gHuge.columnPixelWidth(std::numeric_limits<int>::max()) == std::numeric_limits<int>::max());
+    assert(gHuge.columnPixelWidth(-10) == 5);
 
     recordPass("testSpreadSheetRegisterGrid");
 }

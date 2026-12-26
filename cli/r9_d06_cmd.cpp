@@ -418,221 +418,9 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// Live AMD SMU Transport Adapter over R8LowLevelBus (PCI 0:0.0 SMN 0xF8/0xFC)
+// Live AMD SMU Trace Serialization (uses shared core::R8LiveAmdSmuTransport)
 // ---------------------------------------------------------------------------
-struct SmuTraceEntry {
-    std::string kind;
-    std::uint32_t cmd = 0;
-    std::uint64_t arg = 0;
-    int transportError = 0;
-    std::uint8_t smuStatus = 0;
-    std::uint32_t data = 0;
-};
-
-class R9LiveAmdSmuTransport final : public core::R8AmdSmuTransport {
-public:
-    R9LiveAmdSmuTransport(core::R8LowLevelBus &bus,
-                          const core::R8AmdPlatformContext &ctx,
-                          core::R84S03Mode mode,
-                          std::size_t flushWords = 4096u)
-        : bus_(bus), ctx_(ctx), mode_(mode), flushWords_(flushWords),
-          flushCount_(0), lastFlushChecksum_(0) {}
-
-    const std::vector<SmuTraceEntry> &trace() const { return trace_; }
-    unsigned flushCount() const { return flushCount_; }
-    std::int32_t lastFlushChecksum() const { return lastFlushChecksum_; }
-
-    core::R8AmdSmuReply biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) override {
-        std::uint32_t msgReg = 0x03b10930u;
-        std::uint32_t respReg = 0x03b1097cu;
-        std::uint32_t argReg = 0x03b109c4u;
-        if (ctx_.isStrixHalo || ctx_.isGpt) {
-            msgReg = 0x03b10928u;
-            respReg = 0x03b10978u;
-            argReg = 0x03b10998u;
-        } else if (ctx_.isPhoenix) {
-            msgReg = 0x03b10528u;
-            respReg = 0x03b10578u;
-            argReg = 0x03b10998u;
-        } else if (ctx_.isGranite || ctx_.isRaphael) {
-            msgReg = 0x03b10524u;
-            respReg = 0x03b10570u;
-            argReg = 0x03b10a40u;
-        }
-        return sendMailbox("bios_smu", msgReg, respReg, argReg,
-                           static_cast<std::uint32_t>(cmd), arg);
-    }
-
-    core::R8AmdSmuReply mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) override {
-        std::uint32_t msgReg = 0x03b10528u;
-        std::uint32_t respReg = 0x03b10564u;
-        std::uint32_t argReg = 0x03b109c4u;
-        if (ctx_.isStrixHalo || ctx_.isGpt || ctx_.isPhoenix) {
-            respReg = 0x03b10578u;
-            argReg = 0x03b10998u;
-        }
-        return sendMailbox("mp1_smu", msgReg, respReg, argReg,
-                           static_cast<std::uint32_t>(cmd),
-                           static_cast<std::uint64_t>(arg));
-    }
-
-    core::R8AmdSmuReply testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool flag) override {
-        const std::uint32_t msgReg = flag ? 0x03b10924u : 0x03b10530u;
-        const std::uint32_t respReg = flag ? 0x03b10970u : 0x03b1057cu;
-        const std::uint32_t argReg = flag ? 0x03b10a40u : 0x03b109c4u;
-        return sendMailbox(flag ? "test_smc_rsmu" : "test_smc",
-                           msgReg, respReg, argReg, cmd, static_cast<std::uint64_t>(arg));
-    }
-
-    int setOcMode(bool enable) override {
-        const std::uint8_t cmd = enable ? 0x5du : 0x5eu;
-        return checkReply(biosSmuCmd(cmd, 0u));
-    }
-
-    int setOcVidMv(int mv) override {
-        if (mv <= 0 || mv > 2500) return -EINVAL;
-        return checkReply(biosSmuCmd(0x61u, static_cast<std::uint64_t>(mv)));
-    }
-
-    int setAllCoreFreqMhz(int mhz) override {
-        if (mhz <= 0 || mhz > 10000) return -EINVAL;
-        return checkReply(biosSmuCmd(0x5fu, static_cast<std::uint64_t>(mhz)));
-    }
-
-    int setPerCcxFreqMhz(int ccx, int mhz) override {
-        if (ccx < 0 || ccx >= 16 || mhz <= 0 || mhz > 10000) return -EINVAL;
-        const std::uint32_t packed =
-            ((static_cast<std::uint32_t>(ccx) & 0xfu) << 20) |
-            (static_cast<std::uint32_t>(mhz) & 0xfffffu);
-        return checkReply(biosSmuCmd(0x60u, static_cast<std::uint64_t>(packed)));
-    }
-
-    int setPerCoreFreqMhz(int ccd, int ccx, int core, int mhz) override {
-        if (ccd < 0 || ccd >= 16 || ccx < 0 || ccx >= 16 ||
-            core < 0 || core >= 16 || mhz <= 0 || mhz > 10000) {
-            return -EINVAL;
-        }
-        const std::uint32_t packed =
-            ((static_cast<std::uint32_t>(ccd) & 0xfu) << 28) |
-            ((static_cast<std::uint32_t>(ccx) & 0xfu) << 24) |
-            ((static_cast<std::uint32_t>(core) & 0xfu) << 20) |
-            (static_cast<std::uint32_t>(mhz) & 0xfffffu);
-        return checkReply(biosSmuCmd(0x60u, static_cast<std::uint64_t>(packed)));
-    }
-
-    int setPboFmaxOffset(std::uint32_t offsetMhz) override {
-        return checkReply(biosSmuCmd(0x70u, static_cast<std::uint64_t>(offsetMhz)));
-    }
-
-    int setCurveOptAllCore(int value) override {
-        return checkReply(biosSmuCmd(0x07u, static_cast<std::uint64_t>(static_cast<std::uint32_t>(value) & 0xffffu)));
-    }
-
-    int setCurveOptPerCore(int ccd, int core, int value) override {
-        const std::uint32_t packed = core::packGptPerCoreCurveOptArg(ccd, core, value);
-        return checkReply(biosSmuCmd(0x06u, static_cast<std::uint64_t>(packed)));
-    }
-
-    int toggleDynamicMem(bool enable) override {
-        return checkReply(biosSmuCmd(0x56u, enable ? 1u : 0u));
-    }
-
-    int flushCacheX3d() override {
-        std::int32_t checksum = 0;
-        const int rc = core::flushCacheX3dBounded(flushWords_, mode_, checksum);
-        if (rc == 0) {
-            ++flushCount_;
-            lastFlushChecksum_ = checksum;
-        }
-        return rc;
-    }
-
-private:
-    static int checkReply(const core::R8AmdSmuReply &rep) {
-        if (rep.transportError != 0) return rep.transportError;
-        return (rep.smuStatus == 0x01u) ? 0 : -EIO;
-    }
-
-    int smnRead(std::uint32_t addr, std::uint32_t &out) {
-        out = 0;
-        int rc = bus_.checkpoint();
-        if (rc != 0) return rc;
-        rc = bus_.pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
-        if (rc != 0) return rc;
-        return bus_.pciRead(0u, 0u, 0u, 0xfcu, 4, out);
-    }
-
-    int smnWrite(std::uint32_t addr, std::uint32_t val) {
-        int rc = bus_.checkpoint();
-        if (rc != 0) return rc;
-        rc = bus_.pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
-        if (rc != 0) return rc;
-        return bus_.pciWrite(0u, 0u, 0u, 0xfcu, 4, val);
-    }
-
-    int waitResponse(std::uint32_t respReg, std::uint32_t &respOut) {
-        respOut = 0;
-        static constexpr unsigned kMaxPolls = 64u;
-        for (unsigned poll = 0; poll < kMaxPolls; ++poll) {
-            const int rc = smnRead(respReg, respOut);
-            if (rc != 0) return rc;
-            if (respOut != 0u) return 0;
-            if (poll + 1u < kMaxPolls) {
-                const int drc = bus_.clock().delayUs(100u);
-                if (drc != 0) return drc;
-            }
-        }
-        return -ETIMEDOUT;
-    }
-
-    core::R8AmdSmuReply sendMailbox(const char *kind,
-                                    std::uint32_t msgReg,
-                                    std::uint32_t respReg,
-                                    std::uint32_t argReg,
-                                    std::uint32_t cmd,
-                                    std::uint64_t arg) {
-        core::R8AmdSmuReply rep;
-        SmuTraceEntry entry;
-        entry.kind = kind;
-        entry.cmd = cmd;
-        entry.arg = arg;
-
-        std::uint32_t preResp = 0;
-        int rc = waitResponse(respReg, preResp);
-        if (rc == 0) rc = smnWrite(respReg, 0u);
-        if (rc == 0) rc = smnWrite(argReg, static_cast<std::uint32_t>(arg & UINT64_C(0xffffffff)));
-        if (rc == 0 && (arg >> 32) != 0u) {
-            rc = smnWrite(argReg + 4u, static_cast<std::uint32_t>((arg >> 32) & UINT64_C(0xffffffff)));
-        }
-        if (rc == 0) rc = smnWrite(msgReg, cmd);
-
-        std::uint32_t respVal = 0;
-        if (rc == 0) rc = waitResponse(respReg, respVal);
-        std::uint32_t retData = 0;
-        if (rc == 0) {
-            rep.smuStatus = static_cast<std::uint8_t>(respVal & 0xffu);
-            rc = smnRead(argReg, retData);
-            if (rc == 0) rep.data = retData;
-        }
-        rep.transportError = rc;
-
-        entry.transportError = rep.transportError;
-        entry.smuStatus = rep.smuStatus;
-        entry.data = rep.data;
-        trace_.push_back(entry);
-        return rep;
-    }
-
-    core::R8LowLevelBus &bus_;
-    core::R8AmdPlatformContext ctx_;
-    core::R84S03Mode mode_;
-    std::size_t flushWords_;
-    unsigned flushCount_;
-    std::int32_t lastFlushChecksum_;
-    std::vector<SmuTraceEntry> trace_;
-};
-
-std::string smuTraceJson(const std::vector<SmuTraceEntry> &trace) {
+std::string smuTraceJson(const std::vector<core::R8AmdSmuTraceEntry> &trace) {
     std::vector<std::string> items;
     items.reserve(trace.size());
     for (std::size_t i = 0; i < trace.size(); ++i) {
@@ -1083,7 +871,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
         "--pstate", "--fid", "--did", "--vid", "--bus", "--dev", "--fn", "--reg",
         "--bit-pos", "--bit-width", "--port", "--addr", "--rail-kind", "--dram-mv",
         "--tab", "--status", "--logical-cpus", "--flush-words", "--raw-list", "--edits",
-        "--ppt", "--tdc", "--edc", "--thm-c", "--vrm-type"
+        "--ppt", "--tdc", "--edc", "--thm-c", "--fmax", "--scalar", "--idd", "--vrm-type"
     };
     if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
@@ -1241,7 +1029,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
         applyContextFlagOverrides(opts, ctx, 16u);
         bool needsFlush = false;
         const std::vector<core::PerfBiasMsrWrite> seq =
-            core::perfBiasMsrSequence(ctx, preset, needsFlush);
+            core::perfBiasMsrSequence(ctx, preset, needsFlush, mode);
         std::vector<std::string> items;
         items.reserve(seq.size());
         for (std::size_t i = 0; i < seq.size(); ++i) {
@@ -1308,8 +1096,8 @@ int runCpuFunctions(const std::vector<std::string> &args,
     std::uint64_t uValue = 0, offsetMhz = 0, argVal = 0, dramMv = 0, addrVal = 0, regVal = 0;
     std::uint64_t busNum = 0, devNum = 0, fnNum = 0, bitPos = 0, bitWidth = 1;
     std::uint64_t pstateIdx = 0, fidVal = 0x80u, didVal = 8u, vidVal = 0x40u;
-    std::uint64_t pptVal = 0, tdcVal = 0, edcVal = 0, thmCVal = 0, vrmTypeVal = 0x781u;
-    std::int64_t sValue = 0, ccd = 0, ccx = 0, coreIdx = 0, freqMhz = 0, vidMv = 0;
+    std::uint64_t pptVal = 0, tdcVal = 0, edcVal = 0, thmCVal = 0, fmaxLimVal = 0, scalarLimVal = 0, vrmTypeVal = 0x781u;
+    std::int64_t sValue = 0, ccd = 0, ccx = 0, coreIdx = 0, freqMhz = 0, vidMv = 0, iddVal = -1;
     std::int64_t subpanel = 0, comboIdx = 0, backendMode = 0, portIdx = 0, railKind = 0;
     std::uint64_t ccxCount = 4u;
     double targetMhz = 100.0, currentMhz = 100.0;
@@ -1325,15 +1113,18 @@ int runCpuFunctions(const std::vector<std::string> &args,
         }
     } else if (op == "limits") {
         if (!opts.hasValue("--ppt") && !opts.hasValue("--tdc") &&
-            !opts.hasValue("--edc") && !opts.hasValue("--thm-c")) {
+            !opts.hasValue("--edc") && !opts.hasValue("--thm-c") &&
+            !opts.hasValue("--fmax") && !opts.hasValue("--scalar")) {
             return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
-                                  "limits requires at least one of --ppt, --tdc, --edc, --thm-c",
+                                  "limits requires at least one of --ppt, --tdc, --edc, --thm-c, --fmax, --scalar",
                                   {{"subcommand", quote("cpufunctions")}, {"op", quote(op)}});
         }
         if (!opts.getUInt64("--ppt", pptVal, parseErr, 4000000u, false, 0u) ||
             !opts.getUInt64("--tdc", tdcVal, parseErr, 4000000u, false, 0u) ||
             !opts.getUInt64("--edc", edcVal, parseErr, 4000000u, false, 0u) ||
-            !opts.getUInt64("--thm-c", thmCVal, parseErr, 255u, false, 0u)) {
+            !opts.getUInt64("--thm-c", thmCVal, parseErr, 255u, false, 0u) ||
+            !opts.getUInt64("--fmax", fmaxLimVal, parseErr, 10000u, false, 0u) ||
+            !opts.getUInt64("--scalar", scalarLimVal, parseErr, 100000u, false, 0u)) {
             return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {{"subcommand", quote("cpufunctions")}, {"op", quote(op)}});
         }
     } else if (op == "imax-warn") {
@@ -1432,6 +1223,10 @@ int runCpuFunctions(const std::vector<std::string> &args,
             !opts.getUInt64("--fid", fidVal, parseErr, 0xfffu, false, 0x80u) ||
             !opts.getUInt64("--did", didVal, parseErr, 0x3fu, false, 8u) ||
             !opts.getUInt64("--vid", vidVal, parseErr, 0xffu, false, 0x40u) ||
+            (opts.hasValue("--vid-mv") &&
+             !opts.getInt64("--vid-mv", vidMv, parseErr, 700, 2400, true, 0)) ||
+            (opts.hasValue("--idd") &&
+             !opts.getInt64("--idd", iddVal, parseErr, 0, 255, true, -1)) ||
             (opts.hasValue("--freq-mhz") &&
              !opts.getInt64("--freq-mhz", freqMhz, parseErr, 1, 20475, true, 0))) {
             if (parseErr.empty()) parseErr = "Invalid P-State parameters";
@@ -1481,12 +1276,12 @@ int runCpuFunctions(const std::vector<std::string> &args,
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
     applyContextFlagOverrides(opts, ctx, logicalCpus);
-    R9LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode, static_cast<std::size_t>(flushWords));
+    core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode, static_cast<std::size_t>(flushWords));
 
     if (op == "bclk-read") {
         double mhz = 0.0;
         const int rc = core::readFchBclk(static_cast<int>(backendMode), *bundle.lowLevel,
-                                         bundle.ecSmbus.get(), mode, mhz);
+                                         bundle.ecSmbus.get(), mode, mhz, ctx.logicalCpus);
         if (rc != 0) {
             return r9EmitEnvelope(out, kCmdName, 3, rc, r9ErrnoMessage(rc), {
                 {"subcommand", quote("cpufunctions")},
@@ -1506,11 +1301,24 @@ int runCpuFunctions(const std::vector<std::string> &args,
     }
 
     if (op == "smbus-read" || op == "smbus-write") {
+        // D06-R10-08: Guard against null bundle.mbSmb / bundle.ecSmbus before dereference!
+        core::R8SmbusI2cTransport *smb0 = bundle.mbSmb.get();
+        core::R8SmbusI2cTransport *smb1 = bundle.ecSmbus.get();
+        if ((portIdx == 0 && !smb0) || (portIdx == 1 && !smb1)) {
+            return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, "SMBus transport unavailable", {
+                {"subcommand", quote("cpufunctions")},
+                {"op", quote(op)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        if (!smb0) smb0 = smb1;
+        if (!smb1) smb1 = smb0;
         std::uint8_t byteVal = static_cast<std::uint8_t>(uValue & 0xffu);
         const core::CpuFunctionsStatus st = core::applyCpuSmbusPortOp(
             static_cast<int>(portIdx), (op == "smbus-write"),
             static_cast<std::uint8_t>(addrVal), static_cast<std::uint8_t>(regVal),
-            byteVal, *bundle.mbSmb, *bundle.ecSmbus, mode);
+            byteVal, *smb0, *smb1, mode);
         const Fields data = {
             {"subcommand", quote("cpufunctions")},
             {"op", quote(op)},
@@ -1577,6 +1385,10 @@ int runCpuFunctions(const std::vector<std::string> &args,
         req.edcA = static_cast<std::uint32_t>(edcVal);
         req.hasThm = opts.hasValue("--thm-c");
         req.thmC = static_cast<std::uint32_t>(thmCVal);
+        req.hasFmax = opts.hasValue("--fmax");
+        req.fmaxMhz = static_cast<std::uint32_t>(fmaxLimVal);
+        req.hasScalar = opts.hasValue("--scalar");
+        req.scalar = static_cast<std::uint32_t>(scalarLimVal);
         st = core::applyPerCcxOcLimits(ctx, req, smu);
     } else if (op == "oc-enable3") {
         st = core::applyPerCcxOcEnable3(ctx, smu);
@@ -1607,7 +1419,8 @@ int runCpuFunctions(const std::vector<std::string> &args,
         st = core::applyCcxProfile(ccxProf, smu, mode);
     } else if (op == "bclk-write") {
         st = core::applyFchBclk(static_cast<int>(backendMode), targetMhz, currentMhz,
-                                *bundle.lowLevel, bundle.ec.get(), bundle.ecSmbus.get(), mode);
+                                *bundle.lowLevel, bundle.ec.get(), bundle.ecSmbus.get(),
+                                mode, ctx.logicalCpus);
     } else if (op == "pstate") {
         core::AmdPStateConfig cfg;
         cfg.pstateIndex = static_cast<unsigned>(pstateIdx);
@@ -1617,6 +1430,8 @@ int runCpuFunctions(const std::vector<std::string> &args,
         cfg.vid = static_cast<std::uint8_t>(vidVal);
         cfg.cpbEnable = !opts.hasFlag("--cpb-disable");
         cfg.targetFreqMhz = opts.hasValue("--freq-mhz") ? static_cast<std::uint32_t>(freqMhz) : 0u;
+        cfg.targetVidMv = opts.hasValue("--vid-mv") ? static_cast<std::uint32_t>(vidMv) : 0u;
+        cfg.iddValue = opts.hasValue("--idd") ? static_cast<int>(iddVal) : -1;
         st = core::applyAmdPState(ctx, cfg, *bundle.lowLevel);
     } else if (op == "smuio") {
         st = core::applySmuioField(opts.getString("--value"),
@@ -1628,6 +1443,15 @@ int runCpuFunctions(const std::vector<std::string> &args,
                                    static_cast<unsigned>(bitWidth),
                                    *bundle.lowLevel);
     } else if (op == "dram-mv") {
+        // D06-R10-08: Guard against null bundle.mbSmb before dereference!
+        if (!bundle.mbSmb) {
+            return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, "Motherboard SMBus transport unavailable", {
+                {"subcommand", quote("cpufunctions")},
+                {"op", quote(op)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
         st = core::applyLegacyAsusDramMv(static_cast<int>(railKind),
                                          static_cast<std::uint32_t>(dramMv),
                                          *bundle.mbSmb);
@@ -2142,9 +1966,12 @@ int runSlip(const std::vector<std::string> &args,
             for (std::size_t i = 0; i < vals.size(); ++i) prof.ccxMhz[i] = vals[i];
         }
         std::int64_t vm = 0, lt = 0, tt = 0;
-        if (!opts.getInt64("--voltage-mv", vm, parseErr, 0, 2500, false, 0) ||
+        const std::int64_t maxSlipMv = (mode == core::R84S03Mode::SafeHardwareWrite) ? 1560 : 2500;
+        if (!opts.getInt64("--voltage-mv", vm, parseErr, 0, maxSlipMv, false, 0) ||
+            (mode == core::R84S03Mode::SafeHardwareWrite && vm > 0 && vm < 800) ||
             !opts.getInt64("--load-threshold", lt, parseErr, 0, 100, false, 50) ||
             !opts.getInt64("--temp-threshold", tt, parseErr, 0, 130, false, 85)) {
+            if (parseErr.empty()) parseErr = "--voltage-mv must be 0 or within [800, 1560] mV in safe mode";
             return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
                 {"subcommand", quote("slip")},
                 {"op", quote(op)}
@@ -2201,7 +2028,7 @@ int runSlip(const std::vector<std::string> &args,
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
-    R9LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
+    core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
 
     bool ocActive = opts.hasFlag("--oc-active");
     bool stubHit = false;
@@ -2421,7 +2248,7 @@ int runByCore(const std::vector<std::string> &args,
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
-    R9LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, core::R84S03Mode::SafeHardwareWrite);
+    core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, core::R84S03Mode::SafeHardwareWrite);
 
     std::string logOut;
     const int rc = core::evaluateByCoreStep(coreRules, powerRules, tempRules, tele, smu, logOut);
@@ -2571,7 +2398,7 @@ int runXfrSim(const std::vector<std::string> &args,
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
-    R9LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
+    core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
 
     core::XfrSimState st;
     st.ocEnabled = opts.hasFlag("--oc-enabled");
@@ -2948,9 +2775,10 @@ int runAmdVf(const std::vector<std::string> &args,
         }
         std::int64_t freqMhz = 0, vidMv = 0;
         std::uint64_t cpu = 0;
+        const std::int64_t maxSweepVidMv = (mode == core::R84S03Mode::SafeHardwareWrite) ? 1560 : 2400;
         if (!opts.getUInt64("--cpu", cpu, parseErr, 65535u, false, 0u) ||
             !opts.getInt64("--freq-mhz", freqMhz, parseErr, 1000, 10000, true, 0) ||
-            !opts.getInt64("--vid-mv", vidMv, parseErr, 500, 2000, true, 0)) {
+            !opts.getInt64("--vid-mv", vidMv, parseErr, 700, maxSweepVidMv, true, 0)) {
             return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
                 {"subcommand", quote("amdvf")},
                 {"op", quote(op)}
@@ -2972,10 +2800,11 @@ int runAmdVf(const std::vector<std::string> &args,
         }
         core::R8AmdPlatformContext ctx;
         (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
-        R9LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
-        int rc = smu.setOcMode(true);
+        core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
+        // D06-R10-07: Safe DVFS ordering — raise VID BEFORE enabling OC & setting all-core frequency!
+        int rc = smu.setOcVidMv(static_cast<int>(vidMv));
+        if (rc == 0) rc = smu.setOcMode(true);
         if (rc == 0) rc = smu.setAllCoreFreqMhz(static_cast<int>(freqMhz));
-        if (rc == 0) rc = smu.setOcVidMv(static_cast<int>(vidMv));
         std::uint64_t rawMsr = 0;
         core::AmdVfCoreSample sample;
         if (rc == 0) {
@@ -3533,6 +3362,16 @@ int runTr5Fallback(const std::vector<std::string> &args,
     }
 
     // op == "bclk"
+    // D06-R10-11: lock_tsc() (MSR 0xC0010015 bit 21) before TR5 BCLK writes
+    const int lrc = core::lockAmdTscAllThreads(*bundle.lowLevel, 1u);
+    if (lrc != 0) {
+        return r9EmitEnvelope(out, kCmdName, 3, lrc, r9ErrnoMessage(lrc), {
+            {"subcommand", quote("tr5-fallback")},
+            {"op", quote(op)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(true)}
+        });
+    }
     const core::R8Tr5MbBclkResult res =
         ctrl.applyBclk(opts.getString("--d1-5"), opts.getString("--d1-6"));
     const Fields data = {

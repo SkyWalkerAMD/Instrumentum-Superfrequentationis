@@ -2089,8 +2089,8 @@ int handleRcdWrite(const std::vector<std::string> &args,
         for (std::size_t ch = 0u; ch < 2u; ++ch) {
             for (std::size_t i = 0u; i < 96u; ++i) snap.chCommon[ch][i] = raw[off++];
         }
-        for (std::size_t pg = 0u; pg < 6u; ++pg) {
-            for (std::size_t ch = 0u; ch < 2u; ++ch) {
+        for (std::size_t ch = 0u; ch < 2u; ++ch) {
+            for (std::size_t pg = 0u; pg < 6u; ++pg) {
                 for (std::size_t i = 0u; i < 32u; ++i) snap.chPaged[ch][pg][i] = raw[off++];
             }
         }
@@ -2426,7 +2426,7 @@ int handleMemtime(const std::vector<std::string> &args,
     const std::string sub = "memtime";
     R9CliOptions opts;
     std::string err;
-    const std::vector<std::string> flags = {"--json", "--apply", "--write", "--sagv-read"};
+    const std::vector<std::string> flags = {"--json", "--apply", "--write", "--sagv-read", "--geardown"};
     const std::vector<std::string> keys = {
         "--capture", "--edits", "--platform", "--mchbar", "--mc-bar",
         "--sagv-set", "--reg", "--target", "--shift", "--mask", "--ui-index", "--value",
@@ -2509,9 +2509,10 @@ int handleMemtime(const std::vector<std::string> &args,
     std::uint64_t regVal = 0u, targetVal = 0u, maskVal = 0xFFu, uiIndex = 0u, writeVal = 0u;
     std::int64_t shiftVal = 0;
     std::uint64_t trdpdenVal = 0u;
-    std::uint64_t loReg = 0x10u, loTarget = 0u, loMask = 0x0Fu;
-    std::uint64_t hiReg = 0x11u, hiTarget = 0u, hiMask = 0x0Fu, hiValShift = 4u;
-    std::int64_t loShift = 0, hiShift = 4;
+    std::uint64_t loReg = core::kTrdpdenLoReg, loTarget = 0u, loMask = core::kTrdpdenLoMask;
+    std::uint64_t hiReg = core::kTrdpdenHiReg, hiTarget = 0u, hiMask = core::kTrdpdenHiMask;
+    std::uint64_t hiValShift = core::kTrdpdenHiValShift;
+    std::int64_t loShift = core::kTrdpdenLoShift, hiShift = core::kTrdpdenHiShift;
 
     if (isWrite) {
         if (opts.hasValue("--sagv-set")) {
@@ -2520,15 +2521,15 @@ int handleMemtime(const std::vector<std::string> &args,
             }
         } else if (opts.hasValue("--trdpden")) {
             if (!opts.getUInt64("--trdpden", trdpdenVal, err, 0xFFFFFFFFULL, true) ||
-                !opts.getUInt64("--lo-reg", loReg, err, 0xFFu, false, 0x10u) ||
+                !opts.getUInt64("--lo-reg", loReg, err, 0xFFu, false, core::kTrdpdenLoReg) ||
                 !opts.getUInt64("--lo-target", loTarget, err, 0xFFu, false, 0u) ||
-                !opts.getInt64("--lo-shift", loShift, err, 0, 31, false, 0) ||
-                !opts.getUInt64("--lo-mask", loMask, err, 0xFFFFFFFFULL, false, 0x0Fu) ||
-                !opts.getUInt64("--hi-reg", hiReg, err, 0xFFu, false, 0x11u) ||
+                !opts.getInt64("--lo-shift", loShift, err, 0, 31, false, core::kTrdpdenLoShift) ||
+                !opts.getUInt64("--lo-mask", loMask, err, 0xFFFFFFFFULL, false, core::kTrdpdenLoMask) ||
+                !opts.getUInt64("--hi-reg", hiReg, err, 0xFFu, false, core::kTrdpdenHiReg) ||
                 !opts.getUInt64("--hi-target", hiTarget, err, 0xFFu, false, 0u) ||
-                !opts.getInt64("--hi-shift", hiShift, err, 0, 31, false, 4) ||
-                !opts.getUInt64("--hi-mask", hiMask, err, 0xFFFFFFFFULL, false, 0x0Fu) ||
-                !opts.getUInt64("--hi-value-shift", hiValShift, err, 31u, false, 4u)) {
+                !opts.getInt64("--hi-shift", hiShift, err, 0, 31, false, core::kTrdpdenHiShift) ||
+                !opts.getUInt64("--hi-mask", hiMask, err, 0xFFFFFFFFULL, false, core::kTrdpdenHiMask) ||
+                !opts.getUInt64("--hi-value-shift", hiValShift, err, 31u, false, core::kTrdpdenHiValShift)) {
                 return emitSubError(out, sub, 2, -EINVAL, err);
             }
         } else {
@@ -2608,6 +2609,7 @@ int handleMemtime(const std::vector<std::string> &args,
             });
         }
 
+        const bool geardown = opts.hasFlag("--geardown");
         if (opts.hasValue("--trdpden")) {
             const int rc = core::writeSplitTrdpdenMailbox(
                 *bundle.lowLevel, isNvl,
@@ -2616,14 +2618,15 @@ int handleMemtime(const std::vector<std::string> &args,
                 static_cast<std::uint8_t>(hiReg), static_cast<std::uint8_t>(hiTarget),
                 static_cast<int>(hiShift), hiMask,
                 static_cast<unsigned>(hiValShift), static_cast<std::uint32_t>(trdpdenVal),
-                core::S06ExecutionPolicy::SafeHardwareWrite);
+                core::S06ExecutionPolicy::SafeHardwareWrite, 100u, geardown);
             if (rc != 0) return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
             return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
                 {"subcommand", quote(sub)},
                 {"mode", quote("split-trdpden-write")},
                 {"hardware_accessed", boolean(true)},
                 {"platform", quote(platform)},
-                {"trdpden", number(static_cast<double>(trdpdenVal))}
+                {"trdpden", number(static_cast<double>(trdpdenVal))},
+                {"geardown", boolean(geardown)}
             });
         }
 
@@ -2632,7 +2635,7 @@ int handleMemtime(const std::vector<std::string> &args,
             *bundle.lowLevel, isNvl, static_cast<unsigned>(uiIndex),
             static_cast<std::uint8_t>(regVal), static_cast<std::uint8_t>(targetVal),
             static_cast<int>(shiftVal), maskVal, static_cast<std::uint32_t>(writeVal),
-            core::S06ExecutionPolicy::SafeHardwareWrite, skipped);
+            core::S06ExecutionPolicy::SafeHardwareWrite, skipped, 100u, geardown);
         if (rc != 0) return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
             {"subcommand", quote(sub)},
@@ -2642,6 +2645,7 @@ int handleMemtime(const std::vector<std::string> &args,
             {"ui_index", number(static_cast<double>(uiIndex))},
             {"reg", quote(r9HexString(regVal, 1u))},
             {"value", number(static_cast<double>(writeVal))},
+            {"geardown", boolean(geardown)},
             {"skipped", boolean(skipped)}
         });
     }

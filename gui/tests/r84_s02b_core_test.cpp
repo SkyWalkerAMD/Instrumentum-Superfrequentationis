@@ -516,11 +516,12 @@ public:
         R84SbRmiReply r;
         r.attempts = 1u;
         if (cmd == 0x73u && wrData.size() == 7u && !wrData.empty() && wrData[0] == 0xAAu) {
-            r.statusCode = 0x22u;
-            r.payload = {8u, 0x22u, 0x10u, 0x80u, 0x14u, 0u, 0u, 0u, 0u};
+            // D05-03: raw[0] is status, raw[1..8] are Rd Data1..Rd Data8.
+            r.statusCode = 0x00u;
+            r.payload = {0x00u, 0x22u, 0x10u, 0x80u, 0x14u, 0u, 0u, 0u, 0u};
         } else {
             r.statusCode = 0x00u;
-            r.payload = {8u, 0x00u, 0x11u, 0x22u, 0x33u, 0x44u, 0u, 0u, 0u};
+            r.payload = {0x00u, 0x11u, 0x22u, 0x33u, 0x44u, 0u, 0u, 0u, 0u};
         }
         return r;
     }
@@ -882,10 +883,50 @@ void testH01FlashEcHardBlockAndOfflineMock() {
     // 4. Truncated image, invalid version length, and readback corruption detection.
     std::vector<std::uint8_t> tiny(1024u, 0u);
     assert(R84FlashEcEngine::flashToDevice(mockDev, tiny, "0102", -1, false).error == -EINVAL);
-    assert(R84FlashEcEngine::flashToDevice(mockDev, img, "123", -1, false).error == -EINVAL);
+    assert(R84FlashEcEngine::flashToDevice(mockDev, img, "12345", -1, false).error == -EINVAL);
+    assert(R84FlashEcEngine::flashToDevice(mockDev, img, "0102", -2, false).error == -EINVAL);
+    assert(R84FlashEcEngine::flashToDevice(mockDev, img, "0102", 256, false).error == -EINVAL);
     mockDev.corruptReadback = true;
     const R84FlashEcPatchResult badRb = R84FlashEcEngine::flashToDevice(mockDev, img, "0304", 0x5A, true);
     assert(badRb.error == -EIO && !badRb.readbackVerified);
+
+    // 5. D05-01 + F-05 regressions: "MBEC-<BOARD>-<VVVV>" second-dash version field across
+    //    BOTH fast offsets (0xE587 & 0xF436), '0' left-padding for 1..3-char overrides,
+    //    strict 128 KB window (ignore tags past 128 KB), and clean error state.
+    {
+        std::vector<std::uint8_t> dualRom(R84FlashEcEngine::kImageSizeBytes, 0xEEu);
+        const char *tagA = "MBEC-Z690-0123";
+        const char *tagB = "MBEC-Z690-0123";
+        std::memcpy(dualRom.data() + R84FlashEcEngine::kFastMarkerOffsetA, tagA, 14u);
+        std::memcpy(dualRom.data() + R84FlashEcEngine::kFastMarkerOffsetB, tagB, 14u);
+
+        std::string foundVer;
+        std::size_t foundOff = 0u;
+        bool usedFast = false;
+        assert(R84FlashEcEngine::findTargetVersion(dualRom, foundVer, &foundOff, &usedFast) == 0);
+        assert(foundVer == "0123" && foundOff == R84FlashEcEngine::kFastMarkerOffsetA && usedFast);
+
+        std::vector<std::uint8_t> patched;
+        R84FlashEcPatchResult diag;
+        assert(R84FlashEcEngine::patchImageCopy(dualRom, "42", 0x33, true, patched, &diag) == 0);
+        assert(diag.error == 0 && diag.detectedVersion == "0042" && diag.usedFastOffset);
+        assert(patched.size() == R84FlashEcEngine::kImageSizeBytes);
+        // Both 0xE587 and 0xF436 patched after second '-', preserving "-Z690-" board token!
+        assert(std::memcmp(patched.data() + R84FlashEcEngine::kFastMarkerOffsetA, "MBEC-Z690-0042", 14u) == 0);
+        assert(std::memcmp(patched.data() + R84FlashEcEngine::kFastMarkerOffsetB, "MBEC-Z690-0042", 14u) == 0);
+        assert(patched[R84FlashEcEngine::kBrdTypeOffsetA] == 0x33u);
+        assert(patched[R84FlashEcEngine::kBrdTypeOffsetB] == 0x33u);
+        assert(patched[R84FlashEcEngine::kDontUpdateOffset] == 0x4Du);
+
+        // Oversized ROM with "MBEC-Z790-9999" ONLY past 128 KB -> MUST NOT be found (F-05 strict 128 KB window).
+        std::vector<std::uint8_t> oversized(R84FlashEcEngine::kImageSizeBytes + 4096u, 0xFFu);
+        std::memcpy(oversized.data() + R84FlashEcEngine::kImageSizeBytes + 64u, "MBEC-Z790-9999", 14u);
+        assert(R84FlashEcEngine::findTargetVersion(oversized, foundVer, &foundOff, &usedFast) == -ENOENT);
+        assert(foundVer.empty() && foundOff == 0u && !usedFast);
+        diag.detectedVersion = "STALE";
+        assert(R84FlashEcEngine::patchImageCopy(oversized, "99", -1, false, patched, &diag) == -ENOENT);
+        assert(patched.empty() && diag.error == -ENOENT && diag.detectedVersion.empty());
+    }
 
     ++gTestsPassed;
 }
@@ -895,6 +936,12 @@ void testH02SlipstreamEcOfflineAndBounds() {
     const char *abc = "abc";
     assert(R84SlipstreamEcEngine::computeSha256Hex(reinterpret_cast<const std::uint8_t *>(abc), 3u) ==
            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+
+    // F-02 regression: computeSha256Hex(nullptr, >0) returns empty string safely without crash;
+    // computeSha256Hex(nullptr, 0) returns NIST SHA-256 of empty input.
+    assert(R84SlipstreamEcEngine::computeSha256Hex(nullptr, 64u).empty());
+    assert(R84SlipstreamEcEngine::computeSha256Hex(nullptr, 0u) ==
+           "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
 
     // 1. Cortex-M Sig A at 0x1800 (0x800 stride) + non-NUL-terminated "MB" bytes safety!
     std::vector<std::uint8_t> biosA(0x30000u, 0x41u); // all 'A', zero NUL terminators anywhere!
@@ -915,13 +962,22 @@ void testH02SlipstreamEcOfflineAndBounds() {
     assert(ver.size() <= 0x20u && ver.compare(0u, 2u, "MB") == 0);
     assert(brd == 0x33u);
 
-    // 2. Cortex-M Sig B at 0x2000 + slipstream preserves immutable input.
+    // 2. Cortex-M Sig B at 0x2000 + slipstream preserves immutable input + D05-04 "MB" scan without trailing NUL.
     std::vector<std::uint8_t> biosB(0x30000u, 0xFFu);
     const auto &sigB = R84SlipstreamEcEngine::signatureB();
     std::memcpy(biosB.data() + 0x2000u, sigB.data(), sigB.size());
 
-    std::vector<std::uint8_t> newEc(R84SlipstreamEcEngine::kEcRegionBytes, 0x7Eu);
+    std::vector<std::uint8_t> newEc(R84SlipstreamEcEngine::kEcRegionBytes, 0x00u);
     std::memcpy(newEc.data(), sigB.data(), sigB.size());
+    // Place sentinel bytes before 0x2013 and "MBEC-0000" at 0x2013 + sentinel 0x55 immediately after.
+    newEc[0x200Fu] = 0xAAu;
+    newEc[0x2010u] = 0xBBu;
+    newEc[0x2011u] = 0xCCu;
+    newEc[0x2012u] = 0xDDu;
+    std::memcpy(newEc.data() + 0x2013u, "MBEC-0000", 9u);
+    newEc[0x2013u + 9u] = 0x55u; // non-NUL printable ('U')? Use 0x01 non-printable sentinel to test NO NUL clobber!
+    newEc[0x2013u + 9u] = 0x01u;
+
     std::vector<std::uint8_t> biosOut;
     const R84SlipstreamResult sres = R84SlipstreamEcEngine::slipstreamEc(biosB, newEc, "MBEC-4242", 0x77, biosOut);
     assert(sres.error == 0);
@@ -930,6 +986,18 @@ void testH02SlipstreamEcOfflineAndBounds() {
     assert(sres.sha256Hex.size() == 64u);
     assert(biosB[0x2000u + 0xEC02u] == 0xFFu); // input strictly immutable
     assert(biosOut[0x2000u + 0xEC02u] == 0x77u);
+    // D05-04: bytes before "MB" (0x200F..0x2012) preserved & trailing byte NOT overwritten with NUL!
+    assert(biosOut[0x2000u + 0x200Fu] == 0xAAu && biosOut[0x2000u + 0x2012u] == 0xDDu);
+    assert(std::memcmp(biosOut.data() + 0x2000u + 0x2013u, "MBEC-4242", 9u) == 0);
+    assert(biosOut[0x2000u + 0x2013u + 9u] == 0x01u);
+
+    // D05-04: missing "MB" marker in [0x200F..0x2018] returns -ENOENT and clears biosOut; overrideBrd < -1 -> -EINVAL.
+    std::vector<std::uint8_t> ecNoMb(R84SlipstreamEcEngine::kEcRegionBytes, 0x7Eu);
+    std::memcpy(ecNoMb.data(), sigB.data(), sigB.size());
+    std::vector<std::uint8_t> failOut = {1u, 2u};
+    const R84SlipstreamResult noMbRes = R84SlipstreamEcEngine::slipstreamEc(biosB, ecNoMb, "MBEC-1234", -1, failOut);
+    assert(noMbRes.error == -ENOENT && failOut.empty());
+    assert(R84SlipstreamEcEngine::slipstreamEc(biosB, newEc, "", -2, failOut).error == -EINVAL && failOut.empty());
 
     // 3. Truncated BIOS rejection (-EINVAL), fallback primary (0x1060000) & secondary (0x1800000), & OOB extractEc128k rejection.
     std::vector<std::uint8_t> truncBios(0x20000u, 0x00u); // no signature, smaller than 0x1060000
@@ -1054,19 +1122,42 @@ void testH03AndH09GetAcLlAndUsbOsc() {
     assert(infTarget.error == -EDOM && infTarget.msrRestored);
     plat.idleI = 20.0;
 
-    // 5. Full Intel auto-mode run: targetV = int(20 * 0.97 + 1332) = 1351 mV
+    // 5. D00-01 full Intel auto-mode run: targetV = int(20 * 0.97 + 1332) = 1351 mV
     //    min_sio = 1100 (* 1.11 = 1221), min_osc = 1150, max_i = 100
-    //    DC_LL = (1351 - 1221) / 100 = 1, AC_LL = (1351 - 1150) / 100 = 2
+    //    DC_LL = (1351 - 1221) / 100.0 = 1.3, AC_LL = (1351 - 1150) / 100.0 = 2.01
     plat.burstCurrents = {80.0, 100.0, 95.0};
     clk.now_ = 0u;
     const R84GetAcLlResult ok = R84GetAcLlEngine::run(osc, ec, plat, clk);
     assert(ok.error == 0);
     assert(ok.workerThreads == 12u); // 16 - 4
     assert(ok.targetVMv == 1351);
-    assert(ok.dcLl == 1 && ok.acLl == 2);
-    assert(ok.message == "DC LL:1, AC LL:2");
+    assert(nearEq(ok.dcLl, 1.3) && nearEq(ok.acLl, 2.01));
+    assert(ok.message == "DC LL:1.3, AC LL:2.01");
     assert(ok.msrRestored && ok.vrmOffsetRestored);
     assert(clk.now_ == 49000u); // 49 intervals * 1000 us
+
+    // D00-01 sub-1.0 mOhm regression: (1351 - 1276) / 150 = 0.5, (1351 - 1231) / 150 = 0.8 (no truncation to 0!).
+    plat.burstSioRawV = {1150}; // int(1150 * 1.11) = 1276
+    plat.burstOscVmins = {1231};
+    plat.burstCurrents = {150.0};
+    const R84GetAcLlResult subOne = R84GetAcLlEngine::run(osc, ec, plat, clk);
+    assert(subOne.error == 0);
+    assert(nearEq(subOne.dcLl, 0.5) && nearEq(subOne.acLl, 0.8));
+    assert(subOne.message == "DC LL:0.5, AC LL:0.8");
+    plat.burstSioRawV = {1120, 1100, 1110};
+    plat.burstOscVmins = {1200, 1150, 1180};
+    plat.burstCurrents = {80.0, 100.0, 95.0};
+
+    // D00-01 capture decoder sub-1.0 mOhm check.
+    {
+        const PanelAction *acllAct = findPanelActionInTable(r84S02bActions(), "global", "s02b-get-ac-ll");
+        const capture_json::Json subInputs = capture_json::Parser(
+            "{\"target_v_mv\":1320,\"min_osc_mv\":1200,\"min_sio_mv\":1100,\"max_i\":150}").parse();
+        BoardPanelResult subCap;
+        acllAct->decode(subInputs, subCap, nullptr);
+        assert(subCap.error == 0 && subCap.fields.size() == 2u);
+        assert(subCap.fields[1].display == "DC LL:0.66, AC LL:0.8");
+    }
 
     // 6. Manual VRM mode + EC[0,0xF1] path (checkvrm()==4) + cancellation restore check.
     plat.manualMode = true;
@@ -1102,6 +1193,19 @@ void testH04BiosAndH11EzValues() {
     assert(R84BiosCapBuilder::buildCapBuffer(hdr, bin, cap) == 0);
     assert(cap.size() == 7u && cap[0] == 0xDEu && cap[4] == 0x11u && cap[6] == 0x33u);
     assert(R84BiosCapBuilder::buildCapBuffer(std::vector<std::uint8_t>(), bin, cap) == -EINVAL);
+    // F-10 regression: self-aliasing outCap == capHeader or outCap == biosBinary is safe!
+    {
+        std::vector<std::uint8_t> aliasHdr = {0xDEu, 0xADu, 0xBEu, 0xEFu};
+        const std::vector<std::uint8_t> srcBin = {0x11u, 0x22u, 0x33u};
+        assert(R84BiosCapBuilder::buildCapBuffer(aliasHdr, srcBin, aliasHdr) == 0);
+        assert(aliasHdr.size() == 7u && aliasHdr[0] == 0xDEu && aliasHdr[4] == 0x11u && aliasHdr[6] == 0x33u);
+
+        const std::vector<std::uint8_t> srcHdr = {0xAAu, 0xBBu};
+        std::vector<std::uint8_t> aliasBin = {0xCCu, 0xDDu};
+        assert(R84BiosCapBuilder::buildCapBuffer(srcHdr, aliasBin, aliasBin) == 0);
+        assert(aliasBin.size() == 4u && aliasBin[0] == 0xAAu && aliasBin[1] == 0xBBu &&
+               aliasBin[2] == 0xCCu && aliasBin[3] == 0xDDu);
+    }
     // Missing long file path returns -ENOENT cleanly without UAF.
     assert(bios.convertFilesToCap(longPath + "_hdr.bin", longPath + "_out.cap") == -ENOENT);
 
@@ -1203,6 +1307,81 @@ void testGroupAEcSmbusAndPchSmbus() {
     bus.ioRegs[0xEFA7u] = 0x5Cu;
     assert(r84PchSmbusI2cReadBounded(bus, 0xEFA0u, 0x50u, 0x00u, 4u, i2cOut, tight) == 0);
     assert(i2cOut.size() == 4u && i2cOut[0] == 0x5Cu);
+
+    // 4. D05-05 regressions: EC-SMBus Bank-0 mailbox helpers (0x02/0x03/0x04/0x05/0x0C/0x0D)
+    //    & Intel PCH MB_SMB protocol helpers (Quick/ReceiveByte/SendByte/ProcessCall/BlockProcess).
+    {
+        MockEcTransport mbEc;
+        MockClock mbClk;
+        mbEc.ram[0x0001u] = 0x80u; // Done, no error
+        mbEc.ram[0x0004u] = 0x7Bu;
+        mbEc.ram[0x0005u] = 0x12u;
+        mbEc.ram[0x0024u] = 2u;
+
+        assert(r84EcSmbusQuickRead(mbEc, mbClk, 0x44u, tight) == 0 && mbEc.ram[0x0000u] == 0x03u);
+        assert(r84EcSmbusQuickWrite(mbEc, mbClk, 0x44u, tight) == 0 && mbEc.ram[0x0000u] == 0x02u);
+        assert(r84EcSmbusSendByte(mbEc, mbClk, 0x44u, 0x21u, tight) == 0 &&
+               mbEc.ram[0x0000u] == 0x04u && mbEc.ram[0x0003u] == 0x21u);
+        std::uint8_t rxB = 0u;
+        assert(r84EcSmbusReceiveByte(mbEc, mbClk, 0x44u, 0x22u, rxB, tight) == 0 &&
+               mbEc.ram[0x0000u] == 0x05u && rxB == 0x7Bu);
+        std::uint16_t rxW = 0u;
+        assert(r84EcSmbusProcessCall(mbEc, mbClk, 0x44u, 0x30u, 0x3456u, rxW, tight) == 0 &&
+               mbEc.ram[0x0000u] == 0x0Cu && rxW == 0x3456u);
+        std::vector<std::uint8_t> bpRx;
+        mbEc.ram[0x0024u] = 2u;
+        assert(r84EcSmbusBlockProcess(mbEc, mbClk, 0x44u, 0x31u, {0xAAu, 0xBBu}, 2u, bpRx, tight) == 0 &&
+               mbEc.ram[0x0000u] == 0x0Du && bpRx.size() == 2u && bpRx[0] == 0xAAu && bpRx[1] == 0xBBu);
+        mbEc.ram[0x0001u] = 0x90u; // Error bit set
+        assert(r84EcSmbusQuickRead(mbEc, mbClk, 0x44u, tight) == -ENXIO);
+        assert(r84EcSmbusSendByte(mbEc, mbClk, 0x44u, 0x21u, tight) == -EIO);
+
+        MockLowLevelBus pchBus;
+        std::uint8_t lastPchCnt = 0u;
+        bool sawCmdWrite = false;
+        std::vector<std::uint8_t> pchTxFifo;
+        std::vector<std::uint8_t> pchRxFifo = {0xDEu, 0xADu, 0xBEu};
+        std::size_t pchRxPos = 0u;
+        pchBus.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
+            if (port == 0xEFA0u) pchBus.ioRegs[0xEFA0u] = 0x00u;
+            else if (port == 0xEFA3u) sawCmdWrite = true;
+            else if (port == 0xEFA7u) pchTxFifo.push_back(static_cast<std::uint8_t>(val & 0xFFu));
+            else if (port == 0xEFA2u) {
+                lastPchCnt = static_cast<std::uint8_t>(val & 0xFFu);
+                if (lastPchCnt == 0x44u && (pchBus.ioRegs[0xEFA4u] & 1u) != 0u) {
+                    pchBus.ioRegs[0xEFA5u] = 0xC3u; // ReceiveByte data
+                } else if (lastPchCnt == 0x50u) {
+                    const std::uint8_t lo = static_cast<std::uint8_t>(pchBus.ioRegs[0xEFA5u]);
+                    const std::uint8_t hi = static_cast<std::uint8_t>(pchBus.ioRegs[0xEFA6u]);
+                    pchBus.ioRegs[0xEFA5u] = hi;
+                    pchBus.ioRegs[0xEFA6u] = lo;
+                } else if (lastPchCnt == 0x5Cu) {
+                    pchBus.ioRegs[0xEFA5u] = static_cast<std::uint32_t>(pchRxFifo.size());
+                    pchRxPos = 0u;
+                    pchBus.ioReadQueue[0xEFA7u].assign(pchRxFifo.begin(), pchRxFifo.end());
+                }
+                pchBus.ioRegs[0xEFA0u] = 0x02u; // INTR, !BUSY
+            }
+        };
+        R84PchSmbusBusEndpoint ep;
+        ep.useMmio = false;
+        ep.ioBase = 0xEFA0u;
+        assert(r84PchSmbusQuick(pchBus, ep, 0x50u, true, tight) == 0 && lastPchCnt == 0x40u && pchBus.ioRegs[0xEFA4u] == 0x51u);
+        assert(r84PchSmbusQuick(pchBus, ep, 0x50u, false, tight) == 0 && lastPchCnt == 0x40u && pchBus.ioRegs[0xEFA4u] == 0x50u);
+        sawCmdWrite = false;
+        std::uint8_t pchRec = 0u;
+        assert(r84PchSmbusReceiveByte(pchBus, ep, 0x50u, pchRec, tight) == 0 &&
+               lastPchCnt == 0x44u && pchRec == 0xC3u && !sawCmdWrite); // True ReceiveByte does NOT write HST_CMD!
+        assert(r84PchSmbusSendByte(pchBus, ep, 0x50u, 0x77u, tight) == 0 &&
+               lastPchCnt == 0x44u && sawCmdWrite && pchBus.ioRegs[0xEFA3u] == 0x77u);
+        std::uint16_t pchPc = 0u;
+        assert(r84PchSmbusProcessCall(pchBus, ep, 0x50u, 0x12u, 0x1234u, pchPc, tight) == 0 &&
+               lastPchCnt == 0x50u && pchPc == 0x3412u);
+        std::vector<std::uint8_t> pchBpRx;
+        assert(r84PchSmbusBlockProcess(pchBus, ep, 0x50u, 0x15u, {0x01u, 0x02u}, 2u, pchBpRx, tight) == 0 &&
+               lastPchCnt == 0x5Cu && pchTxFifo.size() == 2u && pchBpRx == pchRxFifo);
+        (void)pchRxPos;
+    }
 
     ++gTestsPassed;
 }
@@ -1339,6 +1518,15 @@ void testGroupANctSioPeciSbRmi() {
         assert(bus2.ioRegs[0x0B02u] == 0x09u);
         assert(bus2.ioRegs[0x0B05u] == 0x50u);
 
+        // SA-05 regression: default-constructed POD structs are deterministically zero-initialized.
+        const R84SioVoltageReading defVolt;
+        assert(defVolt.name == nullptr && defVolt.bank4Reg == 0u && defVolt.mvPerLsb == 0u &&
+               defVolt.raw == 0u && defVolt.mv == 0 && !defVolt.nvlOnly);
+        const R84SioTempReading defTemp;
+        assert(defTemp.name == nullptr && defTemp.bank4Reg == 0u && defTemp.tempC == 0);
+        const R84OscClampEcWrite defWrite;
+        assert(defWrite.bank == 0u && defWrite.offset == 0u && defWrite.value == 0u);
+
         // Verify smbCommandTable reflects exact Nuvoton offsets (BUG-03).
         const auto &smbTbl = R84NctSioController::smbCommandTable();
         assert(std::string(smbTbl[0x02].name) == "SMB_PROTOCOL");
@@ -1419,9 +1607,11 @@ void testGroupANctSioPeciSbRmi() {
         std::uint8_t fcsByte = 0u;
         assert(lowPeci.readFcsStatus(fcsByte) == 0 && fcsByte == 0x80u);
 
-        // Verify low-level customRead/customWrite Bank 0x07 register writes, WrData[0] host-ID encoding, EAX/EDX, FCS @ 0x25.
+        // Verify low-level customRead/customWrite Bank 0x07 register writes, WrData[0] host-ID encoding,
+        // EAX/EDX, FCS @ 0x25, D-05 reg 0x08 write-order (after 0x0B..), and D05-02 5ms write delay & explicit wrLen.
         sio.hwm[0x072Bu] = 0x78u; sio.hwm[0x072Cu] = 0x56u; sio.hwm[0x072Du] = 0x34u; sio.hwm[0x072Eu] = 0x12u;
         sio.hwm[0x072Fu] = 0xF0u; sio.hwm[0x0730u] = 0xDEu; sio.hwm[0x0731u] = 0xBCu; sio.hwm[0x0732u] = 0x9Au;
+        sio.hwmWriteLog.clear();
         const R84PeciReply lowRd = lowPeci.customRead(0x30u, 0xA1u, {0x10u, 0x02u, 0x03u}, 20u);
         assert(lowRd.error == 0 && lowRd.completionCode == 0x40u);
         assert(lowRd.eax == 0x12345678u && lowRd.edx == 0x9ABCDEF0u && lowRd.fcsStatus == 0x80u);
@@ -1429,8 +1619,28 @@ void testGroupANctSioPeciSbRmi() {
         assert(sio.hwm[0x070Bu] == 0x09u); // WrData[0] = ((0x10 >> 1) & 0x7e) | 1
         assert(sio.hwm[0x0701u] == 0x86u); // trigger
         assert(clk.now_ == 86000u);        // 5 ms + 9 * 9 ms virtual delay
+        // D-05: Bank 7 0x08 (cmd) written AFTER payload 0x0B..0x0D and immediately BEFORE 0x01=0x86!
+        assert(sio.hwmWriteLog.size() == 8u);
+        assert(sio.hwmWriteLog[5].first == 0x070Du); // last payload byte
+        assert(sio.hwmWriteLog[6].first == 0x0708u && sio.hwmWriteLog[6].second == 0xA1u);
+        assert(sio.hwmWriteLog[7].first == 0x0701u && sio.hwmWriteLog[7].second == 0x86u);
+
+        sio.hwmWriteLog.clear();
         const R84PeciReply lowWr = lowPeci.customWrite(0x30u, 0xA5u, std::vector<std::uint8_t>(16u, 0x20u));
         assert(lowWr.error == 0 && lowWr.fcsStatus == 0x80u && sio.hwm[0x0706u] == 14u); // WR_LEN clamped <= 14
+        assert(clk.now_ == 91000u); // D05-02: mandatory 5000 us delay before 0x2A read!
+        assert(sio.hwmWriteLog.size() == 17u);
+        assert(sio.hwmWriteLog[14].first == 0x0716u); // 12th payload byte
+        assert(sio.hwmWriteLog[15].first == 0x0708u && sio.hwmWriteLog[15].second == 0xA5u);
+        assert(sio.hwmWriteLog[16].first == 0x0701u && sio.hwmWriteLog[16].second == 0x86u);
+
+        // D05-02: explicit caller wrLen & rdLen honored on customReadWithWrLen / customWriteWithLengths.
+        const R84PeciReply expWr = lowPeci.customWriteWithLengths(0x30u, 0xA5u, {0x00u, 0x11u, 0x22u}, 4, 2u);
+        assert(expWr.error == 0 && expWr.shotsExecuted == 1u);
+        assert(sio.hwm[0x0706u] == 4u && sio.hwm[0x0707u] == 2u);
+        assert(clk.now_ == 96000u);
+        const R84PeciReply expRd = lowPeci.customReadWithWrLen(0x30u, 0xA1u, {0x00u, 0x11u}, 6, 5u);
+        assert(expRd.error == 0 && sio.hwm[0x0706u] == 6u && sio.hwm[0x0707u] == 5u);
 
         CountingPeciTransport cnt;
         R84PeciController safePeci(cnt, R84S02bMode::SafeHardwareWrite);
@@ -1534,8 +1744,13 @@ void testGroupANctSioPeciSbRmi() {
         assert(!sbRegReads.empty() && sbRegReads[0] == 0x02u);
         assert(std::find(sbRegReads.begin(), sbRegReads.end(), 0x3Fu) == sbRegReads.end());
 
+        // D-04 regression: FaithfulElfReplay reads trailing 0x31..0x34 into reply.payload before -EIO / "CMD Aborted".
+        sbRegReads.clear();
         const R84SbRmiReply bugMb = lowSb.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::FaithfulElfReplay);
         assert(bugMb.error == -EIO && bugMb.statusText == "CMD Aborted" && bugMb.legacyInvertedAlTriggered);
+        assert(bugMb.payload.size() == 4u && bugMb.payload[0] == 0x11u && bugMb.payload[3] == 0x44u);
+        assert(sbRegReads.size() == 6u && sbRegReads[0] == 0x02u && sbRegReads[1] == 0x37u &&
+               sbRegReads[2] == 0x31u && sbRegReads[3] == 0x32u && sbRegReads[4] == 0x33u && sbRegReads[5] == 0x34u);
 
         // Stuck mailbox (reg 0x02 bit 1 stays 0, even when reg 0x3F == 0) -> -ETIMEDOUT (BUG-04 & H10).
         autoCompleteMailbox = false;
@@ -1554,7 +1769,7 @@ void testGroupANctSioPeciSbRmi() {
         assert(lowSbCap.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::SafeHardwareWrite).error == -ETIMEDOUT);
         assert(sbRegReads.size() == R84SioSbRmiTransport::kMaxMailboxPolls);
 
-        // Process Call 10x retry bound (H10) + exact Nuvoton offsets (+0x05 addr, +0x02 proto 0x03, +0x0E poll).
+        // Process Call 10x retry bound on HW error/timeout (H10) + exact Nuvoton offsets (+0x05 addr, +0x02 proto 0x03, +0x0E poll).
         bus.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
             if (port == 0x0B29u && val == 0x3Eu) bus.ioRegs[0x0B29u] = 0x00u;
         };
@@ -1564,6 +1779,43 @@ void testGroupANctSioPeciSbRmi() {
         assert(pcTimeout.error == -ETIMEDOUT && pcTimeout.attempts == 10u);
         assert(bus.ioRegs[0x0B25u] == 0x78u); // Slave addr at +0x05
         assert(bus.ioRegs[0x0B22u] == 0x03u); // Process Call protocol 0x03 at +0x02
+
+        // D05-03 regression: raw[0] is status (NOT raw[1]); non-zero raw[1] payload OR non-zero protocol
+        // status in raw[0] returns immediately in 1 attempt when SMBus HW error (+0x09) == 0;
+        // HW error (+0x09 != 0) retries 10x and returns -EIO; short wrData (<4 bytes) still strobes 0x80 (H-02).
+        {
+            MockLowLevelBus pcBus;
+            bool sawStart = false;
+            std::uint8_t injectHwErr = 0u;
+            std::vector<std::uint32_t> fifoReply = {0x00u, 0xFFu, 0xAAu, 0xBBu, 0xCCu, 1u, 2u, 3u, 4u};
+            pcBus.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
+                if (port == 0x0B29u && val == 0x3Eu) pcBus.ioRegs[0x0B29u] = 0x00u;
+                else if (port == 0x0B24u && (val & 0x80u) != 0u) {
+                    sawStart = true;
+                    pcBus.ioRegs[0x0B29u] = injectHwErr;
+                    pcBus.ioRegs[0x0B2Eu] = 0x02u;
+                    if (injectHwErr == 0u) {
+                        pcBus.ioReadQueue[0x0B20u] = fifoReply;
+                    }
+                }
+            };
+            R84SioSbRmiTransport pcSb(pcBus, sio, lim);
+            assert(pcSb.initialize() == 0);
+            // Non-zero raw[1] (0xFF) with raw[0]==0x00 succeeds in 1 attempt!
+            const R84SbRmiReply okPc = pcSb.processCall(0x78u, 0x73u, {0x86u, 0u, 0u, 0u, 0u, 0u, 0u});
+            assert(okPc.error == 0 && okPc.attempts == 1u && okPc.statusCode == 0x00u &&
+                   okPc.statusText == "Success" && okPc.payload.size() == 9u && okPc.payload[1] == 0xFFu);
+            // Protocol status 0x40 in raw[0] with clean SMBus HW also returns in 1 attempt (no spurious retry!).
+            fifoReply[0] = 0x40u;
+            sawStart = false;
+            const R84SbRmiReply protoPc = pcSb.processCall(0x78u, 0x72u, {0x01u}); // short wrData (<4) tests H-02 strobe!
+            assert(sawStart && protoPc.error == 0 && protoPc.attempts == 1u &&
+                   protoPc.statusCode == 0x40u && protoPc.statusText == "Invalid Command");
+            // SMBus HW error (+0x09 = 0x04) retries 10x and fails with -EIO.
+            injectHwErr = 0x04u;
+            const R84SbRmiReply hwErrPc = pcSb.processCall(0x78u, 0x73u, {0x86u, 0u, 0u, 0u, 0u, 0u, 0u});
+            assert(hwErrPc.error == -EIO && hwErrPc.attempts == 10u);
+        }
 
         // Controller checks: skip 0x33, EC[0,0x28]=0, toggle_TSI_Agents, all 7 scanners.
         bus.ioRegs[0x0B2Du] = 0xFCu;
@@ -1798,6 +2050,15 @@ void testGroupDUsbOscFilterAndOscClamp() {
     assert(R84UsbOscController::validateCompareCsv(csv1, csv1) == 0);
     assert(R84UsbOscController::validateCompareCsv(csv6, csv1) == -EINVAL);
     assert(R84UsbOscController::validateCompareCsv(csv3, csv3) == -EINVAL);
+    // F-07 regressions: reject trailing comma in CSV & reject non-finite / non-positive setSampleRate!
+    assert(R84UsbOscController::parseCsvDoubles("1,2,3,4,5,6,\n").error == -EINVAL);
+    assert(R84UsbOscController::parseCsvDoubles("1,2,3,4,5,6,   \r\n").error == -EINVAL);
+    assert(oscCtrl.setSampleRate(250.0) == 0 && nearEq(oscCtrl.stats().mcuSampleRate, 250.0));
+    assert(oscCtrl.setSampleRate(std::numeric_limits<double>::quiet_NaN()) == -EINVAL);
+    assert(oscCtrl.setSampleRate(std::numeric_limits<double>::infinity()) == -EINVAL);
+    assert(oscCtrl.setSampleRate(0.0) == -EINVAL);
+    assert(oscCtrl.setSampleRate(-10.0) == -EINVAL);
+    assert(nearEq(oscCtrl.stats().mcuSampleRate, 250.0)); // unchanged after rejected calls!
 
     // 2. filter stub
     R84OscFilterStub filt;
@@ -1845,6 +2106,25 @@ void testGroupDUsbOscFilterAndOscClamp() {
     assert(intelAdc.error == 0 && nearEq(intelAdc.highVMv, 1100.0 * 1.11) && nearEq(intelAdc.lowVMv, 1000.0 * 1.11));
     assert(nearEq(intelAdc.ceilingCurveMv[0], intelAdc.ceilHighVmaxMv));
     assert(nearEq(intelAdc.ceilingCurveMv[115], intelAdc.ceilLowVmaxMv));
+
+    // D05-06 regression: SafeHardwareWrite keeps clean double precision while FaithfulElfReplay
+    // matches ELF integer truncation; zero margins allowed.
+    {
+        R84OscClampParams zeroP;
+        zeroP.coldTempMarginC = 0.0;
+        zeroP.hotTempMarginC = 0.0;
+        zeroP.highVoltMarginMv = 0.0;
+        zeroP.lowVoltMarginMv = 0.0;
+        const R84OscClampCurve safeC = R84OscClampController::computeVtClampCurve(
+            {1300.6, 1301.8}, {30.4, 30.8}, {1100.4, 1101.6}, {80.2, 80.9},
+            zeroP, false, false, R84S02bMode::SafeHardwareWrite);
+        const R84OscClampCurve replayC = R84OscClampController::computeVtClampCurve(
+            {1300.6, 1301.8}, {30.4, 30.8}, {1100.4, 1101.6}, {80.2, 80.9},
+            zeroP, false, false, R84S02bMode::FaithfulElfReplay);
+        assert(safeC.error == 0 && replayC.error == 0);
+        assert(nearEq(safeC.highVMv, 1301.8) && nearEq(replayC.highVMv, 1301.0));
+        assert(nearEq(safeC.lowVMv, 1100.4) && nearEq(replayC.lowVMv, 1100.0));
+    }
 
     ++gTestsPassed;
 }

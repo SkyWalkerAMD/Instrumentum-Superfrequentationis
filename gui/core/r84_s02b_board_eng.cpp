@@ -116,6 +116,40 @@ std::string formatDoubleCompact(double v) {
     return std::string(buf);
 }
 
+std::string formatDoubleUpperG(double v) {
+    char buf[48];
+    std::snprintf(buf, sizeof(buf), "%.6G", v);
+    return std::string(buf);
+}
+
+// D05-01 helper: locate 4-char version field inside "MBEC-<BOARD>-<VVVV>" (scanning
+// mbecPos+5..mbecPos+13 for the second '-') with compact "MBEC-<VVVV>" fallback.
+bool locateVersionFieldAfterMbec(const std::uint8_t *buf,
+                                 std::size_t limit,
+                                 std::size_t mbecPos,
+                                 std::size_t &verPosOut) {
+    verPosOut = 0u;
+    if (!buf || mbecPos + 9u > limit) return false;
+    static const char kTag[5] = {'M', 'B', 'E', 'C', '-'};
+    if (std::memcmp(buf + mbecPos, kTag, 5u) != 0) return false;
+
+    for (std::size_t k = 0u; k <= 8u; ++k) {
+        const std::size_t dashPos = mbecPos + 5u + k;
+        if (dashPos >= limit) break;
+        if (buf[dashPos] == static_cast<std::uint8_t>('-')) {
+            if (dashPos + 5u <= limit) {
+                verPosOut = dashPos + 1u;
+                return true;
+            }
+            return false; // Truncated version after second '-'
+        }
+    }
+
+    // Legacy compact fixture fallback: "MBEC-<VVVV>" with no second '-' in [+5..+13].
+    verPosOut = mbecPos + 5u;
+    return true;
+}
+
 std::string trimWs(const std::string &s) {
     std::size_t a = 0;
     while (a < s.size() && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r' || s[a] == '\n')) ++a;
@@ -531,19 +565,30 @@ int R84SioPeciTransport::enableVirtualTemp() {
 R84PeciReply R84SioPeciTransport::customRead(std::uint8_t addr, std::uint8_t cmd,
                                              const std::vector<std::uint8_t> &wrData,
                                              std::uint8_t rdLen) {
+    return customReadWithWrLen(addr, cmd, wrData, -1, rdLen);
+}
+
+R84PeciReply R84SioPeciTransport::customReadWithWrLen(std::uint8_t addr, std::uint8_t cmd,
+                                                      const std::vector<std::uint8_t> &wrData,
+                                                      int explicitWrLen,
+                                                      std::uint8_t rdLen) {
     R84PeciReply reply;
     const std::size_t payloadBytes = std::min<std::size_t>(wrData.size(), 12u);
-    const std::uint8_t clampedWr = static_cast<std::uint8_t>(std::min<std::size_t>(payloadBytes + 1u, kMaxWrLen));
+    const std::uint8_t clampedWr =
+        (explicitWrLen >= 0)
+            ? static_cast<std::uint8_t>(std::min<int>(explicitWrLen, static_cast<int>(kMaxWrLen)))
+            : static_cast<std::uint8_t>(std::min<std::size_t>(payloadBytes + 1u, kMaxWrLen));
     const std::uint8_t clampedRd = std::min<std::uint8_t>(rdLen, kMaxRdLen);
 
+    // D-05 / D05-02: write payload bytes 0x0B..0x16 BEFORE cmd 0x08 (immediately before 0x01=0x86).
     int rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x06u, clampedWr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x07u, clampedRd);
-    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, cmd);
     for (std::size_t i = 0; rc == 0 && i < payloadBytes; ++i) {
         const std::uint8_t v = (i == 0u) ? encodeHostIdByte(wrData[i]) : wrData[i];
         rc = sio_.writeHwmReg(kPeciBank, static_cast<std::uint8_t>(0x0Bu + i), v);
     }
+    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, cmd);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x01u, 0x86u);
     if (rc == 0) rc = clock_.delayUs(5000u);
     if (rc != 0) {
@@ -593,19 +638,32 @@ R84PeciReply R84SioPeciTransport::customRead(std::uint8_t addr, std::uint8_t cmd
 
 R84PeciReply R84SioPeciTransport::customWrite(std::uint8_t addr, std::uint8_t cmd,
                                               const std::vector<std::uint8_t> &wrData) {
+    return customWriteWithLengths(addr, cmd, wrData, -1, 1u);
+}
+
+R84PeciReply R84SioPeciTransport::customWriteWithLengths(std::uint8_t addr, std::uint8_t cmd,
+                                                         const std::vector<std::uint8_t> &wrData,
+                                                         int explicitWrLen,
+                                                         std::uint8_t rdLen) {
     R84PeciReply reply;
     const std::size_t payloadBytes = std::min<std::size_t>(wrData.size(), 12u);
-    const std::uint8_t clampedWr = static_cast<std::uint8_t>(std::min<std::size_t>(payloadBytes + 2u, kMaxWrLen));
+    const std::uint8_t clampedWr =
+        (explicitWrLen >= 0)
+            ? static_cast<std::uint8_t>(std::min<int>(explicitWrLen, static_cast<int>(kMaxWrLen)))
+            : static_cast<std::uint8_t>(std::min<std::size_t>(payloadBytes + 2u, kMaxWrLen));
+    const std::uint8_t clampedRd = std::min<std::uint8_t>(rdLen, kMaxRdLen);
 
+    // D-05 / D05-02: write payload bytes 0x0B..0x16 BEFORE cmd 0x08, then trigger 0x01=0x86 + 5ms delay.
     int rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x06u, clampedWr);
-    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x07u, 1u);
-    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, cmd);
+    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x07u, clampedRd);
     for (std::size_t i = 0; rc == 0 && i < payloadBytes; ++i) {
         const std::uint8_t v = (i == 0u) ? encodeHostIdByte(wrData[i]) : wrData[i];
         rc = sio_.writeHwmReg(kPeciBank, static_cast<std::uint8_t>(0x0Bu + i), v);
     }
+    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, cmd);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x01u, 0x86u);
+    if (rc == 0) rc = clock_.delayUs(5000u);
     if (rc != 0) {
         reply.error = rc;
         return reply;
@@ -855,7 +913,18 @@ R84SbRmiReply R84SioSbRmiTransport::mailboxCmd(std::uint8_t addr, std::uint8_t c
 
     // H08 FIX: original SIO_SB_RMI::Wr_sb_rmi_reg (0x4db2bc) checked bool `al` (readOk)
     // instead of output byte `statusByte`, causing "CMD Aborted" whenever status read succeeded.
+    // D-04: in FaithfulElfReplay, ELF jumps back to 0x4db2f5 and still reads 0x31..0x34.
     if (mode == R84S02bMode::FaithfulElfReplay) {
+        std::uint8_t outReplay[4] = {0u, 0u, 0u, 0u};
+        for (unsigned i = 0; i < 4u; ++i) {
+            rc = readRegByte(addr, static_cast<std::uint8_t>(0x31u + i), outReplay[i]);
+            if (rc != 0) {
+                reply.error = rc;
+                reply.statusText = "Mailbox Output Read Failed";
+                return reply;
+            }
+        }
+        reply.payload.assign(outReplay, outReplay + 4u);
         reply.statusCode = statusByte;
         reply.legacyInvertedAlTriggered = true;
         reply.error = -EIO;
@@ -921,6 +990,12 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
             rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCtrl), 1, 0x80u);
         }
         if (rc == 0) rc = waitReady();
+        if (rc == 0) {
+            std::uint32_t errReg = 0u;
+            const int errRc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegErrStatus), 1, errReg);
+            if (errRc != 0) rc = errRc;
+            else if ((errReg & 0x3Eu) != 0u) rc = -EIO;
+        }
         if (rc != 0) {
             if (attempt + 1u < kMaxProcessCallRetries) {
                 const int drc = bus_.clock().delayUs(limits_.pollDelayUs);
@@ -938,7 +1013,9 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
             return reply;
         }
 
-        // Read 9-byte reply: [0]=rdlen, [1]=status, [2..8]=payload
+        // D05-03: Read 9-byte FIFO reply: [0]=status, [1..8]=Rd Data1..Rd Data8.
+        // Only SMBus HW errors above retry (up to 10x); once HW transfer succeeds,
+        // return reply.error = 0 immediately so caller inspects reply.statusCode.
         std::array<std::uint8_t, 9> raw;
         raw.fill(0u);
         for (std::size_t i = 0; i < raw.size(); ++i) {
@@ -952,23 +1029,12 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
             }
             raw[i] = static_cast<std::uint8_t>(b & 0xFFu);
         }
-        reply.statusCode = raw[1];
-        reply.statusText = R84SbRmiController::decodeStatusCode(raw[1]);
+        reply.statusCode = raw[0];
+        reply.statusText = R84SbRmiController::decodeStatusCode(raw[0]);
         reply.payload.assign(raw.begin(), raw.end());
-        if (raw[1] == 0x00u || raw[1] == 0x22u) {
-            (void)toggleTsiAgents(3u);
-            reply.error = 0;
-            return reply;
-        }
-        if (attempt + 1u < kMaxProcessCallRetries) {
-            const int drc = bus_.clock().delayUs(limits_.pollDelayUs);
-            if (drc != 0) {
-                (void)toggleTsiAgents(3u);
-                reply.error = drc;
-                reply.statusText = "Cancelled";
-                return reply;
-            }
-        }
+        (void)toggleTsiAgents(3u);
+        reply.error = 0;
+        return reply;
     }
 
     (void)toggleTsiAgents(3u);
@@ -1059,6 +1125,303 @@ int r84PchSmbusI2cReadBounded(R8LowLevelBus &bus,
     }
     (void)bus.ioWrite(ioBase, 1, 0xFEu); // clear HST_STS
     return 0;
+}
+
+// ---------------------------------------------------------------------------
+// D05-05: Full EC-SMBus Bank-0 Mailbox & Intel PCH MB_SMB Protocol Helpers
+// ---------------------------------------------------------------------------
+
+namespace {
+
+int execEcSmbusMailbox(R8EcTransport &ec,
+                       R8Clock &clock,
+                       std::uint8_t opcode,
+                       std::uint8_t addr,
+                       bool hasReg,
+                       std::uint8_t reg,
+                       const std::uint8_t *txBuf,
+                       std::size_t txLen,
+                       bool writeLenReg,
+                       const R84S02bPollLimits &limits) {
+    if (limits.maxPolls == 0u || txLen > 32u) return -EINVAL;
+    int rc = ec.writeEcRamByte(0u, 0x02u, addr);
+    if (rc != 0) return rc;
+    if (hasReg) {
+        rc = ec.writeEcRamByte(0u, 0x03u, reg);
+        if (rc != 0) return rc;
+    }
+    if (writeLenReg) {
+        rc = ec.writeEcRamByte(0u, 0x24u, static_cast<std::uint8_t>(txLen));
+        if (rc != 0) return rc;
+    }
+    if (txBuf != nullptr) {
+        for (std::size_t i = 0; i < txLen; ++i) {
+            rc = ec.writeEcRamByte(0u, static_cast<std::uint8_t>(0x04u + i), txBuf[i]);
+            if (rc != 0) return rc;
+        }
+    }
+    rc = ec.writeEcRamByte(0u, 0x00u, opcode);
+    if (rc != 0) return rc;
+
+    for (unsigned p = 0u; p < limits.maxPolls; ++p) {
+        std::uint8_t st = 0u;
+        rc = ec.readEcRamByte(0u, 0x01u, st);
+        if (rc != 0) return rc;
+        if ((st & 0x80u) != 0u) {
+            if ((st & 0x1Fu) != 0u) {
+                return (opcode == 0x02u || opcode == 0x03u) ? -ENXIO : -EIO;
+            }
+            return 0;
+        }
+        if (p + 1u < limits.maxPolls) {
+            rc = clock.delayUs(limits.pollDelayUs);
+            if (rc != 0) return rc;
+        }
+    }
+    return -ETIMEDOUT;
+}
+
+int pchRegRead8(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                std::uint8_t reg, std::uint8_t &out) {
+    out = 0u;
+    if (ep.useMmio) {
+        if (ep.mmioBase == 0u) return -EINVAL;
+        std::uint64_t val = 0u;
+        const int rc = bus.memRead(ep.mmioBase + reg, 1, val);
+        if (rc == 0) out = static_cast<std::uint8_t>(val & 0xFFu);
+        return rc;
+    }
+    std::uint32_t val = 0u;
+    const int rc = bus.ioRead(static_cast<std::uint16_t>(ep.ioBase + reg), 1, val);
+    if (rc == 0) out = static_cast<std::uint8_t>(val & 0xFFu);
+    return rc;
+}
+
+int pchRegWrite8(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                 std::uint8_t reg, std::uint8_t val) {
+    if (ep.useMmio) {
+        if (ep.mmioBase == 0u) return -EINVAL;
+        return bus.memWrite(ep.mmioBase + reg, 1, val);
+    }
+    return bus.ioWrite(static_cast<std::uint16_t>(ep.ioBase + reg), 1, val);
+}
+
+int pchAcquireController(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                         const R84S02bPollLimits &limits) {
+    if (limits.maxPolls == 0u) return -EINVAL;
+    bool idle = false;
+    for (unsigned p = 0u; p < limits.maxPolls; ++p) {
+        int rc = bus.checkpoint();
+        if (rc != 0) return rc;
+        std::uint8_t st = 0u;
+        rc = pchRegRead8(bus, ep, 0x00u, st);
+        if (rc != 0) return rc;
+        if ((st & 0x01u) == 0u) {
+            idle = true;
+            break;
+        }
+        if (p + 1u < limits.maxPolls) {
+            rc = bus.clock().delayUs(limits.pollDelayUs);
+            if (rc != 0) return rc;
+        }
+    }
+    if (!idle) return -EBUSY;
+    int rc = pchRegWrite8(bus, ep, 0x00u, 0xFEu);
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x0Cu, 0x01u); // AUX_STS clear
+    return rc;
+}
+
+int pchStartAndWait(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                    std::uint8_t protoBits, const R84S02bPollLimits &limits) {
+    int rc = pchRegWrite8(bus, ep, 0x02u, static_cast<std::uint8_t>(0x40u | protoBits));
+    if (rc != 0) return rc;
+    for (unsigned p = 0u; p < limits.maxPolls; ++p) {
+        rc = bus.checkpoint();
+        if (rc != 0) return rc;
+        std::uint8_t st = 0u;
+        rc = pchRegRead8(bus, ep, 0x00u, st);
+        if (rc != 0) return rc;
+        if ((st & 0x18u) != 0u) return -EIO;   // BUS_ERR / FAILED
+        if ((st & 0x04u) != 0u) return -ENXIO; // DEV_ERR (NACK)
+        if ((st & 0x01u) == 0u && (st & 0x02u) != 0u) return 0; // !BUSY && INTR
+        if (p + 1u < limits.maxPolls) {
+            rc = bus.clock().delayUs(limits.pollDelayUs);
+            if (rc != 0) return rc;
+        }
+    }
+    return -ETIMEDOUT;
+}
+
+void pchCleanupController(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep) {
+    (void)pchRegWrite8(bus, ep, 0x00u, 0xFFu);
+    (void)pchRegWrite8(bus, ep, 0x0Cu, 0x01u);
+}
+
+} // namespace
+
+int r84EcSmbusQuickRead(R8EcTransport &ec, R8Clock &clock, std::uint8_t addr,
+                        const R84S02bPollLimits &limits) {
+    return execEcSmbusMailbox(ec, clock, 0x03u, addr, false, 0u, nullptr, 0u, false, limits);
+}
+
+int r84EcSmbusQuickWrite(R8EcTransport &ec, R8Clock &clock, std::uint8_t addr,
+                         const R84S02bPollLimits &limits) {
+    return execEcSmbusMailbox(ec, clock, 0x02u, addr, false, 0u, nullptr, 0u, false, limits);
+}
+
+int r84EcSmbusReceiveByte(R8EcTransport &ec, R8Clock &clock, std::uint8_t addr,
+                          std::uint8_t cmd, std::uint8_t &out,
+                          const R84S02bPollLimits &limits) {
+    out = 0u;
+    const int rc = execEcSmbusMailbox(ec, clock, 0x05u, addr, true, cmd, nullptr, 0u, false, limits);
+    if (rc != 0) return rc;
+    return ec.readEcRamByte(0u, 0x04u, out);
+}
+
+int r84EcSmbusSendByte(R8EcTransport &ec, R8Clock &clock, std::uint8_t addr,
+                       std::uint8_t cmd, const R84S02bPollLimits &limits) {
+    return execEcSmbusMailbox(ec, clock, 0x04u, addr, true, cmd, nullptr, 0u, false, limits);
+}
+
+int r84EcSmbusProcessCall(R8EcTransport &ec, R8Clock &clock, std::uint8_t addr,
+                          std::uint8_t cmd, std::uint16_t writeVal,
+                          std::uint16_t &readOut, const R84S02bPollLimits &limits) {
+    readOut = 0u;
+    const std::uint8_t tx[2] = {
+        static_cast<std::uint8_t>(writeVal & 0xFFu),
+        static_cast<std::uint8_t>((writeVal >> 8u) & 0xFFu)
+    };
+    int rc = execEcSmbusMailbox(ec, clock, 0x0Cu, addr, true, cmd, tx, 2u, false, limits);
+    if (rc != 0) return rc;
+    std::uint8_t lo = 0u, hi = 0u;
+    rc = ec.readEcRamByte(0u, 0x04u, lo);
+    if (rc == 0) rc = ec.readEcRamByte(0u, 0x05u, hi);
+    if (rc != 0) return rc;
+    readOut = static_cast<std::uint16_t>(lo | (static_cast<unsigned>(hi) << 8u));
+    return 0;
+}
+
+int r84EcSmbusBlockProcess(R8EcTransport &ec, R8Clock &clock, std::uint8_t addr,
+                           std::uint8_t cmd, const std::vector<std::uint8_t> &txData,
+                           std::uint8_t count, std::vector<std::uint8_t> &rxOut,
+                           const R84S02bPollLimits &limits) {
+    rxOut.clear();
+    const std::size_t txLen = std::min<std::size_t>(std::min<std::size_t>(count, txData.size()), 32u);
+    if (txLen == 0u) return -EINVAL;
+    int rc = execEcSmbusMailbox(ec, clock, 0x0Du, addr, true, cmd, txData.data(), txLen, true, limits);
+    if (rc != 0) return rc;
+    std::uint8_t rxLenRaw = 0u;
+    rc = ec.readEcRamByte(0u, 0x24u, rxLenRaw);
+    if (rc != 0) return rc;
+    const std::size_t rxLen = std::min<std::size_t>(rxLenRaw, 32u);
+    rxOut.reserve(rxLen);
+    for (std::size_t i = 0; i < rxLen; ++i) {
+        std::uint8_t b = 0u;
+        rc = ec.readEcRamByte(0u, static_cast<std::uint8_t>(0x04u + i), b);
+        if (rc != 0) {
+            rxOut.clear();
+            return rc;
+        }
+        rxOut.push_back(b);
+    }
+    return 0;
+}
+
+int r84PchSmbusQuick(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                     std::uint8_t addr, bool isRead, const R84S02bPollLimits &limits) {
+    int rc = pchAcquireController(bus, ep, limits);
+    if (rc != 0) return rc;
+    const std::uint8_t slva = static_cast<std::uint8_t>((addr & 0xFEu) | (isRead ? 0x01u : 0x00u));
+    rc = pchRegWrite8(bus, ep, 0x04u, slva);
+    if (rc == 0) rc = pchStartAndWait(bus, ep, 0x00u, limits);
+    pchCleanupController(bus, ep);
+    return rc;
+}
+
+int r84PchSmbusReceiveByte(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                           std::uint8_t addr, std::uint8_t &out,
+                           const R84S02bPollLimits &limits) {
+    out = 0u;
+    int rc = pchAcquireController(bus, ep, limits);
+    if (rc != 0) return rc;
+    rc = pchRegWrite8(bus, ep, 0x04u, static_cast<std::uint8_t>((addr & 0xFEu) | 0x01u));
+    if (rc == 0) rc = pchStartAndWait(bus, ep, 0x04u, limits);
+    if (rc == 0) rc = pchRegRead8(bus, ep, 0x05u, out);
+    if (rc != 0) out = 0u;
+    pchCleanupController(bus, ep);
+    return rc;
+}
+
+int r84PchSmbusSendByte(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                        std::uint8_t addr, std::uint8_t cmd,
+                        const R84S02bPollLimits &limits) {
+    int rc = pchAcquireController(bus, ep, limits);
+    if (rc != 0) return rc;
+    rc = pchRegWrite8(bus, ep, 0x03u, cmd);
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x04u, static_cast<std::uint8_t>(addr & 0xFEu));
+    if (rc == 0) rc = pchStartAndWait(bus, ep, 0x04u, limits);
+    pchCleanupController(bus, ep);
+    return rc;
+}
+
+int r84PchSmbusProcessCall(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                           std::uint8_t addr, std::uint8_t cmd,
+                           std::uint16_t writeVal, std::uint16_t &readOut,
+                           const R84S02bPollLimits &limits) {
+    readOut = 0u;
+    int rc = pchAcquireController(bus, ep, limits);
+    if (rc != 0) return rc;
+    rc = pchRegWrite8(bus, ep, 0x03u, cmd);
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x05u, static_cast<std::uint8_t>(writeVal & 0xFFu));
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x06u, static_cast<std::uint8_t>((writeVal >> 8u) & 0xFFu));
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x04u, static_cast<std::uint8_t>(addr & 0xFEu));
+    if (rc == 0) rc = pchStartAndWait(bus, ep, 0x10u, limits);
+    std::uint8_t lo = 0u, hi = 0u;
+    if (rc == 0) rc = pchRegRead8(bus, ep, 0x05u, lo);
+    if (rc == 0) rc = pchRegRead8(bus, ep, 0x06u, hi);
+    if (rc == 0) readOut = static_cast<std::uint16_t>(lo | (static_cast<unsigned>(hi) << 8u));
+    pchCleanupController(bus, ep);
+    return rc;
+}
+
+int r84PchSmbusBlockProcess(R8LowLevelBus &bus, const R84PchSmbusBusEndpoint &ep,
+                            std::uint8_t addr, std::uint8_t cmd,
+                            const std::vector<std::uint8_t> &txData,
+                            std::uint8_t count, std::vector<std::uint8_t> &rxOut,
+                            const R84S02bPollLimits &limits) {
+    rxOut.clear();
+    const std::size_t txLen = std::min<std::size_t>(std::min<std::size_t>(count, txData.size()), 32u);
+    if (txLen == 0u) return -EINVAL;
+    int rc = pchAcquireController(bus, ep, limits);
+    if (rc != 0) return rc;
+
+    std::uint8_t auxCtl = 0u;
+    rc = pchRegRead8(bus, ep, 0x0Du, auxCtl);
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x0Du, static_cast<std::uint8_t>(auxCtl | 0x02u)); // E32B
+    std::uint8_t dummyCnt = 0u;
+    if (rc == 0) rc = pchRegRead8(bus, ep, 0x02u, dummyCnt); // reset E32B FIFO ptr
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x03u, cmd);
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x05u, static_cast<std::uint8_t>(txLen));
+    for (std::size_t i = 0; rc == 0 && i < txLen; ++i) {
+        rc = pchRegWrite8(bus, ep, 0x07u, txData[i]);
+    }
+    if (rc == 0) rc = pchRegWrite8(bus, ep, 0x04u, static_cast<std::uint8_t>(addr & 0xFEu));
+    if (rc == 0) rc = pchStartAndWait(bus, ep, 0x1Cu, limits);
+    if (rc == 0) {
+        std::uint8_t rxLenRaw = 0u;
+        rc = pchRegRead8(bus, ep, 0x05u, rxLenRaw);
+        if (rc == 0) rc = pchRegRead8(bus, ep, 0x02u, dummyCnt); // reset E32B FIFO ptr for RX
+        const std::size_t rxLen = std::min<std::size_t>(rxLenRaw, 32u);
+        rxOut.reserve(rxLen);
+        for (std::size_t i = 0; rc == 0 && i < rxLen; ++i) {
+            std::uint8_t b = 0u;
+            rc = pchRegRead8(bus, ep, 0x07u, b);
+            if (rc == 0) rxOut.push_back(b);
+        }
+        if (rc != 0) rxOut.clear();
+    }
+    pchCleanupController(bus, ep);
+    return rc;
 }
 
 // ============================================================================
@@ -1798,22 +2161,32 @@ int R84PeciController::getTempC(std::uint8_t addr, int &tempC, unsigned *shotsOu
 
 R84PeciReply R84PeciController::customRead(std::uint8_t addr, std::uint8_t cmd,
                                            const std::vector<std::uint8_t> &wrData,
-                                           std::uint8_t rdLen) {
+                                           std::uint8_t rdLen,
+                                           int explicitWrLen) {
+    auto callRead = [&]() -> R84PeciReply {
+        return (explicitWrLen >= 0)
+                   ? peci_.customReadWithWrLen(addr, cmd, wrData, explicitWrLen, rdLen)
+                   : peci_.customRead(addr, cmd, wrData, rdLen);
+    };
     if (mode_ == R84S02bMode::FaithfulElfReplay) {
-        (void)peci_.customRead(addr, cmd, wrData, rdLen);
-        R84PeciReply r = peci_.customRead(addr, cmd, wrData, rdLen);
+        (void)callRead();
+        R84PeciReply r = callRead();
         r.shotsExecuted = 2u;
         return r;
     }
-    R84PeciReply r = peci_.customRead(addr, cmd, wrData, rdLen);
+    R84PeciReply r = callRead();
     if (r.error == 0) r.shotsExecuted = 1u;
     return r;
 }
 
 R84PeciReply R84PeciController::customWrite(std::uint8_t addr, std::uint8_t cmd,
-                                            const std::vector<std::uint8_t> &wrData) {
+                                            const std::vector<std::uint8_t> &wrData,
+                                            int explicitWrLen,
+                                            std::uint8_t rdLen) {
     // H05 FIX: Custom_Write is ALWAYS strictly single-shot (never writes twice to CPU!).
-    R84PeciReply r = peci_.customWrite(addr, cmd, wrData);
+    R84PeciReply r = (explicitWrLen >= 0 || rdLen != 1u)
+                         ? peci_.customWriteWithLengths(addr, cmd, wrData, explicitWrLen, rdLen)
+                         : peci_.customWrite(addr, cmd, wrData);
     if (r.error == 0) r.shotsExecuted = 1u;
     return r;
 }
@@ -2293,11 +2666,16 @@ int R84FivrVTargetsController::applyDomainTarget(R84FivrDomain domain, double mv
 int R84BiosCapBuilder::buildCapBuffer(const std::vector<std::uint8_t> &capHeader,
                                       const std::vector<std::uint8_t> &biosBinary,
                                       std::vector<std::uint8_t> &outCap) {
-    outCap.clear();
-    if (capHeader.empty() || biosBinary.empty()) return -EINVAL;
-    outCap.reserve(capHeader.size() + biosBinary.size());
-    outCap.insert(outCap.end(), capHeader.begin(), capHeader.end());
-    outCap.insert(outCap.end(), biosBinary.begin(), biosBinary.end());
+    // F-10 FIX: build into a local buffer first so outCap aliasing capHeader or biosBinary is safe.
+    if (capHeader.empty() || biosBinary.empty()) {
+        outCap.clear();
+        return -EINVAL;
+    }
+    std::vector<std::uint8_t> combined;
+    combined.reserve(capHeader.size() + biosBinary.size());
+    combined.insert(combined.end(), capHeader.begin(), capHeader.end());
+    combined.insert(combined.end(), biosBinary.begin(), biosBinary.end());
+    outCap.swap(combined);
     return 0;
 }
 
@@ -2716,6 +3094,14 @@ R84OscCsvTable R84UsbOscController::parseCsvDoubles(const std::string &csvText) 
     while (std::getline(iss, line)) {
         const std::string trimmed = trimWs(line);
         if (trimmed.empty()) continue;
+        // F-07 FIX: reject trailing comma (std::getline(..., ',') ignores an empty trailing field).
+        if (trimmed.back() == ',') {
+            table.error = -EINVAL;
+            table.detail = "Inappropriate File!";
+            table.columnCount = 0u;
+            table.rows.clear();
+            return table;
+        }
         std::vector<double> row;
         std::istringstream lss(trimmed);
         std::string cell;
@@ -2724,6 +3110,8 @@ R84OscCsvTable R84UsbOscController::parseCsvDoubles(const std::string &csvText) 
             if (c.empty()) {
                 table.error = -EINVAL;
                 table.detail = "Inappropriate File!";
+                table.columnCount = 0u;
+                table.rows.clear();
                 return table;
             }
             char *endPtr = nullptr;
@@ -2731,6 +3119,8 @@ R84OscCsvTable R84UsbOscController::parseCsvDoubles(const std::string &csvText) 
             if (endPtr != c.c_str() + c.size() || !std::isfinite(val)) {
                 table.error = -EINVAL;
                 table.detail = "Inappropriate File!";
+                table.columnCount = 0u;
+                table.rows.clear();
                 return table;
             }
             row.push_back(val);
@@ -2741,6 +3131,8 @@ R84OscCsvTable R84UsbOscController::parseCsvDoubles(const std::string &csvText) 
         } else if (row.size() != table.columnCount) {
             table.error = -EINVAL;
             table.detail = "Inappropriate File!";
+            table.columnCount = 0u;
+            table.rows.clear();
             return table;
         }
         table.rows.push_back(row);
@@ -2797,10 +3189,13 @@ int R84UsbOscController::probeAndOpen(int *portOut, std::string *errorMsgOut) {
 }
 
 int R84UsbOscController::setSampleRate(double rate, std::uint32_t *prescalerOut) {
+    // F-07 FIX: reject non-finite or non-positive sample rate before mutating stats_.mcuSampleRate.
+    if (!std::isfinite(rate) || rate <= 0.0) return -EINVAL;
     const std::uint32_t p = prescalerForSampleRate(rate);
-    stats_.mcuSampleRate = rate;
     if (prescalerOut) *prescalerOut = p;
-    return osc_.setSampleRate(rate, prescalerOut);
+    const int rc = osc_.setSampleRate(rate, prescalerOut);
+    if (rc == 0) stats_.mcuSampleRate = rate;
+    return rc;
 }
 
 int R84UsbOscController::acquireChannel1(std::size_t count, std::vector<int> &samplesMvOut) {
@@ -2892,7 +3287,8 @@ R84OscClampCurve R84OscClampController::computeVtClampCurve(
     const std::vector<double> &heavyTempsC,
     const R84OscClampParams &params,
     bool usingAdcFallback,
-    bool isAmd) {
+    bool isAmd,
+    R84S02bMode mode) {
     R84OscClampCurve out;
     if (lightVoltagesMv.empty() || lightTempsC.empty() ||
         heavyVoltagesMv.empty() || heavyTempsC.empty()) {
@@ -2900,6 +3296,14 @@ R84OscClampCurve R84OscClampController::computeVtClampCurve(
         out.detail = "Empty sample buffer for OSC-Clamp";
         return out;
     }
+
+    const bool replayTrunc = (mode == R84S02bMode::FaithfulElfReplay);
+    auto safeTruncInt = [](double v) -> int {
+        if (!std::isfinite(v)) return 0;
+        if (v >= static_cast<double>(std::numeric_limits<int>::max())) return std::numeric_limits<int>::max();
+        if (v <= static_cast<double>(std::numeric_limits<int>::min())) return std::numeric_limits<int>::min();
+        return static_cast<int>(v);
+    };
 
     const double vScale = (usingAdcFallback && !isAmd) ? 1.11 : 1.0;
 
@@ -2919,9 +3323,23 @@ R84OscClampCurve R84OscClampController::computeVtClampCurve(
         return out;
     }
 
-    auto meanTop3Pct = [](const std::vector<double> &vals) -> double {
+    auto meanTop3Pct = [&](const std::vector<double> &vals) -> double {
         const double mn = *std::min_element(vals.begin(), vals.end());
         const double mx = *std::max_element(vals.begin(), vals.end());
+        if (replayTrunc) {
+            const int thresh = safeTruncInt(mx - 0.03 * (mx - mn));
+            std::int64_t sum = 0;
+            std::size_t cnt = 0u;
+            for (std::size_t i = 0; i < vals.size(); ++i) {
+                const int iv = safeTruncInt(vals[i]);
+                if (iv >= thresh) {
+                    sum += iv;
+                    ++cnt;
+                }
+            }
+            return cnt ? static_cast<double>(sum / static_cast<std::int64_t>(cnt))
+                       : static_cast<double>(safeTruncInt(mx));
+        }
         const double thresh = mx - 0.03 * (mx - mn);
         double sum = 0.0;
         std::size_t cnt = 0u;
@@ -2934,9 +3352,23 @@ R84OscClampCurve R84OscClampController::computeVtClampCurve(
         return cnt ? (sum / static_cast<double>(cnt)) : mx;
     };
 
-    auto meanBottom3Pct = [](const std::vector<double> &vals) -> double {
+    auto meanBottom3Pct = [&](const std::vector<double> &vals) -> double {
         const double mn = *std::min_element(vals.begin(), vals.end());
         const double mx = *std::max_element(vals.begin(), vals.end());
+        if (replayTrunc) {
+            const int thresh = safeTruncInt(mn + 0.03 * (mx - mn));
+            std::int64_t sum = 0;
+            std::size_t cnt = 0u;
+            for (std::size_t i = 0; i < vals.size(); ++i) {
+                const int iv = safeTruncInt(vals[i]);
+                if (iv <= thresh) {
+                    sum += iv;
+                    ++cnt;
+                }
+            }
+            return cnt ? static_cast<double>(sum / static_cast<std::int64_t>(cnt))
+                       : static_cast<double>(safeTruncInt(mn));
+        }
         const double thresh = mn + 0.03 * (mx - mn);
         double sum = 0.0;
         std::size_t cnt = 0u;
@@ -2959,24 +3391,34 @@ R84OscClampCurve R84OscClampController::computeVtClampCurve(
     out.ceilHighVmaxMv = out.highVMv - params.highVoltMarginMv;
     out.ceilColdTC = out.lowTC + params.coldTempMarginC;
 
+    if (replayTrunc) {
+        out.ceilLowVmaxMv = static_cast<double>(safeTruncInt(out.ceilLowVmaxMv));
+        out.ceilHotTC = static_cast<double>(safeTruncInt(out.ceilHotTC));
+        out.ceilHighVmaxMv = static_cast<double>(safeTruncInt(out.ceilHighVmaxMv));
+        out.ceilColdTC = static_cast<double>(safeTruncInt(out.ceilColdTC));
+    }
+
     out.floorLowVminMv = out.ceilLowVmaxMv - 100.0;
     out.floorHotTC = out.ceilHotTC + 5.0;
     out.floorHighVminMv = out.ceilHighVmaxMv - 100.0;
     out.floorColdTC = out.ceilColdTC - 5.0;
 
-    auto interpolateCurve = [](double tCold, double vCold, double tHot, double vHot,
-                               std::array<double, 116> &dest) {
+    auto interpolateCurve = [&](double tCold, double vCold, double tHot, double vHot,
+                                std::array<double, 116> &dest) {
         const double denom = tHot - tCold;
         for (int t = 0; t <= 115; ++t) {
             const double td = static_cast<double>(t);
+            double val = 0.0;
             if (denom <= 1e-9 || td <= tCold) {
-                dest[static_cast<std::size_t>(t)] = vCold;
+                val = vCold;
             } else if (td >= tHot) {
-                dest[static_cast<std::size_t>(t)] = vHot;
+                val = vHot;
             } else {
                 const double alpha = (td - tCold) / denom;
-                dest[static_cast<std::size_t>(t)] = vCold + alpha * (vHot - vCold);
+                val = vCold + alpha * (vHot - vCold);
             }
+            dest[static_cast<std::size_t>(t)] =
+                replayTrunc ? static_cast<double>(safeTruncInt(val)) : val;
         }
     };
 
@@ -3050,32 +3492,30 @@ int R84FlashEcEngine::findTargetVersion(const std::vector<std::uint8_t> &image,
     if (usedFastOffsetOut) *usedFastOffsetOut = false;
     if (image.size() < kImageSizeBytes) return -EINVAL;
 
-    static const char kTag[5] = {'M', 'B', 'E', 'C', '-'};
-    auto matchAt = [&](std::size_t pos) -> bool {
-        if (pos + 9u > image.size()) return false;
-        return std::memcmp(image.data() + pos, kTag, 5u) == 0;
-    };
-
-    std::size_t found = std::numeric_limits<std::size_t>::max();
+    // D05-01 & F-05 FIX: scan strictly within the 128 KB EC image window and resolve
+    // the 4-char version after the second '-' in "MBEC-<BOARD>-<VVVV>".
+    const std::size_t scanLimit = kImageSizeBytes;
+    std::size_t foundMarker = std::numeric_limits<std::size_t>::max();
+    std::size_t foundVer = 0u;
     bool fast = false;
-    if (matchAt(kFastMarkerOffsetA)) {
-        found = kFastMarkerOffsetA;
+    if (locateVersionFieldAfterMbec(image.data(), scanLimit, kFastMarkerOffsetA, foundVer)) {
+        foundMarker = kFastMarkerOffsetA;
         fast = true;
-    } else if (matchAt(kFastMarkerOffsetB)) {
-        found = kFastMarkerOffsetB;
+    } else if (locateVersionFieldAfterMbec(image.data(), scanLimit, kFastMarkerOffsetB, foundVer)) {
+        foundMarker = kFastMarkerOffsetB;
         fast = true;
     } else {
-        for (std::size_t i = 0; i + 9u <= image.size(); ++i) {
-            if (matchAt(i)) {
-                found = i;
+        for (std::size_t i = 0u; i + 9u <= scanLimit; ++i) {
+            if (locateVersionFieldAfterMbec(image.data(), scanLimit, i, foundVer)) {
+                foundMarker = i;
                 break;
             }
         }
     }
 
-    if (found == std::numeric_limits<std::size_t>::max()) return -ENOENT;
-    versionOut.assign(reinterpret_cast<const char *>(image.data() + found + 5u), 4u);
-    if (markerOffsetOut) *markerOffsetOut = found;
+    if (foundMarker == std::numeric_limits<std::size_t>::max()) return -ENOENT;
+    versionOut.assign(reinterpret_cast<const char *>(image.data() + foundVer), 4u);
+    if (markerOffsetOut) *markerOffsetOut = foundMarker;
     if (usedFastOffsetOut) *usedFastOffsetOut = fast;
     return 0;
 }
@@ -3087,6 +3527,7 @@ int R84FlashEcEngine::patchImageCopy(const std::vector<std::uint8_t> &imageIn,
                                      std::vector<std::uint8_t> &imageOut,
                                      R84FlashEcPatchResult *diagOut) {
     imageOut.clear();
+    if (diagOut) *diagOut = R84FlashEcPatchResult();
     if (imageIn.size() < kImageSizeBytes) {
         if (diagOut) {
             diagOut->error = -EINVAL;
@@ -3094,38 +3535,79 @@ int R84FlashEcEngine::patchImageCopy(const std::vector<std::uint8_t> &imageIn,
         }
         return -EINVAL;
     }
-    if (!overrideVer.empty() && overrideVer.size() != 4u) {
+    if (!overrideVer.empty() && overrideVer.size() > 4u) {
         if (diagOut) {
             diagOut->error = -EINVAL;
-            diagOut->detail = "Override version must be exactly 4 ASCII characters";
+            diagOut->detail = "Override version must be 1..4 ASCII characters";
         }
         return -EINVAL;
     }
-    if (overrideBrd > 255) {
+    if (overrideBrd < -1 || overrideBrd > 255) {
         if (diagOut) {
             diagOut->error = -EINVAL;
-            diagOut->detail = "Override board type out of 8-bit range";
+            diagOut->detail = "Override board type out of range (-1 or 0..255)";
         }
         return -EINVAL;
     }
 
-    std::string detectedVer;
-    std::size_t markerOff = 0u;
+    // D05-01: Left-pad 1..3-char override versions with '0' to 4 ASCII chars.
+    std::string paddedVer;
+    if (!overrideVer.empty()) {
+        paddedVer.assign(4u - overrideVer.size(), '0');
+        paddedVer += overrideVer;
+    }
+
+    // D05-01 & F-05: Strict 128 KB window; patch BOTH 0xE587 & 0xF436 fast offsets
+    // when present, otherwise scan [0 .. 128KB - 9] and patch all matches.
+    const std::size_t scanLimit = kImageSizeBytes;
+    std::vector<std::pair<std::size_t, std::size_t>> matches;
     bool fastHit = false;
-    const int findRc = findTargetVersion(imageIn, detectedVer, &markerOff, &fastHit);
-    if (findRc != 0) {
+    std::size_t verPosA = 0u, verPosB = 0u;
+    if (locateVersionFieldAfterMbec(imageIn.data(), scanLimit, kFastMarkerOffsetA, verPosA)) {
+        matches.push_back(std::make_pair(kFastMarkerOffsetA, verPosA));
+        fastHit = true;
+    }
+    if (locateVersionFieldAfterMbec(imageIn.data(), scanLimit, kFastMarkerOffsetB, verPosB)) {
+        matches.push_back(std::make_pair(kFastMarkerOffsetB, verPosB));
+        fastHit = true;
+    }
+    if (!fastHit) {
+        for (std::size_t i = 0u; i + 9u <= scanLimit; ++i) {
+            std::size_t verPos = 0u;
+            if (locateVersionFieldAfterMbec(imageIn.data(), scanLimit, i, verPos)) {
+                matches.push_back(std::make_pair(i, verPos));
+                i += 4u; // Skip past "MBEC-" prefix
+            }
+        }
+    }
+
+    if (matches.empty()) {
         if (diagOut) {
-            diagOut->error = findRc;
+            diagOut->error = -ENOENT;
             diagOut->detail = "MBEC- version tag not found";
         }
-        return findRc;
+        return -ENOENT;
     }
+
+    const std::size_t firstMarkerOff = matches[0].first;
+    const std::size_t firstVerOff = matches[0].second;
+    const std::string detectedVer(reinterpret_cast<const char *>(imageIn.data() + firstVerOff), 4u);
 
     // RAII 128 KB buffer (fixes H12 512 KB malloc leak).
     imageOut.assign(imageIn.begin(), imageIn.begin() + static_cast<std::ptrdiff_t>(kImageSizeBytes));
-    if (!overrideVer.empty()) {
-        if (markerOff + 9u > imageOut.size()) return -EINVAL;
-        std::memcpy(imageOut.data() + markerOff + 5u, overrideVer.data(), 4u);
+    if (!paddedVer.empty()) {
+        for (std::size_t i = 0u; i < matches.size(); ++i) {
+            const std::size_t vOff = matches[i].second;
+            if (vOff + 4u > imageOut.size()) {
+                imageOut.clear();
+                if (diagOut) {
+                    diagOut->error = -EINVAL;
+                    diagOut->detail = "Version field offset out of 128 KB EC bounds";
+                }
+                return -EINVAL;
+            }
+            std::memcpy(imageOut.data() + vOff, paddedVer.data(), 4u);
+        }
     }
     if (overrideBrd >= 0) {
         const std::uint8_t brd = static_cast<std::uint8_t>(overrideBrd & 0xFF);
@@ -3137,8 +3619,8 @@ int R84FlashEcEngine::patchImageCopy(const std::vector<std::uint8_t> &imageIn,
     }
     if (diagOut) {
         diagOut->error = 0;
-        diagOut->detectedVersion = overrideVer.empty() ? detectedVer : overrideVer;
-        diagOut->markerOffset = markerOff;
+        diagOut->detectedVersion = paddedVer.empty() ? detectedVer : paddedVer;
+        diagOut->markerOffset = firstMarkerOff;
         diagOut->usedFastOffset = fastHit;
         diagOut->detail = "Patched 128 KB offline buffer";
     }
@@ -3323,7 +3805,7 @@ R84SlipstreamResult R84SlipstreamEcEngine::slipstreamEc(const std::vector<std::u
                                                         std::vector<std::uint8_t> &biosOut) {
     R84SlipstreamResult res;
     biosOut.clear();
-    if (ecIn.size() < kEcRegionBytes || overrideBrd > 255) {
+    if (ecIn.size() < kEcRegionBytes || overrideBrd < -1 || overrideBrd > 255) {
         res.error = -EINVAL;
         res.detail = "Invalid EC image size or board type";
         return res;
@@ -3352,10 +3834,31 @@ R84SlipstreamResult R84SlipstreamEcEngine::slipstreamEc(const std::vector<std::u
             res.detail = "Override version exceeds bounded field size";
             return res;
         }
-        std::memcpy(biosOut.data() + res.ecOffset + kVersionScanBegin, overrideVer.data(), overrideVer.size());
-        if (res.ecOffset + kVersionScanBegin + overrideVer.size() < res.ecOffset + kEcRegionBytes) {
-            biosOut[res.ecOffset + kVersionScanBegin + overrideVer.size()] = 0u;
+        // D05-04 FIX: scan [ecOffset + 0x200F .. ecOffset + 0x2018] for "MB" marker and
+        // memcpy overrideVer in-place WITHOUT trailing NUL.
+        const std::size_t scanStart = res.ecOffset + kVersionScanBegin;
+        const std::size_t scanLimit = res.ecOffset + kVersionScanEnd;
+        std::size_t mbPos = std::numeric_limits<std::size_t>::max();
+        for (std::size_t p = scanStart; p <= scanLimit && p + 2u <= res.ecOffset + kEcRegionBytes; ++p) {
+            if (biosOut[p] == static_cast<std::uint8_t>('M') &&
+                biosOut[p + 1u] == static_cast<std::uint8_t>('B')) {
+                mbPos = p;
+                break;
+            }
         }
+        if (mbPos == std::numeric_limits<std::size_t>::max()) {
+            biosOut.clear();
+            res.error = -ENOENT;
+            res.detail = "MB version marker not found in EC region [0x200F..0x2018]";
+            return res;
+        }
+        if (mbPos + overrideVer.size() > res.ecOffset + kEcRegionBytes) {
+            biosOut.clear();
+            res.error = -EINVAL;
+            res.detail = "Override version exceeds EC region bounds";
+            return res;
+        }
+        std::memcpy(biosOut.data() + mbPos, overrideVer.data(), overrideVer.size());
     }
     if (overrideBrd >= 0) {
         biosOut[res.ecOffset + kBrdTypeOffset] = static_cast<std::uint8_t>(overrideBrd & 0xFF);
@@ -3375,6 +3878,8 @@ R84SlipstreamResult R84SlipstreamEcEngine::slipstreamEc(const std::vector<std::u
 }
 
 std::string R84SlipstreamEcEngine::computeSha256Hex(const std::uint8_t *data, std::size_t len) {
+    // F-02 FIX: guard against nullptr with non-zero length (nullptr with len==0 hashes empty input).
+    if (!data && len > 0u) return std::string();
     std::uint32_t state[8] = {
         0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
         0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u
@@ -3693,11 +4198,12 @@ R84GetAcLlResult R84GetAcLlEngine::run(IR84UsbOscTransport &osc,
         return res;
     }
 
-    res.dcLl = (res.targetVMv - static_cast<int>(scaledSio)) / maxIInt;
-    res.acLl = (res.targetVMv - res.minOscMv) / maxIInt;
+    const double maxIDbl = static_cast<double>(maxIInt);
+    res.dcLl = static_cast<double>(res.targetVMv - static_cast<int>(scaledSio)) / maxIDbl;
+    res.acLl = static_cast<double>(res.targetVMv - res.minOscMv) / maxIDbl;
 
     restoreHardware();
-    res.message = "DC LL:" + formatInt(res.dcLl) + ", AC LL:" + formatInt(res.acLl);
+    res.message = "DC LL:" + formatDoubleUpperG(res.dcLl) + ", AC LL:" + formatDoubleUpperG(res.acLl);
     return res;
 }
 
@@ -3924,9 +4430,10 @@ void decodeS02bGetAcLl(const Json &inputs, BoardPanelResult &r,
               maxIDbl <= static_cast<double>(std::numeric_limits<int>::max()),
               "Invalid current measurement (max_i == 0)");
         const int maxI = static_cast<int>(maxIDbl);
-        const int dcLl = (targetV - static_cast<int>(static_cast<double>(minSio) * 1.11)) / maxI;
-        const int acLl = (targetV - minOsc) / maxI;
-        addField(r, "result", "Result", "DC LL:" + formatInt(dcLl) + ", AC LL:" + formatInt(acLl));
+        const double dcLl = static_cast<double>(targetV - static_cast<int>(static_cast<double>(minSio) * 1.11)) /
+                            static_cast<double>(maxI);
+        const double acLl = static_cast<double>(targetV - minOsc) / static_cast<double>(maxI);
+        addField(r, "result", "Result", "DC LL:" + formatDoubleUpperG(dcLl) + ", AC LL:" + formatDoubleUpperG(acLl));
     }
 }
 

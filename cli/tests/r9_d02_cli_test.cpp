@@ -401,12 +401,24 @@ void testArcMonitor() {
     s0.power.vramFreqMts = 17500.0;
     s0.power.gpuTempC = 61.5;
     s0.power.fanSpeedRpm = 1800.0;
-    s0.frequencies.push_back(R8ArcFrequencyDomain("Gpu_Hand", true, 2400.0, 2400.0, 2100.0, 300.0, 2400.0, 300.0, 0x0u));
+    s0.frequencies.push_back(R8ArcFrequencyDomain(
+        "Gpu_Hand", true, 2400.0, 2400.0, 2100.0, 300.0, 2400.0, 300.0, 0x0u,
+        true, 2350.0, 2500.0, 42u, 1.05, 2600.0));
     s0.memoryModules.push_back(R8ArcMemoryModule("Device", true, 256u, 16ULL * 1073741824ULL, 16ULL * 1073741824ULL, R8ArcMemoryType::Gddr6));
+    s0.memoryModules.push_back(R8ArcMemoryModule("Device", true, 1024u, 8ULL * 1073741824ULL, 8ULL * 1073741824ULL, R8ArcMemoryType::Hbm));
     s0.engines.push_back(R8ArcEngineGroup("Gt_Engine", true, 90.0));
-    s0.powerDomains.push_back(R8ArcPowerDomain("PwrHandle0", true, 30000.0, 225000.0));
+    s0.powerDomains.push_back(R8ArcPowerDomain(
+        "PwrHandle0", true, 30000.0, 225000.0, 250000.0, 28.0, true, 240000.0, 300000.0, 280000.0));
     s0.temperatures.push_back(R8ArcTempSensor("Gpu_TSTS", true, 61.5));
     s0.fans.push_back(R8ArcFanSensor("Fan0", true, 1800.0));
+    s0.pci.available = true;
+    s0.pci.domain = 0u;
+    s0.pci.maxGen = 4;
+    s0.pci.maxWidth = 16;
+    s0.pci.maxBwGibs = 32.0;
+    s0.pci.currentGen = 4;
+    s0.pci.currentWidth = 16;
+    s0.pci.currentMaxBwGibs = 32.0;
 
     R8ArcTelemetrySnapshot s1 = s0;
     s1.power.gpuEnergyJ = 200.0;
@@ -436,6 +448,10 @@ void testArcMonitor() {
         assert(std::fabs(std::strtod(j.at("data").at("gpu_power_w").text.c_str(), nullptr) - 200.0) < 1e-6);
         assert(std::fabs(std::strtod(j.at("data").at("vram_power_w").text.c_str(), nullptr) - 30.0) < 1e-6);
         assert(j.at("data").at("snapshot").at("memory_modules").items[0].at("type").text == "GDDR6");
+        assert(j.at("data").at("snapshot").at("memory_modules").items[1].at("type").text == "HBM");
+        assert(j.at("data").at("snapshot").at("frequencies").items[0].at("can_control").text == "true");
+        assert(j.at("data").at("snapshot").at("pci").at("available").text == "true");
+        assert(j.at("data").at("snapshot").at("power_domains").items[0].at("pl2_enabled").text == "true");
         assert(raw.find("200.00 W") != std::string::npos);
         assert(factoryCalls == 0u);
     }
@@ -605,8 +621,10 @@ void testCryoCooler() {
         assert(j.at("data").at("mode").text == "custom");
         assert(j.at("data").at("power_level").text == "180");
         assert(mockCryo->sentLog.size() == 9u);
-        assert(mockCryo->sentLog[0].first == static_cast<std::uint8_t>(R8CryoCmd::SetPowerLevel));
-        assert(mockCryo->sentLog[0].second == 180u);
+        // D02-05 regression: SetPowerLevel (0x1D) MUST be sent LAST after setpoint/PID/modes!
+        assert(mockCryo->sentLog[0].first == static_cast<std::uint8_t>(R8CryoCmd::SetSetpointOffset));
+        assert(mockCryo->sentLog[8].first == static_cast<std::uint8_t>(R8CryoCmd::SetPowerLevel));
+        assert(mockCryo->sentLog[8].second == 180u);
     }
 
     // apply --unregulated --apply
@@ -796,18 +814,39 @@ void testSerialMonitor() {
         assert(j.at("data").at("samples").items[0].at("raw_code").text == "4660");
     }
 
-    // Offline svi-decode --file FILE (ZERO device / factory calls!)
+    // Offline svi-decode --file FILE (ZERO device / factory calls!) — real 3-wire SVI3 Write packet
     const unsigned serialBeforeOffline = serialCalls;
-    std::ostringstream sviCsv;
-    sviCsv << "0\n";
-    auto pushBit = [&](int bit) {
-        sviCsv << (bit & 1) << "\n";
-        sviCsv << ((bit & 1) | 2) << "\n";
+    auto mirrorU8 = [](std::uint8_t v, int bits) -> std::uint8_t {
+        unsigned out = 0u;
+        unsigned cur = static_cast<unsigned>(v);
+        for (int i = 0; i < bits; ++i) {
+            out = (out << 1u) | (cur & 1u);
+            cur >>= 1u;
+        }
+        return static_cast<std::uint8_t>(out & 0xFFu);
     };
-    pushBit(1);
-    for (int b = 0; b < 8; ++b) pushBit((0x5Au >> b) & 1);
-    for (int b = 0; b < 8; ++b) pushBit((0xA5u >> b) & 1);
-    for (int b = 0; b < 3; ++b) pushBit((0x5u >> b) & 1);
+    std::ostringstream sviCsv;
+    auto pushClk = [&](int svd, int svt) {
+        const int low = (svd & 1) | ((svt & 1) << 1);
+        sviCsv << low << ",\n" << (low | 4) << ",\n"; // SVC = bit 2
+    };
+    pushClk(0, 1);
+    pushClk(1, 1); // Start bit
+    const std::uint8_t wireCmd = static_cast<std::uint8_t>(mirrorU8(2u, 3) << 2u); // Write Cmd
+    const std::uint8_t wireReg = mirrorU8(0x27u, 8); // OCP_THRESH
+    const std::uint8_t wireData = mirrorU8(0xA5u, 8);
+    const std::uint8_t wireCrc = mirrorU8(0x05u, 3);
+    const std::uint8_t wireEnd = mirrorU8(0x01u, 2);
+    const std::uint8_t wireAck = mirrorU8(0x01u, 2); // Completed Ack
+    for (int b = 0; b < 8; ++b) pushClk((wireCmd >> b) & 1, 1);
+    for (int b = 0; b < 8; ++b) pushClk((wireReg >> b) & 1, 1);
+    for (int b = 0; b < 8; ++b) pushClk((wireData >> b) & 1, 1);
+    for (int b = 0; b < 3; ++b) pushClk((wireCrc >> b) & 1, 1);
+    for (int b = 0; b < 2; ++b) pushClk((wireEnd >> b) & 1, 1);
+    pushClk(0, 0);
+    pushClk(0, 0); // Slave Ack
+    pushClk(0, wireAck & 1);
+    pushClk(0, (wireAck >> 1) & 1);
 
     TempFile sviFile("svi-ok", sviCsv.str());
     {
@@ -816,9 +855,15 @@ void testSerialMonitor() {
         assert(j.at("data").at("offline").text == "true");
         assert(j.at("data").at("hardware_accessed").text == "false");
         assert(j.at("data").at("packet_count").text == "1");
-        assert(j.at("data").at("packets").items[0].at("reg_index").text == "0x5a");
-        assert(j.at("data").at("packets").items[0].at("data").text == "0xa5");
-        assert(j.at("data").at("packets").items[0].at("crc").text == "0x05");
+        const auto &p0 = j.at("data").at("packets").items[0];
+        assert(p0.at("cmd_type").text == "Write Cmd");
+        assert(p0.at("reg_index").text == "0x27");
+        assert(p0.at("reg_name").text == "OCP_THRESH");
+        assert(p0.at("data").text == "0xa5");
+        assert(p0.at("crc").text == "0x05");
+        assert(p0.at("end_packet").text == "0x01");
+        assert(p0.at("slave_ack").text == "true");
+        assert(p0.at("ack_status").text == "Completed Ack");
         assert(j.at("data").at("dialog_message").text == "svi_d Saved!");
     }
 
@@ -949,7 +994,8 @@ void testWheaMonitor() {
         assert(j.at("data").at("malformed_records_skipped").text == "1");
         assert(j.at("data").at("recent_boot").items[0].at("thread_id").text == "4");
         assert(j.at("data").at("recent_boot").items[0].at("process_name").text == "stress_app");
-        assert(j.at("data").at("previous_boot").items[1].at("process_name").text == "Unknown (9999)");
+        // D02-07: newest-first ordering -> 09:00:02 (Unknown 9999) is items[0]!
+        assert(j.at("data").at("previous_boot").items[0].at("process_name").text == "Unknown (9999)");
     }
 
     // Live poll error propagation

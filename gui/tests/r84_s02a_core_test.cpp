@@ -523,17 +523,21 @@ void testCatalogRegistryAndLaunchGates() {
     assert(d2.allowed && d2.spawnedClasses.size() == 2u &&
            d2.spawnedClasses[0] == "nvl_mb" && d2.spawnedClasses[1] == "nvl_tuners");
 
-    // VRM launch dispatcher (all Cluster 1 view targets + NVL unsupported reject)
+    // VRM launch dispatcher (all Cluster 1 view targets; D01-01 NVL default & ecSmb4c -> vrmread_free)
     S02aLaunchContext vrmCtx;
     vrmCtx.isNvl = true;
-    assert(!resolveS02aLaunch(S02aMainWindowSlot::Vrm, vrmCtx).allowed);
+    auto dvDef = resolveS02aLaunch(S02aMainWindowSlot::Vrm, vrmCtx);
+    assert(dvDef.allowed && dvDef.readOnly && dvDef.spawnedClasses[0] == "vrmread_free");
+    vrmCtx.ecSmb4cPresent = true;
+    auto dv4c = resolveS02aLaunch(S02aMainWindowSlot::Vrm, vrmCtx);
+    assert(dv4c.allowed && dv4c.readOnly && dv4c.spawnedClasses[0] == "vrmread_free");
     vrmCtx.checkVrmCode = 0x16;
     auto dv1 = resolveS02aLaunch(S02aMainWindowSlot::Vrm, vrmCtx);
     assert(dv1.allowed && dv1.readOnly && dv1.spawnedClasses[0] == "vrmread_free");
 
     S02aLaunchContext amdVrm;
     amdVrm.isAmd = true;
-    amdVrm.mobo = "PRO WS TRX50-SAGE";
+    amdVrm.mobo = "Pro WS TRX50-SAGE WIFI";
     assert(resolveS02aLaunch(S02aMainWindowSlot::Vrm, amdVrm).spawnedClasses[0] == "vrmread_free_ecram");
     amdVrm.mobo = "ROG ZENITH II EXTREME";
     assert(resolveS02aLaunch(S02aMainWindowSlot::Vrm, amdVrm).spawnedClasses[0] == "vrmzenith");
@@ -553,9 +557,29 @@ void testCatalogRegistryAndLaunchGates() {
     crossCtx.mobo = "ROG CROSSHAIR X670E";
     assert(resolveS02aLaunch(S02aMainWindowSlot::VClamp, crossCtx).spawnedClasses[0] == "v_clamp2");
 
-    // AM5 MB routing
+    // AM5 MB routing (D01-01: case-insensitive TRX50/WRX90E + isTr5Es/isShimada -> tr5_mb + 2x am5_vrm_module)
     S02aLaunchContext am5Ctx;
     am5Ctx.isAmd = true;
+    am5Ctx.mobo = "Pro WS TRX50-SAGE WIFI";
+    assert(resolveS02aLaunch(S02aMainWindowSlot::Am5Mb2, am5Ctx).spawnedClasses[0] == "tr5_mb2");
+    am5Ctx.mobo = "Pro WS WRX90E-SAGE SE";
+    assert(resolveS02aLaunch(S02aMainWindowSlot::Am5Mb2, am5Ctx).spawnedClasses[0] == "tr5_mb2");
+    am5Ctx.mobo = "TR5 Engineering";
+    am5Ctx.isTr5Es = true;
+    auto tr5Dec = resolveS02aLaunch(S02aMainWindowSlot::Am5Mb2, am5Ctx);
+    assert(tr5Dec.allowed && tr5Dec.spawnedClasses.size() == 3u &&
+           tr5Dec.spawnedClasses[0] == "tr5_mb" &&
+           tr5Dec.spawnedClasses[1] == "am5_vrm_module" &&
+           tr5Dec.spawnedClasses[2] == "am5_vrm_module");
+    am5Ctx.isTr5Es = false;
+    am5Ctx.isShimada = true;
+    auto shimDec = resolveS02aLaunch(S02aMainWindowSlot::Am5Mb2, am5Ctx);
+    assert(shimDec.allowed && shimDec.spawnedClasses.size() == 3u &&
+           shimDec.spawnedClasses[0] == "tr5_mb" &&
+           shimDec.spawnedClasses[1] == "am5_vrm_module" &&
+           shimDec.spawnedClasses[2] == "am5_vrm_module");
+    am5Ctx.isShimada = false;
+    am5Ctx.mobo.clear();
     am5Ctx.isAywOc = true;
     assert(resolveS02aLaunch(S02aMainWindowSlot::Am5Mb2, am5Ctx).spawnedClasses[0] == "am5_mb4");
     am5Ctx.isAywOc = false;
@@ -614,6 +638,10 @@ void testCluster1RawVrm() {
     assert(disp7.size() == 7u);
     assert(disp7[0] == "1325mv" && disp7[1] == "120A" && disp7[2] == "180w" && disp7[3] == "54C");
     assert(disp7[4] == "12000mv" && disp7[6] == "200w");
+    // D04-05: FaithfulElfReplay showpoint 5-sig-fig (metrics 0..5) / 6-sig-fig (pinW)
+    auto disp7Rep = formatVrmTelemetryDisplay(adlSample, S02aExecMode::FaithfulElfReplay);
+    assert(disp7Rep.size() == 7u);
+    assert(disp7Rep[0] == "1325.0mv" && disp7Rep[3] == "54.000C" && disp7Rep[6] == "200.000w");
 
     // 2. VRM_ECRAM 16-bit BE Temp (0x17..0x18) vs 8-bit in ADL_VRM_ECRAM!
     ec.setBe16(4, 0x17u, 0x0105u); // 261 -> proves 16-bit BE read
@@ -803,6 +831,18 @@ void testCluster2AsusVrmClampLatch() {
     assert(readVClampDynamic(ec, false, 0x12u, dynRd2).error == 0 && dynRd2.enableDynamic);
     assert(near(interpolateVClampMv(60.0, 40u, 80u, 1250.0, 1500.0), 1375.0));
 
+    // D04-03: v_clamp2 AMD Dynamic Apply optional CO Mitigator (EC[3, 0x3A..0x3B]) written BEFORE Bank-1!
+    ec.writeLog.clear();
+    ec.setBe16(3, 0x3au, 0u);
+    dynCfg.enableDynamic = true;
+    dynCfg.writeCoMitigator = true;
+    dynCfg.coMitigatorMv = 125.0; // 20 * 6.25
+    assert(applyVClampDynamic(ec, dynCfg, S02aExecMode::SafeHardwareWrite).error == 0);
+    assert(ec.getBe16(3, 0x3au) == 20u);
+    assert(ec.writeLog.size() >= 3u && ec.writeLog[0].bank == 3u && ec.writeLog[0].offset == 0x3au &&
+           ec.writeLog[1].bank == 3u && ec.writeLog[1].offset == 0x3bu && ec.writeLog[2].bank == 1u);
+    dynCfg.writeCoMitigator = false;
+
     // v_clamp2 disable_dynamic zeroes all 12 temp/volt bytes across sel=0/1 without touching EC[1,0x9B]
     ec.writeLog.clear();
     dynCfg.enableDynamic = false;
@@ -871,6 +911,11 @@ void testCluster2AsusVrmClampLatch() {
     S02aStatus vlCloseRep = closeVLatch(ec, S02aExecMode::FaithfulElfReplay);
     assert(hasQuirk(vlCloseRep, "LQ-C2-05") && ec.getByte(1, 0x64u) == 1u);
     assert(closeVLatch(ec, S02aExecMode::SafeHardwareWrite).error == 0 && ec.getByte(1, 0x64u) == 0u);
+    // D04-05: vlatch::update display formatting (Safe with " mv" vs FaithfulElfReplay truncated int)
+    const auto vlSafeDisp = formatVLatchDisplay(1250.25, 1356.75, 106u, S02aExecMode::SafeHardwareWrite);
+    assert(vlSafeDisp[0] == "1250.25 mv" && vlSafeDisp[1] == "1356.75 mv" && vlSafeDisp[2] == "106 mv");
+    const auto vlRepDisp = formatVLatchDisplay(1250.25, 1356.75, 106u, S02aExecMode::FaithfulElfReplay);
+    assert(vlRepDisp[0] == "1250" && vlRepDisp[1] == "1356" && vlRepDisp[2] == "106");
 
     ++gTestsPassed;
 }
@@ -1087,7 +1132,20 @@ void testCluster4FanControl() {
         f.critDuty = 0xccu;
         f.smartFan4Enable = true;
 
+        // D04-02: mode != 0 MUST NOT write manual duty reg 0x09; critDuty 0x37 MUST precede critDutyEnable 0x36!
+        bus.hwmRegs[MockSioBus::hk(b, 0x09u)] = 0x55u; // sentinel must stay untouched when mode == 4!
+        bus.hwmWriteLog.clear();
         assert(applyFanChannel(bus, hwmPort, 0u, f, S02aExecMode::SafeHardwareWrite).error == 0);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x09u)] == 0x55u); // 0x09 NOT written when mode != 0!
+        {
+            std::size_t idx37 = bus.hwmWriteLog.size();
+            std::size_t idx36 = bus.hwmWriteLog.size();
+            for (std::size_t wi = 0; wi < bus.hwmWriteLog.size(); ++wi) {
+                if (bus.hwmWriteLog[wi].first == b && bus.hwmWriteLog[wi].second == 0x37u) idx37 = wi;
+                if (bus.hwmWriteLog[wi].first == b && bus.hwmWriteLog[wi].second == 0x36u) idx36 = wi;
+            }
+            assert(idx37 < bus.hwmWriteLog.size() && idx36 < bus.hwmWriteLog.size() && idx37 < idx36);
+        }
         assert(bus.hwmRegs[MockSioBus::hk(b, 0x00u)] == 0xa7u);
         assert(bus.hwmRegs[MockSioBus::hk(b, 0x1du)] == 0xcbu);
         assert(bus.hwmRegs[MockSioBus::hk(b, 0x1eu)] == 0xedu);
@@ -1100,14 +1158,32 @@ void testCluster4FanControl() {
         assert(bus.hwmRegs[MockSioBus::hk(b, 0x36u)] == 0xffu); // critDutyEnable b0=1, [7:1] intact
         assert(bus.hwmRegs[MockSioBus::hk(b, 0x37u)] == 0xccu);
 
+        // D04-02: mode == 4 with stale smartFan4Enable == false MUST NOT clobber reg 0x02[7:4] to 0!
+        f.smartFan4Enable = false;
+        assert(applyFanChannel(bus, hwmPort, 0u, f, S02aExecMode::SafeHardwareWrite).error == 0);
+        assert((bus.hwmRegs[MockSioBus::hk(b, 0x02u)] >> 4) == 4u);
+
         FanChannelSettings fRd;
         assert(readFanChannel(bus, hwmPort, 0u, fRd, S02aExecMode::SafeHardwareWrite).error == 0);
-        assert(fRd.mode == 4u && fRd.manualDuty == 180u);
+        assert(fRd.mode == 4u && fRd.manualDuty == 0x55u);
         assert(fRd.tempSrc[0] == 7u && fRd.tempSrc[1] == 11u && fRd.tempSrc[2] == 13u);
         assert(fRd.tempCompEnable && fRd.tempTol == 5u && fRd.critTol == 2u && fRd.critTemp == 85u);
         assert(fRd.stepUpTime == 0x12u && fRd.stepDownTime == 0x34u);
         assert(fRd.stepUpVal == 9u && fRd.stepDownVal == 3u);
         assert(fRd.critDutyEnable && fRd.critDuty == 0xccu && fRd.smartFan4Enable);
+
+        // D04-02: mode == 0 MUST write manual duty reg 0x09!
+        f.mode = 0u;
+        f.manualDuty = 180u;
+        f.smartFan4Enable = false;
+        assert(applyFanChannel(bus, hwmPort, 0u, f, S02aExecMode::SafeHardwareWrite).error == 0);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x09u)] == 180u);
+        assert((bus.hwmRegs[MockSioBus::hk(b, 0x02u)] >> 4) == 0u);
+
+        // D04-04: step-time inversion helpers (0x00=100% fastest, 0xFF=0% slowest)
+        assert(fanStepTimeInvert(0x00u) == 0xffu && fanStepTimeInvert(0xffu) == 0x00u);
+        assert(fanStepSpeedPercent(0x00u) == 100 && fanStepSpeedPercent(0xffu) == 0);
+        assert(fanStepSpeedPercent(0x80u) == 49);
     }
 
     // 7x24 .fan CSV round-trip + malformed rejections + curve sort & 125 C clamp
@@ -1134,12 +1210,13 @@ void testCluster4FanControl() {
     assert(curve[0].tempC == 30u && curve[1].tempC == 60u && curve[2].tempC == 75u && curve[3].tempC == 125u);
     assert(curve[3].dutyPercent == fanSliderPercent(230, 255)); // clamped to critDuty above 80 C!
 
-    // Apply entire 7x24 CSV to SIO in Safe mode and verify readback on channel 2
+    // Apply entire 7x24 CSV to SIO in Safe mode and verify readback on channel 2 (mode 4 preserves 0x09!)
+    bus.hwmRegs[MockSioBus::hk(fanChannelTable()[2].bank, 0x09u)] = 0x77u;
     FanChannelSettings applied[7];
     assert(applyFanProfileCsv(bus, hwmPort, csv, applied, S02aExecMode::SafeHardwareWrite).error == 0);
     FanChannelSettings rdCh2;
     assert(readFanChannel(bus, hwmPort, 2u, rdCh2, S02aExecMode::SafeHardwareWrite).error == 0);
-    assert(rdCh2.mode == 4u && rdCh2.manualDuty == 120u && rdCh2.tempCompEnable && rdCh2.critDuty == 230u);
+    assert(rdCh2.mode == 4u && rdCh2.manualDuty == 0x77u && rdCh2.tempCompEnable && rdCh2.critDuty == 230u);
 
     // Negative .fan CSV checks: 6 rows and 23 columns must return -EINVAL + "Profile Error"
     const std::string bad6Rows = csv.substr(0, csv.find_last_of('\n', csv.size() - 2) + 1);
@@ -1245,17 +1322,76 @@ void testCluster5IntelMb() {
     assert(probeNvlMbCapabilities(nvlEc, nvlSmb, 0x15, true, probe).error == 0);
     assert(!probe.isVrm0xb56 && probe.spawnVrmModule && probe.secondaryVrmCode == 0x0b55u);
 
-    // 5. nvl_mb New-ELF Delta: vrm1356::wr_svid_cmd(0, 0x33, 0) immediately after wr_vcore (clamped <= 2400)
-    MockVrm v1356(R8VrmFamily::Vrm1356, 0x40u);
-    assert(applyNvlMbVcore(v1356, 2600, false, true).error == 0);
-    assert(v1356.regs[MockVrm::k(0, VrmReg::kTargetVcore)] == 2400u);
-    assert(v1356.svidLog.size() == 1u && v1356.svidLog[0].page == 0u &&
-           v1356.svidLog[0].cmd == 0x33u && v1356.svidLog[0].data == 0u);
+    // 5. D04-01 [CRITICAL]: applyNvlMbVcore & applyNvlMbVoltages branch on targetMv == 0 (NOT isVrm0xb56!)
+    //    Verify full 4-cell matrix: (isVrm0xb56={false,true}) x (targetMv={0, 1350}) on VCore, GT, VCCSA!
+    {
+        // Cell (isVrm0xb56=false, targetMv=2600 -> clamped 2400): kTargetVcore + SVID 0x33, kVOffset untouched
+        MockVrm v1356(R8VrmFamily::Vrm1356, 0x40u);
+        v1356.regs[MockVrm::k(0, VrmReg::kVOffset)] = 0x77u;
+        assert(applyNvlMbVcore(v1356, 2600, false, true).error == 0);
+        assert(v1356.regs[MockVrm::k(0, VrmReg::kTargetVcore)] == 2400u);
+        assert(v1356.regs[MockVrm::k(0, VrmReg::kVOffset)] == 0x77u);
+        assert(v1356.svidLog.size() == 1u && v1356.svidLog[0].page == 0u &&
+               v1356.svidLog[0].cmd == 0x33u && v1356.svidLog[0].data == 0u);
 
-    // 0xb56 offset path does NOT emit wr_svid_cmd
-    MockVrm vB56(R8VrmFamily::Unknown, 0x40u);
-    assert(applyNvlMbVcore(vB56, 50, true, false).error == 0);
-    assert(vB56.svidLog.empty() && vB56.regs[MockVrm::k(0, VrmReg::kVOffset)] == 50u);
+        // Cell (isVrm0xb56=false, targetMv=0): writes kVOffset=0 ONLY, skips kTargetVcore & SVID 0x33!
+        v1356.svidLog.clear();
+        v1356.writeLog.clear();
+        assert(applyNvlMbVcore(v1356, 0, false, true).error == 0);
+        assert(v1356.regs[MockVrm::k(0, VrmReg::kVOffset)] == 0u);
+        assert(v1356.regs[MockVrm::k(0, VrmReg::kTargetVcore)] == 2400u); // untouched!
+        assert(v1356.svidLog.empty());
+        assert(v1356.writeLog.size() == 1u && v1356.writeLog[0].second == VrmReg::kVOffset);
+
+        // Cell (isVrm0xb56=true, targetMv=1350): writes kTargetVcore=1350 (NOT kVOffset!), NO SVID 0x33!
+        MockVrm vB56(R8VrmFamily::Unknown, 0x40u);
+        vB56.regs[MockVrm::k(0, VrmReg::kVOffset)] = 0x55u;
+        assert(applyNvlMbVcore(vB56, 1350, true, false).error == 0);
+        assert(vB56.svidLog.empty());
+        assert(vB56.regs[MockVrm::k(0, VrmReg::kTargetVcore)] == 1350u);
+        assert(vB56.regs[MockVrm::k(0, VrmReg::kVOffset)] == 0x55u); // untouched!
+
+        // Cell (isVrm0xb56=true, targetMv=0): writes kVOffset=0 AND kTargetVcore=0, NO SVID 0x33!
+        vB56.writeLog.clear();
+        assert(applyNvlMbVcore(vB56, 0, true, false).error == 0);
+        assert(vB56.svidLog.empty());
+        assert(vB56.regs[MockVrm::k(0, VrmReg::kVOffset)] == 0u);
+        assert(vB56.regs[MockVrm::k(0, VrmReg::kTargetVcore)] == 0u);
+        assert(vB56.writeLog.size() == 2u &&
+               vB56.writeLog[0].second == VrmReg::kVOffset &&
+               vB56.writeLog[1].second == VrmReg::kTargetVcore);
+
+        // Full 4-cell matrix on applyNvlMbVoltages for GT (loop 1) & VCCSA (loop 2):
+        MockSmbus dummySmb;
+        MockVrm secVrm;
+        // 0xb56 non-zero GT & VCCSA -> kTargetVcore (clamped <= 2000), NOT kVOffset!
+        vB56.regs[MockVrm::k(1, VrmReg::kVOffset)] = 0x33u;
+        vB56.regs[MockVrm::k(2, VrmReg::kVOffset)] = 0x44u;
+        NvlMbVoltageEdits mvNonZero;
+        mvNonZero.hasGt = true; mvNonZero.gtMv = 1350;
+        mvNonZero.hasVccsa = true; mvNonZero.vccsaMv = 2200; // clamped to 2000
+        assert(applyNvlMbVoltages(dummySmb, vB56, secVrm, true, false, mvNonZero).error == 0);
+        assert(vB56.regs[MockVrm::k(1, VrmReg::kTargetVcore)] == 1350u && vB56.regs[MockVrm::k(1, VrmReg::kVOffset)] == 0x33u);
+        assert(vB56.regs[MockVrm::k(2, VrmReg::kTargetVcore)] == 2000u && vB56.regs[MockVrm::k(2, VrmReg::kVOffset)] == 0x44u);
+
+        // 0xb56 zero GT & VCCSA -> kVOffset=0 AND kTargetVcore=0
+        NvlMbVoltageEdits mvZero;
+        mvZero.hasGt = true; mvZero.gtMv = 0;
+        mvZero.hasVccsa = true; mvZero.vccsaMv = 0;
+        assert(applyNvlMbVoltages(dummySmb, vB56, secVrm, true, false, mvZero).error == 0);
+        assert(vB56.regs[MockVrm::k(1, VrmReg::kVOffset)] == 0u && vB56.regs[MockVrm::k(1, VrmReg::kTargetVcore)] == 0u);
+        assert(vB56.regs[MockVrm::k(2, VrmReg::kVOffset)] == 0u && vB56.regs[MockVrm::k(2, VrmReg::kTargetVcore)] == 0u);
+
+        // Non-0xb56 non-zero then zero GT & VCCSA -> zero writes kVOffset=0 ONLY
+        assert(applyNvlMbVoltages(dummySmb, v1356, secVrm, false, false, mvNonZero).error == 0);
+        assert(v1356.regs[MockVrm::k(1, VrmReg::kTargetVcore)] == 1350u);
+        assert(v1356.regs[MockVrm::k(2, VrmReg::kTargetVcore)] == 2000u);
+        v1356.regs[MockVrm::k(1, VrmReg::kVOffset)] = 0x11u;
+        v1356.regs[MockVrm::k(2, VrmReg::kVOffset)] = 0x22u;
+        assert(applyNvlMbVoltages(dummySmb, v1356, secVrm, false, false, mvZero).error == 0);
+        assert(v1356.regs[MockVrm::k(1, VrmReg::kVOffset)] == 0u && v1356.regs[MockVrm::k(1, VrmReg::kTargetVcore)] == 1350u);
+        assert(v1356.regs[MockVrm::k(2, VrmReg::kVOffset)] == 0u && v1356.regs[MockVrm::k(2, VrmReg::kTargetVcore)] == 2000u);
+    }
 
     // 6. nvl_mb Cascaded 1.8V_SOC (LQ-C5-02 .vro wrong rail & LQ-C5-03 stale boost)
     MockSmbus cas;
@@ -1419,6 +1555,48 @@ void testCluster6Am5AndClkgen9595() {
     // 100.0 MHz -> div = 50.0 (b3=50, frac=0)
     cgSmb.clkgenRegs[0x0438u] = 50u;
     assert(Clkgen9595::getFreqMhz(cgSmb, true, freq).error == 0 && near(freq, 100.0));
+
+    // D-02 lockstep parity: exact IEEE-754 float32 bit patterns on all 3 Unicorn vectors!
+    {
+        auto f32Bits = [](float f) -> std::uint32_t {
+            union { float fv; std::uint32_t uv; } u;
+            u.fv = f;
+            return u.uv;
+        };
+        const std::uint8_t kD02Bytes[3][4] = {
+            {160u, 208u, 52u, 65u},
+            {215u, 61u, 227u, 53u},
+            {221u, 199u, 46u, 43u}
+        };
+        const std::uint32_t kD02Expected[3] = {0x42995c02u, 0x42b9923du, 0x42e792f4u};
+        for (std::size_t i = 0; i < 3u; ++i) {
+            cgSmb.clkgenRegs[0x0435u] = kD02Bytes[i][0];
+            cgSmb.clkgenRegs[0x0436u] = kD02Bytes[i][1];
+            cgSmb.clkgenRegs[0x0437u] = kD02Bytes[i][2];
+            cgSmb.clkgenRegs[0x0438u] = kD02Bytes[i][3];
+            float mhz = 0.0f;
+            assert(Clkgen9595::getFreqMhz(cgSmb, true, mhz).error == 0);
+            assert(f32Bits(mhz) == kD02Expected[i]);
+        }
+    }
+
+    // D-03 lockstep parity: updateFodiv FaithfulElfReplay matches ELF float32 LSB vs Safe double!
+    {
+        assert(Clkgen9595::updateFodiv(cgSmb, 100.25f, S02aExecMode::FaithfulElfReplay).error == 0);
+        assert(cgSmb.clkgenRegs[0x001eu] == 49u && cgSmb.clkgenRegs[0x001du] == 224u &&
+               cgSmb.clkgenRegs[0x001cu] == 20u && cgSmb.clkgenRegs[0x001bu] == 128u);
+        assert(Clkgen9595::updateFodiv(cgSmb, 100.25f, S02aExecMode::SafeHardwareWrite).error == 0);
+        assert(cgSmb.clkgenRegs[0x001eu] == 49u && cgSmb.clkgenRegs[0x001du] == 224u &&
+               cgSmb.clkgenRegs[0x001cu] == 20u && cgSmb.clkgenRegs[0x001bu] == 109u);
+
+        assert(Clkgen9595::updateFodiv(cgSmb, 103.7f, S02aExecMode::FaithfulElfReplay).error == 0);
+        assert(cgSmb.clkgenRegs[0x001eu] == 48u && cgSmb.clkgenRegs[0x001du] == 55u &&
+               cgSmb.clkgenRegs[0x001cu] == 76u && cgSmb.clkgenRegs[0x001bu] == 64u);
+
+        assert(Clkgen9595::updateFodiv(cgSmb, 296.166f, S02aExecMode::FaithfulElfReplay).error == 0);
+        assert(cgSmb.clkgenRegs[0x001eu] == 16u && cgSmb.clkgenRegs[0x001du] == 225u &&
+               cgSmb.clkgenRegs[0x001cu] == 230u && cgSmb.clkgenRegs[0x001bu] == 160u);
+    }
 
     // BUG-08 ELF parity (clkgen_9595::get_button_step): prologue() + 16-bit stepCount (0x0015/0x0014)
     // + ceil(stepCount * unitPpm / 1000.0 * 100.0) / 100.0!
@@ -1855,8 +2033,67 @@ void testFloatBoundsAndResumePropagation() {
 
         MockVrm vB56(R8VrmFamily::Unknown, 0x40u);
         vB56.resumeErrOnWriteWord = -ETIMEDOUT;
-        S02aStatus sOff = applyNvlMbVcore(vB56, 50, true, false, S02aExecMode::SafeHardwareWrite);
+        S02aStatus sOff = applyNvlMbVcore(vB56, 0, true, false, S02aExecMode::SafeHardwareWrite);
         assert(sOff.resumeError == -ETIMEDOUT && sOff.error == -ETIMEDOUT);
+        S02aStatus sNonZero = applyNvlMbVcore(vB56, 1350, true, false, S02aExecMode::SafeHardwareWrite);
+        assert(sNonZero.resumeError == -ETIMEDOUT && sNonZero.error == -ETIMEDOUT);
+    }
+
+    // 6. F-01 [HIGH UBSan] & F-07: NVL .vro bounds, exact row/col counts, size cap & apply pre-checks
+    {
+        NvlMbVroProfile out14;
+        const std::string huge14 =
+            "1e20,1e20,\n1,1,1,1,\n770,\n770,\n1,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n850,\n1250,\n";
+        assert(parseNvlMbVroCsv(huge14, out14).error == -EINVAL);
+        const std::string neg14 =
+            "-5,1250,\n1,1,1,1,\n770,\n770,\n1,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n850,\n1250,\n";
+        assert(parseNvlMbVroCsv(neg14, out14).error == -EINVAL);
+        const std::string extraRow14 =
+            "1100,1250,\n1,1,1,1,\n770,\n770,\n1,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n850,\n1250,\n999,\n";
+        assert(parseNvlMbVroCsv(extraRow14, out14).error == -EINVAL);
+        const std::string extraCol14 =
+            "1100,1250,999,\n1,1,1,1,\n770,\n770,\n1,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n850,\n1250,\n";
+        assert(parseNvlMbVroCsv(extraCol14, out14).error == -EINVAL);
+        const std::string oversized(1024u * 1024u + 64u, '1');
+        assert(parseNvlMbVroCsv(oversized, out14).error == -EINVAL);
+        FanChannelSettings fanOut[7];
+        assert(parseFanProfileCsv(oversized, fanOut).error == -EINVAL);
+
+        NvlMb2VroProfile out11;
+        const std::string bad11 =
+            "1e20,1e20,\n1,1,1,1,\n770,\n-5,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n";
+        assert(parseNvlMb2VroCsv(bad11, out11).error == -EINVAL);
+        const std::string extraRow11 =
+            "1100,1250,\n1,1,1,1,\n770,\n1,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n777,\n";
+        assert(parseNvlMb2VroCsv(extraRow11, out11).error == -EINVAL);
+
+        // Direct struct apply with 1e20 / negative / NaN MUST return -ERANGE with ZERO writes (no UBSan!)
+        MockSmbus smb;
+        MockVrm v1, v2;
+        NvlMbVroProfile badP14;
+        badP14.vcoreMv = 1e20;
+        assert(applyNvlMbVroProfile(smb, v1, v2, false, false, badP14).error == -ERANGE);
+        badP14.vcoreMv = 1250.0;
+        badP14.vcoreLlRow4 = -5.0;
+        assert(applyNvlMbVroProfile(smb, v1, v2, false, false, badP14).error == -ERANGE);
+        NvlMb2VroProfile badP11;
+        badP11.vcoreLlRow3 = -5.0;
+        assert(applyNvlMb2VroProfile(smb, v1, badP11).error == -ERANGE);
+        badP11.vcoreLlRow3 = 1.0;
+        badP11.vcoreMv = kNan;
+        assert(applyNvlMb2VroProfile(smb, v1, badP11).error == -ERANGE);
+        assert(smb.log.empty() && v1.writeLog.empty() && v2.writeLog.empty());
+
+        // D04-03 negative / NaN CO Mitigator in dynamic apply -> -ERANGE & 0 EC writes
+        MockEc ec;
+        VClampDynamicConfig badDynCo;
+        badDynCo.isArlVClamp3 = false;
+        badDynCo.writeCoMitigator = true;
+        badDynCo.coMitigatorMv = -10.0;
+        assert(applyVClampDynamic(ec, badDynCo).error == -ERANGE);
+        badDynCo.coMitigatorMv = kNan;
+        assert(applyVClampDynamic(ec, badDynCo).error == -ERANGE);
+        assert(ec.writeLog.empty());
     }
 
     ++gTestsPassed;

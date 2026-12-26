@@ -1049,6 +1049,101 @@ void testHedtTools() {
     assert(sawHedtOverride15);
     assert(encodeOcmbVid(1200) == 1228u);
     assert(encodeOcmbVid(1620) == 1658u);
+    assert(decodeOcmbVid(1000u) == 976);
+}
+
+void testR10Wave2CliRegressions() {
+    MockDeviceState st;
+
+    // 1. R10-D0708-17: CliMemCfgSeam uses OCMB 0x8000002b (8x per CCD, commit bit 28 on slot 7)
+    //    and RMW MSR 0x620 on per-CCD representative CPU preserving upper 48 bits!
+    st.ocmbByCmd[0x80000026u | (20u << 13)] = OcmbMockReply(0u, 0u, 6u, false);
+    st.ocmbByCmd[0x80000026u | (21u << 13)] = OcmbMockReply(0u, 0u, 6u, false);
+    const std::uint64_t u620Ccd0 = 0x1122334455660000ULL;
+    const std::uint64_t u620Ccd1 = 0x9988776655440000ULL;
+    st.setMsr(0u, kMsrUncoreRatioLimit, u620Ccd0 | 0x2828ULL);
+    st.setMsr(3u, kMsrUncoreRatioLimit, u620Ccd1 | 0x2828ULL);
+
+    st.ocmbWrites.clear();
+    std::string out = runCmd(st, {
+        "r9-intel-xoc-pm", "nvl-xoc", "--op", "step-p",
+        "--cpus", "0,3", "--ecpus", "3", "--phys-id-base", "20",
+        "--p-ratio", "54", "--step", "1", "--ccd-count", "2", "--apply"
+    }, 0);
+    assertHas(out, "\"applied\":true");
+    unsigned trl2bCcd0 = 0u;
+    unsigned trl2bCcd1 = 0u;
+    bool sawCommit0 = false;
+    bool sawCommit1 = false;
+    for (std::size_t i = 0; i < st.ocmbWrites.size(); ++i) {
+        const std::uint32_t cmd = static_cast<std::uint32_t>(st.ocmbWrites[i].second >> 32);
+        if ((cmd & 0xffu) == 0x2bu) {
+            if ((cmd & (1u << 21)) == 0u) {
+                ++trl2bCcd0;
+                if ((cmd & (1u << 28)) != 0u) sawCommit0 = true;
+            } else {
+                ++trl2bCcd1;
+                if ((cmd & (1u << 28)) != 0u) sawCommit1 = true;
+            }
+        }
+    }
+    assert(trl2bCcd0 == 8u && trl2bCcd1 == 8u && sawCommit0 && sawCommit1);
+
+    st.ocmbWrites.clear();
+    out = runCmd(st, {
+        "r9-intel-xoc-pm", "nvl-xoc", "--op", "step-ring",
+        "--cpus", "0,3", "--phys-id-base", "20",
+        "--ring-ratio", "40", "--delta", "2", "--ccd-count", "2", "--apply"
+    }, 0);
+    assertHas(out, "\"label_14_text\":\"42\"");
+    assert(st.getMsr(0u, kMsrUncoreRatioLimit) == (u620Ccd0 | (42ULL << 8) | 42ULL));
+    assert(st.getMsr(3u, kMsrUncoreRatioLimit) == (u620Ccd1 | (42ULL << 8) | 42ULL));
+    bool sawRingTile20 = false;
+    bool sawRingTile21 = false;
+    for (std::size_t i = 0; i < st.ocmbWrites.size(); ++i) {
+        const std::uint32_t cmd = static_cast<std::uint32_t>(st.ocmbWrites[i].second >> 32);
+        if (cmd == (0x80000211u | (20u << 13))) sawRingTile20 = true;
+        if (cmd == (0x80000211u | (21u << 13))) sawRingTile21 = true;
+    }
+    assert(sawRingTile20 && sawRingTile21);
+
+    // 2. R10-D0708-13 & R10-D0708-14: ADL & ARL load-profile --apply write HW ratios & float .sav lines
+    TempFileGuard adlProf("adl_r10.sav", "1380\n1120\n1190\n1210\n57\n45\n47\n");
+    st.setMsr(0u, kMsrUncoreRatioLimit, u620Ccd0 | 0x2020ULL);
+    out = runCmd(st, {"r9-intel-xoc-pm", "adl-xoc", "--op", "load-profile", "--profile", adlProf.path(), "--apply"}, 0);
+    assertHas(out, "\"applied\":true");
+    assert(st.getMsr(0u, kMsrTurboRatioLimit) == fillEightBytes(57u));
+    assert(st.getMsr(0u, kMsrAtomTurboLimit) == fillEightBytes(45u));
+    assert(st.getMsr(0u, kMsrUncoreRatioLimit) == (u620Ccd0 | (47ULL << 8) | 47ULL));
+
+    TempFileGuard arlProf("arl_r10.sav", "1340.0\n1310.0\n1170.0\n1210.0\n1820.0\n55.33\n44.50\n41.0\n");
+    st.smbusWords[std::make_pair(static_cast<std::uint8_t>(0x40u), static_cast<std::uint8_t>(0xcfu))] = 0x0800u;
+    st.ocmbByCmd[0x80000014u] = OcmbMockReply(0u, 0u, 0x00000001u, false);
+    st.ocmbByCmd[0x80000026u] = OcmbMockReply(0u, 0u, 6u, false);
+    st.setMsr(0u, kMsrUncoreRatioLimit, u620Ccd0 | 0x2020ULL);
+    st.ocmbWrites.clear();
+    out = runCmd(st, {
+        "r9-intel-xoc-pm", "arl-xoc", "--op", "load-profile", "--profile", arlProf.path(),
+        "--cpus", "0,1", "--ecpus", "1", "--apply"
+    }, 0);
+    assertHas(out, "\"applied\":true");
+    assert(st.getMsr(0u, kMsrTurboRatioLimit) == fillEightBytes(56u));
+    assert(st.getMsr(0u, kMsrAtomTurboLimit) == fillEightBytes(45u));
+    assert(st.getMsr(0u, kMsrUncoreRatioLimit) == (u620Ccd0 | (41ULL << 8) | 41ULL));
+
+    // 3. R10-D0708-15: GNR apply-r23 preserves MSR 0x774 [63:16] & writes multi-CPU MSR 0x199
+    const std::uint64_t hwpUpper = 0xabcdef0180000000ULL;
+    st.setMsr(0u, kMsrHwpRequest, hwpUpper | 0x3020ULL);
+    st.setMsr(1u, kMsrHwpRequest, hwpUpper | 0x3020ULL);
+    out = runCmd(st, {
+        "r9-intel-xoc-pm", "gnr-xoc", "--op", "apply-r23",
+        "--cpus", "0,1", "--fused-ratio", "48", "--fused-vids", "1020,1080",
+        "--max-voltage-mv", "1250", "--min-freq-mhz", "5200", "--max-freq-mhz", "5600", "--apply"
+    }, 0);
+    assertHas(out, "\"xoc_set_emitted\":true");
+    assert((st.getMsr(0u, kMsrHwpRequest) & ~0xffffULL) == hwpUpper);
+    assert((st.getMsr(1u, kMsrHwpRequest) & ~0xffffULL) == hwpUpper);
+    assert(st.getMsr(0u, kMsrPerfCtl) != 0ULL && st.getMsr(0u, kMsrPerfCtl) == st.getMsr(1u, kMsrPerfCtl));
 }
 
 } // namespace
@@ -1064,6 +1159,7 @@ int main() {
     testArcOc();
     testHgsAndPerfMetrics();
     testHedtTools();
-    std::cout << "r9_d08_cli_test: ALL PASS (12/12 subcommands, live + offline captures + --apply gates verified)\n";
+    testR10Wave2CliRegressions();
+    std::cout << "r9_d08_cli_test: ALL PASS (12/12 subcommands, live + offline captures + --apply gates + R10-Wave2 verified)\n";
     return 0;
 }

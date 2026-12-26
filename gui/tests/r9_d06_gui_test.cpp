@@ -14,6 +14,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -57,6 +58,7 @@ public:
     std::map<std::uint32_t, std::uint32_t> pci;
     std::uint32_t lastSmnAddr = 0;
     std::vector<std::uint32_t> smnAddrLog;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> smnWriteLog;
     std::uint32_t smnDefaultResponse = 0x01u;
     std::uint32_t smnDefaultArg = 0x1234u;
     int readOps = 0;
@@ -96,12 +98,12 @@ public:
             if (lastSmnAddr == 0x03b10978u || lastSmnAddr == 0x03b1097cu ||
                 lastSmnAddr == 0x03b10970u || lastSmnAddr == 0x03b10578u ||
                 lastSmnAddr == 0x03b10570u || lastSmnAddr == 0x03b1057cu ||
-                lastSmnAddr == 0x03b10564u) {
+                lastSmnAddr == 0x03b10564u || lastSmnAddr == 0x03b10a80u) {
                 out = smnDefaultResponse;
                 return 0;
             }
             if (lastSmnAddr == 0x03b10998u || lastSmnAddr == 0x03b109c4u ||
-                lastSmnAddr == 0x03b10a40u) {
+                lastSmnAddr == 0x03b10a40u || lastSmnAddr == 0x03b10a88u) {
                 out = smnDefaultArg;
                 return 0;
             }
@@ -116,6 +118,8 @@ public:
         if (b == 0u && d == 0u && f == 0u && off == 0xf8u) {
             lastSmnAddr = value;
             smnAddrLog.push_back(value);
+        } else if (b == 0u && d == 0u && f == 0u && off == 0xfcu) {
+            smnWriteLog.push_back(std::make_pair(lastSmnAddr, value));
         }
         pci[pciKey(b, d, f, off)] = value;
         return 0;
@@ -816,6 +820,78 @@ private slots:
         panel.findChild<QPushButton *>(QStringLiteral("r9D06Tr5ShowMbecBtn"))->click();
         auto *tr5Tbl = panel.findChild<QTableWidget *>(QStringLiteral("r9D06Tr5ResultTable"));
         QCOMPARE(tr5Tbl->rowCount(), 4);
+
+        // D06-R10-11: TR5 BCLK write called lock_tsc() (MSR 0xC0010015 bit 21)
+        QVERIFY((h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010015u)] & (UINT64_C(1) << 21)) != 0u);
+    }
+
+    void wave2ControlsAndLiveSmuSafety() {
+        TestHarness h;
+        R9D06AmdOcPanel panel(h.ctx);
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        // D06-R10-05: slipVoltSpin_ capped at 1560 mV
+        auto *slipVolt = panel.findChild<QSpinBox *>(QStringLiteral("r9D06SlipVoltSpin"));
+        QVERIFY(slipVolt != nullptr);
+        QCOMPARE(slipVolt->maximum(), 1560);
+
+        // D06-R10-12 + R10-D0708-20: Wave 2 controls (Limits 6-field, OC Enable3, IMax Warn, PState mV/MHz)
+        panel.setSmuTransport(h.smu);
+        panel.findChild<QCheckBox *>(QStringLiteral("r9D06DetectIsShimadaCheck"))->setChecked(true);
+        panel.findChild<QCheckBox *>(QStringLiteral("r9D06CfLimPptCheck"))->setChecked(true);
+        panel.findChild<QCheckBox *>(QStringLiteral("r9D06CfLimFmaxCheck"))->setChecked(true);
+        panel.findChild<QCheckBox *>(QStringLiteral("r9D06CfLimScalarCheck"))->setChecked(true);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfLimFmaxSpin"))->setValue(150);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfLimScalarSpin"))->setValue(5);
+        h.smu->mp1Log.clear();
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CfApplyLimitsBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<int>(h.smu->mp1Log.size()), 3); // PPT 0x56, Fmax 0x70, Scalar 0x5b
+        QCOMPARE(h.smu->mp1Log[1].first, static_cast<std::uint8_t>(0x70u));
+        QCOMPARE(h.smu->mp1Log[2].first, static_cast<std::uint8_t>(0x5bu));
+
+        h.smu->biosLog.clear();
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CfOcEnable3Btn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(h.smu->biosLog.back().first, static_cast<std::uint8_t>(0x25u));
+
+        // Read-only IMax warn button executes without confirmation prompt
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CfReadImaxWarnBtn"))->click();
+        QVERIFY(panel.findChild<QLabel *>(QStringLiteral("r9D06CfImaxWarnLbl")) != nullptr);
+
+        // PState Target MHz + Target mV + RMW [62:22] preservation
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010064u)] = UINT64_C(0x000000014ac00000);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06DetectLogicalCpusSpin"))->setValue(1);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfPStateFreqMhzSpin"))->setValue(5000);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfPStateVidMvSpin"))->setValue(1250);
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CfPStateApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        const std::uint64_t p0 = h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010064u)];
+        QCOMPARE(static_cast<std::uint32_t>(p0 & 0xfffu), static_cast<std::uint32_t>(1000u)); // 5000/5
+        QCOMPARE(static_cast<std::uint32_t>((p0 >> 14) & 0xffu), static_cast<std::uint32_t>(201u)); // SVI3 (1250-245)/5
+        QCOMPARE(p0 & UINT64_C(0x00000000ffc00000), UINT64_C(0x000000004ac00000)); // Idd preserved!
+
+        // Live R8LiveAmdSmuTransport via GUI: SVI3 VID encoding (201, NOT 1250) on opcode 0x28!
+        panel.setSmuTransport(std::shared_ptr<R8AmdSmuTransport>());
+        h.bus->smnWriteLog.clear();
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfOneFreqSpin"))->setValue(5200);
+        panel.findChild<QCheckBox *>(QStringLiteral("r9D06CfOneSetVidCheck"))->setChecked(true);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfOneVidSpin"))->setValue(1250);
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CfOneApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        bool sawEncodedVid201 = false;
+        bool sawRawMv1250 = false;
+        bool sawOp28 = false;
+        for (std::size_t i = 0; i < h.bus->smnWriteLog.size(); ++i) {
+            if (h.bus->smnWriteLog[i].first == 0x03b10a40u && h.bus->smnWriteLog[i].second == 201u) sawEncodedVid201 = true;
+            if (h.bus->smnWriteLog[i].first == 0x03b10a40u && h.bus->smnWriteLog[i].second == 1250u) sawRawMv1250 = true;
+            if (h.bus->smnWriteLog[i].first == 0x03b10924u && h.bus->smnWriteLog[i].second == 0x28u) sawOp28 = true;
+        }
+        QVERIFY(sawEncodedVid201);
+        QVERIFY(!sawRawMv1250);
+        QVERIFY(sawOp28);
     }
 };
 

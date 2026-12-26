@@ -75,6 +75,81 @@ struct R8AmdPlatformContext {
 // Raphael 1022:14d8, TR5 1022:14a4, Phoenix 1022:14b5).
 int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out);
 
+// Exact ELF lock_tsc_all_threads (0x221e80): RMW MSR_HWCR (0xC0010015) |= (1ULL << 21)
+// across all logical CPUs [0, logicalCpus).
+int lockAmdTscAllThreads(R8LowLevelBus &bus, unsigned logicalCpus);
+
+// Exact ELF Wr_ocvid (0x2235d0) SVI3 / SVI2 VID encoder:
+// - Clamps mv to [700, 2400] mV (and SafeHardwareWrite additionally clamps SVI2 <= 1550 mV).
+// - SVI3 (Raphael/Granite/Shimada/Phoenix/GPT/Strix Halo): (int)((mv - 245.0) / 5.0).
+// - SVI2 (Zen 2/3): (int)((1550.0 - mv) / 6.25).
+int encodeAmdOcVidCode(const R8AmdPlatformContext &ctx, int mv,
+                       R84S03Mode mode, std::uint32_t &vidOut);
+
+struct R8AmdSmuTraceEntry {
+    std::string kind;
+    std::uint32_t cmd = 0;
+    std::uint64_t arg = 0;
+    int transportError = 0;
+    std::uint8_t smuStatus = 0;
+    std::uint32_t data = 0;
+};
+
+// Shared live AMD SMU transport adapter over R8LowLevelBus (PCI 0:0.0 SMN 0xF8/0xFC).
+// Used by both GUI (R9D06AmdOcPanel) and CLI (r9-amd-oc). Performs ZERO hardware I/O
+// in constructor, zeroes SMU_ARG2..ARG5, calls lockAmdTscAllThreads, encodes SVI3/SVI2
+// VID codes, and loops across all 4/8 cores in setPerCcxFreqMhz.
+class R8LiveAmdSmuTransport final : public R8AmdSmuTransport {
+public:
+    R8LiveAmdSmuTransport(R8LowLevelBus &bus,
+                          const R8AmdPlatformContext &ctx,
+                          R84S03Mode mode = R84S03Mode::SafeHardwareWrite,
+                          std::size_t flushWords = 4096u);
+
+    void setPlatformContext(const R8AmdPlatformContext &ctx) { ctx_ = ctx; }
+    void setMode(R84S03Mode mode) { mode_ = mode; }
+    const R8AmdPlatformContext &platformContext() const { return ctx_; }
+    const std::vector<R8AmdSmuTraceEntry> &trace() const { return trace_; }
+    void clearTrace() { trace_.clear(); }
+    unsigned flushCount() const { return flushCount_; }
+    std::int32_t lastFlushChecksum() const { return lastFlushChecksum_; }
+
+    R8AmdSmuReply biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) override;
+    R8AmdSmuReply mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) override;
+    R8AmdSmuReply testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool flag) override;
+    int setOcMode(bool enable) override;
+    int setOcVidMv(int mv) override;
+    int setAllCoreFreqMhz(int mhz) override;
+    int setPerCcxFreqMhz(int ccx, int mhz) override;
+    int setPerCoreFreqMhz(int ccd, int ccx, int core, int mhz) override;
+    int setPboFmaxOffset(std::uint32_t offsetMhz) override;
+    int setCurveOptAllCore(int value) override;
+    int setCurveOptPerCore(int ccd, int core, int value) override;
+    int toggleDynamicMem(bool enable) override;
+    int flushCacheX3d() override;
+
+private:
+    static int checkReply(const R8AmdSmuReply &rep);
+    int smnRead(std::uint32_t addr, std::uint32_t &out);
+    int smnWrite(std::uint32_t addr, std::uint32_t val);
+    int waitResponse(std::uint32_t respReg, std::uint32_t &respOut);
+    R8AmdSmuReply sendMailbox(const char *kind,
+                              std::uint32_t msgReg,
+                              std::uint32_t respReg,
+                              std::uint32_t argReg,
+                              std::uint32_t cmd,
+                              std::uint64_t arg,
+                              bool zeroExtraArgs);
+
+    R8LowLevelBus &bus_;
+    R8AmdPlatformContext ctx_;
+    R84S03Mode mode_;
+    std::size_t flushWords_;
+    unsigned flushCount_;
+    std::int32_t lastFlushChecksum_;
+    std::vector<R8AmdSmuTraceEntry> trace_;
+};
+
 // Bounded, allocation-checked replacement for legacy flush_cache_x3d (0x4cfd40).
 // In SafeHardwareWrite, caps scratch words and rejects invalid/OOM counts with
 // -EINVAL/-ENOMEM (never dereferences nullptr).
@@ -206,13 +281,17 @@ CpuFunctionsStatus applyPerCcxOcEnable3(const R8AmdPlatformContext &ctx,
 
 struct PerCcxOcLimitsRequest {
     bool hasPpt = false;
-    std::uint32_t pptW = 0;   // scaled * 1000 -> mW
+    std::uint32_t pptW = 0;      // scaled * 1000 -> mW
     bool hasTdc = false;
-    std::uint32_t tdcA = 0;   // scaled * 1000 -> mA
+    std::uint32_t tdcA = 0;      // scaled * 1000 -> mA
     bool hasEdc = false;
-    std::uint32_t edcA = 0;   // scaled * 1000 -> mA
+    std::uint32_t edcA = 0;      // scaled * 1000 -> mA
     bool hasThm = false;
-    std::uint32_t thmC = 0;   // unscaled degC
+    std::uint32_t thmC = 0;      // unscaled degC
+    bool hasFmax = false;
+    std::uint32_t fmaxMhz = 0;   // Field 5: PBO Fmax Boost Clock Override (MP1 0x6d/0x70, non-GPT/Phoenix)
+    bool hasScalar = false;
+    std::uint32_t scalar = 0;    // Field 6: PBO FIT Limit Scalar (AM5 MP1 0x5b / Legacy BIOSSMC 0x2f)
 };
 CpuFunctionsStatus applyPerCcxOcLimits(const R8AmdPlatformContext &ctx,
                                        const PerCcxOcLimitsRequest &req,
@@ -265,10 +344,11 @@ CpuFunctionsStatus applySmnMailbox(int tabSubpanel, int comboIdx, const std::str
 CpuFunctionsStatus triggerAmdHotkey(AmdHotkeyId key, int freqMhz,
                                     R8AmdSmuTransport &smu, R84S03Mode mode);
 
-// Tab 5: Perf Bias (all 16 radio presets incl. R8 AIDA, 7 Zip 8-Dimm, Zen5 Defaults)
+// Tab 5: Perf Bias (all 16 radio presets incl. R8 AIDA, 7 Zip 8-Dimm, Zen5/Granite Defaults)
 std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ctx,
                                                   PerfBiasPreset preset,
-                                                  bool &needsX3dFlush);
+                                                  bool &needsX3dFlush,
+                                                  R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
 CpuFunctionsStatus applyPerfBiasPreset(const R8AmdPlatformContext &ctx, PerfBiasPreset preset,
                                        R8LowLevelBus &bus, R8AmdSmuTransport &smu, R84S03Mode mode);
 
@@ -289,12 +369,13 @@ int readEcClkgenN(R8EcTransport &ec, int &nOut);
 int writeEcClkgenN(R8EcTransport &ec, int n,
                    R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
 int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
-                R84S03Mode mode, double &mhzOut);
+                R84S03Mode mode, double &mhzOut, unsigned logicalCpus = 1u);
 CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double currentMhz,
                                 R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *ecSmb,
-                                R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
+                                R84S03Mode mode = R84S03Mode::SafeHardwareWrite,
+                                unsigned logicalCpus = 1u);
 
-// Tab 9: PStates (MSR 0xC0010064..6B + MSR_HWCR 0xC0010015 bit 25 CpbDis;
+// Tab 9: PStates (MSR 0xC0010064..6B RMW + MSR_HWCR 0xC0010015 bit 21 lock_tsc & bit 25 CpbDis;
 // Zen 5 isGranite || isShimada || isGpt uses 12-bit FID in bits [11:0] = MHz / 5)
 struct AmdPStateConfig {
     unsigned pstateIndex = 0; // 0..7 -> MSR 0xC0010064 + index
@@ -303,7 +384,9 @@ struct AmdPStateConfig {
     std::uint8_t did = 8;
     std::uint8_t vid = 0x40;
     bool cpbEnable = true;
-    std::uint32_t targetFreqMhz = 0; // Optional: when >0, encodes MHz/5 (Zen5) or MHz/25 (pre-Zen5)
+    std::uint32_t targetFreqMhz = 0; // Optional: when >0, encodes MHz/5 (Zen5) or MHz/25 with DID=8 (pre-Zen5)
+    std::uint32_t targetVidMv = 0;   // Optional: when >0, encodes via SVI3/SVI2 cal_raw_from_vid
+    int iddValue = -1;               // Optional: when >=0 (0..255), writes CpuIddValue [29:22] | IddDiv=1 [30]
 };
 CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
                                   const AmdPStateConfig &cfg, R8LowLevelBus &bus);
@@ -361,10 +444,13 @@ public:
     void start();
     void stop();
     void reset();
-    bool ingest(const ClkStretchSample &sample); // returns true once 20 valid stretch samples collected
+    bool ingest(const ClkStretchSample &sample); // consecutive 20-sample stretch streak (resets on clean sample)
+    bool ingestSnapshot(const std::vector<ClkStretchSample> &perCoreSnapshot); // ELF 20/20 consecutive all-core window
 
     State state() const { return state_; }
+    bool stretchDetected() const { return stretchDetected_; }
     std::size_t sampleCount() const { return deltasGhz_.size(); }
+    std::size_t windowTickCount() const { return windowTicks_; }
     unsigned activeTimerCount() const { return activeTimers_; }
     unsigned leakedTimerCount() const { return leakedTimers_; }
     double averageStretchMhz() const;
@@ -372,8 +458,11 @@ public:
 private:
     R84S03Mode mode_;
     State state_;
+    bool stretchDetected_;
     unsigned activeTimers_;
     unsigned leakedTimers_;
+    std::size_t windowTicks_;
+    std::size_t consecutiveStretchTicks_;
     std::vector<double> deltasGhz_;
 };
 
@@ -393,7 +482,8 @@ std::vector<std::string> serializeSlipProfileLines(const SlipProfile &cfg, bool 
 int parseSlipProfileLines(const std::vector<std::string> &lines, R84S03Mode mode, SlipProfile &out);
 int stepSlipGovernor(const SlipProfile &cfg, float cpuLoadPct, float tempC,
                      R8AmdSmuTransport &smu, R84S03Mode mode, bool &ocActive,
-                     bool *linuxStubTriggeredOut = nullptr);
+                     bool *linuxStubTriggeredOut = nullptr,
+                     unsigned ccxCount = 0u);
 
 // ============================================================================
 // 5. amd_bycore (3-Tab CoreCount / Power / CCX-Temp Governor + CSV Codec)
@@ -411,8 +501,20 @@ struct ByCoreTelemetry {
     unsigned coreCount = 8;
 };
 
+struct ByCoreGovernorState {
+    std::array<int, 4> prevCcxMhz{{0, 0, 0, 0}};
+    int prevVidMv = 0;
+    bool ocEnabled = false;
+};
+
 int parseByCoreCsv(const std::string &csvText, std::vector<ByCoreRuleRow> &rowsOut);
 std::string serializeByCoreCsv(const std::vector<ByCoreRuleRow> &rows);
+int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
+                       const std::vector<ByCoreRuleRow> &powerRules,
+                       const std::vector<ByCoreRuleRow> &tempRules,
+                       const ByCoreTelemetry &tele,
+                       ByCoreGovernorState &state,
+                       R8AmdSmuTransport &smu, std::string &logOut);
 int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
                        const std::vector<ByCoreRuleRow> &powerRules,
                        const std::vector<ByCoreRuleRow> &tempRules,

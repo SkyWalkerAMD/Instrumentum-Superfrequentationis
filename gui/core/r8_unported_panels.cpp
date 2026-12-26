@@ -350,6 +350,7 @@ int pollEcSmbReady(R8EcTransport &ec, R8Clock &clock,
 // ===========================================================================
 const char *r8ArcMemoryTypeName(R8ArcMemoryType type) {
     switch (type) {
+    case R8ArcMemoryType::Hbm: return "HBM";
     case R8ArcMemoryType::Ddr: return "DDR";
     case R8ArcMemoryType::Ddr3: return "DDR3";
     case R8ArcMemoryType::Ddr4: return "DDR4";
@@ -489,6 +490,12 @@ std::string R8ArcMonitorController::formatReport(const R8ArcTelemetrySnapshot &s
     const std::string eqBar(148, '=');
     const std::string dashBar(119, '-');
 
+    const auto vramUnitStr = [](std::uint32_t unit) -> const char * {
+        if (unit == 1u) return " GT/s";
+        if (unit == 2u) return " MT/s";
+        return "";
+    };
+
     oss << "Gpu\n";
     if (snap.power.valid) {
         oss << std::left << std::setw(18) << "Gpu Power" << std::setw(14) << (formatFixed(gpuPowerW, 2) + " W")
@@ -498,10 +505,12 @@ std::string R8ArcMonitorController::formatReport(const R8ArcTelemetrySnapshot &s
             << std::setw(18) << "VRAM Voltage" << std::setw(14) << (formatFixed(snap.power.vramVoltageV, 3) + " V")
             << std::setw(18) << "Render Activity" << formatFixed(snap.power.renderActivityPct, 1) << " %\n";
         oss << std::setw(18) << "Gpu Freq" << std::setw(14) << (formatFixed(snap.power.gpuFreqMhz, 1) + " MHz")
-            << std::setw(18) << "VRAM Freq" << std::setw(14) << (formatFixed(snap.power.vramFreqMts, 1) + " MT/s")
+            << std::setw(18) << "VRAM Freq" << std::setw(14)
+            << (formatFixed(snap.power.vramFreqMts, 1) + vramUnitStr(snap.power.vramFreqUnit))
             << std::setw(18) << "Media Activity" << formatFixed(snap.power.mediaActivityPct, 1) << " %\n";
         oss << std::setw(18) << "Gpu Temp" << std::setw(14) << (formatFixed(snap.power.gpuTempC, 1) + " C")
-            << std::setw(18) << "VRAM Eff Freq" << std::setw(14) << (formatFixed(snap.power.vramEffFreqMts, 1) + " MT/s")
+            << std::setw(18) << "VRAM Eff Freq" << std::setw(14)
+            << (formatFixed(snap.power.vramEffFreqMts, 1) + vramUnitStr(snap.power.vramEffFreqUnit))
             << std::setw(18) << "Fan Speed" << formatFixed(snap.power.fanSpeedRpm, 0) << " RPM\n";
         oss << std::setw(18) << "VRAM Rd B/W" << std::setw(14) << (formatFixed(snap.power.vramReadBwGibs, 2) + " GiB/s")
             << std::setw(18) << "VRAM Wr B/W" << std::setw(14) << (formatFixed(snap.power.vramWriteBwGibs, 2) + " GiB/s")
@@ -512,12 +521,17 @@ std::string R8ArcMonitorController::formatReport(const R8ArcTelemetrySnapshot &s
     oss << eqBar << " \n";
 
     oss << std::left << std::setw(16) << "Domain"
-        << std::setw(12) << "Freq"
-        << std::setw(12) << "Req Freq"
-        << std::setw(12) << "TDP"
-        << std::setw(12) << "Min"
-        << std::setw(12) << "Control"
-        << std::setw(12) << "Range Min"
+        << std::setw(10) << "Freq"
+        << std::setw(10) << "Eff Freq"
+        << std::setw(10) << "Req Freq"
+        << std::setw(10) << "TDP"
+        << std::setw(10) << "Min"
+        << std::setw(10) << "Max"
+        << std::setw(9) << "Control"
+        << std::setw(11) << "Throt time"
+        << std::setw(10) << "Voltage"
+        << std::setw(10) << "Range Max"
+        << std::setw(10) << "Range Min"
         << "Throttle Reasons\n";
     oss << dashBar << "\n";
     for (std::size_t i = 0; i < snap.frequencies.size(); ++i) {
@@ -526,13 +540,32 @@ std::string R8ArcMonitorController::formatReport(const R8ArcTelemetrySnapshot &s
         if (!f.available) {
             oss << "N/A\n";
         } else {
-            oss << std::setw(12) << formatFixed(f.currentMhz, 1)
-                << std::setw(12) << formatFixed(f.requestedMhz, 1)
-                << std::setw(12) << formatFixed(f.tdpMhz, 1)
-                << std::setw(12) << formatFixed(f.minMhz, 1)
-                << std::setw(12) << formatFixed(f.controlMhz, 1)
-                << std::setw(12) << formatFixed(f.rangeMinMhz, 1)
-                << "0x" << std::hex << f.throttleReasons << std::dec << "\n";
+            static const char *const kThrCols[7] = {
+                "PL1", "PL2", "PL4", "TjMax", "PSU", "SW Range", "HW Range"
+            };
+            std::string thrActive;
+            for (unsigned bit = 0u; bit < 7u; ++bit) {
+                if (((f.throttleReasons >> bit) & 1u) != 0u) {
+                    if (!thrActive.empty()) thrActive += '|';
+                    thrActive += kThrCols[bit];
+                }
+            }
+            oss << std::setw(10) << formatFixed(f.currentMhz, 1)
+                << std::setw(10) << formatFixed(f.effFreqMhz, 1)
+                << std::setw(10) << formatFixed(f.requestedMhz, 1)
+                << std::setw(10) << formatFixed(f.tdpMhz, 1)
+                << std::setw(10) << formatFixed(f.minMhz, 1)
+                << std::setw(10) << formatFixed(f.maxMhz, 1)
+                << std::setw(9) << (f.canControl ? "Yes" : "No")
+                << std::setw(11) << f.throttleTime
+                << std::setw(10) << formatFixed(f.voltage, 3)
+                << std::setw(10) << formatFixed(f.rangeMaxMhz, 1)
+                << std::setw(10) << formatFixed(f.rangeMinMhz, 1)
+                << "0x" << std::hex << f.throttleReasons << std::dec;
+            if (!thrActive.empty()) {
+                oss << " (" << thrActive << ")";
+            }
+            oss << "\n";
         }
     }
 
@@ -563,13 +596,45 @@ std::string R8ArcMonitorController::formatReport(const R8ArcTelemetrySnapshot &s
     }
 
     oss << dashBar << "\n";
-    oss << std::setw(18) << "PwrHandle" << std::setw(14) << "Min PLim" << "PL1\n";
+    oss << std::setw(14) << "PwrHandle"
+        << std::setw(11) << "Max PLim"
+        << std::setw(11) << "Min PLim"
+        << std::setw(11) << "PL1"
+        << std::setw(10) << "PL1 Tau"
+        << std::setw(8) << "PL2 En"
+        << std::setw(11) << "PL2"
+        << std::setw(11) << "PL4 AC"
+        << "PL4 DC\n";
     for (std::size_t i = 0; i < snap.powerDomains.size(); ++i) {
         const auto &p = snap.powerDomains[i];
-        oss << std::setw(18) << p.handleName;
+        oss << std::setw(14) << p.handleName;
         if (!p.available) oss << "N/A\n";
-        else oss << std::setw(14) << (formatFixed(p.minPowerLimitMw / 1000.0, 1) + " W")
-                 << formatFixed(p.pl1Mw / 1000.0, 1) << " W\n";
+        else oss << std::setw(11) << (formatFixed(p.maxPowerLimitMw / 1000.0, 1) + " W")
+                 << std::setw(11) << (formatFixed(p.minPowerLimitMw / 1000.0, 1) + " W")
+                 << std::setw(11) << (formatFixed(p.pl1Mw / 1000.0, 1) + " W")
+                 << std::setw(10) << formatFixed(p.pl1Tau, 1)
+                 << std::setw(8) << (p.pl2Enabled ? "Yes" : "No")
+                 << std::setw(11) << (formatFixed(p.pl2Mw / 1000.0, 1) + " W")
+                 << std::setw(11) << (formatFixed(p.pl4AcMw / 1000.0, 1) + " W")
+                 << formatFixed(p.pl4DcMw / 1000.0, 1) << " W\n";
+    }
+
+    if (snap.pci.available) {
+        oss << dashBar << "\n";
+        oss << std::setw(14) << "PCIe"
+            << std::setw(8) << "Gen"
+            << std::setw(8) << "Width"
+            << std::setw(14) << "Max BW"
+            << std::setw(13) << "Current Gen"
+            << std::setw(15) << "Current Width"
+            << "Current Max BW\n";
+        oss << std::setw(14) << ("Domain" + std::to_string(snap.pci.domain))
+            << std::setw(8) << snap.pci.maxGen
+            << std::setw(8) << snap.pci.maxWidth
+            << std::setw(14) << (formatFixed(snap.pci.maxBwGibs, 2) + " GiB/s")
+            << std::setw(13) << snap.pci.currentGen
+            << std::setw(15) << snap.pci.currentWidth
+            << formatFixed(snap.pci.currentMaxBwGibs, 2) << " GiB/s\n";
     }
 
     oss << dashBar << "\n";
@@ -664,6 +729,7 @@ float r8CryoBitsToFloat(std::uint32_t bits) {
 void r8CryoEncodeFrame(std::uint8_t cmd, std::uint32_t payload,
                        std::uint8_t tx[8], R8CryoCrcMode crcMode,
                        std::uint8_t headerByte) {
+    if (!tx) return;
     tx[0] = headerByte;
     tx[1] = cmd;
     tx[2] = static_cast<std::uint8_t>(payload & 0xFFu);
@@ -875,6 +941,14 @@ int R8CryoCoolerController::pollTelemetry(R8CryoTelemetry &out) {
     if ((rc = sendCommand(R8CryoCmd::GetDCoef, 1, raw)) != 0) return rc;
     snap.dCoef = r8CryoBitsToFloat(raw);
 
+    if (!std::isfinite(snap.tecTempC) || !std::isfinite(snap.pcbTempC) ||
+        !std::isfinite(snap.humidityPct) || !std::isfinite(snap.dewPointTempC) ||
+        !std::isfinite(snap.thermistorCoef) || !std::isfinite(snap.pidPointOffset) ||
+        !std::isfinite(snap.pCoef) || !std::isfinite(snap.iCoef) ||
+        !std::isfinite(snap.dCoef)) {
+        return -EBADMSG;
+    }
+
     out = snap;
     return 0;
 }
@@ -950,15 +1024,18 @@ int R8CryoCoolerController::applySettings(const R8CryoSettings &s) {
     if (rc != 0) return rc;
     if (!connected_) return -ENODEV;
     std::uint32_t dummy = 0;
-    if ((rc = sendCommand(R8CryoCmd::SetPowerLevel, s.powerLevel, dummy)) != 0) return rc;
+    // Exact ELF intel_cryo_cooler::on_pushButton_clicked / initialize_cryo sequence:
+    // program setpoint, PID, low-power mode, CPU temp, NTC coef, sensor mode BEFORE
+    // energizing TEC with SetPowerLevel (0x1D) LAST.
     if ((rc = sendCommand(R8CryoCmd::SetSetpointOffset, r8CryoFloatToBits(s.setpointOffset), dummy)) != 0) return rc;
     if ((rc = sendCommand(R8CryoCmd::SetPCoef, r8CryoFloatToBits(s.pCoef), dummy)) != 0) return rc;
     if ((rc = sendCommand(R8CryoCmd::SetICoef, r8CryoFloatToBits(s.iCoef), dummy)) != 0) return rc;
     if ((rc = sendCommand(R8CryoCmd::SetDCoef, r8CryoFloatToBits(s.dCoef), dummy)) != 0) return rc;
+    if ((rc = sendCommand(R8CryoCmd::SetLowPowerMode, s.lowPowerMode, dummy)) != 0) return rc;
     if ((rc = sendCommand(R8CryoCmd::SetCpuTemp, r8CryoFloatToBits(s.targetCpuTemp), dummy)) != 0) return rc;
     if ((rc = sendCommand(R8CryoCmd::SetNtcCoef, r8CryoFloatToBits(s.thermistorCoef), dummy)) != 0) return rc;
-    if ((rc = sendCommand(R8CryoCmd::SetLowPowerMode, s.lowPowerMode, dummy)) != 0) return rc;
     if ((rc = sendCommand(R8CryoCmd::SetTempSensorMode, s.tempSensorMode, dummy)) != 0) return rc;
+    if ((rc = sendCommand(R8CryoCmd::SetPowerLevel, s.powerLevel, dummy)) != 0) return rc;
     cachedLowPowerMode_ = s.lowPowerMode;
     cachedTempSensorMode_ = s.tempSensorMode;
     unregulated_ = false;
@@ -1264,19 +1341,85 @@ void R8DramRgbController::stopAnimation() {
 namespace {
 
 std::uint8_t mirrorBits8(std::uint8_t v, int bits) {
-    std::uint8_t out = 0;
+    unsigned out = 0u;
+    unsigned cur = static_cast<unsigned>(v);
     for (int i = 0; i < bits; ++i) {
-        out = static_cast<std::uint8_t>((out << 1) | (v & 1u));
-        v = static_cast<std::uint8_t>(v >> 1);
+        out = (out << 1u) | (cur & 1u);
+        cur >>= 1u;
     }
-    return out;
+    return static_cast<std::uint8_t>(out & 0xFFu);
+}
+
+std::uint16_t mirrorBits16(std::uint16_t v, int bits) {
+    unsigned out = 0u;
+    unsigned cur = static_cast<unsigned>(v);
+    for (int i = 0; i < bits; ++i) {
+        out = (out << 1u) | (cur & 1u);
+        cur >>= 1u;
+    }
+    return static_cast<std::uint16_t>(out & 0xFFFFu);
+}
+
+bool isWhitespaceOnly(const std::string &s) {
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const char ch = s[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') return false;
+    }
+    return true;
 }
 
 } // namespace
 
+const char *r8Svi3RegisterName(std::uint8_t regIndex) {
+    switch (regIndex) {
+    case 0x01u: return "SVI3 Ver";
+    case 0x02u: return "Type ID";
+    case 0x03u: return "Model ID";
+    case 0x04u: return "10bit Tel";
+    case 0x05u: return "16bit Tel";
+    case 0x06u: return "CRC EN";
+    case 0x07u: return "VID";
+    case 0x08u: return "VID Default";
+    case 0x09u: return "VIN Scale";
+    case 0x0Au: return "Max VOUT";
+    case 0x10u: return "Fault Status";
+    case 0x11u: return "Nack Satus";
+    case 0x20u: return "DECAY_CONDITION";
+    case 0x21u: return "LL_ADJUST";
+    case 0x22u: return "VOUT_OFFSET";
+    case 0x23u: return "VID_MAX";
+    case 0x24u: return "VID_MIN";
+    case 0x25u: return "TEN_BIT_TEL_EN";
+    case 0x26u: return "SIXTEEN_BIT_TEL_EN";
+    case 0x27u: return "OCP_THRESH";
+    case 0x28u: return "OCP_WARN_THRESH";
+    case 0x29u: return "OCP_WARN_MIN_PULSE";
+    case 0x2Au: return "VRHOT_THRESH";
+    case 0x2Bu: return "OTP_THRESH";
+    case 0x2Cu: return "OVP_REF";
+    case 0x2Du: return "PHASE_SHED_1";
+    case 0x40u: return "DEBUG_ENABLED";
+    case 0x41u: return "DEBUG_TEMP1_OVERRIDE";
+    case 0x42u: return "DEBUG_VOUT_OVERRIDE";
+    case 0x43u: return "DEBUG_VOUT_OVERRIDE";
+    case 0x44u: return "DEBUG_IOUT_OVERRIDE";
+    case 0x45u: return "DEBUG_IOUT_OVERRIDE";
+    case 0x46u: return "DEBUG_OUTPUT_OVERRIDE";
+    case 0x50u: return "GEN_PURPOSE_0";
+    case 0x51u: return "GEN_PURPOSE_1";
+    case 0x52u: return "GEN_PURPOSE_2";
+    case 0x53u: return "GEN_PURPOSE_3";
+    case 0x54u: return "GEN_PURPOSE_4";
+    case 0x55u: return "GEN_PURPOSE_5";
+    case 0x56u: return "GEN_PURPOSE_6";
+    case 0x57u: return "GEN_PURPOSE_7";
+    default: return "";
+    }
+}
+
 R8SerialSviResult r8DecodeSviCsv(const std::string &decodeCsvContent) {
     R8SerialSviResult res;
-    if (decodeCsvContent.empty()) {
+    if (decodeCsvContent.empty() || decodeCsvContent.find('\0') != std::string::npos) {
         res.error = -ENODATA;
         return res;
     }
@@ -1285,13 +1428,18 @@ R8SerialSviResult r8DecodeSviCsv(const std::string &decodeCsvContent) {
     std::istringstream iss(decodeCsvContent);
     std::string line;
     while (std::getline(iss, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         std::size_t start = 0;
         while (start < line.size()) {
             std::size_t comma = line.find(',', start);
             if (comma == std::string::npos) comma = line.size();
             const std::string token = line.substr(start, comma - start);
-            int val = 0;
-            if (parseStrictInt(token, val)) {
+            if (!isWhitespaceOnly(token)) {
+                int val = 0;
+                if (!parseStrictInt(token, val)) {
+                    res.error = -ENODATA;
+                    return res;
+                }
                 samples.push_back(val);
             }
             start = (comma < line.size()) ? (comma + 1u) : line.size();
@@ -1307,51 +1455,430 @@ R8SerialSviResult r8DecodeSviCsv(const std::string &decodeCsvContent) {
     std::ostringstream csv;
     dbg << "SVI Decode Samples: " << samples.size() << "\n";
 
-    std::vector<int> clkBits;
-    int prevSvc = (samples[0] >> 1) & 1;
-    for (std::size_t i = 1; i < samples.size(); ++i) {
-        const int svd = samples[i] & 1;
-        const int svc = (samples[i] >> 1) & 1;
-        if (prevSvc == 0 && svc == 1) {
-            clkBits.push_back(svd);
+    auto emitEvent = [&](const std::string &msg) {
+        dbg << msg << "\n";
+        csv << msg << ",\n";
+    };
+
+    enum class Svi3Phase {
+        Idle,
+        CmdByte,
+        WritePayload,
+        ReadPayload,
+        VidPayload,
+        Crc,
+        EndPacket,
+        WaitSlaveAck,
+        ReadAckStatus,
+        TelemetryWait,
+        SlaveEnumWaitStart,
+        SlaveEnumCount
+    };
+
+    Svi3Phase phase = Svi3Phase::Idle;
+    bool sawStartLow = false;
+    int idleHighCount = 0;
+
+    int bitIdx = 0;
+    std::uint8_t rawCmd = 0;
+    std::uint8_t rawReg = 0;
+    std::uint8_t rawData = 0;
+    std::uint16_t rawVid = 0;
+    std::uint8_t rawCrc = 0;
+    std::uint8_t rawEnd = 0;
+    std::uint8_t rawAck = 0;
+
+    bool pendingSlaveEnum = false;
+    bool pendingTelemetry = false;
+    bool isTelemetryAck = false;
+    int ackZeroCount = 0;
+    int ackWaitCount = 0;
+    int teleWaitCount = 0;
+    bool sawEnumZero = false;
+    int slaveCount = 0;
+    bool hasActivePacket = false;
+    R8SviDecodedPacket curPkt;
+
+    auto resetFsm = [&]() {
+        phase = Svi3Phase::Idle;
+        sawStartLow = false;
+        idleHighCount = 0;
+        bitIdx = 0;
+        rawCmd = 0;
+        rawReg = 0;
+        rawData = 0;
+        rawVid = 0;
+        rawCrc = 0;
+        rawEnd = 0;
+        rawAck = 0;
+        pendingSlaveEnum = false;
+        pendingTelemetry = false;
+        isTelemetryAck = false;
+        ackZeroCount = 0;
+        ackWaitCount = 0;
+        teleWaitCount = 0;
+        sawEnumZero = false;
+        slaveCount = 0;
+        hasActivePacket = false;
+        curPkt = R8SviDecodedPacket();
+    };
+
+    // Exact ELF 3-wire mapping (svi_decoder::decode, 0x4f45d2..0x4f466b):
+    // bit 2 = SVC (clock), bit 0 = SVD (data), bit 1 = SVT (telemetry / slave ack).
+    std::uint32_t prevSvc = (static_cast<std::uint32_t>(samples[0]) >> 2u) & 1u;
+
+    for (std::size_t i = 0; i < samples.size(); ++i) {
+        const std::uint32_t u = static_cast<std::uint32_t>(samples[i]);
+        const std::uint32_t svc = (u >> 2u) & 1u;
+        const std::uint32_t svd = u & 1u;
+        const std::uint32_t svt = (u >> 1u) & 1u;
+        const bool rising = (prevSvc == 0u && svc == 1u);
+
+        // 501-cycle (0x1f5) all-high bus idle reset.
+        if (svc == 1u && svd == 1u && svt == 1u) {
+            ++idleHighCount;
+            if (idleHighCount >= 501) {
+                resetFsm();
+                prevSvc = svc;
+                continue;
+            }
+        } else {
+            idleHighCount = 0;
         }
+
+        if (!rising) {
+            prevSvc = svc;
+            continue;
+        }
+
+        switch (phase) {
+        case Svi3Phase::Idle:
+            if (svd == 0u) {
+                sawStartLow = true;
+            } else if (sawStartLow && svd == 1u) {
+                emitEvent("Start bit");
+                sawStartLow = false;
+                curPkt = R8SviDecodedPacket();
+                hasActivePacket = true;
+                rawCmd = 0;
+                rawReg = 0;
+                rawData = 0;
+                rawVid = 0;
+                rawCrc = 0;
+                rawEnd = 0;
+                rawAck = 0;
+                pendingSlaveEnum = false;
+                pendingTelemetry = false;
+                isTelemetryAck = false;
+                bitIdx = 0;
+                phase = Svi3Phase::CmdByte;
+            }
+            break;
+
+        case Svi3Phase::CmdByte:
+            rawCmd = static_cast<std::uint8_t>(
+                static_cast<unsigned>(rawCmd) | (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx)));
+            if (bitIdx < 7) {
+                ++bitIdx;
+                break;
+            }
+            bitIdx = 0;
+            if ((rawCmd & 1u) != 0u) {
+                // IS_VID_CMD: 6-bit address at bits [6:1], MSB of 9-bit VID at bit 7
+                const std::uint8_t addr = mirrorBits8(static_cast<std::uint8_t>((rawCmd >> 1u) & 0x3Fu), 6);
+                curPkt.cmdType = "VID Cmd";
+                curPkt.address = addr;
+                emitEvent("VID Cmd : Address :0x" + formatHexByte(addr));
+                rawVid = static_cast<std::uint16_t>((rawCmd >> 7u) & 1u);
+                bitIdx = 1;
+                phase = Svi3Phase::VidPayload;
+            } else if (((rawCmd >> 1u) & 1u) != 0u) {
+                // IS_ADR_SEL: 6-bit address at bits [7:2]
+                const std::uint8_t addr = mirrorBits8(static_cast<std::uint8_t>((rawCmd >> 2u) & 0x3Fu), 6);
+                curPkt.cmdType = "ADR_SEL";
+                curPkt.address = addr;
+                curPkt.summary = "ADR_SEL : Address :0x" + formatHexByte(addr);
+                emitEvent(curPkt.summary);
+                phase = Svi3Phase::Crc;
+            } else {
+                const std::uint8_t cmdTypeCode =
+                    mirrorBits8(static_cast<std::uint8_t>((rawCmd >> 2u) & 0x07u), 3);
+                if (cmdTypeCode == 2u) {
+                    curPkt.cmdType = "Write Cmd";
+                    emitEvent("Write Cmd");
+                    phase = Svi3Phase::WritePayload;
+                } else if (cmdTypeCode == 3u) {
+                    curPkt.cmdType = "Read Cmd";
+                    emitEvent("Read Cmd");
+                    phase = Svi3Phase::ReadPayload;
+                } else {
+                    const std::uint8_t cmdVal =
+                        mirrorBits8(static_cast<std::uint8_t>((rawCmd >> 5u) & 0x07u), 3);
+                    curPkt.data = cmdVal;
+                    if (cmdTypeCode == 7u) {
+                        curPkt.cmdType = "Global Command";
+                        emitEvent("Global Command");
+                        std::string desc;
+                        switch (cmdVal) {
+                        case 0u:
+                            desc = "Initialization";
+                            pendingSlaveEnum = true;
+                            break;
+                        case 1u:
+                            desc = "Telemetry Request";
+                            pendingTelemetry = true;
+                            break;
+                        case 2u:
+                            desc = "Enable CRC Verification";
+                            break;
+                        case 3u:
+                            desc = "Disable CRC Verification";
+                            break;
+                        case 6u:
+                            desc = "Return VID/PSI to Default";
+                            break;
+                        case 7u:
+                            desc = "Return All SVI3 Registers to Default";
+                            break;
+                        default:
+                            desc = "Unknown Cmd Value: 0x" + formatHexByte(cmdVal);
+                            break;
+                        }
+                        emitEvent(desc);
+                        curPkt.summary = "Global Command: " + desc;
+                    } else {
+                        curPkt.cmdType = "Unknown Cmd";
+                        if (cmdTypeCode != 1u) {
+                            emitEvent("Unknown Cmd Type: 0x" + formatHexByte(cmdTypeCode));
+                        }
+                        emitEvent("Cmd Value: 0x" + formatHexByte(cmdVal));
+                        curPkt.summary = "Unknown Cmd Type: 0x" + formatHexByte(cmdTypeCode) +
+                                         " , Cmd Value: 0x" + formatHexByte(cmdVal);
+                    }
+                    phase = Svi3Phase::Crc;
+                }
+            }
+            break;
+
+        case Svi3Phase::WritePayload:
+            if (bitIdx < 8) {
+                rawReg = static_cast<std::uint8_t>(
+                    static_cast<unsigned>(rawReg) | (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx)));
+                ++bitIdx;
+            } else {
+                rawData = static_cast<std::uint8_t>(
+                    static_cast<unsigned>(rawData) |
+                    (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx - 8)));
+                if (bitIdx < 15) {
+                    ++bitIdx;
+                } else {
+                    curPkt.regIndex = mirrorBits8(rawReg, 8);
+                    curPkt.data = mirrorBits8(rawData, 8);
+                    curPkt.regName = r8Svi3RegisterName(curPkt.regIndex);
+                    curPkt.summary = "Reg Indx: 0x" + formatHexByte(curPkt.regIndex) +
+                                     " , Data : 0x" + formatHexByte(curPkt.data);
+                    emitEvent(curPkt.summary);
+                    if (!curPkt.regName.empty()) {
+                        emitEvent(curPkt.regName);
+                    }
+                    bitIdx = 0;
+                    phase = Svi3Phase::Crc;
+                }
+            }
+            break;
+
+        case Svi3Phase::ReadPayload:
+            rawReg = static_cast<std::uint8_t>(
+                static_cast<unsigned>(rawReg) | (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx)));
+            if (bitIdx < 7) {
+                ++bitIdx;
+            } else {
+                curPkt.regIndex = mirrorBits8(rawReg, 8);
+                curPkt.regName = r8Svi3RegisterName(curPkt.regIndex);
+                curPkt.summary = "Reg Indx: 0x" + formatHexByte(curPkt.regIndex);
+                emitEvent(curPkt.summary);
+                if (!curPkt.regName.empty()) {
+                    emitEvent(curPkt.regName);
+                }
+                bitIdx = 0;
+                phase = Svi3Phase::Crc;
+            }
+            break;
+
+        case Svi3Phase::VidPayload:
+            rawVid = static_cast<std::uint16_t>(
+                static_cast<unsigned>(rawVid) | (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx)));
+            if (bitIdx < 8) {
+                ++bitIdx;
+            } else {
+                // Full 9-bit VID (0..511), fixing ELF mirror_word 8-bit truncation.
+                curPkt.vid = mirrorBits16(rawVid, 9);
+                const std::string vLine = "Voltage: " + std::to_string(curPkt.vid);
+                emitEvent(vLine);
+                curPkt.summary = "VID Cmd : Address :0x" + formatHexByte(curPkt.address) +
+                                 " , " + vLine;
+                bitIdx = 0;
+                phase = Svi3Phase::Crc;
+            }
+            break;
+
+        case Svi3Phase::Crc:
+            rawCrc = static_cast<std::uint8_t>(
+                static_cast<unsigned>(rawCrc) | (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx)));
+            if (bitIdx < 2) {
+                ++bitIdx;
+            } else {
+                curPkt.crc = mirrorBits8(rawCrc, 3);
+                emitEvent("CRC: 0x" + formatHexByte(curPkt.crc));
+                bitIdx = 0;
+                phase = Svi3Phase::EndPacket;
+            }
+            break;
+
+        case Svi3Phase::EndPacket:
+            rawEnd = static_cast<std::uint8_t>(
+                static_cast<unsigned>(rawEnd) | (static_cast<unsigned>(svd) << static_cast<unsigned>(bitIdx)));
+            if (bitIdx < 1) {
+                ++bitIdx;
+            } else {
+                curPkt.endPacket = mirrorBits8(rawEnd, 2);
+                emitEvent("Endpacket: 0x" + formatHexByte(curPkt.endPacket));
+                res.packets.push_back(curPkt);
+                hasActivePacket = true;
+                bitIdx = 0;
+                if (pendingSlaveEnum) {
+                    sawEnumZero = false;
+                    slaveCount = 0;
+                    phase = Svi3Phase::SlaveEnumWaitStart;
+                } else {
+                    isTelemetryAck = pendingTelemetry;
+                    ackZeroCount = 0;
+                    ackWaitCount = 0;
+                    phase = Svi3Phase::WaitSlaveAck;
+                }
+            }
+            break;
+
+        case Svi3Phase::WaitSlaveAck:
+            if (svt == 0u) {
+                if (ackWaitCount > 50000) {
+                    emitEvent("Ack Timeout");
+                    if (hasActivePacket && !res.packets.empty()) {
+                        res.packets.back().slaveAck = false;
+                        res.packets.back().ackStatus = "Ack Timeout";
+                    }
+                    hasActivePacket = false;
+                    sawStartLow = false;
+                    phase = Svi3Phase::Idle;
+                } else {
+                    ++ackZeroCount;
+                    if (ackZeroCount == 2) {
+                        emitEvent("Slave Ack");
+                        if (hasActivePacket && !res.packets.empty()) {
+                            res.packets.back().slaveAck = true;
+                        }
+                        ackZeroCount = 0;
+                        ackWaitCount = 0;
+                        rawAck = 0;
+                        bitIdx = 0;
+                        phase = Svi3Phase::ReadAckStatus;
+                    }
+                }
+            } else {
+                ackZeroCount = 0;
+                ++ackWaitCount;
+                if (ackWaitCount > 50000) {
+                    emitEvent("Ack Timeout");
+                    if (hasActivePacket && !res.packets.empty()) {
+                        res.packets.back().slaveAck = false;
+                        res.packets.back().ackStatus = "Ack Timeout";
+                    }
+                    hasActivePacket = false;
+                    ackWaitCount = 0;
+                    sawStartLow = false;
+                    phase = Svi3Phase::Idle;
+                }
+            }
+            break;
+
+        case Svi3Phase::ReadAckStatus:
+            rawAck = static_cast<std::uint8_t>(
+                static_cast<unsigned>(rawAck) | (static_cast<unsigned>(svt) << static_cast<unsigned>(bitIdx)));
+            if (bitIdx < 1) {
+                ++bitIdx;
+            } else {
+                const std::uint8_t ackCode = mirrorBits8(rawAck, 2);
+                const char *ackStr = "";
+                bool ackOk = false;
+                switch (ackCode) {
+                case 0u: ackStr = "Incomplete Ack"; ackOk = false; break;
+                case 1u: ackStr = "Completed Ack"; ackOk = true; break;
+                case 2u: ackStr = "Nack Invalid Cmd"; ackOk = false; break;
+                case 3u: ackStr = "Nack Comm Error"; ackOk = false; break;
+                default: break;
+                }
+                if (ackStr[0] != '\0') emitEvent(ackStr);
+                if (hasActivePacket && !res.packets.empty()) {
+                    res.packets.back().slaveAck = ackOk;
+                    res.packets.back().ackStatus = ackStr;
+                }
+                bitIdx = 0;
+                if (isTelemetryAck && ackCode == 1u) {
+                    teleWaitCount = 0;
+                    phase = Svi3Phase::TelemetryWait;
+                } else {
+                    hasActivePacket = false;
+                    sawStartLow = false;
+                    phase = Svi3Phase::Idle;
+                }
+            }
+            break;
+
+        case Svi3Phase::TelemetryWait:
+            ++teleWaitCount;
+            if (teleWaitCount == 9 && svt == 0u) {
+                hasActivePacket = false;
+                sawStartLow = false;
+                phase = Svi3Phase::Idle;
+            } else if (teleWaitCount > 8) {
+                emitEvent("TELE_TIMEOUT");
+                if (hasActivePacket && !res.packets.empty()) {
+                    res.packets.back().ackStatus = "TELE_TIMEOUT";
+                }
+                hasActivePacket = false;
+                sawStartLow = false;
+                phase = Svi3Phase::Idle;
+            }
+            break;
+
+        case Svi3Phase::SlaveEnumWaitStart:
+            if (svt == 0u) {
+                sawEnumZero = true;
+            } else if (sawEnumZero && svt == 1u) {
+                emitEvent("SLAVE_START_PACKET");
+                slaveCount = 0;
+                phase = Svi3Phase::SlaveEnumCount;
+            }
+            break;
+
+        case Svi3Phase::SlaveEnumCount:
+            if (svt == 0u) {
+                ++slaveCount;
+            } else {
+                const std::string sMsg = "Number of Slaves " + std::to_string(slaveCount);
+                emitEvent(sMsg);
+                if (hasActivePacket && !res.packets.empty()) {
+                    res.packets.back().data = static_cast<std::uint8_t>(slaveCount & 0xFF);
+                    res.packets.back().summary = sMsg;
+                }
+                hasActivePacket = false;
+                sawStartLow = false;
+                phase = Svi3Phase::Idle;
+            }
+            break;
+        }
+
         prevSvc = svc;
-    }
-
-    std::size_t pos = 0;
-    while (pos < clkBits.size()) {
-        while (pos < clkBits.size() && clkBits[pos] == 0) ++pos;
-        if (pos + 20u > clkBits.size()) break;
-        dbg << "Start bit\n";
-        ++pos;
-
-        std::uint8_t rawReg = 0;
-        for (int b = 0; b < 8; ++b) {
-            rawReg = static_cast<std::uint8_t>(rawReg | (static_cast<unsigned>(clkBits[pos++]) << b));
-        }
-        std::uint8_t rawData = 0;
-        for (int b = 0; b < 8; ++b) {
-            rawData = static_cast<std::uint8_t>(rawData | (static_cast<unsigned>(clkBits[pos++]) << b));
-        }
-        std::uint8_t rawCrc = 0;
-        for (int b = 0; b < 3; ++b) {
-            rawCrc = static_cast<std::uint8_t>(rawCrc | (static_cast<unsigned>(clkBits[pos++]) << b));
-        }
-
-        R8SviDecodedPacket pkt;
-        pkt.regIndex = mirrorBits8(rawReg, 8);
-        pkt.data = mirrorBits8(rawData, 8);
-        pkt.crc = mirrorBits8(rawCrc, 3);
-        pkt.slaveAck = true;
-
-        std::ostringstream lineOut;
-        lineOut << "Reg Indx: 0x" << formatHexByte(pkt.regIndex)
-                << " , Data : 0x" << formatHexByte(pkt.data);
-        pkt.summary = lineOut.str();
-        res.packets.push_back(pkt);
-
-        dbg << "Slave Ack\n" << pkt.summary << "\nCRC: 0x" << formatHexByte(pkt.crc) << "\nCompleted Ack\n";
-        csv << pkt.summary << ",CRC: 0x" << formatHexByte(pkt.crc) << ",Slave Ack\n";
     }
 
     res.error = 0;
@@ -1362,26 +1889,32 @@ R8SerialSviResult r8DecodeSviCsv(const std::string &decodeCsvContent) {
     return res;
 }
 
-R8SerialSlewResult r8DecodeSlewRateBytes(const std::vector<std::uint8_t> &rawBytes) {
+R8SerialSlewResult r8DecodeSlewRateBytes(const std::vector<std::uint8_t> &rawBytes,
+                                        bool dropTrailingWord) {
     R8SerialSlewResult res;
     res.plotTitle = "Slew Rate";
     res.xAxisLabel = "Time in ns";
     res.yAxisLabel = "Voltage";
 
-    if (rawBytes.size() < 2u) {
+    const std::size_t minBytes = dropTrailingWord ? 4u : 2u;
+    if (rawBytes.size() < minBytes) {
         res.error = -ENODATA;
-        res.detail = "Insufficient slew-rate samples (< 2 bytes)";
+        res.detail = dropTrailingWord
+                         ? "Insufficient slew-rate samples (< 4 bytes with trailing word)"
+                         : "Insufficient slew-rate samples (< 2 bytes)";
         return res;
     }
 
-    const std::size_t pairCount = rawBytes.size() / 2u;
+    const std::size_t usableBytes = dropTrailingWord ? (rawBytes.size() - 2u) : rawBytes.size();
+    const std::size_t pairCount = usableBytes / 2u;
     res.samples.reserve(pairCount);
     double timeNs = 0.0;
     for (std::size_t i = 0; i < pairCount; ++i) {
         timeNs += R8SerialSlewStepNs;
         const std::uint16_t lo = rawBytes[i * 2u];
         const std::uint16_t hi = rawBytes[i * 2u + 1u];
-        const std::uint16_t val16 = static_cast<std::uint16_t>(lo | (hi << 8));
+        const std::uint16_t val16 = static_cast<std::uint16_t>(
+            static_cast<unsigned>(lo) | (static_cast<unsigned>(hi) << 8u));
         R8SlewRateSample pt;
         pt.timeNs = timeNs;
         pt.rawCode = static_cast<double>(val16);
@@ -1566,6 +2099,16 @@ bool r8WheaParseSystemTime(const std::string &line, R8WheaTimestamp &out) {
     return true;
 }
 
+bool r8WheaIsAfter(const R8WheaTimestamp &a, const R8WheaTimestamp &b) {
+    if (!a.valid || !b.valid) return false;
+    if (a.year != b.year) return a.year > b.year;
+    if (a.month != b.month) return a.month > b.month;
+    if (a.day != b.day) return a.day > b.day;
+    if (a.hour != b.hour) return a.hour > b.hour;
+    if (a.minute != b.minute) return a.minute > b.minute;
+    return a.second > b.second;
+}
+
 bool r8WheaIsAfterOrEqual(const R8WheaTimestamp &a, const R8WheaTimestamp &b) {
     if (!a.valid || !b.valid) return false;
     if (a.year != b.year) return a.year > b.year;
@@ -1673,31 +2216,34 @@ R8WheaReport R8WheaMonitorController::parseLines(const std::vector<std::string> 
 
         R8WheaTimestamp ts;
         std::uint32_t apicId = 0;
-        std::uint32_t pid = 0;
-        if (!r8WheaParseSystemTime(line, ts) || !extractApicId(line, apicId) ||
-            !extractProcessId(line, pid)) {
+        if (!r8WheaParseSystemTime(line, ts) || !extractApicId(line, apicId)) {
             ++rep.malformedRecordsSkipped;
             continue;
         }
+        std::uint32_t pid = 0;
+        const bool hasPid = extractProcessId(line, pid);
 
         R8WheaEventRecord rec;
         rec.timestamp = ts;
         rec.apicId = apicId;
-        rec.pid = pid;
+        rec.pid = hasPid ? pid : 0u;
         rec.threadId = -1;
         if (resolver) {
             int tid = -1;
             if (resolver->resolveApicToThread(apicId, tid) == 0) rec.threadId = tid;
-            std::string pname;
-            if (resolver->resolvePidToName(pid, pname) == 0 && !pname.empty()) {
-                rec.processName = pname;
+            if (hasPid) {
+                std::string pname;
+                if (resolver->resolvePidToName(pid, pname) == 0 && !pname.empty()) {
+                    rec.processName = pname;
+                }
             }
         }
         if (rec.processName.empty()) {
-            rec.processName = "Unknown (" + std::to_string(pid) + ")";
+            rec.processName = hasPid ? ("Unknown (" + std::to_string(pid) + ")") : "Unknown";
         }
 
-        if (r8WheaIsAfterOrEqual(ts, rep.bootTimestamp)) {
+        // Exact ELF whea_monitor::is_it_new() strict '>' boot boundary.
+        if (r8WheaIsAfter(ts, rep.bootTimestamp)) {
             postAll.push_back(rec);
         } else {
             preAll.push_back(rec);
@@ -1705,28 +2251,24 @@ R8WheaReport R8WheaMonitorController::parseLines(const std::vector<std::string> 
     }
 
     rep.totalRecentBootErrors = postAll.size();
-    const std::size_t recentStart = (postAll.size() > 10u) ? (postAll.size() - 10u) : 0u;
-    for (std::size_t i = recentStart; i < postAll.size(); ++i) {
-        rep.recentBoot.push_back(postAll[i]);
+    // Exact ELF backwards scan order: newest-first (up to 10 recentBoot, up to 3 deduped previousBoot).
+    for (std::size_t idx = postAll.size(); idx > 0u && rep.recentBoot.size() < 10u; --idx) {
+        rep.recentBoot.push_back(postAll[idx - 1u]);
     }
 
-    std::vector<R8WheaEventRecord> preDedup;
-    for (std::size_t i = 0; i < preAll.size(); ++i) {
-        const std::string key = preAll[i].timestamp.dateStr + "T" + preAll[i].timestamp.timeStr;
+    for (std::size_t idx = preAll.size(); idx > 0u && rep.previousBoot.size() < 3u; --idx) {
+        const R8WheaEventRecord &cand = preAll[idx - 1u];
+        const std::string key = cand.timestamp.dateStr + "T" + cand.timestamp.timeStr;
         bool dup = false;
-        for (std::size_t j = 0; j < preDedup.size(); ++j) {
+        for (std::size_t j = 0; j < rep.previousBoot.size(); ++j) {
             const std::string prevKey =
-                preDedup[j].timestamp.dateStr + "T" + preDedup[j].timestamp.timeStr;
+                rep.previousBoot[j].timestamp.dateStr + "T" + rep.previousBoot[j].timestamp.timeStr;
             if (prevKey == key) {
                 dup = true;
                 break;
             }
         }
-        if (!dup) preDedup.push_back(preAll[i]);
-    }
-    const std::size_t preStart = (preDedup.size() > 3u) ? (preDedup.size() - 3u) : 0u;
-    for (std::size_t i = preStart; i < preDedup.size(); ++i) {
-        rep.previousBoot.push_back(preDedup[i]);
+        if (!dup) rep.previousBoot.push_back(cand);
     }
 
     rep.status = "ok";
@@ -1905,6 +2447,9 @@ R8ForceSensorRgb r8ForceSensorWarmthColor(R8ForceSensorProtocol protocol, int pe
         } else {
             h = 60.0 * (((r - g) / delta) + 4.0);
         }
+        // Qt 5.15 QColor::toHsv() quantizes hue to centidegrees [0..35999].
+        const int hue100 = static_cast<int>(std::floor(h * 100.0 + 0.5)) % 36000;
+        h = static_cast<double>(hue100 < 0 ? hue100 + 36000 : hue100) / 100.0;
     }
 
     int s16 = static_cast<int>(std::floor(s * 65535.0 + 0.5));
@@ -2554,8 +3099,10 @@ int r8Vrm192cDecodeExponent(std::uint8_t voutMode) {
 }
 
 int r8Vrm192cDecodeLinear16Mv(std::uint16_t raw, int exponent) {
-    const double mv = static_cast<double>(raw) * std::ldexp(1.0, exponent) * 1000.0;
-    return static_cast<int>(std::floor(mv + 0.5));
+    // Exact ELF vrm192c::rd_vmin/rd_vmax float32 cvttss2si truncation (R10 D-01).
+    const float scale = static_cast<float>(std::ldexp(1.0, exponent));
+    const float mv = static_cast<float>(raw) * scale * 1000.0f;
+    return static_cast<int>(mv);
 }
 
 std::uint16_t r8Vrm192cEncodeLinear16Mv(int mv, int exponent) {

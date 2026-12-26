@@ -439,7 +439,9 @@ void R9D13GuiTest::testMasterInitAndWriteGate() {
         const std::uint8_t op = tx[4];
         if (op == R8I3cMasterController::kOpUpdateStatus) {
             std::vector<std::uint8_t> p(8u, 0u);
-            p[0] = 0x07u; // txComplete | ack | rxReady
+            p[0] = 0x05u; // D13-G-01: bit0=ack, bit2=parError
+            p[1] = 0x22u; p[2] = 0x01u; // readBytes = 0x0122
+            p[4] = 0x03u; // interruptBytes = 3
             p[5] = 1u;    // staticSlaveCount
             p[6] = 2u;    // dynamicSlaveCount -> 0x10, 0x12
             rx = makeArbFrame(op, 0u, 8u, 0u, p);
@@ -454,9 +456,12 @@ void R9D13GuiTest::testMasterInitAndWriteGate() {
             return true;
         }
         if (op == R8I3cMasterController::kOpGetBusChar) {
+            // D13-G-02: p[2..3]=maxWrLen/maxRdLen, p[4..5]=staticStart<<1 / staticEnd<<1
             std::vector<std::uint8_t> p(10u, 0u);
-            p[2] = 0x10u; // static start
-            p[3] = 0x60u; // static end
+            p[2] = 0x40u; // maxWrLen = 64
+            p[3] = 0x80u; // maxRdLen = 128
+            p[4] = 0x20u; // static start << 1 (0x10)
+            p[5] = 0xC0u; // static end << 1 (0x60)
             p[6] = 0x12u; // policies
             p[7] = 0x07u; // bcr
             p[8] = 0x13u; // dcr
@@ -505,9 +510,18 @@ void R9D13GuiTest::testMasterInitAndWriteGate() {
     // 2. Read-only queries succeed WITHOUT triggering confirmHook!
     const int confirmsBeforeRo = confirmCount;
     QCOMPARE(panel.runMasterGetBusChar(), 0);
+    QCOMPARE(panel.lastMasterBusChar().maxWrLen, static_cast<std::uint16_t>(0x40u));
+    QCOMPARE(panel.lastMasterBusChar().maxRdLen, static_cast<std::uint16_t>(0x80u));
     QCOMPARE(panel.lastMasterBusChar().staticAddrStart, static_cast<std::uint8_t>(0x10u));
+    QCOMPARE(panel.lastMasterBusChar().staticAddrEnd, static_cast<std::uint8_t>(0x60u));
     QCOMPARE(panel.lastMasterBusChar().dcr, 0x13u);
     QCOMPARE(panel.runMasterUpdateStatus(), 0);
+    QVERIFY(panel.lastMasterStatus().ack);
+    QVERIFY(!panel.lastMasterStatus().slaveStopPrematurely);
+    QVERIFY(panel.lastMasterStatus().parError);
+    QVERIFY(!panel.lastMasterStatus().crcError);
+    QCOMPARE(panel.lastMasterStatus().readBytes, static_cast<std::uint16_t>(0x0122u));
+    QCOMPARE(panel.lastMasterStatus().interruptBytes, static_cast<std::uint8_t>(0x03u));
     QCOMPARE(panel.lastMasterStatus().dynamicSlaveCount, static_cast<std::uint8_t>(2u));
     QCOMPARE(panel.runMasterStaticScan(), 0);
     QCOMPARE(panel.runMasterI3cScan(), 0);
@@ -606,16 +620,45 @@ void R9D13GuiTest::testMasterTxAndCccLiveAndOffline() {
     QCOMPARE(uart->sentFrames.back()[9], static_cast<std::uint8_t>(1u));
     QCOMPARE(uart->sentFrames.back()[10], static_cast<std::uint8_t>(0x5Au));
 
-    // 5. Mode 8 HDR-DDR Read (S10-B4 fix verified!) -> populates Master Rd grid!
+    // 5. Mode 8 HDR-DDR Read (S10-B4 + D13-G-09 preview/exec parity!) -> populates Master Rd grid!
     panel.findChild<QComboBox *>(QStringLiteral("r9D13MasterModeCombo"))->setCurrentIndex(8);
+    panel.findChild<QLineEdit *>(QStringLiteral("r9D13MasterCmdEdit"))->setText(QStringLiteral("07"));
     panel.findChild<QSpinBox *>(QStringLiteral("r9D13MasterRdLenSpin"))->setValue(4);
+    const QString ddrPreview = panel.previewMasterTxFrame();
+    QVERIFY(ddrPreview.startsWith(QStringLiteral("61 72 62 69 05 01 04 20 87"))); // cmd|0x80 at ccc & payload[0]
     QCOMPARE(panel.executeMasterTx(), 0);
     QCOMPARE(uart->sentFrames.back()[4], static_cast<std::uint8_t>(R8I3cMasterController::kOpHdrDdrRead));
+    QCOMPARE(panel.findChild<QLineEdit *>(QStringLiteral("r9D13MasterFramePreviewEdit"))->text(), ddrPreview);
     const std::vector<std::uint8_t> rdBytes = panel.registerGrid(R9D13I3cSuitePanel::GridMasterRd).dumpBytes();
     QCOMPARE(rdBytes[0], static_cast<std::uint8_t>(0x12u));
     QCOMPARE(rdBytes[1], static_cast<std::uint8_t>(0x34u));
     QCOMPARE(rdBytes[2], static_cast<std::uint8_t>(0xABu));
     QCOMPARE(rdBytes[3], static_cast<std::uint8_t>(0xCDu));
+
+    // 5b. D13-G-09 preview parity for Mode 1 (0x17), Mode 15 SMBus Block Write (count byte), Mode 19 (GETACCMST 0x91)
+    panel.findChild<QComboBox *>(QStringLiteral("r9D13MasterModeCombo"))->setCurrentIndex(1);
+    QVERIFY(panel.previewMasterTxFrame().startsWith(QStringLiteral("61 72 62 69 17")));
+    panel.findChild<QComboBox *>(QStringLiteral("r9D13MasterModeCombo"))->setCurrentIndex(15);
+    panel.findChild<QSpinBox *>(QStringLiteral("r9D13MasterRdLenSpin"))->setValue(0);
+    panel.findChild<QLineEdit *>(QStringLiteral("r9D13MasterCmdEdit"))->setText(QStringLiteral("09"));
+    panel.findChild<QLineEdit *>(QStringLiteral("r9D13MasterWrPayloadEdit"))->setText(QStringLiteral("AA BB"));
+    // opcode 0x0A, wrLen=4, rdLen=0, addr=0x20, ..., payload[0]=0x09, payload[1]=0x02 (count!), AA, BB
+    QVERIFY(panel.previewMasterTxFrame().startsWith(QStringLiteral("61 72 62 69 0A 04 00 20 00 00 00 09 02 AA BB")));
+
+    // 5c. D13-G-05 Role Handover Mode 19: bad parity rejects 0x23; valid odd parity sends 0x91 then 0x23!
+    panel.findChild<QComboBox *>(QStringLiteral("r9D13MasterModeCombo"))->setCurrentIndex(19);
+    panel.findChild<QLineEdit *>(QStringLiteral("r9D13MasterAddrEdit"))->setText(QStringLiteral("11")); // odd parity = 0x23
+    QVERIFY(panel.previewMasterTxFrame().startsWith(QStringLiteral("61 72 62 69 03 00 01 22 91")));
+    const std::size_t sendsBeforeBadParity = uart->sentFrames.size();
+    uart->pushRxFrame(makeArbFrame(R8I3cMasterController::kOpDirectCccRead, 0u, 1u, 0x22u, {0x22u})); // bad parity!
+    QVERIFY(panel.executeMasterTx() < 0);
+    QCOMPARE(uart->sentFrames.size(), sendsBeforeBadParity + 1u); // ONLY 0x91 sent; NO 0x23!
+    QCOMPARE(uart->sentFrames.back()[4], static_cast<std::uint8_t>(R8I3cMasterController::kOpDirectCccRead));
+
+    uart->pushRxFrame(makeArbFrame(R8I3cMasterController::kOpDirectCccRead, 0u, 1u, 0x22u, {0x23u})); // valid odd parity!
+    QCOMPARE(panel.executeMasterTx(), 0);
+    QCOMPARE(uart->sentFrames.back()[4], static_cast<std::uint8_t>(R8I3cMasterController::kOpRoleHandover));
+    QCOMPARE(panel.wizardSession()->kind(), R8I3cWizardKind::SlaveOnly);
 
     // 6. Switch transport to Linux I2C-Dev -> gated writeByte & readByte enforce 8-bit shifted address!
     panel.findChild<QComboBox *>(QStringLiteral("r9D13MasterTransportCombo"))->setCurrentIndex(1);
@@ -844,12 +887,13 @@ void R9D13GuiTest::testDecodersOfflineCaptureAndClose() {
     ctx.suppressDialogs = true;
     R9D13I3cSuitePanel panel(ctx);
 
-    // 1. Error mask decode: SafeHardwareWrite vs FaithfulElfReplay (S10-B7)
+    // 1. Error mask decode: SafeHardwareWrite vs FaithfulElfReplay (S10-B7 / D13-G-06)
     panel.setProtocolMode(R84S10Mode::SafeHardwareWrite);
     QVERIFY(panel.decodeErrorMaskHex(QStringLiteral("0x00200010")));
     QCOMPARE(static_cast<int>(panel.lastErrorDecode().messages.size()), 2);
     QCOMPARE(QString::fromStdString(panel.lastErrorDecode().messages[0]), QStringLiteral("Ill Format CCC"));
     QCOMPARE(QString::fromStdString(panel.lastErrorDecode().messages[1]), QStringLiteral("I3C Not Allowed"));
+    QVERIFY(QString::fromStdString(panel.lastErrorDecode().combinedLog).startsWith(QStringLiteral("I3C Error ")));
     QVERIFY(!panel.lastErrorDecode().legacyMultiBitFanoutWitnessed);
     QVERIFY(!panel.lastErrorDecode().legacyNonNulBleedWitnessed);
 
@@ -858,7 +902,7 @@ void R9D13GuiTest::testDecodersOfflineCaptureAndClose() {
     QVERIFY(panel.lastErrorDecode().legacyMultiBitFanoutWitnessed);
     QVERIFY(panel.lastErrorDecode().legacyNonNulBleedWitnessed);
 
-    // 2. ENTDAA decode (both 18-byte payload and 64-byte frame; Safe vs Faithful)
+    // 2. ENTDAA decode (both 18-byte payload and 64-byte frame; Safe vs Faithful D13-G-06 clobber witness)
     panel.setProtocolMode(R84S10Mode::SafeHardwareWrite);
     // 18 bytes [11..28]: speed=1, ibiReq=1, ibiPay=1, off=0, virt=0, adv=1, role=0, pad=0,
     //                    dcr=0x13 00 00 00, mipiMid=0x04 01, idtsel=0, partId=0x34 12, mipiId=0x02
@@ -867,13 +911,34 @@ void R9D13GuiTest::testDecodersOfflineCaptureAndClose() {
     QCOMPARE(panel.lastEntdaaDecode().dcr, 0x13u);
     QCOMPARE(panel.lastEntdaaDecode().mipiMid, static_cast<std::uint16_t>(0x0104u));
     QCOMPARE(panel.lastEntdaaDecode().partId, static_cast<std::uint16_t>(0x1234u));
+    QVERIFY(!panel.lastEntdaaDecode().legacyEntdaaBcrDcrClobberedWitnessed);
     QVERIFY(!panel.lastEntdaaDecode().legacyVClamp2BleedWitnessed);
     QCOMPARE(panel.entdaaTable()->rowCount(), 13);
 
     panel.setProtocolMode(R84S10Mode::FaithfulElfReplay);
     QVERIFY(panel.decodeEntdaaHex(
         QStringLiteral("01 01 01 00 00 01 00 00 13 00 00 00 04 01 00 34 12 02")));
+    QVERIFY(panel.lastEntdaaDecode().legacyEntdaaBcrDcrClobberedWitnessed);
     QVERIFY(panel.lastEntdaaDecode().legacyVClamp2BleedWitnessed);
+    QVERIFY(QString::fromStdString(panel.lastEntdaaDecode().formattedLog).startsWith(QStringLiteral("PID MIPIMID ")));
+
+    // 2b. W-03: runtime OCTOOL_SUPPRESS_DIALOGS env var must suppress all 3 QFileDialog sites
+    // even if setSuppressDialogs(false) was called!
+    {
+        const bool hadEnv = qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+        const QByteArray oldEnv = hadEnv ? qgetenv("OCTOOL_SUPPRESS_DIALOGS") : QByteArray();
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        panel.setSuppressDialogs(false);
+        QVERIFY(!panel.importGridFromCsvFile(QString()));
+        QCOMPARE(panel.lastError(), -EINVAL);
+        QVERIFY(!panel.importGridFromJsonFile(QString()));
+        QCOMPARE(panel.lastError(), -EINVAL);
+        QVERIFY(!panel.loadOfflineCaptureFile(QString()));
+        QCOMPARE(panel.lastError(), -EINVAL);
+        panel.setSuppressDialogs(true);
+        if (hadEnv) qputenv("OCTOOL_SUPPRESS_DIALOGS", oldEnv);
+        else qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+    }
 
     // 3. Raw 64-byte non-NUL "mes" frame decode (S10-B6 bounded <=60 B)
     panel.setProtocolMode(R84S10Mode::SafeHardwareWrite);

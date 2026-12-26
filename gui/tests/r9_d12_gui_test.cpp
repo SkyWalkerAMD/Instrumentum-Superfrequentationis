@@ -340,8 +340,8 @@ private slots:
         R9D12DbQueryPanel panel(ctx);
         panel.resize(960, 720);
         panel.show();
-        QVERIFY(QTest::qWaitForWindowExposed(&panel, 1000) ||
-                QGuiApplication::platformName() == QStringLiteral("offscreen"));
+        QVERIFY(QGuiApplication::platformName() == QStringLiteral("offscreen") ||
+                QTest::qWaitForWindowExposed(&panel, 1000));
 
         // 1. DieSense empty defaults (Branch 2, Safe poly4 vs Replay halving witness S08-B2)
         panel.findChild<QLineEdit *>(QStringLiteral("r9D12DieSenseFreqEdit"))->clear();
@@ -478,7 +478,7 @@ private slots:
         auto bus = std::make_shared<GuiMockLowLevelBus>();
         auto ec = std::make_shared<GuiMockEc>();
         ec->setByte(0u, 0x45u, 0x99u); // Bank 0 poison byte (MUST NOT be read!)
-        ec->setByte(1u, 0x45u, 0x45u); // Real ELF _Z11get_ecram45v: Bank 1, offset 0x45 (matches ENCORE)
+        ec->setByte(1u, 0x45u, 0x10u); // Real ELF _Z11get_ecram45v: Bank 1, offset 0x45 (0x10 = 10980XE!)
         const R9PanelLiveContext ctx = makeMockContext(bus, ec, nullptr, nullptr);
 
         R9D12DbQueryPanel panel(ctx);
@@ -504,11 +504,13 @@ private slots:
         QCOMPARE(static_cast<int>(vf.vfPoints.size()), 15);
         QCOMPARE(panel.curveWidget()->seriesCount(), 1);
 
-        // 3. X2999 Mode 0 Predict generates vid.csv
+        // 3. X2999 Mode 0 Predict generates newline-delimited vid.csv (D12-H3)
         const R84HedtX2999Result m0 = panel.runHedtX2999(R84HedtX2999Mode::Predict);
         QCOMPARE(m0.status.error, 0);
         QVERIFY(m0.vidCsvWritten);
         QVERIFY(!panel.lastGeneratedVidCsv().isEmpty());
+        QVERIFY(panel.lastGeneratedVidCsv().contains(QLatin1Char('\n')));
+        QVERIFY(!panel.lastGeneratedVidCsv().contains(QLatin1Char(',')));
 
         // 4. X2999 Mode 1 ReadAndSet: blocked when unarmed checkbox!
         auto *liveCheck = panel.findChild<QCheckBox *>(QStringLiteral("r9D12DbLiveModeCheck"));
@@ -528,21 +530,32 @@ private slots:
         QCOMPARE(m1Declined.status.error, -ECANCELED);
         QCOMPARE(static_cast<int>(bus->msrWrites_.size()), 0);
 
-        // Armed + confirmation accepted -> writes MSR 0x1AD, 0x1AE, 0x150!
+        // Armed + confirmation accepted -> D12-C1 writes tiered MSR 0x1AD & shifted AVX2 (<<5) MSR 0x150 (NO 0x1AE!)
         panel.setConfirmHook([](const QString &, const QString &) { return true; });
         const R84HedtX2999Result m1Applied = panel.runHedtX2999(R84HedtX2999Mode::ReadAndSet);
         QCOMPARE(m1Applied.status.error, 0);
-        QVERIFY(m1Applied.wroteMsr1Ad && m1Applied.wroteMsr1Ae);
-        QCOMPARE(m1Applied.hwWritesPerformed, 3u);
-        QCOMPARE(static_cast<unsigned>(bus->msrWrites_.size()), 3u);
+        QVERIFY(m1Applied.wroteMsr1Ad && !m1Applied.wroteMsr1Ae);
+        QCOMPARE(m1Applied.hwWritesPerformed, 2u);
+        QCOMPARE(static_cast<unsigned>(bus->msrWrites_.size()), 2u);
+        QCOMPARE(bus->msrWrites_[1].reg, static_cast<std::uint32_t>(0x150u));
+        QCOMPARE(bus->msrWrites_[1].value >> 32u, static_cast<std::uint64_t>(0x8000001bu));
+        QCOMPARE(bus->msrWrites_[1].value & 0xffffffffu,
+                 static_cast<std::uint64_t>((m1Applied.predictedAvxOffset & 0x1f) << 5u));
 
-        // 5. X2999 Mode 2 CheckBios reads live EC bank 1 offset 0x45 cleanly & fails closed on EC error
+        // 5. X2999 Mode 2 CheckBios reads live EC bank 1 offset 0x45 & checks D12-C3 CPU brand SKU table!
         panel.findChild<QLineEdit *>(QStringLiteral("r9D12HedtMoboEdit"))->setText(
             QStringLiteral("ROG RAMPAGE VI EXTREME ENCORE"));
         const R84HedtX2999Result m2Ok = panel.runHedtX2999(R84HedtX2999Mode::CheckBios);
         QCOMPARE(m2Ok.status.error, 0);
         QVERIFY(m2Ok.biosEcRam45Match);
         QVERIFY(ec->readCalls_ >= 1u);
+
+        // D12-C3: Switching CPU brand to 7980XE expects 0x07 -> mismatches 0x10 until EC matches 0x07
+        panel.findChild<QLineEdit *>(QStringLiteral("r9D12HedtBrandEdit"))->setText(
+            QStringLiteral("Intel Core i9-7980XE"));
+        QVERIFY(!panel.runHedtX2999(R84HedtX2999Mode::CheckBios).biosEcRam45Match);
+        ec->setByte(1u, 0x45u, 0x07u);
+        QVERIFY(panel.runHedtX2999(R84HedtX2999Mode::CheckBios).biosEcRam45Match);
 
         // Live EC read error MUST fail closed (NOT fall back to stale UI text!)
         ec->failReadErr_ = -EIO;
@@ -551,18 +564,28 @@ private slots:
         QVERIFY(!m2Err.biosEcRam45Match);
         ec->failReadErr_ = 0;
 
-        // 6. Local HEDT_EQ CSV directory loader
+        // 6. Local HEDT_EQ CSV directory loader (D12-C2 q[7]=freq, q[11]=worstVid)
         QTemporaryDir tmpDir;
         QVERIFY(tmpDir.isValid());
         {
             QFile f(tmpDir.filePath(QStringLiteral("V.csv")));
             QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
             f.write("10000\n-10000\n10000\n-10000\n10000\n-10000\n"
-                    "0\n0\n0\n0\n0\n0\n0\n0\n0\n0.25\n0\n0\n0\n0\n0.10\n0\n0\n0\n");
+                    "0\n0.25\n0\n0\n0\n0.10\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n");
         }
         QVERIFY(panel.loadHedtCsvDirectory(tmpDir.path()));
         panel.clearHedtDisplays();
         QCOMPARE(panel.resultsTable()->rowCount(), 0);
+
+        // W-03: OCTOOL_SUPPRESS_DIALOGS env var suppresses QFileDialog even with setSuppressDialogs(false)
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        panel.setSuppressDialogs(false);
+        panel.findChild<QPushButton *>(QStringLiteral("r9D12DbLoadDatasetBtn"))->click();
+        QVERIFY(panel.statusText().contains(QStringLiteral("suppressed")));
+        panel.findChild<QPushButton *>(QStringLiteral("r9D12DbLoadHedtDirBtn"))->click();
+        QVERIFY(panel.statusText().contains(QStringLiteral("suppressed")));
+        panel.setSuppressDialogs(true);
+        qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
     }
 
     void dbQueryIntelClientGuardGatedLiveAndDatasetExport() {
@@ -821,6 +844,14 @@ private slots:
         QVERIFY(tmpDir.isValid());
         QVERIFY(offPanel.exportResultsCsv(tmpDir.filePath(QStringLiteral("bt.csv"))));
         QVERIFY(offPanel.exportResultsJson(tmpDir.filePath(QStringLiteral("bt.json"))));
+
+        // W-03: OCTOOL_SUPPRESS_DIALOGS suppresses BT Load JSON dialog
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        offPanel.setSuppressDialogs(false);
+        offPanel.findChild<QPushButton *>(QStringLiteral("r9D12BtLoadJsonBtn"))->click();
+        QVERIFY(offPanel.statusText().contains(QStringLiteral("suppressed")));
+        offPanel.setSuppressDialogs(true);
+        qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
         offPanel.close();
     }
 };

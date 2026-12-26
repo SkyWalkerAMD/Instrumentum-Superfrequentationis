@@ -22,21 +22,22 @@ octool::core::PanelActionTable r8UnportedActions();
 // Body 1: arc_pm0 (ARC Monitor -- IGCL Telemetry Model)
 // ===========================================================================
 enum class R8ArcMemoryType {
-    Ddr = 0,
-    Ddr3,
-    Ddr4,
-    Ddr5,
-    Lpddr,
-    Lpddr3,
-    Lpddr4,
-    Lpddr5,
-    Gddr4,
-    Gddr5,
-    Gddr5x,
-    Gddr6,
-    Gddr6x,
-    Gddr7,
-    Unknown
+    Hbm = 0,
+    Ddr = 1,
+    Ddr3 = 2,
+    Ddr4 = 3,
+    Ddr5 = 4,
+    Lpddr = 5,
+    Lpddr3 = 6,
+    Lpddr4 = 7,
+    Lpddr5 = 8,
+    Gddr4 = 9,
+    Gddr5 = 10,
+    Gddr5x = 11,
+    Gddr6 = 12,
+    Gddr6x = 13,
+    Gddr7 = 14,
+    Unknown = 15
 };
 
 const char *r8ArcMemoryTypeName(R8ArcMemoryType type);
@@ -58,7 +59,9 @@ struct R8ArcPowerTelemetry {
     double vramVoltageV = 0.0;
     double gpuFreqMhz = 0.0;
     double vramFreqMts = 0.0;
+    std::uint32_t vramFreqUnit = 2u;     // IGCL units: 1 = "GT/s", 2 = "MT/s"
     double vramEffFreqMts = 0.0;
+    std::uint32_t vramEffFreqUnit = 2u;  // IGCL units: 1 = "GT/s", 2 = "MT/s"
     double gpuTempC = 0.0;
     double vramTempC = 0.0;
     double gpuActivityPct = 0.0;
@@ -76,16 +79,26 @@ struct R8ArcFrequencyDomain {
     double requestedMhz;
     double tdpMhz;
     double minMhz;
-    double controlMhz;
+    double controlMhz;      // Legacy numeric field (kept for compatibility)
     double rangeMinMhz;
     std::uint64_t throttleReasons;
+    bool canControl;        // IGCL ctl_freq_properties_t::canControl ("Yes"/"No")
+    double effFreqMhz;
+    double maxMhz;
+    std::uint64_t throttleTime;
+    double voltage;
+    double rangeMaxMhz;
     R8ArcFrequencyDomain(const std::string &h = std::string(), bool avail = true,
                          double cur = 0.0, double req = 0.0, double tdp = 0.0,
                          double mn = 0.0, double ctl = 0.0, double rmn = 0.0,
-                         std::uint64_t thr = 0)
+                         std::uint64_t thr = 0,
+                         bool canCtl = false, double eff = 0.0, double mx = 0.0,
+                         std::uint64_t ttime = 0, double volt = 0.0, double rmx = 0.0)
         : handleName(h), available(avail), currentMhz(cur), requestedMhz(req),
           tdpMhz(tdp), minMhz(mn), controlMhz(ctl), rangeMinMhz(rmn),
-          throttleReasons(thr) {}
+          throttleReasons(thr),
+          canControl(canCtl || (ctl != 0.0)), effFreqMhz(eff), maxMhz(mx),
+          throttleTime(ttime), voltage(volt), rangeMaxMhz(rmx) {}
 };
 
 struct R8ArcMemoryModule {
@@ -115,9 +128,20 @@ struct R8ArcPowerDomain {
     bool available;
     double minPowerLimitMw;
     double pl1Mw;
+    double maxPowerLimitMw;
+    double pl1Tau;
+    bool pl2Enabled;
+    double pl2Mw;
+    double pl4AcMw;
+    double pl4DcMw;
     R8ArcPowerDomain(const std::string &h = std::string(), bool avail = true,
-                     double minMw = 0.0, double pl1 = 0.0)
-        : handleName(h), available(avail), minPowerLimitMw(minMw), pl1Mw(pl1) {}
+                     double minMw = 0.0, double pl1 = 0.0,
+                     double maxMw = 0.0, double tau = 0.0,
+                     bool pl2En = false, double pl2 = 0.0,
+                     double pl4Ac = 0.0, double pl4Dc = 0.0)
+        : handleName(h), available(avail), minPowerLimitMw(minMw), pl1Mw(pl1),
+          maxPowerLimitMw(maxMw), pl1Tau(tau), pl2Enabled(pl2En),
+          pl2Mw(pl2), pl4AcMw(pl4Ac), pl4DcMw(pl4Dc) {}
 };
 
 struct R8ArcTempSensor {
@@ -136,6 +160,17 @@ struct R8ArcFanSensor {
         : name(n), available(avail), rpm(r) {}
 };
 
+struct R8ArcPciInfo {
+    bool available = false;
+    std::uint32_t domain = 0;
+    int maxGen = 0;
+    int maxWidth = 0;
+    double maxBwGibs = 0.0;
+    int currentGen = 0;
+    int currentWidth = 0;
+    double currentMaxBwGibs = 0.0;
+};
+
 struct R8ArcTelemetrySnapshot {
     R8ArcPowerTelemetry power;
     std::vector<R8ArcFrequencyDomain> frequencies;
@@ -144,6 +179,7 @@ struct R8ArcTelemetrySnapshot {
     std::vector<R8ArcPowerDomain> powerDomains;
     std::vector<R8ArcTempSensor> temperatures;
     std::vector<R8ArcFanSensor> fans;
+    R8ArcPciInfo pci;
 };
 
 class R8IgclBackend {
@@ -330,6 +366,8 @@ public:
     bool realtimeTelemetryEnabled() const { return realtimeTelemetry_; }
     bool cryoEnabled() const { return cryoEnabled_; }
     bool unregulatedActive() const { return unregulated_; }
+    R8CryoCrcMode crcMode() const { return crcMode_; }
+    bool verifyRxCrc() const { return verifyRxCrc_; }
 
     int sendCommand(R8CryoCmd cmd, std::uint32_t txPayload, std::uint32_t &rxPayloadOut);
     int pollHeartbeat(std::uint32_t &bitsOut, std::array<bool, 18> &flagsOut);
@@ -474,11 +512,19 @@ struct R8SerialRecordResult {
     std::string dialogMessage; // "record.csv Saved!"
 };
 
+const char *r8Svi3RegisterName(std::uint8_t regIndex);
+
 struct R8SviDecodedPacket {
+    std::string cmdType;    // "VID Cmd", "ADR_SEL", "Write Cmd", "Read Cmd", "Global Command", "Unknown Cmd"
+    std::uint8_t address = 0;
+    std::uint16_t vid = 0;  // Full 9-bit SVI3 VID (0..511), fixing ELF 8-bit truncation
     std::uint8_t regIndex = 0;
+    std::string regName;
     std::uint8_t data = 0;
     std::uint8_t crc = 0;
+    std::uint8_t endPacket = 0;
     bool slaveAck = false;
+    std::string ackStatus;  // "Completed Ack", "Incomplete Ack", "Nack Invalid Cmd", "Nack Comm Error", "Ack Timeout", "TELE_TIMEOUT", or ""
     std::string summary;
 };
 
@@ -506,7 +552,11 @@ struct R8SerialSlewResult {
 };
 
 R8SerialSviResult r8DecodeSviCsv(const std::string &decodeCsvContent);
-R8SerialSlewResult r8DecodeSlewRateBytes(const std::vector<std::uint8_t> &rawBytes);
+// Note: ELF serial_mon::function() iterates while (idx < size - 2), excluding a 2-byte hardware
+// capture trailer. Set dropTrailingWord = true for live trailer-terminated captures; default false
+// preserves full-buffer decoding for offline JSON/CSV replay.
+R8SerialSlewResult r8DecodeSlewRateBytes(const std::vector<std::uint8_t> &rawBytes,
+                                        bool dropTrailingWord = false);
 
 class R8SerialMonController {
 public:
@@ -564,6 +614,7 @@ struct R8WheaTimestamp {
 };
 
 bool r8WheaParseSystemTime(const std::string &line, R8WheaTimestamp &out);
+bool r8WheaIsAfter(const R8WheaTimestamp &eventTs, const R8WheaTimestamp &bootTs);
 bool r8WheaIsAfterOrEqual(const R8WheaTimestamp &eventTs, const R8WheaTimestamp &bootTs);
 
 struct R8WheaEventRecord {

@@ -135,7 +135,7 @@ struct MockHwState {
         ecRam[static_cast<std::uint16_t>(0x00f1u)] = 0x10u; // bank 0, offset 0xf1 -> level 2 (1.485 mOhm)
         ecRam[static_cast<std::uint16_t>(0x002du)] = 0x99u; // sentinel at wrong bank 0, dec 45 (0x2d)
         ecRam[static_cast<std::uint16_t>(0x0045u)] = 0x88u; // sentinel at wrong bank 0, hex 0x45
-        ecRam[static_cast<std::uint16_t>(0x0145u)] = 0x45u; // ELF get_ecram45: bank 1, offset 0x45 -> ENCORE BIOS recog
+        ecRam[static_cast<std::uint16_t>(0x0145u)] = 0x10u; // ELF get_ecram45: bank 1, offset 0x45 -> 10980XE (D12-C3)
         ecRam[static_cast<std::uint16_t>(0x0405u)] = 0x01u; // bank 4, offset 5 -> ADL EC flag
     }
 };
@@ -527,21 +527,26 @@ void testDbHedtQuery() {
                  factory, env) == 0);
     CHECK(env.at("data").at("vf_points").items.size() == 15u);
 
-    // 4. Read-only predict mode (mode 0) + in-memory vid.csv capture
+    // 4. Read-only predict mode (mode 0) + in-memory newline-delimited vid.csv capture (D12-H3)
     CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "predict",
                   "--core-vids", "1120,1130,1140"},
                  factory, env) == 0);
     CHECK(jsonBool(env.at("data").at("vid_csv_written")));
-    CHECK(jsonStr(env.at("data").at("vid_csv_content")) == "1120,1130,1140");
+    CHECK(jsonStr(env.at("data").at("vid_csv_content")) == "1120\n1130\n1140\n");
 
-    // 5. Read-only check-bios mode (offline match & mismatch + live-ec read-only without --apply)
+    // 5. Read-only check-bios mode (D12-C3 21-SKU CPU brand recog: offline match/mismatch + live-ec)
     CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios",
-                  "--mobo", "ROG RAMPAGE VI EXTREME ENCORE", "--ecram45", "0x45"},
+                  "--cpu-brand", "Intel Core i9-10980XE", "--ecram45", "0x10"},
                  factory, env) == 0);
     CHECK(jsonBool(env.at("data").at("bios_ecram45_match")));
 
     CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios",
-                  "--mobo", "ROG RAMPAGE VI EXTREME ENCORE", "--ecram45", "0x41"},
+                  "--cpu-brand", "Intel Core i9-7980XE", "--ecram45", "0x07"},
+                 factory, env) == 0);
+    CHECK(jsonBool(env.at("data").at("bios_ecram45_match")));
+
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios",
+                  "--cpu-brand", "Intel Core i9-10980XE", "--ecram45", "0x11"},
                  factory, env) == 0);
     CHECK(!jsonBool(env.at("data").at("bios_ecram45_match")));
     CHECK(state->factoryCalls == 0u);
@@ -557,10 +562,11 @@ void testDbHedtQuery() {
 
     // Read-only --live-ec BIOS check acquires hardware without needing --apply (bank 1, offset 0x45)
     CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios", "--live-ec",
-                  "--mobo", "ROG RAMPAGE VI EXTREME ENCORE"},
+                  "--mobo", "ROG RAMPAGE VI EXTREME ENCORE",
+                  "--cpu-brand", "Intel Core i9-10980XE"},
                  factory, env) == 0);
     CHECK(jsonBool(env.at("data").at("hardware_accessed")));
-    CHECK(jsonStr(env.at("data").at("bios_ecram45_actual")) == "0x45");
+    CHECK(jsonStr(env.at("data").at("bios_ecram45_actual")) == "0x10");
     CHECK(jsonBool(env.at("data").at("bios_ecram45_match")));
     CHECK(state->factoryCalls == 1u);
 
@@ -574,17 +580,17 @@ void testDbHedtQuery() {
     CHECK(state->factoryCalls == callsBeforeGate);
     CHECK(state->msrWrites == 0u);
 
-    // 7. read-and-set WITH --apply writes MSR 0x1AD, 0x1AE (cores>8), and 0x150
+    // 7. read-and-set WITH --apply: D12-C1 writes tiered MSR 0x1AD + shifted AVX2 MSR 0x150 (NO MSR 0x1AE!)
     CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "read-and-set", "--apply",
                   "--target-freq-mhz", "4600", "--cores", "18"},
                  factory, env) == 0);
     CHECK(jsonBool(env.at("data").at("hardware_accessed")));
     CHECK(jsonBool(env.at("data").at("wrote_msr_1ad")));
-    CHECK(jsonBool(env.at("data").at("wrote_msr_1ae")));
-    CHECK(jsonInt(env.at("data").at("hw_writes_performed")) == 3);
+    CHECK(!jsonBool(env.at("data").at("wrote_msr_1ae")));
+    CHECK(jsonInt(env.at("data").at("hw_writes_performed")) == 2);
     CHECK(state->factoryCalls == callsBeforeGate + 1u);
     CHECK(state->lastMsr1Ad != 0u);
-    CHECK(state->lastMsr1Ae != 0u);
+    CHECK(state->lastMsr1Ae == 0u);
 
     // 8. Local JSON --dataset FILE (with custom matrix), raw CSV --dataset, & --capture FILE
     TempFile dsFile("hedt_ds.json",
@@ -597,7 +603,7 @@ void testDbHedtQuery() {
     std::ostringstream csvBuf;
     csvBuf << "10000\n-10000\n10000\n-10000\n10000\n-10000\n";
     for (int r = 6; r < 24; ++r) {
-        csvBuf << (r == 15 ? "0.25\n" : "0\n");
+        csvBuf << (r == 7 ? "0.25\n" : "0\n"); // D12-C2: q[7] = targetFreqMhz
     }
     TempFile csvDsFile("hedt_v.csv", csvBuf.str());
     CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "outputs",

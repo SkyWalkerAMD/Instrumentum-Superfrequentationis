@@ -276,6 +276,7 @@ struct R8MbSmbConfig {
     std::uint32_t busyPollDelayUs = 100;
     unsigned maxTransferPolls = 10000;
     std::uint32_t transferPollDelayUs = 10;
+    unsigned maxRetries = 1;
     R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite;
 };
 
@@ -541,6 +542,8 @@ private:
 struct R8VrmProbeContext {
     bool isStrixHalo = false;
     bool isNvl = false;
+    bool isGnrSp = false;
+    bool isAmd = false;
     std::string motherboardProduct;
 };
 

@@ -657,6 +657,9 @@ void testPressureChartCore() {
     const auto &legacyGrad = r8NvlPressureGradientStops(R8PanelPolicy::FaithfulElfReplay);
     assert(safeGrad[1].position == 0.25 && safeGrad[2].position == 0.50); // No duplicate 0.25!
     assert(legacyGrad[1].position == 0.25 && legacyGrad[2].position == 0.25);
+    // SA-05 regression: default-constructed R8PressureGradientStop is deterministically zero-initialized.
+    const R8PressureGradientStop defaultStop;
+    assert(defaultStop.position == 0.0 && (defaultStop.color == R8RgbColor{0, 0, 0}));
 
     // 2. warmthColor boundary checks (0/25/75/100 vs old 0/24/64/100 + lighter(108))
     const R8RgbColor b0 = r8PressureWarmthBaseColor(0, true);
@@ -686,6 +689,8 @@ void testPressureChartCore() {
     assert((r8PressureWarmthBaseColor(87, true) == R8RgbColor{247, 74, 79}));
     assert((r8PressureWarmthColor(37, true) == R8RgbColor{62, 176, 248}));
     assert((r8PressureWarmthColor(87, true) == R8RgbColor{255, 88, 93}));
+    // BUG-C4 Qt 5.15 centidegree hue quantization parity (242/242 exact across all breakpoints):
+    assert((r8PressureWarmthColor(94, true) == R8RgbColor{255, 51, 52}));
 
     // 3. 8-sensor batching, zero OOB on idx >= 4, EC bank 2 0x0b..0x12 polling
     MockEcTransport ec;

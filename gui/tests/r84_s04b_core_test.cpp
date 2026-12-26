@@ -206,12 +206,15 @@ class MockSmbus final : public R8SmbusI2cTransport {
 public:
     struct ByteWrite { std::uint8_t addr; std::uint8_t cmd; std::uint8_t val; };
     R8BusProbeStatus probeAddress(std::uint8_t, R8BusStatus *) override { return R8BusProbeStatus::Hit; }
-    int readByte(std::uint8_t, std::uint8_t, std::uint8_t &out, R8BusStatus *) override {
-        out = 0u;
+    int readByte(std::uint8_t address, std::uint8_t command,
+                 std::uint8_t &out, R8BusStatus *) override {
+        const auto it = byteRegs.find(std::make_pair(address, command));
+        out = (it != byteRegs.end()) ? it->second : 0u;
         return 0;
     }
     int writeByte(std::uint8_t address, std::uint8_t command,
                   std::uint8_t value, R8BusStatus *) override {
+        byteRegs[std::make_pair(address, command)] = value;
         byteWrites.push_back(ByteWrite{address, command, value});
         return 0;
     }
@@ -226,6 +229,7 @@ public:
                    const std::uint8_t *, std::size_t, R8BusStatus *) override { return 0; }
     int resetController() override { return 0; }
 
+    std::map<std::pair<std::uint8_t, std::uint8_t>, std::uint8_t> byteRegs;
     std::vector<ByteWrite> byteWrites;
 };
 
@@ -1309,12 +1313,15 @@ void testHgsPerfMetricHedtFreqValidReportArcOc() {
     assert(pmTool.clearStats(ExecutionMode::SafeHardwareWrite).error == 0);
     assert(pmTool.sampleCount() == 0u); // Clear Stats works in Safe mode!
 
-    // Q09 REPLAY PROOF (FaithfulElfReplay)
+    // Q09 REPLAY PROOF (FaithfulElfReplay): R10-D0708-18 exact ELF 0x8d64f0 math:
+    // cols 0..3 SUM across CPUs (255+255=510, 51+51=102); cols 4..7 truncated AVG ((102+102)/2=102)!
     const PerfMetricSnapshot sRep = pmTool.sample(bus, pmCpus, ExecutionMode::FaithfulElfReplay);
     assert(sRep.status.error == 0 && hasQuirk(sRep.status, "Q09"));
     assert(sRep.columnHeaders[0] == "Mem_Bound");
     assert(sRep.columnHeaders[7] == "Utilized%");
-    assert(approxEq(sRep.overallValues[0], 255.0)); // unscaled raw byte!
+    assert(approxEq(sRep.overallValues[0], 510.0)); // cols 0..3 SUM across 2 CPUs!
+    assert(approxEq(sRep.overallValues[1], 102.0));
+    assert(approxEq(sRep.overallValues[7], 102.0)); // cols 4..7 AVG!
     assert(pmTool.sampleCount() == 1u);
     assert(hasQuirk(pmTool.clearStats(ExecutionMode::FaithfulElfReplay), "Q09"));
     assert(pmTool.sampleCount() == 1u); // Replay no-op!
@@ -1685,6 +1692,375 @@ void testDeepReaD08Regressions() {
     assert(arlVlimCount == 8u); // domains 0..7
 }
 
+void testR10Wave2Regressions() {
+    // 1. BUG-LS-CPU-05: decodeOcmbVid uses exact ELF cvttsd2si truncation (NOT std::llround)
+    assert(decodeOcmbVid(1000u) == 976);  // 1000 * 1000 / 1024 = 976.5625 -> 976 (not 977)
+    assert(decodeOcmbVid(1382u) == 1349); // 1382 * 1000 / 1024 = 1349.609 -> 1349
+    assert(decodeOcmbVid(0x1000u | 1000u) == 976); // masked to 12 bits
+
+    // 2. SA-05: PerfMetricThreadSample & PerfMetricSnapshot POD arrays are zero-initialized
+    {
+        PerfMetricThreadSample ts;
+        PerfMetricSnapshot snap;
+        for (std::size_t i = 0; i < 8u; ++i) {
+            assert(ts.rawBytes[i] == 0u);
+            assert(ts.normalizedPct[i] == 0.0);
+            assert(snap.overallValues[i] == 0.0);
+            assert(snap.minValues[i] == 0.0);
+            assert(snap.maxValues[i] == 0.0);
+        }
+    }
+
+    // 3. SA-06: LP64 parseReplayInt saturates 64-bit overflow/underflow cleanly
+    {
+        MockBus bus;
+        MockVrm vrm;
+        MockSmbus smbus;
+        std::vector<CoreDescriptor> cores(1);
+        cores[0].cpuIndex = 0u; cores[0].physId = 2u; cores[0].isPCore = true;
+        NvlXocController nvl;
+        NvlXocVoltageInputs vin;
+        vin.vcoreIn = "99999999999999999999"; // overflows both 32-bit int and 64-bit long
+        assert(nvl.applyVoltages(bus, vrm, smbus, cores, vin, 1u, ExecutionMode::FaithfulElfReplay).error == 0);
+        assert(nvl.state().vcoreMv == NvlXocController::kMaxVcoreMv); // INT_MAX clamped to 2400 (never negative wrap!)
+    }
+
+    // 4. R10-D0708-13: AdlXocController::loadProfile applies P-ratio, E-ratio, Ring ratio to HW
+    //    and RMWs MSR 0x620 preserving upper 48 bits!
+    {
+        MockBus bus;
+        MockVrm vrm6926;
+        MockVrm vrm2940;
+        MockProfileStore store;
+        AdlXocController adl;
+
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].isPCore = true;
+        cores[1].cpuIndex = 2u; cores[1].isPCore = false;
+
+        const std::uint64_t upper620 = 0xdeadbeef12340000ULL;
+        bus.setMsr(0u, kMsrUncoreRatioLimit, upper620 | 0x2020ULL);
+        const std::string adlSav = "1380\n1820\n1210\n1170\n57\n45\n47\n";
+        store.files["adl_r10.sav"] = std::vector<std::uint8_t>(adlSav.begin(), adlSav.end());
+
+        ActionStatus st = adl.loadProfile(store, "adl_r10.sav", &bus, &vrm6926, &vrm2940,
+                                          ExecutionMode::SafeHardwareWrite, &cores, 25);
+        assert(st.error == 0);
+        assert(bus.getMsr(0u, kMsrTurboRatioLimit) == fillEightBytes(57u));
+        assert(bus.getMsr(0u, kMsrAtomTurboLimit) == fillEightBytes(45u));
+        assert(bus.getMsr(0u, kMsrUncoreRatioLimit) == (upper620 | (47ULL << 8) | 47ULL));
+        bool sawP1d = false;
+        bool sawE1d = false;
+        bool sawAvx1b = false;
+        for (std::size_t i = 0; i < bus.ocmbWrites.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+            if (cmd == 0x8000001du && bus.ocmbWrites[i].cpu == 0u && (eax & 0xffu) == 57u) sawP1d = true;
+            if (cmd == 0x8000001du && bus.ocmbWrites[i].cpu == 2u && (eax & 0xffu) == 45u) sawE1d = true;
+            if (cmd == 0x8000001bu && eax == 0x00000400u) sawAvx1b = true;
+        }
+        assert(sawP1d && sawE1d && sawAvx1b);
+    }
+
+    // 5. R10-D0708-14: ARL & NVL loadProfile float parsing, percoreoverride_en, granular minus & wrratio
+    {
+        MockBus bus;
+        MockVrm vrm;
+        MockSmbus smbus;
+        MockProfileStore store;
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].physId = 0x10u; cores[0].isPCore = true;  cores[0].ccd = 0u; cores[0].fusedRatio = 54u;
+        cores[1].cpuIndex = 1u; cores[1].physId = 0x22u; cores[1].isPCore = false; cores[1].ccd = 1u; cores[1].fusedRatio = 44u;
+
+        bus.ocmbByCmd[0x80000014u] = OcmbScriptReply(0u, 0u, 0x00000001u, false);
+        bus.ocmbByCmd[0x80000026u] = OcmbScriptReply(0u, 0u, 6u, false); // 16.67 MHz
+        const std::uint64_t upper620 = 0xabcd000011110000ULL;
+        bus.setMsr(0u, kMsrUncoreRatioLimit, upper620 | 0x2828ULL);
+
+        // Floating-point lines 0..4 and 7 (ELF uses QString::toDouble()) + fractional ratios 55.33 / 44.50
+        const std::string arlSav = "1310.0\n1340.0\n1160.0\n1200.0\n1820.0\n55.33\n44.50\n41.0\n";
+        store.files["arl_float.sav"] = std::vector<std::uint8_t>(arlSav.begin(), arlSav.end());
+
+        ArlXocController arl;
+        assert(arl.loadProfile(store, "arl_float.sav").error == 0);
+        assert(arl.state().vcoreMv == 1310 && arl.state().ringRatio == 41);
+
+        bus.resetTraces();
+        smbus.byteWrites.clear();
+        ActionStatus ast = arl.loadProfile(store, "arl_float.sav", bus, vrm, smbus, cores);
+        assert(ast.error == 0);
+        assert(vrm.regs[kVrmRegVcoreMv] == 1310u);
+        assert(smbus.byteWrites.size() == 1u && smbus.byteWrites[0].val == 0x02u); // +20 mV
+        assert(bus.getMsr(0u, kMsrTurboRatioLimit) == fillEightBytes(56u)); // ceil(55.33)
+        assert(bus.getMsr(0u, kMsrAtomTurboLimit) == fillEightBytes(45u));  // ceil(44.50)
+        assert(bus.getMsr(0u, kMsrUncoreRatioLimit) == (upper620 | (41ULL << 8) | 41ULL));
+
+        bool sawOverride15 = false;
+        bool sawGran27P = false;
+        bool sawGran27E = false;
+        bool sawWr1dP = false;
+        bool sawWr1dE = false;
+        bool sawECore11 = false;
+        for (std::size_t i = 0; i < bus.ocmbWrites.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+            if (cmd == 0x80000015u && eax == 0x00000009u) sawOverride15 = true;
+            if (cmd == 0x80000027u && bus.ocmbWrites[i].cpu == 0u) sawGran27P = true;
+            if (cmd == 0x80000027u && bus.ocmbWrites[i].cpu == 1u) sawGran27E = true;
+            if (cmd == 0x8000001du && bus.ocmbWrites[i].cpu == 0u && (eax & 0xffu) == 56u) sawWr1dP = true;
+            if (cmd == 0x8000001du && bus.ocmbWrites[i].cpu == 1u && (eax & 0xffu) == 45u) sawWr1dE = true;
+            if (cmd == 0x80000011u && bus.ocmbWrites[i].cpu == 1u) sawECore11 = true;
+        }
+        assert(sawOverride15 && sawGran27P && sawGran27E && sawWr1dP && sawWr1dE && sawECore11);
+
+        // NVL loadProfile with float lines + percoreoverride_en + wrratio + tile-routed ring
+        MockMemCfg memCfg;
+        NvlXocController nvl;
+        bus.resetTraces();
+        bus.ocmbByCmd[0x80000026u | (0x10u << 13)] = OcmbScriptReply(0u, 0u, 6u, false);
+        bus.ocmbByCmd[0x80000026u | (0x22u << 13)] = OcmbScriptReply(0u, 0u, 6u, false);
+        ActionStatus nst = nvl.loadProfile(store, "arl_float.sav", bus, vrm, smbus, memCfg, cores, 2u);
+        assert(nst.error == 0);
+        bool sawNvlOverride15 = false;
+        bool sawNvlWr1dP = false;
+        bool sawNvlWr1dE = false;
+        bool sawNvlRingCcd0 = false;
+        bool sawNvlRingCcd1 = false;
+        for (std::size_t i = 0; i < bus.ocmbWrites.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+            if (cmd == 0x80000015u && eax == 0x00000009u) sawNvlOverride15 = true;
+            if (cmd == (0x8000001du | (0x10u << 13)) && (eax & 0xffu) == 56u) sawNvlWr1dP = true;
+            if (cmd == (0x8000001du | (0x22u << 13)) && (eax & 0xffu) == 45u) sawNvlWr1dE = true;
+            if (cmd == (0x80000211u | (0x10u << 13))) sawNvlRingCcd0 = true;
+            if (cmd == (0x80000211u | (0x22u << 13))) sawNvlRingCcd1 = true;
+        }
+        assert(sawNvlOverride15 && sawNvlWr1dP && sawNvlWr1dE && sawNvlRingCcd0 && sawNvlRingCcd1);
+    }
+
+    // 6. R10-D0708-15 + SA-03: GNR R23 pre-drop 0x23, max(fused+1, target), wrratio 0x1c/1d,
+    //    MSR 0x774 RMW preserving [63:16], multi-CPU MSR 0x199, and bounded maxFreqMhz!
+    {
+        MockBus bus;
+        GnrXocController gnr;
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].fusedRatio = 55u; cores[0].fusedVidMv = 1150.0;
+        cores[1].cpuIndex = 4u; cores[1].fusedRatio = 46u; cores[1].fusedVidMv = 1100.0;
+
+        // SA-03: INT_MAX maxFreqMhz rejected cleanly in SafeHardwareWrite with 0 writes!
+        GnrXocR23Config dosCfg;
+        dosCfg.minFreqMhz = 5000;
+        dosCfg.maxFreqMhz = std::numeric_limits<int>::max();
+        dosCfg.maxVoltageMv = 1300;
+        bus.resetTraces();
+        assert(gnr.applyMinus110CR23Config(bus, cores, dosCfg, ExecutionMode::SafeHardwareWrite).status.error == -EINVAL);
+        assert(bus.writes.empty());
+
+        // SA-03: Even in FaithfulElfReplay, huge maxFreqMhz terminates cleanly without DoS!
+        const GnrXocR23Result repDos =
+            gnr.applyMinus110CR23Config(bus, cores, dosCfg, ExecutionMode::FaithfulElfReplay);
+        assert(repDos.status.error == 0);
+
+        // R10-D0708-15 full sequence verification
+        const std::uint64_t hwpUpper0 = 0x1234567880220000ULL; // EPP=0x80, desired=0x22
+        const std::uint64_t hwpUpper4 = 0xfedcba9840110000ULL; // EPP=0x40, desired=0x11
+        bus.setMsr(0u, kMsrHwpRequest, hwpUpper0 | 0x3020ULL);
+        bus.setMsr(4u, kMsrHwpRequest, hwpUpper4 | 0x3020ULL);
+        bus.resetTraces();
+
+        GnrXocR23Config cfg;
+        cfg.minFreqMhz = 5000;
+        cfg.maxFreqMhz = 5200; // <= core0 fusedRatio (55) -> OCMB must clamp to fused+1 = 56!
+        cfg.maxVoltageMv = 1250;
+        const GnrXocR23Result r23 = gnr.applyMinus110CR23Config(bus, cores, cfg);
+        assert(r23.status.error == 0);
+
+        // First MSR write MUST be Wr1AD(0x23) pre-drop, and last 0x1AD write MUST be final maxSelectedRatio
+        assert(!bus.writes.empty());
+        assert(bus.writes[0].reg == kMsrTurboRatioLimit && bus.writes[0].value == fillEightBytes(0x23u));
+        const int maxR = std::max(r23.selections[0].selectedRatio, r23.selections[1].selectedRatio);
+        assert(bus.getMsr(0u, kMsrTurboRatioLimit) == fillEightBytes(static_cast<std::uint8_t>(maxR)));
+
+        // Core 0 fusedRatio=55, target<=52 -> ocmbRatio MUST be 56 in both 0x80000011 and 0x8000001d!
+        bool sawC0_11_56 = false;
+        bool sawC0_1d_56 = false;
+        bool sawC4_1d = false;
+        for (std::size_t i = 0; i < bus.ocmbWrites.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+            if (cmd == 0x80000011u && bus.ocmbWrites[i].cpu == 0u && (eax & 0xffu) == 56u) sawC0_11_56 = true;
+            if (cmd == 0x8000001du && bus.ocmbWrites[i].cpu == 0u && (eax & 0xffu) == 56u) sawC0_1d_56 = true;
+            if (cmd == 0x8000001du && bus.ocmbWrites[i].cpu == 4u) sawC4_1d = true;
+        }
+        assert(sawC0_11_56 && sawC0_1d_56 && sawC4_1d);
+
+        // MSR 0x774 preserved upper 48 bits [63:16] on BOTH cores!
+        const std::uint64_t r0 = static_cast<std::uint64_t>(r23.selections[0].selectedRatio & 0xff);
+        const std::uint64_t r4 = static_cast<std::uint64_t>(r23.selections[1].selectedRatio & 0xff);
+        assert(bus.getMsr(0u, kMsrHwpRequest) == (hwpUpper0 | r0 | (r0 << 8)));
+        assert(bus.getMsr(4u, kMsrHwpRequest) == (hwpUpper4 | r4 | (r4 << 8)));
+
+        // Multi-CPU MSR 0x199 written to EVERY core (CPU 0 AND CPU 4)!
+        const std::uint64_t expected199 = static_cast<std::uint64_t>(maxR & 0xff) << 8;
+        assert(bus.getMsr(0u, kMsrPerfCtl) == expected199);
+        assert(bus.getMsr(4u, kMsrPerfCtl) == expected199);
+    }
+
+    // 7. R10-D0708-16: NVL Ring (physId & 0x1fff) << 13 routing, bit-20 preservation,
+    //    raw VID -10 stepdown on status 0x01/0x04/0x12, dual-CCD stepRingRatio, & full refresh
+    {
+        MockBus bus;
+        MockVrm vrm;
+        MockSmbus smbus;
+        MockMemCfg memCfg;
+        NvlXocController nvl;
+
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].physId = 0x14u; cores[0].isPCore = true;  cores[0].ccd = 0u; cores[0].fusedRatio = 55u;
+        cores[1].cpuIndex = 6u; cores[1].physId = 0x2au; cores[1].isPCore = false; cores[1].ccd = 1u; cores[1].fusedRatio = 44u;
+
+        // Ring CCD0 GET has bit20=0, SET #1 returns status 0x01 -> raw VID -10 retry -> OK!
+        // Ring CCD1 GET has bit20=1 (0x00100028), SET #1 returns status 0x04 -> raw VID -10 retry -> OK!
+        bus.ocmbQueue.push_back(OcmbScriptReply(0u, 0x00u, 0x00000028u, false)); // CCD0 GET (bit20=0)
+        bus.ocmbQueue.push_back(OcmbScriptReply(0u, 0x01u, 0x00000000u, false)); // CCD0 SET #1 (status 0x01)
+        bus.ocmbQueue.push_back(OcmbScriptReply(0u, 0x00u, 0x00000000u, false)); // CCD0 SET #2 (OK)
+        bus.ocmbQueue.push_back(OcmbScriptReply(0u, 0x00u, 0x00100028u, false)); // CCD1 GET (bit20=1)
+        bus.ocmbQueue.push_back(OcmbScriptReply(0u, 0x04u, 0x00000000u, false)); // CCD1 SET #1 (status 0x04)
+        bus.ocmbQueue.push_back(OcmbScriptReply(0u, 0x00u, 0x00000000u, false)); // CCD1 SET #2 (OK)
+
+        NvlXocVoltageInputs vin;
+        vin.ringV = "1200"; // encodeOcmbVid(1200) = 1228; retry drops raw VID by exact 10 -> 1218!
+        assert(nvl.applyVoltages(bus, vrm, smbus, cores, vin, 2u).error == 0);
+        assert(nvl.lastStepdownRetries() == 2u);
+
+        std::vector<std::uint32_t> ccd0Payloads;
+        std::vector<std::uint32_t> ccd1Payloads;
+        for (std::size_t i = 0; i < bus.ocmbWrites.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+            // NEVER route Ring with ccd << 13 (0 << 13 or 1 << 13)!
+            assert(cmd != 0x80000211u && cmd != (0x80000211u | (1u << 13)));
+            if (cmd == (0x80000211u | (0x14u << 13))) ccd0Payloads.push_back(eax);
+            if (cmd == (0x80000211u | (0x2au << 13))) ccd1Payloads.push_back(eax);
+        }
+        assert(ccd0Payloads.size() == 2u && ccd1Payloads.size() == 2u);
+        // Bit 20 preserved (0 on CCD0, 1 on CCD1) and exact raw VID delta == 10!
+        assert((ccd0Payloads[0] & 0x00100000u) == 0u);
+        assert((ccd1Payloads[0] & 0x00100000u) != 0u);
+        assert(((ccd0Payloads[0] >> 8) & 0xfffu) == 1228u);
+        assert(((ccd0Payloads[1] >> 8) & 0xfffu) == 1218u);
+        assert(((ccd1Payloads[0] >> 8) & 0xfffu) == 1228u);
+        assert(((ccd1Payloads[1] >> 8) & 0xfffu) == 1218u);
+
+        // stepRingRatio routes BOTH CCD0 (0x14<<13) and CCD1 (0x2a<<13)!
+        NvlXocProfile np = nvl.state();
+        np.ringRatio = 40;
+        nvl.setState(np);
+        bus.resetTraces();
+        assert(nvl.stepRingRatio(bus, memCfg, +2, 2u, ExecutionMode::SafeHardwareWrite, &cores).error == 0);
+        bool sawStepCcd0 = false;
+        bool sawStepCcd1 = false;
+        for (std::size_t i = 0; i < bus.ocmbWrites.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+            if (cmd == (0x80000211u | (0x14u << 13)) && (eax & 0xffu) == 42u) sawStepCcd0 = true;
+            if (cmd == (0x80000211u | (0x2au << 13)) && (eax & 0xffu) == 42u) sawStepCcd1 = true;
+        }
+        assert(sawStepCcd0 && sawStepCcd1);
+
+        // Full refresh overload reads VCore, EC 1.8V, P/E ratios & VIDs, Ring ratio & VID
+        vrm.regs[kVrmRegVcoreMv] = 1320u;
+        smbus.byteRegs[std::make_pair(kEcSmbus1p8Addr, kEcSmbus1p8Cmd)] = 0x03u; // 1830 mV
+        bus.setMsr(0u, kMsrTurboRatioLimit, fillEightBytes(56u));
+        bus.setMsr(0u, kMsrAtomTurboLimit, fillEightBytes(45u));
+        bus.setMsr(0u, kMsrUncoreRatioLimit, (43ULL << 8) | 43ULL);
+        bus.ocmbByCmd[0x80000010u | (0x14u << 13)] = OcmbScriptReply(0u, 0u, (1228u << 8) | 56u, false);
+        bus.ocmbByCmd[0x80000010u | (0x2au << 13)] = OcmbScriptReply(0u, 0u, (1126u << 8) | 45u, false);
+        bus.ocmbByCmd[0x80000210u | (0x14u << 13)] = OcmbScriptReply(0u, 0u, (1177u << 8) | 43u, false);
+        bus.ocmbByCmd[0x80000026u | (0x14u << 13)] = OcmbScriptReply(0u, 0u, 6u, false);
+        bus.ocmbByCmd[0x80000026u | (0x2au << 13)] = OcmbScriptReply(0u, 0u, 6u, false);
+        assert(nvl.refresh(bus, vrm, smbus, cores, 2u).error == 0);
+        assert(nvl.state().vcoreMv == 1320);
+        assert(nvl.state().ec1p8Mv == 1830);
+        assert(approxEq(nvl.state().pRatio, 56.0));
+        assert(approxEq(nvl.state().eRatio, 45.0));
+        assert(nvl.state().ringRatio == 43 && nvl.label14Text() == "43");
+        assert(nvl.state().pcoreMv == decodeOcmbVid(1228u));
+        assert(nvl.state().ecoreMv == decodeOcmbVid(1126u));
+        assert(nvl.state().ringMv == decodeOcmbVid(1177u));
+    }
+
+    // 8. R10-D0708-17: Shared writeUfsMinMaxRatioMsr & writeNvlOcTurboRatioLimitsOcmb (0x8000002b + Q11)
+    {
+        MockBus bus;
+        const std::uint64_t upper620 = 0x55aa112233440000ULL;
+        bus.setMsr(3u, kMsrUncoreRatioLimit, upper620 | 0x1010ULL);
+        assert(writeUfsMinMaxRatioMsr(bus, 3u, 42u, 44u) == 0);
+        assert(bus.getMsr(3u, kMsrUncoreRatioLimit) == (upper620 | (42ULL << 8) | 44ULL));
+
+        bus.resetTraces();
+        const std::vector<std::uint8_t> ratios = {56u, 56u, 55u, 55u, 54u, 54u, 53u, 53u};
+        assert(writeNvlOcTurboRatioLimitsOcmb(bus, true, 1u, ratios) == 0);
+        assert(bus.ocmbWrites.size() == 8u);
+        for (unsigned i = 0u; i < 8u; ++i) {
+            const std::uint32_t expectedCmd =
+                0x8000002bu | ((i == 7u) ? (1u << 28) : 0u) | (1u << 26) | (1u << 21) | (i << 8);
+            const std::uint32_t expectedData = static_cast<std::uint32_t>(ratios[i]) | ((i + 1u) << 8);
+            assert(static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32) == expectedCmd);
+            assert(static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu) == expectedData);
+        }
+        // Q11 bounded poll timeout on stalled 0x8000002b
+        bus.resetTraces();
+        bus.ocmbByCmd[0x8000002bu] = OcmbScriptReply(0u, 0u, 0u, true);
+        assert(writeNvlOcTurboRatioLimitsOcmb(bus, false, 0u, ratios,
+                                              ExecutionMode::SafeHardwareWrite, 12u) == -ETIMEDOUT);
+        assert(bus.ocmbReads == 12u);
+        bus.ocmbByCmd.erase(0x8000002bu);
+    }
+
+    // 9. R10-D0708-18: Asymmetric PerfMetric Replay (cols 0..3 SUM, cols 4..7 truncated AVG)
+    {
+        MockBus bus;
+        IntelPerfMetricTool pm;
+        const std::uint64_t cpu0Val = 100ULL | (20ULL << 8) | (101ULL << 32) | (51ULL << 56);
+        const std::uint64_t cpu1Val = 50ULL  | (30ULL << 8) | (100ULL << 32) | (50ULL << 56);
+        bus.setMsr(0u, kMsrPerfMetrics, cpu0Val);
+        bus.setMsr(1u, kMsrPerfMetrics, cpu1Val);
+        const PerfMetricSnapshot rep = pm.sample(bus, {0u, 1u}, ExecutionMode::FaithfulElfReplay);
+        assert(rep.status.error == 0);
+        assert(approxEq(rep.overallValues[0], 150.0)); // 100 + 50 (SUM)
+        assert(approxEq(rep.overallValues[1], 50.0));  // 20 + 30  (SUM)
+        assert(approxEq(rep.overallValues[4], 100.0)); // int(201 / 2) = 100 (truncated AVG)
+        assert(approxEq(rep.overallValues[7], 50.0));  // int(101 / 2) = 50  (truncated AVG)
+
+        // SafeHardwareWrite untouched: averages all 8 cols normalized to 0..100%
+        pm.clearStats(ExecutionMode::SafeHardwareWrite);
+        const PerfMetricSnapshot safe = pm.sample(bus, {0u, 1u}, ExecutionMode::SafeHardwareWrite);
+        assert(safe.status.error == 0);
+        assert(approxEq(safe.overallValues[0], 75.0 * (100.0 / 255.0), 1e-4));
+        assert(approxEq(safe.overallValues[4], 100.5 * (100.0 / 255.0), 1e-4));
+    }
+
+    // 10. SA-04: IntelHedtWindowTool::applyVoltageSkew ConservativeMidSkew FP division (no int-div loss)
+    {
+        MockBus bus;
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].fusedVidMv = 1000.0;
+        cores[1].cpuIndex = 1u; cores[1].fusedVidMv = 1005.0; // maxVid = 1005 -> core0 lin=1000, diff=5.0
+        const HedtVoltageSkewResult safeRes = IntelHedtWindowTool::applyVoltageSkew(
+            bus, cores, 1005.0, HedtVoltageSkewMode::ConservativeMidSkew,
+            ExecutionMode::SafeHardwareWrite);
+        assert(safeRes.status.error == 0);
+        assert(approxEq(safeRes.computedVoltagesMv[0], 1002.5, 1e-6)); // exact 5.0 / 2.0!
+
+        const HedtVoltageSkewResult repRes = IntelHedtWindowTool::applyVoltageSkew(
+            bus, cores, 1005.0, HedtVoltageSkewMode::ConservativeMidSkew,
+            ExecutionMode::FaithfulElfReplay);
+        assert(repRes.status.error == 0);
+        assert(approxEq(repRes.computedVoltagesMv[0], 1002.0, 1e-6)); // exact ELF floor(5/2)
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1700,7 +2076,8 @@ int main() {
     testHgsPerfMetricHedtFreqValidReportArcOc();
     testExtendedStepAndBoundaryPaths();
     testDeepReaD08Regressions();
+    testR10Wave2Regressions();
 
-    std::cout << "r84_s04b_core_test: 12 scenario groups passed (20 classes, 16 actions, Q01/Q02/Q04/Q08/Q09/Q11 + D08-BUG-1..3 verified)\n";
+    std::cout << "r84_s04b_core_test: 13 scenario groups passed (20 classes, 16 actions, Q01/Q02/Q04/Q08/Q09/Q11 + D08-BUG-1..3 + R10-Wave2 verified)\n";
     return 0;
 }

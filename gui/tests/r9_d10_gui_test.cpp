@@ -86,6 +86,8 @@ public:
     bool simSagv = false;
     std::uint64_t sagvMchbar = 0u;
     std::uint8_t sagvPoint = 0u;
+    std::map<std::uint16_t, std::uint32_t> ocmbRegs; // (target << 8) | reg
+    std::uint16_t lastOcmbKey = 0u;
     std::uint64_t msrPayload = 0u;
 
     MockLowLevel() {
@@ -203,7 +205,15 @@ public:
         msr[reg] = value;
         if (reg == 0x150u) {
             const std::uint32_t hi = static_cast<std::uint32_t>(value >> 32u);
-            if ((hi & 0xFFu) == 0x1Fu) {
+            const std::uint8_t op = static_cast<std::uint8_t>(hi & 0xFFu);
+            const std::uint8_t mbReg = static_cast<std::uint8_t>((hi >> 8u) & 0xFFu);
+            const std::uint8_t target = static_cast<std::uint8_t>((hi >> 16u) & 0xFFu);
+            lastOcmbKey = static_cast<std::uint16_t>((static_cast<unsigned>(target) << 8u) | mbReg);
+            if (op == 0x1Eu) {
+                const auto it = ocmbRegs.find(lastOcmbKey);
+                msrPayload = (it != ocmbRegs.end()) ? static_cast<std::uint64_t>(it->second) : msrPayload;
+            } else if (op == 0x1Fu) {
+                ocmbRegs[lastOcmbKey] = static_cast<std::uint32_t>(value & 0xFFFFFFFFULL);
                 msrPayload = value & 0xFFFFFFFFULL;
             }
         }
@@ -724,6 +734,49 @@ private slots:
         QCOMPARE(panel.lastError(), 0);
         QCOMPARE(panel.lastPmicSettings().swaMv, 1250u);
 
+        // D10-R10-01 & D10-R10-07: Anpec High-V toggle gated strictly on unlocked Anpec (0x0B/0x10),
+        // and unchecking toggles R2B[5:3] back OFF to 5 mV cleanly.
+        auto *anpecChk = panel.findChild<QCheckBox *>(QStringLiteral("d10PmicAnpecHighVCheck"));
+        QVERIFY(anpecChk != nullptr && !anpecChk->isEnabled()); // Renesas -> disabled!
+        anpecChk->setChecked(true); // Forced check on Renesas MUST NOT touch R2B[5:3]!
+        smb->setReg(0x90u, 0x2Bu, 0x42u);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<std::uint8_t>(smb->getReg(0x90u, 0x2Bu) & 0x38u), static_cast<std::uint8_t>(0x00u));
+
+        // Switch fixture to Richtek (0x8A/0x8C) -> MUST decode as Richtek (NOT Anpec!) & stay disabled
+        smb->setReg(0x90u, 0x3Cu, 0x8Au);
+        smb->setReg(0x90u, 0x3Du, 0x8Cu);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(panel.lastPmicSettings().vendor, PmicVendor::Richtek);
+        QVERIFY(!anpecChk->isEnabled());
+
+        // Switch fixture to unlocked Anpec (0x0B/0x10) starting in 10 mV High-V mode (R2B=0x7A)
+        smb->setReg(0x90u, 0x3Cu, 0x0Bu);
+        smb->setReg(0x90u, 0x3Du, 0x10u);
+        smb->setReg(0x90u, 0x2Bu, 0x7Au); // V18=1800, V10=1000, bits 5,4,3 set
+        smb->setReg(0x90u, 0x21u, 0x64u); // 800 + 50*10 = 1300 mV
+        smb->setReg(0x90u, 0x25u, 0x64u);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(panel.lastPmicSettings().vendor, PmicVendor::Anpec);
+        QVERIFY(anpecChk->isEnabled() && anpecChk->isChecked());
+        // Uncheck Anpec High-V and apply -> clears R2B[5:3] and switches back to 5 mV step!
+        anpecChk->setChecked(false);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10PmicSwaSpin"))->setValue(1150);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10PmicSwbSpin"))->setValue(1150);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<std::uint8_t>(smb->getReg(0x90u, 0x2Bu) & 0x38u), static_cast<std::uint8_t>(0x00u));
+        QCOMPARE(panel.lastPmicSettings().swaStepMv, 5u);
+        QCOMPARE(panel.lastPmicSettings().swbStepMv, 5u);
+        // Check Anpec High-V back ON -> sets R2B[5,3] (0x28) and switches to 10 mV step!
+        anpecChk->setChecked(true);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10PmicSwaSpin"))->setValue(1600);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<std::uint8_t>(smb->getReg(0x90u, 0x2Bu) & 0x28u), static_cast<std::uint8_t>(0x28u));
+        QCOMPARE(panel.lastPmicSettings().swaStepMv, 10u);
+
         // 3. Maxout All Limits blocked unless checkbox AND confirmation both approve
         const unsigned writesBeforeMaxout = smb->writeCount;
         panel.findChild<QPushButton *>(QStringLiteral("d10PmicMaxoutBtn"))->click();
@@ -777,12 +830,13 @@ private slots:
         QVERIFY(!reqCf9->isChecked());
 
         // Case B: Normal EC_PMIC2 write without cold reset -> 1 confirm, RMW EC Bank 1 preserving
-        // untouched bits (D10-BUG-3: 0x73[7:6], 0x74[4,0], 0x75..0x77[0]), 0 CF9 writes
+        // untouched bits (BUG-C1/C2/C3: 0x73[7:6], 0x74[0] with 0x38 driven by highVMode, 0x75..0x77[0], 0x7A[7:2]), 0 CF9 writes
         ec->ram[MockEc::key(1u, 0x73u)] = 0xC0u;
-        ec->ram[MockEc::key(1u, 0x74u)] = 0x11u;
+        ec->ram[MockEc::key(1u, 0x74u)] = 0x11u; // bit 4 cleared when highVMode=false, bit 0 preserved!
         ec->ram[MockEc::key(1u, 0x75u)] = 0x01u;
         ec->ram[MockEc::key(1u, 0x76u)] = 0x01u;
         ec->ram[MockEc::key(1u, 0x77u)] = 0x01u;
+        ec->ram[MockEc::key(1u, 0x7Au)] = 0xFCu;
         int confirmStep = 0;
         panel.setConfirmHook([&](const QString &, const QString &) {
             ++confirmStep;
@@ -791,10 +845,11 @@ private slots:
         applyBtn->click();
         QCOMPARE(panel.lastError(), 0);
         QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x73u)] & 0xC0u), static_cast<std::uint8_t>(0xC0u));
-        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x74u)] & 0x11u), static_cast<std::uint8_t>(0x11u));
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x74u)] & 0x39u), static_cast<std::uint8_t>(0x01u));
         QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x75u)] & 0x01u), static_cast<std::uint8_t>(0x01u));
         QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x76u)] & 0x01u), static_cast<std::uint8_t>(0x01u));
         QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x77u)] & 0x01u), static_cast<std::uint8_t>(0x01u));
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x7Au)] & 0xFCu), static_cast<std::uint8_t>(0xFCu));
         QCOMPARE(confirmStep, 1);
         QVERIFY(ec->writeCount > 0u);
         QCOMPARE(static_cast<int>(ll->cf9Writes.size()), 0);
@@ -982,6 +1037,9 @@ private slots:
 
         QVERIFY(panel.decodeDimmFlexCsvText(QStringLiteral("28,34,34,72,106")));
         QCOMPARE(panel.encodeDimmFlexCsvFromTable(), QStringLiteral("28,34,34,72,106"));
+        // D10-R10-04: real dimm_flex mem_profile.sav trailing-comma multi-row CSV
+        QVERIFY(panel.decodeDimmFlexCsvText(QStringLiteral("28,34,\n34,72,\n")));
+        QCOMPARE(panel.encodeDimmFlexCsvFromTable(), QStringLiteral("28,34,34,72"));
 
         // 2. memtime: resolve MCHBAR, freq/ODT, SAGV read/write (H01 check!), NVL timing read/write (0x3D skip!), GNR calc & training
         panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeResolveBarBtn"))->click();
@@ -1017,11 +1075,32 @@ private slots:
         QCOMPARE(panel.lastError(), 0);
         QCOMPARE(ll->msrWriteCount, msrWritesBeforeSkip);
 
-        // Write split tRDPDEN (0x21)
-        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingValSpin"))->setValue(0x5A);
+        // D10-R10-03: Write split tRDPDEN (0x21) = 0x2A5 -> reg 6 [31:27]=0x05, reg 7 [4:0]=0x15
+        ll->ocmbRegs[0x0006u] = 0x05A5A5A5u;
+        ll->ocmbRegs[0x0007u] = 0xFFFFFFE0u;
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingValSpin"))->setValue(0x2A5);
         panel.findChild<QPushButton *>(QStringLiteral("d10TrdpdenWriteBtn"))->click();
         QCOMPARE(panel.lastError(), 0);
         QVERIFY(ll->msrWriteCount > msrWritesBeforeSkip);
+        QCOMPARE(ll->ocmbRegs[0x0006u], (0x05A5A5A5u & 0x07FFFFFFu) | (0x05u << 27u));
+        QCOMPARE(ll->ocmbRegs[0x0007u], 0xFFFFFFE0u | 0x15u);
+
+        // D10-R10-02: GearDown ceil(35/2)=18 & overflow rejection (-ERANGE)
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingUiIdxSpin"))->setValue(0);
+        panel.findChild<QLineEdit *>(QStringLiteral("d10TimingRegEdit"))->setText(QStringLiteral("0x02"));
+        panel.findChild<QLineEdit *>(QStringLiteral("d10TimingMaskEdit"))->setText(QStringLiteral("0x3F"));
+        panel.findChild<QCheckBox *>(QStringLiteral("d10TimingGeardownCheck"))->setChecked(true);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingValSpin"))->setValue(35);
+        ll->ocmbRegs[0x0002u] = 0xAA00u;
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(ll->ocmbRegs[0x0002u], 0xAA12u); // 18 = 0x12
+        panel.findChild<QCheckBox *>(QStringLiteral("d10TimingGeardownCheck"))->setChecked(false);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingValSpin"))->setValue(64); // > 0x3F
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -ERANGE);
+        panel.findChild<QLineEdit *>(QStringLiteral("d10TimingMaskEdit"))->setText(QStringLiteral("0xFF"));
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingValSpin"))->setValue(30);
 
         // Offline GNR-SP actual timing + live GNR training read
         panel.findChild<QComboBox *>(QStringLiteral("d10GnrFieldCombo"))->setCurrentText(QStringLiteral("T_RP"));
@@ -1079,6 +1158,20 @@ private slots:
         QVERIFY(panel.exportActiveTableCsv(csvOut));
         QVERIFY(QFile::exists(jsonOut));
         QVERIFY(QFile::exists(csvOut));
+
+        // W-03 regression: all 4 D10 QFileDialog sites MUST honor runtime OCTOOL_SUPPRESS_DIALOGS
+        // even when suppressDialogs_ was explicitly set to false!
+        const bool hadEnv = qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS");
+        const QByteArray prevEnv = qgetenv("OCTOOL_SUPPRESS_DIALOGS");
+        qputenv("OCTOOL_SUPPRESS_DIALOGS", "1");
+        panel.setSuppressDialogs(false);
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdLoadFileBtn"))->click();
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdExportBtn"))->click();
+        panel.findChild<QPushButton *>(QStringLiteral("d10TunerLoadFileBtn"))->click();
+        panel.findChild<QPushButton *>(QStringLiteral("d10LoadCaptureBtn"))->click();
+        panel.setSuppressDialogs(true);
+        if (hadEnv) qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
+        else qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
     }
 };
 

@@ -153,22 +153,31 @@ bool parseBoolJson(const Json &v) {
 }
 
 int parseIntStringStrict(const std::string &s, int minVal, int maxVal) {
-    check(!s.empty(), "Expected non-empty integer text");
+    check(!s.empty() && s.find('\0') == std::string::npos, "Expected non-empty integer text");
+    check(s[0] != ' ' && s[0] != '\t' && s[0] != '\r' && s[0] != '\n',
+          "Invalid leading whitespace in integer edit text");
     char *end = nullptr;
     errno = 0;
     const long long val = std::strtoll(s.c_str(), &end, 10);
-    check(errno == 0 && end != nullptr && *end == '\0', "Invalid integer edit text");
+    check(errno == 0 && end == s.c_str() + s.size(), "Invalid integer edit text");
     check(val >= static_cast<long long>(minVal) && val <= static_cast<long long>(maxVal),
           "Integer value out of range");
     return static_cast<int>(val);
 }
 
 double parseDoubleStringStrict(const std::string &s) {
-    check(!s.empty(), "Expected non-empty numeric text");
+    check(!s.empty() && s.find('\0') == std::string::npos, "Expected non-empty numeric text");
+    check(s[0] != ' ' && s[0] != '\t' && s[0] != '\r' && s[0] != '\n',
+          "Invalid leading whitespace in numeric text");
+    const std::size_t numStart = (s[0] == '+' || s[0] == '-') ? 1u : 0u;
+    if (numStart + 1u < s.size() && s[numStart] == '0' &&
+        (s[numStart + 1u] == 'x' || s[numStart + 1u] == 'X')) {
+        check(false, "Hexadecimal floating-point literal not allowed");
+    }
     char *end = nullptr;
     errno = 0;
     const double val = std::strtod(s.c_str(), &end);
-    check(errno == 0 && end != nullptr && *end == '\0' && std::isfinite(val),
+    check(errno == 0 && end == s.c_str() + s.size() && std::isfinite(val),
           "Invalid floating-point text");
     return val;
 }
@@ -1211,6 +1220,61 @@ int s05SetNvlOcTurboRatioLimits(R8LowLevelBus &bus, bool isEcore, int cu,
     return 0;
 }
 
+int s05SetNvlUfsMinMaxRatio(R8LowLevelBus &bus, unsigned cpu,
+                            int minRatio, int maxRatio) {
+    if (minRatio < 0 || minRatio > 255 || maxRatio < 0 || maxRatio > 255) return -EINVAL;
+    std::uint64_t cur = 0u;
+    const int rrc = bus.msrRead(cpu, kMsrUncoreRatioLimit, cur);
+    if (rrc != 0) return rrc;
+    const std::uint64_t next =
+        (cur & ~UINT64_C(0xffff)) |
+        (static_cast<std::uint64_t>(static_cast<std::uint8_t>(minRatio)) << 8) |
+        static_cast<std::uint64_t>(static_cast<std::uint8_t>(maxRatio));
+    return bus.msrWrite(cpu, kMsrUncoreRatioLimit, next);
+}
+
+int s05WritePerCoreRatioLimits(R8LowLevelBus &bus, S05IntelGen gen, int computeUnit,
+                               const std::vector<std::uint32_t> &coreIds,
+                               const std::vector<int> &ratios,
+                               S05ExecutionMode mode, const OcmbLimits &limits) {
+    if (ratios.empty()) return 0;
+    if (gen == S05IntelGen::NovaLake && (computeUnit < 0 || computeUnit > 1)) return -EINVAL;
+    for (std::size_t i = 0; i < ratios.size(); ++i) {
+        if (ratios[i] < 0 || ratios[i] > 255) return -EINVAL;
+    }
+
+    for (std::size_t i = 0; i < ratios.size(); ++i) {
+        if (ratios[i] <= 0) continue;
+        const std::uint32_t ratioByte = static_cast<std::uint32_t>(ratios[i]) & 0xffu;
+        if (gen == S05IntelGen::NovaLake) {
+            const std::uint32_t cid = (i < coreIds.size())
+                                          ? (coreIds[i] & 0x1fffu)
+                                          : static_cast<std::uint32_t>(i & 0x1fffu);
+            const OcmbReply rd = s05OcmbTransfer(bus, 0u, 0x8000001cu | (cid << 13), 0u, true, limits);
+            if (rd.error != 0) return rd.error;
+            if (mode == S05ExecutionMode::SafeHardwareWrite && rd.status != 0u) return -EIO;
+            const std::uint32_t nextLo = (mode == S05ExecutionMode::SafeHardwareWrite)
+                                             ? ((rd.dataLo & ~0xffu) | ratioByte)
+                                             : ratioByte;
+            const OcmbReply wr = s05OcmbTransfer(bus, 0u, 0x8000001du | (cid << 13), nextLo, true, limits);
+            if (wr.error != 0) return wr.error;
+            if (mode == S05ExecutionMode::SafeHardwareWrite && wr.status != 0u) return -EIO;
+        } else {
+            const unsigned cpu = (i < coreIds.size())
+                                     ? static_cast<unsigned>(coreIds[i])
+                                     : static_cast<unsigned>(i);
+            const OcmbReply rd = s05OcmbTransfer(bus, cpu, 0x8000001cu, 0u, true, limits);
+            if (rd.error != 0) return rd.error;
+            if (mode == S05ExecutionMode::SafeHardwareWrite && rd.status != 0u) return -EIO;
+            const std::uint32_t nextLo = (rd.dataLo & ~0xffu) | ratioByte;
+            const OcmbReply wr = s05OcmbTransfer(bus, cpu, 0x8000001du, nextLo, true, limits);
+            if (wr.error != 0) return wr.error;
+            if (mode == S05ExecutionMode::SafeHardwareWrite && wr.status != 0u) return -EIO;
+        }
+    }
+    return 0;
+}
+
 // ===========================================================================
 // 2. Bit-Exact S11.0.10 VF Offset Codec (Safe vs FaithfulElfReplay)
 // ===========================================================================
@@ -1218,12 +1282,13 @@ int s05SetNvlOcTurboRatioLimits(R8LowLevelBus &bus, bool isEcore, int cu,
 int s05ElfInvertBits(int mag10) {
     if (mag10 == 0) return -1;
     if (mag10 < 0) return ~mag10;
-    const int nbits = static_cast<int>(std::log2(static_cast<double>(mag10)) + 1.0);
-    int r = mag10;
-    for (int i = 0; i < nbits; ++i) {
-        r ^= (1 << i);
+    const int rawBits = static_cast<int>(std::log2(static_cast<double>(mag10)) + 1.0);
+    const unsigned nbits = (rawBits > 0) ? std::min<unsigned>(static_cast<unsigned>(rawBits), 31u) : 0u;
+    unsigned u = static_cast<unsigned>(mag10);
+    for (unsigned i = 0u; i < nbits; ++i) {
+        u ^= (1u << i);
     }
-    return r;
+    return static_cast<int>(u);
 }
 
 int s05DecodeVfOffsetMv(std::uint32_t lo32, VfCodecVariant variant) {
@@ -1300,15 +1365,19 @@ int s05EncodeVfOffsetLo32(int mv, VfCodecVariant variant, std::uint32_t &lo32Out
     }
 
     // Other 5 writers (_ring, _percore, _nvl, _percore_nvl, _gnr):
-    // mask mag = v & 0x3ff; if (mag > 0) mag -= 1; then attach sign bit if scaled < -999999.
-    int mag = static_cast<int>(v & 0x3ffLL);
-    if (mag > 0) {
-        mag -= 1;
-    }
+    // Negative branch (scaled < -999999, 0x395a00): masks v & 0x3ff BEFORE subtracting 1.
+    // Positive branch (scaled >= -999999, 0x395981): subtracts 1 (if v > 0) BEFORE masking & 0x3ff,
+    // so mv=+1000 (ElfRoundingWithSub1) and mv=+999 (ElfRoundingWithCallerP1) encode 0x7fe00000.
     if (scaled < -999999LL) {
+        int mag = static_cast<int>(v & 0x3ffLL);
+        if (mag > 0) {
+            mag -= 1;
+        }
         lo32Out = 0x80000000u | (static_cast<std::uint32_t>(mag & 0x3ff) << 21);
     } else {
-        lo32Out = static_cast<std::uint32_t>(mag & 0x3ff) << 21;
+        const std::int64_t adj = (v > 0) ? (v - 1LL) : v;
+        const std::uint32_t mag = static_cast<std::uint32_t>(adj & 0x3ffLL);
+        lo32Out = mag << 21;
     }
     return 0;
 }
@@ -1673,7 +1742,7 @@ OctvbBoostPlan s05ComputeOctvbBoost(S05IntelGen gen,
             if (plan.newTrlRatios[i] <= 0) continue;
             const double freq = static_cast<double>(plan.newTrlRatios[i]) * bclk;
             OctvbEntry e;
-            e.index = static_cast<int>(i + 1u);
+            e.index = static_cast<int>(i);
             e.ratio = plan.newTrlRatios[i];
             e.tempA = clampDoubleToInt(30.0 + 405.928569 - freq * 0.061429 -
                                        static_cast<double>(i + 1u) * 4.0, 0, tempACap);
@@ -1857,14 +1926,13 @@ int s05ReadOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int compu
             }
             return 0;
         }
-        const std::uint32_t cmdHi = (selectorIdx == 1)
-                                        ? (0x80000024u | (1u << 8))
-                                        : (0x80000024u | ((static_cast<std::uint32_t>(selectorIdx - 1) & 0xffu) << 16));
+        const std::uint32_t core = static_cast<std::uint32_t>(selectorIdx - 1);
+        const std::uint32_t cmdHi = 0x80000024u | ((core & 0xffu) << 16);
         const OcmbReply rep = s05OcmbTransfer(bus, 0u, cmdHi, 0u, true, limits);
         if (rep.error != 0) return rep.error;
         if (rep.status != 0u) return -EIO;
         OctvbEntry e;
-        e.index = 1;
+        e.index = static_cast<int>(core);
         e.binsB = static_cast<int>((rep.dataLo >> 24) & 0xffu);
         e.tempB = static_cast<int>((rep.dataLo >> 16) & 0xffu);
         e.tempA = static_cast<int>((rep.dataLo >> 8) & 0xffu);
@@ -1877,7 +1945,7 @@ int s05ReadOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int compu
         if (selectorIdx == 0) {
             const std::size_t maxCount = nvlCoreIds.empty() ? 10u : std::min<std::size_t>(nvlCoreIds.size(), 10u);
             for (std::size_t i = 0; i < maxCount; ++i) {
-                const std::uint32_t trlIdx = nvlCoreIds.empty() ? static_cast<std::uint32_t>(i + 1u) : nvlCoreIds[i];
+                const std::uint32_t trlIdx = nvlCoreIds.empty() ? static_cast<std::uint32_t>(i) : nvlCoreIds[i];
                 const OcmbReply repA = s05OcmbTransfer(bus, 0u, 0x80000124u | ((trlIdx & 0xffu) << 16), 0u, true, limits);
                 if (repA.error != 0) return repA.error;
                 if (repA.status != 0u) break;
@@ -2064,8 +2132,8 @@ int s05WriteOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int comp
             if (mode == S05ExecutionMode::SafeHardwareWrite && entries.size() > 10u) return -EINVAL;
             for (std::size_t i = 0; i < entries.size(); ++i) {
                 const OctvbEntry &e = entries[i];
-                const std::uint32_t trlIdx = (e.index > 0) ? static_cast<std::uint32_t>(e.index)
-                                                           : static_cast<std::uint32_t>(i + 1u);
+                const std::uint32_t trlIdx = (e.index >= 0) ? static_cast<std::uint32_t>(e.index)
+                                                            : static_cast<std::uint32_t>(i);
                 const int tempA = clampInt(e.tempA, 0, 100);
                 int tempB = clampInt(e.tempB, 0, 105);
                 if (mode == S05ExecutionMode::SafeHardwareWrite && (e.binsB > 0 || tempB > 0) && tempB < tempA) {
@@ -2520,6 +2588,9 @@ double s05ComputeDieSenseLoadCurrentA(const std::vector<double> &features,
         sum += features[i] * wPtr[i + 1u];
     }
     double currentA = (sum * 187.0) / 210.0;
+    if (!std::isfinite(currentA)) {
+        return currentA;
+    }
     if (currentA < 35.0) {
         currentA = 25.0;
     }
@@ -2613,6 +2684,25 @@ static double interpolateFusedVfMv(double freqMhz,
     return std::max(600.0, std::min(1600.0, v));
 }
 
+static double resolveActivePcoresForRatio(int ratio, const DieSenseModelParams &cfg) {
+    if (cfg.trlRatios.empty()) {
+        return cfg.numPcores;
+    }
+    // Exact target_diesense::on_pushButton_clicked (0xade100 lines 191-202, 1371-1384):
+    // scan TRL downward to find highest active-core bucket k+1 with ratio <= trl[k].
+    for (std::size_t idx = cfg.trlRatios.size(); idx > 0u; --idx) {
+        const std::size_t k = idx - 1u;
+        if (ratio <= cfg.trlRatios[k]) {
+            double active = static_cast<double>(k + 1u);
+            if (cfg.numPcores > 0.0 && active > cfg.numPcores) {
+                active = cfg.numPcores;
+            }
+            return active;
+        }
+    }
+    return 1.0;
+}
+
 int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
                                int llcLevel, double acLlMohm, double dcLlMohm,
                                int selectedRow, int targetDieSenseMv,
@@ -2630,11 +2720,21 @@ int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
     if (!std::isfinite(cfg.numPcores) || !std::isfinite(cfg.numEcores) ||
         !std::isfinite(cfg.htEnabled) || !std::isfinite(cfg.ecoreFreqMhz) ||
         !std::isfinite(cfg.coolerScore) || !std::isfinite(cfg.coolerPowerW) ||
-        !std::isfinite(cfg.coolerTempC) || !std::isfinite(cfg.coolerAuxFeat3)) {
+        !std::isfinite(cfg.coolerTempC) || !std::isfinite(cfg.coolerAuxFeat3) ||
+        !std::isfinite(cfg.targetFreqMhz) || cfg.targetFreqMhz < 0.0 || cfg.targetFreqMhz > 20000.0) {
         return -EINVAL;
     }
     for (std::size_t wi = 0u; wi < cfg.loadCurrentWeights.size(); ++wi) {
         if (!std::isfinite(cfg.loadCurrentWeights[wi])) return -EINVAL;
+    }
+    for (std::size_t ci = 0u; ci < cfg.fusedVfCurve.size(); ++ci) {
+        if (!std::isfinite(cfg.fusedVfCurve[ci].first) ||
+            !std::isfinite(cfg.fusedVfCurve[ci].second)) {
+            return -EINVAL;
+        }
+    }
+    for (std::size_t ti = 0u; ti < cfg.trlRatios.size(); ++ti) {
+        if (cfg.trlRatios[ti] < 0 || cfg.trlRatios[ti] > 255) return -EINVAL;
     }
 
     double effectiveCooler = cfg.coolerScore;
@@ -2648,28 +2748,41 @@ int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
         coolerFeats[3] = cfg.coolerAuxFeat3;
         coolerFeats[4] = cfg.coolerPowerW;
         effectiveCooler = s05ComputeDieSenseCoolerScore(coolerFeats, cfg.coolerPowerW);
+        if (!std::isfinite(effectiveCooler)) return -ERANGE;
     }
 
     const double effectiveEcoreFreq = (cfg.numEcores > 0.0) ? cfg.ecoreFreqMhz : 0.0;
+    const std::size_t n = currentPoints.size();
 
-    out.reserve(currentPoints.size());
-    for (std::size_t i = 0; i < currentPoints.size(); ++i) {
+    std::vector<double> freqMhzVec(n, 0.0);
+    std::vector<double> loadCurrentVec(n, 0.0);
+    std::vector<double> netLlDeltaVec(n, 0.0);
+    std::vector<double> baseVidVec(n, 0.0);
+    std::vector<double> effVidVec(n, 0.0);
+    std::vector<int> proposedOffsetVec(n, 0);
+
+    for (std::size_t i = 0u; i < n; ++i) {
         const VfPointEntry &pt = currentPoints[i];
         if (pt.ratio < 0 || pt.ratio > 255) return -EINVAL;
         const double freqMhz = static_cast<double>(pt.ratio) * 100.0;
+        const double activePcores = resolveActivePcoresForRatio(pt.ratio, cfg);
 
         // ELF target_diesense::get_load_current feature vector (0x9dd19a..0x9dd262):
         // { pcoreFreqMhz, ecoreFreqMhz, activePcores, numEcores, htEnabled, coolerScore }
         std::vector<double> loadFeats(6u, 0.0);
         loadFeats[0] = freqMhz;
         loadFeats[1] = effectiveEcoreFreq;
-        loadFeats[2] = cfg.numPcores;
+        loadFeats[2] = activePcores;
         loadFeats[3] = cfg.numEcores;
         loadFeats[4] = cfg.htEnabled;
         loadFeats[5] = effectiveCooler;
 
         const double loadCurrentA = s05ComputeDieSenseLoadCurrentA(loadFeats, cfg.loadCurrentWeights);
         const double netLlDeltaMv = loadCurrentA * (acLlMohm - vrmLlMohm);
+        if (!std::isfinite(loadCurrentA) || loadCurrentA < 0.0 || !std::isfinite(netLlDeltaMv)) {
+            return -ERANGE;
+        }
+
         double baseVidMv = 0.0;
         if (i < cfg.baseVidsMv.size() && std::isfinite(cfg.baseVidsMv[i])) {
             baseVidMv = std::max(600.0, std::min(1600.0, cfg.baseVidsMv[i]));
@@ -2677,18 +2790,152 @@ int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
             baseVidMv = interpolateFusedVfMv(freqMhz, cfg.fusedVfCurve);
         }
 
-        DieSenseProposalRow row;
-        row.pointIndex = pt.pointIndex;
-        row.ratio = pt.ratio;
-        row.loadCurrentA = loadCurrentA;
-        if (static_cast<int>(i) == selectedRow) {
-            row.targetDieSenseMv = targetDieSenseMv;
-            row.proposedOffsetMv = roundDoubleToIntClamped(
-                static_cast<double>(targetDieSenseMv) - baseVidMv - netLlDeltaMv, -1000, 999);
+        const int clampedOff = clampInt(pt.offsetMv, -1000, 999);
+        freqMhzVec[i] = freqMhz;
+        loadCurrentVec[i] = loadCurrentA;
+        netLlDeltaVec[i] = netLlDeltaMv;
+        baseVidVec[i] = baseVidMv;
+        proposedOffsetVec[i] = clampedOff;
+        effVidVec[i] = baseVidMv + static_cast<double>(clampedOff);
+    }
+
+    auto clampDownFrom = [&](std::size_t startIdx) {
+        if (!cfg.enforceMonotonicity || startIdx == 0u) return;
+        double ceilingVid = effVidVec[startIdx];
+        for (std::size_t idx = startIdx; idx > 0u; --idx) {
+            const std::size_t j = idx - 1u;
+            if (effVidVec[j] > ceilingVid) {
+                proposedOffsetVec[j] = roundDoubleToIntClamped(ceilingVid - baseVidVec[j], -1000, 999);
+                effVidVec[j] = baseVidVec[j] + static_cast<double>(proposedOffsetVec[j]);
+            }
+            ceilingVid = effVidVec[j];
+        }
+    };
+
+    auto clampUpFrom = [&](std::size_t startIdx) {
+        if (!cfg.enforceMonotonicity) return;
+        double floorVid = effVidVec[startIdx];
+        for (std::size_t j = startIdx + 1u; j < n; ++j) {
+            if (effVidVec[j] < floorVid) {
+                proposedOffsetVec[j] = roundDoubleToIntClamped(floorVid - baseVidVec[j], -1000, 999);
+                effVidVec[j] = baseVidVec[j] + static_cast<double>(proposedOffsetVec[j]);
+            }
+            floorVid = effVidVec[j];
+        }
+    };
+
+    bool usedExactAnchor = false;
+    std::size_t exactAnchorRow = static_cast<std::size_t>(selectedRow);
+
+    if (cfg.targetFreqMhz > 0.0) {
+        // Check for exact VF-point frequency match first
+        bool matchedExact = false;
+        for (std::size_t i = 0u; i < n; ++i) {
+            if (std::fabs(cfg.targetFreqMhz - freqMhzVec[i]) < 1e-6) {
+                exactAnchorRow = i;
+                matchedExact = true;
+                break;
+            }
+        }
+
+        if (matchedExact || n == 1u || cfg.targetFreqMhz <= freqMhzVec[0] ||
+            cfg.targetFreqMhz >= freqMhzVec[n - 1u]) {
+            if (!matchedExact) {
+                exactAnchorRow = (cfg.targetFreqMhz <= freqMhzVec[0]) ? 0u : (n - 1u);
+            }
+            usedExactAnchor = true;
+            proposedOffsetVec[exactAnchorRow] = roundDoubleToIntClamped(
+                static_cast<double>(targetDieSenseMv) - baseVidVec[exactAnchorRow] - netLlDeltaVec[exactAnchorRow],
+                -1000, 999);
+            effVidVec[exactAnchorRow] =
+                baseVidVec[exactAnchorRow] + static_cast<double>(proposedOffsetVec[exactAnchorRow]);
+            clampDownFrom(exactAnchorRow);
+            clampUpFrom(exactAnchorRow);
         } else {
-            row.proposedOffsetMv = clampInt(pt.offsetMv, -1000, 999);
+            // Strictly between VF point lo and hi = lo + 1 (pseudo-0x9de100.json:440-894)
+            std::size_t lo = 0u;
+            for (std::size_t i = 0u; i + 1u < n; ++i) {
+                if (freqMhzVec[i] < cfg.targetFreqMhz && cfg.targetFreqMhz < freqMhzVec[i + 1u]) {
+                    lo = i;
+                    break;
+                }
+            }
+            const std::size_t hi = lo + 1u;
+            const int targetRatioApprox = clampDoubleToInt(std::llround(cfg.targetFreqMhz / 100.0), 0, 255);
+            const double activePcoresT = resolveActivePcoresForRatio(targetRatioApprox, cfg);
+            std::vector<double> loadFeatsT(6u, 0.0);
+            loadFeatsT[0] = cfg.targetFreqMhz;
+            loadFeatsT[1] = effectiveEcoreFreq;
+            loadFeatsT[2] = activePcoresT;
+            loadFeatsT[3] = cfg.numEcores;
+            loadFeatsT[4] = cfg.htEnabled;
+            loadFeatsT[5] = effectiveCooler;
+
+            const double loadCurrentT = s05ComputeDieSenseLoadCurrentA(loadFeatsT, cfg.loadCurrentWeights);
+            const double netLlDeltaT = loadCurrentT * (acLlMohm - vrmLlMohm);
+            if (!std::isfinite(loadCurrentT) || loadCurrentT < 0.0 || !std::isfinite(netLlDeltaT)) {
+                return -ERANGE;
+            }
+
+            const double vt = static_cast<double>(targetDieSenseMv) - netLlDeltaT;
+            const double f0 = freqMhzVec[lo];
+            const double f1 = freqMhzVec[hi];
+            const double span = f1 - f0;
+            const double v0 = effVidVec[lo];
+            const double v1 = effVidVec[hi];
+
+            if (vt <= v0) {
+                if (std::fabs(vt - v0) < 1e-9) {
+                    proposedOffsetVec[hi] = roundDoubleToIntClamped(vt - baseVidVec[hi], -1000, 999);
+                    effVidVec[hi] = baseVidVec[hi] + static_cast<double>(proposedOffsetVec[hi]);
+                    clampUpFrom(hi);
+                } else if (vt < v1) {
+                    const double denom = f1 - cfg.targetFreqMhz;
+                    const double v0New = (denom != 0.0) ? (v1 - (span / denom) * (v1 - vt)) : vt;
+                    proposedOffsetVec[lo] = roundDoubleToIntClamped(v0New - baseVidVec[lo], -1000, 999);
+                    effVidVec[lo] = baseVidVec[lo] + static_cast<double>(proposedOffsetVec[lo]);
+                    clampDownFrom(lo);
+                } else {
+                    proposedOffsetVec[lo] = roundDoubleToIntClamped(vt - baseVidVec[lo], -1000, 999);
+                    effVidVec[lo] = baseVidVec[lo] + static_cast<double>(proposedOffsetVec[lo]);
+                    clampDownFrom(lo);
+                    if (vt > v1) {
+                        proposedOffsetVec[hi] = roundDoubleToIntClamped(vt - baseVidVec[hi], -1000, 999);
+                        effVidVec[hi] = baseVidVec[hi] + static_cast<double>(proposedOffsetVec[hi]);
+                        clampUpFrom(hi);
+                    }
+                }
+            } else {
+                const double denom = cfg.targetFreqMhz - f0;
+                const double v1New = (denom != 0.0) ? (v0 + (span / denom) * (vt - v0)) : vt;
+                proposedOffsetVec[hi] = roundDoubleToIntClamped(v1New - baseVidVec[hi], -1000, 999);
+                effVidVec[hi] = baseVidVec[hi] + static_cast<double>(proposedOffsetVec[hi]);
+                clampUpFrom(hi);
+            }
+        }
+    } else {
+        usedExactAnchor = true;
+        proposedOffsetVec[exactAnchorRow] = roundDoubleToIntClamped(
+            static_cast<double>(targetDieSenseMv) - baseVidVec[exactAnchorRow] - netLlDeltaVec[exactAnchorRow],
+            -1000, 999);
+        effVidVec[exactAnchorRow] =
+            baseVidVec[exactAnchorRow] + static_cast<double>(proposedOffsetVec[exactAnchorRow]);
+        clampDownFrom(exactAnchorRow);
+        clampUpFrom(exactAnchorRow);
+    }
+
+    out.reserve(n);
+    for (std::size_t i = 0u; i < n; ++i) {
+        DieSenseProposalRow row;
+        row.pointIndex = currentPoints[i].pointIndex;
+        row.ratio = currentPoints[i].ratio;
+        row.loadCurrentA = loadCurrentVec[i];
+        row.proposedOffsetMv = proposedOffsetVec[i];
+        if (usedExactAnchor && i == exactAnchorRow) {
+            row.targetDieSenseMv = targetDieSenseMv;
+        } else {
             row.targetDieSenseMv = roundDoubleToIntClamped(
-                baseVidMv + static_cast<double>(pt.offsetMv) + netLlDeltaMv, 0, 5000);
+                baseVidVec[i] + static_cast<double>(proposedOffsetVec[i]) + netLlDeltaVec[i], 0, 5000);
         }
         out.push_back(row);
     }
@@ -2760,6 +3007,12 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
         res.error = -EINVAL;
         return res;
     }
+    if (cfg.gen == S05IntelGen::NovaLake &&
+        (cfg.computeUnit < 0 || cfg.computeUnit > 1 ||
+         cfg.numComputeUnits < 1 || cfg.numComputeUnits > 2)) {
+        res.error = -EINVAL;
+        return res;
+    }
     if (isCancelled(cancelled)) {
         res.error = -ECANCELED;
         return res;
@@ -2783,32 +3036,64 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
     const double bclk = (std::isfinite(cfg.bclkMhz) && cfg.bclkMhz >= 20.0 && cfg.bclkMhz <= 700.0)
                             ? cfg.bclkMhz
                             : 100.0;
+    const int primaryCu = (cfg.gen == S05IntelGen::NovaLake) ? cfg.computeUnit : 0;
+    const int secondaryCu = 1 - primaryCu;
+    const bool dualCu = (cfg.gen == S05IntelGen::NovaLake && cfg.numComputeUnits > 1);
 
-    // 2. Save Original Turbo Ratio Limits & Install RAII Restore Guard (Hazard #20)
-    std::uint64_t saved1AD = 0;
-    std::uint64_t saved650 = 0;
+    // 2. Save Original Turbo Ratio Limits, Uncore Ratio & Per-Core Caps + Install No-Throw RAII Guard
+    std::uint64_t saved1AD = 0u;
+    std::uint64_t saved650 = 0u;
+    std::uint64_t saved620Cu0 = 0u;
+    std::uint64_t saved620Cu1 = 0u;
     bool haveSaved1AD = false;
     bool haveSaved650 = false;
+    bool haveSaved620Cu0 = false;
+    bool haveSaved620Cu1 = false;
     bool ringDownbinDisabled = false;
 
     std::vector<int> savedNvlPcoreRatios;
     std::vector<int> savedNvlPcoreCounts;
     std::vector<int> savedNvlEcoreRatios;
     std::vector<int> savedNvlEcoreCounts;
+    std::vector<int> savedNvlPcoreRatiosCu1;
+    std::vector<int> savedNvlPcoreCountsCu1;
+    std::vector<int> savedNvlEcoreRatiosCu1;
+    std::vector<int> savedNvlEcoreCountsCu1;
     bool haveSavedNvl = false;
+    bool haveSavedNvlCu1 = false;
+
+    std::vector<std::uint32_t> savedPerCoreIds;
+    std::vector<int> savedPerCoreRatios;
 
     if (cfg.gen == S05IntelGen::NovaLake) {
-        const int rcP = s05GetNvlOcTurboRatioLimits(bus, false, 0, savedNvlPcoreRatios, savedNvlPcoreCounts, cfg.limits);
+        const int rcP = s05GetNvlOcTurboRatioLimits(bus, false, primaryCu,
+                                                    savedNvlPcoreRatios, savedNvlPcoreCounts, cfg.limits);
         if (rcP != 0) {
             res.error = rcP;
             return res;
         }
-        const int rcE = s05GetNvlOcTurboRatioLimits(bus, true, 0, savedNvlEcoreRatios, savedNvlEcoreCounts, cfg.limits);
+        const int rcE = s05GetNvlOcTurboRatioLimits(bus, true, primaryCu,
+                                                    savedNvlEcoreRatios, savedNvlEcoreCounts, cfg.limits);
         if (rcE != 0) {
             res.error = rcE;
             return res;
         }
         haveSavedNvl = true;
+        if (dualCu) {
+            const int rcP1 = s05GetNvlOcTurboRatioLimits(bus, false, secondaryCu,
+                                                         savedNvlPcoreRatiosCu1, savedNvlPcoreCountsCu1, cfg.limits);
+            if (rcP1 != 0) {
+                res.error = rcP1;
+                return res;
+            }
+            const int rcE1 = s05GetNvlOcTurboRatioLimits(bus, true, secondaryCu,
+                                                         savedNvlEcoreRatiosCu1, savedNvlEcoreCountsCu1, cfg.limits);
+            if (rcE1 != 0) {
+                res.error = rcE1;
+                return res;
+            }
+            haveSavedNvlCu1 = true;
+        }
     } else {
         const int rc1 = bus.msrRead(0u, kMsrTurboRatioLimit, saved1AD);
         if (rc1 != 0) {
@@ -2816,7 +3101,7 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
             return res;
         }
         haveSaved1AD = true;
-        if (cfg.includeAtom) {
+        if (cfg.includeAtom || !cfg.ecoreCpus.empty()) {
             const int rc2 = bus.msrRead(0u, kMsrAtomTurboRatioLimit, saved650);
             if (rc2 != 0) {
                 res.error = rc2;
@@ -2826,65 +3111,170 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
         }
     }
 
+    if (!cfg.perCoreMode && cfg.includeRing) {
+        const unsigned ringCpu0 = (cfg.gen == S05IntelGen::NovaLake) ? cfg.ringCpuCu0 : 0u;
+        if (bus.msrRead(ringCpu0, kMsrUncoreRatioLimit, saved620Cu0) == 0) {
+            haveSaved620Cu0 = true;
+        }
+        if (dualCu) {
+            if (bus.msrRead(cfg.ringCpuCu1, kMsrUncoreRatioLimit, saved620Cu1) == 0) {
+                haveSaved620Cu1 = true;
+            }
+        }
+    }
+
+    auto resolveCoreIdForIndex = [&](std::size_t idx, unsigned fallbackCpu) -> std::uint32_t {
+        if (cfg.gen == S05IntelGen::NovaLake) {
+            if (idx < cfg.nvlCoreIds.size()) return cfg.nvlCoreIds[idx] & 0x1fffu;
+            return static_cast<std::uint32_t>(fallbackCpu) & 0x1fffu;
+        }
+        return static_cast<std::uint32_t>(fallbackCpu);
+    };
+
+    if (cfg.perCoreMode && !cfg.pcoreCpus.empty()) {
+        savedPerCoreIds.reserve(cfg.pcoreCpus.size());
+        savedPerCoreRatios.reserve(cfg.pcoreCpus.size());
+        for (std::size_t pi = 0u; pi < cfg.pcoreCpus.size(); ++pi) {
+            const std::uint32_t cidOrCpu = resolveCoreIdForIndex(pi, cfg.pcoreCpus[pi]);
+            const OcmbReply rd = (cfg.gen == S05IntelGen::NovaLake)
+                                     ? s05OcmbTransfer(bus, 0u, 0x8000001cu | (cidOrCpu << 13), 0u, true, cfg.limits)
+                                     : s05OcmbTransfer(bus, cfg.pcoreCpus[pi], 0x8000001cu, 0u, true, cfg.limits);
+            if (rd.error != 0) {
+                res.error = rd.error;
+                return res;
+            }
+            const int origRatio = static_cast<int>(rd.dataLo & 0xffu);
+            if (origRatio > 0) {
+                savedPerCoreIds.push_back(cidOrCpu);
+                savedPerCoreRatios.push_back(origRatio);
+            }
+        }
+    }
+
     struct TurboRestoreGuard {
-        R8LowLevelBus &bus;
-        const VfCurveSweepConfig &cfg;
-        VfCurveSweepResult &res;
-        bool &haveSaved1AD;
-        std::uint64_t &saved1AD;
-        bool &haveSaved650;
-        std::uint64_t &saved650;
-        bool &ringDownbinDisabled;
-        bool &haveSavedNvl;
-        std::vector<int> &nvlPcoreRatios;
-        std::vector<int> &nvlPcoreCounts;
-        std::vector<int> &nvlEcoreRatios;
-        std::vector<int> &nvlEcoreCounts;
+        R8LowLevelBus &busRef;
+        const VfCurveSweepConfig &cfgRef;
+        VfCurveSweepResult &resRef;
+        int primaryCuVal;
+        int secondaryCuVal;
+        bool &haveSaved1ADRef;
+        std::uint64_t &saved1ADRef;
+        bool &haveSaved650Ref;
+        std::uint64_t &saved650Ref;
+        bool &haveSaved620Cu0Ref;
+        std::uint64_t &saved620Cu0Ref;
+        bool &haveSaved620Cu1Ref;
+        std::uint64_t &saved620Cu1Ref;
+        bool &ringDownbinDisabledRef;
+        bool &haveSavedNvlRef;
+        bool &haveSavedNvlCu1Ref;
+        std::vector<int> &nvlPcoreRatiosRef;
+        std::vector<int> &nvlPcoreCountsRef;
+        std::vector<int> &nvlEcoreRatiosRef;
+        std::vector<int> &nvlEcoreCountsRef;
+        std::vector<int> &nvlPcoreRatiosCu1Ref;
+        std::vector<int> &nvlPcoreCountsCu1Ref;
+        std::vector<int> &nvlEcoreRatiosCu1Ref;
+        std::vector<int> &nvlEcoreCountsCu1Ref;
+        std::vector<std::uint32_t> &savedPerCoreIdsRef;
+        std::vector<int> &savedPerCoreRatiosRef;
 
         TurboRestoreGuard &operator=(const TurboRestoreGuard &) = delete;
 
         ~TurboRestoreGuard() {
-            if (ringDownbinDisabled) {
-                (void)s05SetRingDownbinDisable(bus, false, cfg.mode, cfg.limits);
-            }
-            if (cfg.gen == S05IntelGen::NovaLake && haveSavedNvl) {
-                if (!cfg.perCoreMode && cfg.mode == S05ExecutionMode::FaithfulElfReplay) {
-                    // Hazard #20 (vf_curve_get_vid_finish_nvl_triple_get_no_restore):
-                    // Faithful get_vid_finish() calls Get_OcTurboRatioLimits 3x instead of Set!
-                    std::vector<int> tmpR;
-                    std::vector<int> tmpC;
-                    (void)s05GetNvlOcTurboRatioLimits(bus, false, 0, tmpR, tmpC, cfg.limits);
-                    ++res.nvlTurboGetCallsInFinish;
-                    (void)s05GetNvlOcTurboRatioLimits(bus, true, 0, tmpR, tmpC, cfg.limits);
-                    ++res.nvlTurboGetCallsInFinish;
-                    (void)s05GetNvlOcTurboRatioLimits(bus, false, 0, tmpR, tmpC, cfg.limits);
-                    ++res.nvlTurboGetCallsInFinish;
-                    res.turboLimitsRestored = false;
+            try {
+                if (ringDownbinDisabledRef) {
+                    (void)s05SetRingDownbinDisable(busRef, false, cfgRef.mode, cfgRef.limits);
+                }
+                if (haveSaved620Cu0Ref) {
+                    const unsigned ringCpu0 = (cfgRef.gen == S05IntelGen::NovaLake) ? cfgRef.ringCpuCu0 : 0u;
+                    (void)busRef.msrWrite(ringCpu0, kMsrUncoreRatioLimit, saved620Cu0Ref);
+                }
+                if (haveSaved620Cu1Ref) {
+                    (void)busRef.msrWrite(cfgRef.ringCpuCu1, kMsrUncoreRatioLimit, saved620Cu1Ref);
+                }
+                if (!savedPerCoreRatiosRef.empty()) {
+                    (void)s05WritePerCoreRatioLimits(busRef, cfgRef.gen, primaryCuVal,
+                                                     savedPerCoreIdsRef, savedPerCoreRatiosRef,
+                                                     cfgRef.mode, cfgRef.limits);
+                }
+                if (cfgRef.gen == S05IntelGen::NovaLake && haveSavedNvlRef) {
+                    if (!cfgRef.perCoreMode && cfgRef.mode == S05ExecutionMode::FaithfulElfReplay) {
+                        // Hazard #20 (vf_curve_get_vid_finish_nvl_triple_get_no_restore):
+                        // Faithful get_vid_finish() calls Get_OcTurboRatioLimits 3x instead of Set!
+                        std::vector<int> tmpR;
+                        std::vector<int> tmpC;
+                        (void)s05GetNvlOcTurboRatioLimits(busRef, false, primaryCuVal, tmpR, tmpC, cfgRef.limits);
+                        ++resRef.nvlTurboGetCallsInFinish;
+                        (void)s05GetNvlOcTurboRatioLimits(busRef, true, primaryCuVal, tmpR, tmpC, cfgRef.limits);
+                        ++resRef.nvlTurboGetCallsInFinish;
+                        (void)s05GetNvlOcTurboRatioLimits(busRef, false, primaryCuVal, tmpR, tmpC, cfgRef.limits);
+                        ++resRef.nvlTurboGetCallsInFinish;
+                        resRef.turboLimitsRestored = false;
+                    } else {
+                        const int rP = s05SetNvlOcTurboRatioLimits(
+                            busRef, false, primaryCuVal, nvlPcoreRatiosRef, nvlPcoreCountsRef, cfgRef.limits);
+                        if (rP == 0) ++resRef.nvlTurboSetCallsInFinish;
+                        const int rE = s05SetNvlOcTurboRatioLimits(
+                            busRef, true, primaryCuVal, nvlEcoreRatiosRef, nvlEcoreCountsRef, cfgRef.limits);
+                        if (rE == 0) ++resRef.nvlTurboSetCallsInFinish;
+                        bool ok = (rP == 0 && rE == 0);
+                        if (haveSavedNvlCu1Ref) {
+                            const int rP1 = s05SetNvlOcTurboRatioLimits(
+                                busRef, false, secondaryCuVal, nvlPcoreRatiosCu1Ref, nvlPcoreCountsCu1Ref, cfgRef.limits);
+                            if (rP1 == 0) ++resRef.nvlTurboSetCallsInFinish;
+                            const int rE1 = s05SetNvlOcTurboRatioLimits(
+                                busRef, true, secondaryCuVal, nvlEcoreRatiosCu1Ref, nvlEcoreCountsCu1Ref, cfgRef.limits);
+                            if (rE1 == 0) ++resRef.nvlTurboSetCallsInFinish;
+                            if (rP1 != 0 || rE1 != 0) ok = false;
+                        }
+                        resRef.turboLimitsRestored = ok;
+                    }
                 } else {
-                    const int rP = s05SetNvlOcTurboRatioLimits(bus, false, 0, nvlPcoreRatios, nvlPcoreCounts, cfg.limits);
-                    if (rP == 0) ++res.nvlTurboSetCallsInFinish;
-                    const int rE = s05SetNvlOcTurboRatioLimits(bus, true, 0, nvlEcoreRatios, nvlEcoreCounts, cfg.limits);
-                    if (rE == 0) ++res.nvlTurboSetCallsInFinish;
-                    res.turboLimitsRestored = (rP == 0 && rE == 0);
+                    bool ok = true;
+                    if (haveSaved1ADRef) {
+                        if (busRef.msrWrite(0u, kMsrTurboRatioLimit, saved1ADRef) != 0) ok = false;
+                    }
+                    if (haveSaved650Ref) {
+                        if (busRef.msrWrite(0u, kMsrAtomTurboRatioLimit, saved650Ref) != 0) ok = false;
+                    }
+                    resRef.turboLimitsRestored = ok && haveSaved1ADRef;
                 }
-            } else {
-                bool ok = true;
-                if (haveSaved1AD) {
-                    if (bus.msrWrite(0u, kMsrTurboRatioLimit, saved1AD) != 0) ok = false;
-                }
-                if (haveSaved650) {
-                    if (bus.msrWrite(0u, kMsrAtomTurboRatioLimit, saved650) != 0) ok = false;
-                }
-                res.turboLimitsRestored = ok && haveSaved1AD;
+            } catch (...) {
+                // SA-08: never allow exceptions to escape RAII destructor
             }
         }
-    } guard{bus, cfg, res, haveSaved1AD, saved1AD, haveSaved650, saved650,
-            ringDownbinDisabled, haveSavedNvl,
+    } guard{bus, cfg, res, primaryCu, secondaryCu,
+            haveSaved1AD, saved1AD, haveSaved650, saved650,
+            haveSaved620Cu0, saved620Cu0, haveSaved620Cu1, saved620Cu1,
+            ringDownbinDisabled, haveSavedNvl, haveSavedNvlCu1,
             savedNvlPcoreRatios, savedNvlPcoreCounts,
-            savedNvlEcoreRatios, savedNvlEcoreCounts};
+            savedNvlEcoreRatios, savedNvlEcoreCounts,
+            savedNvlPcoreRatiosCu1, savedNvlPcoreCountsCu1,
+            savedNvlEcoreRatiosCu1, savedNvlEcoreCountsCu1,
+            savedPerCoreIds, savedPerCoreRatios};
 
-    // Helper to sample one ratio on a CPU
-    auto sampleCpu = [&](unsigned cpu, int requestedRatio, int coreTag, VfCurveSample &out) -> int {
+    auto clampEcoresTo8 = [&]() -> int {
+        const std::vector<int> ecore8(8u, 8);
+        if (cfg.gen == S05IntelGen::NovaLake) {
+            if (cfg.ecoreCpus.empty()) return 0;
+            int rc = s05SetNvlOcTurboRatioLimits(bus, true, primaryCu, ecore8, savedNvlEcoreCounts, cfg.limits);
+            if (rc != 0) return rc;
+            if (dualCu) {
+                rc = s05SetNvlOcTurboRatioLimits(bus, true, secondaryCu, ecore8, savedNvlEcoreCountsCu1, cfg.limits);
+                if (rc != 0) return rc;
+            }
+            return 0;
+        }
+        if (haveSaved650) {
+            return bus.msrWrite(0u, kMsrAtomTurboRatioLimit, packOctetRatios(ecore8));
+        }
+        return 0;
+    };
+
+    // Helper to sample one ratio on a CPU (supports NVL 8x/4x averaging, 0x198 zero-freq fallback, cfg.useNvlAdc)
+    auto sampleCpu = [&](unsigned cpu, int requestedRatio, int coreTag,
+                         int avgSamples, double granularMinus, VfCurveSample &out) -> int {
         const int cp = bus.checkpoint();
         if (cp != 0) return cp;
         if (isCancelled(cancelled)) return -ECANCELED;
@@ -2899,15 +3289,41 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
 
         out.coreIndex = coreTag;
         if (cfg.gen == S05IntelGen::ArrowLake || cfg.gen == S05IntelGen::NovaLake) {
-            double fMhz = 0.0;
-            int mv = 0;
-            const int rrc = s05ReadCorePllRatioVoltage(bus, cpu, fMhz, mv);
-            if (rrc != 0) return rrc;
-            out.freqMhz = roundDoubleToIntClamped(fMhz, 0, 200000);
-            out.ratio = roundDoubleToIntClamped(fMhz / bclk, 0, 1000);
-            out.voltMv = mv;
+            const int numReads = (cfg.gen == S05IntelGen::NovaLake && avgSamples > 1) ? avgSamples : 1;
+            int voltSum = 0;
+            double lastFMhz = 0.0;
+            for (int si = 0; si < numReads; ++si) {
+                if (isCancelled(cancelled)) return -ECANCELED;
+                double fMhz = 0.0;
+                int mv = 0;
+                const int rrc = s05ReadCorePllRatioVoltage(bus, cpu, fMhz, mv);
+                if (rrc != 0) return rrc;
+                if (fMhz <= 0.0) {
+                    // ELF 0x198 zero-freq fallback subtracting granular_frequency_minus / 100.0
+                    std::uint64_t raw198 = 0u;
+                    const int fbRc = bus.msrRead(cpu, kMsrPerfStatus, raw198);
+                    if (fbRc != 0) return fbRc;
+                    double effRatio = static_cast<double>(decodeMsr198Ratio(raw198)) - (granularMinus / 100.0);
+                    if (effRatio < 0.0) effRatio = 0.0;
+                    fMhz = effRatio * bclk;
+                    if (mv == 0) {
+                        mv = decodeMsr198VoltMv(raw198);
+                    }
+                }
+                if (cfg.gen == S05IntelGen::NovaLake && cfg.useNvlAdc && cfg.nvlAdcReader) {
+                    int adcMv = 0;
+                    const int arc = cfg.nvlAdcReader(cpu, adcMv);
+                    if (arc != 0) return arc;
+                    mv = adcMv;
+                }
+                voltSum += mv;
+                lastFMhz = fMhz;
+            }
+            out.freqMhz = roundDoubleToIntClamped(lastFMhz, 0, 200000);
+            out.ratio = roundDoubleToIntClamped(lastFMhz / bclk, 0, 1000);
+            out.voltMv = voltSum / numReads;
         } else {
-            std::uint64_t raw198 = 0;
+            std::uint64_t raw198 = 0u;
             const int rrc = bus.msrRead(cpu, kMsrPerfStatus, raw198);
             if (rrc != 0) return rrc;
             out.ratio = decodeMsr198Ratio(raw198);
@@ -2920,9 +3336,50 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
     // 3. Execute Requested Sweep Mode(s)
     if (!cfg.perCoreMode) {
         // Mode 1: Big / P-Core Sweep
-        for (std::size_t i = 0; i < cfg.sweepRatios.size(); ++i) {
+        const int ecClampBigRc = clampEcoresTo8();
+        if (ecClampBigRc != 0) {
+            res.error = ecClampBigRc;
+            return res;
+        }
+        const unsigned bigCpu = !cfg.pcoreCpus.empty() ? cfg.pcoreCpus[0] : 0u;
+        for (std::size_t i = 0u; i < cfg.sweepRatios.size(); ++i) {
+            const int targetR = cfg.sweepRatios[i];
+            if (cfg.gen == S05IntelGen::NovaLake) {
+                if (!cfg.pcoreCpus.empty()) {
+                    const std::vector<int> bigRatios(8u, targetR);
+                    int trc = s05SetNvlOcTurboRatioLimits(bus, false, primaryCu,
+                                                          bigRatios, savedNvlPcoreCounts, cfg.limits);
+                    if (trc != 0) { res.error = trc; return res; }
+                    if (dualCu) {
+                        trc = s05SetNvlOcTurboRatioLimits(bus, false, secondaryCu,
+                                                          bigRatios, savedNvlPcoreCountsCu1, cfg.limits);
+                        if (trc != 0) { res.error = trc; return res; }
+                    }
+                    std::vector<std::uint32_t> pIds;
+                    pIds.reserve(cfg.pcoreCpus.size());
+                    for (std::size_t pi = 0u; pi < cfg.pcoreCpus.size(); ++pi) {
+                        pIds.push_back(resolveCoreIdForIndex(pi, cfg.pcoreCpus[pi]));
+                    }
+                    trc = s05WritePerCoreRatioLimits(bus, cfg.gen, primaryCu, pIds,
+                                                     std::vector<int>(cfg.pcoreCpus.size(), targetR),
+                                                     cfg.mode, cfg.limits);
+                    if (trc != 0) { res.error = trc; return res; }
+                }
+            } else {
+                const int w1ad = bus.msrWrite(0u, kMsrTurboRatioLimit,
+                                              packOctetRatios(std::vector<int>(8u, targetR)));
+                if (w1ad != 0) { res.error = w1ad; return res; }
+                if (!cfg.pcoreCpus.empty()) {
+                    std::vector<std::uint32_t> pIds(cfg.pcoreCpus.begin(), cfg.pcoreCpus.end());
+                    const int pcRc = s05WritePerCoreRatioLimits(
+                        bus, cfg.gen, 0, pIds, std::vector<int>(pIds.size(), targetR), cfg.mode, cfg.limits);
+                    if (pcRc != 0) { res.error = pcRc; return res; }
+                }
+            }
+
             VfCurveSample s;
-            const int rc = sampleCpu(0u, cfg.sweepRatios[i], -1, s);
+            const int bigAvg = (cfg.gen == S05IntelGen::NovaLake) ? 8 : 1;
+            const int rc = sampleCpu(bigCpu, targetR, -1, bigAvg, 0.0, s);
             if (rc != 0) {
                 res.error = rc;
                 return res;
@@ -2932,6 +3389,11 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
 
         // Mode 2: Ring Sweep
         if (cfg.includeRing) {
+            const int ecClampRingRc = clampEcoresTo8();
+            if (ecClampRingRc != 0) {
+                res.error = ecClampRingRc;
+                return res;
+            }
             const int disRc = s05SetRingDownbinDisable(bus, true, cfg.mode, cfg.limits);
             if (disRc != 0) {
                 res.error = disRc;
@@ -2939,46 +3401,104 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
             }
             ringDownbinDisabled = true;
 
-            for (std::size_t i = 0; i < cfg.sweepRatios.size(); ++i) {
+            for (std::size_t i = 0u; i < cfg.sweepRatios.size(); ++i) {
                 if (isCancelled(cancelled)) {
                     res.error = -ECANCELED;
                     return res;
                 }
-                const std::uint64_t r = static_cast<std::uint64_t>(cfg.sweepRatios[i] & 0x7f);
-                const int wrc = bus.msrWrite(0u, kMsrUncoreRatioLimit, r | (r << 8));
-                if (wrc != 0) {
-                    res.error = wrc;
-                    return res;
+                const int targetR = cfg.sweepRatios[i];
+                if (cfg.gen == S05IntelGen::NovaLake) {
+                    // ELF NVL_MEM_CFG::set_ufs_min_max_ratio(0x24d580): per-CU MSR 0x620 RMW
+                    int ufsRc = s05SetNvlUfsMinMaxRatio(bus, cfg.ringCpuCu0, targetR, targetR);
+                    if (ufsRc != 0) { res.error = ufsRc; return res; }
+                    if (dualCu) {
+                        ufsRc = s05SetNvlUfsMinMaxRatio(bus, cfg.ringCpuCu1, targetR, targetR);
+                        if (ufsRc != 0) { res.error = ufsRc; return res; }
+                    }
+                    const int drc = bus.clock().delayUs(1000u);
+                    if (drc != 0) { res.error = drc; return res; }
+                    std::uint64_t raw621 = 0u;
+                    const int rrc = bus.msrRead(cfg.ringCpuCu0, kMsrUncorePerfStatus, raw621);
+                    if (rrc != 0) { res.error = rrc; return res; }
+                    VfCurveSample s;
+                    s.coreIndex = -1;
+                    s.ratio = decodeMsr621RingRatio(raw621);
+                    s.freqMhz = roundDoubleToIntClamped(static_cast<double>(s.ratio) * bclk, 0, 200000);
+                    s.voltMv = decodeMsr621RingVoltMv(raw621);
+                    res.ringSamples.push_back(s);
+                } else {
+                    // Non-NVL Wr_Ratio_cache (0x382be0): OCMB 0x80000210/0x80000211 RMW + MSR 0x620 RMW
+                    const OcmbReply cacheRd = s05OcmbTransfer(bus, 0u, 0x80000210u, 0u, true, cfg.limits);
+                    if (cacheRd.error != 0) { res.error = cacheRd.error; return res; }
+                    if (cacheRd.status == 0u) {
+                        const std::uint32_t nextCacheLo =
+                            (cacheRd.dataLo & ~0xffu) | (static_cast<std::uint32_t>(targetR) & 0xffu);
+                        const OcmbReply cacheWr = s05OcmbTransfer(bus, 0u, 0x80000211u, nextCacheLo, true, cfg.limits);
+                        if (cacheWr.error != 0) { res.error = cacheWr.error; return res; }
+                        if (cfg.mode == S05ExecutionMode::SafeHardwareWrite && cacheWr.status != 0u) {
+                            res.error = -EIO;
+                            return res;
+                        }
+                    }
+
+                    std::uint64_t cur620 = 0u;
+                    (void)bus.msrRead(0u, kMsrUncoreRatioLimit, cur620);
+                    const std::uint64_t r7 = static_cast<std::uint64_t>(targetR & 0x7f);
+                    const std::uint64_t next620 = (cur620 & ~UINT64_C(0xffff)) | r7 | (r7 << 8);
+                    const int wrc = bus.msrWrite(0u, kMsrUncoreRatioLimit, next620);
+                    if (wrc != 0) { res.error = wrc; return res; }
+
+                    if (cfg.gen != S05IntelGen::ArrowLake) {
+                        const int w1ad = bus.msrWrite(0u, kMsrTurboRatioLimit,
+                                                      packOctetRatios(std::vector<int>(8u, targetR)));
+                        if (w1ad != 0) { res.error = w1ad; return res; }
+                    }
+
+                    // Bounded Read_Ring_Ratio settling poll (up to 20 iterations, exits on 1st match)
+                    std::uint64_t raw621 = 0u;
+                    const int maxPollIters = (cfg.gen != S05IntelGen::ArrowLake) ? 20 : 1;
+                    for (int pollIter = 0; pollIter < maxPollIters; ++pollIter) {
+                        if (isCancelled(cancelled)) { res.error = -ECANCELED; return res; }
+                        const int drc = bus.clock().delayUs(1000u);
+                        if (drc != 0) { res.error = drc; return res; }
+                        const int rrc = bus.msrRead(0u, kMsrUncorePerfStatus, raw621);
+                        if (rrc != 0) { res.error = rrc; return res; }
+                        if (decodeMsr621RingRatio(raw621) == targetR) {
+                            break;
+                        }
+                    }
+                    VfCurveSample s;
+                    s.coreIndex = -1;
+                    s.ratio = decodeMsr621RingRatio(raw621);
+                    s.freqMhz = roundDoubleToIntClamped(static_cast<double>(s.ratio) * bclk, 0, 200000);
+                    s.voltMv = decodeMsr621RingVoltMv(raw621);
+                    res.ringSamples.push_back(s);
                 }
-                const int drc = bus.clock().delayUs(1000u);
-                if (drc != 0) {
-                    res.error = drc;
-                    return res;
-                }
-                std::uint64_t raw621 = 0;
-                const int rrc = bus.msrRead(0u, kMsrUncorePerfStatus, raw621);
-                if (rrc != 0) {
-                    res.error = rrc;
-                    return res;
-                }
-                VfCurveSample s;
-                s.coreIndex = -1;
-                s.ratio = decodeMsr621RingRatio(raw621);
-                s.freqMhz = roundDoubleToIntClamped(static_cast<double>(s.ratio) * bclk, 0, 200000);
-                s.voltMv = decodeMsr621RingVoltMv(raw621);
-                res.ringSamples.push_back(s);
             }
         }
 
         // Mode 3: Atom / E-Core Sweep
         if (cfg.includeAtom) {
-            for (std::size_t i = 0; i < cfg.sweepRatios.size(); ++i) {
+            const unsigned atomCpu = (cfg.atomSampleCpu != 0u)
+                                         ? cfg.atomSampleCpu
+                                         : (!cfg.ecoreCpus.empty() ? cfg.ecoreCpus[0] : 0u);
+            for (std::size_t i = 0u; i < cfg.sweepRatios.size(); ++i) {
                 if (isCancelled(cancelled)) {
                     res.error = -ECANCELED;
                     return res;
                 }
-                const std::vector<int> atomRatios(8u, cfg.sweepRatios[i]);
-                if (cfg.gen != S05IntelGen::NovaLake) {
+                const int targetR = cfg.sweepRatios[i];
+                const std::vector<int> atomRatios(8u, targetR);
+                if (cfg.gen == S05IntelGen::NovaLake) {
+                    int trc = s05SetNvlOcTurboRatioLimits(bus, true, primaryCu,
+                                                          atomRatios, savedNvlEcoreCounts, cfg.limits);
+                    if (trc != 0) { res.error = trc; return res; }
+                    if (dualCu) {
+                        trc = s05SetNvlOcTurboRatioLimits(bus, true, secondaryCu,
+                                                          atomRatios, savedNvlEcoreCountsCu1, cfg.limits);
+                        if (trc != 0) { res.error = trc; return res; }
+                    }
+                } else {
                     const int wrc = bus.msrWrite(0u, kMsrAtomTurboRatioLimit, packOctetRatios(atomRatios));
                     if (wrc != 0) {
                         res.error = wrc;
@@ -2986,7 +3506,8 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
                     }
                 }
                 VfCurveSample s;
-                const int rc = sampleCpu(0u, cfg.sweepRatios[i], -1, s);
+                const int atomAvg = (cfg.gen == S05IntelGen::NovaLake) ? 4 : 1;
+                const int rc = sampleCpu(atomCpu, targetR, -1, atomAvg, 0.0, s);
                 if (rc != 0) {
                     res.error = rc;
                     return res;
@@ -3006,17 +3527,17 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
         csv.imbue(std::locale::classic());
         txt.imbue(std::locale::classic());
         csv << "Domain,Freq,Volt\n";
-        for (std::size_t i = 0; i < res.bigSamples.size(); ++i) {
+        for (std::size_t i = 0u; i < res.bigSamples.size(); ++i) {
             csv << "Big," << res.bigSamples[i].freqMhz << "," << res.bigSamples[i].voltMv << "\n";
             txt << "Big  " << s05AlignFreq(res.bigSamples[i].freqMhz) << " MHz : "
                 << res.bigSamples[i].voltMv << " mV\n";
         }
-        for (std::size_t i = 0; i < res.ringSamples.size(); ++i) {
+        for (std::size_t i = 0u; i < res.ringSamples.size(); ++i) {
             csv << "Ring," << res.ringSamples[i].freqMhz << "," << res.ringSamples[i].voltMv << "\n";
             txt << "Ring " << s05AlignFreq(res.ringSamples[i].freqMhz) << " MHz : "
                 << res.ringSamples[i].voltMv << " mV\n";
         }
-        for (std::size_t i = 0; i < res.atomSamples.size(); ++i) {
+        for (std::size_t i = 0u; i < res.atomSamples.size(); ++i) {
             csv << "Atom," << res.atomSamples[i].freqMhz << "," << res.atomSamples[i].voltMv << "\n";
             txt << "Atom " << s05AlignFreq(res.atomSamples[i].freqMhz) << " MHz : "
                 << res.atomSamples[i].voltMv << " mV\n";
@@ -3028,16 +3549,57 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
 
     // Modes 4, 5, 6: Per-Core Sweep (Legacy/ADL/RPL and unified ARL/NVL)
     const std::vector<int> cores = cfg.coreIds.empty() ? std::vector<int>{0} : cfg.coreIds;
-    for (std::size_t ci = 0; ci < cores.size(); ++ci) {
+    for (std::size_t ci = 0u; ci < cores.size(); ++ci) {
         if (cores[ci] < 0) {
             res.error = -EINVAL;
             return res;
         }
         const unsigned cpu = static_cast<unsigned>(cores[ci]);
+
+        // Park all non-target P-cores at 0x22 (34x) so only the tested core dictates rail VID
+        if (!cfg.pcoreCpus.empty()) {
+            std::vector<std::uint32_t> parkIds;
+            std::vector<int> parkRatios;
+            for (std::size_t pi = 0u; pi < cfg.pcoreCpus.size(); ++pi) {
+                if (cfg.pcoreCpus[pi] == cpu) continue;
+                parkIds.push_back(resolveCoreIdForIndex(pi, cfg.pcoreCpus[pi]));
+                parkRatios.push_back(0x22);
+            }
+            if (!parkIds.empty()) {
+                const int parkRc = s05WritePerCoreRatioLimits(
+                    bus, cfg.gen, primaryCu, parkIds, parkRatios, cfg.mode, cfg.limits);
+                if (parkRc != 0) { res.error = parkRc; return res; }
+            }
+        }
+
+        const double granMinus = (ci < cfg.granularMinusCents.size() &&
+                                  std::isfinite(cfg.granularMinusCents[ci]))
+                                     ? cfg.granularMinusCents[ci]
+                                     : 0.0;
+
         std::vector<VfCurveSample> coreBatch;
-        for (std::size_t ri = 0; ri < cfg.sweepRatios.size(); ++ri) {
+        for (std::size_t ri = 0u; ri < cfg.sweepRatios.size(); ++ri) {
+            const int targetR = cfg.sweepRatios[ri];
+            if (!cfg.pcoreCpus.empty()) {
+                if (cfg.gen != S05IntelGen::NovaLake) {
+                    const int w1ad = bus.msrWrite(0u, kMsrTurboRatioLimit,
+                                                  packOctetRatios(std::vector<int>(8u, targetR)));
+                    if (w1ad != 0) { res.error = w1ad; return res; }
+                }
+                std::uint32_t targetId = static_cast<std::uint32_t>(cpu);
+                for (std::size_t pi = 0u; pi < cfg.pcoreCpus.size(); ++pi) {
+                    if (cfg.pcoreCpus[pi] == cpu) {
+                        targetId = resolveCoreIdForIndex(pi, cpu);
+                        break;
+                    }
+                }
+                const int tgtRc = s05WritePerCoreRatioLimits(
+                    bus, cfg.gen, primaryCu, {targetId}, {targetR}, cfg.mode, cfg.limits);
+                if (tgtRc != 0) { res.error = tgtRc; return res; }
+            }
+
             VfCurveSample s;
-            const int rc = sampleCpu(cpu, cfg.sweepRatios[ri], cores[ci], s);
+            const int rc = sampleCpu(cpu, targetR, cores[ci], 1, granMinus, s);
             if (rc != 0) {
                 res.error = rc;
                 return res;
@@ -3045,7 +3607,7 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
             coreBatch.push_back(s);
         }
         s05SortVfCurveSamples(coreBatch, cfg.mode);
-        for (std::size_t k = 0; k < coreBatch.size(); ++k) {
+        for (std::size_t k = 0u; k < coreBatch.size(); ++k) {
             res.perCoreSamples.push_back(coreBatch[k]);
         }
     }
@@ -3055,7 +3617,7 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
     csv.imbue(std::locale::classic());
     txt.imbue(std::locale::classic());
     csv << "Core,Freq,Volt\n";
-    for (std::size_t i = 0; i < res.perCoreSamples.size(); ++i) {
+    for (std::size_t i = 0u; i < res.perCoreSamples.size(); ++i) {
         csv << res.perCoreSamples[i].coreIndex << ","
             << res.perCoreSamples[i].freqMhz << ","
             << res.perCoreSamples[i].voltMv << "\n";

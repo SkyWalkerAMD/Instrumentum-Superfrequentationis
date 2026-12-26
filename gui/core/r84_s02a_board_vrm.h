@@ -81,12 +81,14 @@ struct S02aLaunchContext {
     bool isGnr = false;
     bool isStrixHalo = false;
     bool isTr5Es = false;
+    bool isShimada = false;
     bool isAywOc = false;
     int checkVrmCode = 0;
     std::string mobo;
     bool mbSmb20Present = false;
     bool ecSmbC0Present = false;
     bool ecSmb48Present = false;
+    bool ecSmb4cPresent = false;
     bool ecSmbAm5Present = false;
     bool sioVendorA3 = false;
 };
@@ -167,7 +169,10 @@ struct VrmTelemetrySample {
 S02aStatus rejectReadOnlyVrmWrite(const char *viewName);
 
 // Formats the 7 (or 4) display strings with exact legacy suffixes (mv, A, w, C, mv, A, w).
-std::vector<std::string> formatVrmTelemetryDisplay(const VrmTelemetrySample &sample);
+// In FaithfulElfReplay, matches ELF std::showpoint 5-sig-fig (metrics 0..5) / 6-sig-fig (pinW).
+std::vector<std::string> formatVrmTelemetryDisplay(
+    const VrmTelemetrySample &sample,
+    S02aExecMode mode = S02aExecMode::SafeHardwareWrite);
 
 // Companion helper ADL_VRM_ECRAM (EC[4,0]=(old&0xfc)|2, EC[4,2]=0, BE u16 + u8 Temp + synthetic input).
 S02aStatus pollAdlVrmEcram(R8EcTransport &ec, VrmTelemetrySample &out);
@@ -379,6 +384,8 @@ struct VClampDynamicConfig {
     std::uint8_t floorColdC = 0;
     std::uint8_t floorHotC = 0;
     bool enableDynamic = false;
+    bool writeCoMitigator = false;
+    double coMitigatorMv = 0.0;
 };
 
 const std::vector<const char *> &vClamp3HiddenWidgets();
@@ -408,6 +415,9 @@ S02aStatus applyVClampDynamic(R8EcTransport &ec, const VClampDynamicConfig &cfg,
 // Class 14: vlatch ("VLatch", EC[1, 0x64..0x68], 6.25 mV/LSB, 100 ms timer).
 S02aStatus readVLatch(R8EcTransport &ec, S02aExecMode mode,
                       double &vminMv, double &vmaxMv, std::uint32_t &pkToPkMv);
+std::array<std::string, 3> formatVLatchDisplay(
+    double vminMv, double vmaxMv, std::uint32_t pkToPkMv,
+    S02aExecMode mode = S02aExecMode::SafeHardwareWrite);
 S02aStatus setVLatchRunning(R8EcTransport &ec, bool start);
 S02aStatus closeVLatch(R8EcTransport &ec, S02aExecMode mode = S02aExecMode::SafeHardwareWrite);
 
@@ -564,6 +574,8 @@ S02aStatus readFanTelemetry(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
                             S02aExecMode mode = S02aExecMode::SafeHardwareWrite);
 
 int fanSliderPercent(int raw, int maxVal);
+std::uint8_t fanStepTimeInvert(std::uint8_t rawOrSlider);
+int fanStepSpeedPercent(std::uint8_t rawDelayReg);
 std::vector<FanCurvePoint> buildFanCurvePoints(const FanChannelSettings &cfg);
 
 // Exact 7x24 .fan CSV codec.

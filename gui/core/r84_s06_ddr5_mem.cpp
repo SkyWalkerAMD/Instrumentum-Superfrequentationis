@@ -33,6 +33,13 @@ Ddr5SpdImage::Ddr5SpdImage() {
     eeprom.fill(0u);
 }
 
+Ddr5CkdConfig::Ddr5CkdConfig() {
+    qckEnabled.fill(false);
+    rw01OutputBits.fill(false);
+    rw02Fields.fill(0u);
+    rw04To07Fields.fill(0u);
+}
+
 Ddr5RcdSnapshot::Ddr5RcdSnapshot() {
     for (int ch = 0; ch < 2; ++ch) {
         chCommon[ch].fill(0u);
@@ -139,6 +146,31 @@ std::uint8_t encodeFswCode(unsigned khz) {
     if (khz > 1249u) return 2u;
     if (khz > 999u) return 1u;
     return 0u;
+}
+
+// EC_PMIC2 uses distinct upper-bound threshold ladders vs direct PMIC:
+//   wr_fswa/b/c (0x242d70/e00/e90): <=750->0, <=1000->1, <=1250->2, >1250->3
+//   wr_vout18   (0x242f20):         <=1700->0, <=1800->1, <=1900->2, >1900->3
+//   wr_vout10   (0x242fb0):         <=900->0, <=1000->1, <=1100->2, >1100->3
+std::uint8_t encodeEcPmic2FswCode(unsigned khz) {
+    if (khz <= 750u) return 0u;
+    if (khz <= 1000u) return 1u;
+    if (khz <= 1250u) return 2u;
+    return 3u;
+}
+
+std::uint8_t encodeEcPmic2V18Code(unsigned mv) {
+    if (mv <= 1700u) return 0u;
+    if (mv <= 1800u) return 1u;
+    if (mv <= 1900u) return 2u;
+    return 3u;
+}
+
+std::uint8_t encodeEcPmic2V10Code(unsigned mv) {
+    if (mv <= 900u) return 0u;
+    if (mv <= 1000u) return 1u;
+    if (mv <= 1100u) return 2u;
+    return 3u;
 }
 
 unsigned decodeFswCode(std::uint8_t code) {
@@ -873,6 +905,27 @@ SpdWriteReport writeDdr5SpdImage(R8Spd5118Transport &bus,
     if (rc == 0) rc = bus.readHubReg(addr, 0x0Du, origMr13);
     if (rc != 0) { rep.error = rc; return rep; }
 
+    // RAII recovery guard (D10-R10-06): once MR12/MR13 WP locks are cleared for probing/writing,
+    // ANY early error or readback mismatch restores MR11=0 and original MR12/MR13 locks.
+    struct SpdWpRestoreGuard {
+        R8Spd5118Transport &busRef;
+        std::uint8_t devAddr;
+        std::uint8_t savedMr12;
+        std::uint8_t savedMr13;
+        bool armed;
+        SpdWpRestoreGuard(R8Spd5118Transport &b, std::uint8_t a,
+                          std::uint8_t m12, std::uint8_t m13)
+            : busRef(b), devAddr(a), savedMr12(m12), savedMr13(m13), armed(true) {}
+        ~SpdWpRestoreGuard() {
+            if (armed) {
+                (void)busRef.writeHubReg(devAddr, 0x0Bu, 0u);
+                (void)busRef.writeHubReg(devAddr, 0x0Cu, savedMr12);
+                (void)busRef.writeHubReg(devAddr, 0x0Du, savedMr13);
+            }
+        }
+        void disarm() { armed = false; }
+    } wpGuard(bus, addr, origMr12, origMr13);
+
     rc = bus.writeHubReg(addr, 0x0Cu, 0u);
     if (rc == 0) rc = bus.writeHubReg(addr, 0x0Du, 0u);
     std::uint8_t rb12 = 0u;
@@ -892,9 +945,7 @@ SpdWriteReport writeDdr5SpdImage(R8Spd5118Transport &bus,
     }
 
     if (!opts.confirmWrite) {
-        // User answered "No" to "Proceed?": restore MR12/MR13 and return.
-        (void)bus.writeHubReg(addr, 0x0Cu, origMr12);
-        (void)bus.writeHubReg(addr, 0x0Du, origMr13);
+        // User answered "No" to "Proceed?": wpGuard restores MR11=0 and MR12/MR13 on return.
         rep.error = -ECANCELED;
         return rep;
     }
@@ -968,6 +1019,7 @@ SpdWriteReport writeDdr5SpdImage(R8Spd5118Transport &bus,
         if (rc == 0) rc = bus.writeHubReg(addr, 0x0Du, mr13);
         if (rc != 0) { rep.error = rc; return rep; }
     }
+    wpGuard.disarm();
 
     rep.logLines.push_back("Done Writing! Shutdown and Power on to take effect!");
     return rep;
@@ -1041,10 +1093,10 @@ SpdSnapshot Ddr5SpdSession::decodeOfflineSnapshot() const {
 
 PmicVendor decodePmicVendor(std::uint8_t r3c, std::uint8_t r3d) {
     if (r3c == 0x80u && r3d == 0xB3u) return PmicVendor::Renesas;
-    if (r3c == 0x0Bu && r3d == 0x10u) return PmicVendor::Gmt;
-    if (r3c == 0x8Au && r3d == 0x8Cu) return PmicVendor::Anpec;
-    if (r3c == 0x0Du && r3d == 0x85u) return PmicVendor::Mps;
-    if (r3c == 0x0Bu && r3d == 0x2Au) return PmicVendor::Richtek;
+    if (r3c == 0x0Bu && r3d == 0x10u) return PmicVendor::Anpec;
+    if (r3c == 0x8Au && r3d == 0x8Cu) return PmicVendor::Richtek;
+    if (r3c == 0x0Du && r3d == 0x85u) return PmicVendor::Gmt;
+    if (r3c == 0x0Bu && r3d == 0x2Au) return PmicVendor::Mps;
     return PmicVendor::Unknown;
 }
 
@@ -1052,10 +1104,10 @@ const char *pmicVendorName(PmicVendor v, S06ExecutionPolicy policy) {
     switch (v) {
     case PmicVendor::Renesas:
         return (policy == S06ExecutionPolicy::FaithfulElfReplay) ? "Renasas" : "Renesas";
-    case PmicVendor::Gmt:     return "GMT";
     case PmicVendor::Anpec:   return "Anpec";
-    case PmicVendor::Mps:     return "MPS";
     case PmicVendor::Richtek: return "Richtek";
+    case PmicVendor::Gmt:     return "GMT";
+    case PmicVendor::Mps:     return "MPS";
     case PmicVendor::Unknown:
     default:                  return "Unknown";
     }
@@ -1368,13 +1420,13 @@ int applyEcPmic2(R8EcTransport &ec,
     };
 
     const std::uint8_t r73 = static_cast<std::uint8_t>(
-        encodeFswCode(req.fswAKhz) |
-        (encodeFswCode(req.fswBKhz) << 2u) |
-        (encodeFswCode(req.fswCKhz) << 4u));
+        encodeEcPmic2FswCode(req.fswAKhz) |
+        (encodeEcPmic2FswCode(req.fswBKhz) << 2u) |
+        (encodeEcPmic2FswCode(req.fswCKhz) << 4u));
     const std::uint8_t r74 = static_cast<std::uint8_t>(
-        (encodeV18Code(req.v18Mv) << 6u) |
-        (req.highVMode ? 0x28u : 0x00u) |
-        (encodeV10Code(req.v10Mv) << 1u));
+        (encodeEcPmic2V18Code(req.v18Mv) << 6u) |
+        (req.highVMode ? 0x38u : 0x00u) |
+        (encodeEcPmic2V10Code(req.v10Mv) << 1u));
     const std::uint8_t r75 = encodeEcVolt(req.swaMv, 800u, stepSwab, maxSwab);
     const std::uint8_t r76 = encodeEcVolt(req.swbMv, 800u, stepSwab, maxSwab);
     const std::uint8_t r77 = encodeEcVolt(req.swcMv, 1500u, 5u, maxSwc);
@@ -1396,11 +1448,15 @@ int applyEcPmic2(R8EcTransport &ec,
         return ec.writeEcRamByte(1u, reg, merged);
     };
 
-    // Match ELF EC_PMIC2::wr_* RMW preservation masks across EC Bank 1 0x73..0x77:
-    //   0x73: keep [7:6] (0xC0); 0x74: keep bits 4,0 (0x11); 0x75..0x77: keep bit 0 (0x01).
+    // Match ELF EC_PMIC2::wr_* RMW preservation masks across EC Bank 1 0x73..0x7A:
+    //   0x73: keep [7:6] (0xC0);
+    //   0x74: keep bit 0 (0x01) — SWA highV drives bit 5 (0x20), SWB highV drives bits 4:3 (0x18) -> 0x38;
+    //   0x75..0x77: keep bit 0 (0x01);
+    //   0x78: keep [1:0] (0x03);
+    //   0x7A: keep [7:2] (0xFC) — renesas_hack drives bit 0, renesas_hack_vdroop drives bit 1.
     int rc = ec.writeEcRamByte(1u, 0x72u, req.slot);
     if (rc == 0) rc = rmwEcBank1(0x73u, 0xC0u, r73);
-    if (rc == 0) rc = rmwEcBank1(0x74u, 0x11u, r74);
+    if (rc == 0) rc = rmwEcBank1(0x74u, 0x01u, r74);
     if (rc == 0) rc = rmwEcBank1(0x75u, 0x01u, r75);
     if (rc == 0) rc = rmwEcBank1(0x76u, 0x01u, r76);
     if (rc == 0) rc = rmwEcBank1(0x77u, 0x01u, r77);
@@ -1415,7 +1471,7 @@ int applyEcPmic2(R8EcTransport &ec,
         }
     }
     if (rc == 0) rc = ec.writeEcRamByte(1u, 0x79u, req.enableMask);
-    if (rc == 0) rc = ec.writeEcRamByte(1u, 0x7Au, r7a);
+    if (rc == 0) rc = rmwEcBank1(0x7Au, 0xFCu, r7a);
 
     if (rc == 0 && (req.triggerPwrgd || req.triggerPlRst)) {
         std::uint8_t r70 = 0u;
@@ -1643,6 +1699,120 @@ int writeDdr5CkdRegs(R8SmbusI2cTransport &bus,
     return 0;
 }
 
+int packDdr5CkdConfig(const Ddr5CkdConfig &cfg,
+                      const std::array<std::uint8_t, 25> &baseRegs,
+                      std::array<std::uint8_t, 25> &outRegs) {
+    if (cfg.rw40Bcd > 99u || cfg.rw41To42Bcd > 9999u) {
+        return -ERANGE;
+    }
+    outRegs = baseRegs;
+
+    // RW00 (index 0, offset 0x00): [1:0] hostMode, [3:2] pllMode, [7:4] QCK0..3 enables
+    // Matching ui_ddr5_ckd::apply_clicked: QCK bit (4+i) is 1 when enabled (combo index == 0).
+    std::uint8_t rw00 = static_cast<std::uint8_t>(
+        (cfg.rw00HostMode & 0x03u) | ((cfg.rw00PllMode & 0x03u) << 2u));
+    for (std::size_t i = 0; i < 4u; ++i) {
+        if (cfg.qckEnabled[i]) {
+            rw00 = static_cast<std::uint8_t>(rw00 | (1u << (4u + i)));
+        }
+    }
+    outRegs[0] = rw00;
+
+    // RW01 (index 1, offset 0x01): bits [3:0] (preserve [7:4])
+    std::uint8_t rw01 = static_cast<std::uint8_t>(outRegs[1] & 0xF0u);
+    for (std::size_t i = 0; i < 4u; ++i) {
+        if (cfg.rw01OutputBits[i]) {
+            rw01 = static_cast<std::uint8_t>(rw01 | (1u << i));
+        }
+    }
+    outRegs[1] = rw01;
+
+    // RW02 (index 2, offset 0x02): 4 x 2-bit fields
+    outRegs[2] = static_cast<std::uint8_t>(
+        (cfg.rw02Fields[0] & 0x03u) |
+        ((cfg.rw02Fields[1] & 0x03u) << 2u) |
+        ((cfg.rw02Fields[2] & 0x03u) << 4u) |
+        ((cfg.rw02Fields[3] & 0x03u) << 6u));
+
+    // RW03 (index 3, offset 0x03): [1:0] & [5:4] (preserve bits 7,6,3,2)
+    outRegs[3] = static_cast<std::uint8_t>(
+        (outRegs[3] & 0xCCu) |
+        (cfg.rw03LoField & 0x03u) |
+        ((cfg.rw03HiField & 0x03u) << 4u));
+
+    // RW04..RW07 (indices 4..7, offsets 0x04..0x07): 5-bit fields [4:0] (preserve [7:5])
+    for (std::size_t i = 0; i < 4u; ++i) {
+        outRegs[4u + i] = static_cast<std::uint8_t>(
+            (outRegs[4u + i] & 0xE0u) | (cfg.rw04To07Fields[i] & 0x1Fu));
+    }
+
+    // RW28 (index 8, offset 0x28): bits 0, 1, 7 (preserve [6:2])
+    outRegs[8] = static_cast<std::uint8_t>(
+        (outRegs[8] & 0x7Cu) |
+        (cfg.rw28Bit0 ? 0x01u : 0x00u) |
+        (cfg.rw28Bit1 ? 0x02u : 0x00u) |
+        (cfg.rw28Bit7 ? 0x80u : 0x00u));
+
+    // RW29 (index 9, offset 0x29): bits 0, 1 (preserve [7:2])
+    outRegs[9] = static_cast<std::uint8_t>(
+        (outRegs[9] & 0xFCu) |
+        (cfg.rw29Bit0 ? 0x01u : 0x00u) |
+        (cfg.rw29Bit1 ? 0x02u : 0x00u));
+
+    // RW40 (index 10, offset 0x40): 2-digit BCD (d0 << 4) | d1
+    outRegs[10] = static_cast<std::uint8_t>(((cfg.rw40Bcd / 10u) << 4u) | (cfg.rw40Bcd % 10u));
+
+    // RW41..RW42 (indices 11..12, offsets 0x41..0x42): 4-digit BCD
+    const unsigned d0 = (cfg.rw41To42Bcd / 1000u) % 10u;
+    const unsigned d1 = (cfg.rw41To42Bcd / 100u) % 10u;
+    const unsigned d2 = (cfg.rw41To42Bcd / 10u) % 10u;
+    const unsigned d3 = cfg.rw41To42Bcd % 10u;
+    outRegs[11] = static_cast<std::uint8_t>((d0 << 4u) | d1);
+    outRegs[12] = static_cast<std::uint8_t>((d2 << 4u) | d3);
+
+    // RW4E (index 24, offset 0x4E)
+    outRegs[24] = cfg.rw4eRaw;
+    return 0;
+}
+
+int unpackDdr5CkdConfig(const std::array<std::uint8_t, 25> &regs,
+                        Ddr5CkdConfig &outCfg) {
+    const unsigned bcd40Hi = (regs[10] >> 4u) & 0x0Fu;
+    const unsigned bcd40Lo = regs[10] & 0x0Fu;
+    const unsigned bcd41Hi = (regs[11] >> 4u) & 0x0Fu;
+    const unsigned bcd41Lo = regs[11] & 0x0Fu;
+    const unsigned bcd42Hi = (regs[12] >> 4u) & 0x0Fu;
+    const unsigned bcd42Lo = regs[12] & 0x0Fu;
+    if (bcd40Hi > 9u || bcd40Lo > 9u ||
+        bcd41Hi > 9u || bcd41Lo > 9u ||
+        bcd42Hi > 9u || bcd42Lo > 9u) {
+        return -EINVAL;
+    }
+
+    Ddr5CkdConfig cfg;
+    cfg.rw00HostMode = static_cast<std::uint8_t>(regs[0] & 0x03u);
+    cfg.rw00PllMode = static_cast<std::uint8_t>((regs[0] >> 2u) & 0x03u);
+    for (std::size_t i = 0; i < 4u; ++i) {
+        cfg.qckEnabled[i] = ((regs[0] & (1u << (4u + i))) != 0u);
+        cfg.rw01OutputBits[i] = ((regs[1] & (1u << i)) != 0u);
+        cfg.rw02Fields[i] = static_cast<std::uint8_t>((regs[2] >> (2u * i)) & 0x03u);
+        cfg.rw04To07Fields[i] = static_cast<std::uint8_t>(regs[4u + i] & 0x1Fu);
+    }
+    cfg.rw03LoField = static_cast<std::uint8_t>(regs[3] & 0x03u);
+    cfg.rw03HiField = static_cast<std::uint8_t>((regs[3] >> 4u) & 0x03u);
+    cfg.rw28Bit0 = ((regs[8] & 0x01u) != 0u);
+    cfg.rw28Bit1 = ((regs[8] & 0x02u) != 0u);
+    cfg.rw28Bit7 = ((regs[8] & 0x80u) != 0u);
+    cfg.rw29Bit0 = ((regs[9] & 0x01u) != 0u);
+    cfg.rw29Bit1 = ((regs[9] & 0x02u) != 0u);
+    cfg.rw40Bcd = static_cast<std::uint8_t>(bcd40Hi * 10u + bcd40Lo);
+    cfg.rw41To42Bcd = static_cast<std::uint16_t>(
+        bcd41Hi * 1000u + bcd41Lo * 100u + bcd42Hi * 10u + bcd42Lo);
+    cfg.rw4eRaw = regs[24];
+    outCfg = cfg;
+    return 0;
+}
+
 std::uint8_t rcdGetBitfield(std::uint8_t byteVal, unsigned loBit, unsigned hiBit) {
     if (loBit > 7u || hiBit > 7u || loBit > hiBit) return 0u;
     const unsigned width = hiBit - loBit + 1u;
@@ -1740,9 +1910,18 @@ int readRcdFullSnapshot(R8SmbusI2cTransport &bus, std::uint8_t addr, Ddr5RcdSnap
             for (std::size_t k = 0; k < 4u; ++k) out.chCommon[ch][off + k] = dw[k];
         }
     }
-    // Vectors 2..13: ChA & ChB Paged Space PG0..PG5 RW60..RW7F (8 DWORDs = 32B each).
-    for (std::uint8_t pg = 0u; pg < 6u; ++pg) {
-        for (std::uint8_t ch = 0u; ch < 2u; ++ch) {
+    // Match ELF RCDRW::get_contents (0x296170): mirror 12 shared/broadcast common registers ChA -> ChB.
+    static const std::uint8_t kRcdSharedCommonRegs[12] = {
+        0x00u, 0x01u, 0x02u, 0x03u, 0x04u, 0x05u,
+        0x06u, 0x07u, 0x10u, 0x27u, 0x2Au, 0x30u
+    };
+    for (std::size_t i = 0; i < 12u; ++i) {
+        const std::uint8_t r = kRcdSharedCommonRegs[i];
+        out.chCommon[1][r] = out.chCommon[0][r];
+    }
+    // Vectors 2..13: ChA PG0..PG5 then ChB PG0..PG5 RW60..RW7F (8 DWORDs = 32B each; D10-R10-05).
+    for (std::uint8_t ch = 0u; ch < 2u; ++ch) {
+        for (std::uint8_t pg = 0u; pg < 6u; ++pg) {
             for (std::uint8_t off = 0u; off < 32u; off = static_cast<std::uint8_t>(off + 4u)) {
                 std::array<std::uint8_t, 4> dw{{}};
                 const int rc = readRcdDword(bus, addr, ch, pg, static_cast<std::uint8_t>(0x60u + off), dw);
@@ -1768,8 +1947,9 @@ int writeRcdFullSnapshot(R8SmbusI2cTransport &bus,
             if (rc != 0) return rc;
         }
     }
-    for (std::uint8_t pg = 0u; pg < 6u; ++pg) {
-        for (std::uint8_t ch = 0u; ch < 2u; ++ch) {
+    // Match ELF RCDRW::set_contents (0x2a78e0): ChA PG0..PG5 then ChB PG0..PG5 (D10-R10-05).
+    for (std::uint8_t ch = 0u; ch < 2u; ++ch) {
+        for (std::uint8_t pg = 0u; pg < 6u; ++pg) {
             for (std::uint8_t off = 0u; off < 32u; off = static_cast<std::uint8_t>(off + 4u)) {
                 const int rc = writeRcdDword(bus, addr, ch, pg,
                                              static_cast<std::uint8_t>(0x60u + off),
@@ -1808,6 +1988,8 @@ int readRcdDfeErrors(R8SmbusI2cTransport &bus,
         int rc = enableRcdErrorCounter(bus, addr, ch);
         if (rc != 0) return rc;
         std::array<std::uint16_t, 8> &dst = (ch == 0u) ? chAOut : chBOut;
+        // Verified via Capstone on ELF _ZN5RCDRW10get_errors (0x2a5390):
+        // DDR5 RCD PG2 RW60 is a hardware auto-incrementing DFE error FIFO (8 reads @ 0x60).
         for (std::size_t pin = 0; pin < 8u; ++pin) {
             std::array<std::uint8_t, 4> dw{{}};
             rc = readRcdDword(bus, addr, ch, 2u, 0x60u, dw);
@@ -1829,8 +2011,8 @@ std::string formatRcdDumpText(std::uint8_t addr, const Ddr5RcdSnapshot &snap) {
         }
         os << "\n";
     }
-    for (std::uint8_t pg = 0u; pg < 6u; ++pg) {
-        for (std::uint8_t ch = 0u; ch < 2u; ++ch) {
+    for (std::uint8_t ch = 0u; ch < 2u; ++ch) {
+        for (std::uint8_t pg = 0u; pg < 6u; ++pg) {
             os << "CH" << (ch == 0u ? "A" : "B") << " PG" << static_cast<unsigned>(pg) << " RW60..RW7F:";
             for (std::size_t i = 0; i < snap.chPaged[ch][pg].size(); ++i) {
                 if ((i % 16u) == 0u) os << "\n  " << formatHexByte(static_cast<std::uint8_t>(0x60u + i)) << ":";
@@ -1987,26 +2169,68 @@ std::string encodeDimmFlexProfileCsv(const std::vector<std::uint32_t> &timings) 
     return os.str();
 }
 
+int decodeDimmFlexProfileTable(const std::string &csv,
+                               std::vector<std::vector<std::uint32_t>> &rowsOut) {
+    rowsOut.clear();
+    if (csv.find('\0') != std::string::npos) return -EINVAL;
+
+    std::size_t linePos = 0u;
+    while (linePos <= csv.size()) {
+        const std::size_t nl = csv.find('\n', linePos);
+        std::string line = trimAscii(
+            nl == std::string::npos ? csv.substr(linePos) : csv.substr(linePos, nl - linePos));
+        if (!line.empty()) {
+            // Real dimm_flex mem_profile.sav rows terminate with a single trailing comma.
+            if (line.back() == ',') {
+                line.pop_back();
+                line = trimAscii(line);
+                if (line.empty()) {
+                    rowsOut.clear();
+                    return -EINVAL;
+                }
+            }
+            std::vector<std::uint32_t> row;
+            std::size_t pos = 0u;
+            while (pos <= line.size()) {
+                const std::size_t comma = line.find(',', pos);
+                const std::string tok = trimAscii(
+                    comma == std::string::npos ? line.substr(pos) : line.substr(pos, comma - pos));
+                if (tok.empty()) {
+                    rowsOut.clear();
+                    return -EINVAL;
+                }
+                std::uint64_t acc = 0u;
+                for (std::size_t i = 0; i < tok.size(); ++i) {
+                    if (tok[i] < '0' || tok[i] > '9') {
+                        rowsOut.clear();
+                        return -EINVAL;
+                    }
+                    acc = acc * 10u + static_cast<std::uint64_t>(tok[i] - '0');
+                    if (acc > 0xFFFFFFFFULL) {
+                        rowsOut.clear();
+                        return -ERANGE;
+                    }
+                }
+                row.push_back(static_cast<std::uint32_t>(acc));
+                if (comma == std::string::npos) break;
+                pos = comma + 1u;
+            }
+            rowsOut.push_back(row);
+        }
+        if (nl == std::string::npos) break;
+        linePos = nl + 1u;
+    }
+    if (rowsOut.empty()) return -EINVAL;
+    return 0;
+}
+
 int decodeDimmFlexProfileCsv(const std::string &csv, std::vector<std::uint32_t> &out) {
     out.clear();
-    const std::string trimmed = trimAscii(csv);
-    if (trimmed.empty()) return -EINVAL;
-
-    std::size_t pos = 0u;
-    while (pos <= trimmed.size()) {
-        std::size_t comma = trimmed.find(',', pos);
-        const std::string tok = trimAscii(
-            comma == std::string::npos ? trimmed.substr(pos) : trimmed.substr(pos, comma - pos));
-        if (tok.empty()) return -EINVAL;
-        std::uint64_t acc = 0u;
-        for (std::size_t i = 0; i < tok.size(); ++i) {
-            if (tok[i] < '0' || tok[i] > '9') return -EINVAL;
-            acc = acc * 10u + static_cast<std::uint64_t>(tok[i] - '0');
-            if (acc > 0xFFFFFFFFULL) return -ERANGE;
-        }
-        out.push_back(static_cast<std::uint32_t>(acc));
-        if (comma == std::string::npos) break;
-        pos = comma + 1u;
+    std::vector<std::vector<std::uint32_t>> rows;
+    const int rc = decodeDimmFlexProfileTable(csv, rows);
+    if (rc != 0) return rc;
+    for (std::size_t r = 0; r < rows.size(); ++r) {
+        out.insert(out.end(), rows[r].begin(), rows[r].end());
     }
     return 0;
 }
@@ -2180,6 +2404,15 @@ int readNvlTimingMailbox(R8LowLevelBus &bus,
     return 0;
 }
 
+std::uint32_t encodeGear2Timing(std::uint32_t value) {
+    // Exact match to ELF ((u + 1) - ((u & 1) == 0)) >> 1 = ceil(u / 2), overflow-safe.
+    return (value >> 1u) + (value & 1u);
+}
+
+std::uint32_t encodeGeardownTimingValue(std::uint32_t value, bool geardownEnabled) {
+    return geardownEnabled ? encodeGear2Timing(value) : value;
+}
+
 int writeTimingMailbox(R8LowLevelBus &bus,
                        bool isNvl,
                        unsigned uiIndex,
@@ -2190,14 +2423,24 @@ int writeTimingMailbox(R8LowLevelBus &bus,
                        std::uint32_t value,
                        S06ExecutionPolicy policy,
                        bool &skippedOut,
-                       unsigned maxMsrPolls) {
+                       unsigned maxMsrPolls,
+                       bool geardownEnabled) {
     skippedOut = false;
-    if (shift < 0 || shift >= 32) return -EINVAL;
+    if (shift < 0 || shift >= 32 || mask == 0u) return -EINVAL;
 
     // R8 Delta #4 (0x686dd6): NVL silently skips UI index 0x3D (61 = tRPPB).
     if (isNvl && uiIndex == 0x3Du) {
         skippedOut = true;
         return 0;
+    }
+
+    // D10-R10-02: apply GearDown ceil(v/2) scaling, then reject/saturate overflow instead of wrapping.
+    std::uint32_t effectiveVal = encodeGeardownTimingValue(value, geardownEnabled);
+    if (static_cast<std::uint64_t>(effectiveVal) > mask) {
+        if (policy == S06ExecutionPolicy::SafeHardwareWrite) {
+            return -ERANGE;
+        }
+        effectiveVal = static_cast<std::uint32_t>(mask & 0xFFFFFFFFULL);
     }
 
     // Read-modify-write via OC Mailbox MSR 0x150 (0x8000001E read, 0x8000001F write).
@@ -2206,13 +2449,17 @@ int writeTimingMailbox(R8LowLevelBus &bus,
     int rc = bus.msrWrite(0u, 0x150u, static_cast<std::uint64_t>(rdHi) << 32u);
     std::uint64_t oldMsr = 0u;
     if (rc == 0) rc = pollOcMailboxMsr(bus, maxMsrPolls, 1u, oldMsr);
+    if (rc == 0 && isNvl) {
+        // D10-R10-02 / nvl_memtime::on_pushButton_clicked (0x686aa0): extra Rdmsr(0x150) after GET poll.
+        rc = bus.msrRead(0u, 0x150u, oldMsr);
+    }
     if (rc != 0) return rc;
 
     const std::uint32_t oldLo = static_cast<std::uint32_t>(oldMsr & 0xFFFFFFFFULL);
     const std::uint32_t shiftedMask = static_cast<std::uint32_t>((mask << static_cast<unsigned>(shift)) & 0xFFFFFFFFULL);
     const std::uint32_t newLo =
         (oldLo & (~shiftedMask)) |
-        static_cast<std::uint32_t>(((static_cast<std::uint64_t>(value) & mask) << static_cast<unsigned>(shift)) & 0xFFFFFFFFULL);
+        static_cast<std::uint32_t>(((static_cast<std::uint64_t>(effectiveVal) & mask) << static_cast<unsigned>(shift)) & 0xFFFFFFFFULL);
 
     const std::uint32_t wrHi =
         0x8000001Fu | (static_cast<std::uint32_t>(reg) << 8u) | (static_cast<std::uint32_t>(target) << 16u);
@@ -2244,15 +2491,69 @@ int writeSplitTrdpdenMailbox(R8LowLevelBus &bus,
                              unsigned hiShiftValue,
                              std::uint32_t combinedValue,
                              S06ExecutionPolicy policy,
-                             unsigned maxMsrPolls) {
-    if (hiShiftValue >= 32u) return -EINVAL;
+                             unsigned maxMsrPolls,
+                             bool geardownEnabled) {
+    if (hiShiftValue >= 32u || loMask == 0u || hiMask == 0u) return -EINVAL;
+    std::uint64_t effectiveVal = encodeGeardownTimingValue(combinedValue, geardownEnabled);
+    const std::uint64_t maxCombined = loMask | (hiMask << hiShiftValue);
+    if (effectiveVal > maxCombined) {
+        if (policy == S06ExecutionPolicy::SafeHardwareWrite) {
+            return -ERANGE;
+        }
+        effectiveVal = maxCombined;
+    }
+
     bool skippedLo = false;
     bool skippedHi = false;
-    const std::uint32_t loPart = static_cast<std::uint32_t>(static_cast<std::uint64_t>(combinedValue) & loMask);
-    const std::uint32_t hiPart = static_cast<std::uint32_t>((static_cast<std::uint64_t>(combinedValue) >> hiShiftValue) & hiMask);
-    int rc = writeTimingMailbox(bus, isNvl, 0x21u, loReg, loTarget, loShift, loMask, loPart, policy, skippedLo, maxMsrPolls);
+    const std::uint32_t loPart = static_cast<std::uint32_t>(effectiveVal & loMask);
+    const std::uint32_t hiPart = static_cast<std::uint32_t>((effectiveVal >> hiShiftValue) & hiMask);
+    int rc = writeTimingMailbox(bus, isNvl, 0x21u, loReg, loTarget, loShift, loMask, loPart, policy, skippedLo, maxMsrPolls, false);
     if (rc == 0) {
-        rc = writeTimingMailbox(bus, isNvl, 0x21u, hiReg, hiTarget, hiShift, hiMask, hiPart, policy, skippedHi, maxMsrPolls);
+        rc = writeTimingMailbox(bus, isNvl, 0x21u, hiReg, hiTarget, hiShift, hiMask, hiPart, policy, skippedHi, maxMsrPolls, false);
+    }
+    return rc;
+}
+
+int writeRtlIolMailbox(R8LowLevelBus &bus,
+                       bool isNvl,
+                       std::uint8_t mc,
+                       std::uint8_t ch,
+                       const std::array<std::uint8_t, 4> &rtlBytes,
+                       const std::array<std::uint8_t, 8> &iolNibbles,
+                       S06ExecutionPolicy policy,
+                       unsigned maxMsrPolls) {
+    if (mc > 1u || ch > 1u) return -EINVAL;
+    const std::uint32_t slotShift = static_cast<std::uint32_t>(mc * 2u + ch + 1u) << 16u;
+
+    std::uint32_t rtlLo = 0u;
+    for (unsigned i = 0; i < 4u; ++i) {
+        rtlLo |= static_cast<std::uint32_t>(rtlBytes[i]) << (i * 8u);
+    }
+    std::uint32_t iolLo = 0u;
+    for (unsigned i = 0; i < 8u; ++i) {
+        if (policy == S06ExecutionPolicy::SafeHardwareWrite && iolNibbles[i] > 0x0Fu) {
+            return -ERANGE;
+        }
+        const std::uint32_t nib = (iolNibbles[i] > 0x0Fu) ? 0x0Fu : static_cast<std::uint32_t>(iolNibbles[i]);
+        iolLo |= nib << (i * 4u);
+    }
+
+    const std::uint32_t rtlHi = 0x8000101Fu | slotShift;
+    const std::uint32_t iolHi = (isNvl ? 0x8000111Fu : 0x8000121Fu) | slotShift;
+
+    int rc = bus.msrWrite(0u, 0x150u, (static_cast<std::uint64_t>(rtlHi) << 32u) | rtlLo);
+    if (rc == 0 && (isNvl || policy == S06ExecutionPolicy::SafeHardwareWrite)) {
+        std::uint64_t st = 0u;
+        rc = pollOcMailboxMsr(bus, maxMsrPolls, 1u, st);
+        if (rc == 0 && isNvl) rc = bus.msrRead(0u, 0x150u, st);
+    }
+    if (rc != 0) return rc;
+
+    rc = bus.msrWrite(0u, 0x150u, (static_cast<std::uint64_t>(iolHi) << 32u) | iolLo);
+    if (rc == 0 && (isNvl || policy == S06ExecutionPolicy::SafeHardwareWrite)) {
+        std::uint64_t st = 0u;
+        rc = pollOcMailboxMsr(bus, maxMsrPolls, 1u, st);
+        if (rc == 0 && isNvl) rc = bus.msrRead(0u, 0x150u, st);
     }
     return rc;
 }
@@ -3065,13 +3366,24 @@ void decodeS06ArlMemtime(const Json &inputs, BoardPanelResult &result,
                          const std::map<std::string, std::string> *edits) {
     const S06ExecutionPolicy pol = parsePolicy(inputs);
     const std::uint32_t e088 = jsonUint(inputs, "mchbar_e088", 0xFFFFFFFFu, 0x01000000u);
-    const unsigned trdpdenVal = parseDecimalStrict(
-        overrideOrDefault(edits, "trdpden", std::to_string(jsonUint(inputs, "trdpden", 255u, 0x5Au))), 255u);
+    const bool geardown = jsonBool(inputs, "geardown", false);
+    const unsigned trdpdenRaw = parseDecimalStrict(
+        overrideOrDefault(edits, "trdpden", std::to_string(jsonUint(inputs, "trdpden", 1023u, 0x5Au))), 1023u);
+    const std::uint32_t trdpdenVal = geardown ? encodeGear2Timing(trdpdenRaw) : trdpdenRaw;
 
     OfflineBus bus;
-    check(writeSplitTrdpdenMailbox(bus, false, 0x10u, 0x00u, 0, 0x0Fu, 0x11u, 0x00u, 4, 0x0Fu,
-                                   4u, trdpdenVal, pol) == 0,
+    check(writeSplitTrdpdenMailbox(bus, false, kTrdpdenLoReg, 0x00u, kTrdpdenLoShift, kTrdpdenLoMask,
+                                   kTrdpdenHiReg, 0x00u, kTrdpdenHiShift, kTrdpdenHiMask,
+                                   kTrdpdenHiValShift, trdpdenVal, pol) == 0,
           "ARL split tRDPDEN write failed");
+
+    if (jsonBool(inputs, "write_rtl_iol", false)) {
+        const std::array<std::uint8_t, 4> rtl{{40u, 42u, 44u, 46u}};
+        const std::array<std::uint8_t, 8> iol{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}};
+        // ARL RTL/IOL OCMB 0x8000121fu write sequence
+        check(writeRtlIolMailbox(bus, false, 0u, 0u, rtl, iol, pol) == 0,
+              "ARL RTL/IOL OCMB 0x8000121fu write failed");
+    }
 
     result.panel = "ARL Mem Timings";
     result.fields.push_back(BoardPanelField("odt_matrix", "ODT Matrix",

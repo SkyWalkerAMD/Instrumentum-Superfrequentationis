@@ -351,6 +351,349 @@ int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out) {
     return 0;
 }
 
+int lockAmdTscAllThreads(R8LowLevelBus &bus, unsigned logicalCpus) {
+    if (logicalCpus > 512u) return -EINVAL;
+    const unsigned count = (logicalCpus == 0u) ? 1u : logicalCpus;
+    for (unsigned cpu = 0; cpu < count; ++cpu) {
+        std::uint64_t hwcr = 0;
+        int rc = bus.msrRead(cpu, 0xc0010015u, hwcr);
+        if (rc != 0) return rc;
+        hwcr |= (UINT64_C(1) << 21); // TscFreqSel (0x200000)
+        rc = bus.msrWrite(cpu, 0xc0010015u, hwcr);
+        if (rc != 0) return rc;
+    }
+    return 0;
+}
+
+int encodeAmdOcVidCode(const R8AmdPlatformContext &ctx, int mv,
+                       R84S03Mode mode, std::uint32_t &vidOut) {
+    vidOut = 0;
+    if (mv <= 0) return -EINVAL;
+    int clamped = mv;
+    if (clamped < 700) clamped = 700;
+    if (clamped > 2400) clamped = 2400;
+
+    const bool isSvi3 = ctx.isRaphael || ctx.isGranite || ctx.isShimada ||
+                        ctx.isPhoenix || ctx.isGpt || ctx.isStrixHalo;
+    if (isSvi3) {
+        const int code = static_cast<int>((static_cast<double>(clamped) - 245.0) / 5.0);
+        vidOut = static_cast<std::uint32_t>(code < 0 ? 0 : code);
+        return 0;
+    }
+
+    // Legacy Zen 2/3 SVI2: (1550 - mv) / 6.25
+    if (mode == R84S03Mode::SafeHardwareWrite) {
+        if (clamped > 1550) clamped = 1550;
+        const int code = static_cast<int>((1550.0 - static_cast<double>(clamped)) / 6.25);
+        vidOut = static_cast<std::uint32_t>(code < 0 ? 0 : code);
+        return 0;
+    }
+    // FaithfulElfReplay: witness ELF lack of upper 1550 mV clamp on SVI2
+    const std::int32_t raw = static_cast<std::int32_t>((1550.0 - static_cast<double>(clamped)) / 6.25);
+    vidOut = static_cast<std::uint32_t>(raw);
+    return 0;
+}
+
+R8LiveAmdSmuTransport::R8LiveAmdSmuTransport(R8LowLevelBus &bus,
+                                             const R8AmdPlatformContext &ctx,
+                                             R84S03Mode mode,
+                                             std::size_t flushWords)
+    : bus_(bus), ctx_(ctx), mode_(mode), flushWords_(flushWords),
+      flushCount_(0), lastFlushChecksum_(0) {}
+
+int R8LiveAmdSmuTransport::checkReply(const R8AmdSmuReply &rep) {
+    if (rep.transportError != 0) return rep.transportError;
+    return (rep.smuStatus == 0x01u) ? 0 : -EIO;
+}
+
+int R8LiveAmdSmuTransport::smnRead(std::uint32_t addr, std::uint32_t &out) {
+    out = 0;
+    int rc = bus_.checkpoint();
+    if (rc != 0) return rc;
+    rc = bus_.pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
+    if (rc != 0) return rc;
+    return bus_.pciRead(0u, 0u, 0u, 0xfcu, 4, out);
+}
+
+int R8LiveAmdSmuTransport::smnWrite(std::uint32_t addr, std::uint32_t val) {
+    int rc = bus_.checkpoint();
+    if (rc != 0) return rc;
+    rc = bus_.pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
+    if (rc != 0) return rc;
+    return bus_.pciWrite(0u, 0u, 0u, 0xfcu, 4, val);
+}
+
+int R8LiveAmdSmuTransport::waitResponse(std::uint32_t respReg, std::uint32_t &respOut) {
+    respOut = 0;
+    static constexpr unsigned kMaxPolls = 64u;
+    for (unsigned poll = 0; poll < kMaxPolls; ++poll) {
+        const int rc = smnRead(respReg, respOut);
+        if (rc != 0) return rc;
+        if (respOut != 0u) return 0;
+        if (poll + 1u < kMaxPolls) {
+            const int drc = bus_.clock().delayUs(50u);
+            if (drc != 0) return drc;
+        }
+    }
+    return -ETIMEDOUT;
+}
+
+R8AmdSmuReply R8LiveAmdSmuTransport::sendMailbox(const char *kind,
+                                                 std::uint32_t msgReg,
+                                                 std::uint32_t respReg,
+                                                 std::uint32_t argReg,
+                                                 std::uint32_t cmd,
+                                                 std::uint64_t arg,
+                                                 bool zeroExtraArgs) {
+    R8AmdSmuReply rep;
+    R8AmdSmuTraceEntry entry;
+    entry.kind = kind;
+    entry.cmd = cmd;
+    entry.arg = arg;
+
+    std::uint32_t preResp = 0;
+    int rc = waitResponse(respReg, preResp);
+    if (rc == 0) rc = smnWrite(respReg, 0u);
+    if (rc == 0) rc = smnWrite(argReg, static_cast<std::uint32_t>(arg & UINT64_C(0xffffffff)));
+    if (rc == 0) rc = smnWrite(argReg + 4u, static_cast<std::uint32_t>((arg >> 32) & UINT64_C(0xffffffff)));
+    if (zeroExtraArgs) {
+        // Exact ELF smu_cmd2 (0x222890): explicitly zero SMU_ARG2..SMU_ARG5
+        if (rc == 0) rc = smnWrite(argReg + 8u, 0u);
+        if (rc == 0) rc = smnWrite(argReg + 12u, 0u);
+        if (rc == 0) rc = smnWrite(argReg + 16u, 0u);
+        if (rc == 0) rc = smnWrite(argReg + 20u, 0u);
+    }
+    if (rc == 0) rc = smnWrite(msgReg, cmd);
+
+    std::uint32_t respVal = 0;
+    if (rc == 0) rc = waitResponse(respReg, respVal);
+    std::uint32_t retData = 0;
+    if (rc == 0) {
+        rep.smuStatus = static_cast<std::uint8_t>(respVal & 0xffu);
+        rc = smnRead(argReg, retData);
+        if (rc == 0) rep.data = retData;
+    }
+    rep.transportError = rc;
+
+    entry.transportError = rep.transportError;
+    entry.smuStatus = rep.smuStatus;
+    entry.data = rep.data;
+    trace_.push_back(entry);
+    return rep;
+}
+
+R8AmdSmuReply R8LiveAmdSmuTransport::biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) {
+    // Exact ELF smu_cmd2 (0x222890): calls lock_tsc(), selects family RSMU/BIOS mailbox,
+    // zeroes SMU_ARG2..ARG5.
+    const int lrc = lockAmdTscAllThreads(bus_, ctx_.logicalCpus);
+    if (lrc != 0) {
+        R8AmdSmuReply rep;
+        rep.transportError = lrc;
+        return rep;
+    }
+    std::uint32_t msgReg = 0x03b10530u;
+    std::uint32_t respReg = 0x03b1057cu;
+    std::uint32_t argReg = 0x03b109c4u;
+    if (ctx_.isStrixHalo || ctx_.isGpt) {
+        msgReg = 0x03b10928u;
+        respReg = 0x03b10978u;
+        argReg = 0x03b10998u;
+    } else if (ctx_.isPhoenix) {
+        msgReg = 0x03b10528u;
+        respReg = 0x03b10578u;
+        argReg = 0x03b10998u;
+    } else if (ctx_.isShimada) {
+        msgReg = 0x03b10924u;
+        respReg = 0x03b10970u;
+        argReg = 0x03b10a40u;
+    } else if (ctx_.isGranite || ctx_.isRaphael) {
+        msgReg = 0x03b10524u;
+        respReg = 0x03b10570u;
+        argReg = 0x03b10a40u;
+    }
+    return sendMailbox("bios_smu", msgReg, respReg, argReg,
+                       static_cast<std::uint32_t>(cmd), arg, true);
+}
+
+R8AmdSmuReply R8LiveAmdSmuTransport::mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) {
+    // Exact ELF MP1_C2PMSG (0x222c60):
+    // - Phoenix/GPT/Strix Halo (and Renoir/Cezanne): 0x03b10a20 / 0x03b10a80 / 0x03b10a88 (+ 0x50200 wake)
+    // - Shimada: 0x03b10924 / 0x03b10970 / 0x03b10a40
+    // - Non-Shimada desktop (Granite/Raphael/Vermeer/Matisse): 0x03b10524 / 0x03b10570 / 0x03b10a40
+    std::uint32_t msgReg = 0x03b10524u;
+    std::uint32_t respReg = 0x03b10570u;
+    std::uint32_t argReg = 0x03b10a40u;
+    if (ctx_.isPhoenix || ctx_.isGpt || ctx_.isStrixHalo) {
+        msgReg = 0x03b10a20u;
+        respReg = 0x03b10a80u;
+        argReg = 0x03b10a88u;
+        const int wrc = smnWrite(0x00050200u, 1u);
+        if (wrc != 0) {
+            R8AmdSmuReply rep;
+            rep.transportError = wrc;
+            return rep;
+        }
+    } else if (ctx_.isShimada) {
+        msgReg = 0x03b10924u;
+        respReg = 0x03b10970u;
+        argReg = 0x03b10a40u;
+    }
+    return sendMailbox("mp1_smu", msgReg, respReg, argReg,
+                       static_cast<std::uint32_t>(cmd),
+                       static_cast<std::uint64_t>(arg), true);
+}
+
+R8AmdSmuReply R8LiveAmdSmuTransport::testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool flag) {
+    const std::uint32_t msgReg = flag ? 0x03b10924u : 0x03b10530u;
+    const std::uint32_t respReg = flag ? 0x03b10970u : 0x03b1057cu;
+    const std::uint32_t argReg = flag ? 0x03b10a40u : 0x03b109c4u;
+    return sendMailbox(flag ? "test_smc_rsmu" : "test_smc",
+                       msgReg, respReg, argReg, cmd,
+                       static_cast<std::uint64_t>(arg), true);
+}
+
+int R8LiveAmdSmuTransport::setOcMode(bool enable) {
+    // Exact ELF enableocmode (0x2234b0) & amd_disableocmode (0x223060)
+    if (enable) {
+        if (ctx_.isGpt || ctx_.isStrixHalo) {
+            int rc = checkReply(biosSmuCmd(0x57u, 1u));
+            if (rc != 0) return rc;
+            return checkReply(mp1SmuCmd(0x17u, 1u));
+        }
+        if (ctx_.isPhoenix) {
+            return checkReply(mp1SmuCmd(0x17u, 1u));
+        }
+        return checkReply(biosSmuCmd(0x24u, 1u));
+    }
+    if (ctx_.isPhoenix || ctx_.isGpt || ctx_.isStrixHalo) {
+        return checkReply(mp1SmuCmd(0x18u, 1u));
+    }
+    return checkReply(biosSmuCmd(0x25u, 1u));
+}
+
+int R8LiveAmdSmuTransport::setOcVidMv(int mv) {
+    // Exact ELF Wr_ocvid (0x2235d0): ALWAYS encode SVI3/SVI2 VID, NEVER send raw mV!
+    std::uint32_t vid = 0;
+    int rc = encodeAmdOcVidCode(ctx_, mv, mode_, vid);
+    if (rc != 0) return rc;
+    if (ctx_.isPhoenix || ctx_.isGpt || ctx_.isStrixHalo) {
+        rc = checkReply(biosSmuCmd(0x5bu, static_cast<std::uint64_t>(vid)));
+        if (rc != 0) return rc;
+        return checkReply(mp1SmuCmd(0x1bu, vid));
+    }
+    return checkReply(biosSmuCmd(0x28u, static_cast<std::uint64_t>(vid)));
+}
+
+int R8LiveAmdSmuTransport::setAllCoreFreqMhz(int mhz) {
+    // Exact ELF Wr_AMD_freq: BIOSSMC_MSG_SetOverclockFreqAllCores (0x26) or GPT/Phoenix 0x59+0x19
+    if (mhz <= 0 || mhz > 10000) return -EINVAL;
+    const std::uint32_t uMhz = static_cast<std::uint32_t>(mhz);
+    if (ctx_.isPhoenix || ctx_.isGpt || ctx_.isStrixHalo) {
+        const int rc = checkReply(biosSmuCmd(0x59u, static_cast<std::uint64_t>(uMhz)));
+        if (rc != 0) return rc;
+        return checkReply(mp1SmuCmd(0x19u, uMhz));
+    }
+    return checkReply(biosSmuCmd(0x26u, static_cast<std::uint64_t>(uMhz)));
+}
+
+int R8LiveAmdSmuTransport::setPerCcxFreqMhz(int ccx, int mhz) {
+    // Exact ELF per_ccx_freq (0x223a30) -> amd_per_ccd_vermeer (0x2238c0):
+    // lock_tsc() + 8-core loop (Vermeer/Zen4/Zen5/GPT/Phoenix) or 4-core loop (Zen 2).
+    if (ccx < 0 || ccx >= 16 || mhz <= 0 || mhz > 10000) return -EINVAL;
+    int rc = lockAmdTscAllThreads(bus_, ctx_.logicalCpus);
+    if (rc != 0) return rc;
+
+    const bool isPhoenixOrGpt = ctx_.isPhoenix || ctx_.isGpt || ctx_.isStrixHalo;
+    const bool isEightCoreCcd = (ctx_.familyType == 0x13u) || ctx_.isRaphael ||
+                                ctx_.isGranite || ctx_.isShimada || isPhoenixOrGpt;
+    const std::uint32_t mhzField = static_cast<std::uint32_t>(mhz) & 0xfffffu;
+
+    if (isEightCoreCcd) {
+        const std::uint32_t ccdField = (static_cast<std::uint32_t>(ccx) & 0xfu) << 28;
+        for (unsigned core = 0; core < 8u; ++core) {
+            const std::uint32_t packed = ccdField | (core << 20) | mhzField;
+            if (isPhoenixOrGpt) {
+                rc = checkReply(biosSmuCmd(0x5au, static_cast<std::uint64_t>(packed)));
+                if (rc != 0) return rc;
+                rc = checkReply(mp1SmuCmd(0x1au, packed));
+                if (rc != 0) return rc;
+            } else {
+                rc = checkReply(biosSmuCmd(0x27u, static_cast<std::uint64_t>(packed)));
+                if (rc != 0) return rc;
+            }
+        }
+        return 0;
+    }
+
+    // Legacy Zen 2 4-core CCX: 2 CCXs per CCD, 4 cores per CCX
+    const std::uint32_t ccdField = (static_cast<std::uint32_t>(ccx / 2) & 0xfu) << 28;
+    const std::uint32_t ccxField = (static_cast<std::uint32_t>(ccx % 2) & 0xfu) << 24;
+    for (unsigned core = 0; core < 4u; ++core) {
+        const std::uint32_t packed = ccdField | ccxField | (core << 20) | mhzField;
+        rc = checkReply(biosSmuCmd(0x27u, static_cast<std::uint64_t>(packed)));
+        if (rc != 0) return rc;
+    }
+    return 0;
+}
+
+int R8LiveAmdSmuTransport::setPerCoreFreqMhz(int ccd, int ccx, int core, int mhz) {
+    // Exact ELF one_core_freq2 (0x2232e0): 0x27 or GPT/Phoenix 0x5a+0x1a
+    if (ccd < 0 || ccd >= 16 || ccx < 0 || ccx >= 16 || core < 0 || core >= 16 ||
+        mhz <= 0 || mhz > 10000) {
+        return -EINVAL;
+    }
+    int rc = lockAmdTscAllThreads(bus_, ctx_.logicalCpus);
+    if (rc != 0) return rc;
+
+    const std::uint32_t packed =
+        ((static_cast<std::uint32_t>(ccd) & 0xfu) << 28) |
+        ((static_cast<std::uint32_t>(ccx) & 0xfu) << 24) |
+        ((static_cast<std::uint32_t>(core) & 0xfu) << 20) |
+        (static_cast<std::uint32_t>(mhz) & 0xfffffu);
+    if (ctx_.isPhoenix || ctx_.isGpt || ctx_.isStrixHalo) {
+        rc = checkReply(biosSmuCmd(0x5au, static_cast<std::uint64_t>(packed)));
+        if (rc != 0) return rc;
+        return checkReply(mp1SmuCmd(0x1au, packed));
+    }
+    return checkReply(biosSmuCmd(0x27u, static_cast<std::uint64_t>(packed)));
+}
+
+int R8LiveAmdSmuTransport::setPboFmaxOffset(std::uint32_t offsetMhz) {
+    const bool isAm5OrNewer = ctx_.isRaphael || ctx_.isGranite || ctx_.isShimada ||
+                              ctx_.isGpt || ctx_.isStrixHalo || ctx_.isPhoenix;
+    return checkReply(mp1SmuCmd(isAm5OrNewer ? 0x70u : 0x6du, offsetMhz));
+}
+
+int R8LiveAmdSmuTransport::setCurveOptAllCore(int value) {
+    // Exact ELF AMD_PM_LOG::set_curve_opt (0x240690): sign-extended int64 arg
+    const std::uint64_t arg = static_cast<std::uint64_t>(static_cast<std::int64_t>(value));
+    const std::uint8_t cmd = (ctx_.isGpt || ctx_.isStrixHalo) ? 0x4cu : 0x36u;
+    return checkReply(biosSmuCmd(cmd, arg));
+}
+
+int R8LiveAmdSmuTransport::setCurveOptPerCore(int ccd, int core, int value) {
+    // Exact ELF AMD_PM_LOG::set_curve_opt_percore (0x240890)
+    const std::uint32_t packed = packGptPerCoreCurveOptArg(ccd, core, value);
+    const std::uint64_t arg = static_cast<std::uint64_t>(
+        static_cast<std::int64_t>(static_cast<std::int32_t>(packed)));
+    const std::uint8_t cmd = (ctx_.isGpt || ctx_.isStrixHalo) ? 0x4bu : 0x35u;
+    return checkReply(biosSmuCmd(cmd, arg));
+}
+
+int R8LiveAmdSmuTransport::toggleDynamicMem(bool enable) {
+    return checkReply(biosSmuCmd(0x56u, enable ? 1u : 0u));
+}
+
+int R8LiveAmdSmuTransport::flushCacheX3d() {
+    std::int32_t checksum = 0;
+    const int rc = flushCacheX3dBounded(flushWords_, mode_, checksum);
+    if (rc == 0) {
+        ++flushCount_;
+        lastFlushChecksum_ = checksum;
+    }
+    return rc;
+}
+
 int flushCacheX3dBounded(std::size_t words, R84S03Mode mode, std::int32_t &checksumOut) {
     checksumOut = 0;
     // Original ELF allocates 26,000,000 uint64_t (~208 MB) with unchecked malloc.
@@ -676,8 +1019,8 @@ CpuFunctionsStatus applyPerCcxOcTdcThm(const R8AmdPlatformContext &ctx,
     //       if !isStrixHalo: ALSO MP1(0x38, val)
     //     else: MP1((isRaphael || isGranite) ? 0x59 : 0x56, val)
     CpuFunctionsStatus st;
-    const bool isGptOrPhoenix = ctx.isGpt || ctx.isStrixHalo || ctx.isPhoenix;
-    const bool isAm5 = ctx.isRaphael || ctx.isGranite;
+    const bool isGptOrPhoenix = ctx.isGpt || ctx.isPhoenix;
+    const bool isAm5 = ctx.isRaphael || ctx.isGranite || ctx.isShimada;
 
     if (!isThmPath) {
         if (value > 0xffffffffu / 1000u) {
@@ -713,10 +1056,10 @@ CpuFunctionsStatus applyPerCcxOcTdcThm(const R8AmdPlatformContext &ctx,
 CpuFunctionsStatus applyPerCcxOcLimits(const R8AmdPlatformContext &ctx,
                                        const PerCcxOcLimitsRequest &req,
                                        R8AmdSmuTransport &smu) {
-    // Full 4-field PPT/TDC/EDC/THM handler matching on_per_ccx_oc_apply_4_clicked (0x76f140)
+    // Full 6-field PPT/TDC/EDC/THM/Fmax/Scalar handler matching on_per_ccx_oc_apply_4_clicked (0x76f140)
     CpuFunctionsStatus st;
     const bool isGptOrPhoenix = ctx.isGpt || ctx.isStrixHalo || ctx.isPhoenix;
-    const bool isAm5 = ctx.isRaphael || ctx.isGranite;
+    const bool isAm5 = ctx.isRaphael || ctx.isGranite || ctx.isShimada;
 
     if (req.hasPpt) {
         if (req.pptW > 0xffffffffu / 1000u) {
@@ -768,6 +1111,21 @@ CpuFunctionsStatus applyPerCcxOcLimits(const R8AmdPlatformContext &ctx,
             st.dialogTitle = thmSt.dialogTitle;
             st.dialogBody = thmSt.dialogBody;
             return st;
+        }
+    }
+
+    // Field 5 (R10-D0708-20, 0x76f140:L196-215): PBO Fmax Boost Clock Override (unscaled)
+    if (req.hasFmax && !isGptOrPhoenix) {
+        if (sendMp1Checked(smu, isAm5 ? 0x70u : 0x6du, req.fmaxMhz, st) != 0) return st;
+    }
+
+    // Field 6 (R10-D0708-20, 0x76f140:L216-235): PBO FIT Limit Scalar (unscaled)
+    if (req.hasScalar) {
+        if (isAm5) {
+            if (sendMp1Checked(smu, 0x5bu, req.scalar, st) != 0) return st;
+        } else {
+            // BIOSSMC_MSG_SetFITLimitScalar = 0x2f
+            if (sendBiosSmuChecked(smu, 0x2fu, static_cast<std::uint64_t>(req.scalar), st) != 0) return st;
         }
     }
 
@@ -1026,27 +1384,97 @@ CpuFunctionsStatus applySmnMailbox(int tabSubpanel, int comboIdx, const std::str
         return st;
     }
     if (tabSubpanel == 1) {
-        // Subpanel 1: MP1_C2PMSG (on_smnmailbox_cmd_apply_2_clicked)
-        // Indices 0x40..0x4f map through kMp1GptOpcodeLut; R8 sets default r15d=0xf
-        // before cmp rbx, 0xf bounds check.
-        std::uint8_t opcode = 0;
-        if (comboIdx >= 0x40 && comboIdx <= 0x4f) {
-            opcode = kMp1GptOpcodeLut[static_cast<std::size_t>(comboIdx - 0x40)];
-        } else if (comboIdx >= 0 && comboIdx < 0x40) {
-            opcode = static_cast<std::uint8_t>(comboIdx);
-        } else {
-            if (mode == R84S03Mode::SafeHardwareWrite) {
+        // Subpanel 1: MP1_C2PMSG / TEST_SMC_MSG (on_smnmailbox_cmd_apply_2_clicked, 0x774210)
+        const std::uint32_t arg32 = static_cast<std::uint32_t>(arg & UINT64_C(0xffffffff));
+        if (!customCmdHex.empty()) {
+            std::uint32_t parsed = 0;
+            if (!parseStrictUint32(customCmdHex, 16, parsed) || parsed > 0xffu) {
                 st.error = -EINVAL;
                 return st;
             }
-            // FaithfulElfReplay: R8 deterministic default r15d = 0x0f on out-of-range
-            opcode = 0x0fu;
-            st.legacyQuirkWitnessed = true;
-            st.legacyQuirkId = "smn_mailbox_r15d_fallback_0xf";
+            const std::uint8_t opcode = static_cast<std::uint8_t>(parsed);
+            const R8AmdSmuReply rep = smu.mp1SmuCmd(opcode, arg32);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(opcode) + ")");
+            return st;
         }
-        const R8AmdSmuReply rep = smu.mp1SmuCmd(opcode, static_cast<std::uint32_t>(arg & UINT64_C(0xffffffff)));
+
+        static const std::array<std::uint8_t, 10> kSub1Mp1Lo{{
+            0x53u, 0x54u, 0x55u, 0x56u, 0x58u, 0x06u, 0x05u, 0x08u, 0x01u, 0x02u
+        }};
+        static const std::array<std::uint8_t, 10> kSub1TestSmcLo{{
+            0x0eu, 0x0fu, 0x12u, 0x13u, 0x14u, 0x15u, 0x18u, 0x19u, 0x1cu, 0x1du
+        }};
+        static const std::array<std::uint8_t, 18> kSub1TestSmcMid{{
+            0x1du, 0x20u, 0x21u, 0x22u, 0x23u, 0x3eu, 0x3fu, 0x40u, 0x41u,
+            0x42u, 0x43u, 0x38u, 0x39u, 0x44u, 0x45u, 0x46u, 0x47u, 0x48u
+        }};
+        static const std::array<std::uint8_t, 7> kSub1TestSmcHi{{
+            0x49u, 0x43u, 0x33u, 0x32u, 0x31u, 0x35u, 0x38u
+        }};
+        static const std::array<std::uint8_t, 26> kSub1Mp1Hi{{
+            0x0au, 0x0bu, 0x17u, 0x18u, 0x11u, 0x12u, 0x05u, 0x1du, 0x1eu,
+            0x89u, 0x8au, 0x56u, 0x57u, 0x58u, 0x59u, 0x5bu, 0x5du, 0x5eu,
+            0x70u, 0x6eu, 0x92u, 0xd5u, 0xd9u, 0xdbu, 0xdcu, 0xdeu
+        }};
+
+        if (comboIdx >= 0x00 && comboIdx <= 0x09) {
+            const std::uint8_t opcode = kSub1Mp1Lo[static_cast<std::size_t>(comboIdx)];
+            const R8AmdSmuReply rep = smu.mp1SmuCmd(opcode, arg32);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(opcode) + ")");
+            return st;
+        }
+        if (comboIdx >= 0x0a && comboIdx <= 0x13) {
+            const std::size_t idx = static_cast<std::size_t>(comboIdx - 0x0a);
+            const std::uint8_t opcode = kSub1TestSmcLo[idx];
+            const std::uint32_t effArg = ((idx & 1u) == 0u) ? arg32 : 0u;
+            const R8AmdSmuReply rep = smu.testSmcCmd(effArg, opcode, false);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("test_smc(" + formatHexU8(opcode) + ")");
+            return st;
+        }
+        if (comboIdx >= 0x14 && comboIdx <= 0x25) {
+            const std::uint8_t opcode = kSub1TestSmcMid[static_cast<std::size_t>(comboIdx - 0x14)];
+            const bool oddFlag = ((comboIdx & 1) != 0);
+            const R8AmdSmuReply rep = smu.testSmcCmd(arg32, opcode, oddFlag);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("test_smc_generic(" + formatHexU8(opcode) + ")");
+            return st;
+        }
+        if (comboIdx >= 0x26 && comboIdx <= 0x2c) {
+            const std::uint8_t opcode = kSub1TestSmcHi[static_cast<std::size_t>(comboIdx - 0x26)];
+            const R8AmdSmuReply rep = smu.testSmcCmd(arg32, opcode, false);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("test_smc(" + formatHexU8(opcode) + ")");
+            return st;
+        }
+        if (comboIdx >= 0x2d && comboIdx <= 0x46) {
+            const std::uint8_t opcode = kSub1Mp1Hi[static_cast<std::size_t>(comboIdx - 0x2d)];
+            const R8AmdSmuReply rep = smu.mp1SmuCmd(opcode, arg32);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(opcode) + ")");
+            return st;
+        }
+        if (comboIdx >= 0x47 && comboIdx <= 0x4f) {
+            const std::uint8_t opcode = kMp1GptOpcodeLut[static_cast<std::size_t>(comboIdx - 0x40)];
+            const R8AmdSmuReply rep = smu.mp1SmuCmd(opcode, arg32);
+            formatSmuDialog(rep, st);
+            st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(opcode) + ")");
+            return st;
+        }
+
+        if (mode == R84S03Mode::SafeHardwareWrite) {
+            st.error = -EINVAL;
+            return st;
+        }
+        // FaithfulElfReplay: R8 deterministic default r15d = 0x0f on out-of-range
+        const std::uint8_t fallbackOpcode = 0x0fu;
+        st.legacyQuirkWitnessed = true;
+        st.legacyQuirkId = "smn_mailbox_r15d_fallback_0xf";
+        const R8AmdSmuReply rep = smu.mp1SmuCmd(fallbackOpcode, arg32);
         formatSmuDialog(rep, st);
-        st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(opcode) + ")");
+        st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(fallbackOpcode) + ")");
         return st;
     }
     if (tabSubpanel == 2) {
@@ -1116,9 +1544,11 @@ CpuFunctionsStatus triggerAmdHotkey(AmdHotkeyId key, int freqMhz,
 
 std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ctx,
                                                   PerfBiasPreset preset,
-                                                  bool &needsX3dFlush) {
+                                                  bool &needsX3dFlush,
+                                                  R84S03Mode mode) {
     needsX3dFlush = false;
-    const bool isZen5 = ctx.isShimada || ctx.isStrixHalo || ctx.isGranite;
+    const bool isShimadaOrStrix = ctx.isShimada || ctx.isStrixHalo;
+    const bool isZen5 = isShimadaOrStrix || ctx.isGranite;
     std::vector<PerfBiasMsrWrite> seq;
 
     switch (preset) {
@@ -1130,8 +1560,8 @@ std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ct
         };
         break;
     case PerfBiasPreset::Defaults:
-        if (isZen5) {
-            // Updated Zen5/Strix Halo/Shimada/Granite Defaults (0x776bcf..0x77701c)
+        if (isShimadaOrStrix) {
+            // Updated Shimada/Strix Halo Defaults (0x776bcf..0x77701c)
             seq = {
                 {0xc0011020u, UINT64_C(0x4004400000000000)},
                 {0xc0011021u, UINT64_C(0x0020000000000040)},
@@ -1149,8 +1579,27 @@ std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ct
                 {0xc00110e9u, UINT64_C(0x0000023304ce0002)},
                 {0xc00110eau, UINT64_C(0x0000107400650053)}
             };
+        } else if (ctx.isGranite) {
+            // Exact Granite Ridge Wr_perf_bias_chunk(local_3d8) (0x37d4c0..0x37d620) + 0x10e9/0x10ea
+            seq = {
+                {0xc0011020u, UINT64_C(0x4004400000000000)},
+                {0xc0011021u, UINT64_C(0x2020000000000040)},
+                {0xc001102du, UINT64_C(0x0100102c00000020)},
+                {0xc0011022u, UINT64_C(0x0370000000000000)},
+                {0xc001102bu, UINT64_C(0x000000000050cc15)},
+                {0xc0011023u, UINT64_C(0x010202c000000000)},
+                {0xc001102au, UINT64_C(0x0000000010008080)},
+                {0xc0011024u, UINT64_C(0x0000000000000000)},
+                {0xc0011025u, UINT64_C(0x0000000000000000)},
+                {0xc0011026u, UINT64_C(0x0000000000000000)},
+                {0xc0011027u, UINT64_C(0x0000000000000000)},
+                {0xc0011028u, UINT64_C(0x001301383fc00060)},
+                {0xc0011029u, UINT64_C(0x8080050200e08003)},
+                {0xc00110e9u, UINT64_C(0x0000023304ce0002)},
+                {0xc00110eau, UINT64_C(0x0000107400650053)}
+            };
         } else {
-            // Pre-Zen5 baseline defaults (0x7757af..0x7759e9)
+            // Pre-Zen5 baseline defaults (0x7757af..0x7759e9) + 0x10e9/0x10ea (0x775760:748-807)
             seq = {
                 {0xc0011020u, UINT64_C(0x4004400000000000)},
                 {0xc0011021u, UINT64_C(0x2020000000000040)},
@@ -1158,7 +1607,9 @@ std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ct
                 {0xc0011022u, UINT64_C(0x0370000000000000)},
                 {0xc0011023u, UINT64_C(0x010202c000000000)},
                 {0xc0011028u, UINT64_C(0x001301383fc00060)},
-                {0xc0011029u, UINT64_C(0x8080050200e08003)}
+                {0xc0011029u, UINT64_C(0x8080050200e08003)},
+                {0xc00110e9u, UINT64_C(0x0000023304ce0002)},
+                {0xc00110eau, UINT64_C(0x0000107400650053)}
             };
         }
         break;
@@ -1200,6 +1651,13 @@ std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ct
                 {0xc001102bu, UINT64_C(0x000000002040cc15)},
                 {0xc001102cu, UINT64_C(0x0000000000000000)},
                 {0xc001102du, UINT64_C(0x0000001800000000)}
+            };
+        } else if (ctx.isGranite && !isShimadaOrStrix) {
+            // Dedicated Granite Ridge 3-MSR GeekBench3 branch (0x775760:1347-1409)
+            seq = {
+                {0xc0011020u, UINT64_C(0x4004400010c00800)},
+                {0xc0011021u, UINT64_C(0x202b0c0000000040)},
+                {0xc0011022u, UINT64_C(0x0370000010080000)}
             };
         } else {
             // 0x777721..0x777988
@@ -1270,39 +1728,57 @@ std::vector<PerfBiasMsrWrite> perfBiasMsrSequence(const R8AmdPlatformContext &ct
         };
         break;
     case PerfBiasPreset::GpuPi:
-        // 0x777d46..0x778164
+        // 0x777d46..0x778164 (Safe sanitizes ELF rbx-reuse quirk; Replay witnesses exact ELF)
         needsX3dFlush = true;
-        seq = {
-            {0xc0011020u, UINT64_C(0x4008400000060000)},
-            {0xc0011021u, UINT64_C(0x0020004806000040)},
-            {0xc0011022u, UINT64_C(0x0370000000000000)},
-            {0xc0011023u, UINT64_C(0x810202c000000000)},
-            {0xc0011024u, UINT64_C(0x0000000000000000)},
-            {0xc0011029u, UINT64_C(0x8080050300e08003)},
-            {0xc001102au, UINT64_C(0x0000000000008080)},
-            {0xc001102bu, UINT64_C(0x000000000050cc15)},
-            {0xc001102cu, UINT64_C(0x0100058c00000000)},
-            {0xc001102du, UINT64_C(0x0000102c10000020)},
-            {0xc001102eu, UINT64_C(0x0000000000420000)},
-            {0xc0011030u, UINT64_C(0x0000000000000000)},
-            {0xc0011033u, UINT64_C(0x0000000000000000)}
-        };
+        if (mode == R84S03Mode::FaithfulElfReplay) {
+            seq = {
+                {0xc0011020u, UINT64_C(0x4008400000060000)},
+                {0xc0011021u, UINT64_C(0x0020004806000040)},
+                {0xc0011022u, UINT64_C(0x0370000000000000)},
+                {0xc0011023u, UINT64_C(0x810202c000000000)},
+                {0xc0011024u, UINT64_C(0x810202c000000000)}, // ELF rbx-reuse quirk
+                {0xc0011029u, UINT64_C(0x8080050300e08003)},
+                {0xc001102au, UINT64_C(0x0000000000008080)},
+                {0xc001102bu, UINT64_C(0x000000000050cc15)},
+                {0xc001102cu, UINT64_C(0x0100058c00000000)},
+                {0xc001102du, UINT64_C(0x0000102c10000020)},
+                {0xc001102eu, UINT64_C(0x0000102c10000020)}, // ELF rbx-reuse quirk
+                {0xc0011030u, UINT64_C(0x0000102c10000020)}, // ELF rbx-reuse quirk
+                {0xc0011033u, UINT64_C(0x0000102c10000020)}  // ELF rbx-reuse quirk
+            };
+        } else {
+            seq = {
+                {0xc0011020u, UINT64_C(0x4008400000060000)},
+                {0xc0011021u, UINT64_C(0x0020004806000040)},
+                {0xc0011022u, UINT64_C(0x0370000000000000)},
+                {0xc0011023u, UINT64_C(0x810202c000000000)},
+                {0xc0011024u, UINT64_C(0x0000000000000000)},
+                {0xc0011029u, UINT64_C(0x8080050300e08003)},
+                {0xc001102au, UINT64_C(0x0000000000008080)},
+                {0xc001102bu, UINT64_C(0x000000000050cc15)},
+                {0xc001102cu, UINT64_C(0x0100058c00000000)},
+                {0xc001102du, UINT64_C(0x0000102c10000020)},
+                {0xc001102eu, UINT64_C(0x0000000000420000)},
+                {0xc0011030u, UINT64_C(0x0000000000000000)},
+                {0xc0011033u, UINT64_C(0x0000000000000000)}
+            };
+        }
         break;
     case PerfBiasPreset::YCruncher25B4Dimm:
-        // 0x77a0b1..0x77a380
+        // Active overwritten vector at 0x77a444 (D06-R10-03)
         needsX3dFlush = true;
         seq = {
-            {0xc0011020u, UINT64_C(0x4004400000060000)},
+            {0xc0011020u, UINT64_C(0x4404400000620000)},
             {0xc0011021u, UINT64_C(0x0020000000000040)},
             {0xc0011022u, UINT64_C(0x0370000000000000)},
             {0xc0011023u, UINT64_C(0x810202c000000000)},
             {0xc0011024u, UINT64_C(0x0000000000000000)},
-            {0xc0011029u, UINT64_C(0x8080050300e08003)},
+            {0xc0011029u, UINT64_C(0x8080050300e09003)},
             {0xc001102au, UINT64_C(0x0000000000008080)},
             {0xc001102bu, UINT64_C(0x000000000050cc15)},
-            {0xc001102cu, UINT64_C(0x0100058c00000000)},
-            {0xc001102du, UINT64_C(0x0000102c10000020)},
-            {0xc001102eu, UINT64_C(0x0000040000420000)},
+            {0xc001102cu, UINT64_C(0x0000058c00000000)},
+            {0xc001102du, UINT64_C(0x0000102c12280020)},
+            {0xc001102eu, UINT64_C(0x0000000000420000)},
             {0xc0011030u, UINT64_C(0x0000000000000000)},
             {0xc0011033u, UINT64_C(0x0000000000000000)}
         };
@@ -1447,17 +1923,20 @@ static bool isInlineBenchWithShimada102dGuard(PerfBiasPreset preset) {
 
 CpuFunctionsStatus applyPerfBiasPreset(const R8AmdPlatformContext &ctx, PerfBiasPreset preset,
                                        R8LowLevelBus &bus, R8AmdSmuTransport &smu, R84S03Mode mode) {
-    (void)mode;
     CpuFunctionsStatus st;
     if (ctx.logicalCpus == 0u || ctx.logicalCpus > 512u) {
         st.error = -EINVAL;
         return st;
     }
     bool needsFlush = false;
-    const std::vector<PerfBiasMsrWrite> seq = perfBiasMsrSequence(ctx, preset, needsFlush);
+    const std::vector<PerfBiasMsrWrite> seq = perfBiasMsrSequence(ctx, preset, needsFlush, mode);
     if (seq.empty()) {
         st.error = -EINVAL;
         return st;
+    }
+    if (preset == PerfBiasPreset::GpuPi && mode == R84S03Mode::FaithfulElfReplay) {
+        st.legacyQuirkWitnessed = true;
+        st.legacyQuirkId = "perfbias_gpupi_rbx_reuse";
     }
 
     if (needsFlush) {
@@ -1525,16 +2004,24 @@ CpuFunctionsStatus applyQuadrantSkewRatios(const std::array<int, 4> &quadrantMhz
     }
     st.appliedActions.push_back("Wr_ocvid(1250)");
 
-    const unsigned perQuad = (ccxCount + 3u) / 4u;
+    // Exact ELF cpufunctions::on_pushButton_2_clicked (0x76cd20): floor division q = ccxCount / 4.
+    // Q0=[0, q), Q1=[q, 2q), Q2=[2q, 3q), Q3=[3q, ccxCount).
+    const unsigned q = ccxCount / 4u;
     for (unsigned ccx = 0; ccx < ccxCount; ++ccx) {
-        const std::size_t q = std::min<std::size_t>(3u, static_cast<std::size_t>(ccx / perQuad));
-        if (quadrantMhz[q] <= 0) continue;
-        rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), quadrantMhz[q]);
+        std::size_t quadIdx = 3u;
+        if (q > 0u) {
+            if (ccx < q) quadIdx = 0u;
+            else if (ccx < 2u * q) quadIdx = 1u;
+            else if (ccx < 3u * q) quadIdx = 2u;
+            else quadIdx = 3u;
+        }
+        if (quadrantMhz[quadIdx] <= 0) continue;
+        rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), quadrantMhz[quadIdx]);
         if (rc != 0) {
             st.error = rc;
             return st;
         }
-        st.appliedActions.push_back("ccx" + std::to_string(ccx) + "=" + std::to_string(quadrantMhz[q]));
+        st.appliedActions.push_back("ccx" + std::to_string(ccx) + "=" + std::to_string(quadrantMhz[quadIdx]));
     }
     return st;
 }
@@ -1655,9 +2142,12 @@ int writeEcClkgenN(R8EcTransport &ec, int n, R84S03Mode mode) {
 }
 
 int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
-                R84S03Mode mode, double &mhzOut) {
+                R84S03Mode mode, double &mhzOut, unsigned logicalCpus) {
     mhzOut = 0.0;
     if (backendMode == 0) {
+        // Exact cpufunctions::refresh_bclk (0x7730b0:133): lock_tsc() before FCH MISC BCLK read
+        const int lrc = lockAmdTscAllThreads(bus, logicalCpus);
+        if (lrc != 0) return lrc;
         // Exact RW_MMIO_AMD::get_bclk (0x23a970):
         // FCH MISC 0x10 [12:4] -> 56-entry LUT (96..151 MHz, OOB -> 151.0)
         //              + [28:25] * 0.0625 MHz
@@ -1727,7 +2217,7 @@ int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
 
 CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double currentMhz,
                                 R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *ecSmb,
-                                R84S03Mode mode) {
+                                R84S03Mode mode, unsigned logicalCpus) {
     CpuFunctionsStatus st;
     if (mode == R84S03Mode::SafeHardwareWrite) {
         if (!std::isfinite(targetMhz) || !std::isfinite(currentMhz) ||
@@ -1736,14 +2226,24 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
             return st;
         }
     }
+    if (backendMode != 0 && backendMode != 1 && backendMode != 2) {
+        st.error = -EINVAL;
+        return st;
+    }
     if (backendMode == 0) {
+        // Exact cpufunctions::on_pushButton_3_clicked (0x773670:43): lock_tsc() before BCLK write
+        int rc = lockAmdTscAllThreads(bus, logicalCpus);
+        if (rc != 0) {
+            st.error = rc;
+            return st;
+        }
         // Exact RW_MMIO_AMD::set_bclk (0x23a930):
         //   disable_SSC() -> Wr_FCH_MISC(0x08, 0, 0, 0)
         //   CG1_FBDIV_LoadEn() -> Wr_FCH_MISC(0x40, 1, 25, 25)
         //   CG1PLL_fcw0_int_Override(targetMhz):
         //     Wr_FCH_MISC(0x10, lutIdx, 4, 12)
         //     Wr_FCH_MISC(0x10, fracCode, 25, 28)
-        int rc = writeFchMiscField(bus, 0x08u, 0u, 0u, 0u);
+        rc = writeFchMiscField(bus, 0x08u, 0u, 0u, 0u);
         if (rc == 0) rc = writeFchMiscField(bus, 0x40u, 1u, 25u, 25u);
         const int intPart = static_cast<int>(targetMhz);
         const std::uint32_t lutIdx = findFchBclkLutIndex(intPart);
@@ -1776,6 +2276,11 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
             st.error = -ERANGE;
             return st;
         }
+        int rc = lockAmdTscAllThreads(bus, logicalCpus);
+        if (rc != 0) {
+            st.error = rc;
+            return st;
+        }
         const int intPart = static_cast<int>(divTotal);
         const double fracScaled = (divTotal - static_cast<double>(intPart)) * 268435456.0;
         const std::uint64_t frac32 = (fracScaled > 0.0)
@@ -1791,7 +2296,7 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
             static_cast<std::uint8_t>((frac32 >> 16) & 0xffu),
             static_cast<std::uint8_t>((frac32 >> 24) & 0xffu)
         }};
-        int rc = ecSmb->writeByte(0xd2u, 0xfdu, 0x01u);
+        rc = ecSmb->writeByte(0xd2u, 0xfdu, 0x01u);
         if (rc == 0) {
             const std::uint8_t regE0 = 0xe0u;
             rc = ecSmb->writeBlock(0xd2u, &regE0, 1u, pkt.data(), pkt.size());
@@ -1805,6 +2310,7 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
     }
     if (backendMode == 2) {
         // Exact cpufunctions::on_pushButton_3_clicked (0x773779..0x7737be):
+        //   lock_tsc()
         //   delta_steps = int((target - cur) / 0.2)
         //   curN = rd_ec_clkgen_n()   [EC Bank 2 0xc3(&0x0f)/0xc4 12-bit]
         //   wr_ec_clkgen_n(curN + delta_steps)  [RMW 0xc3 & 0xf0, write 0xc4 TWICE]
@@ -1813,9 +2319,14 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
             st.error = -ENODEV;
             return st;
         }
+        const int lrc = lockAmdTscAllThreads(bus, logicalCpus);
+        if (lrc != 0) {
+            st.error = lrc;
+            return st;
+        }
         double liveCur = currentMhz;
         if (liveCur <= 0.0) {
-            const int rrc = readFchBclk(2, bus, ecSmb, mode, liveCur);
+            const int rrc = readFchBclk(2, bus, ecSmb, mode, liveCur, logicalCpus);
             if (rrc != 0) {
                 st.error = rrc;
                 return st;
@@ -1850,14 +2361,15 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
 CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
                                   const AmdPStateConfig &cfg, R8LowLevelBus &bus) {
     CpuFunctionsStatus st;
-    const bool isZen5PState = ctx.isGranite || ctx.isShimada || ctx.isGpt;
+    const bool isZen5PState = ctx.isGranite || ctx.isShimada || ctx.isGpt || ctx.isStrixHalo;
     if (cfg.pstateIndex > 7u || cfg.did > 0x3fu ||
+        cfg.iddValue < -1 || cfg.iddValue > 255 ||
         ctx.logicalCpus == 0u || ctx.logicalCpus > 512u) {
         st.error = -EINVAL;
         return st;
     }
     if (!isZen5PState) {
-        if (cfg.did == 0u) {
+        if (cfg.targetFreqMhz == 0u && cfg.did == 0u) {
             st.error = -EINVAL;
             return st;
         }
@@ -1880,42 +2392,89 @@ CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
         }
     }
 
-    const std::uint32_t pstateMsr = 0xc0010064u + cfg.pstateIndex;
-    std::uint64_t val =
-        (cfg.enable ? (UINT64_C(1) << 63) : UINT64_C(0)) |
-        (static_cast<std::uint64_t>(cfg.vid) << 14);
-    if (isZen5PState) {
-        // Exact Zen 5 12-bit FID encoding (cpufunctions::on_pushButton_7_clicked 0x772a35 -> 0x772d13):
-        // bits [11:0] = (freqMhz / 5) & 0xfff (or direct 12-bit fid), no DID field in [11:8]
-        const std::uint32_t fid12 = (cfg.targetFreqMhz > 0u)
-            ? ((cfg.targetFreqMhz / 5u) & 0xfffu)
-            : (static_cast<std::uint32_t>(cfg.fid) & 0xfffu);
-        val |= static_cast<std::uint64_t>(fid12);
-    } else {
-        // Pre-Zen 5 8-bit FID [7:0] (freqMhz / 25) + 6-bit DID [13:8]
-        const std::uint32_t fid8 = (cfg.targetFreqMhz > 0u)
-            ? ((cfg.targetFreqMhz / 25u) & 0xffu)
-            : (static_cast<std::uint32_t>(cfg.fid) & 0xffu);
-        val |= ((static_cast<std::uint64_t>(cfg.did) & 0x3fu) << 8) |
-               static_cast<std::uint64_t>(fid8);
+    std::uint32_t encodedVid = static_cast<std::uint32_t>(cfg.vid);
+    bool hasEncodedVidMv = false;
+    if (cfg.targetVidMv > 0u) {
+        const int vrc = encodeAmdOcVidCode(ctx, static_cast<int>(cfg.targetVidMv),
+                                           R84S03Mode::SafeHardwareWrite, encodedVid);
+        if (vrc != 0) {
+            st.error = vrc;
+            return st;
+        }
+        if (!isZen5PState && encodedVid > 0xffu) {
+            st.error = -ERANGE;
+            return st;
+        }
+        if (encodedVid > 0x1ffu) {
+            st.error = -ERANGE;
+            return st;
+        }
+        hasEncodedVidMv = true;
     }
 
+    // Pass 1 (D06-R10-04): lock_tsc() (MSR_HWCR bit 21) AND CPB (bit 25 CpbDis)
+    // strictly BEFORE modifying MSR 0xC0010064..6B on any CPU!
     for (unsigned cpu = 0; cpu < ctx.logicalCpus; ++cpu) {
-        int rc = bus.msrWrite(cpu, pstateMsr, val);
-        if (rc != 0) {
-            st.error = rc;
-            return st;
-        }
         std::uint64_t hwcr = 0;
-        rc = bus.msrRead(cpu, 0xc0010015u, hwcr);
+        int rc = bus.msrRead(cpu, 0xc0010015u, hwcr);
         if (rc != 0) {
             st.error = rc;
             return st;
         }
+        hwcr |= (UINT64_C(1) << 21); // TscFreqSel (lock_tsc)
         // Bit 25 = CpbDis (1 disables CPB, 0 enables CPB)
         if (cfg.cpbEnable) hwcr &= ~(UINT64_C(1) << 25);
         else hwcr |= (UINT64_C(1) << 25);
         rc = bus.msrWrite(cpu, 0xc0010015u, hwcr);
+        if (rc != 0) {
+            st.error = rc;
+            return st;
+        }
+    }
+
+    // Pass 2 (BUG-LS-CPU-02 + D06-R10-04): Rdmsr RMW preserving [62:22] (IddValue/IddDiv/extended bits)
+    const std::uint32_t pstateMsr = 0xc0010064u + cfg.pstateIndex;
+    const std::uint64_t preserveMask = isZen5PState
+        ? ~( (UINT64_C(1) << 63) | (UINT64_C(0xff) << 14) | UINT64_C(0xfff) )
+        : ~( (UINT64_C(1) << 63) | (UINT64_C(0xff) << 14) | UINT64_C(0x3fff) );
+
+    for (unsigned cpu = 0; cpu < ctx.logicalCpus; ++cpu) {
+        std::uint64_t val = 0;
+        int rc = bus.msrRead(cpu, pstateMsr, val);
+        if (rc != 0) {
+            st.error = rc;
+            return st;
+        }
+        val &= preserveMask;
+        if (cfg.iddValue >= 0) {
+            val &= ~(UINT64_C(0x3ff) << 22);
+            val |= (static_cast<std::uint64_t>(cfg.iddValue & 0xff) << 22) | UINT64_C(0x40000000);
+        }
+        if (hasEncodedVidMv && isZen5PState) {
+            // Zen 5 SVI3 9-bit VID uses bit 32 for CpuVid[8]
+            val &= ~(UINT64_C(1) << 32);
+            val |= (static_cast<std::uint64_t>((encodedVid >> 8) & 1u) << 32);
+        }
+        if (cfg.enable) {
+            val |= (UINT64_C(1) << 63);
+        }
+        val |= (static_cast<std::uint64_t>(encodedVid & 0xffu) << 14);
+        if (isZen5PState) {
+            // Exact Zen 5 12-bit FID encoding (0x772a35 -> 0x772d13): bits [11:0] = MHz / 5
+            const std::uint32_t fid12 = (cfg.targetFreqMhz > 0u)
+                ? ((cfg.targetFreqMhz / 5u) & 0xfffu)
+                : (static_cast<std::uint32_t>(cfg.fid) & 0xfffu);
+            val |= static_cast<std::uint64_t>(fid12);
+        } else {
+            // Pre-Zen 5 8-bit FID [7:0] + 6-bit DID [13:8].
+            // Exact ELF (0x7728c0:47): when targetFreqMhz > 0, force DID = 8 (25 MHz step)!
+            const std::uint32_t fid8 = (cfg.targetFreqMhz > 0u)
+                ? ((cfg.targetFreqMhz / 25u) & 0xffu)
+                : (static_cast<std::uint32_t>(cfg.fid) & 0xffu);
+            const std::uint32_t effectiveDid = (cfg.targetFreqMhz > 0u) ? 8u : static_cast<std::uint32_t>(cfg.did);
+            val |= ((effectiveDid & 0x3fu) << 8) | static_cast<std::uint64_t>(fid8);
+        }
+        rc = bus.msrWrite(cpu, pstateMsr, val);
         if (rc != 0) {
             st.error = rc;
             return st;
@@ -2142,7 +2701,9 @@ int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bu
 // ============================================================================
 
 ClkStretchDetector::ClkStretchDetector(R84S03Mode mode)
-    : mode_(mode), state_(State::Idle), activeTimers_(0), leakedTimers_(0) {}
+    : mode_(mode), state_(State::Idle), stretchDetected_(false),
+      activeTimers_(0), leakedTimers_(0),
+      windowTicks_(0), consecutiveStretchTicks_(0) {}
 
 void ClkStretchDetector::start() {
     if (mode_ == R84S03Mode::FaithfulElfReplay) {
@@ -2156,6 +2717,9 @@ void ClkStretchDetector::start() {
         activeTimers_ = 1u;
     }
     deltasGhz_.clear();
+    stretchDetected_ = false;
+    windowTicks_ = 0u;
+    consecutiveStretchTicks_ = 0u;
     state_ = State::Sampling;
 }
 
@@ -2170,27 +2734,87 @@ void ClkStretchDetector::stop() {
 
 void ClkStretchDetector::reset() {
     deltasGhz_.clear();
+    stretchDetected_ = false;
     activeTimers_ = 0u;
     leakedTimers_ = 0u;
+    windowTicks_ = 0u;
+    consecutiveStretchTicks_ = 0u;
     state_ = State::Idle;
 }
 
 bool ClkStretchDetector::ingest(const ClkStretchSample &sample) {
     if (deltasGhz_.size() >= kTargetSamples) {
         state_ = State::Complete;
+        stretchDetected_ = true;
         return true;
     }
     // Exact thresholds from clkstretch::update (0x758ba0: > 90.0f, 0x758b0b: > eff + 0.025)
+    // D06-R10-10: consecutive 20-sample streak; any clean sample resets the streak!
     if (sample.c0Pct > 90.0f &&
         static_cast<double>(sample.setGhz) > static_cast<double>(sample.effGhz) + 0.025) {
         deltasGhz_.push_back(static_cast<double>(sample.setGhz) - static_cast<double>(sample.effGhz));
+        consecutiveStretchTicks_ = deltasGhz_.size();
+        windowTicks_ = deltasGhz_.size();
+    } else {
+        deltasGhz_.clear();
+        consecutiveStretchTicks_ = 0u;
+        windowTicks_ = 0u;
+        stretchDetected_ = false;
     }
     if (deltasGhz_.size() >= kTargetSamples) {
         state_ = State::Complete;
+        stretchDetected_ = true;
         if (mode_ == R84S03Mode::SafeHardwareWrite) {
             activeTimers_ = 0u;
         }
         return true;
+    }
+    return false;
+}
+
+bool ClkStretchDetector::ingestSnapshot(const std::vector<ClkStretchSample> &perCoreSnapshot) {
+    // Exact ELF clkstretch::update (0x7589c0): 20/20 consecutive all-core snapshot window.
+    // Declares stretch ONLY if >= 1 core stretches in ALL 20 consecutive snapshots;
+    // otherwise clears alert and begins a fresh 20-snapshot window.
+    if (state_ == State::Idle || state_ == State::Complete) {
+        deltasGhz_.clear();
+        windowTicks_ = 0u;
+        consecutiveStretchTicks_ = 0u;
+        stretchDetected_ = false;
+        state_ = State::Sampling;
+    }
+    bool anyCoreStretched = false;
+    double tickMaxDelta = 0.0;
+    for (std::size_t i = 0; i < perCoreSnapshot.size(); ++i) {
+        const ClkStretchSample &s = perCoreSnapshot[i];
+        if (s.c0Pct > 90.0f &&
+            static_cast<double>(s.setGhz) > static_cast<double>(s.effGhz) + 0.025) {
+            anyCoreStretched = true;
+            const double d = static_cast<double>(s.setGhz) - static_cast<double>(s.effGhz);
+            if (d > tickMaxDelta) tickMaxDelta = d;
+        }
+    }
+    ++windowTicks_;
+    if (anyCoreStretched) {
+        ++consecutiveStretchTicks_;
+        deltasGhz_.push_back(tickMaxDelta);
+    }
+
+    if (windowTicks_ >= kTargetSamples) {
+        if (consecutiveStretchTicks_ == kTargetSamples) {
+            stretchDetected_ = true;
+            state_ = State::Complete;
+            if (mode_ == R84S03Mode::SafeHardwareWrite) {
+                activeTimers_ = 0u;
+            }
+            return true;
+        }
+        // Fewer than 20/20 snapshots stretched: clear alert and start fresh window
+        stretchDetected_ = false;
+        windowTicks_ = 0u;
+        consecutiveStretchTicks_ = 0u;
+        deltasGhz_.clear();
+        return false;
     }
     return false;
 }
@@ -2253,7 +2877,9 @@ int parseSlipProfileLines(const std::vector<std::string> &lines, R84S03Mode mode
     int mv = 0;
     int loadPct = 0;
     int manualFlag = 0;
-    if (!parseStrictSignedInt(lines[16], mv) || mv < 0 || mv > 2500) return -EINVAL;
+    // D06-R10-05: Safe mode enforces ELF slip [800, 1560] mV window (or 0 for default/VID)
+    if (!parseStrictSignedInt(lines[16], mv) || mv < 0 ||
+        (mv > 0 && (mv < 800 || mv > 1560))) return -EINVAL;
     if (!parseStrictSignedInt(lines[17], loadPct) || loadPct < 0 || loadPct > 100) return -EINVAL;
     if (!parseStrictSignedInt(lines[18], manualFlag) || (manualFlag != 0 && manualFlag != 1)) return -EINVAL;
     out.voltageMv = mv;
@@ -2269,7 +2895,7 @@ int parseSlipProfileLines(const std::vector<std::string> &lines, R84S03Mode mode
 
 int stepSlipGovernor(const SlipProfile &cfg, float cpuLoadPct, float tempC,
                      R8AmdSmuTransport &smu, R84S03Mode mode, bool &ocActive,
-                     bool *linuxStubTriggeredOut) {
+                     bool *linuxStubTriggeredOut, unsigned ccxCount) {
     if (linuxStubTriggeredOut) *linuxStubTriggeredOut = false;
 
     float effectiveLoad = cpuLoadPct;
@@ -2288,31 +2914,68 @@ int stepSlipGovernor(const SlipProfile &cfg, float cpuLoadPct, float tempC,
     const bool loadHigh = (effectiveLoad > static_cast<float>(cfg.loadThresholdPct));
 
     if (loadHigh && tempOk) {
-        for (int ccx = 0; ccx < 16; ++ccx) {
+        // D06-R10-05: Exact ELF slip::set_freq (0x9d1fa0) safe DVFS ordering:
+        //   1. Clamp VID to [800, 1560] mV (default 1350 mV when manualVoltageMode && mv==0)
+        //   2. Wr_ocvid(clampedVid) BEFORE frequency changes
+        //   3. enableocmode()
+        //   4. per_ccx_freq(...) with rollback on any error
+        int targetVidMv = cfg.voltageMv;
+        if (targetVidMv == 0 && cfg.manualVoltageMode) {
+            targetVidMv = 1350;
+        }
+        if (targetVidMv > 0) {
+            if (targetVidMv < 800) targetVidMv = 800;
+            if (targetVidMv > 1560) targetVidMv = 1560;
+            const int vrc = smu.setOcVidMv(targetVidMv);
+            if (vrc != 0) {
+                if (ocActive) {
+                    (void)smu.setOcMode(false);
+                    ocActive = false;
+                }
+                return vrc;
+            }
+        }
+        const int orc = smu.setOcMode(true);
+        if (orc != 0) {
+            if (ocActive) {
+                (void)smu.setOcMode(false);
+                ocActive = false;
+            }
+            return orc;
+        }
+        ocActive = true;
+
+        const unsigned limit = (ccxCount > 0u && ccxCount <= 16u) ? ccxCount : 16u;
+        for (unsigned ccx = 0; ccx < limit; ++ccx) {
             const int mhz = cfg.ccxMhz[static_cast<std::size_t>(ccx)];
             if (mhz <= 0) continue;
-            const int rc = smu.setPerCcxFreqMhz(ccx, mhz);
+            const int rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), mhz);
             if (rc != 0) {
-                if (ocActive) {
-                    (void)smu.setOcMode(false);
-                    ocActive = false;
-                }
+                (void)smu.setOcMode(false);
+                ocActive = false;
                 return rc;
             }
         }
-        if (cfg.voltageMv > 0) {
-            const int rc = smu.setOcVidMv(cfg.voltageMv);
-            if (rc != 0) {
-                if (ocActive) {
-                    (void)smu.setOcMode(false);
-                    ocActive = false;
+        // ELF 8-CCX mirroring (0x9d1fa0:483-522): when ccxCount==8 and slots 8..15 are unset,
+        // mirror configured CCX 0..7 entries into 8..15 if requested on 16-slot profiles.
+        if (ccxCount == 8u) {
+            bool upperPopulated = false;
+            for (unsigned ccx = 8u; ccx < 16u; ++ccx) {
+                if (cfg.ccxMhz[ccx] > 0) { upperPopulated = true; break; }
+            }
+            if (!upperPopulated) {
+                for (unsigned ccx = 0; ccx < 8u; ++ccx) {
+                    const int mhz = cfg.ccxMhz[ccx];
+                    if (mhz <= 0) continue;
+                    const int rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx + 8u), mhz);
+                    if (rc != 0) {
+                        (void)smu.setOcMode(false);
+                        ocActive = false;
+                        return rc;
+                    }
                 }
-                return rc;
             }
         }
-        const int rc = smu.setOcMode(true);
-        if (rc != 0) return rc;
-        ocActive = true;
         return 0;
     }
 
@@ -2330,11 +2993,18 @@ int stepSlipGovernor(const SlipProfile &cfg, float cpuLoadPct, float tempC,
 
 int parseByCoreCsv(const std::string &csvText, std::vector<ByCoreRuleRow> &rowsOut) {
     rowsOut.clear();
+    // F-03/F-08: reject embedded NUL bytes
+    if (csvText.find('\0') != std::string::npos) return -EINVAL;
     std::istringstream iss(csvText);
     std::string line;
     while (std::getline(iss, line)) {
         const std::string trimmed = trimAscii(line);
         if (trimmed.empty()) continue;
+        // F-08: std::getline(',', ...) silently drops a trailing comma; reject it strictly!
+        if (trimmed.back() == ',') {
+            rowsOut.clear();
+            return -EINVAL;
+        }
         std::vector<std::string> cols;
         std::istringstream rowSs(trimmed);
         std::string cell;
@@ -2387,10 +3057,19 @@ static const ByCoreRuleRow *selectMatchingRule(const std::vector<ByCoreRuleRow> 
     return matched;
 }
 
+static double averageRuleFreq(const ByCoreRuleRow &r) {
+    double sum = 0.0;
+    for (std::size_t c = 0; c < 4u; ++c) {
+        sum += static_cast<double>(r.ccxMhz[c]);
+    }
+    return sum * 0.25;
+}
+
 int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
                        const std::vector<ByCoreRuleRow> &powerRules,
                        const std::vector<ByCoreRuleRow> &tempRules,
                        const ByCoreTelemetry &tele,
+                       ByCoreGovernorState &state,
                        R8AmdSmuTransport &smu, std::string &logOut) {
     logOut.clear();
     int loadedCores = 0;
@@ -2414,45 +3093,100 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
         }
         ccxMaxTemp[ccx] = mx;
     }
-
-    int maxTempOverall = ccxMaxTemp[0];
-    for (unsigned ccx = 1; ccx < ccxActive; ++ccx) {
-        if (ccxMaxTemp[ccx] > maxTempOverall) maxTempOverall = ccxMaxTemp[ccx];
+    // Exact ELF amd_bycore::caliwhileloop (0x6f0b90:219): unused CCX2/CCX3 default to 99C on <=8-core CPUs
+    if (tele.coreCount < 9u) {
+        ccxMaxTemp[2] = 99;
+        ccxMaxTemp[3] = 99;
     }
 
-    std::vector<const ByCoreRuleRow *> activeRules;
-    if (const ByCoreRuleRow *r = selectMatchingRule(coreRules, loadedCores)) activeRules.push_back(r);
-    if (const ByCoreRuleRow *r = selectMatchingRule(powerRules, pkgPowerW)) activeRules.push_back(r);
-    if (const ByCoreRuleRow *r = selectMatchingRule(tempRules, maxTempOverall)) activeRules.push_back(r);
+    // D06-R10-06: Build candidate rules across CoreCount, Power, and per-CCX Temp,
+    // using max(vid) across matched per-CCX temp rules and selecting the SINGLE winning
+    // rule with the lowest average 4-CCX frequency (never cross-mixing another rule's lower VID!).
+    std::vector<ByCoreRuleRow> candidates;
+    if (const ByCoreRuleRow *r = selectMatchingRule(coreRules, loadedCores)) {
+        candidates.push_back(*r);
+    }
+    if (const ByCoreRuleRow *r = selectMatchingRule(powerRules, pkgPowerW)) {
+        candidates.push_back(*r);
+    }
 
-    if (!activeRules.empty()) {
-        // Merge matched rules by taking minimum positive frequency / VID cap across active rules
-        std::array<int, 4> targetCcx{{0, 0, 0, 0}};
-        int targetVid = 0;
-        for (std::size_t r = 0; r < activeRules.size(); ++r) {
-            for (std::size_t c = 0; c < 4u; ++c) {
-                const int f = activeRules[r]->ccxMhz[c];
-                if (f > 0 && (targetCcx[c] == 0 || f < targetCcx[c])) {
-                    targetCcx[c] = f;
+    // Determine fallback baseline for cooler CCXs that haven't hit a temp threshold yet
+    const ByCoreRuleRow *nonTempBase = nullptr;
+    for (std::size_t i = 0; i < candidates.size(); ++i) {
+        if (!nonTempBase || averageRuleFreq(candidates[i]) < averageRuleFreq(*nonTempBase)) {
+            nonTempBase = &candidates[i];
+        }
+    }
+
+    if (!tempRules.empty()) {
+        ByCoreRuleRow tempCand;
+        bool anyTempMatched = false;
+        for (unsigned ccx = 0; ccx < 4u; ++ccx) {
+            const ByCoreRuleRow *tr = selectMatchingRule(tempRules, ccxMaxTemp[ccx]);
+            if (tr != nullptr) {
+                anyTempMatched = true;
+                tempCand.ccxMhz[ccx] = tr->ccxMhz[ccx];
+                if (tr->ocVidMv > tempCand.ocVidMv) {
+                    tempCand.ocVidMv = tr->ocVidMv; // max(vid) across matched per-CCX temp rules!
+                }
+            } else if (nonTempBase != nullptr) {
+                tempCand.ccxMhz[ccx] = nonTempBase->ccxMhz[ccx];
+                if (nonTempBase->ocVidMv > tempCand.ocVidMv) {
+                    tempCand.ocVidMv = nonTempBase->ocVidMv;
                 }
             }
-            const int v = activeRules[r]->ocVidMv;
-            if (v > 0 && (targetVid == 0 || v < targetVid)) {
-                targetVid = v;
+        }
+        if (anyTempMatched) {
+            candidates.push_back(tempCand);
+        }
+    }
+
+    if (!candidates.empty()) {
+        // Select single winning candidate with lowest average 4-CCX frequency
+        std::size_t bestIdx = 0u;
+        double bestAvg = averageRuleFreq(candidates[0]);
+        for (std::size_t i = 1u; i < candidates.size(); ++i) {
+            const double avg = averageRuleFreq(candidates[i]);
+            if (avg < bestAvg) {
+                bestAvg = avg;
+                bestIdx = i;
             }
         }
-        for (unsigned ccx = 0; ccx < 4u; ++ccx) {
-            if (targetCcx[ccx] > 0) {
-                const int rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), targetCcx[ccx]);
-                if (rc != 0) return rc;
-            }
-        }
+        const ByCoreRuleRow &win = candidates[bestIdx];
+        int targetVid = win.ocVidMv;
         if (targetVid > 0) {
+            if (targetVid < 800) targetVid = 800;
+            if (targetVid > 1560) targetVid = 1560;
+        }
+
+        // Exact ELF DVFS hysteresis ordering (0x6f0b90:784..804):
+        // 1. If raising VID (newVid > prevVid): setOcVidMv BEFORE frequency changes!
+        if (targetVid > 0 && targetVid > state.prevVidMv) {
             const int rc = smu.setOcVidMv(targetVid);
             if (rc != 0) return rc;
+            state.prevVidMv = targetVid;
         }
-        const int rc = smu.setOcMode(true);
-        if (rc != 0) return rc;
+        // 2. Enable OC mode once on entry
+        if (!state.ocEnabled) {
+            const int rc = smu.setOcMode(true);
+            if (rc != 0) return rc;
+            state.ocEnabled = true;
+        }
+        // 3. Apply changed CCX frequencies
+        for (unsigned ccx = 0; ccx < 4u; ++ccx) {
+            const int mhz = win.ccxMhz[ccx];
+            if (mhz > 0 && mhz != state.prevCcxMhz[ccx]) {
+                const int rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), mhz);
+                if (rc != 0) return rc;
+                state.prevCcxMhz[ccx] = mhz;
+            }
+        }
+        // 4. If lowering VID (newVid < prevVid): setOcVidMv AFTER frequency drop!
+        if (targetVid > 0 && targetVid < state.prevVidMv) {
+            const int rc = smu.setOcVidMv(targetVid);
+            if (rc != 0) return rc;
+            state.prevVidMv = targetVid;
+        }
     }
 
     std::ostringstream oss;
@@ -2466,6 +3200,15 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
     }
     logOut = oss.str();
     return 0;
+}
+
+int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
+                       const std::vector<ByCoreRuleRow> &powerRules,
+                       const std::vector<ByCoreRuleRow> &tempRules,
+                       const ByCoreTelemetry &tele,
+                       R8AmdSmuTransport &smu, std::string &logOut) {
+    ByCoreGovernorState freshState;
+    return evaluateByCoreStep(coreRules, powerRules, tempRules, tele, freshState, smu, logOut);
 }
 
 // ============================================================================
@@ -2924,11 +3667,34 @@ bool readBoolOpt(const Json &obj, const char *key, bool defVal = false) {
     return v.text == "true";
 }
 
+bool parseStrictDecimalDouble(const std::string &s, double &out) {
+    out = 0.0;
+    if (s.empty() || s.find('\0') != std::string::npos) return false;
+    if (std::isspace(static_cast<unsigned char>(s.front())) ||
+        std::isspace(static_cast<unsigned char>(s.back()))) {
+        return false;
+    }
+    // Reject C99 hexadecimal floats (0x... / 0X...)
+    std::size_t numStart = 0;
+    if (s[0] == '+' || s[0] == '-') numStart = 1;
+    if (numStart + 1u < s.size() && s[numStart] == '0' &&
+        (s[numStart + 1u] == 'x' || s[numStart + 1u] == 'X')) {
+        return false;
+    }
+    errno = 0;
+    char *endp = nullptr;
+    const double d = std::strtod(s.c_str(), &endp);
+    if (endp != s.c_str() + s.size() || errno != 0 || !std::isfinite(d)) {
+        return false;
+    }
+    out = d;
+    return true;
+}
+
 double readNum(const Json &v) {
     check(v.kind == Json::Number, "Expected JSON number");
-    char *endp = nullptr;
-    const double d = std::strtod(v.text.c_str(), &endp);
-    check(endp != nullptr && *endp == '\0' && std::isfinite(d), "Invalid numeric value");
+    double d = 0.0;
+    check(parseStrictDecimalDouble(v.text, d), "Invalid numeric value");
     return d;
 }
 
@@ -3413,9 +4179,7 @@ void decodeR84S03AmdVf(const Json &inputs, BoardPanelResult &result,
 
     double elapsed = readNum(inputs.at("elapsed_sec"));
     if (edits && edits->count("elapsed_sec")) {
-        char *endp = nullptr;
-        elapsed = std::strtod(edits->at("elapsed_sec").c_str(), &endp);
-        check(endp != nullptr && *endp == '\0' && std::isfinite(elapsed), "Invalid elapsed_sec edit");
+        check(parseStrictDecimalDouble(edits->at("elapsed_sec"), elapsed), "Invalid elapsed_sec edit");
     }
     const double score = computeAllRoundPerfStepScore(elapsed);
 

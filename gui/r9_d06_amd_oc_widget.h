@@ -76,6 +76,7 @@ public:
     const core::R8Tr5MbSecondResult &lastTr5SecondResult() const { return lastTr5Second_; }
     const core::R8Tr5MbBclkResult &lastTr5BclkResult() const { return lastTr5Bclk_; }
     const core::R8RwEcramWriteResult &lastRwEcramResult() const { return lastRwEcram_; }
+    const core::PerCcxOcImaxWarnResult &lastImaxWarnResult() const { return lastImaxWarn_; }
 
     // Offline capture JSON load & workbench export
     bool loadOfflineCaptureJson(const QString &jsonText);
@@ -104,6 +105,9 @@ public slots:
 
     // 3. cpufunctions
     bool applyCpuFuncTdcThm();
+    bool applyCpuFuncLimits();
+    bool applyCpuFuncOcEnable3();
+    bool readCpuFuncImaxWarn();
     bool applyCpuFuncCurveOpt();
     bool applyCpuFuncFmax();
     bool toggleCpuFuncDynamicMem();
@@ -200,6 +204,7 @@ private:
     void syncPlatformContextToUi();
     void populateStrixPmTable();
     void updateClkStretchUi();
+    void updatePStatePreview();
     void rebuildAmdVfCurvePlot();
     void updateGraniteHonestyUi();
     void populateTr5FieldEvents(const QString &opName,
@@ -222,6 +227,8 @@ private:
     core::ClkStretchDetector stretchDetector_;
     core::SlipProfile lastSlipProfile_;
     bool slipOcActive_ = false;
+    core::ByCoreGovernorState byCoreState_;
+    core::PerCcxOcImaxWarnResult lastImaxWarn_;
     core::XfrSimState xfrState_;
     QVector<VfPlotPoint> amdVfPoints_;
     core::AmdVfWorkerPool amdVfPool_;
@@ -282,6 +289,25 @@ private:
     QPushButton *cfApplyFmaxBtn_ = nullptr;
     QPushButton *cfDynMemBtn_ = nullptr;
     QLabel *cfDynMemLbl_ = nullptr;
+    // Wave 2 D06-R10-12 + R10-D0708-20: 6-field limits, oc-enable3, IMax rail warn
+    QCheckBox *cfLimPptCheck_ = nullptr;
+    QSpinBox *cfLimPptSpin_ = nullptr;
+    QCheckBox *cfLimTdcCheck_ = nullptr;
+    QSpinBox *cfLimTdcSpin_ = nullptr;
+    QCheckBox *cfLimEdcCheck_ = nullptr;
+    QSpinBox *cfLimEdcSpin_ = nullptr;
+    QCheckBox *cfLimThmCheck_ = nullptr;
+    QSpinBox *cfLimThmSpin_ = nullptr;
+    QCheckBox *cfLimFmaxCheck_ = nullptr;
+    QSpinBox *cfLimFmaxSpin_ = nullptr;
+    QCheckBox *cfLimScalarCheck_ = nullptr;
+    QSpinBox *cfLimScalarSpin_ = nullptr;
+    QPushButton *cfApplyLimitsBtn_ = nullptr;
+    QPushButton *cfOcEnable3Btn_ = nullptr;
+    QLineEdit *cfImaxVrmTypeEdit_ = nullptr;
+    QLineEdit *cfImaxAddrEdit_ = nullptr;
+    QPushButton *cfReadImaxWarnBtn_ = nullptr;
+    QLabel *cfImaxWarnLbl_ = nullptr;
     QSpinBox *cfOneCcdSpin_ = nullptr;
     QSpinBox *cfOneCcxSpin_ = nullptr;
     QSpinBox *cfOneCoreSpin_ = nullptr;
@@ -325,6 +351,10 @@ private:
     QSpinBox *cfPStateFidSpin_ = nullptr;
     QSpinBox *cfPStateDidSpin_ = nullptr;
     QSpinBox *cfPStateVidSpin_ = nullptr;
+    QSpinBox *cfPStateFreqMhzSpin_ = nullptr;
+    QSpinBox *cfPStateVidMvSpin_ = nullptr;
+    QSpinBox *cfPStateIddSpin_ = nullptr;
+    QLabel *cfPStatePreviewLbl_ = nullptr;
     QCheckBox *cfPStateCpbCheck_ = nullptr;
     QPushButton *cfPStateApplyBtn_ = nullptr;
     QSpinBox *cfSmuioBusSpin_ = nullptr;

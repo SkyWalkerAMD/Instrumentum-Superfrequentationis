@@ -397,6 +397,7 @@ R9D10Ddr5MemPanel::R9D10Ddr5MemPanel(const R9PanelLiveContext &ctx, QWidget *par
       timingShiftSpin_(nullptr),
       timingMaskEdit_(nullptr),
       timingValSpin_(nullptr),
+      timingGeardownCheck_(nullptr),
       timingReadBtn_(nullptr),
       timingWriteBtn_(nullptr),
       trdpdenWriteBtn_(nullptr),
@@ -795,6 +796,7 @@ QWidget *R9D10Ddr5MemPanel::buildPmicTab() {
 
     pmicAnpecHighVCheck_ = new QCheckBox(QStringLiteral("Anpec High-V Step (10 mV)"), pmicGrp);
     pmicAnpecHighVCheck_->setObjectName(QStringLiteral("d10PmicAnpecHighVCheck"));
+    pmicAnpecHighVCheck_->setEnabled(false);
     r1->addWidget(pmicAnpecHighVCheck_);
 
     pmicAutoPollCheck_ = new QCheckBox(QStringLiteral("Auto-Poll Telemetry (3000 ms)"), pmicGrp);
@@ -1381,6 +1383,11 @@ QWidget *R9D10Ddr5MemPanel::buildMemtimeTab() {
     mbGrid->addWidget(timingValSpin_, 1, 5);
 
     auto *mbBtns = new QHBoxLayout();
+    timingGeardownCheck_ = new QCheckBox(QStringLiteral("GearDown (ceil(v/2))"), mbGrp);
+    timingGeardownCheck_->setObjectName(QStringLiteral("d10TimingGeardownCheck"));
+    timingGeardownCheck_->setChecked(false);
+    mbBtns->addWidget(timingGeardownCheck_);
+
     timingReadBtn_ = new QPushButton(QStringLiteral("Read NVL Timing Mailbox"), mbGrp);
     timingReadBtn_->setObjectName(QStringLiteral("d10TimingReadBtn"));
     connect(timingReadBtn_, &QPushButton::clicked, this, &R9D10Ddr5MemPanel::onTimingReadClicked);
@@ -2055,6 +2062,11 @@ bool R9D10Ddr5MemPanel::readPmicLive() {
     lastPmicTelemetry_ = tel;
     populatePmicTable(set, tel);
 
+    const bool allowAnpecHighV = (set.vendor == core::PmicVendor::Anpec && !set.secureMode);
+    pmicAnpecHighVCheck_->setEnabled(allowAnpecHighV);
+    pmicAnpecHighVCheck_->setChecked(
+        allowAnpecHighV && (set.swaStepMv == 10u || set.swbStepMv == 10u));
+
     const bool renHack = pmicRenHackCheck_->isChecked();
     const unsigned dispSwa = core::applyRenesasHackReadMv(set.swaMv, renHack);
     const unsigned dispSwb = core::applyRenesasHackReadMv(set.swbMv, renHack);
@@ -2113,11 +2125,19 @@ bool R9D10Ddr5MemPanel::applyPmicLive() {
         return false;
     }
 
-    if (pmicAnpecHighVCheck_->isChecked()) {
-        rc = core::switchPmicAnpecResolution(*smb, addr, true, core::S06ExecutionPolicy::SafeHardwareWrite);
-        if (rc != 0) {
-            setStatus(QStringLiteral("PMIC Anpec resolution switch failed: %1").arg(errnoHint(rc)), true, rc);
-            return false;
+    // D10-R10-07: gate Anpec High-V toggle strictly on unlocked Anpec PMIC and support toggling OFF -> 5 mV.
+    if (cfg.vendor == core::PmicVendor::Anpec && !cfg.secureMode) {
+        const bool wantHighV = pmicAnpecHighVCheck_->isChecked();
+        const bool wasHighV = (cfg.swaStepMv == 10u || cfg.swbStepMv == 10u);
+        if (wantHighV != wasHighV) {
+            rc = core::switchPmicAnpecResolution(
+                *smb, addr, wantHighV, core::S06ExecutionPolicy::SafeHardwareWrite);
+            if (rc != 0) {
+                setStatus(QStringLiteral("PMIC Anpec resolution switch failed: %1").arg(errnoHint(rc)), true, rc);
+                return false;
+            }
+            cfg.swaStepMv = wantHighV ? 10u : 5u;
+            cfg.swbStepMv = wantHighV ? 10u : 5u;
         }
     }
 
@@ -3003,10 +3023,11 @@ bool R9D10Ddr5MemPanel::writeTimingLive() {
         return false;
     }
     bool skipped = false;
+    const bool geardown = timingGeardownCheck_ && timingGeardownCheck_->isChecked();
     const int rc = core::writeTimingMailbox(
         *ctx_.transports.lowLevel, isNvl, uiIdx, reg, target,
         timingShiftSpin_->value(), mask, val,
-        core::S06ExecutionPolicy::SafeHardwareWrite, skipped);
+        core::S06ExecutionPolicy::SafeHardwareWrite, skipped, 100u, geardown);
     if (rc != 0) {
         setStatus(QStringLiteral("Timing mailbox write failed: %1").arg(errnoHint(rc)), true, rc);
         return false;
@@ -3032,36 +3053,36 @@ bool R9D10Ddr5MemPanel::writeSplitTrdpdenLive() {
         setStatus(QStringLiteral("Split tRDPDEN write unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    std::uint8_t loReg = 0u;
     std::uint8_t target = 0u;
-    if (!parseHexByte(timingRegEdit_->text(), loReg) ||
-        !parseHexByte(timingTargetEdit_->text(), target)) {
-        setStatus(QStringLiteral("Invalid tRDPDEN base reg/target hex byte."), true, -EINVAL);
+    if (!parseHexByte(timingTargetEdit_->text(), target)) {
+        setStatus(QStringLiteral("Invalid tRDPDEN target hex byte."), true, -EINVAL);
         return false;
     }
     const bool isNvl = (memtimeGenCombo_->currentData().toInt() == 0);
+    const bool geardown = timingGeardownCheck_ && timingGeardownCheck_->isChecked();
     const std::uint32_t combined = static_cast<std::uint32_t>(timingValSpin_->value());
     if (!confirmWrite(
             QStringLiteral("Confirm Split tRDPDEN Write (0x21)"),
-            QStringLiteral("Write split tRDPDEN value %1 across regs %2 / %3?")
+            QStringLiteral("Write split tRDPDEN value %1 across regs %2[31:27] / %3[4:0]?")
                 .arg(combined)
-                .arg(fmtHexByte(loReg), fmtHexByte(static_cast<std::uint8_t>(loReg + 1u))))) {
+                .arg(fmtHexByte(core::kTrdpdenLoReg), fmtHexByte(core::kTrdpdenHiReg)))) {
         setStatus(QStringLiteral("Split tRDPDEN write cancelled by user."), false, -ECANCELED);
         return false;
     }
     const int rc = core::writeSplitTrdpdenMailbox(
         *ctx_.transports.lowLevel, isNvl,
-        loReg, target, 0, 0x0Fu,
-        static_cast<std::uint8_t>(loReg + 1u), target, 4, 0x0Fu,
-        4u, combined, core::S06ExecutionPolicy::SafeHardwareWrite);
+        core::kTrdpdenLoReg, target, core::kTrdpdenLoShift, core::kTrdpdenLoMask,
+        core::kTrdpdenHiReg, target, core::kTrdpdenHiShift, core::kTrdpdenHiMask,
+        core::kTrdpdenHiValShift, combined, core::S06ExecutionPolicy::SafeHardwareWrite,
+        100u, geardown);
     if (rc != 0) {
         setStatus(QStringLiteral("Split tRDPDEN write failed: %1").arg(errnoHint(rc)), true, rc);
         return false;
     }
     appendKvRow(memtimeTable_, QStringLiteral("Split tRDPDEN (0x21)"),
                 QString::number(combined),
-                QStringLiteral("lo=%1 hi=%2")
-                    .arg(fmtHexByte(loReg), fmtHexByte(static_cast<std::uint8_t>(loReg + 1u))));
+                QStringLiteral("lo=%1[31:27] hi=%2[4:0]")
+                    .arg(fmtHexByte(core::kTrdpdenLoReg), fmtHexByte(core::kTrdpdenHiReg)));
     setStatus(QStringLiteral("Wrote split tRDPDEN = %1 via MSR 0x150.").arg(combined), false, 0);
     return true;
 }
@@ -3303,7 +3324,7 @@ void R9D10Ddr5MemPanel::onSpdWriteClicked() { (void)writeSpdLive(); }
 void R9D10Ddr5MemPanel::onSpdDecodeClicked() { (void)decodeSpdHexText(spdHexEdit_->toPlainText()); }
 
 void R9D10Ddr5MemPanel::onSpdLoadFileClicked() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Load DDR5 SPD File"), QString(),
         QStringLiteral("SPD Files (*.bin *.rom *.hex *.txt);;All Files (*)"));
@@ -3311,7 +3332,7 @@ void R9D10Ddr5MemPanel::onSpdLoadFileClicked() {
 }
 
 void R9D10Ddr5MemPanel::onSpdExportClicked() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Export 0x450 DDR5 SPD Bin"), QStringLiteral("ddr5_spd.bin"),
         QStringLiteral("Bin (*.bin);;All Files (*)"));
@@ -3405,7 +3426,7 @@ void R9D10Ddr5MemPanel::onTunerNormalizeClicked() { (void)normalizeTunerPathOffl
 void R9D10Ddr5MemPanel::onTunerParseClicked() { (void)parseMrcDefinesOffline(); }
 
 void R9D10Ddr5MemPanel::onTunerLoadFileClicked() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Load MRC Register Define File"), QString(),
         QStringLiteral("Text/Header (*.txt *.h);;All Files (*)"));
@@ -3417,7 +3438,7 @@ void R9D10Ddr5MemPanel::onCaptureDecodeClicked() {
 }
 
 void R9D10Ddr5MemPanel::onLoadCaptureFileClicked() {
-    if (suppressDialogs_) return;
+    if (suppressDialogs_ || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")) return;
     const QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Load Offline S06 Capture JSON"), QString(),
         QStringLiteral("JSON (*.json);;All Files (*)"));

@@ -250,6 +250,11 @@ public:
     virtual int readNvlAdcVftMv(std::vector<double> &perCoreMvOut) = 0;
     virtual int printGnrReportSections(
         std::vector<std::pair<std::string, std::string>> &sectionsOut) = 0;
+    virtual bool ccdRepresentativePhysId(unsigned ccd, std::uint32_t &physIdOut) const {
+        (void)ccd;
+        physIdOut = 0u;
+        return false;
+    }
 };
 
 // Shared pure helper codecs & MSR helpers.
@@ -260,6 +265,16 @@ int encodeEcSmbus1p8V(int mv, std::uint8_t &encodedOut,
 int decodeEcSmbus1p8V(std::uint8_t raw);
 double granularStepSizeFromCode(std::uint32_t code);
 std::uint64_t fillEightBytes(std::uint8_t value);
+
+// Shared CCD tile routing, MSR 0x620 RMW, and NVL OCMB 0x8000002b helpers.
+unsigned representativeCpuForCcd(const std::vector<CoreDescriptor> &cores, unsigned ccd);
+std::uint32_t representativePhysIdForCcd(const std::vector<CoreDescriptor> &cores, unsigned ccd);
+int writeUfsMinMaxRatioMsr(R8LowLevelBus &bus, unsigned cpu,
+                           std::uint8_t minRatio, std::uint8_t maxRatio);
+int writeNvlOcTurboRatioLimitsOcmb(R8LowLevelBus &bus, bool isECore, unsigned ccd,
+                                   const std::vector<std::uint8_t> &ratios,
+                                   ExecutionMode mode = ExecutionMode::SafeHardwareWrite,
+                                   unsigned maxPolls = kDefaultOcmbMaxPolls);
 
 // R8 NEW: Rd_Core_Pll_Ratio_Voltage_New (0x38fac0) reading MSR 0x196.
 int rdCorePllRatioVoltageNew(R8LowLevelBus &bus, unsigned cpu,
@@ -361,7 +376,9 @@ public:
                              R8LowLevelBus *bus = nullptr,
                              R8VrmController *vrm6926 = nullptr,
                              R8VrmController *vrm2940 = nullptr,
-                             ExecutionMode mode = ExecutionMode::SafeHardwareWrite);
+                             ExecutionMode mode = ExecutionMode::SafeHardwareWrite,
+                             const std::vector<CoreDescriptor> *cores = nullptr,
+                             int core0TempC = 25);
 
 private:
     bool xocRiskyChecked_ = false;
@@ -415,6 +432,11 @@ public:
 
     ActionStatus saveProfile(ProfileStore &store, const std::string &path) const;
     ActionStatus loadProfile(ProfileStore &store, const std::string &path);
+    ActionStatus loadProfile(ProfileStore &store, const std::string &path,
+                             R8LowLevelBus &bus, R8VrmController &vrmParent,
+                             R8SmbusI2cTransport &ecSmbus,
+                             const std::vector<CoreDescriptor> &cores,
+                             ExecutionMode mode = ExecutionMode::SafeHardwareWrite);
 
     const ArlXocProfile &state() const { return state_; }
     void setState(const ArlXocProfile &s) { state_ = s; }
@@ -543,6 +565,11 @@ public:
                       PlatformMemCfgSeam &memCfg, int checkVrmCode,
                       ExecutionMode mode = ExecutionMode::SafeHardwareWrite);
     ActionStatus refresh(R8VrmController &vrmParent, int &vcoreMvOut);
+    ActionStatus refresh(R8LowLevelBus &bus, R8VrmController &vrmParent,
+                         R8SmbusI2cTransport &ecSmbus,
+                         const std::vector<CoreDescriptor> &cores,
+                         unsigned ccdCount = 2u,
+                         ExecutionMode mode = ExecutionMode::SafeHardwareWrite);
 
     ActionStatus stepPCoreRatio(R8LowLevelBus &bus, PlatformMemCfgSeam &memCfg,
                                 const std::vector<CoreDescriptor> &cores, int stepSign,
@@ -556,7 +583,8 @@ public:
     // R8 Diff 3 & 4: PB5/PB6 update label_14 with QString::number(new_ring_ratio).
     ActionStatus stepRingRatio(R8LowLevelBus &bus, PlatformMemCfgSeam &memCfg,
                                int delta, unsigned ccdCount = 2u,
-                               ExecutionMode mode = ExecutionMode::SafeHardwareWrite);
+                               ExecutionMode mode = ExecutionMode::SafeHardwareWrite,
+                               const std::vector<CoreDescriptor> *cores = nullptr);
 
     // R8 Diff 5 & 6: VCore <= 2400 mV, rd_fused_pcratio(core)+1 when ratio==0,
     // bit 20 override, status 0x12 -10 mV auto-stepdown retry, EC-SMBus 0x22:1, Ring CCD0/1.
@@ -873,20 +901,20 @@ public:
 // --- 3.5 intel_perf_metric (C1@0x8d6290, sizeof=0x98) ---
 struct PerfMetricThreadSample {
     unsigned cpuIndex = 0;
-    std::array<std::uint8_t, 8> rawBytes;
+    std::array<std::uint8_t, 8> rawBytes = {{0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u}};
     // Normalized 0..100% values in correct Intel SDM order (populated in SafeHardwareWrite):
     // [0]=Retiring, [1]=Bad_Speculation, [2]=Frontend_Bound, [3]=Backend_Bound,
     // [4]=Heavy_Operations, [5]=Branch_Mispredicts, [6]=Fetch_Latency, [7]=Memory_Bound
-    std::array<double, 8> normalizedPct;
+    std::array<double, 8> normalizedPct = {{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}};
 };
 
 struct PerfMetricSnapshot {
     ActionStatus status;
     std::array<std::string, 8> columnHeaders;
     std::vector<PerfMetricThreadSample> threads;
-    std::array<double, 8> overallValues;
-    std::array<double, 8> minValues;
-    std::array<double, 8> maxValues;
+    std::array<double, 8> overallValues = {{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}};
+    std::array<double, 8> minValues = {{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}};
+    std::array<double, 8> maxValues = {{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}};
     unsigned sampleCount = 0;
 };
 

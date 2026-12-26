@@ -587,6 +587,12 @@ struct R84CurveBounds {
 
 R84CurveBounds computeCurveBounds(const std::vector<std::vector<R84Point2D>> &curves,
                                   double minSpan = 0.001);
+R84CurveBounds padCurveBounds(const R84CurveBounds &bounds,
+                              double padMinX,
+                              double padMaxX,
+                              double padMinY,
+                              double padMaxY,
+                              double minSpan = 0.001);
 std::array<double, 5> computeFiveTicks(double minVal, double maxVal);
 R84Point2D dataToScene(const R84Point2D &data,
                        const R84CurveBounds &bounds,
@@ -699,8 +705,11 @@ private:
 class R84MWindow5Model {
 public:
     static const std::size_t kMarkerCount = 9;
+    static const std::size_t kMaxLiveTracePoints = 65;
     static const double kViewportScale;
     static const double kMarkerDiameter;
+    static const double kZeroFallbackX;
+    static const double kZeroFallbackY;
 
     R84MWindow5Model(const std::vector<std::vector<R84Point2D>> &curves,
                      const std::vector<std::string> &labels,
@@ -712,8 +721,10 @@ public:
     void onWheel(int delta);
     void updatePos();
     bool setMarkerDataPosition(std::size_t index, const R84Point2D &dataPt);
+    void appendTracePoint(const R84Point2D &dataPt);
 
     const std::array<R84Point2D, kMarkerCount> &markerScenePositions() const { return markerScene_; }
+    const std::vector<R84Point2D> &tracePoints() const { return tracePoints_; }
     const std::string &currentPositionLabel() const { return currentPositionLabel_; }
     bool modeFlag() const { return modeFlag_; }
     bool resizedFlag() const { return resizedFlag_; }
@@ -743,16 +754,22 @@ private:
     std::string title_;
     std::string currentPositionLabel_;
     R84CurveBounds bounds_;
+    std::array<bool, kMarkerCount> markerActive_;
     std::array<R84Point2D, kMarkerCount> markerData_;
     std::array<R84Point2D, kMarkerCount> markerScene_;
+    std::vector<R84Point2D> tracePoints_;
     R84Plot3Model plot_;
 };
 
-// Headless model of mwindow6 (sizeof 0x288, 1 live marker, Plot_3).
+// Headless model of mwindow6 (sizeof 0x288, 1 live marker, Plot_3, 0.9 scale).
 class R84MWindow6Model {
 public:
     static const std::size_t kMarkerCount = 1;
+    static const std::size_t kMaxLiveTracePoints = 65;
+    static const double kViewportScale;
     static const double kMarkerDiameter;
+    static const double kZeroFallbackX;
+    static const double kZeroFallbackY;
 
     R84MWindow6Model(const std::vector<std::vector<R84Point2D>> &curves,
                      const std::vector<std::string> &labels,
@@ -763,9 +780,13 @@ public:
     void onWheel(int delta);
     void updatePos();
     void setMarkerDataPosition(const R84Point2D &dataPt);
+    void appendTracePoint(const R84Point2D &dataPt);
 
     const R84Point2D &markerScenePosition() const { return markerScene_; }
+    const std::vector<R84Point2D> &tracePoints() const { return tracePoints_; }
     unsigned updatePosCount() const { return updatePosCount_; }
+    double plotWidth() const { return plotW_; }
+    double plotHeight() const { return plotH_; }
     const R84CurveBounds &bounds() const { return bounds_; }
     R84Plot3Model &plot() { return plot_; }
     const R84Plot3Model &plot() const { return plot_; }
@@ -778,6 +799,7 @@ private:
     R84S07Mode mode_;
     R84LegacyClosedWitness *legacyWitness_;
     bool closed_;
+    bool markerActive_;
     unsigned closedSignalCount_;
     unsigned updatePosCount_;
     double viewportW_;
@@ -788,6 +810,7 @@ private:
     R84CurveBounds bounds_;
     R84Point2D markerData_;
     R84Point2D markerScene_;
+    std::vector<R84Point2D> tracePoints_;
     R84Plot3Model plot_;
 };
 
@@ -918,6 +941,8 @@ struct R84ThreadParseResult {
 };
 
 // Safe space-separated thread ID parser replacing raw 32-byte c_str() stack over-read.
+// Enforces logicalCpuCount in [1, kR84MaxLogicalCpus] to prevent unbounded heap allocation.
+static const unsigned kR84MaxLogicalCpus = 4096u;
 R84ThreadParseResult parseThreadIdList(const std::string &text, unsigned logicalCpuCount);
 
 // Injectable Linux /proc + sched_setaffinity contract (zero OS headers in core).
@@ -934,6 +959,7 @@ struct R84AffinityApplyResult {
     unsigned skippedProcesses;
     bool legacyLinuxNoOpStub;
     std::vector<std::uint32_t> updatedPids;
+    std::vector<std::uint32_t> resetExemptPids;
     std::string detail;
 
     R84AffinityApplyResult()
@@ -959,6 +985,11 @@ public:
     virtual int writeClockGenBclkFd0(double bclkMhz) = 0;
     virtual int writeClockGenBclkFd1(double bclkMhz) = 0;
     virtual int writeAmdScratch(int scratchIndex, double bclkMhz) = 0;
+    // Controller-specific VRM_PARENT::wr_vcore(int mv) hook; return -ENOTSUP to fall back to PMBus Linear16.
+    virtual int writeVcoreMv(int targetVcoreMv) {
+        (void)targetVcoreMv;
+        return -ENOTSUP;
+    }
 };
 
 // Per-instance RAII replacement for global affinity_amdio pointer (prevents TR5 ES NULL-deref & double-free).
@@ -991,6 +1022,8 @@ struct R84OcProfileRequest {
 struct R84OcProfileResult {
     int error;
     int appliedRatio;
+    double appliedRatioExact;
+    int appliedFreqMhz;
     int appliedVcoreMv;
     double appliedBclkMhz;
     bool vcoreClamped;
@@ -1002,6 +1035,8 @@ struct R84OcProfileResult {
     R84OcProfileResult()
         : error(0),
           appliedRatio(0),
+          appliedRatioExact(0.0),
+          appliedFreqMhz(0),
           appliedVcoreMv(0),
           appliedBclkMhz(0.0),
           vcoreClamped(false),
@@ -1104,6 +1139,7 @@ public:
         bool bclkAvailable;
         int currentRatio;
         int currentVcoreMv;
+        int vrmVoutModeExponent; // PMBus VOUT_MODE Linear16 exponent (default -9 -> 1.953125 mV/LSB)
         bool hasSprPciBdf;  // Must be true with discovered 8086:3252 BDF before PCI 0x80 access
         unsigned sprPciBus;
         unsigned sprPciDevice;
@@ -1124,6 +1160,7 @@ public:
               bclkAvailable(true),
               currentRatio(40),
               currentVcoreMv(1200),
+              vrmVoutModeExponent(-9),
               hasSprPciBdf(false),
               sprPciBus(0u),
               sprPciDevice(0u),
@@ -1313,28 +1350,29 @@ R84IntelAvgFreqResult readIntelAvgFreq(
     R84S07Mode mode = R84S07Mode::SafeHardwareMode);
 
 // Injectable VRM/SIO telemetry sample source for mainwindow2::getpvec() (0x915e90).
+// All voltages are in millivolts (mV), matching ELF "Voltage in mV" / vrm*::get_v / SIO Read_VCORE.
 struct R84PfVrmInputs {
     std::uint32_t vrmCode;          // checkvrm() result (0 = unsupported, 1, 4, 5, 6, 9..11, 0x13, ...)
     bool boardUseSioVcoreFlag23b;   // [this+0x23b]: vrm6926 uses SIO_VCORE * 1.11
     bool boardUseSioVcoreFlag23c;   // [this+0x23c]: vrm132 uses SIO_VCORE
-    double vrmVoltageV;
+    double vrmVoltageMv;
     double vrmPowerW;
     double vrmTempC;
-    double sioVcoreV;
+    double sioVcoreMv;
 
     R84PfVrmInputs()
         : vrmCode(0),
           boardUseSioVcoreFlag23b(false),
           boardUseSioVcoreFlag23c(false),
-          vrmVoltageV(0.0),
+          vrmVoltageMv(0.0),
           vrmPowerW(0.0),
           vrmTempC(0.0),
-          sioVcoreV(0.0) {}
+          sioVcoreMv(0.0) {}
 };
 
 struct R84PfVrmReading {
     int error;
-    double voltageV;
+    double voltageMv;
     double powerW;
     double tempC;
     bool stopBrCalled;
@@ -1346,7 +1384,7 @@ struct R84PfVrmReading {
 
     R84PfVrmReading()
         : error(0),
-          voltageV(0.0),
+          voltageMv(0.0),
           powerW(0.0),
           tempC(0.0),
           stopBrCalled(false),
@@ -1427,6 +1465,8 @@ public:
     static const int kLiveVfTimerMs = 1000;
     static const int kDynamicVClampTimerMs = 100;
     static const std::size_t kCheckboxCount = 12;
+    static const std::size_t kPfMonitorWindowSamples = 205;
+    static const std::size_t kCoresScalingPoints = 69;
 
     // Ctor 1 (mode == 1 -> PF Monitor; mode != 1 -> Cores Scaling 7-curve static).
     static R84MainWindow2Model createMode1(int ctorModeArg,

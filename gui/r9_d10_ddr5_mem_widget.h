@@ -376,6 +376,7 @@ private:
     QSpinBox *timingShiftSpin_;
     QLineEdit *timingMaskEdit_;
     QSpinBox *timingValSpin_;
+    QCheckBox *timingGeardownCheck_;
     QPushButton *timingReadBtn_;
     QPushButton *timingWriteBtn_;
     QPushButton *trdpdenWriteBtn_;

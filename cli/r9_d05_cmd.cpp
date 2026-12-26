@@ -283,43 +283,39 @@ public:
         if (n == 0u) return -EINVAL;
         return smbus_.writeSmbusBlock(addr, cmd, data.data(), n);
     }
-    int readBlockProcess(std::uint8_t, std::uint8_t,
-                         const std::vector<std::uint8_t> &, std::uint8_t,
+    int readBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                         const std::vector<std::uint8_t> &txData, std::uint8_t count,
                          std::vector<std::uint8_t> &rxOut) override {
-        rxOut.clear();
-        return -EOPNOTSUPP;
+        return core::r84EcSmbusBlockProcess(
+            smbus_.ec(), smbus_.ec().clock(), addr, cmd, txData, count, rxOut);
     }
-    int writeBlockProcess(std::uint8_t, std::uint8_t,
-                          const std::vector<std::uint8_t> &, std::uint8_t,
+    int writeBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                          const std::vector<std::uint8_t> &txData, std::uint8_t count,
                           std::vector<std::uint8_t> &rxOut) override {
-        rxOut.clear();
-        return -EOPNOTSUPP;
+        return core::r84EcSmbusBlockProcess(
+            smbus_.ec(), smbus_.ec().clock(), addr, cmd, txData, count, rxOut);
     }
-    int processCallRead(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                         std::uint16_t &readOut) override {
-        readOut = 0u;
-        return -EOPNOTSUPP;
+        return core::r84EcSmbusProcessCall(
+            smbus_.ec(), smbus_.ec().clock(), addr, cmd, writeVal, readOut);
     }
-    int processCallWrite(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallWrite(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                          std::uint16_t &readOut) override {
-        readOut = 0u;
-        return -EOPNOTSUPP;
+        return core::r84EcSmbusProcessCall(
+            smbus_.ec(), smbus_.ec().clock(), addr, cmd, writeVal, readOut);
     }
     int quickRead(std::uint8_t addr) override {
-        core::R8BusStatus diag;
-        const core::R8BusProbeStatus st = smbus_.probeAddress(addr, &diag);
-        if (st == core::R8BusProbeStatus::Hit) return 0;
-        if (st == core::R8BusProbeStatus::Miss) return -ENXIO;
-        return (diag.error != 0) ? diag.error : -EIO;
+        return core::r84EcSmbusQuickRead(smbus_.ec(), smbus_.ec().clock(), addr);
     }
     int quickWrite(std::uint8_t addr) override {
-        return quickRead(addr);
+        return core::r84EcSmbusQuickWrite(smbus_.ec(), smbus_.ec().clock(), addr);
     }
     int receiveByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t &out) override {
-        return smbus_.readByte(addr, cmd, out);
+        return core::r84EcSmbusReceiveByte(smbus_.ec(), smbus_.ec().clock(), addr, cmd, out);
     }
-    int sendByte(std::uint8_t, std::uint8_t) override {
-        return -EOPNOTSUPP;
+    int sendByte(std::uint8_t addr, std::uint8_t cmd) override {
+        return core::r84EcSmbusSendByte(smbus_.ec(), smbus_.ec().clock(), addr, cmd);
     }
 
 private:
@@ -370,44 +366,35 @@ public:
         if (n == 0u) return -EINVAL;
         return mbSmb_.writeBlock(addr, &cmd, 1u, data.data(), n);
     }
-    int readBlockProcess(std::uint8_t, std::uint8_t,
-                         const std::vector<std::uint8_t> &, std::uint8_t,
+    int readBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                         const std::vector<std::uint8_t> &txData, std::uint8_t count,
                          std::vector<std::uint8_t> &rxOut) override {
-        rxOut.clear();
-        return -EOPNOTSUPP;
+        return core::r84PchSmbusBlockProcess(bus_, endpoint(), addr, cmd, txData, count, rxOut);
     }
-    int writeBlockProcess(std::uint8_t, std::uint8_t,
-                          const std::vector<std::uint8_t> &, std::uint8_t,
+    int writeBlockProcess(std::uint8_t addr, std::uint8_t cmd,
+                          const std::vector<std::uint8_t> &txData, std::uint8_t count,
                           std::vector<std::uint8_t> &rxOut) override {
-        rxOut.clear();
-        return -EOPNOTSUPP;
+        return core::r84PchSmbusBlockProcess(bus_, endpoint(), addr, cmd, txData, count, rxOut);
     }
-    int processCallRead(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                         std::uint16_t &readOut) override {
-        readOut = 0u;
-        return -EOPNOTSUPP;
+        return core::r84PchSmbusProcessCall(bus_, endpoint(), addr, cmd, writeVal, readOut);
     }
-    int processCallWrite(std::uint8_t, std::uint8_t, std::uint16_t,
+    int processCallWrite(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                          std::uint16_t &readOut) override {
-        readOut = 0u;
-        return -EOPNOTSUPP;
+        return core::r84PchSmbusProcessCall(bus_, endpoint(), addr, cmd, writeVal, readOut);
     }
     int quickRead(std::uint8_t addr) override {
-        core::R8BusStatus diag;
-        const core::R8BusProbeStatus st = mbSmb_.probeAddress(addr, &diag);
-        if (st == core::R8BusProbeStatus::Hit) return 0;
-        if (st == core::R8BusProbeStatus::Miss) return -ENXIO;
-        return (diag.error != 0) ? diag.error : -EIO;
+        return core::r84PchSmbusQuick(bus_, endpoint(), addr, true);
     }
     int quickWrite(std::uint8_t addr) override {
-        return quickRead(addr);
+        return core::r84PchSmbusQuick(bus_, endpoint(), addr, false);
     }
-    int receiveByte(std::uint8_t, std::uint8_t &out) override {
-        out = 0u;
-        return -EOPNOTSUPP;
+    int receiveByte(std::uint8_t addr, std::uint8_t &out) override {
+        return core::r84PchSmbusReceiveByte(bus_, endpoint(), addr, out);
     }
-    int sendByte(std::uint8_t, std::uint8_t) override {
-        return -EOPNOTSUPP;
+    int sendByte(std::uint8_t addr, std::uint8_t cmd) override {
+        return core::r84PchSmbusSendByte(bus_, endpoint(), addr, cmd);
     }
     int i2cRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t len,
                 std::vector<std::uint8_t> &out) override {
@@ -415,6 +402,14 @@ public:
     }
 
 private:
+    core::R84PchSmbusBusEndpoint endpoint() const {
+        core::R84PchSmbusBusEndpoint ep;
+        ep.useMmio = (mbSmb_.config().accessMode == core::R8MbSmbAccessMode::Mmio);
+        ep.ioBase = ioBase_;
+        ep.mmioBase = mbSmb_.config().mmioBase;
+        return ep;
+    }
+
     core::R8LowLevelBus &bus_;
     core::R8MbSmbTransport &mbSmb_;
     std::uint16_t ioBase_;
@@ -525,6 +520,8 @@ public:
 #else
     LiveUsbOscTransport() {}
 #endif
+    LiveUsbOscTransport(const LiveUsbOscTransport &) = delete;
+    LiveUsbOscTransport &operator=(const LiveUsbOscTransport &) = delete;
     ~LiveUsbOscTransport() override { (void)closePort(); }
 
     int probeComPort(int &portOut) override {
@@ -563,8 +560,10 @@ public:
     int openPort(int port) override {
         if (port < 0 || port > 254) return -EINVAL;
 #ifdef __linux__
+        // SA-01 FIX: close any existing FD before opening a new one, and set O_CLOEXEC.
+        (void)closePort();
         const std::string path = "/dev/ttyACM" + std::to_string(port);
-        const int fd = ::open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK);
+        const int fd = ::open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
         if (fd < 0) return -errno;
         struct termios tio;
         if (::tcgetattr(fd, &tio) == 0) {
@@ -1300,7 +1299,7 @@ int handlePeci(const std::vector<std::string> &args,
     std::string err;
     const std::vector<std::string> flags = {"--json", "--apply"};
     const std::vector<std::string> keys = {
-        "--capture", "--op", "--addr", "--cmd", "--rd-len", "--wr-data",
+        "--capture", "--op", "--addr", "--cmd", "--wr-len", "--rd-len", "--wr-data",
         "--cc", "--fcs", "--host-id", "--group", "--is-write", "--start-msr", "--end-msr"
     };
     if (opts.parse(args, 2u, flags, keys, err) != 0) return emitUsageError(out, cmd, err);
@@ -1370,14 +1369,23 @@ int handlePeci(const std::vector<std::string> &args,
 
     std::uint64_t addr = core::R84SioPeciTransport::kDefaultClientAddr;
     std::uint64_t peciCmd = 0xA1u, rdLen = 5u, startMsr = 0u, endMsr = 0u;
+    int explicitWrLen = -1;
     std::vector<std::uint8_t> wrData;
     if (!opts.getHex64("--addr", addr, err, 0xFFu, false, core::R84SioPeciTransport::kDefaultClientAddr)) {
         return emitUsageError(out, cmd, err);
     }
     if (op == "read" || op == "write") {
         if (!opts.getHex64("--cmd", peciCmd, err, 0xFFu, true)) return emitUsageError(out, cmd, err);
-        if (!opts.getUInt64("--rd-len", rdLen, err, core::R84SioPeciTransport::kMaxRdLen, false, 5u)) {
+        const std::uint64_t defaultRdLen = (op == "write") ? 1u : 5u;
+        if (!opts.getUInt64("--rd-len", rdLen, err, core::R84SioPeciTransport::kMaxRdLen, false, defaultRdLen)) {
             return emitUsageError(out, cmd, err);
+        }
+        if (opts.hasValue("--wr-len")) {
+            std::uint64_t parsedWrLen = 0u;
+            if (!opts.getUInt64("--wr-len", parsedWrLen, err, core::R84SioPeciTransport::kMaxWrLen, true)) {
+                return emitUsageError(out, cmd, err);
+            }
+            explicitWrLen = static_cast<int>(parsedWrLen);
         }
         if (opts.hasValue("--wr-data") && !parseHexByteList(opts.getString("--wr-data"), 12u, wrData, err)) {
             return emitUsageError(out, cmd, err);
@@ -1453,9 +1461,11 @@ int handlePeci(const std::vector<std::string> &args,
         (op == "get-dib") ? ctrl.getDib(static_cast<std::uint8_t>(addr))
         : (op == "read") ? ctrl.customRead(static_cast<std::uint8_t>(addr),
                                            static_cast<std::uint8_t>(peciCmd),
-                                           wrData, static_cast<std::uint8_t>(rdLen))
+                                           wrData, static_cast<std::uint8_t>(rdLen),
+                                           explicitWrLen)
                          : ctrl.customWrite(static_cast<std::uint8_t>(addr),
-                                            static_cast<std::uint8_t>(peciCmd), wrData);
+                                            static_cast<std::uint8_t>(peciCmd), wrData,
+                                            explicitWrLen, static_cast<std::uint8_t>(rdLen));
     if (r.error != 0) return emitOpError(out, cmd, r.error, r9ErrnoMessage(r.error));
     return r9EmitEnvelope(out, cmd, 0, 0, "", {
         {"subcommand", quote("peci")}, {"op", quote(op)},
@@ -2579,7 +2589,7 @@ int handleOscClamp(const std::vector<std::string> &args,
     const std::string cmd = args[0];
     R9CliOptions opts;
     std::string err;
-    const std::vector<std::string> flags = {"--json", "--apply", "--adc-fallback", "--amd"};
+    const std::vector<std::string> flags = {"--json", "--apply", "--adc-fallback", "--amd", "--replay"};
     const std::vector<std::string> keys = {
         "--capture", "--op", "--motherboard", "--pci-vendor", "--pci-device",
         "--light-v", "--light-t", "--heavy-v", "--heavy-t",
@@ -2652,8 +2662,11 @@ int handleOscClamp(const std::vector<std::string> &args,
 
     const bool adcFallback = opts.hasFlag("--adc-fallback");
     const bool isAmd = opts.hasFlag("--amd");
+    const core::R84S02bMode clampMode = opts.hasFlag("--replay")
+                                            ? core::R84S02bMode::FaithfulElfReplay
+                                            : core::R84S02bMode::SafeHardwareWrite;
     const core::R84OscClampCurve curve = core::R84OscClampController::computeVtClampCurve(
-        lightV, lightT, heavyV, heavyT, params, adcFallback, isAmd);
+        lightV, lightT, heavyV, heavyT, params, adcFallback, isAmd, clampMode);
     if (curve.error != 0) return emitOpError(out, cmd, curve.error, curve.detail);
 
     const std::uint8_t ecBase = isAmd ? core::R84OscClampController::kAmdBaseOffset
@@ -2780,16 +2793,18 @@ int handleGetAcLl(const std::vector<std::string> &args,
             return emitOpError(out, cmd, -EDOM, "Invalid current measurement (max_i == 0)");
         }
         const int maxIInt = static_cast<int>(maxI);
-        const int dcLl = (static_cast<int>(targetV) -
-                          static_cast<int>(static_cast<double>(minSio) * 1.11)) / maxIInt;
-        const int acLl = (static_cast<int>(targetV) - static_cast<int>(minOsc)) / maxIInt;
+        const double maxIDbl = static_cast<double>(maxIInt);
+        const double dcLl = static_cast<double>(static_cast<int>(targetV) -
+                            static_cast<int>(static_cast<double>(minSio) * 1.11)) / maxIDbl;
+        const double acLl = static_cast<double>(static_cast<int>(targetV) -
+                            static_cast<int>(minOsc)) / maxIDbl;
         const double mohm = core::r84ReadEcLlCometi(
             static_cast<int>(checkVrm), static_cast<std::uint8_t>(ecF1), static_cast<int>(rdLl));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("get-ac-ll")}, {"op", quote("compute")},
             {"ec_loadline_mohm", number(mohm)},
-            {"dc_ll", number(static_cast<double>(dcLl))},
-            {"ac_ll", number(static_cast<double>(acLl))},
+            {"dc_ll", number(dcLl)},
+            {"ac_ll", number(acLl)},
             {"offline", boolean(true)}, {"hardware_accessed", boolean(false)}
         });
     }
@@ -2819,8 +2834,8 @@ int handleGetAcLl(const std::vector<std::string> &args,
     return r9EmitEnvelope(out, cmd, 0, 0, "", {
         {"subcommand", quote("get-ac-ll")}, {"op", quote("run")},
         {"ec_loadline_mohm", number(res.ecLoadlineMohm)},
-        {"dc_ll", number(static_cast<double>(res.dcLl))},
-        {"ac_ll", number(static_cast<double>(res.acLl))},
+        {"dc_ll", number(res.dcLl)},
+        {"ac_ll", number(res.acLl)},
         {"msr_restored", boolean(res.msrRestored)},
         {"vrm_offset_restored", boolean(res.vrmOffsetRestored)},
         {"message", quote(res.message)},
@@ -3136,8 +3151,8 @@ int runFlashEc(const std::vector<std::string> &args, std::ostream &out) {
         }
 
         const std::string overrideVer = opts.getString("--override-ver");
-        if (!overrideVer.empty() && overrideVer.size() != 4u) {
-            return emitUsageError(out, cmd, "--override-ver must be exactly 4 ASCII characters");
+        if (!overrideVer.empty() && overrideVer.size() > 4u) {
+            return emitUsageError(out, cmd, "--override-ver must be 1..4 ASCII characters (left-padded with '0')");
         }
         std::int64_t overrideBrd = -1;
         if (opts.hasValue("--override-brd") && !opts.getInt64("--override-brd", overrideBrd, err, 0, 255, true)) {
@@ -3221,7 +3236,8 @@ const char *r9D05HelpAppendix() {
            "  r9-board-eng <ecsmb|pchsmb|nct-sio|peci|sbrmi|clkgen|fivr|ezvalues|\n"
            "                bios-cap|legacy-vrm|mps2971|usb-osc|osc-clamp|get-ac-ll|\n"
            "                slipstream-ec> [OPTIONS] [--capture FILE] [--apply] [--json]\n"
-           "                                   Engineering bus/SIO/PECI/SB-RMI/OSC tools (--apply required for writes)\n"
+           "                                   Engineering bus/SIO/PECI/SB-RMI/OSC tools (--apply required for writes;\n"
+           "                                   osc-clamp default margins: 3.0 C / 20.0 mV, 0 allowed; --replay for ELF trunc)\n"
            "  r9-flashec <status|inspect|patch-offline> [OPTIONS] [--json]\n"
            "                                   Offline EC ROM inspection/patching ONLY (live flash permanently -EPERM)\n";
 }

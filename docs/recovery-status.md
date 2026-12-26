@@ -1,5 +1,15 @@
 # 功能还原状态
 
+## R10 深度 REA、235 函数 Ghidra 闭环、4,764 向量锁步与真 Qt5 CI（2026-12-26）
+
+R10 在 R9 13 域全量对齐与 `v2.0.1-r9` 预发布基础上，完成六条深度离线逆向与质量工程主线，详见 **[R10 深度 REA、真 Qt5 CI 与锁步验证总览](r10-deep-rea-verification.md)**：
+
+- **真 Linux Qt5 GUI 测试双矩阵 CI**：新增 `gui/tests/r9_gui_tests.pro`、`gui/tests/r9/d01..d13/dXX.pro`、`port/ci/run-r9-gui-tests.sh` 与 `.github/workflows/r9-gui-tests.yml`（Ubuntu 24.04 Qt 5.15 + Ubuntu 20.04 Qt 5.12.8 容器无头运行全量 13 域 GUI 测试）；补齐 `R9SimpleCurveWidget` `Q_OBJECT` 宏及全量 29 处 `QFileDialog` 静默门禁。
+- **235 函数 Ghidra 12.1.4 深度审计闭环**：[`analysis/tools/audit-r10-ghidra-corpus.py`](../analysis/tools/audit-r10-ghidra-corpus.py) 对全部 18 项云端 Ghidra 研究（235/235 函数、148,322 行反编译 C 代码）完成复核，**19/19 重点差异全部 `FIXED`（`OPEN=0`）**，6/6 安全红线不变；覆盖 D00–D13 全部关键协议、V/F 公式、AMD SVI3/SMU、Intel OCMB/ARL/NVL/GNR、DDR5、HEDT 与 I3C 修复。
+- **4,764 向量原版 ELF ↔ 重构 C++ Unicorn 锁步零意外差异**：4 套锁步套件（`diff-r10-elf-vs-cpp.py`、`diff-r10-lockstep-board.py`、`diff-r10-lockstep-cpu.py`、`diff-r10-lockstep-mem-i3c.py`）对实机样本 `75c193b7` 实跑 **4,764** 组向量，取得 **4,612 比特精确 + 152 记录在案的安全/策略加固、0 意外差异**。
+- **三份 `.ko` 指令级 REA 与双固件深挖**：`rea-r10-kmod-{0,1,2}.py` 实证加固版 `octool_hwio.ko` 21/21 加固检查全通；`firmware-granite-opaque17.py` 将 X870E 无名 PM 字解析推进至 **235/241（97.5%）**、总体 **288/301（95.7%）** 及 MP5 **30/30（100%）**；`firmware-wrx90-banks456.py` 解出 WRX90E BIOS 1405 Banks 4/5/6 **103/103** 远跳板并新增 `.github/workflows/rea-wrx90-8051-study.yml` 云端 8051 反编译流水线。
+- **解析器模糊测试、静态分析 CI 与自动发版**：新增 `r10_parser_fuzz_{a,b}_test.cpp`（20,390+ 向量，接入 `gui/core/r9_core_tests.cmake`）、`.github/workflows/r10-static-fuzz.yml`（`cppcheck` + ASan/UBSan + 16 项 Python `--selftest`）与 `.github/workflows/release.yml`（11 发行版一键发版与 5 层私密草稿保护）；物理主板实机读写验证及 H01 `FlashEC` `-EPERM` / X870E 诚实标志位边界继续保持不变。
+
 ## R9 全量 GUI ↔ CLI 1:1 对齐、实时硬件接线与 Deep REA 总集成（2026-12-26）
 
 R9（Wave 0–Wave 3）在 R8 共享核心与 44/44 云端 CI 绿灯基础上，完成了全部 **13 个域（`D01`–`D13`）、27 项 GUI ↔ CLI 1:1 映射目录、实时 Linux 硬件与 OS 设备惰性传输层、原版风格顶栏 `QMenuBar` 路由以及 35 项 Unicorn/Capstone 实证 ELF 差异修复**，详见 **[R9 GUI ↔ CLI 对齐与 Deep REA 总览](r9-gui-cli-parity.md)**：

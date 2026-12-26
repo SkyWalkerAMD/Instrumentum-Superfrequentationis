@@ -21,6 +21,7 @@
 #include <array>
 #include <atomic>
 #include <cerrno>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -1148,6 +1149,9 @@ private slots:
 
         std::vector<std::uint8_t> newEc(R84SlipstreamEcEngine::kEcRegionBytes, 0x33u);
         std::memcpy(newEc.data(), sigA.data(), sigA.size());
+        // D05-04: include "MB" marker in [0x200F..0x2018] so overrideVer patches in-place cleanly.
+        std::memcpy(newEc.data() + R84SlipstreamEcEngine::kVersionScanBegin + 2u, "MBEC-0000", 9u);
+        newEc[R84SlipstreamEcEngine::kVersionScanBegin + 2u + 9u] = 0x00u;
 
         const QString biosInPath = dir.path() + QStringLiteral("/bios_in.bin");
         const QString ecInPath = dir.path() + QStringLiteral("/ec_in.bin");
@@ -1390,19 +1394,25 @@ private slots:
         maxISpin->setValue(100.0);
 
         QCOMPARE(panel.onGetAcLlCompute(), 0);
-        QCOMPARE(panel.lastGetAcLlResult().dcLl, 1);
-        QCOMPARE(panel.lastGetAcLlResult().acLl, 2);
-        QVERIFY(panel.exportResultsJson().contains(QStringLiteral("DC LL:1, AC LL:2")));
+        QVERIFY(std::fabs(panel.lastGetAcLlResult().dcLl - 1.52) < 1e-6);
+        QVERIFY(std::fabs(panel.lastGetAcLlResult().acLl - 2.0) < 1e-6);
+        QVERIFY(panel.exportResultsJson().contains(QStringLiteral("DC LL:1.52, AC LL:2")));
+
+        // D00-01 sub-1.0 mOhm regression: (1320 - 1200) / 150 = 0.8 (no integer truncation to 0!).
+        double subDc = 0.0, subAc = 0.0;
+        QCOMPARE(panel.computeGetAcLlOffline(1320, 1200, 1100, 150.0, &subDc, &subAc), 0);
+        QVERIFY(std::fabs(subDc - 0.66) < 1e-6);
+        QVERIFY(std::fabs(subAc - 0.8) < 1e-6);
 
         // H09 guard: max_i == 0.0 or < 1.0 MUST return -EDOM (never divide by zero!)
         maxISpin->setValue(0.0);
         QCOMPARE(panel.onGetAcLlCompute(), -EDOM);
         QCOMPARE(panel.lastError(), -EDOM);
 
-        int dcOut = -1, acOut = -1;
+        double dcOut = -1.0, acOut = -1.0;
         QCOMPARE(panel.computeGetAcLlOffline(1350, 1150, 1080, 0.5, &dcOut, &acOut), -EDOM);
-        QCOMPARE(dcOut, 0);
-        QCOMPARE(acOut, 0);
+        QVERIFY(std::fabs(dcOut) < 1e-9);
+        QVERIFY(std::fabs(acOut) < 1e-9);
     }
 
     void testReaBug06PeciAndBug09Vrm132Regressions() {

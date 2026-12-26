@@ -270,7 +270,9 @@ std::string serializeArcSnapshot(const core::R8ArcTelemetrySnapshot &snap) {
         {"vram_voltage_v", number(p.vramVoltageV)},
         {"gpu_freq_mhz", number(p.gpuFreqMhz)},
         {"vram_freq_mts", number(p.vramFreqMts)},
+        {"vram_freq_unit", uintJson(p.vramFreqUnit)},
         {"vram_eff_freq_mts", number(p.vramEffFreqMts)},
+        {"vram_eff_freq_unit", uintJson(p.vramEffFreqUnit)},
         {"gpu_temp_c", number(p.gpuTempC)},
         {"vram_temp_c", number(p.vramTempC)},
         {"gpu_activity_pct", number(p.gpuActivityPct)},
@@ -289,10 +291,16 @@ std::string serializeArcSnapshot(const core::R8ArcTelemetrySnapshot &snap) {
             {"handle_name", quote(f.handleName)},
             {"available", boolean(f.available)},
             {"current_mhz", number(f.currentMhz)},
+            {"eff_freq_mhz", number(f.effFreqMhz)},
             {"requested_mhz", number(f.requestedMhz)},
             {"tdp_mhz", number(f.tdpMhz)},
             {"min_mhz", number(f.minMhz)},
+            {"max_mhz", number(f.maxMhz)},
+            {"can_control", boolean(f.canControl)},
             {"control_mhz", number(f.controlMhz)},
+            {"throttle_time", uintJson(f.throttleTime)},
+            {"voltage", number(f.voltage)},
+            {"range_max_mhz", number(f.rangeMaxMhz)},
             {"range_min_mhz", number(f.rangeMinMhz)},
             {"throttle_reasons", quote(r9HexString(f.throttleReasons))}
         }));
@@ -330,8 +338,14 @@ std::string serializeArcSnapshot(const core::R8ArcTelemetrySnapshot &snap) {
         pwrItems.push_back(object({
             {"handle_name", quote(pd.handleName)},
             {"available", boolean(pd.available)},
+            {"max_power_limit_mw", number(pd.maxPowerLimitMw)},
             {"min_power_limit_mw", number(pd.minPowerLimitMw)},
-            {"pl1_mw", number(pd.pl1Mw)}
+            {"pl1_mw", number(pd.pl1Mw)},
+            {"pl1_tau", number(pd.pl1Tau)},
+            {"pl2_enabled", boolean(pd.pl2Enabled)},
+            {"pl2_mw", number(pd.pl2Mw)},
+            {"pl4_ac_mw", number(pd.pl4AcMw)},
+            {"pl4_dc_mw", number(pd.pl4DcMw)}
         }));
     }
 
@@ -357,6 +371,17 @@ std::string serializeArcSnapshot(const core::R8ArcTelemetrySnapshot &snap) {
         }));
     }
 
+    const std::string pciJson = object({
+        {"available", boolean(snap.pci.available)},
+        {"domain", uintJson(snap.pci.domain)},
+        {"max_gen", intJson(snap.pci.maxGen)},
+        {"max_width", intJson(snap.pci.maxWidth)},
+        {"max_bw_gibs", number(snap.pci.maxBwGibs)},
+        {"current_gen", intJson(snap.pci.currentGen)},
+        {"current_width", intJson(snap.pci.currentWidth)},
+        {"current_max_bw_gibs", number(snap.pci.currentMaxBwGibs)}
+    });
+
     return object({
         {"power", powerJson},
         {"frequencies", array(freqItems)},
@@ -364,7 +389,8 @@ std::string serializeArcSnapshot(const core::R8ArcTelemetrySnapshot &snap) {
         {"engines", array(engItems)},
         {"power_domains", array(pwrItems)},
         {"temperatures", array(tempItems)},
-        {"fans", array(fanItems)}
+        {"fans", array(fanItems)},
+        {"pci", pciJson}
     });
 }
 
@@ -1219,10 +1245,16 @@ int runSerialMonitor(const std::vector<std::string> &args,
         for (std::size_t i = 0; i < svi.packets.size(); ++i) {
             const core::R8SviDecodedPacket &p = svi.packets[i];
             pktItems.push_back(object({
+                {"cmd_type", quote(p.cmdType)},
+                {"address", quote(r9HexString(p.address, 1u))},
+                {"vid", uintJson(p.vid)},
                 {"reg_index", quote(r9HexString(p.regIndex, 1u))},
+                {"reg_name", quote(p.regName)},
                 {"data", quote(r9HexString(p.data, 1u))},
                 {"crc", quote(r9HexString(p.crc, 1u))},
+                {"end_packet", quote(r9HexString(p.endPacket, 1u))},
                 {"slave_ack", boolean(p.slaveAck)},
+                {"ack_status", quote(p.ackStatus)},
                 {"summary", quote(p.summary)}
             }));
         }

@@ -279,6 +279,7 @@ struct R84IntelVfConfig {
     std::array<int, 8> live650 = {{39, 39, 39, 39, 39, 39, 39, 39}};
     double acLlMohm = 0.45;
     double dcLlMohm = 0.99;
+    double coolerScore = 163.0; // this+0x1d0 -> features14[5] (ELF default 163)
     std::uint8_t ecRamBank4Off5 = 1u;
     int intelPrefix = 12;
     int intelSuffix = 1;
@@ -403,6 +404,8 @@ struct R84HedtOutputsResult {
     int maxNonAvxMhz = 0;
     int maxAvxMhz = 0;
     int targetVoltageMv = 0;
+    int spScore = 0;
+    int resolvedCoolerScore = 0;
     std::string formattedOutput;
 };
 
@@ -435,6 +438,10 @@ struct R84HedtX2999Result {
     int predictedAllCoreMhz = 0;
     int predictedAvxMhz = 0;
     int predictedAvxOffset = 0;
+    int ratio2Core = 0;
+    int ratio4Core = 0;
+    int ratio8Core = 0;
+    int ratioAllCore = 0;
     bool vidCsvWritten = false;
     bool writeBlockedBySafeGuard = false;
     unsigned hwWritesPerformed = 0;
@@ -448,7 +455,35 @@ struct R84HedtX2999Result {
 const std::vector<const char *> &r84HedtScalerItems();
 int r84HedtSelectCoolerBoard(const std::string &mobo);
 std::string r84HedtCoolerCsvPath(int boardClass, bool includeDirectoryPrefix);
-std::uint8_t r84HedtExpectedBiosRecog(const std::string &mobo);
+// Exact ELF correctbiosrecog(cpuBrand) (0x4f1150..0x4f146d): 21 Intel X299 CPU SKUs + "0000" ES.
+std::uint8_t r84HedtExpectedBiosRecog(const std::string &cpuBrand, int logicalCpus = 0);
+
+// Exact ELF Getvalue::vreq (0x4f1a30) & Getvalue::percorefreq (0x4f1bd0) helpers.
+int r84GetValueVreq(const std::vector<std::vector<double>> &vMat,
+                    std::vector<std::vector<double>> &query,
+                    int freqMhz,
+                    int p0FreqMhz,
+                    int worstCoreVidMv,
+                    R84S08S09Policy policy = R84S08S09Policy::SafeHardwareWrite);
+int r84GetValuePerCoreFreq(const std::vector<std::vector<double>> &percoreMat,
+                           std::vector<std::vector<double>> &query,
+                           int p0FreqMhz,
+                           int coreVidMv,
+                           R84S08S09Policy policy = R84S08S09Policy::SafeHardwareWrite);
+
+// Optional per-core write sink for hedt_query Mode 1 (throttledown, percoreoverride_en,
+// powerlimit, iccmax, sorted tiered wrvoltage/wrratio/wr_to_adapt).
+class R84HedtPerCoreSink {
+public:
+    virtual ~R84HedtPerCoreSink() = default;
+    virtual int throttleDown() = 0;
+    virtual int enablePerCoreOverride() = 0;
+    virtual int setPowerLimit() = 0;
+    virtual int setIccMax() = 0;
+    virtual int writeCoreVoltage(int coreIdx, int voltMv, int ratio) = 0;
+    virtual int writeCoreRatio(int coreIdx, int ratio) = 0;
+    virtual int writeCoreToAdapt(int coreIdx) = 0;
+};
 
 class R84HedtQueryController {
 public:
@@ -462,6 +497,7 @@ public:
 
     const char *windowTitle() const { return "Intel HEDT Query"; }
     R84S08S09Policy policy() const { return policy_; }
+    void setPerCoreSink(R84HedtPerCoreSink *sink) { perCoreSink_ = sink; }
 
     R84HedtOutputsResult getOutputs(const R84HedtQueryInputs &inputs,
                                     const std::string &moboName) const;
@@ -478,6 +514,7 @@ private:
     R8CsvFileSource &csv_;
     R8LowLevelBus *bus_;
     R84S08S09Policy policy_;
+    R84HedtPerCoreSink *perCoreSink_;
 };
 
 // ============================================================================
@@ -509,6 +546,7 @@ struct R84IntelClientConfig {
     int baseFreqMhz = 3200;
     int cacheRatio = 40;
     int pCoreCount = 8;
+    int eCoreCount = 8;
     int logicalThreads = 24;
     double coolerScore = 163.0; // lineEdit default "163"
     double loadline = 4.0;      // lineEdit_2 default "4"
@@ -540,7 +578,11 @@ struct R84IntelClientPlotResult {
     R84S08S09Status status;
     bool runGetFirstTriggered = false;
     std::vector<std::string> labels; // {"Predicted VMin","Frequency","Voltage","Non-AVX","AVX","Cache"}
-    std::array<std::array<double, 4>, 3> axisBounds; // {3800, 5700, 400, 2000} x 3
+    std::array<std::array<double, 4>, 3> axisBounds = {{
+        {{0.0, 0.0, 0.0, 0.0}},
+        {{0.0, 0.0, 0.0, 0.0}},
+        {{0.0, 0.0, 0.0, 0.0}}
+    }}; // {3800, 5700, 400, 2000} x 3
     std::vector<std::vector<std::pair<int, int>>> curves; // 3 curves
 };
 
@@ -818,7 +860,7 @@ public:
 
 private:
     struct PeerEntry {
-        std::uint32_t sessionId;
+        std::uint32_t sessionId = 0u;
         std::string peerName;
     };
     R8BluetoothTransport &transport_;

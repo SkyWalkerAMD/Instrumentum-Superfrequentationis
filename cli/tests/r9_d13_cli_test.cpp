@@ -508,7 +508,9 @@ void testSubMasterInit() {
             const std::uint8_t op = tx[4];
             if (op == R8I3cMasterController::kOpUpdateStatus) {
                 std::vector<std::uint8_t> p(8u, 0u);
-                p[0] = 0x03u; // txComplete + ack
+                p[0] = 0x05u; // D13-G-01: bit0=ack, bit2=parError
+                p[1] = 0x34u; p[2] = 0x12u; // readBytes = 0x1234
+                p[4] = 0x09u; // interruptBytes = 9
                 p[5] = 1u;    // staticSlaveCount
                 p[6] = 2u;    // dynamicSlaveCount -> 0x10, 0x12
                 rx = makeArbRx(op, 0u, 0u, 0u, p);
@@ -523,9 +525,12 @@ void testSubMasterInit() {
                 return true;
             }
             if (op == R8I3cMasterController::kOpGetBusChar) {
+                // D13-G-02: p[2..3]=maxWrLen/maxRdLen, p[4..5]=staticAddrStart<<1 / staticAddrEnd<<1
                 std::vector<std::uint8_t> p(10u, 0u);
-                p[2] = 0x10u; // staticAddrStart
-                p[3] = 0x55u; // staticAddrEnd
+                p[2] = 0x40u; // maxWrLen = 64
+                p[3] = 0x80u; // maxRdLen = 128
+                p[4] = 0x20u; // staticAddrStart << 1 (0x10)
+                p[5] = 0xAAu; // staticAddrEnd << 1 (0x55)
                 p[6] = 0x26u; // hj=2, req=1, ibi=2
                 p[7] = 0x67u; // bcr
                 p[8] = 0x13u; // dcr
@@ -546,16 +551,25 @@ void testSubMasterInit() {
         assert(s.find("\"total_steps\":34") != std::string::npos);
         assert(s.find("\"device_path\":\"/dev/ttyACM9\"") != std::string::npos);
         assert(s.find("\"dynamic_slave_count\":2") != std::string::npos);
+        assert(s.find("\"ack\":true") != std::string::npos);
+        assert(s.find("\"slave_stop_prematurely\":false") != std::string::npos);
+        assert(s.find("\"par_error\":true") != std::string::npos);
+        assert(s.find("\"crc_error\":false") != std::string::npos);
+        assert(s.find("\"read_bytes\":4660") != std::string::npos);
+        assert(s.find("\"interrupt_bytes\":9") != std::string::npos);
         assert(mockUart->lastDevPath == "/dev/ttyACM9");
         assert(mockUart->sentFrames.size() >= 35u);
         assert(mockUart->sentFrames[0][4] == R8I3cMasterController::kOpConfigureMaster);
 
-        // Also test get-bus-char and update-bus (D13-BUG-2: payload[9] / frame[20] MUST be 0x00!)
+        // Also test get-bus-char and update-bus (D13-G-02 + D13-BUG-2: payload[9] / frame[20] MUST be 0x00!)
         std::ostringstream outBc;
         assert(runR9D13CommandWithTransport(
             {"r9-i3c", "master-init", "--sequence", "get-bus-char", "--apply"},
             outBc, BackendFactory(), mockUart) == 0);
+        assert(outBc.str().find("\"max_wr_len\":64") != std::string::npos);
+        assert(outBc.str().find("\"max_rd_len\":128") != std::string::npos);
         assert(outBc.str().find("\"bcr\":\"0x67\"") != std::string::npos);
+        assert(outBc.str().find("\"static_addr_start\":\"0x10\"") != std::string::npos);
         assert(outBc.str().find("\"static_addr_end\":\"0x55\"") != std::string::npos);
 
         std::ostringstream outUb;
@@ -593,7 +607,12 @@ void testSubMasterTx() {
             return true;
         }
         if (op == R8I3cMasterController::kOpI3cSdrRead) {
-            rx = makeArbRx(op, 0u, 2u, tx[7], {0x55u, 0xAAu});
+            if (tx[6] == 3u) {
+                // SMBus Block Read (rdLen = 2 + 1 = 3): leading count=2 followed by {0xC1, 0xC2}
+                rx = makeArbRx(op, 0u, 3u, tx[7], {2u, 0xC1u, 0xC2u});
+            } else {
+                rx = makeArbRx(op, 0u, 2u, tx[7], {0x55u, 0xAAu});
+            }
             return true;
         }
         return false;
@@ -629,7 +648,7 @@ void testSubMasterTx() {
         assert(outFaithful.str().find("\"hdr_ddr_noop_witness\":true") != std::string::npos);
     }
 
-    // 3. HDR-DDR read SafeHardwareWrite aligned words
+    // 3. HDR-DDR read SafeHardwareWrite aligned words (both --rd-len and --words-count)
     {
         std::ostringstream out;
         assert(runR9D13CommandWithTransport(
@@ -638,9 +657,16 @@ void testSubMasterTx() {
             out, BackendFactory(), mockUart) == 0);
         assert(out.str().find("\"0x1234\"") != std::string::npos);
         assert(out.str().find("\"0xabcd\"") != std::string::npos);
+
+        std::ostringstream outWc;
+        assert(runR9D13CommandWithTransport(
+            {"r9-i3c", "master-tx", "--mode", "hdr-ddr-read", "--addr", "0x10",
+             "--cmd", "0x01", "--words-count", "2", "--apply"},
+            outWc, BackendFactory(), mockUart) == 0);
+        assert(outWc.str().find("\"0x1234\"") != std::string::npos);
     }
 
-    // 4. I3C SMBus Word read
+    // 4. I3C SMBus Word read + D13-G-03 SMBus Block write/read (count byte)
     {
         std::ostringstream out;
         assert(runR9D13CommandWithTransport(
@@ -648,6 +674,22 @@ void testSubMasterTx() {
              "--cmd", "0x05", "--rd-len", "2", "--apply"},
             out, BackendFactory(), mockUart) == 0);
         assert(out.str().find("\"rx_hex\":\"55aa\"") != std::string::npos);
+
+        std::ostringstream outBlkW;
+        assert(runR9D13CommandWithTransport(
+            {"r9-i3c", "master-tx", "--mode", "i3c-block", "--addr", "0x10",
+             "--cmd", "0x09", "--data", "AA,BB", "--apply"},
+            outBlkW, BackendFactory(), mockUart) == 0);
+        assert(mockUart->sentFrames.back()[5] == 4u && mockUart->sentFrames.back()[12] == 2u &&
+               mockUart->sentFrames.back()[13] == 0xAAu && mockUart->sentFrames.back()[14] == 0xBBu);
+
+        std::ostringstream outBlkR;
+        assert(runR9D13CommandWithTransport(
+            {"r9-i3c", "master-tx", "--mode", "i3c-block", "--addr", "0x10",
+             "--cmd", "0x09", "--rd-len", "2", "--apply"},
+            outBlkR, BackendFactory(), mockUart) == 0);
+        assert(mockUart->sentFrames.back()[6] == 3u);
+        assert(outBlkR.str().find("\"rx_hex\":\"c1c2\"") != std::string::npos);
     }
 
     // 5. Linux i2c-dev fallback transport
@@ -1010,16 +1052,20 @@ void testSubGridAndFormulaEvaluation() {
 }
 
 void testSubDecodeErrorAndEntdaa() {
-    // 1. decode-error --list-table (all 24 entries)
+    // 1. decode-error --list-table (all 24 entries + D13-G-06 fixed strings)
     {
         std::ostringstream out;
         assert(runR9D13Command({"r9-i3c", "decode-error", "--list-table"}, out, BackendFactory()) == 0);
         assert(out.str().find("\"table_count\":24") != std::string::npos);
         assert(out.str().find("Ill Format CCC") != std::string::npos);
+        assert(out.str().find("Invalid Broadcast Address") != std::string::npos);
+        assert(out.str().find("Par Error when Wr") != std::string::npos);
+        assert(out.str().find("Par Error When SetDASA") != std::string::npos);
+        assert(out.str().find("RxTx FIFO ov/underun") != std::string::npos);
         assert(out.str().find("DAA Error") != std::string::npos);
     }
 
-    // 2. decode-error SafeHardwareWrite vs FaithfulElfReplay (S10-B7 witness)
+    // 2. decode-error SafeHardwareWrite vs FaithfulElfReplay (S10-B7 / D13-G-06)
     {
         std::ostringstream outSafe;
         assert(runR9D13Command(
@@ -1029,6 +1075,7 @@ void testSubDecodeErrorAndEntdaa() {
         assert(s.find("\"error_count\":2") != std::string::npos);
         assert(s.find("\"Data Corrupt\"") != std::string::npos);
         assert(s.find("\"I3C Not Allowed\"") != std::string::npos);
+        assert(s.find("\"combined_log\":\"I3C Error ") != std::string::npos);
         assert(s.find("Target Address Hex") == std::string::npos);
         assert(s.find("\"legacy_multi_bit_fanout_witnessed\":false") != std::string::npos);
         assert(s.find("\"legacy_non_nul_bleed_witnessed\":false") != std::string::npos);
@@ -1038,7 +1085,8 @@ void testSubDecodeErrorAndEntdaa() {
             {"r9-i3c", "decode-error", "--mask", "0x00200011", "--policy", "faithful"},
             outFaith, BackendFactory()) == 0);
         const std::string f = outFaith.str();
-        assert(f.find("Target Address Hex") != std::string::npos);
+        assert(f.find("\"combined_log\":\"I3C Error ") != std::string::npos);
+        assert(f.find("Target Address Hex") == std::string::npos);
         assert(f.find("\"legacy_multi_bit_fanout_witnessed\":true") != std::string::npos);
         assert(f.find("\"legacy_non_nul_bleed_witnessed\":true") != std::string::npos);
     }
@@ -1081,14 +1129,17 @@ void testSubDecodeErrorAndEntdaa() {
         assert(s.find("\"mipi_id_hex\":\"0x0a\"") != std::string::npos);
         assert(s.find("ENTDAA Slave BCR ") != std::string::npos);
         assert(s.find("v_clamp2") == std::string::npos);
+        assert(s.find("\"legacy_entdaa_bcr_dcr_clobbered_witnessed\":false") != std::string::npos);
         assert(s.find("\"legacy_vclamp2_bleed_witnessed\":false") != std::string::npos);
 
-        // FaithfulElfReplay S10-B7 bleed witness
+        // FaithfulElfReplay D13-G-06 real uStack_448 BCR/DCR overwrite witness (PID line only)
         std::ostringstream outFaith;
         assert(runR9D13Command(
             {"r9-i3c", "decode-entdaa", "--payload-hex", payload18, "--policy", "faithful"},
             outFaith, BackendFactory()) == 0);
-        assert(outFaith.str().find("ENTDAA Slave BCRv_clamp2") != std::string::npos);
+        assert(outFaith.str().find("\"formatted_log\":\"PID MIPIMID 0x104,IDTSEL 0x1,PartID 0x2345,MIPIID 0xa,\"") != std::string::npos);
+        assert(outFaith.str().find("v_clamp2") == std::string::npos);
+        assert(outFaith.str().find("\"legacy_entdaa_bcr_dcr_clobbered_witnessed\":true") != std::string::npos);
         assert(outFaith.str().find("\"legacy_vclamp2_bleed_witnessed\":true") != std::string::npos);
 
         // --file and --capture JSON

@@ -727,10 +727,32 @@ void testPmicAndCriticalCf9Gate() {
     RunResult r = runCmd(dev, {"r9-ddr5-mem", "pmic-read", "--spd-addr", "0xA0"});
     CHECK(r.code == 0 && r.opened == 1u);
     CHECK(r.json.find("\"vendor_name\":\"Renesas\"") != std::string::npos);
+    CHECK(r.json.find("\"vendor_id\":1") != std::string::npos);
     CHECK(r.json.find("\"swa_mv\":1100") != std::string::npos);
     CHECK(r.json.find("\"temp_label\":\"85C\"") != std::string::npos);
     // H06 safety proof: R1B must NOT have been clobbered by R1A (0xAA)!
     CHECK((dev.pmicRegs[0x90u][0x1Bu] & 0x80u) == 0u);
+
+    // D10-R10-01 regression: verify Anpec (0x0B/0x10->2), Richtek (0x8A/0x8C->3), GMT (0x0D/0x85->4), MPS (0x0B/0x2A->5)
+    {
+        struct VendorCase { std::uint8_t r3c; std::uint8_t r3d; const char *name; int id; };
+        static const VendorCase kCases[4] = {
+            {0x0Bu, 0x10u, "\"vendor_name\":\"Anpec\"", 2},
+            {0x8Au, 0x8Cu, "\"vendor_name\":\"Richtek\"", 3},
+            {0x0Du, 0x85u, "\"vendor_name\":\"GMT\"", 4},
+            {0x0Bu, 0x2Au, "\"vendor_name\":\"MPS\"", 5}
+        };
+        for (std::size_t i = 0; i < 4u; ++i) {
+            dev.pmicRegs[0x92u][0x3Cu] = kCases[i].r3c;
+            dev.pmicRegs[0x92u][0x3Du] = kCases[i].r3d;
+            r = runCmd(dev, {"r9-ddr5-mem", "pmic-read", "--addr", "0x92"});
+            CHECK(r.code == 0 && r.opened == 1u);
+            CHECK(r.json.find(kCases[i].name) != std::string::npos);
+            CHECK(r.json.find("\"vendor_id\":" + std::to_string(kCases[i].id)) != std::string::npos);
+        }
+        dev.pmicRegs[0x92u][0x3Cu] = 0x80u;
+        dev.pmicRegs[0x92u][0x3Du] = 0xB3u;
+    }
 
     r = runCmd(dev, {
         "r9-ddr5-mem", "pmic-read", "--addrs", "0x90,0x92", "--detect-ec-ren-hack"
@@ -812,23 +834,36 @@ void testPmicAndCriticalCf9Gate() {
     CHECK(r.json.find("\"hard_reset_blocked\":true") != std::string::npos);
 
     // Case 4: --ec-pmic2 + --apply WITHOUT --hard-reset-cf9 -> writes EC (RMW preserving untouched bits), ZERO 0xCF9 I/O!
-    // D10-BUG-3 regression: verify EC Bank 1 0x73[7:6], 0x74[4,0], 0x75..0x77[0] preserved!
+    // BUG-C1/C2/C3 regression: 0x73[7:6], 0x74[0] (bit 4 cleared when !highVMode, 0x38 when --high-v-mode),
+    // 0x75..0x77[0], 0x7A[7:2] preserved, and exact EC_PMIC2 off-grid thresholds!
     dev.ecRam[0x0173u] = 0xC0u;
     dev.ecRam[0x0174u] = 0x11u;
     dev.ecRam[0x0175u] = 0x01u;
     dev.ecRam[0x0176u] = 0x01u;
     dev.ecRam[0x0177u] = 0x01u;
+    dev.ecRam[0x017Au] = 0xFCu;
     r = runCmd(dev, {
         "r9-ddr5-mem", "pmic-write", "--ec-pmic2",
-        "--slot", "0", "--swa-mv", "1250", "--apply"
+        "--slot", "0", "--swa-mv", "1250",
+        "--fsw-a-khz", "800", "--v18-mv", "1750", "--v10-mv", "950", "--apply"
     });
     CHECK(r.code == 0 && r.opened == 1u && dev.cf9Writes.empty());
     CHECK(r.json.find("\"hard_reset_executed\":false") != std::string::npos);
-    CHECK((dev.ecRam[0x0173u] & 0xC0u) == 0xC0u);
-    CHECK((dev.ecRam[0x0174u] & 0x11u) == 0x11u);
+    CHECK(dev.ecRam[0x0173u] == static_cast<std::uint8_t>(0xC0u | 0x01u)); // FSW_A 800->1, B/C 750->0
+    CHECK(dev.ecRam[0x0174u] == static_cast<std::uint8_t>((1u << 6u) | 0x00u | (1u << 1u) | 0x01u)); // bit 4 cleared, bit 0 kept!
     CHECK((dev.ecRam[0x0175u] & 0x01u) == 0x01u);
     CHECK((dev.ecRam[0x0176u] & 0x01u) == 0x01u);
     CHECK((dev.ecRam[0x0177u] & 0x01u) == 0x01u);
+    CHECK(dev.ecRam[0x017Au] == 0xFCu); // bits [7:2] preserved!
+
+    // Case 4b: --ec-pmic2 --high-v-mode sets ALL of EC[1,0x74] bits 5,4,3 (0x38) while preserving bit 0
+    r = runCmd(dev, {
+        "r9-ddr5-mem", "pmic-write", "--ec-pmic2",
+        "--slot", "0", "--swa-mv", "1250", "--high-v-mode", "--ren-hack", "--apply"
+    });
+    CHECK(r.code == 0 && r.opened == 1u && dev.cf9Writes.empty());
+    CHECK((dev.ecRam[0x0174u] & 0x39u) == 0x39u);
+    CHECK(dev.ecRam[0x017Au] == 0xFDu);
 
     // Case 5: --ec-pmic2 + --apply + --allow-hard-reset WITHOUT --hard-reset-cf9 -> ZERO 0xCF9 I/O!
     r = runCmd(dev, {
@@ -997,10 +1032,15 @@ void testCkdAndRcdSubcommands() {
 void testDimmFlexMemtimeAndDramTuners() {
     MockDdr5Backend dev;
 
-    // 12. dimm-flex (offline CSV + offline file + conflict check + live read + write requires --apply)
+    // 12. dimm-flex (offline CSV + trailing-comma multi-row + offline file + conflict check + live read + write requires --apply)
     RunResult r = runCmd(dev, {"r9-ddr5-mem", "dimm-flex", "--csv", "32, 38, 38, 76"});
     CHECK(r.code == 0 && r.opened == 0u);
     CHECK(r.json.find("\"canonical_csv\":\"32,38,38,76\"") != std::string::npos);
+
+    // D10-R10-04 regression: real dimm_flex mem_profile.sav trailing-comma multi-row CSV
+    r = runCmd(dev, {"r9-ddr5-mem", "dimm-flex", "--csv", "32,38,\n40,42,\n"});
+    CHECK(r.code == 0 && r.opened == 0u);
+    CHECK(r.json.find("\"canonical_csv\":\"32,38,40,42\"") != std::string::npos);
 
     {
         const std::string csvPath = makeTempPath("dimm_flex.sav");
@@ -1087,10 +1127,27 @@ void testDimmFlexMemtimeAndDramTuners() {
     CHECK(r.code == 0 && r.opened == 1u && dev.ocmbWriteCount == 0u);
     CHECK(r.json.find("\"skipped\":true") != std::string::npos);
 
-    // ARL split tRDPDEN write
+    // D10-R10-03 regression: ARL split tRDPDEN default 5+5-bit (reg 6 [31:27] + reg 7 [4:0], hiValShift=5)
     dev.ocmbWriteCount = 0u;
-    r = runCmd(dev, {"r9-ddr5-mem", "memtime", "--platform", "arl", "--trdpden", "0x5A", "--apply"});
+    dev.ocmbRegs[0x0006u] = 0x05A5A5A5u;
+    dev.ocmbRegs[0x0007u] = 0xFFFFFFE0u;
+    r = runCmd(dev, {"r9-ddr5-mem", "memtime", "--platform", "arl", "--trdpden", "0x2A5", "--apply"});
     CHECK(r.code == 0 && r.opened == 1u && dev.ocmbWriteCount == 2u);
+    CHECK(dev.ocmbRegs[0x0006u] == ((0x05A5A5A5u & 0x07FFFFFFu) | (0x05u << 27u)));
+    CHECK(dev.ocmbRegs[0x0007u] == (0xFFFFFFE0u | 0x15u));
+
+    // D10-R10-02 regression: GearDown ceil(35/2)=18 & overflow rejection (-ERANGE)
+    dev.ocmbRegs[0x0002u] = 0xBB00u;
+    r = runCmd(dev, {
+        "r9-ddr5-mem", "memtime", "--platform", "nvl",
+        "--reg", "0x02", "--mask", "0x3F", "--value", "35", "--geardown", "--apply"
+    });
+    CHECK(r.code == 0 && r.opened == 1u && dev.ocmbRegs[0x0002u] == 0xBB12u);
+    r = runCmd(dev, {
+        "r9-ddr5-mem", "memtime", "--platform", "nvl",
+        "--reg", "0x02", "--mask", "0x3F", "--value", "64", "--apply"
+    });
+    CHECK(r.code == 3 && r.opened == 1u);
 
     // 14. dram-tuners (offline meta/path/defines + live read/write with --apply gate)
     r = runCmd(dev, {"r9-ddr5-mem", "dram-tuners", "--meta", "--path", "mrcreg\\adl\\reg1.txt"});

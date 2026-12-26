@@ -155,16 +155,22 @@ W890EcEncodeResult encodeW890BoardEcRail(unsigned railIndex,
                                          R8IntelExecutionMode mode);
 
 struct W890HiddenClockControl {
-    const char *partialId;
-    const char *control;
-    const char *kind;
-    bool visible;
-    bool populatedByRefresh;
-    const char *slotBehavior;
+    const char *partialId = nullptr;
+    const char *control = nullptr;
+    const char *kind = nullptr;
+    bool visible = false;
+    bool populatedByRefresh = false;
+    const char *slotBehavior = nullptr;
+
+    W890HiddenClockControl() = default;
+    W890HiddenClockControl(const char *pid, const char *ctrl, const char *k,
+                           bool vis, bool pop, const char *beh)
+        : partialId(pid), control(ctrl), kind(k),
+          visible(vis), populatedByRefresh(pop), slotBehavior(beh) {}
 };
 
 struct W890HiddenClockState {
-    std::array<W890HiddenClockControl, 3> controls;
+    std::array<W890HiddenClockControl, 3> controls{};
     std::size_t clockReadsIssued = 0;
     std::size_t busOpsIssued = 0;
 };

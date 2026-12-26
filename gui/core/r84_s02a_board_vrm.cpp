@@ -68,6 +68,54 @@ inline bool strContains(const std::string &haystack, const char *needle) {
     return haystack.find(needle) != std::string::npos;
 }
 
+inline unsigned char asciiLower(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') ? static_cast<unsigned char>(c - 'A' + 'a') : c;
+}
+
+inline bool strContainsCaseInsensitive(const std::string &haystack, const char *needle) {
+    if (!needle || needle[0] == '\0') return true;
+    std::size_t nLen = 0u;
+    while (needle[nLen] != '\0') ++nLen;
+    if (nLen > haystack.size()) return false;
+    for (std::size_t i = 0u; i + nLen <= haystack.size(); ++i) {
+        bool match = true;
+        for (std::size_t j = 0u; j < nLen; ++j) {
+            if (asciiLower(static_cast<unsigned char>(haystack[i + j])) !=
+                asciiLower(static_cast<unsigned char>(needle[j]))) {
+                match = false;
+                break;
+            }
+        }
+        if (match) return true;
+    }
+    return false;
+}
+
+static constexpr std::size_t kMaxS02aCsvBytes = 1024u * 1024u;
+
+inline bool inRangeFinite(double v, double lo, double hi) {
+    return std::isfinite(v) && v >= lo && v <= hi;
+}
+
+inline int safeDoubleToInt(double v, int lo, int hi) {
+    if (!std::isfinite(v)) return lo;
+    const double clamped = clampDouble(v, static_cast<double>(lo), static_cast<double>(hi));
+    return static_cast<int>(clamped);
+}
+
+inline std::uint16_t safeDoubleToU16(double v, std::uint16_t lo, std::uint16_t hi) {
+    if (!std::isfinite(v)) return lo;
+    const double clamped = clampDouble(v, static_cast<double>(lo), static_cast<double>(hi));
+    return static_cast<std::uint16_t>(clamped);
+}
+
+inline std::string formatShowpointSigFigs(double v, int precision) {
+    std::ostringstream oss;
+    oss.imbue(std::locale::classic());
+    oss << std::showpoint << std::setprecision(precision) << v;
+    return oss.str();
+}
+
 inline bool isAllWhitespace(const std::string &s) {
     return skipBoardQtSpace(s, 0) == s.size();
 }
@@ -172,8 +220,11 @@ public:
         if (error_ == 0) entered_ = true;
     }
 
-    ~SioExtendedFuncGuard() {
-        release();
+    ~SioExtendedFuncGuard() noexcept {
+        try {
+            (void)release();
+        } catch (...) {
+        }
     }
 
     SioExtendedFuncGuard(const SioExtendedFuncGuard &) = delete;
@@ -262,6 +313,9 @@ int pollSingleVrmController(R8VrmController &vrm, std::uint8_t loopIdx,
 
 int parseDoubleCsvRows(const std::string &csv, std::vector<std::vector<double> > &rowsOut) {
     rowsOut.clear();
+    if (csv.size() > kMaxS02aCsvBytes || csv.find('\0') != std::string::npos) {
+        return -EINVAL;
+    }
     std::istringstream iss(csv);
     iss.imbue(std::locale::classic());
     std::string line;
@@ -280,8 +334,8 @@ int parseDoubleCsvRows(const std::string &csv, std::vector<std::vector<double> >
                 double val = 0.0;
                 if (!parseStrictDouble(trimmed, val)) return -EINVAL;
                 cols.push_back(val);
-            } else if (comma != std::string::npos && comma + 1 < line.size()) {
-                // Empty inner column (e.g. "1,,2") is malformed.
+            } else if (comma != std::string::npos && (cols.empty() || comma + 1 < line.size())) {
+                // Empty leading or inner column (e.g. ",1" or "1,,2" or ",") is malformed.
                 return -EINVAL;
             }
             if (comma == std::string::npos) break;
@@ -438,10 +492,13 @@ S02aLaunchDecision resolveS02aLaunch(S02aMainWindowSlot slot, const S02aLaunchCo
         d.allowed = true;
         if (ctx.isStrixHalo) {
             d.spawnedClasses.push_back("gpt_mb");
-        } else if (strContains(ctx.mobo, "PRO WS TRX50") || strContains(ctx.mobo, "WRX90")) {
+        } else if (strContainsCaseInsensitive(ctx.mobo, "WRX90E") ||
+                   strContainsCaseInsensitive(ctx.mobo, "TRX50")) {
             d.spawnedClasses.push_back("tr5_mb2");
-        } else if (ctx.isTr5Es) {
+        } else if (ctx.isTr5Es || ctx.isShimada) {
             d.spawnedClasses.push_back("tr5_mb");
+            d.spawnedClasses.push_back("am5_vrm_module");
+            d.spawnedClasses.push_back("am5_vrm_module");
         } else if (ctx.isAywOc) {
             d.spawnedClasses.push_back("am5_mb4");
         } else {
@@ -451,14 +508,13 @@ S02aLaunchDecision resolveS02aLaunch(S02aMainWindowSlot slot, const S02aLaunchCo
     case S02aMainWindowSlot::Vrm:
         d.readOnly = true;
         if (ctx.isNvl) {
-            if (strContains(ctx.mobo, "VZEDC") || ctx.mbSmb20Present ||
-                ctx.checkVrmCode == 0x17 || ctx.checkVrmCode == 0x16 ||
-                ctx.ecSmbC0Present || ctx.ecSmb48Present) {
-                d.allowed = true;
-                d.spawnedClasses.push_back("vrmread_free");
-                return d;
-            }
-            return reject();
+            // Matches ELF MainWindow::on_actionVRM_triggered & r8_route_actions.cpp:
+            // VZEDC / MB_SMB(0x20) / 0x17 / 0x16 / ECSMB(0x48) / ECSMB(0x4c) and default
+            // 4-rail fallback all spawn vrmread_free (never rejecting NVL).
+            (void)ctx.ecSmb4cPresent;
+            d.allowed = true;
+            d.spawnedClasses.push_back("vrmread_free");
+            return d;
         }
         if (ctx.isArl || ctx.isGnr) {
             d.allowed = true;
@@ -469,7 +525,9 @@ S02aLaunchDecision resolveS02aLaunch(S02aMainWindowSlot slot, const S02aLaunchCo
             d.allowed = true;
             if (ctx.isStrixHalo || ctx.isAywOc) {
                 d.spawnedClasses.push_back("vrmread_free");
-            } else if (ctx.isTr5Es || strContains(ctx.mobo, "TRX50") || strContains(ctx.mobo, "WRX90")) {
+            } else if (ctx.isTr5Es || ctx.isShimada ||
+                       strContainsCaseInsensitive(ctx.mobo, "TRX50") ||
+                       strContainsCaseInsensitive(ctx.mobo, "WRX90E")) {
                 d.spawnedClasses.push_back("vrmread_free_ecram");
             } else if (strContains(ctx.mobo, "ZENIT")) {
                 d.spawnedClasses.push_back("vrmzenith");
@@ -569,8 +627,21 @@ S02aStatus rejectReadOnlyVrmWrite(const char *viewName) {
     return st;
 }
 
-std::vector<std::string> formatVrmTelemetryDisplay(const VrmTelemetrySample &s) {
+std::vector<std::string> formatVrmTelemetryDisplay(const VrmTelemetrySample &s,
+                                                   S02aExecMode mode) {
     std::vector<std::string> out;
+    if (mode == S02aExecMode::FaithfulElfReplay) {
+        out.push_back(formatShowpointSigFigs(s.voutMv, 5) + "mv");
+        out.push_back(formatShowpointSigFigs(s.ioutA, 5) + "A");
+        out.push_back(formatShowpointSigFigs(s.poutW, 5) + "w");
+        out.push_back(formatShowpointSigFigs(s.tempC, 5) + "C");
+        if (s.hasInputMetrics) {
+            out.push_back(formatShowpointSigFigs(s.vinMv, 5) + "mv");
+            out.push_back(formatShowpointSigFigs(s.iinA, 5) + "A");
+            out.push_back(formatShowpointSigFigs(s.pinW, 6) + "w");
+        }
+        return out;
+    }
     out.push_back(boardQtNumber(s.voutMv) + "mv");
     out.push_back(boardQtNumber(s.ioutA) + "A");
     out.push_back(boardQtNumber(s.poutW) + "w");
@@ -1679,6 +1750,12 @@ S02aStatus applyVClampDynamic(R8EcTransport &ec, const VClampDynamicConfig &cfg,
         st.error = -ERANGE;
         return st;
     }
+    if (cfg.writeCoMitigator && !cfg.isArlVClamp3) {
+        if (!inRangeFinite(cfg.coMitigatorMv, 0.0, 65535.0 * 6.25)) {
+            st.error = -ERANGE;
+            return st;
+        }
+    }
     const std::uint8_t selOff = static_cast<std::uint8_t>(base - 0x80u);
     const std::uint8_t hiOff  = static_cast<std::uint8_t>(base - 0x7fu);
     const std::uint8_t loOff  = static_cast<std::uint8_t>(base - 0x7du);
@@ -1686,6 +1763,15 @@ S02aStatus applyVClampDynamic(R8EcTransport &ec, const VClampDynamicConfig &cfg,
     const std::uint8_t hOff   = static_cast<std::uint8_t>(base - 0x7au);
 
     int rc = 0;
+    // Real ELF v_clamp2::on_pushButton_5_clicked (0xa105f0): on AMD, write optional
+    // CO Mitigator (EC[3, 0x3A..0x3B], 6.25 mV/LSB) before Bank-1 dynamic registers.
+    if (cfg.writeCoMitigator && !cfg.isArlVClamp3) {
+        rc = writeEcBe16(ec, 3, 0x3au, static_cast<std::uint16_t>(cfg.coMitigatorMv / 6.25));
+        if (rc != 0) {
+            st.error = rc;
+            return st;
+        }
+    }
     if (!cfg.isArlVClamp3 && !cfg.enableDynamic) {
         // Real ELF v_clamp2::disable_dynamic (0xa0eeb0): zeroes all 12 temp/volt bytes
         // across sel=0 and sel=1 without touching EC[1, base - 0x77] (0x9B on AMD!).
@@ -1768,6 +1854,27 @@ S02aStatus readVLatch(R8EcTransport &ec, S02aExecMode mode,
         pkToPkMv = uMax - uMin; // Intentional u32 wrap in FaithfulElfReplay
     }
     return st;
+}
+
+std::array<std::string, 3> formatVLatchDisplay(double vminMv, double vmaxMv,
+                                               std::uint32_t pkToPkMv,
+                                               S02aExecMode mode) {
+    std::array<std::string, 3> out;
+    if (mode == S02aExecMode::FaithfulElfReplay) {
+        // Real ELF vlatch::update (0xa27420): truncates to unsigned int with no " mv" suffix.
+        const std::uint32_t uMin = inRangeFinite(vminMv, 0.0, 4294967295.0)
+            ? static_cast<std::uint32_t>(vminMv) : 0u;
+        const std::uint32_t uMax = inRangeFinite(vmaxMv, 0.0, 4294967295.0)
+            ? static_cast<std::uint32_t>(vmaxMv) : 0u;
+        out[0] = std::to_string(uMin);
+        out[1] = std::to_string(uMax);
+        out[2] = std::to_string(pkToPkMv);
+        return out;
+    }
+    out[0] = boardQtNumber(vminMv) + " mv";
+    out[1] = boardQtNumber(vmaxMv) + " mv";
+    out[2] = std::to_string(pkToPkMv) + " mv";
+    return out;
 }
 
 S02aStatus closeVLatch(R8EcTransport &ec, S02aExecMode mode) {
@@ -2362,7 +2469,9 @@ S02aStatus applyFanChannel(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
 
     // Order & registers match ASUS_FAN_CTL::apply_values_current_fan & .fan CSV loader (0..23):
     if (!merge(setFanMode(bus, hwmIndexPort, channelIdx, cfg.mode, mode))) return st;
-    if (!wr(0x09u, cfg.manualDuty)) return st;
+    if (cfg.mode == 0u) {
+        if (!wr(0x09u, cfg.manualDuty)) return st;
+    }
     if (!rmw(0x00u, 0xe0u, static_cast<std::uint8_t>(cfg.tempSrc[0] & 0x1fu))) return st;
     if (!rmw(0x1du, 0xe0u, static_cast<std::uint8_t>(cfg.tempSrc[1] & 0x1fu))) return st;
     if (!rmw(0x1eu, 0xe0u, static_cast<std::uint8_t>(cfg.tempSrc[2] & 0x1fu))) return st;
@@ -2386,9 +2495,10 @@ S02aStatus applyFanChannel(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
     if (!rmw(0x66u, 0x0fu, static_cast<std::uint8_t>((cfg.stepUpVal & 0x0fu) << 4))) return st;
     if (!wr(0x04u, cfg.stepDownTime)) return st;
     if (!rmw(0x66u, 0xf0u, static_cast<std::uint8_t>(cfg.stepDownVal & 0x0fu))) return st;
-    if (!rmw(0x36u, 0xfeu, cfg.critDutyEnable ? 0x01u : 0x00u)) return st;
+    // Write critDuty (0x37) BEFORE enabling critDutyEnable (0x36 b0) matching ELF 0x913df4 -> 0x913e8c.
     if (!wr(0x37u, cfg.critDuty)) return st;
-    if (cfg.smartFan4Enable || cfg.mode == 0u || cfg.mode == 4u ||
+    if (!rmw(0x36u, 0xfeu, cfg.critDutyEnable ? 0x01u : 0x00u)) return st;
+    if (cfg.smartFan4Enable || cfg.mode == 0u ||
         mode == S02aExecMode::FaithfulElfReplay) {
         if (!merge(setSmartFan4Enable(bus, hwmIndexPort, channelIdx, cfg.smartFan4Enable, mode))) return st;
     }
@@ -2449,6 +2559,14 @@ int fanSliderPercent(int raw, int maxVal) {
     return static_cast<int>((static_cast<double>(raw) / static_cast<double>(maxVal)) * 100.0);
 }
 
+std::uint8_t fanStepTimeInvert(std::uint8_t rawOrSlider) {
+    return static_cast<std::uint8_t>(0xffu - rawOrSlider);
+}
+
+int fanStepSpeedPercent(std::uint8_t rawDelayReg) {
+    return fanSliderPercent(static_cast<int>(fanStepTimeInvert(rawDelayReg)), 255);
+}
+
 std::vector<FanCurvePoint> buildFanCurvePoints(const FanChannelSettings &cfg) {
     std::vector<FanCurvePoint> pts;
     pts.reserve(5);
@@ -2482,6 +2600,14 @@ std::vector<FanCurvePoint> buildFanCurvePoints(const FanChannelSettings &cfg) {
 S02aStatus parseFanProfileCsv(const std::string &csv, FanChannelSettings (&out)[7]) {
     S02aStatus st;
     for (std::size_t i = 0; i < 7; ++i) out[i] = FanChannelSettings();
+    if (csv.size() > kMaxS02aCsvBytes || csv.find('\0') != std::string::npos) {
+        st.error = -EINVAL;
+        st.showsDialog = true;
+        st.dialogTitle = "Error";
+        st.dialogText = "Profile Error";
+        st.detail = "Oversized or binary .fan CSV";
+        return st;
+    }
 
     std::istringstream iss(csv);
     iss.imbue(std::locale::classic());
@@ -3094,10 +3220,22 @@ S02aStatus applyNvlMbVcore(R8VrmController &vrm, int targetMv, bool isVrm0xb56,
     int rc = vrm.setLoopOrPage(0u);
     if (rc != 0) { st.error = rc; return st; }
 
-    if (isVrm0xb56) {
-        const R8VrmTransferResult tr = vrm.writeWord(VrmReg::kVOffset, static_cast<std::uint16_t>(targetMv));
-        st.resumeError = tr.resumeError;
-        st.error = (tr.error != 0) ? tr.error : tr.resumeError;
+    if (targetMv == 0) {
+        const R8VrmTransferResult offTr = vrm.writeWord(VrmReg::kVOffset, 0u);
+        st.resumeError = offTr.resumeError;
+        if (offTr.error != 0) {
+            st.error = offTr.error;
+            return st;
+        }
+        if (isVrm0xb56) {
+            const R8VrmTransferResult vcTr = vrm.writeWord(VrmReg::kTargetVcore, 0u);
+            if (st.resumeError == 0 && vcTr.resumeError != 0) {
+                st.resumeError = vcTr.resumeError;
+            }
+            st.error = (vcTr.error != 0) ? vcTr.error : st.resumeError;
+            return st;
+        }
+        st.error = st.resumeError;
         return st;
     }
 
@@ -3109,7 +3247,7 @@ S02aStatus applyNvlMbVcore(R8VrmController &vrm, int targetMv, bool isVrm0xb56,
         return st;
     }
     // New ELF delta (0x6704f0..0x67050a): immediately invoke vrm1356::wr_svid_cmd(0, 0x33, 0)!
-    if (isVrm1356 || vrm.family() == R8VrmFamily::Vrm1356) {
+    if (!isVrm0xb56 && (isVrm1356 || vrm.family() == R8VrmFamily::Vrm1356)) {
         const R8VrmTransferResult svid = vrm.writeSvidCmd(0u, 0x33u, 0u);
         st.error = svid.error;
         if (st.resumeError == 0 && svid.resumeError != 0) {
@@ -3188,16 +3326,42 @@ S02aStatus applyNvlMbVoltages(R8SmbusI2cTransport &ecsmb,
     if (edits.hasGt) {
         rc = primaryVrm.setLoopOrPage(1u);
         if (rc == 0) {
-            if (isVrm0xb56) rc = primaryVrm.writeWord(VrmReg::kVOffset, static_cast<std::uint16_t>(edits.gtMv)).error;
-            else rc = primaryVrm.writeWord(VrmReg::kTargetVcore, static_cast<std::uint16_t>(clampInt(edits.gtMv, 0, 2000))).error;
+            if (edits.gtMv == 0) {
+                const R8VrmTransferResult offTr = primaryVrm.writeWord(VrmReg::kVOffset, 0u);
+                if (st.resumeError == 0 && offTr.resumeError != 0) st.resumeError = offTr.resumeError;
+                rc = (offTr.error != 0) ? offTr.error : offTr.resumeError;
+                if (rc == 0 && isVrm0xb56) {
+                    const R8VrmTransferResult vcTr = primaryVrm.writeWord(VrmReg::kTargetVcore, 0u);
+                    if (st.resumeError == 0 && vcTr.resumeError != 0) st.resumeError = vcTr.resumeError;
+                    rc = (vcTr.error != 0) ? vcTr.error : vcTr.resumeError;
+                }
+            } else {
+                const R8VrmTransferResult vcTr = primaryVrm.writeWord(
+                    VrmReg::kTargetVcore, static_cast<std::uint16_t>(clampInt(edits.gtMv, 0, 2000)));
+                if (st.resumeError == 0 && vcTr.resumeError != 0) st.resumeError = vcTr.resumeError;
+                rc = (vcTr.error != 0) ? vcTr.error : vcTr.resumeError;
+            }
         }
         if (rc != 0) { st.error = rc; return st; }
     }
     if (edits.hasVccsa) {
         rc = primaryVrm.setLoopOrPage(2u);
         if (rc == 0) {
-            if (isVrm0xb56) rc = primaryVrm.writeWord(VrmReg::kVOffset, static_cast<std::uint16_t>(edits.vccsaMv)).error;
-            else rc = primaryVrm.writeWord(VrmReg::kTargetVcore, static_cast<std::uint16_t>(clampInt(edits.vccsaMv, 0, 2000))).error;
+            if (edits.vccsaMv == 0) {
+                const R8VrmTransferResult offTr = primaryVrm.writeWord(VrmReg::kVOffset, 0u);
+                if (st.resumeError == 0 && offTr.resumeError != 0) st.resumeError = offTr.resumeError;
+                rc = (offTr.error != 0) ? offTr.error : offTr.resumeError;
+                if (rc == 0 && isVrm0xb56) {
+                    const R8VrmTransferResult vcTr = primaryVrm.writeWord(VrmReg::kTargetVcore, 0u);
+                    if (st.resumeError == 0 && vcTr.resumeError != 0) st.resumeError = vcTr.resumeError;
+                    rc = (vcTr.error != 0) ? vcTr.error : vcTr.resumeError;
+                }
+            } else {
+                const R8VrmTransferResult vcTr = primaryVrm.writeWord(
+                    VrmReg::kTargetVcore, static_cast<std::uint16_t>(clampInt(edits.vccsaMv, 0, 2000)));
+                if (st.resumeError == 0 && vcTr.resumeError != 0) st.resumeError = vcTr.resumeError;
+                rc = (vcTr.error != 0) ? vcTr.error : vcTr.resumeError;
+            }
         }
         if (rc != 0) { st.error = rc; return st; }
     }
@@ -3332,18 +3496,42 @@ S02aStatus parseNvlMbVroCsv(const std::string &csv, NvlMbVroProfile &out) {
     S02aStatus st;
     out = NvlMbVroProfile();
     std::vector<std::vector<double> > rows;
-    if (parseDoubleCsvRows(csv, rows) != 0 || rows.size() < 14u ||
-        rows[0].size() < 2u || rows[1].size() < 4u) {
+    if (parseDoubleCsvRows(csv, rows) != 0 || rows.size() != 14u ||
+        rows[0].size() != 2u || rows[1].size() != 4u) {
         st.error = -EINVAL;
         st.detail = "Invalid nvl_mb 14-row .vro profile";
         return st;
     }
     for (std::size_t r = 2; r < 14u; ++r) {
-        if (rows[r].empty()) {
+        if (rows[r].size() != 1u) {
             st.error = -EINVAL;
-            st.detail = "Empty row in nvl_mb .vro profile";
+            st.detail = "Invalid column count in nvl_mb .vro profile";
             return st;
         }
+    }
+    const double kMaxRailMv = 10000.0;
+    const double kMaxRegU16 = 65535.0;
+    if (!inRangeFinite(rows[0][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[0][1], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[1][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[1][1], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[1][2], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[1][3], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[2][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[3][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[4][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[5][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[6][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[7][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[8][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[9][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[10][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[11][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[12][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[13][0], 0.0, kMaxRailMv)) {
+        st.error = -EINVAL;
+        st.detail = "Out-of-range value in nvl_mb .vro profile";
+        return st;
     }
     out.vccsaMv        = rows[0][0];
     out.vcoreMv        = rows[0][1];
@@ -3372,33 +3560,58 @@ S02aStatus applyNvlMbVroProfile(R8SmbusI2cTransport &ecsmb,
                                 bool isVrm0xb56, bool secondaryHasMultiRail,
                                 const NvlMbVroProfile &p, S02aExecMode mode) {
     S02aStatus st;
+    const double kMaxRailMv = 10000.0;
+    const double kMaxRegU16 = 65535.0;
+    if (!inRangeFinite(p.vccsaMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vcoreMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vcoreLl, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vccsaLl, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vcoreOcp, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vccsaOcp, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vnnaonMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vnnQuietMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vcoreLlRow4, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vccioMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8CpuMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8SocMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8DdrMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8QuietMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.mcVoltMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8AMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail0v85Mv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vccioQuietMv, 0.0, kMaxRailMv)) {
+        st.error = -ERANGE;
+        st.detail = "Out-of-range value in NvlMbVroProfile";
+        return st;
+    }
+
     NvlMbVoltageEdits ve;
-    ve.hasVccsa = true;      ve.vccsaMv = static_cast<int>(p.vccsaMv);
-    ve.hasVcore = true;      ve.vcoreMv = static_cast<int>(p.vcoreMv);
-    ve.hasVnnaon = true;     ve.vnnaonMv = clampInt(static_cast<int>(p.vnnaonMv), 0, 1800);
-    ve.hasVnnQuiet = true;   ve.vnnQuietMv = clampInt(static_cast<int>(p.vnnQuietMv), 0, 2400);
+    ve.hasVccsa = true;      ve.vccsaMv = safeDoubleToInt(p.vccsaMv, 0, 10000);
+    ve.hasVcore = true;      ve.vcoreMv = safeDoubleToInt(p.vcoreMv, 0, 10000);
+    ve.hasVnnaon = true;     ve.vnnaonMv = safeDoubleToInt(p.vnnaonMv, 0, 1800);
+    ve.hasVnnQuiet = true;   ve.vnnQuietMv = safeDoubleToInt(p.vnnQuietMv, 0, 2400);
     // VCCIO clamps to 2200 on Load .vro vs 2300 on Apply.
-    ve.hasVccio = true;      ve.vccioMv = clampInt(static_cast<int>(p.vccioMv), 0, 2200);
-    ve.has1v8Cpu = true;     ve.rail1v8CpuMv = static_cast<int>(p.rail1v8CpuMv);
-    ve.has1v8Quiet = true;   ve.rail1v8QuietMv = static_cast<int>(p.rail1v8QuietMv);
-    ve.hasMcVolt = true;     ve.mcVoltMv = static_cast<int>(p.mcVoltMv);
-    ve.has1v8A = true;       ve.rail1v8AMv = static_cast<int>(p.rail1v8AMv);
-    ve.has0v85 = true;       ve.rail0v85Mv = static_cast<int>(p.rail0v85Mv);
-    ve.hasVccioQuiet = true; ve.vccioQuietMv = clampInt(static_cast<int>(p.vccioQuietMv), 0, 2200);
+    ve.hasVccio = true;      ve.vccioMv = safeDoubleToInt(p.vccioMv, 0, 2200);
+    ve.has1v8Cpu = true;     ve.rail1v8CpuMv = safeDoubleToInt(p.rail1v8CpuMv, 0, 10000);
+    ve.has1v8Quiet = true;   ve.rail1v8QuietMv = safeDoubleToInt(p.rail1v8QuietMv, 0, 10000);
+    ve.hasMcVolt = true;     ve.mcVoltMv = safeDoubleToInt(p.mcVoltMv, 0, 10000);
+    ve.has1v8A = true;       ve.rail1v8AMv = safeDoubleToInt(p.rail1v8AMv, 0, 10000);
+    ve.has0v85 = true;       ve.rail0v85Mv = safeDoubleToInt(p.rail0v85Mv, 0, 10000);
+    ve.hasVccioQuiet = true; ve.vccioQuietMv = safeDoubleToInt(p.vccioQuietMv, 0, 2200);
 
     st = applyNvlMbVoltages(ecsmb, primaryVrm, secondaryVrm, isVrm0xb56, secondaryHasMultiRail, ve, mode);
     if (st.error != 0) return st;
 
     // Row 7: 1.8V_SOC cascaded write with fromVroLoad=true (fixes LQ-C5-02 in Safe mode!).
-    S02aStatus soc = applyNvlMbCascaded1v8Soc(ecsmb, static_cast<int>(p.rail1v8SocMv), true, mode);
+    S02aStatus soc = applyNvlMbCascaded1v8Soc(ecsmb, safeDoubleToInt(p.rail1v8SocMv, 0, 10000), true, mode);
     for (const auto &q : soc.quirksTriggered) st.addQuirk(q.c_str());
     if (soc.error != 0) { st.error = soc.error; return st; }
 
     NvlMbTuningEdits te;
-    te.hasVcoreLl = true;  te.vcoreLl = static_cast<int>(p.vcoreLlRow4);
-    te.hasVccsaLl = true;  te.vccsaLl = static_cast<int>(p.vccsaLl);
-    te.hasVcoreOcp = true; te.vcoreOcp = static_cast<int>(p.vcoreOcp);
-    te.hasVccsaOcp = true; te.vccsaOcp = static_cast<int>(p.vccsaOcp);
+    te.hasVcoreLl = true;  te.vcoreLl = safeDoubleToInt(p.vcoreLlRow4, 0, 65535);
+    te.hasVccsaLl = true;  te.vccsaLl = safeDoubleToInt(p.vccsaLl, 0, 65535);
+    te.hasVcoreOcp = true; te.vcoreOcp = safeDoubleToInt(p.vcoreOcp, 0, 65535);
+    te.hasVccsaOcp = true; te.vccsaOcp = safeDoubleToInt(p.vccsaOcp, 0, 65535);
     S02aStatus ts = applyNvlMbTuning(primaryVrm, te);
     if (ts.error != 0) { st.error = ts.error; return st; }
     return st;
@@ -3477,14 +3690,39 @@ S02aStatus parseNvlMb2VroCsv(const std::string &csv, NvlMb2VroProfile &out) {
     S02aStatus st;
     out = NvlMb2VroProfile();
     std::vector<std::vector<double> > rows;
-    if (parseDoubleCsvRows(csv, rows) != 0 || rows.size() < 11u ||
-        rows[0].size() < 2u || rows[1].size() < 4u) {
+    if (parseDoubleCsvRows(csv, rows) != 0 || rows.size() != 11u ||
+        rows[0].size() != 2u || rows[1].size() != 4u) {
         st.error = -EINVAL;
         st.detail = "Invalid nvl_mb2 11-row .vro profile";
         return st;
     }
     for (std::size_t r = 2; r < 11u; ++r) {
-        if (rows[r].empty()) { st.error = -EINVAL; return st; }
+        if (rows[r].size() != 1u) {
+            st.error = -EINVAL;
+            st.detail = "Invalid column count in nvl_mb2 .vro profile";
+            return st;
+        }
+    }
+    const double kMaxRailMv = 10000.0;
+    const double kMaxRegU16 = 65535.0;
+    if (!inRangeFinite(rows[0][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[0][1], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[1][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[1][1], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[1][2], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[1][3], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[2][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[3][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[4][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[5][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[6][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[7][0], 0.0, kMaxRegU16) ||
+        !inRangeFinite(rows[8][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[9][0], 0.0, kMaxRailMv) ||
+        !inRangeFinite(rows[10][0], 0.0, kMaxRailMv)) {
+        st.error = -EINVAL;
+        st.detail = "Out-of-range value in nvl_mb2 .vro profile";
+        return st;
     }
     out.vccsaMv        = rows[0][0];
     out.vcoreMv        = rows[0][1];
@@ -3507,20 +3745,42 @@ S02aStatus parseNvlMb2VroCsv(const std::string &csv, NvlMb2VroProfile &out) {
 S02aStatus applyNvlMb2VroProfile(R8SmbusI2cTransport &mbSmb, R8VrmController &vrmE74,
                                  const NvlMb2VroProfile &p, S02aExecMode mode) {
     S02aStatus st;
+    const double kMaxRailMv = 10000.0;
+    const double kMaxRegU16 = 65535.0;
+    if (!inRangeFinite(p.vccsaMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vcoreMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.vcoreLl, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vccsaLl, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vcoreOcp, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vccsaOcp, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.row2Stub, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.vcoreLlRow3, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.row4Stub, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.rail1v8CpuMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8SocMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.row7Stub, 0.0, kMaxRegU16) ||
+        !inRangeFinite(p.rail1v8QuietMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.mcVoltMv, 0.0, kMaxRailMv) ||
+        !inRangeFinite(p.rail1v8AMv, 0.0, kMaxRailMv)) {
+        st.error = -ERANGE;
+        st.detail = "Out-of-range value in NvlMb2VroProfile";
+        return st;
+    }
+
     // Load writes wr_vcore3 (Row 0[0]), wr_vcore (Row 0[1]), wr_ll (Row 3), and 5 active MB_SMB rails.
     int rc = vrmE74.setLoopOrPage(2u);
-    if (rc == 0) rc = vrmE74.writeWord(VrmReg::kTargetVcore, static_cast<std::uint16_t>(clampInt(static_cast<int>(p.vccsaMv), 0, 2000))).error;
+    if (rc == 0) rc = vrmE74.writeWord(VrmReg::kTargetVcore, safeDoubleToU16(p.vccsaMv, 0u, 2000u)).error;
     if (rc == 0) rc = vrmE74.setLoopOrPage(0u);
-    if (rc == 0) rc = vrmE74.writeWord(VrmReg::kTargetVcore, static_cast<std::uint16_t>(clampInt(static_cast<int>(p.vcoreMv), 0, 2400))).error;
-    if (rc == 0) rc = vrmE74.writeWord(VrmReg::kLoadline, static_cast<std::uint16_t>(p.vcoreLlRow3)).error;
+    if (rc == 0) rc = vrmE74.writeWord(VrmReg::kTargetVcore, safeDoubleToU16(p.vcoreMv, 0u, 2400u)).error;
+    if (rc == 0) rc = vrmE74.writeWord(VrmReg::kLoadline, safeDoubleToU16(p.vcoreLlRow3, 0u, 65535u)).error;
     if (rc != 0) { st.error = rc; return st; }
 
     NvlMb2VoltageEdits ve;
-    ve.has1v8Cpu = true;   ve.rail1v8CpuMv = static_cast<int>(p.rail1v8CpuMv);
-    ve.has1v8Soc = true;   ve.rail1v8SocMv = static_cast<int>(p.rail1v8SocMv);
-    ve.has1v8Quiet = true; ve.rail1v8QuietMv = static_cast<int>(p.rail1v8QuietMv);
-    ve.hasMcVolt = true;   ve.mcVoltMv = static_cast<int>(p.mcVoltMv);
-    ve.has1v8A = true;     ve.rail1v8AMv = static_cast<int>(p.rail1v8AMv);
+    ve.has1v8Cpu = true;   ve.rail1v8CpuMv = safeDoubleToInt(p.rail1v8CpuMv, 0, 10000);
+    ve.has1v8Soc = true;   ve.rail1v8SocMv = safeDoubleToInt(p.rail1v8SocMv, 0, 10000);
+    ve.has1v8Quiet = true; ve.rail1v8QuietMv = safeDoubleToInt(p.rail1v8QuietMv, 0, 10000);
+    ve.hasMcVolt = true;   ve.mcVoltMv = safeDoubleToInt(p.mcVoltMv, 0, 10000);
+    ve.has1v8A = true;     ve.rail1v8AMv = safeDoubleToInt(p.rail1v8AMv, 0, 10000);
     return applyNvlMb2Voltages(mbSmb, vrmE74, ve, mode);
 }
 
@@ -3904,11 +4164,12 @@ S02aStatus getFreqMhz(R8SmbusI2cTransport &smb, bool isCpuDomain, float &outMhz)
         st = readByte(smb, static_cast<std::uint16_t>(base + static_cast<std::uint16_t>(i)), b[i]);
         if (st.error != 0) return st;
     }
-    const double div = static_cast<double>(b[3])
-                     + static_cast<double>(b[2]) / 256.0
-                     + static_cast<double>(b[1]) / 65536.0
-                     + static_cast<double>(b[0]) / 16777216.0;
-    outMhz = (div == 0.0) ? 5000.0f : static_cast<float>(5000.0 / div);
+    // Match ELF clkgen_9595::get_cpu (0x24f6d0) / get_pcie (0x24f7c0) exact float32 accumulation.
+    const float div = static_cast<float>(b[3])
+                    + static_cast<float>(b[2]) / 256.0f
+                    + static_cast<float>(b[1]) / 65536.0f
+                    + static_cast<float>(b[0]) / 16777216.0f;
+    outMhz = (div == 0.0f) ? 5000.0f : (5000.0f / div);
     return st;
 }
 
@@ -3937,6 +4198,25 @@ S02aStatus updateFodiv(R8SmbusI2cTransport &smb, float targetMhz, S02aExecMode m
         }
     }
     const double safeDiv = clampDouble(std::isfinite(div) ? div : 0.0, 0.0, 255.9999999);
+    const unsigned intByte = static_cast<unsigned>(std::floor(safeDiv)) & 0xffu;
+
+    if (mode == S02aExecMode::FaithfulElfReplay) {
+        // Real ELF clkgen_9595::update_fodiv (0x24f000): intPart in double, fractional bytes in float32.
+        const float divF = 5000.0f / targetMhz;
+        const float f1 = (divF - static_cast<float>(intByte)) * 256.0f;
+        const int b2i = safeDoubleToInt(static_cast<double>(f1), 0, 255);
+        const float f2 = (f1 - static_cast<float>(b2i)) * 256.0f;
+        const int b1i = safeDoubleToInt(static_cast<double>(f2), 0, 255);
+        const float f3 = (f2 - static_cast<float>(b1i)) * 256.0f;
+        const int b0i = safeDoubleToInt(static_cast<double>(f3), 0, 255);
+
+        st = writeByte(smb, 0x001eu, static_cast<std::uint8_t>(intByte));
+        if (st.error == 0) st = writeByte(smb, 0x001du, static_cast<std::uint8_t>(b2i & 0xff));
+        if (st.error == 0) st = writeByte(smb, 0x001cu, static_cast<std::uint8_t>(b1i & 0xff));
+        if (st.error == 0) st = writeByte(smb, 0x001bu, static_cast<std::uint8_t>(b0i & 0xff));
+        return st;
+    }
+
     const double intPart = std::floor(safeDiv);
     const double f1 = (safeDiv - intPart) * 256.0;
     const double b2d = std::floor(f1);
@@ -3944,7 +4224,7 @@ S02aStatus updateFodiv(R8SmbusI2cTransport &smb, float targetMhz, S02aExecMode m
     const double b1d = std::floor(f2);
     const double b0d = std::floor((f2 - b1d) * 256.0);
 
-    st = writeByte(smb, 0x001eu, static_cast<std::uint8_t>(static_cast<unsigned>(intPart) & 0xffu));
+    st = writeByte(smb, 0x001eu, static_cast<std::uint8_t>(intByte));
     if (st.error == 0) st = writeByte(smb, 0x001du, static_cast<std::uint8_t>(static_cast<unsigned>(b2d) & 0xffu));
     if (st.error == 0) st = writeByte(smb, 0x001cu, static_cast<std::uint8_t>(static_cast<unsigned>(b1d) & 0xffu));
     if (st.error == 0) st = writeByte(smb, 0x001bu, static_cast<std::uint8_t>(static_cast<unsigned>(b0d) & 0xffu));
