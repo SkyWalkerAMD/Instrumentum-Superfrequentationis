@@ -950,7 +950,7 @@ void fuzzI3cMasterFrames(DetRng &rng) {
             f.ccc = 0x9Au;
             f.hasDefByte = 1u;
             f.defByte = 0xAAu;
-            f.payload.assign(lens[i], 0x7Cu);
+            f.payload = std::vector<std::uint8_t>(lens[i], 0x7Cu);
             const R8I3cFrame64 wire = encodeArbiFrame(f);
             assert(wire[0] == 'a' && wire[1] == 'r' && wire[2] == 'b' && wire[3] == 'i');
             assert(wire[4] == f.opcode && wire[5] == 255u && wire[6] == 255u);
@@ -1148,7 +1148,7 @@ void fuzzI3cMasterFrames(DetRng &rng) {
                 req.addr7 = 0x7Fu;
                 req.wrLen = 255u; // Must clamp cleanly to <= 32
                 req.rdLen = (pi == 0u) ? 0u : 255u;
-                req.wrPayload.assign(payloadLens[pi], 0x5Cu);
+                req.wrPayload = std::vector<std::uint8_t>(payloadLens[pi], 0x5Cu);
                 const R8I3cTransactionResult tr = master.startTransaction(req);
                 if (modes[mi] > 11u) {
                     assert(tr.error == -EINVAL && !tr.frameSent);

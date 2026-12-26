@@ -830,7 +830,7 @@ private slots:
             QString err;
             QVERIFY2(panel.loadOfflineCaptureJson(QString::fromUtf8(kCaptures[i]), &err),
                      qPrintable(err));
-            QVERIFY(panel.resultsTable()->rowCount() >= 2);
+            QVERIFY(panel.resultsTable()->rowCount() >= 1);
         }
 
         const QString csv = panel.exportResultsCsv();

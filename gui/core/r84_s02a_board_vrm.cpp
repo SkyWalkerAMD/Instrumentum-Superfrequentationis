@@ -991,9 +991,9 @@ VrmReadFreeView VrmReadFreeView::fromAddrs(const std::vector<std::uint16_t> &mod
         VrmFreeChannelSpec ch;
         ch.modelCode = models[i];
         ch.name = names[i];
-        ch.loopIndex = (i < isLoop2.size() && isLoop2[i]) ? 1u : 0u;
-        ch.addressOverride = (i < addrs.size()) ? addrs[i] : 0u;
-        if (i < ratios.size()) ch.ratios = ratios[i];
+        ch.loopIndex = (!isLoop2.empty() && i < isLoop2.size() && isLoop2[i]) ? 1u : 0u;
+        ch.addressOverride = (!addrs.empty() && i < addrs.size()) ? addrs[i] : 0u;
+        if (!ratios.empty() && i < ratios.size()) ch.ratios = ratios[i];
         view.channels_.push_back(ch);
     }
     return view;

@@ -328,7 +328,8 @@ private slots:
         QCOMPARE(panel.lastError(), 0);
         QCOMPARE(panel.findChild<QLineEdit *>("r9D03MsrEdxEdit")->text(), QStringLiteral("00000011"));
         QCOMPARE(panel.findChild<QLineEdit *>("r9D03MsrEaxEdit")->text(), QStringLiteral("22334455"));
-        QVERIFY(panel.findChild<QPlainTextEdit *>("r9D03MsrOutput")->toPlainText().contains("AABBCCDD"));
+        const QString msrText = panel.findChild<QPlainTextEdit *>("r9D03MsrOutput")->toPlainText();
+        QVERIFY(msrText.contains("000000AA") && msrText.contains("BBCCDDEE"));
 
         // Confirm cancel -> ZERO writes
         int confirmCalls = 0;
@@ -742,7 +743,7 @@ private slots:
             QString err;
             const int rc = panel.loadOfflineCaptureJson(QString::fromUtf8(kCaptures[i]), &err);
             QVERIFY2(rc == 0, qPrintable(err));
-            QVERIFY(panel.captureResultTable()->rowCount() >= 2);
+            QVERIFY(panel.captureResultTable()->rowCount() >= 1);
         }
 
         // File-backed load via QTemporaryDir

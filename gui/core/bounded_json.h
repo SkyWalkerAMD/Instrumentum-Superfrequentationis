@@ -150,7 +150,9 @@ inline unsigned uint(const Json &v, unsigned maximum) {
     }
     if (i < v.text.size()) {
         ++i; bool negative = false;
+        check(i < v.text.size(), "Empty integer exponent");
         if (v.text[i] == '+' || v.text[i] == '-') { negative = v.text[i] == '-'; ++i; }
+        check(i < v.text.size(), "Missing integer exponent digits");
         for (; i < v.text.size(); ++i) {
             check(exponent <= 6553, "Integer exponent out of range"); exponent = exponent * 10 + (v.text[i] - '0');
         }

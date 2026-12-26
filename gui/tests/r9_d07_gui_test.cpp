@@ -107,7 +107,7 @@ public:
     }
     int memWrite(std::uint64_t phys, int width, std::uint64_t value) override {
         ++writeCount;
-        memMap[phys] = value;
+        memMap[phys] = ((phys & 0xFFFFu) == 0x5da4u) ? (value & 0x7FFFFFFFULL) : value;
         memWrites.push_back(MemWriteRecord(phys, width, value));
         return 0;
     }

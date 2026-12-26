@@ -162,7 +162,7 @@ for name in "${suites[@]}"; do
     OCTOOL_SUPPRESS_DIALOGS=1 \
     XDG_RUNTIME_DIR="$xdg_dir" \
     timeout --kill-after=15 "$timeout_sec" \
-        "$bin" -o "$txt_log,txt" -o "$xml_log,junitxml" -o -,txt
+        "$bin" -o "$txt_log,txt" -o "$xml_log,xunitxml" -o -,txt
     rc=$?
     set -e
     end_s=$(date +%s)

@@ -2912,7 +2912,7 @@ public:
             mem[phys] = value & 0x7FFFFFFFULL; // Immediately clear RUN_BUSY
             if (value == 0x80000122u) {
                 const std::uint64_t dataAddr = phys - 4u;
-                mem[dataAddr] = mem[dataAddr];
+                (void)mem[dataAddr];
             }
         }
         return 0;

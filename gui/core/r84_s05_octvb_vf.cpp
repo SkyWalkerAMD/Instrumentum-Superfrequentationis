@@ -1280,8 +1280,7 @@ int s05WritePerCoreRatioLimits(R8LowLevelBus &bus, S05IntelGen gen, int computeU
 // ===========================================================================
 
 int s05ElfInvertBits(int mag10) {
-    if (mag10 == 0) return -1;
-    if (mag10 < 0) return ~mag10;
+    if (mag10 <= 0) return (mag10 == 0) ? -1 : ~mag10;
     const int rawBits = static_cast<int>(std::log2(static_cast<double>(mag10)) + 1.0);
     const unsigned nbits = (rawBits > 0) ? std::min<unsigned>(static_cast<unsigned>(rawBits), 31u) : 0u;
     unsigned u = static_cast<unsigned>(mag10);
@@ -2861,7 +2860,7 @@ int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
                 }
             }
             const std::size_t hi = lo + 1u;
-            const int targetRatioApprox = clampDoubleToInt(std::llround(cfg.targetFreqMhz / 100.0), 0, 255);
+            const int targetRatioApprox = clampDoubleToInt(static_cast<double>(std::llround(cfg.targetFreqMhz / 100.0)), 0, 255);
             const double activePcoresT = resolveActivePcoresForRatio(targetRatioApprox, cfg);
             std::vector<double> loadFeatsT(6u, 0.0);
             loadFeatsT[0] = cfg.targetFreqMhz;

@@ -1222,7 +1222,7 @@ bool decodeVrmRailJsonObj(const QJsonObject &obj,
         matched = true;
     }
     if (obj.contains(QStringLiteral("frequency_khz"))) {
-        if (!jsonToInt(obj.value(QStringLiteral("frequency_khz")), out.frequencyKhz, 0, 10000)) {
+        if (!jsonToInt(obj.value(QStringLiteral("frequency_khz")), out.frequencyKhz, -4096, 10000)) {
             errOut = QStringLiteral("Invalid frequency_khz");
             return false;
         }

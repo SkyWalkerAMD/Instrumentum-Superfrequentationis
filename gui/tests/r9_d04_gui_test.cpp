@@ -970,7 +970,9 @@ private slots:
 
         // Cascaded 1.8V_SOC readback.
         smbus->bytes[MockSmbus::key(0x20u, 3u)] = 0x6eu;
+        smbus->pagedBytes[MockSmbus::pkey(0x20u, 0u, 3u)] = 0x6eu;
         smbus->bytes[MockSmbus::key(0x22u, 2u)] = 0x14u;
+        smbus->pagedBytes[MockSmbus::pkey(0x22u, 0u, 2u)] = 0x14u;
         QVERIFY(panel.readNvlCascaded1v8SocAction());
         QCOMPARE(panel.findChild<QLabel *>(QStringLiteral("nvlCascaded1v8SocLabel"))->text(),
                  QStringLiteral("3100 mV"));

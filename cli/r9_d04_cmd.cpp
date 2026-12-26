@@ -1100,8 +1100,8 @@ int runVrmMonitor(const std::vector<std::string> &args,
                     {"hardware_accessed", boolean(true)}
                 });
             }
-            ptrs.push_back(c.get());
             owned.push_back(std::move(c));
+            ptrs.push_back(owned.back().get());
         }
 
         std::vector<s02a::VrmTelemetrySample> samples;

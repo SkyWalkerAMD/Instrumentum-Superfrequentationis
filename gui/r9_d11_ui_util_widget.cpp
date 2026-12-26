@@ -1530,6 +1530,7 @@ bool R9D11UiUtilPanel::loadPlotCurves(const QString &title,
                  QString::number(yt[2], 'g', 6),
                  QString::number(plotDataTable_->rowCount())));
 
+    setStatus(QStringLiteral("Loaded plot '%1' (%2 series).").arg(title).arg(series.size()), false);
     return true;
 }
 
