@@ -3108,7 +3108,7 @@ int R84MainWindow2Model::tickPfMonitor(const R84PfVrmInputs &vrmIn,
             grp.s1.points.erase(grp.s1.points.begin());
         }
         double lo = grp.s1.points[0].y;
-        double hi = grp.s1.points[0].y;
+        double hi = lo;
         for (std::size_t p = 1u; p < grp.s1.points.size(); ++p) {
             if (grp.s1.points[p].y < lo) lo = grp.s1.points[p].y;
             if (grp.s1.points[p].y > hi) hi = grp.s1.points[p].y;

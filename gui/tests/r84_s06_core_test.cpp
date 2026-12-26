@@ -921,11 +921,11 @@ void testGroup2Ddr5Spd() {
 // ============================================================================
 void testGroup3PmicAndEcPmic2() {
     // All 5 Vendor IDs + Unknown (D10-R10-01: exact JEDEC JEP106 & ELF check_vendor IDs 1..5)
-    CHECK(static_cast<unsigned>(PmicVendor::Renesas) == 1u);
-    CHECK(static_cast<unsigned>(PmicVendor::Anpec) == 2u);
-    CHECK(static_cast<unsigned>(PmicVendor::Richtek) == 3u);
-    CHECK(static_cast<unsigned>(PmicVendor::Gmt) == 4u);
-    CHECK(static_cast<unsigned>(PmicVendor::Mps) == 5u);
+    static_assert(static_cast<unsigned>(PmicVendor::Renesas) == 1u, "Renesas ID");
+    static_assert(static_cast<unsigned>(PmicVendor::Anpec) == 2u, "Anpec ID");
+    static_assert(static_cast<unsigned>(PmicVendor::Richtek) == 3u, "Richtek ID");
+    static_assert(static_cast<unsigned>(PmicVendor::Gmt) == 4u, "GMT ID");
+    static_assert(static_cast<unsigned>(PmicVendor::Mps) == 5u, "MPS ID");
     CHECK(decodePmicVendor(0x80u, 0xB3u) == PmicVendor::Renesas);
     CHECK(std::string(pmicVendorName(PmicVendor::Renesas, S06ExecutionPolicy::FaithfulElfReplay)) == "Renasas");
     CHECK(std::string(pmicVendorName(PmicVendor::Renesas, S06ExecutionPolicy::SafeHardwareWrite)) == "Renesas");

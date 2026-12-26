@@ -95,11 +95,21 @@ void recordSuite(const char *name) {
 std::string safeTempDir() {
     const char *vars[3] = {"TMPDIR", "TEMP", "TMP"};
     for (int i = 0; i < 3; ++i) {
+        std::string dir;
+#if defined(_MSC_VER)
+        char *buf = nullptr;
+        std::size_t len = 0u;
+        if (_dupenv_s(&buf, &len, vars[i]) == 0 && buf != nullptr) {
+            dir.assign(buf);
+            std::free(buf);
+        }
+#else
         const char *val = std::getenv(vars[i]);
-        if (!val || val[0] == '\0') continue;
+        if (val && val[0] != '\0') dir.assign(val);
+#endif
+        if (dir.empty()) continue;
         // Never write to C: drive on Windows.
-        if ((val[0] == 'C' || val[0] == 'c') && val[1] == ':') continue;
-        std::string dir(val);
+        if (dir.size() >= 2u && (dir[0] == 'C' || dir[0] == 'c') && dir[1] == ':') continue;
         while (!dir.empty() && (dir.back() == '/' || dir.back() == '\\')) {
             dir.pop_back();
         }
@@ -707,7 +717,7 @@ void fuzzFlashEcAndSlipstream(DetRng &rng) {
         gVectorsExecuted += 2u;
 
         // Valid SigA at stride 0x1000, and bit-flipping every bit of all 10 bytes breaks match
-        std::fill(bios.begin(), bios.end(), 0u);
+        std::fill(bios.begin(), bios.end(), static_cast<std::uint8_t>(0u));
         std::memcpy(bios.data() + 0x1000u, sigA.data(), sigA.size());
         assert(R84SlipstreamEcEngine::locateEcRegion(bios, ecOff, sig) == 0);
         assert(ecOff == 0x1000u && sig == R84SlipstreamSignature::CortexMSigA);
@@ -719,7 +729,7 @@ void fuzzFlashEcAndSlipstream(DetRng &rng) {
         }
 
         // Valid SigB at exact final aligned offset (bios.size() - kRegion == 0x2000)
-        std::fill(bios.begin(), bios.end(), 0u);
+        std::fill(bios.begin(), bios.end(), static_cast<std::uint8_t>(0u));
         std::memcpy(bios.data() + 0x2000u, sigB.data(), sigB.size());
         assert(R84SlipstreamEcEngine::locateEcRegion(bios, ecOff, sig) == 0);
         assert(ecOff == 0x2000u && sig == R84SlipstreamSignature::CortexMSigB);
