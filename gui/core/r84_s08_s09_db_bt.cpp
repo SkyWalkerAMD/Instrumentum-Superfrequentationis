@@ -852,10 +852,16 @@ R84EffResult R84EffEvaluator::evaluate(const R84EffInputs &inputs) const {
         const double sfc = S / (F * C);
         // Exact x87 tie-break (0x808bb8..0x808bc2): ELF computes sfc in 80-bit long double
         // and compares against f64(0.0011) (0.00110000000000000005759...L > 44.0L/40000.0L).
-        const long double sfcLd = static_cast<long double>(S) /
-                                  (static_cast<long double>(F) * static_cast<long double>(C));
+        // Use std::fma(kR115Thresh, F * C, -S) > 0.0 so platforms where long double is 64-bit
+        // IEEE double (MSVC, macOS arm64) preserve the exact higher-precision tie-break sign.
+        static const double kR115Thresh = 0.0011;
+        const double denom = F * C;
+        const bool belowR115Thresh =
+            (denom > 0.0 && std::isfinite(denom))
+                ? (std::fma(kR115Thresh, denom, -S) > 0.0)
+                : (sfc < kR115Thresh);
         std::vector<double> v = {S, F, sf, sfc, C};
-        if (sfcLd < static_cast<long double>(0.0011)) {
+        if (belowR115Thresh) {
             v.push_back(F * F);
             v.push_back(sfc * sfc);
             static const std::vector<double> kCoefsA = {
