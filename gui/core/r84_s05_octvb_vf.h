@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace octool { namespace core {
@@ -264,6 +265,39 @@ int s05ReadVfUpdateTelemetry(R8LowLevelBus &bus, S05IntelGen gen, unsigned cpu,
 // target_diesense rd_ll() jump-table lookup (0x1688990 / 0x16889b4): 1..8 -> mOhm, else false
 bool s05LookupLlcLoadlineMohm(int llcLevel, double &mohmOut);
 
+// Exact target_diesense::C2 default regression parameters (0x9dbbfc..0x9dc2e0):
+// - get_load_current (0x9db1c0): (w[0] + sum(feats[i] * w[i+1])) * 187.0 / 210.0 (< 35.0 -> 25.0)
+// - get_cooler (0x9db280): 8x12 .rodata table lookup by powerW + 5.0 bias
+struct DieSenseModelParams {
+    double numPcores = 8.0;            // target_diesense+0xf8 default 8.0
+    double numEcores = 16.0;           // target_diesense+0xf0 default 16.0
+    double htEnabled = 1.0;            // target_diesense+0x100 default 1.0
+    double ecoreFreqMhz = 4300.0;      // target_diesense+0x118 default 4300.0 (0 when numEcores <= 0)
+    double coolerScore = 125.0;        // target_diesense+0x108 default 125.0
+    bool computeCoolerFromTable = false;
+    double coolerPowerW = 250.0;       // powerW argument for target_diesense::get_cooler
+    double coolerTempC = 80.0;         // feats[2] temperature argument for get_cooler
+    double coolerAuxFeat3 = 0.0;       // feats[3] argument for get_cooler (row 6 weights are 0.0)
+    std::vector<double> loadCurrentWeights; // Empty => ELF 7-weight .rodata table (0x1688a10 + -0.15)
+    std::vector<double> baseVidsMv;         // Optional per-row base VID (mV), indexed like currentPoints
+    std::vector<std::pair<double, double>> fusedVfCurve; // Optional (freqMhz, vidMv) anchors (0x9dcb22)
+};
+
+// Exact ELF target_diesense::get_load_current (0x9db1c0):
+//   sum = weights[0] + sum(features[i] * weights[i + 1])
+//   currentA = (sum * 187.0) / 210.0; if (currentA < 35.0) currentA = 25.0;
+// Empty weights uses the verified 7-element ELF .rodata vector.
+double s05ComputeDieSenseLoadCurrentA(
+    const std::vector<double> &features,
+    const std::vector<double> &weights = std::vector<double>());
+
+// Exact ELF target_diesense::get_cooler (0x9db280):
+//   Selects first bucket col in [0..11] where powerW >= lowerBound[col] (else 0),
+//   evaluates intercept[col] + sum_{k=0..4}(features[k] * weight[k][col]) + 5.0.
+double s05ComputeDieSenseCoolerScore(
+    const std::vector<double> &features,
+    double powerW);
+
 struct DieSenseProposalRow {
     int pointIndex = 0;
     int ratio = 0;
@@ -275,7 +309,8 @@ struct DieSenseProposalRow {
 int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
                                int llcLevel, double acLlMohm, double dcLlMohm,
                                int selectedRow, int targetDieSenseMv,
-                               std::vector<DieSenseProposalRow> &out);
+                               std::vector<DieSenseProposalRow> &out,
+                               const DieSenseModelParams *model = nullptr);
 
 // Read-only proposed_vfpt table formatter
 std::string s05FormatProposedVfTable(const std::vector<DieSenseProposalRow> &rows);

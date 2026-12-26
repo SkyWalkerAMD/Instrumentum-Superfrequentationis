@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -1205,15 +1208,28 @@ void testGroupAEcSmbusAndPchSmbus() {
 }
 
 void testGroupANctSioPeciSbRmi() {
-    // 1. H07 low-level SIO_SMB Wr_Smb_Word high-byte fix + H10 bounded poll.
+    // 1. BUG-03 & H07 low-level Nuvoton SIO_SMB port map + Wr_Smb_Word high-byte fix + H10 bounded poll.
     {
         MockLowLevelBus bus;
-        // Model Nuvoton SIO 0x2E/0x2F indexed config space (LDN 0x0B CR 0x60..0x63).
+        // Model Nuvoton SIO 0x2E/0x2F indexed config space (LDN 0x0B CR 0x60..0x63)
+        // AND real Nuvoton SIO SMBus port map at 0x0B00..0x0B0F:
+        //   +0x00 Data0, +0x01 Data1/Len, +0x02 Protocol, +0x03 Reg,
+        //   +0x04 Ctrl/Start (|=0x80), +0x05 Slave Addr, +0x09 Error Status (W1C 0x3E),
+        //   +0x0E Busy/Done ((st & 3) == 2), +0x0F Bank Select.
         std::uint8_t curIdx = 0u;
         std::uint8_t curLdn = 0u;
         std::map<std::uint16_t, std::uint8_t> sioCr;
         sioCr[0x0B60u] = 0x02u; sioCr[0x0B61u] = 0x90u; // HWM base = 0x0290
         sioCr[0x0B62u] = 0x0Bu; sioCr[0x0B63u] = 0x00u; // SMB base = 0x0B00
+        std::map<std::uint16_t, std::uint8_t> devBytes;
+        std::map<std::uint16_t, std::uint16_t> devWords;
+        bool simulateBusy = false;
+        std::uint8_t simulateErr = 0u;
+        bool sawClear09 = false;
+        bool sawAddr05 = false;
+        bool sawProto02 = false;
+        bool sawStart04 = false;
+
         bus.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
             if (port == 0x2Eu) {
                 curIdx = static_cast<std::uint8_t>(val & 0xFFu);
@@ -1225,6 +1241,40 @@ void testGroupANctSioPeciSbRmi() {
                 } else {
                     const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(curLdn) << 8u) | curIdx);
                     sioCr[k] = static_cast<std::uint8_t>(val & 0xFFu);
+                }
+            } else if (port == 0x0B09u && val == 0x3Eu) {
+                sawClear09 = true;
+                bus.ioRegs[0x0B09u] = 0x00u; // W1C error clear
+            } else if (port == 0x0B05u) {
+                sawAddr05 = true;
+            } else if (port == 0x0B02u) {
+                sawProto02 = true;
+            } else if (port == 0x0B04u && (val & 0x80u) != 0u) {
+                sawStart04 = true;
+                bus.ioRegs[0x0B09u] = simulateErr;
+                bus.ioRegs[0x0B0Eu] = simulateBusy ? 0x01u : 0x02u;
+                if (simulateErr == 0u && !simulateBusy) {
+                    const std::uint8_t addr = static_cast<std::uint8_t>(bus.ioRegs[0x0B05u] & 0xFFu);
+                    const std::uint8_t reg = static_cast<std::uint8_t>(bus.ioRegs[0x0B03u] & 0xFFu);
+                    const std::uint8_t proto = static_cast<std::uint8_t>(bus.ioRegs[0x0B02u] & 0xFFu);
+                    const std::uint16_t dk = static_cast<std::uint16_t>((static_cast<unsigned>(addr) << 8u) | reg);
+                    if (proto == 0x08u) {
+                        devBytes[dk] = static_cast<std::uint8_t>(bus.ioRegs[0x0B00u] & 0xFFu);
+                    } else if (proto == 0x00u) {
+                        bus.ioRegs[0x0B00u] = devBytes[dk];
+                    } else if (proto == 0x09u) {
+                        devWords[dk] = static_cast<std::uint16_t>(
+                            (bus.ioRegs[0x0B00u] & 0xFFu) | ((bus.ioRegs[0x0B01u] & 0xFFu) << 8u));
+                    } else if (proto == 0x01u) {
+                        const std::uint16_t w = devWords[dk];
+                        bus.ioRegs[0x0B00u] = w & 0xFFu;
+                        bus.ioRegs[0x0B01u] = (w >> 8u) & 0xFFu;
+                    } else if (proto == 0x02u) {
+                        bus.ioRegs[0x0B00u] = 0x78u;
+                        bus.ioRegs[0x0B01u] = 0x56u;
+                        bus.ioRegs[0x0B02u] = 0x34u;
+                        bus.ioRegs[0x0B03u] = 0x12u;
+                    }
                 }
             }
         };
@@ -1238,24 +1288,64 @@ void testGroupANctSioPeciSbRmi() {
         assert(sioCr[0x0B30u] == 0x03u);   // AMD PCI quirk LDN 0x0B CR 0x30 = 0x03
         assert(bus.ioRegs[0x22Du] == 0x03u); // AMD PCI quirk I/O 0x220 + 0x0d = 0x03
 
-        bus.ioRegs[0x0B05u] = 0x00u; // ready
+        // Write & Read Byte via exact Nuvoton offsets (+0x09 clear, +0x05 addr, +0x03 reg, +0x02 proto, +0x04 |= 0x80, +0x0E == 2).
+        assert(sioSafe.writeSioSmbByte(0x50u, 0x12u, 0xABu) == 0);
+        assert(sawClear09 && sawAddr05 && sawProto02 && sawStart04);
+        assert(bus.ioRegs[0x0B05u] == 0x50u);
+        assert(bus.ioRegs[0x0B03u] == 0x12u);
+        assert(bus.ioRegs[0x0B02u] == 0x08u);
+        assert(bus.ioRegs[0x0B00u] == 0xABu);
+        assert((bus.ioRegs[0x0B04u] & 0x80u) != 0u);
+        std::uint8_t rdByte = 0u;
+        assert(sioSafe.readSioSmbByte(0x50u, 0x12u, rdByte) == 0 && rdByte == 0xABu);
+
+        // Write & Read Word (H07: high byte written to +0x01; BUG-03: protocol 0x09 at +0x02, addr at +0x05).
         assert(sioSafe.writeSioSmbWord(0x50u, 0x10u, 0xCAFEu) == 0);
         assert(bus.ioRegs[0x0B00u] == 0xFEu);
         assert(bus.ioRegs[0x0B01u] == 0xCAu); // HIGH BYTE WRITTEN!
-        assert(bus.ioRegs[0x0B04u] == 0x09u);
+        assert(bus.ioRegs[0x0B02u] == 0x09u); // WrWord protocol at +0x02
+        assert(bus.ioRegs[0x0B05u] == 0x50u); // Slave addr at +0x05
+        std::uint16_t rdWord = 0u;
+        assert(sioSafe.readSioSmbWord(0x50u, 0x10u, rdWord) == 0 && rdWord == 0xCAFEu);
 
-        // Stuck busy -> -ETIMEDOUT (H10).
-        bus.ioRegs[0x0B05u] = 0x01u;
+        // Read 4-byte Block (protocol 0x02 at +0x02).
+        std::uint32_t rdBlk = 0u;
+        assert(sioSafe.readSioSmbBlock4(0x50u, 0x20u, rdBlk) == 0 && rdBlk == 0x12345678u);
+
+        // Error status non-zero at +0x09 -> -EIO!
+        simulateErr = 0x04u;
+        assert(sioSafe.writeSioSmbByte(0x50u, 0x12u, 0x11u) == -EIO);
+        simulateErr = 0u;
+
+        // Stuck busy (+0x0E & 3 != 2) -> -ETIMEDOUT (H10).
+        simulateBusy = true;
         assert(sioSafe.writeSioSmbWord(0x50u, 0x10u, 0x1234u) == -ETIMEDOUT);
+        simulateBusy = false;
 
-        // FaithfulElfReplay omits high-byte write (H07 witness).
+        // FaithfulElfReplay omits high-byte write (H07 witness) while using exact Nuvoton offsets.
         MockLowLevelBus bus2;
-        bus2.ioRegs[0x0B05u] = 0x00u;
         bus2.ioRegs[0x0B01u] = 0x99u; // sentinel
+        bus2.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
+            if (port == 0x0B09u && val == 0x3Eu) bus2.ioRegs[0x0B09u] = 0x00u;
+            else if (port == 0x0B04u && (val & 0x80u) != 0u) {
+                bus2.ioRegs[0x0B09u] = 0x00u;
+                bus2.ioRegs[0x0B0Eu] = 0x02u;
+            }
+        };
         R84SioLowLevelTransport sioReplay(bus2, R84S02bMode::FaithfulElfReplay, lim);
         assert(sioReplay.writeSioSmbWord(0x50u, 0x10u, 0xCAFEu) == 0);
         assert(bus2.ioRegs[0x0B00u] == 0xFEu);
         assert(bus2.ioRegs[0x0B01u] == 0x99u); // high byte untouched in legacy bug!
+        assert(bus2.ioRegs[0x0B02u] == 0x09u);
+        assert(bus2.ioRegs[0x0B05u] == 0x50u);
+
+        // Verify smbCommandTable reflects exact Nuvoton offsets (BUG-03).
+        const auto &smbTbl = R84NctSioController::smbCommandTable();
+        assert(std::string(smbTbl[0x02].name) == "SMB_PROTOCOL");
+        assert(std::string(smbTbl[0x04].name) == "SMB_CTRL_START");
+        assert(std::string(smbTbl[0x05].name) == "SMB_SLV_ADDR");
+        assert(std::string(smbTbl[0x09].name) == "SMB_ERR_STATUS");
+        assert(std::string(smbTbl[0x0E].name) == "SMB_BUSY_STATUS");
     }
 
     // 2. nct_sio controller: gate 0xA3, 22 voltages + 6 temps + EC[0,0x3b], BLOCK reject, H15 timer.
@@ -1296,26 +1386,42 @@ void testGroupANctSioPeciSbRmi() {
         assert(!nct.isPollingActive());
     }
 
-    // 3. peci (H05 single-shot write, SIO Bank 0x07 host-ID encoding, completion codes, H15 timer).
+    // 3. peci (BUG-06 exact PECI regs + H05 single-shot write, SIO Bank 0x07 host-ID encoding, H15 timer).
     {
         assert(R84SioPeciTransport::encodeHostIdByte(0x10u) == 0x09u);
         MockSioTransport sio;
         MockEcTransport ec;
         MockClock clk;
+        // BUG-06(a): stopEcPeci MUST write EC[1, 0x38] = 0 and leave EC[0, 0x38] untouched!
+        ec.ram[0x0038u] = 0xAAu; // Bank 0 sentinel
+        ec.ram[0x0138u] = 0x01u; // Bank 1 initially enabled
+        // BUG-06(c): GetTemp reads Bank 7 0x31 (lo) & 0x32 (hi), NOT 0x2B/0x2C!
         sio.hwm[0x0709u] = 100u; // TjMax = 100 C
         sio.hwm[0x072Au] = 0x40u;
-        sio.hwm[0x072Bu] = 0x00u;
-        sio.hwm[0x072Cu] = 0xFEu; // 0xFE00 = -512 / 64 = -8 C -> 92 C
+        sio.hwm[0x072Bu] = 0x00u; // wrong legacy regs deliberately zeroed
+        sio.hwm[0x072Cu] = 0x00u;
+        sio.hwm[0x0731u] = 0x00u;
+        sio.hwm[0x0732u] = 0xFEu; // 0xFE00 = -512 / 64 = -8 C -> 92 C
+        // BUG-06(b): FCS_Status reads Bank 7 0x25, NOT 0x24!
+        sio.hwm[0x0724u] = 0x11u; // wrong legacy reg sentinel
+        sio.hwm[0x0725u] = 0x80u; // real FCS status reg (done)
         R84SioPeciTransport lowPeci(sio, &ec, clk);
-        assert(lowPeci.stopEcPeci() == 0 && ec.ram[0x0038u] == 1u);
+        assert(lowPeci.stopEcPeci() == 0);
+        assert(ec.ram[0x0138u] == 0x00u); // Bank 1 0x38 cleared to 0!
+        assert(ec.ram[0x0038u] == 0xAAu); // Bank 0 0x38 untouched!
         assert(lowPeci.enableVirtualTemp() == 0 && (sio.hwm[0x0704u] & 0x80u) != 0u);
         int tempC = 0;
         assert(lowPeci.getTempC(0x30u, tempC) == 0 && tempC == 92);
+        // Verify Unicorn ELF vector Bank 7 0x31=0xC0, 0x32=0xF3 -> 0xF3C0 (-49 C) -> 51 C (clean PECI 10.6).
+        sio.hwm[0x0731u] = 0xC0u;
+        sio.hwm[0x0732u] = 0xF3u;
+        assert(lowPeci.getTempC(0x30u, tempC) == 0 && tempC == 51);
+        std::uint8_t fcsByte = 0u;
+        assert(lowPeci.readFcsStatus(fcsByte) == 0 && fcsByte == 0x80u);
 
-        // Verify low-level customRead/customWrite Bank 0x07 register writes, WrData[0] host-ID encoding, EAX/EDX.
+        // Verify low-level customRead/customWrite Bank 0x07 register writes, WrData[0] host-ID encoding, EAX/EDX, FCS @ 0x25.
         sio.hwm[0x072Bu] = 0x78u; sio.hwm[0x072Cu] = 0x56u; sio.hwm[0x072Du] = 0x34u; sio.hwm[0x072Eu] = 0x12u;
         sio.hwm[0x072Fu] = 0xF0u; sio.hwm[0x0730u] = 0xDEu; sio.hwm[0x0731u] = 0xBCu; sio.hwm[0x0732u] = 0x9Au;
-        sio.hwm[0x0724u] = 0x80u;
         const R84PeciReply lowRd = lowPeci.customRead(0x30u, 0xA1u, {0x10u, 0x02u, 0x03u}, 20u);
         assert(lowRd.error == 0 && lowRd.completionCode == 0x40u);
         assert(lowRd.eax == 0x12345678u && lowRd.edx == 0x9ABCDEF0u && lowRd.fcsStatus == 0x80u);
@@ -1324,7 +1430,7 @@ void testGroupANctSioPeciSbRmi() {
         assert(sio.hwm[0x0701u] == 0x86u); // trigger
         assert(clk.now_ == 86000u);        // 5 ms + 9 * 9 ms virtual delay
         const R84PeciReply lowWr = lowPeci.customWrite(0x30u, 0xA5u, std::vector<std::uint8_t>(16u, 0x20u));
-        assert(lowWr.error == 0 && sio.hwm[0x0706u] == 14u); // WR_LEN clamped <= 14
+        assert(lowWr.error == 0 && lowWr.fcsStatus == 0x80u && sio.hwm[0x0706u] == 14u); // WR_LEN clamped <= 14
 
         CountingPeciTransport cnt;
         R84PeciController safePeci(cnt, R84S02bMode::SafeHardwareWrite);
@@ -1367,7 +1473,8 @@ void testGroupANctSioPeciSbRmi() {
         assert(!safePeci.isPollingActive());
     }
 
-    // 4. sbrmi2 (H08 inverted al fix vs FaithfulElfReplay, EC[0,0x28]=0, skip 0x33, 10x retry bound).
+    // 4. sbrmi2 (BUG-03 Nuvoton SIO SMBus map, BUG-04 reg 0x40=0x01 trigger + reg 0x02 bit 1 poll <= 300,
+    //            H08 inverted al fix vs FaithfulElfReplay, EC[0,0x28]=0, skip 0x33, 10x retry bound).
     {
         MockLowLevelBus bus;
         MockSioTransport sio;
@@ -1378,40 +1485,85 @@ void testGroupANctSioPeciSbRmi() {
         R84SioSbRmiTransport lowSb(bus, sio, lim);
         assert(lowSb.initialize() == 0 && lowSb.smbBase() == 0x0B20u);
 
-        // Script reg 0x3F completion clear, status 0x37 = 0x00, output 0x31..0x34 = 0x11..0x44.
+        // Model real Nuvoton SIO_SB_RMI port map @ 0x0B20..0x0B2F + SB-RMI mailbox registers.
         std::map<std::uint8_t, std::uint8_t> devRegs;
-        devRegs[0x3Fu] = 0x00u;
+        std::vector<std::pair<std::uint8_t, std::uint8_t>> sbRegWrites;
+        std::vector<std::uint8_t> sbRegReads;
+        bool autoCompleteMailbox = true;
+        devRegs[0x02u] = 0x00u; // Not ready until reg 0x40 = 0x01 trigger!
+        devRegs[0x3Fu] = 0x80u; // Left 0x80 to prove mailboxCmd polls 0x02 bit 1, NOT 0x3F bit 7!
         devRegs[0x37u] = 0x00u;
         devRegs[0x31u] = 0x11u;
         devRegs[0x32u] = 0x22u;
         devRegs[0x33u] = 0x33u;
         devRegs[0x34u] = 0x44u;
         bus.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
-            if (port == 0x0B24u && val == 0x00u) { // read byte trigger
+            if (port == 0x0B29u && val == 0x3Eu) {
+                bus.ioRegs[0x0B29u] = 0x00u; // W1C error clear
+            } else if (port == 0x0B24u && (val & 0x80u) != 0u) {
+                const std::uint8_t proto = static_cast<std::uint8_t>(bus.ioRegs[0x0B22u] & 0xFFu);
                 const std::uint8_t r = static_cast<std::uint8_t>(bus.ioRegs[0x0B23u] & 0xFFu);
-                bus.ioRegs[0x0B20u] = devRegs[r];
-                bus.ioRegs[0x0B25u] = 0x00u;
-            } else if (port == 0x0B24u && val == 0x08u) {
-                bus.ioRegs[0x0B25u] = 0x00u;
+                if (proto == 0x00u) { // RdByte
+                    assert((bus.ioRegs[0x0B25u] & 0x01u) == 0x01u); // read bit set on slave addr
+                    sbRegReads.push_back(r);
+                    bus.ioRegs[0x0B20u] = devRegs[r];
+                } else if (proto == 0x08u) { // WrByte
+                    const std::uint8_t v = static_cast<std::uint8_t>(bus.ioRegs[0x0B20u] & 0xFFu);
+                    sbRegWrites.push_back(std::make_pair(r, v));
+                    devRegs[r] = v;
+                    if (r == 0x40u && v == 0x01u && autoCompleteMailbox) {
+                        devRegs[0x02u] = 0x02u; // Set bit 1 ready on trigger 0x40 = 0x01!
+                    }
+                }
+                bus.ioRegs[0x0B29u] = 0x00u;
+                bus.ioRegs[0x0B2Eu] = 0x02u; // (st & 3) == 2 done
             }
         };
 
         const std::array<std::uint8_t, 4> pay = {{1u, 2u, 3u, 4u}};
         const R84SbRmiReply okMb = lowSb.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::SafeHardwareWrite);
         assert(okMb.error == 0 && okMb.statusCode == 0x00u && okMb.payload.size() == 4u && okMb.payload[0] == 0x11u);
+        // Verify exact ELF Wr_sb_rmi_reg write sequence: 0x3F=0x80 -> 0x38=cmd -> 0x39..0x3C -> 0x40=0x01!
+        assert(sbRegWrites.size() == 7u);
+        assert(sbRegWrites[0].first == 0x3Fu && sbRegWrites[0].second == 0x80u);
+        assert(sbRegWrites[1].first == 0x38u && sbRegWrites[1].second == 0x31u);
+        assert(sbRegWrites[2].first == 0x39u && sbRegWrites[2].second == 1u);
+        assert(sbRegWrites[5].first == 0x3Cu && sbRegWrites[5].second == 4u);
+        assert(sbRegWrites[6].first == 0x40u && sbRegWrites[6].second == 0x01u);
+        // Verify poll read reg 0x02 (and NEVER reg 0x3F!).
+        assert(!sbRegReads.empty() && sbRegReads[0] == 0x02u);
+        assert(std::find(sbRegReads.begin(), sbRegReads.end(), 0x3Fu) == sbRegReads.end());
 
         const R84SbRmiReply bugMb = lowSb.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::FaithfulElfReplay);
         assert(bugMb.error == -EIO && bugMb.statusText == "CMD Aborted" && bugMb.legacyInvertedAlTriggered);
 
-        // Stuck mailbox trigger -> -ETIMEDOUT (H10).
-        devRegs[0x3Fu] = 0x80u;
+        // Stuck mailbox (reg 0x02 bit 1 stays 0, even when reg 0x3F == 0) -> -ETIMEDOUT (BUG-04 & H10).
+        autoCompleteMailbox = false;
+        devRegs[0x02u] = 0x00u;
+        devRegs[0x3Fu] = 0x00u;
+        sbRegReads.clear();
         assert(lowSb.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::SafeHardwareWrite).error == -ETIMEDOUT);
+        assert(sbRegReads.size() == 4u && sbRegReads[0] == 0x02u);
 
-        // Process Call 10x retry bound (H10).
-        bus.onIoWrite = nullptr;
-        bus.ioRegs[0x0B25u] = 0x01u; // always busy
+        // Even with maxPolls = 1000, mailbox poll is strictly bounded <= 300 (matching ELF 0x12c).
+        R84S02bPollLimits highLim;
+        highLim.maxPolls = 1000u;
+        R84SioSbRmiTransport lowSbCap(bus, sio, highLim);
+        assert(lowSbCap.initialize() == 0);
+        sbRegReads.clear();
+        assert(lowSbCap.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::SafeHardwareWrite).error == -ETIMEDOUT);
+        assert(sbRegReads.size() == R84SioSbRmiTransport::kMaxMailboxPolls);
+
+        // Process Call 10x retry bound (H10) + exact Nuvoton offsets (+0x05 addr, +0x02 proto 0x03, +0x0E poll).
+        bus.onIoWrite = [&](std::uint16_t port, std::uint32_t val) {
+            if (port == 0x0B29u && val == 0x3Eu) bus.ioRegs[0x0B29u] = 0x00u;
+        };
+        bus.ioRegs[0x0B29u] = 0x00u;
+        bus.ioRegs[0x0B2Eu] = 0x01u; // always busy (not 0x02)
         const R84SbRmiReply pcTimeout = lowSb.processCall(0x78u, 0x73u, {1u, 2u, 3u, 4u, 5u, 6u, 7u});
         assert(pcTimeout.error == -ETIMEDOUT && pcTimeout.attempts == 10u);
+        assert(bus.ioRegs[0x0B25u] == 0x78u); // Slave addr at +0x05
+        assert(bus.ioRegs[0x0B22u] == 0x03u); // Process Call protocol 0x03 at +0x02
 
         // Controller checks: skip 0x33, EC[0,0x28]=0, toggle_TSI_Agents, all 7 scanners.
         bus.ioRegs[0x0B2Du] = 0xFCu;
@@ -1523,8 +1675,19 @@ void testGroupCLegacyVrmsAndMps2971() {
     assert(nearEq(t1405.voutMv, 1250.0) && nearEq(t1405.poutW, 12.5) && nearEq(t1405.vinMv, 12000.0) && nearEq(t1405.iinA, 2.0));
     const R84VrmTelemetry t6926 = R84VrmReadSaController::computeVrm6926Telemetry(1200u, -5, 30u, 50u, 1200u, 250u, 32u);
     assert(nearEq(t6926.ioutA, 0.0) && nearEq(t6926.vinMv, 12000.0) && nearEq(t6926.iinA, 2.5));
-    const R84VrmTelemetry t132 = R84VrmReadSaController::computeVrm132Telemetry(5000u, 20u, 25u, 48u, 384u, 64u, 41u);
-    assert(nearEq(t132.voutMv, 1220.0) && nearEq(t132.vinMv, 12000.0) && nearEq(t132.iinA, 2.0) && nearEq(t132.pinW, 20.5));
+    // BUG-09 regression: exact ELF vrm132::get_* (0x3be380..0x3be592) 11-bit (& 0x7FF) mask
+    // + 0.25 A/LSB (iout), 0.5 W/LSB (pout/pin), 31.25 mV/LSB (vin), 0.125 A/LSB (iin).
+    const R84VrmTelemetry t132 = R84VrmReadSaController::computeVrm132Telemetry(
+        4000u,
+        static_cast<std::uint16_t>(0xF800u | 200u),
+        static_cast<std::uint16_t>(0xF800u | 300u),
+        static_cast<std::uint16_t>(0xF800u | 48u),
+        static_cast<std::uint16_t>(0xF800u | 384u),
+        static_cast<std::uint16_t>(0xF800u | 64u),
+        static_cast<std::uint16_t>(0xF800u | 192u));
+    assert(nearEq(t132.voutMv, 976.0) && nearEq(t132.ioutA, 50.0) && nearEq(t132.poutW, 150.0) &&
+           nearEq(t132.tempC, 48.0) && nearEq(t132.vinMv, 12000.0) && nearEq(t132.iinA, 8.0) &&
+           nearEq(t132.pinW, 96.0));
 
     R84VrmReadSaController readSa(vrm);
     readSa.startPolling();

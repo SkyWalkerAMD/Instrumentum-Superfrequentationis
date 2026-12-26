@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -316,6 +319,8 @@ public:
     std::uint8_t hwmBank = 0;
     std::map<std::uint16_t, std::uint8_t> hwmRegs; // (bank << 8) | reg
     std::vector<std::pair<std::uint8_t, std::uint8_t> > hwmWriteLog;
+    std::vector<std::pair<std::uint8_t, std::uint8_t> > hwmReadLog;
+    std::vector<std::pair<std::uint16_t, std::uint8_t> > ioWriteLog;
 
     std::uint32_t fchPciId = 0x14d81022u; // AMD 1022:14d8
     std::map<std::uint32_t, std::uint64_t> msrs;
@@ -346,6 +351,7 @@ public:
             if (hwmIndex == 0x4eu) {
                 out = hwmBank;
             } else {
+                hwmReadLog.push_back(std::make_pair(hwmBank, hwmIndex));
                 const auto it = hwmRegs.find(hk(hwmBank, hwmIndex));
                 out = (it != hwmRegs.end()) ? it->second : 0u;
             }
@@ -356,6 +362,7 @@ public:
     int ioWrite(std::uint16_t port, int, std::uint32_t value) override {
         if (failIoErr != 0) return failIoErr;
         const std::uint8_t v = static_cast<std::uint8_t>(value & 0xffu);
+        ioWriteLog.push_back(std::make_pair(port, v));
         if (port == 0x2eu) {
             if (v == 0x87u) {
                 ++efKeyCount;
@@ -782,14 +789,32 @@ void testCluster2AsusVrmClampLatch() {
     assert(applyVClampStatic(ec, intelClamp, S02aExecMode::SafeHardwareWrite).error == 0);
     assert(ec.getBe16(3, 0x38u) == 240u && ec.getBe16(3, 0x3au) == 128u);
 
+    // BUG-05 ELF parity: v_clamp2 has NO EC[1, base - 0x77] enable reg!
+    // On AMD base = 0x12, (0x12 - 0x77) wraps to 0x9B (ringdos::sleepThreads) -> MUST stay intact!
+    ec.setByte(1, 0x9bu, 0xaau);
     VClampDynamicConfig dynCfg;
-    dynCfg.bank1Base = 0x12u; // sel = 0x92, en = 0x9b
+    dynCfg.bank1Base = 0x12u; // sel = 0x92; 0x9b is ringdos::sleepThreads (MUST NOT be touched)
     dynCfg.ceilLowMv = 1250.0; dynCfg.ceilHighMv = 1500.0; dynCfg.ceilColdC = 40u; dynCfg.ceilHotC = 80u;
     dynCfg.floorLowMv = 750.0; dynCfg.floorHighMv = 900.0; dynCfg.floorColdC = 40u; dynCfg.floorHotC = 80u;
     dynCfg.enableDynamic = true;
     assert(applyVClampDynamic(ec, dynCfg, S02aExecMode::SafeHardwareWrite).error == 0);
-    assert((ec.getByte(1, 0x9bu) & 0x01u) == 0x01u);
+    assert(ec.getByte(1, 0x9bu) == 0xaau);
+    VClampDynamicConfig dynRd2;
+    assert(readVClampDynamic(ec, false, 0x12u, dynRd2).error == 0 && dynRd2.enableDynamic);
     assert(near(interpolateVClampMv(60.0, 40u, 80u, 1250.0, 1500.0), 1375.0));
+
+    // v_clamp2 disable_dynamic zeroes all 12 temp/volt bytes across sel=0/1 without touching EC[1,0x9B]
+    ec.writeLog.clear();
+    dynCfg.enableDynamic = false;
+    assert(applyVClampDynamic(ec, dynCfg, S02aExecMode::SafeHardwareWrite).error == 0);
+    assert(ec.getByte(1, 0x9bu) == 0xaau);
+    unsigned vc2ZeroWrites = 0;
+    for (const auto &w : ec.writeLog) {
+        assert(!(w.bank == 1u && w.offset == 0x9bu));
+        if (w.bank == 1u && w.offset >= 0x93u && w.offset <= 0x98u && w.value == 0u) ++vc2ZeroWrites;
+    }
+    assert(vc2ZeroWrites == 12u);
+    assert(readVClampDynamic(ec, false, 0x12u, dynRd2).error == 0 && !dynRd2.enableDynamic);
 
     VClampDynamicConfig zeroDelta = dynCfg;
     zeroDelta.ceilHotC = zeroDelta.ceilColdC;
@@ -819,10 +844,13 @@ void testCluster2AsusVrmClampLatch() {
     S02aStatus vc3EmptyRep = applyVClamp3StaticEdits(ec, "", "", "", S02aExecMode::FaithfulElfReplay);
     assert(vc3EmptyRep.error == 0 && vc3EmptyRep.dialogText == "Applied!" && hasQuirk(vc3EmptyRep, "LQ-C2-03"));
 
-    // VMax-only (lineEdit_2="1425.25", lineEdit=""): Safe writes 5701 to EC[1,0x87..0x88] with sel=0!
+    // VMax-only (lineEdit_2="1425.25", lineEdit=""): Safe disables dynamic (clears EC[1,0x89] b0)
+    // and writes 5701 to EC[1,0x87..0x88] with sel=0!
+    ec.setByte(1, 0x89u, 0x03u);
     ec.setBe16(1, 0x87u, 0u);
     S02aStatus vc3VmaxSafe = applyVClamp3StaticEdits(ec, "", "1425.25", "", S02aExecMode::SafeHardwareWrite);
     assert(vc3VmaxSafe.error == 0 && ec.getByte(1, 0x80u) == 0u && ec.getBe16(1, 0x87u) == 5701u);
+    assert(ec.getByte(1, 0x89u) == 0x02u); // BUG-05: v_clamp3 static apply calls disable_dynamic() first!
     // Replay misses lineEdit_2 because it checked lineEdit twice!
     ec.setBe16(1, 0x87u, 0u);
     S02aStatus vc3VmaxRep = applyVClamp3StaticEdits(ec, "", "1425.25", "", S02aExecMode::FaithfulElfReplay);
@@ -931,6 +959,27 @@ void testCluster4FanControl() {
     assert(hwmPort == 0x0295u && supported);
     // LQ-C4-01 FIXED: SIO Extended Function Mode MUST be closed (exit_ef 0xaa) after Rd_data!
     assert(!bus.efUnlocked && bus.efEnterCount == bus.efExitCount);
+    // BUG-02 ELF parity (SIO::SIO): AMD FCH (1022:14D8) writes 0x03 to port 0x022D followed by
+    // LDN 0x0B CR 0x30 = 0x03 (NOT bare 0x2F clobbering CR 0x28!).
+    {
+        std::size_t idx022d = bus.ioWriteLog.size();
+        std::size_t idxCr30 = bus.ioWriteLog.size();
+        for (std::size_t i = 0; i < bus.ioWriteLog.size(); ++i) {
+            if (bus.ioWriteLog[i].first == 0x022du && bus.ioWriteLog[i].second == 0x03u) {
+                idx022d = i;
+            }
+            if (bus.ioWriteLog[i].first == 0x2eu && bus.ioWriteLog[i].second == 0x30u &&
+                i + 1 < bus.ioWriteLog.size() &&
+                bus.ioWriteLog[i + 1].first == 0x2fu && bus.ioWriteLog[i + 1].second == 0x03u) {
+                idxCr30 = i;
+            }
+        }
+        assert(idx022d < bus.ioWriteLog.size());
+        assert(idxCr30 < bus.ioWriteLog.size());
+        assert(idx022d < idxCr30);
+        assert(bus.sioCr[0x28u] == 0x00u); // Bit 4 cleared by enter_ef, NOT overwritten with 0x03!
+        assert(bus.sioCr[0x30u] == 0x03u);
+    }
 
     // Contrast FaithfulElfReplay: SIO::Rd_data leaks Extended Function Mode open!
     std::uint8_t dummy = 0;
@@ -970,19 +1019,96 @@ void testCluster4FanControl() {
     S02aStatus cmpRep = setTemperatureComparator(bus, hwmPort, 1u, false, S02aExecMode::FaithfulElfReplay);
     assert(hasQuirk(cmpRep, "LQ-C4-03") && bus.hwmRegs[MockSioBus::hk(0x02u, 0x1fu)] == 0x01u);
 
-    // Verify channel 6 W_PUMP+2 skips 0xcc (uses 0xce..0xcf)
+    // BUG-01 ELF parity (ASUS_FAN_CTL): verify Ch6 telemetry uses Bank 0 0x29 (live duty),
+    // Bank 4 0xCE..0xCF (RPM), and Bank 4 0xA0 (+ dummy read 0x9E) for sourceTempC!
     assert(fanChannelTable()[6].bank == 0x0bu && fanChannelTable()[6].rpmHiReg == 0xceu);
-    bus.hwmRegs[MockSioBus::hk(0x0bu, 0x01u)] = 128u;
+    bus.hwmRegs[MockSioBus::hk(0x00u, 0x29u)] = 128u;
     bus.hwmRegs[MockSioBus::hk(4u, 0xceu)] = 0x09u;
     bus.hwmRegs[MockSioBus::hk(4u, 0xcfu)] = 0xc4u; // 2500 RPM
-    bus.hwmRegs[MockSioBus::hk(4u, 0x09u)] = 44u;
+    bus.hwmRegs[MockSioBus::hk(4u, 0xa0u)] = 44u;
+    bus.hwmReadLog.clear();
     FanControlSession session;
     session.setActiveChannel(6u);
     assert(session.pollStep(bus, hwmPort).error == 0);
     assert(session.telemetry().rpm == 2500u && session.telemetry().sourceTempC == 44);
     assert(near(session.telemetry().dutyPercent, (128.0 / 255.0) * 100.0));
+    {
+        bool sawCh6TempA0 = false;
+        bool sawCh6Dummy9E = false;
+        for (const auto &r : bus.hwmReadLog) {
+            if (r.first == 4u && r.second == 0xa0u) sawCh6TempA0 = true;
+            if (r.first == 4u && r.second == 0x9eu) sawCh6Dummy9E = true;
+        }
+        assert(sawCh6TempA0 && sawCh6Dummy9E);
+    }
     session.requestClose();
     assert(session.pollStep(bus, hwmPort).error == -ECANCELED); // Cooperative cancel (LQ-C4-04)
+
+    // BUG-01 ELF parity: verify Ch0..5 live duty Bank 0 {0x01,0x03,0x11,0x13,0x15,0x17}
+    // and live sourceTempC Bank 0 {0x73,0x75,0x77,0x79,0x7B,0x7D}.
+    static const std::uint8_t kCh05Duty[6] = {0x01u, 0x03u, 0x11u, 0x13u, 0x15u, 0x17u};
+    static const std::uint8_t kCh05Temp[6] = {0x73u, 0x75u, 0x77u, 0x79u, 0x7bu, 0x7du};
+    for (std::uint8_t ch = 0; ch < 6u; ++ch) {
+        bus.hwmRegs[MockSioBus::hk(0x00u, kCh05Duty[ch])] = static_cast<std::uint8_t>(51u + ch * 10u);
+        bus.hwmRegs[MockSioBus::hk(0x00u, kCh05Temp[ch])] = static_cast<std::uint8_t>(30u + ch * 5u);
+        FanLiveTelemetry tel;
+        assert(readFanTelemetry(bus, hwmPort, ch, tel).error == 0);
+        assert(tel.sourceTempC == static_cast<int>(30u + ch * 5u));
+        assert(near(tel.dutyPercent, (static_cast<double>(51u + ch * 10u) / 255.0) * 100.0));
+    }
+
+    // BUG-01 ELF parity: verify ALL 13 ASUS_FAN_CTL channel config registers/bitfields & RMW masks!
+    {
+        const std::uint8_t b = fanChannelTable()[0].bank; // Bank 0x01
+        bus.hwmRegs[MockSioBus::hk(b, 0x00u)] = 0xa0u; // upper [7:5] must survive tempSrc[0] RMW
+        bus.hwmRegs[MockSioBus::hk(b, 0x1du)] = 0xc0u; // upper [7:5] must survive tempSrc[1] RMW
+        bus.hwmRegs[MockSioBus::hk(b, 0x1eu)] = 0xe0u; // upper [7:5] must survive tempSrc[2] RMW
+        bus.hwmRegs[MockSioBus::hk(b, 0x02u)] = 0x08u; // bit 3 must survive mode + tempTol RMW
+        bus.hwmRegs[MockSioBus::hk(b, 0x38u)] = 0xf8u; // upper [7:3] must survive critTol RMW
+        bus.hwmRegs[MockSioBus::hk(b, 0x36u)] = 0xfeu; // upper [7:1] must survive critDutyEnable RMW
+
+        FanChannelSettings f;
+        f.mode = 4u;
+        f.manualDuty = 180u;
+        f.tempSrc[0] = 0x07u;
+        f.tempSrc[1] = 0x0bu;
+        f.tempSrc[2] = 0x0du;
+        f.tempCompEnable = true;
+        f.pwm[0] = 60u; f.pwm[1] = 120u; f.pwm[2] = 180u; f.pwm[3] = 240u;
+        f.temp[0] = 35u; f.temp[1] = 50u; f.temp[2] = 65u; f.temp[3] = 80u;
+        f.tempTol = 5u;
+        f.critTol = 2u;
+        f.critTemp = 85u;
+        f.stepUpTime = 0x12u;
+        f.stepUpVal = 0x09u;
+        f.stepDownTime = 0x34u;
+        f.stepDownVal = 0x03u;
+        f.critDutyEnable = true;
+        f.critDuty = 0xccu;
+        f.smartFan4Enable = true;
+
+        assert(applyFanChannel(bus, hwmPort, 0u, f, S02aExecMode::SafeHardwareWrite).error == 0);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x00u)] == 0xa7u);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x1du)] == 0xcbu);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x1eu)] == 0xedu);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x35u)] == 85u);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x38u)] == 0xfau);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x02u)] == 0x4du); // mode=4 [7:4], b3=1, tempTol=5 [2:0]
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x03u)] == 0x12u);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x04u)] == 0x34u);
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x66u)] == 0x93u); // stepUpVal=9 [7:4], stepDownVal=3 [3:0]
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x36u)] == 0xffu); // critDutyEnable b0=1, [7:1] intact
+        assert(bus.hwmRegs[MockSioBus::hk(b, 0x37u)] == 0xccu);
+
+        FanChannelSettings fRd;
+        assert(readFanChannel(bus, hwmPort, 0u, fRd, S02aExecMode::SafeHardwareWrite).error == 0);
+        assert(fRd.mode == 4u && fRd.manualDuty == 180u);
+        assert(fRd.tempSrc[0] == 7u && fRd.tempSrc[1] == 11u && fRd.tempSrc[2] == 13u);
+        assert(fRd.tempCompEnable && fRd.tempTol == 5u && fRd.critTol == 2u && fRd.critTemp == 85u);
+        assert(fRd.stepUpTime == 0x12u && fRd.stepDownTime == 0x34u);
+        assert(fRd.stepUpVal == 9u && fRd.stepDownVal == 3u);
+        assert(fRd.critDutyEnable && fRd.critDuty == 0xccu && fRd.smartFan4Enable);
+    }
 
     // 7x24 .fan CSV round-trip + malformed rejections + curve sort & 125 C clamp
     FanChannelSettings prof[7];
@@ -1031,17 +1157,20 @@ void testCluster4FanControl() {
 //                     nvl_tuners, nvl_vrm_module (LQ-C5-01..06)
 // ---------------------------------------------------------------------------
 void testCluster5IntelMb() {
-    // 1. vrm2940 5 mV (245..1520 mV) vs 10 mV (190..2740 mV) + LL LUT + OCP1
+    // 1. vrm2940 5 mV (245..1520 mV) vs 10 mV (190..2740 mV) + LL LUT + OCP1 (BUG-07 ELF parity!)
     MockSmbus smbus;
     smbus.words[MockSmbus::k(0x44u, 0xe4u)] = 0x0020u; // bit 5 = 1 -> 5 mV step (max 1520 mV)
     assert(Vrm2940::writeVcoreMv(smbus, 0x44u, 1800).error == -ERANGE); // Guard catches 8-bit VID wrap!
     assert(Vrm2940::writeVcoreMv(smbus, 0x44u, 1400).error == 0);
-    assert((smbus.words[MockSmbus::k(0x44u, 0xe2u)] & 1u) == 1u);
+    // BUG-07: manual-enable bit 0 is set on reg 0xE4 (NOT 0xE2!).
+    assert((smbus.words[MockSmbus::k(0x44u, 0xe4u)] & 0x0021u) == 0x0021u);
+    assert(smbus.words.count(MockSmbus::k(0x44u, 0xe2u)) == 0u);
     int v2940 = 0;
     assert(Vrm2940::readVcoreMv(smbus, 0x44u, v2940).error == 0 && v2940 == 1400);
 
     smbus.words[MockSmbus::k(0x44u, 0xe4u)] = 0x0000u; // bit 5 = 0 -> 10 mV step (max 2740 mV)
     assert(Vrm2940::writeVcoreMv(smbus, 0x44u, 1800).error == 0);
+    assert((smbus.words[MockSmbus::k(0x44u, 0xe4u)] & 0x0001u) == 0x0001u);
     assert(Vrm2940::readVcoreMv(smbus, 0x44u, v2940).error == 0 && v2940 == 1800);
     assert(Vrm2940::writeVcoreMv(smbus, 0x44u, 50).error == -ERANGE);
 
@@ -1049,6 +1178,14 @@ void testCluster5IntelMb() {
         assert(Vrm2940::setLoadline(smbus, 0x44u, lvl).error == 0);
         int rdLvl = 0;
         assert(Vrm2940::readLoadline(smbus, 0x44u, rdLvl).error == 0 && rdLvl == lvl);
+    }
+    // BUG-07: readLoadline compares full low byte (w1b & 0xFF): 0x15 -> 1, 0x05 -> 6!
+    {
+        int rdLl = 0;
+        smbus.words[MockSmbus::k(0x44u, 0x1bu)] = 0x0015u;
+        assert(Vrm2940::readLoadline(smbus, 0x44u, rdLl).error == 0 && rdLl == 1);
+        smbus.words[MockSmbus::k(0x44u, 0x1bu)] = 0x0005u;
+        assert(Vrm2940::readLoadline(smbus, 0x44u, rdLl).error == 0 && rdLl == 6);
     }
     assert(Vrm2940::writeOcp1(smbus, 0x44u, 95).error == 0);
     int rdOcp = 0;
@@ -1274,19 +1411,29 @@ void testCluster6Am5AndClkgen9595() {
     cgSmb.clkgen9595Mode = true;
     cgSmb.clkgenRegs[0x0020u] = 0x22u;
 
-    // div == 0 -> 5000.0f
+    // div == 0 -> 5000.0f; BUG-08: getFreqMhz MUST invoke prologue() first!
     float freq = 0.0f;
     assert(Clkgen9595::getFreqMhz(cgSmb, true, freq).error == 0 && near(freq, 5000.0));
+    assert(cgSmb.clkgenRegs[0x040bu] == 0x10u && cgSmb.clkgenRegs[0x041bu] == 0x10u &&
+           cgSmb.clkgenRegs[0x0700u] == 0xfeu && cgSmb.clkgenRegs[0x0706u] == 0x6eu);
     // 100.0 MHz -> div = 50.0 (b3=50, frac=0)
     cgSmb.clkgenRegs[0x0438u] = 50u;
     assert(Clkgen9595::getFreqMhz(cgSmb, true, freq).error == 0 && near(freq, 100.0));
 
-    // Button step PPM formula
+    // BUG-08 ELF parity (clkgen_9595::get_button_step): prologue() + 16-bit stepCount (0x0015/0x0014)
+    // + ceil(stepCount * unitPpm / 1000.0 * 100.0) / 100.0!
     assert(Clkgen9595::setButtonStepPpm(cgSmb, 3u, 0x0123u).error == 0);
     assert(cgSmb.clkgenRegs[0x0014u] == 0x23u && cgSmb.clkgenRegs[0x0015u] == 0x01u);
     assert((cgSmb.clkgenRegs[0x001au] & 0x20u) == 0x20u);
+    cgSmb.clkgenRegs.erase(0x040bu);
+    cgSmb.clkgenRegs.erase(0x0706u);
     double ppm = 0.0;
-    assert(Clkgen9595::getButtonStepPpm(cgSmb, ppm).error == 0 && near(ppm, 1.192 * 8.0));
+    // stepCount = 0x0123 = 291, unitPpm = 8 * 1.192 = 9.536 -> 2.774976 -> ceil -> 2.78
+    assert(Clkgen9595::getButtonStepPpm(cgSmb, ppm).error == 0 && near(ppm, 2.78));
+    assert(cgSmb.clkgenRegs[0x040bu] == 0x10u && cgSmb.clkgenRegs[0x0706u] == 0x6eu);
+    // Unicorn-verified vector: exp=2 (unitPpm=4.768), stepCount=1000 (0x03E8) -> 4.77!
+    assert(Clkgen9595::setButtonStepPpm(cgSmb, 2u, 1000u).error == 0);
+    assert(Clkgen9595::getButtonStepPpm(cgSmb, ppm).error == 0 && near(ppm, 4.77));
 
     // applyClkgen9595Freq: synchronous virtual clock delay abs(100 - 102) * 26.2 ms = 52400 us, NO detached thread!
     MockClock clk;

@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#pragma once
+
+#include "hardware.h"
+#include "r8_bus_vrm.h"
+#include "r8_hw_transport.h"
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <mutex>
+
+namespace octool { namespace core {
+
+// Forward declarations for optional OS-device adapters attached to R9LiveTransportBundle.
+// Force Sensor (both R8NvlPressureEngine & R8ForceSensorCompatController) operates directly
+// over R8EcTransport (`bundle.ec`), matching r8_new_panels.h and r8_unported_panels.h.
+class R8SerialTransport;
+class R8CryoTransport;
+class R8WheaLogSource;
+using R8WheaSource = R8WheaLogSource;
+class R8IgclBackend;
+class R8SysfsTransport;
+class R84ProcessAffinityBackend;
+class R8I3cUartTransport;
+class R8BluetoothTransport;
+
+// ---------------------------------------------------------------------------
+// Thread-safe, null-safe callback implementation of R8LowLevelBus.
+// Routes all 5 register spaces (Io, Ec, Memory, Pci, Msr) + cpuid() through
+// caller-supplied callbacks, returning -EACCES when callbacks are unset.
+// ---------------------------------------------------------------------------
+class R9CallbackLowLevelBus final : public R8LowLevelBus {
+public:
+    using ExecFn = std::function<Reply(const Request &)>;
+    using CpuIdFn = std::function<CpuIdReply(unsigned, std::uint32_t, std::uint32_t)>;
+    using CheckpointFn = std::function<int()>;
+
+    R9CallbackLowLevelBus(ExecFn execFn,
+                          CpuIdFn cpuidFn,
+                          CheckpointFn checkpointFn = CheckpointFn(),
+                          std::shared_ptr<R8Clock> clock = std::shared_ptr<R8Clock>());
+
+    int checkpoint() const override;
+    int ioRead(std::uint16_t port, int width, std::uint32_t &out) override;
+    int ioWrite(std::uint16_t port, int width, std::uint32_t value) override;
+    int ecRead(std::uint8_t index, std::uint8_t &out) override;
+    int ecWrite(std::uint8_t index, std::uint8_t value) override;
+    int memRead(std::uint64_t phys, int width, std::uint64_t &out) override;
+    int memWrite(std::uint64_t phys, int width, std::uint64_t value) override;
+    int pciRead(unsigned bus, unsigned dev, unsigned fn,
+                std::uint16_t off, int width, std::uint32_t &out) override;
+    int pciWrite(unsigned bus, unsigned dev, unsigned fn,
+                 std::uint16_t off, int width, std::uint32_t value) override;
+    int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override;
+    int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override;
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf = 0) override;
+    R8Clock &clock() override;
+
+private:
+    Reply executeChecked(const Request &req);
+
+    ExecFn execFn_;
+    CpuIdFn cpuidFn_;
+    CheckpointFn checkpointFn_;
+    std::shared_ptr<R8Clock> clock_;
+    mutable std::mutex mutex_;
+};
+
+// Configuration for constructing a unified live transport graph.
+struct R9LiveTransportConfig {
+    R8EcPortConfig ecConfig;
+    R8MbSmbConfig mbSmbConfig;
+    R8NvlI2cMasterConfig nvlI2cConfig;
+    bool useLegacyNvlConfig = false;
+    NvlI2cConfig legacyNvlI2cConfig;
+};
+
+// Unified live transport bundle shared verbatim by both GUI (HardwareAccess)
+// and CLI (BackendFactory). Every core shared_ptr aliases one internal graph
+// owner so widgets/workers keeping only a subset (e.g. `ec` or `ecSmbus`)
+// never hold dangling references to `lowLevel` or `clock`.
+struct R9LiveTransportBundle {
+    std::shared_ptr<R8Clock> clock;
+    std::shared_ptr<R8LowLevelBus> lowLevel;
+    std::shared_ptr<R8EcPortTransport> ecPort;
+    std::shared_ptr<R8EcTransport> ec;
+    std::shared_ptr<R8EcSmbusTransport> ecSmbusConcrete;
+    std::shared_ptr<R8SmbusI2cTransport> ecSmbus;
+    std::shared_ptr<R8MbSmbTransport> mbSmbConcrete;
+    std::shared_ptr<R8SmbusI2cTransport> mbSmb;
+    std::shared_ptr<R8NvlI2cMaster> nvlI2cConcrete;
+    std::shared_ptr<R8SmbusI2cTransport> nvlI2c;
+
+    // Optional OS-device transports (lazily bound on Linux via attachLinuxR9Devices).
+    std::shared_ptr<R8SerialTransport> serial;
+    std::shared_ptr<R8CryoTransport> cryo;
+    std::shared_ptr<R8WheaLogSource> whea;
+    std::shared_ptr<R8IgclBackend> igcl;
+    std::shared_ptr<R8SmbusI2cTransport> i2cDev;
+    std::shared_ptr<R8SysfsTransport> pciSysfs;
+    std::shared_ptr<R84ProcessAffinityBackend> affinityBackend;
+    std::shared_ptr<R8I3cUartTransport> i3cUart;
+    std::shared_ptr<R8BluetoothTransport> bluetooth;
+
+    bool hasLowLevel() const { return static_cast<bool>(lowLevel); }
+
+    R8VrmFactoryDeps makeVrmFactoryDeps(
+        bool isStrixHalo = false,
+        R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite) const;
+};
+
+// Builds a live transport graph over an existing R8LowLevelBus.
+// Returns an empty bundle (except clock if provided) when lowLevel is null.
+R9LiveTransportBundle makeR9LiveTransportBundleFromBus(
+    std::shared_ptr<R8LowLevelBus> lowLevel,
+    const R9LiveTransportConfig &config = R9LiveTransportConfig(),
+    std::shared_ptr<R8Clock> clockOverride = std::shared_ptr<R8Clock>());
+
+// Builds a live transport graph backed by R9CallbackLowLevelBus.
+// Construction performs ZERO hardware reads/writes.
+R9LiveTransportBundle makeR9LiveTransportBundle(
+    R9CallbackLowLevelBus::ExecFn execFn,
+    R9CallbackLowLevelBus::CpuIdFn cpuidFn,
+    R9CallbackLowLevelBus::CheckpointFn checkpointFn = R9CallbackLowLevelBus::CheckpointFn(),
+    const R9LiveTransportConfig &config = R9LiveTransportConfig(),
+    std::shared_ptr<R8Clock> clock = std::shared_ptr<R8Clock>());
+
+} } // namespace octool::core

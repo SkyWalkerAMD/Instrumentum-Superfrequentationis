@@ -1,5 +1,15 @@
 # 功能还原状态
 
+## R9 全量 GUI ↔ CLI 1:1 对齐、实时硬件接线与 Deep REA 总集成（2026-12-26）
+
+R9（Wave 0–Wave 3）在 R8 共享核心与 44/44 云端 CI 绿灯基础上，完成了全部 **13 个域（`D01`–`D13`）、27 项 GUI ↔ CLI 1:1 映射目录、实时 Linux 硬件与 OS 设备惰性传输层、原版风格顶栏 `QMenuBar` 路由以及 35 项 Unicorn/Capstone 实证 ELF 差异修复**，详见 **[R9 GUI ↔ CLI 对齐与 Deep REA 总览](r9-gui-cli-parity.md)**：
+
+- **27 项 GUI ↔ CLI 权威目录与门禁**：[`gui/core/r9_parity_catalog.{h,cpp}`](../gui/core/r9_parity_catalog.cpp) 锁定全部 13 域 27 项（`r9-parity` 离线只读查询）；`cli/r8_commands.cpp`、`cli/r9_cli.cmake` 与 `cli/CMakeLists.txt` 完整接通 `cli/r9_d01_cmd.cpp`–`cli/r9_d13_cmd.cpp` 全部 27 条新命令与 `--help`（0 工厂调用），新增 `cli/tests/r9_parity_gate_test.cpp` 与 13 项域级 CLI 单测，并保持既有 71 条 `cli/commands.cpp::parse()` 命令与 `check-r7-coverage.py --check` 100% 不动。
+- **Qt5 GUI 全量挂载与零启动 I/O 保证**：`gui/r8_panels_mount.{h,cpp}` 严格保留既有 Tab `0`–`8` 索引不动，Tab `9`（`R8 Live Panels`）挂载 `D01`（9 面板）+ `D02`（4 面板），Tab `10`（`R9 Full Suite`）挂载 `D03`–`D13`（14 面板），覆盖 27/27 `guiObjectName`；`gui/r9_mainwindow_menus.{h,cpp}` 安装原版 5 组顶栏菜单（`Board Functions`、`CPU`、`Intel`、`DB Query`、`Others`）；`gui/r9_gui.pri` 完整注册全部 13 组 R9 控件与菜单路由（纯 `QtCore`/`QtGui`/`QtWidgets`、Qt 5.12 安全 API、0 构造硬件 I/O、0 启动活动定时器）；`gui/tests/regression.cpp` 增量新增 `r9MountedWindowParityAndMenus()` 挂载与菜单回归。
+- **实时硬件与 Linux OS 设备惰性层**：`gui/core/r9_live_transport.{h,cpp}` 与 `gui/platform/linux_r9_devices.{h,cpp}` 提供零构造系统调用的 MSR/MMIO/PCI/IO/EC、`/dev/i2c-*`、POSIX `termios` 串口/Cryo/I3C UART、`/sys` MCE/EDAC、`dlopen("libigcl.so")` + Intel DRM `hwmon` 及 `sched_setaffinity` 适配；`r9-flashec` / `R9D05FlashEcPanel` 维持 H01 实机刷写永久 `-EPERM` 硬拦截。
+- **Deep REA 与 35 项 ELF 实证修复**：通过 `analysis/tools/replay-r9-board-vrm.py`、`replay-r9-cpu-mem.py`、`replay-r9-delta46-i3c.py` 实跑原版 ELF x86_64 指令并修复 D01–D13 35 项核心协议/位域/缩放/时序差异（另去除 `gui/r8_unported_panels_widget.cpp:857` 重复 `.lighter(108)`、消除 `gui/r8_unported_panels_widget.cpp:877` vexing-parse 并隔离 `gui/core/r8_amd_gaps.h:435` 的 Qt `slots` 宏冲突）；新增 18 项双 ELF Ghidra 12.1.4 研究表（`r9_rea_studies.py`：`44598dc8` 233 函数 / `75c193b7` 235 函数，含 46/46 语义变更回调）、X870E Granite PM 301/301 流水线分解（276/301 静态生产者已追出，0 臆造物理单位）与 WRX90E 1405 8051 五 Bank 深度分析器。
+- **本地多工具链已验收 / 待云端 CI 与物理硬件边界**：本地已通过 MSVC 19.44 Release（`/W4 /WX`）**136/136**、静态 Clang 23.1.7（`-static`）**136/136**（`bad_dynamic=0`）+ **14/14** R9 CLI 测试、`zig c++` Linux x86_64 glibc 2.28 **37/37** CLI/OS 单元与 **17/17** 严格 Qt 5.12 桩 GUI 单元、以及 **13/13** 仓库与 REA 门禁脚本；真机 Qt `gui-regression` 运行、11 发行版打包矩阵及云端 Ghidra 12.1.4 研究为**未运行，等 CI**；实板硬件读写与物理调参未验证，X870E `same_boot_verified=false` / `mp5_commit_verified=false` / `physical_unit_verified=false` 保持不变。
+
 ## R8.0–R8.5 总集成、离线全矩阵与 GitHub Actions CI 44/44 全绿概要（2026-12-26）
 
 R8 全阶段（R8.0–R8.5，19/19 工作包）已完成离线共享核心、驱动/HAL 45 函数矩阵、Qt5 GUI、无头 CLI、打包策略总集成、Windows + 离线 Ubuntu 24.04.5 LTS VM 全矩阵验收，以及分支 `codex/six-platform-panel-recovery` 提交 `62cf10e8` 上 **44/44 GitHub Actions CI 任务 100% 通过**，详见 **[R8 完整还原交付总览](r8-recovery-completion.md)**（关联 [R8 还原计划](r8-recovery-plan.md) · [新版 Linux 差异清册](validation/r8-linux-inventory.json) · [逐项缺口清单](validation/r8-linux-gaps.md)）：

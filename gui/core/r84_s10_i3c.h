@@ -460,9 +460,9 @@ struct R8I3cSelectionKit {
     std::uint64_t slaveDefaultCapsQword;           // +0x6c..+0x73 (default 0x0040004080400000)
     std::uint8_t slaveDefaultStaticAddr;           // +0x74 (default 0x76)
     std::uint16_t slaveTimingWord;                 // +0x7b (default 0x0238)
-    std::uint32_t slaveTimingDword;                // +0x7f (default 0x0a)
+    std::uint32_t slaveTimingDword;                // +0x80 (default 0x0a; +0x7f is padding)
 
-    // 48-bit Provisioned ID (+0x88 .. +0x93)
+    // 48-bit Provisioned ID (+0x88 .. +0x93; [+0x90..+0x93] mirrored to [+0x88..+0x8b], +0x8e/+0x6b mirror spikeFilter)
     std::uint16_t pidMfgId;       // +0x8c [15:1] (shifted left by 1)
     bool pidRandom;               // +0x8c bit 0
     std::uint16_t pidPartId;      // +0x90 (default 0)

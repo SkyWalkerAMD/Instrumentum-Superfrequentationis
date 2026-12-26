@@ -4,6 +4,9 @@
 
 #include <algorithm>
 #include <array>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -828,10 +831,14 @@ void testIntelCtl6AllR8DiffsAndHazards() {
     assert(stCpuBclk.error == 0);
 
     // Q07: onApplyRing zeros eax on GET 0x80000210 & guards CCD1 MSR 0x620 write when ccdCount == 1
+    // Also verifies D07-BUG-5 per-CCD tile routing (physId0 = 0x10 -> 0x80000210 | (0x10 << 13)).
     bus.ocmbWrites.clear();
     bus.trace.clear();
     assert(noClkCtl.onApplyRing(noClkDeps, "42", R84S04aMode::SafeHardwareWrite).error == 0);
-    assert(bus.ocmbWrites[0].first == 0x80000210u && bus.ocmbWrites[0].second == 0u);
+    assert(bus.ocmbWrites.size() == 2u);
+    assert(bus.ocmbWrites[0].first == (0x80000210u | (0x10u << 13)) && bus.ocmbWrites[0].second == 0u);
+    assert(bus.ocmbWrites[1].first == (0x80000211u | (0x10u << 13)));
+    assert((bus.ocmbWrites[1].second & 0xffu) == 42u);
     unsigned msr620WriteCountSafe = 0u;
     for (const auto &op : bus.trace) {
         if (op.kind == "msr_w" && op.addr == 0x620u) ++msr620WriteCountSafe;
@@ -842,7 +849,10 @@ void testIntelCtl6AllR8DiffsAndHazards() {
     bus.ocmbWrites.clear();
     bus.trace.clear();
     assert(noClkCtl.onApplyRing(noClkDeps, "42", R84S04aMode::FaithfulElfReplay).error == 0);
-    assert(bus.ocmbWrites[0].second == 0xdeadbeefu);
+    assert(bus.ocmbWrites.size() == 4u);
+    assert(bus.ocmbWrites[0].first == (0x80000210u | (0x10u << 13)) && bus.ocmbWrites[0].second == 0xdeadbeefu);
+    assert(bus.ocmbWrites[2].first == (0x80000210u | (0x20u << 13)));
+    assert(bus.ocmbWrites[3].first == (0x80000211u | (0x20u << 13)));
     unsigned msr620WriteCountReplay = 0u;
     for (const auto &op : bus.trace) {
         if (op.kind == "msr_w" && op.addr == 0x620u) ++msr620WriteCountReplay;
@@ -1280,6 +1290,216 @@ void testCriticalGuardInvariants() {
     }
 }
 
+// ============================================================================
+// Test 9: Wave 2.5 Deep REA ELF-Parity Regressions (D07-BUG-1..5 & Delta-46 #42)
+// ============================================================================
+void testDeepReaD07AndDelta46Regressions() {
+    const R8CoreTopology topo = makeSampleTopology(2u);
+
+    // 1. D07-BUG-1: wrRatio & rdFusedPcRatio use OCMB 0x8000001c (GET) / 0x8000001d (SET)
+    //    and extract byte 1 (data >> 8) & 0xff (NOT 0x80000010/11 or 0x80000001 byte 0!).
+    {
+        MockLowLevelBus bus;
+        // NVL core 2 -> physId = 0x20 -> routed cmd 0x8000001c | (0x20 << 13)
+        const std::uint32_t nvlGet1c = 0x8000001cu | (0x20u << 13);
+        const std::uint32_t nvlSet1d = 0x8000001du | (0x20u << 13);
+        bus.ocmbReadData[nvlGet1c] = 0x00003a28u; // byte0=0x28(40), byte1=0x3a(58)
+
+        std::uint8_t fused = 0u;
+        assert(rdFusedPcRatio(bus, topo, 2u, true, fused) == 0);
+        assert(fused == 0x3au); // byte 1 (NOT byte 0 = 0x28!)
+        assert(bus.ocmbWrites.size() == 1u && bus.ocmbWrites[0].first == nvlGet1c);
+
+        bus.ocmbWrites.clear();
+        assert(wrRatio(bus, topo, 2u, 55u, true) == 0);
+        assert(bus.ocmbWrites.size() == 2u);
+        assert(bus.ocmbWrites[0].first == nvlGet1c);
+        assert(bus.ocmbWrites[1].first == nvlSet1d);
+        assert(bus.ocmbWrites[1].second == 0x00003a37u); // preserves byte 1, sets byte 0 = 55
+
+        // ARL / non-NVL core 3 -> WrmsrTx/RdmsrTx on cpu == 3 (NOT cpu == 0!)
+        bus.ocmbWrites.clear();
+        bus.trace.clear();
+        bus.ocmbReadData[0x8000001cu] = 0x00003c30u; // byte0=0x30(48), byte1=0x3c(60)
+        assert(rdFusedPcRatio(bus, topo, 3u, false, fused) == 0);
+        assert(fused == 0x3cu);
+        assert(!bus.trace.empty());
+        for (const auto &op : bus.trace) {
+            if (op.addr == 0x150u) assert(op.cpu == 3u);
+        }
+
+        bus.ocmbWrites.clear();
+        bus.trace.clear();
+        assert(wrRatio(bus, topo, 3u, 52u, false) == 0);
+        assert(bus.ocmbWrites.size() == 2u);
+        assert(bus.ocmbWrites[0].first == 0x8000001cu);
+        assert(bus.ocmbWrites[1].first == 0x8000001du);
+        assert(bus.ocmbWrites[1].second == 0x00003c34u);
+        for (const auto &op : bus.trace) {
+            if (op.addr == 0x150u) assert(op.cpu == 3u);
+        }
+    }
+
+    // 2. D07-BUG-2: setGranularFrequencyMinus targets coreIdx (NOT hardcoded cpu = 0u) on ARL/non-NVL!
+    {
+        MockLowLevelBus bus;
+        bus.ocmbReadData[0x80000026u] = 0x00000003u; // stepCode=3 -> 33.33 MHz
+        const auto gr = setGranularFrequencyMinus(bus, topo, 3u, 33.33, false, R84S04aMode::SafeHardwareWrite);
+        assert(gr.error == 0 && gr.computedBins == 1);
+        assert(!bus.trace.empty());
+        unsigned ocmbOpCount = 0u;
+        for (const auto &op : bus.trace) {
+            if (op.addr == 0x150u) {
+                assert(op.cpu == 3u); // MUST target cpu 3, NEVER hardcoded cpu 0!
+                ++ocmbOpCount;
+            }
+        }
+        assert(ocmbOpCount >= 4u); // GET write/read + SET write/read
+    }
+
+    // 3. D07-BUG-3: IntelCtl3Controller::onApplyVLimits uses OCMB 0x80000028 (GET) / 0x80000029 (SET)
+    //    preserving upper byte [31:24] (old & 0xff000000u) with exact cvttsd2si truncation (1620mV -> 0x67a)!
+    {
+        MockLowLevelBus bus;
+        for (unsigned dom = 0u; dom < 7u; ++dom) {
+            bus.ocmbReadData[0x80000028u | (dom << 8)] = 0xaa000123u;
+        }
+        IntelCtl3Controller ctl3(topo, 0xfed10000ULL);
+        const std::array<std::uint32_t, 7> vlims{{1620u, 1620u, 1300u, 1200u, 1150u, 1100u, 1400u}};
+        const auto st = ctl3.onApplyVLimits(bus, vlims);
+        assert(st.error == 0);
+        assert(bus.ocmbWrites.size() == 14u); // 7 x (GET + SET)
+        for (unsigned dom = 0u; dom < 7u; ++dom) {
+            assert(bus.ocmbWrites[dom * 2u].first == (0x80000028u | (dom << 8)));
+            assert(bus.ocmbWrites[dom * 2u + 1u].first == (0x80000029u | (dom << 8)));
+            assert((bus.ocmbWrites[dom * 2u + 1u].second & 0xff000000u) == 0xaa000000u);
+        }
+        // 1620 mV -> int(1620.0 / 0.9766129) = 1658 = 0x67a (exact ELF cvttsd2si!)
+        assert(bus.ocmbWrites[1].second == 0xaa00067au);
+        assert(bus.ocmbWrites[3].second == 0xaa00067au);
+        // 1200 mV -> int(1200.0 / 0.9766129) = 1228 = 0x4cc
+        assert(bus.ocmbWrites[7].second == 0xaa0004ccu);
+    }
+
+    // 4. D07-BUG-4: setNguRatio ARL path sends PCode READ 0x80000022 (NOT WRITE 0x80000122) + delayUs(1000)!
+    {
+        MockLowLevelBus bus;
+        bus.msrs[{0u, 0x608u}] = 0x00001234ULL;
+        const auto r = setNguRatio(bus, false, 0xfed10000ULL, 26, R84S04aMode::SafeHardwareWrite);
+        assert(r.error == 0 && r.effectiveRatio == 26);
+        bool saw607Read22 = false;
+        bool saw607Write122 = false;
+        for (const auto &op : bus.trace) {
+            if (op.kind == "msr_w" && op.addr == 0x607u) {
+                if (op.value == 0x80000022ULL) saw607Read22 = true;
+                if (op.value == 0x80000122ULL) saw607Write122 = true;
+            }
+        }
+        assert(saw607Read22 && !saw607Write122);
+        assert(bus.clk.delays.size() == 1u && bus.clk.delays[0] == 1000u);
+        // Double MMIO write to MCHBAR+0x5da0/0x5da4 preserves byte 0 (0x34), patches byte 1 (26=0x1a) and bit 16
+        assert(bus.mmio[0xfed15da0ULL] == 0x00011a34ULL);
+    }
+
+    // 5. D07-BUG-5: IntelCtl6Controller::onApplyRing dual-CCD tile-routed 0x80000210/11 interleaved with MSR 0x620!
+    {
+        MockLowLevelBus bus;
+        IntelCtl6Deps deps;
+        deps.bus = &bus;
+        IntelCtl6Controller ctl6(topo, 0xfed10000ULL);
+        assert(ctl6.onApplyRing(deps, "44", R84S04aMode::SafeHardwareWrite).error == 0);
+        // CCD0 rep core = 0 (physId 0x10), CCD1 rep core = 2 (physId 0x20)
+        assert(bus.ocmbWrites.size() == 4u);
+        assert(bus.ocmbWrites[0].first == (0x80000210u | (0x10u << 13)));
+        assert(bus.ocmbWrites[1].first == (0x80000211u | (0x10u << 13)));
+        assert(bus.ocmbWrites[1].second == (0x00028a00u | 44u)); // 0x28a00 VID fallback when bits[19:8]==0
+        assert(bus.ocmbWrites[2].first == (0x80000210u | (0x20u << 13)));
+        assert(bus.ocmbWrites[3].first == (0x80000211u | (0x20u << 13)));
+        assert(bus.ocmbWrites[3].second == (0x00028a00u | 44u));
+
+        // Verify strict interleaving: CCD0 0x211 -> MSR 0x620 (cpu 0) -> CCD1 0x210 -> CCD1 0x211 -> MSR 0x620 (cpu 2)
+        std::size_t idxSet0 = 0u, idxMsr0 = 0u, idxGet1 = 0u, idxMsr1 = 0u;
+        for (std::size_t k = 0u; k < bus.trace.size(); ++k) {
+            const auto &op = bus.trace[k];
+            if (op.kind == "msr_w" && op.addr == 0x150u) {
+                const std::uint32_t hi = static_cast<std::uint32_t>(op.value >> 32);
+                if (hi == (0x80000211u | (0x10u << 13))) idxSet0 = k;
+                if (hi == (0x80000210u | (0x20u << 13))) idxGet1 = k;
+            }
+            if (op.kind == "msr_w" && op.addr == 0x620u) {
+                if (op.cpu == 0u) idxMsr0 = k;
+                if (op.cpu == 2u) idxMsr1 = k;
+            }
+        }
+        assert(idxSet0 > 0u && idxSet0 < idxMsr0 && idxMsr0 < idxGet1 && idxGet1 < idxMsr1);
+    }
+
+    // 6. Delta-46 #42: IntelCtl6Controller::onApplyVoltage per-core loop, R8 P-core/E-core filter,
+    //    and set_percore_nvl_global_offset (OCMB 0x80000033) path!
+    {
+        MockLowLevelBus bus;
+        IntelCtl6Deps deps;
+        deps.bus = &bus;
+        IntelCtl6Controller ctl6(topo, 0xfed10000ULL);
+        // topo: cores 0..3 P-cores (physIds 0x10, 0x11, 0x20, 0x21); cores 4..5 E-cores (physIds 0x30, 0x31)
+
+        // 6a. Domain 0 (P-cores), Manual 1250 mV -> ONLY P-cores written (4 cores), ZERO E-cores!
+        bus.ocmbWrites.clear();
+        assert(ctl6.onApplyVoltage(deps, 0u, IntelVoltageMode::Manual, "1250").error == 0);
+        std::set<std::uint32_t> pManualSetCmds;
+        for (const auto &w : bus.ocmbWrites) {
+            if ((w.first & 0xffu) == 0x11u) pManualSetCmds.insert(w.first);
+        }
+        assert(pManualSetCmds.size() == 4u);
+        assert(pManualSetCmds.count(0x80000011u | (0x10u << 13)) == 1u);
+        assert(pManualSetCmds.count(0x80000011u | (0x11u << 13)) == 1u);
+        assert(pManualSetCmds.count(0x80000011u | (0x20u << 13)) == 1u);
+        assert(pManualSetCmds.count(0x80000011u | (0x21u << 13)) == 1u);
+        assert(pManualSetCmds.count(0x80000011u | (0x30u << 13)) == 0u);
+        assert(pManualSetCmds.count(0x80000011u | (0x31u << 13)) == 0u);
+
+        // 6b. Domain 1 (E-cores), Manual 1100 mV -> ONLY E-cores written (2 cores), ZERO P-cores!
+        bus.ocmbWrites.clear();
+        assert(ctl6.onApplyVoltage(deps, 1u, IntelVoltageMode::Manual, "1100").error == 0);
+        std::set<std::uint32_t> eManualSetCmds;
+        for (const auto &w : bus.ocmbWrites) {
+            if ((w.first & 0xffu) == 0x11u) eManualSetCmds.insert(w.first);
+        }
+        assert(eManualSetCmds.size() == 2u);
+        assert(eManualSetCmds.count(0x80000011u | (0x30u << 13)) == 1u);
+        assert(eManualSetCmds.count(0x80000011u | (0x31u << 13)) == 1u);
+        assert(eManualSetCmds.count(0x80000011u | (0x10u << 13)) == 0u);
+
+        // 6c. Domain 1 (E-cores), Offset -25 mV -> set_percore_nvl_global_offset OCMB 0x80000033 on ONLY E-cores!
+        bus.ocmbWrites.clear();
+        assert(ctl6.onApplyVoltage(deps, 1u, IntelVoltageMode::Offset, "-25").error == 0);
+        std::vector<std::pair<std::uint32_t, std::uint32_t>> eOffsetWrites;
+        for (const auto &w : bus.ocmbWrites) {
+            if ((w.first & 0xffu) == 0x33u) eOffsetWrites.push_back(w);
+        }
+        assert(eOffsetWrites.size() == 2u);
+        assert(eOffsetWrites[0].first == (0x80000033u | (0x30u << 13)));
+        assert(eOffsetWrites[1].first == (0x80000033u | (0x31u << 13)));
+        // (-25 * 1024000) / 1000000 = -25 -> ((-25 & 0x3ff) << 21) | 0x80000000u
+        const std::uint32_t wantNeg25 = (static_cast<std::uint32_t>(-25 & 0x3ff) << 21) | 0x80000000u;
+        assert(eOffsetWrites[0].second == wantNeg25);
+        assert(eOffsetWrites[1].second == wantNeg25);
+
+        // 6d. Domain 3 (Ring [CU0/CU1]), Offset +20 mV -> 0x80000233 on CCD0 (0x10) and CCD1 (0x20)!
+        bus.ocmbWrites.clear();
+        assert(ctl6.onApplyVoltage(deps, 3u, IntelVoltageMode::Offset, "20").error == 0);
+        std::vector<std::pair<std::uint32_t, std::uint32_t>> ringOffsetWrites;
+        for (const auto &w : bus.ocmbWrites) {
+            if ((w.first & 0xffu) == 0x33u) ringOffsetWrites.push_back(w);
+        }
+        assert(ringOffsetWrites.size() == 2u);
+        assert(ringOffsetWrites[0].first == (0x80000233u | (0x10u << 13)));
+        assert(ringOffsetWrites[1].first == (0x80000233u | (0x20u << 13)));
+        // (20 * 1024000) / 1000000 = 20 -> (20 << 21)
+        assert(ringOffsetWrites[0].second == (20u << 21));
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1291,6 +1511,7 @@ int main() {
     testGroupCControlsAndWorkers();
     testRegistryAndCaptures();
     testCriticalGuardInvariants();
-    std::cout << "r84 s04a intel ctl core: 8 scenario groups passed\n";
+    testDeepReaD07AndDelta46Regressions();
+    std::cout << "r84 s04a intel ctl core: 9 scenario groups passed\n";
     return 0;
 }

@@ -1121,7 +1121,16 @@ int R8DramRgbController::applyDark(const R8DramRgbSlot &slot) {
     if (!bus_) return -ENODEV;
     int rc = sendPreamble(slot);
     if (rc != 0) return rc;
-    return clearLedRamAndEnableDirectMode(slot);
+    rc = clearLedRamAndEnableDirectMode(slot);
+    if (rc != 0) return rc;
+    // Real ELF DRAM_RGB::set_dark (0x2437f0): emit second 0x0081 + 24-zero flush AFTER 0x2080.
+    rc = bus_->writeWord(slot.rgbAddr, 0x00u, 0x0081u);
+    if (rc != 0) return rc;
+    for (int i = 0; i < 24; ++i) {
+        rc = bus_->writeByte(slot.rgbAddr, 0x01u, 0x00u);
+        if (rc != 0) return rc;
+    }
+    return 0;
 }
 
 int R8DramRgbController::applyStatic(const R8DramRgbSlot &slot, R8DramRgbLed color) {
@@ -1870,11 +1879,71 @@ R8ForceSensorRgb r8ForceSensorWarmthColor(R8ForceSensorProtocol protocol, int pe
         return static_cast<std::uint8_t>(v);
     };
 
-    R8ForceSensorRgb out;
-    out.r = lerpByte(c1.r, c2.r, t);
-    out.g = lerpByte(c1.g, c2.g, t);
-    out.b = lerpByte(c1.b, c2.b, t);
-    return out;
+    const R8ForceSensorRgb base(
+        lerpByte(c1.r, c2.r, t),
+        lerpByte(c1.g, c2.g, t),
+        lerpByte(c1.b, c2.b, t));
+
+    // Real ELF NVLPressureChartWidget::warmthColor (0x6656d0..0x6658ef):
+    // applies QColor::lighter(108) via 16-bit HSV value scaling & overflow desaturation.
+    const double r = static_cast<double>(base.r) / 255.0;
+    const double g = static_cast<double>(base.g) / 255.0;
+    const double b = static_cast<double>(base.b) / 255.0;
+    const double maxC = std::max(r, std::max(g, b));
+    const double minC = std::min(r, std::min(g, b));
+    const double delta = maxC - minC;
+
+    double h = -1.0;
+    const double s = (maxC > 0.0) ? (delta / maxC) : 0.0;
+    const double v = maxC;
+    if (delta > 0.0) {
+        if (maxC == r) {
+            h = 60.0 * ((g - b) / delta);
+            if (h < 0.0) h += 360.0;
+        } else if (maxC == g) {
+            h = 60.0 * (((b - r) / delta) + 2.0);
+        } else {
+            h = 60.0 * (((r - g) / delta) + 4.0);
+        }
+    }
+
+    int s16 = static_cast<int>(std::floor(s * 65535.0 + 0.5));
+    int v16 = (108 * static_cast<int>(std::floor(v * 65535.0 + 0.5))) / 100;
+    if (v16 > 65535) {
+        s16 -= (v16 - 65535);
+        if (s16 < 0) s16 = 0;
+        v16 = 65535;
+    }
+
+    const double sn = static_cast<double>(s16) / 65535.0;
+    const double vn = static_cast<double>(v16) / 65535.0;
+    double rr = vn;
+    double gg = vn;
+    double bb = vn;
+    if (h >= 0.0 && sn > 0.0) {
+        const double sector = h / 60.0;
+        const int idx = static_cast<int>(std::floor(sector)) % 6;
+        const double f = sector - std::floor(sector);
+        const double p = vn * (1.0 - sn);
+        const double q = vn * (1.0 - sn * f);
+        const double u = vn * (1.0 - sn * (1.0 - f));
+        switch (idx) {
+        case 0: rr = vn; gg = u;  bb = p;  break;
+        case 1: rr = q;  gg = vn; bb = p;  break;
+        case 2: rr = p;  gg = vn; bb = u;  break;
+        case 3: rr = p;  gg = q;  bb = vn; break;
+        case 4: rr = u;  gg = p;  bb = vn; break;
+        default: rr = vn; gg = p; bb = q;  break;
+        }
+    }
+
+    auto toByte = [](double c) -> std::uint8_t {
+        const int byteVal = static_cast<int>(std::floor(c * 255.0 + 0.5));
+        if (byteVal < 0) return 0;
+        if (byteVal > 255) return 255;
+        return static_cast<std::uint8_t>(byteVal);
+    };
+    return R8ForceSensorRgb(toByte(rr), toByte(gg), toByte(bb));
 }
 
 const std::array<const char *, 4> &r8ForceSensorLegacyLedModeNames() {
@@ -2534,6 +2603,10 @@ int R8Am5VrmController::readMfrSubBlock(std::uint8_t sub, std::uint16_t &outVal)
     if (rc != 0) return rc;
     std::uint8_t rx[4] = {0};
     rc = r8EcSmbReadBlock(*ec_, *clock_, config_.address, 0xCDu, rx, 4);
+    if (rc != 0) return rc;
+    // Real ELF vrm192c::rd_{gamer_ll,slew_rate,...}: trailing {0,0,0,0} write releases MFR reg 0xCD latch.
+    const std::uint8_t clearBuf[4] = {0u, 0u, 0u, 0u};
+    rc = r8EcSmbWriteBlock(*ec_, *clock_, config_.address, 0xCDu, clearBuf, 4);
     if (rc != 0) return rc;
     outVal = static_cast<std::uint16_t>(static_cast<unsigned>(rx[2]) |
                                         (static_cast<unsigned>(rx[3]) << 8));

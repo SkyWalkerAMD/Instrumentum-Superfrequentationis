@@ -1,5 +1,23 @@
 # CHANGELOG
 
+<!-- r9-full-parity-integration-2026-12-26 -->
+## 未发布 — 2026-12-26（R9 全量 13 域 GUI ↔ CLI 1:1 对齐、实时硬件接线与 Deep REA 总集成）
+
+- **13 域 27 项权威对齐目录与实时传输底座（Wave 0）**：新增 `gui/core/r9_parity_catalog.{h,cpp}`（13 域 `D01`–`D13`、27 项 GUI ↔ CLI 1:1 映射）、`gui/core/r9_live_transport.{h,cpp}`、`gui/platform/linux_r9_devices.{h,cpp}`（惰性 POSIX 串口/Cryo/I3C UART、`/dev/i2c-*`、`/sys` MCE/EDAC、`dlopen("libigcl.so")` + DRM `hwmon`、`sched_setaffinity`，零构造 syscall、仅增量 `-ldl`）、`gui/r9_common_ui.h`（纯 `QPainter` 曲线控件 `R9SimpleCurveWidget` + 显式写确认 `r9ConfirmHardwareWrite`）与 `cli/r9_cli_common.{h,cpp}`。
+- **全量 GUI 挂载、顶栏菜单与 Qt 5.12 安全加固（Wave 1–3）**：
+  - `gui/r8_panels_mount.{h,cpp}` 保留既有 Tab `0`–`8` 100% 不动，挂载 Tab `9`（`R8 Live Panels`：`D01` 9 面板 + `D02` 4 面板 = 13 子页）与 Tab `10`（`R9 Full Suite`：`D03`–`D13` 14 交互工作台），27/27 `guiObjectName` 完整挂载，构造期 0 硬件 I/O、0 活动定时器、0 弹窗。
+  - 新增 `gui/r9_mainwindow_menus.{h,cpp}` 安装原版 5 组顶栏 `QMenuBar`（`Board Functions`、`CPU`、`Intel`、`DB Query`、`Others`），一键切换 Tab `0`–`10` 与全部 27 子面板。
+  - 更新 `gui/r9_gui.pri` 注册全部 13 组 `gui/r9_d01..d13_*_widget.{h,cpp}` 与 `gui/r9_mainwindow_menus.{h,cpp}`；`gui/tests/regression.cpp` 增量加入 `r9MountedWindowParityAndMenus()` 回归。
+  - 修复 `gui/r8_unported_panels_widget.cpp:857` 重复 `.lighter(108)` 与 `:877` `-Wvexing-parse`，并在 `gui/core/r8_amd_gaps.h:435` 为 `slots` 成员增加 `#pragma push_macro("slots")` 保护以消除 Qt 头文件宏冲突。
+- **全量 Linux CLI 接线与对齐门禁（Wave 1–3）**：
+  - `cli/r8_commands.cpp` 完整路由 `cli/r9_d01_cmd.cpp`–`cli/r9_d13_cmd.cpp` 全部 27 条新命令与 `--help`（0 工厂调用）并拼入 `r8HelpAppendix()`，`cli/commands.cpp::parse()` 与 71 条既有命令 100% 不动。
+  - 更新 `cli/r9_cli.cmake` 与 `cli/CMakeLists.txt` 注册全部 13 域 CLI 源码、13 项域 CLI 单测及新增 `cli/tests/r9_parity_gate_test.cpp`（校验 27/27 命令、0 工厂调用 `--help`、H01 `r9-flashec --apply`/`flash` 返回退出码 3 / `-EPERM` 及 `octool-cli --help` 附录）。
+- **Deep REA 35 项 ELF 实证修复与双固件深度工具（Wave 2 / 2.5）**：
+  - 新增 `analysis/tools/replay-r9-board-vrm.py`、`replay-r9-cpu-mem.py`、`replay-r9-delta46-i3c.py`（Unicorn 2.1.4 + Capstone 5.0.7 实跑 `75c193b7` / `44598dc8` 机器码），实证并修复 D01–D13 共 **35** 项核心寄存器/位域/极性/缩放/协议差异（含 `ASUS_FAN_CTL` 13 项 HWM 寄存器、Nuvoton SIO SMBus/SB-RMI/PECI、`v_clamp2`/`v_clamp3` 隔离、AMD FCH BCLK & Strix Halo TDC/THM & Zen 5 12-bit FID & `1250 mV` 安全 VID、Intel OCMB `0x1c/1d`/`0x28/29`/`0x14/15` & ARL PCode `0x22` & NVL P/E 核过滤、DieSense 回归模型、DDR5 RCD 字节序 / PMIC `R1B[1]` 极性 / `EC_PMIC2` RMW、I3C `0x98` 字节 `+0x80` 对齐及 `update_bus` 帧字节）。
+  - 新增 `analysis/tools/r9_rea_studies.py`（18 项 GitHub Ghidra 12.1.4 研究：`legacy_44598dc8` 233 函数 / `r8_75c193b7` 235 函数，覆盖 46/46 语义变更回调）、`analysis/tools/firmware-granite-pm241-sweep.py`（X870E BIOS 2503 301/301 导出路径分解、276/301 静态生产者，0 臆造单位）与 `analysis/tools/firmware-wrx90-8051-deep.py`（WRX90E BIOS 1405 8051 五 Bank 深度分析器）。
+- **文档与本地多工具链验证**：新增 [docs/r9-gui-cli-parity.md](docs/r9-gui-cli-parity.md) 并更新 [docs/recovery-status.md](docs/recovery-status.md)。本地验证通过 MSVC 19.44 Release（`/W4 /WX`）**136/136**、静态 Clang 23.1.7（`-static`）**136/136**（`bad_dynamic=0`）+ **14/14** R9 CLI 单测、`zig c++` Linux x86_64 glibc 2.28 **37/37** CLI/OS 单元与 **17/17** 严格 Qt 5.12 桩 GUI 单元、以及 **13/13** 仓库/REA 门禁脚本。Linux 实机 Qt `gui-regression`、11 发行版打包矩阵及云端 Ghidra 研究**未运行，等 CI**；物理主板实机读写及 H01 EC 刷写边界保持不变。
+<!-- /r9-full-parity-integration-2026-12-26 -->
+
 <!-- r8-recovery-integration-2026-12-26 -->
 ## 未发布 — 2026-12-26（R8.0–R8.5 全量还原、总集成与云端 CI 44/44 全绿）
 

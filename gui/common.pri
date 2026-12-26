@@ -121,3 +121,4 @@ HEADERS += $$PWD/intelbclkvoltagepanel.h $$PWD/core/intel_bclk_voltage.h
 SOURCES += $$PWD/inteliccmaxpanel.cpp
 HEADERS += $$PWD/inteliccmaxpanel.h $$PWD/core/intel_iccmax.h
 exists($$PWD/r8_gui.pri): include($$PWD/r8_gui.pri)
+exists($$PWD/r9_gui.pri): include($$PWD/r9_gui.pri)

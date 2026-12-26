@@ -131,8 +131,8 @@ R8RgbColor qt5LighterColor(const R8RgbColor &in, int factor) {
     }
 
     const auto toByte = [](double c) -> std::uint8_t {
-        const int u16 = clampInt(static_cast<int>(std::floor(c * 65535.0 + 0.5)), 0, 65535);
-        return static_cast<std::uint8_t>(u16 >> 8);
+        return static_cast<std::uint8_t>(
+            clampInt(static_cast<int>(std::floor(c * 255.0 + 0.5)), 0, 255));
     };
     return R8RgbColor{toByte(rr), toByte(gg), toByte(bb)};
 }
@@ -2313,7 +2313,11 @@ R8RgbColor r8PressureWarmthBaseColor(int value, bool nvlMode) {
 
     const auto lerp = [](const R8RgbColor &a, const R8RgbColor &b, double t) -> R8RgbColor {
         const auto ch = [t](std::uint8_t x, std::uint8_t y) -> std::uint8_t {
-            const int v = static_cast<int>(x) + static_cast<int>((static_cast<int>(y) - static_cast<int>(x)) * t);
+            // Real ELF NVLPressureChartWidget::warmthColor (0x665856/73/90):
+            // cvttsd2si after addsd: int(double(x) + double(y - x) * t).
+            const int v = static_cast<int>(
+                static_cast<double>(x) +
+                static_cast<double>(static_cast<int>(y) - static_cast<int>(x)) * t);
             return static_cast<std::uint8_t>(clampInt(v, 0, 255));
         };
         return R8RgbColor{ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b)};

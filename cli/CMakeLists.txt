@@ -15,6 +15,7 @@ add_library(octool_linux STATIC ../gui/platform/linux_cpu.cpp ../gui/platform/li
 target_include_directories(octool_linux PUBLIC ../gui)
 target_link_libraries(octool_linux PUBLIC octool_core)
 add_library(octool_commands STATIC commands.cpp json.cpp r8_commands.cpp)
+include("${CMAKE_CURRENT_SOURCE_DIR}/r9_cli.cmake" OPTIONAL)
 target_link_libraries(octool_commands PUBLIC octool_linux)
 target_compile_definitions(octool_commands PRIVATE OCTOOL_VERSION="${OCTOOL_VERSION}")
 add_executable(octool-cli main.cpp)
@@ -40,6 +41,27 @@ if(BUILD_TESTING)
         "$<TARGET_FILE:octool-cli>" --scratch "${CMAKE_CURRENT_BINARY_DIR}")
     add_test(NAME cli_r7_platforms COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_r7_platforms.py"
         "$<TARGET_FILE:octool-cli>" --scratch "${CMAKE_CURRENT_BINARY_DIR}")
+    foreach(r9_cli_domain
+            r9_d01_cli
+            r9_d02_cli
+            r9_d03_cli
+            r9_d04_cli
+            r9_d05_cli
+            r9_d06_cli
+            r9_d07_cli
+            r9_d08_cli
+            r9_d09_cli
+            r9_d10_cli
+            r9_d11_cli
+            r9_d12_cli
+            r9_d13_cli
+            r9_parity_gate)
+        add_executable(${r9_cli_domain}_test tests/${r9_cli_domain}_test.cpp)
+        target_link_libraries(${r9_cli_domain}_test PRIVATE octool_commands)
+        target_compile_options(${r9_cli_domain}_test PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+        add_test(NAME cli_${r9_cli_domain} COMMAND ${r9_cli_domain}_test)
+        set_tests_properties(cli_${r9_cli_domain} PROPERTIES TIMEOUT 60)
+    endforeach()
 endif()
 install(TARGETS octool-cli RUNTIME DESTINATION bin)
 install(FILES ../docs/headless-cli.md ../docs/umc-offline.md ../docs/intel-uncore-recovery.md ../docs/ddr5-xmp-recovery.md ../docs/ddr5-expo-recovery.md ../docs/ddr4-xmp-recovery.md ../docs/spd-cas-recovery.md ../docs/spd-base-timings.md ../docs/spd-profile-geometry.md ../docs/spd-user-enhanced.md ../docs/amd-pm-recovery.md ../docs/amd-granite-pm.md DESTINATION share/doc/octool-cli)

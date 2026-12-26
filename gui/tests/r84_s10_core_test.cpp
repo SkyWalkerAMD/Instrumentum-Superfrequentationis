@@ -3,6 +3,9 @@
 #include "bounded_json.h"
 
 #include <algorithm>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cstring>
@@ -588,6 +591,11 @@ void testWizardFsmSelectionKitAndS10B8() {
     assert(rawDef[0x48u] == 0x0Du);
     assert(rawDef[0x4Du] == 1u && rawDef[0x4Eu] == 1u && rawDef[0x4Fu] == 1u);
     assert(rawDef[0x74u] == 0x76u);
+    // D13-BUG-1 regression: slaveTimingDword (0x0a) sits at +0x80 (4-byte aligned), +0x7f is 0x00 padding!
+    assert(rawDef[0x7Bu] == 0x38u && rawDef[0x7Cu] == 0x02u);
+    assert(rawDef[0x7Fu] == 0x00u);
+    assert(rawDef[0x80u] == 0x0Au && rawDef[0x81u] == 0x00u &&
+           rawDef[0x82u] == 0x00u && rawDef[0x83u] == 0x00u);
     assert(rawDef[0x94u] == 0x00u && rawDef[0x95u] == 0x10u);
 
     // Mutate rich fields and verify full 0x98 round-trip.
@@ -614,13 +622,24 @@ void testWizardFsmSelectionKitAndS10B8() {
     custom.pidPartId = 0x1234u;
     custom.pidInstanceId = 0x0Bu;
     custom.pidDescriptor = 0x0ABCu;
+    custom.slaveTimingDword = 0x12345678u;
     custom.impersonateEn = 1u;
     custom.impersonateDynAddr = 0x24u;
 
     const std::array<std::uint8_t, 0x98u> rawCustom = custom.serializeTo0x98();
     assert(rawCustom[0x0Bu] == 0x67u && rawCustom[0x30u] == 0x67u); // Mirrored BCR!
+    // D13-BUG-1 regression: +0x7f padding, +0x80..+0x83 slaveTimingDword,
+    // validatePage mirrors [+0x90..+0x93] -> [+0x88..+0x8b] and kit[0x00] -> kit[0x8e], kit[0x6b].
+    assert(rawCustom[0x7Fu] == 0x00u);
+    assert(rawCustom[0x80u] == 0x78u && rawCustom[0x81u] == 0x56u &&
+           rawCustom[0x82u] == 0x34u && rawCustom[0x83u] == 0x12u);
+    assert(std::memcmp(&rawCustom[0x88u], &rawCustom[0x90u], 4u) == 0);
+    assert(rawCustom[0x8Eu] == 0x01u && rawCustom[0x6Bu] == 0x01u);
     const R8I3cSelectionKit rt = R8I3cSelectionKit::deserializeFrom0x98(rawCustom);
     assert(rt.spikeFilter == 1u);
+    assert(rt.slaveTimingDword == 0x12345678u);
+    assert(rt.slaveConfigBlock[0x1Bu] == 0x01u);
+    assert(rt.serializeTo0x98() == rawCustom);
     assert(rt.staticAddrStart7() == 0x10u && rt.staticAddrEnd7() == 0x6Fu);
     assert(rt.hotJoinPolicy() == 2u && rt.reqMasterPolicy() == 1u && rt.ibiPolicy() == 4u);
     assert(rt.masterBcr == 0x67u);
@@ -720,8 +739,19 @@ void testMasterProtocolBusInitTimerAndS10B3B4() {
     // 1. Simple opcodes: 0x24, 0x1f, 0x31/0x32, 0x17, 0x08 (SETAASA).
     assert(master.configureComport() == 0);
     assert(mock.sentFrames.back()[4] == 0x24u);
+    // D13-BUG-2 regression: updateBus() MUST write 0x00 to payload[9] (frame[20]) even when spikeFilter == 1!
+    {
+        R8I3cSelectionKit sfKit = R8I3cSelectionKit::makeMainWindowDefaults();
+        sfKit.spikeFilter = 1u;
+        R8I3cMasterController sfMaster(sess, sfKit);
+        assert(sfMaster.kit().spikeFilter == 1u);
+        assert(sfMaster.updateBus() == 0);
+        assert(mock.sentFrames.back()[4] == 0x1Fu && mock.sentFrames.back()[5] == 12u);
+        assert(mock.sentFrames.back()[20] == 0x00u);
+    }
     assert(master.initialize() == 0);
     assert(mock.sentFrames.back()[4] == 0x1Fu && mock.sentFrames.back()[5] == 12u);
+    assert(mock.sentFrames.back()[20] == 0x00u);
     assert(master.forceMode(true) == 0);
     assert(mock.sentFrames.back()[4] == 0x31u);
     assert(master.forceMode(false) == 0);

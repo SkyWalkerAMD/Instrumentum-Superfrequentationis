@@ -4,6 +4,9 @@
 
 #include <algorithm>
 #include <array>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -461,7 +464,8 @@ public:
         if (rdPhase == 0u) {
             out = 0x04u; // status/count header byte (discarded)
         } else if (rdPhase <= 4u) {
-            out = rdBuf[rdPhase - 1u];
+            // JESD82-511 MSB-first wire order: rdBuf[3], rdBuf[2], rdBuf[1], rdBuf[0]
+            out = rdBuf[4u - rdPhase];
         } else {
             out = 0u;
         }
@@ -944,19 +948,32 @@ void testGroup3PmicAndEcPmic2() {
     CHECK(set.fswAKhz == 1250u && set.fswBKhz == 1500u && set.fswCKhz == 1000u);
 
     // Safe telemetry: R1B must NOT be clobbered with R1A (0xAA)!
+    // JEDEC PMIC5000 R1B[1]: sum_current(false) SETS bit 1 (individual rail), then clears bit 6 -> (0x54 | 0x02) & ~0x40 = 0x16.
     PmicTelemetry telSafe;
     CHECK(readPmicTelemetry(smb, 0x90u, S06ExecutionPolicy::SafeHardwareWrite, telSafe) == 0);
     CHECK(!telSafe.sumCurrentClobberWitnessed);
     CHECK(telSafe.vinBulkMv == 4970u && telSafe.swaMv == 1305u && telSafe.tempLabel == "105C");
     CHECK(approxEq(telSafe.swaCurrentA, 2.0) && approxEq(telSafe.swbCurrentA, 1.5) && approxEq(telSafe.swcCurrentA, 0.5));
-    CHECK(smb.getReg(0x90u, 0x1Bu) == 0x14u); // 0x54 with bit 6 & bit 1 cleared -- NOT 0xA8!
+    CHECK(smb.getReg(0x90u, 0x1Bu) == 0x16u); // 0x54 with bit 1 set & bit 6 cleared -- NOT 0xAA!
 
-    // Replay telemetry: witnesses H06 (R1A=0xAA copied to R1B, then bit 6 & bit 1 cleared -> 0xA8)!
+    // Replay telemetry: witnesses H06 (R1A=0xAA copied to R1B, bit 1 set, bit 6 cleared -> 0xAA)!
     smb.setReg(0x90u, 0x1Bu, 0x54u);
     PmicTelemetry telRep;
     CHECK(readPmicTelemetry(smb, 0x90u, S06ExecutionPolicy::FaithfulElfReplay, telRep) == 0);
     CHECK(telRep.sumCurrentClobberWitnessed);
-    CHECK(smb.getReg(0x90u, 0x1Bu) == 0xA8u); // H06 clobber witnessed!
+    CHECK(smb.getReg(0x90u, 0x1Bu) == 0xAAu); // H06 clobber witnessed!
+
+    // D10-BUG-2 regression: explicit setPmicSumCurrent polarity (0=sum/enable, 1=individual/disable)
+    smb.setReg(0x90u, 0x1Au, 0xAAu);
+    smb.setReg(0x90u, 0x1Bu, 0x56u);
+    CHECK(setPmicSumCurrent(smb, 0x90u, true, S06ExecutionPolicy::SafeHardwareWrite) == 0);
+    CHECK(smb.getReg(0x90u, 0x1Bu) == 0x54u); // bit 1 cleared (sum enabled)
+    CHECK(setPmicSumCurrent(smb, 0x90u, false, S06ExecutionPolicy::SafeHardwareWrite) == 0);
+    CHECK(smb.getReg(0x90u, 0x1Bu) == 0x56u); // bit 1 set (individual rail)
+    CHECK(setPmicSumCurrent(smb, 0x90u, true, S06ExecutionPolicy::FaithfulElfReplay) == 0);
+    CHECK(smb.getReg(0x90u, 0x1Bu) == 0xA8u); // R1A(0xAA) & ~0x02 = 0xA8
+    CHECK(setPmicSumCurrent(smb, 0x90u, false, S06ExecutionPolicy::FaithfulElfReplay) == 0);
+    CHECK(smb.getReg(0x90u, 0x1Bu) == 0xAAu); // R1A(0xAA) | 0x02 = 0xAA
 
     // Voltage write preserves bit 0 and rejects out-of-range in Safe mode
     PmicSettings badCfg = set;
@@ -1103,6 +1120,38 @@ void testGroup3PmicAndEcPmic2() {
         CHECK(repMockReset.hardResetExecuted && bus.ioWrites.size() == 1u);
         CHECK(bus.ioWrites[0].port == 0x0CF9u && bus.ioWrites[0].width == 1 && bus.ioWrites[0].value == 0x0Eu);
 
+        // D10-BUG-3 regression: applyEcPmic2 MUST RMW EC Bank 1 0x73..0x77 preserving untouched bits:
+        //   0x73 keep [7:6] (0xC0); 0x74 keep bits 4,0 (0x11); 0x75..0x77 keep bit 0 (0x01).
+        {
+            MockEc rmwEc;
+            MockLowLevelBus rmwBus;
+            rmwEc.ram[0x0173u] = 0xC0u;
+            rmwEc.ram[0x0174u] = 0x11u;
+            rmwEc.ram[0x0175u] = 0x01u;
+            rmwEc.ram[0x0176u] = 0x01u;
+            rmwEc.ram[0x0177u] = 0x01u;
+            rmwEc.ram[0x0178u] = 0x03u;
+            EcPmic2ApplyRequest rmwReq;
+            rmwReq.slot = 2u;
+            rmwReq.fswAKhz = 1000u;
+            rmwReq.fswBKhz = 1250u;
+            rmwReq.fswCKhz = 1500u;
+            rmwReq.v18Mv = 1800u;
+            rmwReq.v10Mv = 1000u;
+            rmwReq.highVMode = false;
+            rmwReq.swaMv = 1100u;
+            rmwReq.swbMv = 1150u;
+            rmwReq.swcMv = 1800u;
+            rmwReq.ocpA = 4.0;
+            CHECK(applyEcPmic2(rmwEc, rmwBus, rmwReq, S06ExecutionPolicy::SafeHardwareWrite) == 0);
+            CHECK((rmwEc.ram[0x0173u] & 0xC0u) == 0xC0u);
+            CHECK((rmwEc.ram[0x0174u] & 0x11u) == 0x11u);
+            CHECK((rmwEc.ram[0x0175u] & 0x01u) == 0x01u);
+            CHECK((rmwEc.ram[0x0176u] & 0x01u) == 0x01u);
+            CHECK((rmwEc.ram[0x0177u] & 0x01u) == 0x01u);
+            CHECK((rmwEc.ram[0x0178u] & 0x03u) == 0x03u);
+        }
+
         // detectEcPmic2RenHack & clearEcPmic2VbootDone
         bool renDetected = false;
         CHECK(detectEcPmic2RenHack(ec, 4u, renDetected) == 0 && renDetected);
@@ -1196,7 +1245,7 @@ void testGroup4CkdAndRcd() {
     CHECK(rcdBus.ops.size() == 8u);
     CHECK(rcdBus.ops[0].cmd == 0x8Cu && rcdBus.ops[4].val == 0x44u && rcdBus.ops[7].cmd == 0x4Cu && rcdBus.ops[7].val == 0x11u);
 
-    // Exact 4W + 5R read framing
+    // Exact 4W + 5R read framing (D10-BUG-1: wire returns MSB-first [0x44, 0x33, 0x22, 0x11] -> out=[0x11, 0x22, 0x33, 0x44])
     rcdBus.ops.clear();
     std::array<std::uint8_t, 4> dwOut;
     CHECK(readRcdDword(rcdBus, 0xB0u, 0u, 0u, 0x10u, dwOut) == 0);
@@ -1204,7 +1253,10 @@ void testGroup4CkdAndRcd() {
     CHECK(rcdBus.ops[0].write && rcdBus.ops[0].cmd == 0x80u);
     CHECK(rcdBus.ops[3].write && rcdBus.ops[3].cmd == 0x40u);
     CHECK(!rcdBus.ops[4].write && rcdBus.ops[4].cmd == 0x80u);
-    CHECK(!rcdBus.ops[8].write && rcdBus.ops[8].cmd == 0x40u);
+    CHECK(!rcdBus.ops[5].write && rcdBus.ops[5].val == 0x44u);
+    CHECK(!rcdBus.ops[6].write && rcdBus.ops[6].val == 0x33u);
+    CHECK(!rcdBus.ops[7].write && rcdBus.ops[7].val == 0x22u);
+    CHECK(!rcdBus.ops[8].write && rcdBus.ops[8].cmd == 0x40u && rcdBus.ops[8].val == 0x11u);
     CHECK(dwOut[0] == 0x11u && dwOut[1] == 0x22u && dwOut[2] == 0x33u && dwOut[3] == 0x44u);
 
     // H14: empty/short payload rejected in SafeHardwareWrite; witnesses missing Stop 0x4C in Replay
@@ -1241,9 +1293,15 @@ void testGroup4CkdAndRcd() {
     CHECK(snapOut.chCommon[0] == snapIn.chCommon[0] && snapOut.chCommon[1] == snapIn.chCommon[1]);
     CHECK(snapOut.chPaged[0][5] == snapIn.chPaged[0][5] && snapOut.chPaged[1][5] == snapIn.chPaged[1][5]);
 
-    // executeRcdCommand is the sole path writing non-zero RW04
+    // executeRcdCommand is the sole path writing non-zero RW04, and RMW preserves RW05..RW07 without byte-swap
+    const std::uint8_t rw05Before = rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x05u)];
+    const std::uint8_t rw06Before = rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x06u)];
+    const std::uint8_t rw07Before = rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x07u)];
     CHECK(executeRcdCommand(rcdBus, 0xB0u, 0x55u) == 0);
     CHECK(rcdBus.rw04NonZeroSeen && rcdBus.lastRw04Written == 0x55u);
+    CHECK(rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x05u)] == rw05Before);
+    CHECK(rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x06u)] == rw06Before);
+    CHECK(rcdBus.mem[MockRcdSmbus::key(0u, 0u, 0x07u)] == rw07Before);
 
     // DFE Error Counter FIFO (PG0 RW31 |= 0x04 + 8xLE16 from PG2 RW60 per channel)
     rcdBus.dfeFifoActive = true;
@@ -1585,7 +1643,7 @@ void testGroup7RegistryActions() {
         const auto r = invoke("global", "s06-pmic-telemetry",
                               "{\"policy\":\"safe\",\"r1a\":170,\"r1b\":84,\"ren_hack\":true}");
         CHECK(fieldVal(r, "swa_mv") == "1750");
-        CHECK(fieldVal(r, "r1b_after") == "0x14");
+        CHECK(fieldVal(r, "r1b_after") == "0x16");
     }
 
     // 5. global / s06-pmic-apply (editable)
@@ -1708,7 +1766,7 @@ void testGroup8MutationVerification() {
         smb.setReg(0x90u, 0x1Bu, 0x54u);
         PmicTelemetry tel;
         if (readPmicTelemetry(smb, 0x90u, pol, tel) != 0) return false;
-        return smb.getReg(0x90u, 0x1Bu) == 0x14u;
+        return smb.getReg(0x90u, 0x1Bu) == 0x16u;
     };
     CHECK(!checkH06Guard(S06ExecutionPolicy::FaithfulElfReplay));
     CHECK(checkH06Guard(S06ExecutionPolicy::SafeHardwareWrite));

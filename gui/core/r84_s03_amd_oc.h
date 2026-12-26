@@ -189,8 +189,35 @@ struct PerfBiasMsrWrite {
 // "Strix Halo TDC VDD 0x38").
 std::vector<std::string> buildCpuFunctionsSmnCmdList(const std::vector<std::string> &rawList);
 
-// Tab 1: Per CCX OC R8 diffs (apply_3 PPT/TDC/EDC, apply_4 Strix Halo TDC 0x38,
-// apply_5 GPT CO 0x4c/0x4b, apply_7 Fmax guard, apply_19 0x56, pushButton_10 dynamic mem).
+// R8 75c193b7 lowered safety OC-mode entry VID from 1450 mV (0x5aa in 44598dc8)
+// to 1250 mV (0x4e2) in cpufunctions::on_apply_1_clicked (0x76d55a) &
+// cpufunctions::on_pushButton_2_clicked (0x76cd58).
+constexpr int kCpuFunctionsLegacyEntryOcVidMv = 1450; // 0x5aa (44598dc8)
+constexpr int kCpuFunctionsSafeEntryOcVidMv = 1250;   // 0x4e2 (75c193b7)
+
+// Tab 1: Per CCX OC R8 diffs:
+// - apply_3 (0x76ef90): isGpt -> smu_cmd2(0x58,1) + MP1(0x18,1); else f88 ? MP1(0x18,1) : smu_cmd2(0x25,1)
+// - apply_4 (0x76f140): PPT/TDC/EDC (*1000) + THM (unscaled) incl. Strix Halo TDC 0x38+0x39+0x3a & THM 0x37-only
+// - apply_5 (0x76fa10): GPT Curve Optimizer 0x4c/0x4b
+// - apply_7 (0x770370): VRM_PARENT::rd_ocp_warn() + GLOBAL_IS_SHIMADA dual-rail VRM_PARENT(0x781) IMax probe
+// - PBO Fmax offset override & pushButton_10 dynamic mem toggle.
+CpuFunctionsStatus applyPerCcxOcEnable3(const R8AmdPlatformContext &ctx,
+                                        R8AmdSmuTransport &smu);
+
+struct PerCcxOcLimitsRequest {
+    bool hasPpt = false;
+    std::uint32_t pptW = 0;   // scaled * 1000 -> mW
+    bool hasTdc = false;
+    std::uint32_t tdcA = 0;   // scaled * 1000 -> mA
+    bool hasEdc = false;
+    std::uint32_t edcA = 0;   // scaled * 1000 -> mA
+    bool hasThm = false;
+    std::uint32_t thmC = 0;   // unscaled degC
+};
+CpuFunctionsStatus applyPerCcxOcLimits(const R8AmdPlatformContext &ctx,
+                                       const PerCcxOcLimitsRequest &req,
+                                       R8AmdSmuTransport &smu);
+
 CpuFunctionsStatus applyPerCcxOcTdcThm(const R8AmdPlatformContext &ctx,
                                        bool isThmPath, std::uint32_t value,
                                        R8AmdSmuTransport &smu);
@@ -201,6 +228,29 @@ CpuFunctionsStatus applyPerCcxOcFmax(const R8AmdPlatformContext &ctx,
                                      std::uint32_t offsetMhz,
                                      R8AmdSmuTransport &smu);
 CpuFunctionsStatus toggleCpuFunctionsDynamicMem(bool &currentState, R8AmdSmuTransport &smu);
+
+// VRM_PARENT::rd_ocp_warn() (0x3d6040 -> vrm192c 0x781..0x784 @ 0x3d5b90 / vrm2206 0x89e @ 0x3d52a0)
+int readVrmOcpWarnAmps(std::uint16_t vrmType, std::uint8_t addr,
+                       R8SmbusI2cTransport &ecSmb, R8EcTransport *ec,
+                       double &ampsOut);
+
+struct PerCcxOcImaxWarnResult {
+    int error = 0;
+    bool vrmSupported = false;
+    bool dualRail = false;
+    std::string rail0Label;       // "OC Mode IMax Rail0" on TR5/Shimada dual-rail path
+    std::uint8_t rail0Addr = 0;   // probed 0x88 -> 0xac -> 0x84
+    std::uint8_t rail1Addr = 0;   // probed 0xa0 -> 0xb0 -> 0x90
+    double primaryWarnA = 0.0;
+    double rail0WarnA = 0.0;
+    double rail1WarnA = 0.0;
+    std::vector<std::string> appliedActions;
+};
+PerCcxOcImaxWarnResult readPerCcxOcImaxRailWarn(const R8AmdPlatformContext &ctx,
+                                                std::uint16_t detectedVrmType,
+                                                std::uint8_t primaryAddr,
+                                                R8SmbusI2cTransport &ecSmb,
+                                                R8EcTransport *ec = nullptr);
 
 // Tab 2: One Core Valid
 CpuFunctionsStatus applyOneCoreValid(int ccd, int ccx, int core, int freqMhz,
@@ -233,21 +283,27 @@ int parseCcxProfileLines(const std::vector<std::string> &lines, R84S03Mode mode,
                          std::array<int, 16> &outMhz);
 std::vector<std::string> serializeCcxProfileLines(const std::array<int, 16> &ccxMhz);
 
-// Tab 8: FCH CGPLL (3 backends: 0=FCH MMIO, 1=FD0 ClockGen, 2=EC-SMBus 0xd2:0x10)
+// Tab 8: FCH CGPLL (3 backends: 0=FCH MISC 0x10 LUT, 1=FD0 ClockGen 0xd2 page 1,
+// 2=EC-SMBus 0xd2:0x10 read + 12-bit EC RAM Bank 2 0xc3/0xc4 + 0xc0 strobe write)
+int readEcClkgenN(R8EcTransport &ec, int &nOut);
+int writeEcClkgenN(R8EcTransport &ec, int n,
+                   R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
 int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
                 R84S03Mode mode, double &mhzOut);
 CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double currentMhz,
                                 R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *ecSmb,
                                 R84S03Mode mode = R84S03Mode::SafeHardwareWrite);
 
-// Tab 9: PStates (MSR 0xC0010064..6B + MSR_HWCR 0xC0010015 bit 25 CpbDis)
+// Tab 9: PStates (MSR 0xC0010064..6B + MSR_HWCR 0xC0010015 bit 25 CpbDis;
+// Zen 5 isGranite || isShimada || isGpt uses 12-bit FID in bits [11:0] = MHz / 5)
 struct AmdPStateConfig {
     unsigned pstateIndex = 0; // 0..7 -> MSR 0xC0010064 + index
     bool enable = true;
-    std::uint8_t fid = 0x80;
+    std::uint16_t fid = 0x80; // 8-bit pre-Zen5 (25 MHz step) or 12-bit Zen5 (5 MHz step)
     std::uint8_t did = 8;
     std::uint8_t vid = 0x40;
     bool cpbEnable = true;
+    std::uint32_t targetFreqMhz = 0; // Optional: when >0, encodes MHz/5 (Zen5) or MHz/25 (pre-Zen5)
 };
 CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
                                   const AmdPStateConfig &cfg, R8LowLevelBus &bus);

@@ -58,6 +58,10 @@ TE_STUDIES = {'granite_' + name.replace('-', '_'): name
               for name in TE_WRAPPER['GRANITE_TE_MODULES']}
 FIRMWARE_STUDIES.update({study: (TE_WRAPPER['GRANITE_TE_MODULES'][name]['analysis_sha256'], ())
                          for study, name in TE_STUDIES.items()})
+R9_STUDIES_MOD = runpy.run_path(str(Path(__file__).resolve().with_name('r9_rea_studies.py')))
+R9_STUDY_NAMES = R9_STUDIES_MOD['R9_STUDY_NAMES']
+BINARY_PROFILE_NAMES = R9_STUDIES_MOD['BINARY_PROFILE_NAMES']
+DEFAULT_BINARY_PROFILE = R9_STUDIES_MOD['DEFAULT_BINARY_PROFILE']
 # Exact file offsets in the executable PT_LOAD of the hash-verified ELF.
 # These happen to equal ELF virtual addresses. Ghidra may relocate this PIE;
 # unqualified hexadecimal queries could select an unrelated function.
@@ -192,10 +196,33 @@ def main():
                         help='Required original TE identity for each derived analysis PE profile')
     parser.add_argument('--rea', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--study', choices=('baseline', 'arrays', 'monitors', 'percore', 'pbo_layout', 'pbo_semantics', 'pbo_limits', 'oc_frequency', 'oc_cores', 'pm_transport', 'curve_all', 'vf_sources', 'power_adjustment', 'board_panels', *FIRMWARE_STUDIES), default='baseline')
+    parser.add_argument('--binary-profile', choices=BINARY_PROFILE_NAMES, default=DEFAULT_BINARY_PROFILE,
+                        help='Pinned native ELF profile (legacy_44598dc8 default, or r8_75c193b7 for R9 studies)')
+    parser.add_argument('--expected-sha256',
+                        help='Optional pinned SHA-256 override for R9 native studies (defaults to binary-profile SHA)')
+    parser.add_argument('--study', choices=('baseline', 'arrays', 'monitors', 'percore', 'pbo_layout', 'pbo_semantics', 'pbo_limits', 'oc_frequency', 'oc_cores', 'pm_transport', 'curve_all', 'vf_sources', 'power_adjustment', 'board_panels', *R9_STUDY_NAMES, *FIRMWARE_STUDIES), default='baseline')
     args = parser.parse_args()
     binary, rea, output = args.binary.resolve(), args.rea.resolve(), args.output.resolve()
-    source_sha = FIRMWARE_STUDIES[args.study][0] if args.study in FIRMWARE_STUDIES else SOURCE_SHA
+    if args.study in FIRMWARE_STUDIES:
+        source_sha = FIRMWARE_STUDIES[args.study][0]
+        if args.binary_profile != DEFAULT_BINARY_PROFILE:
+            raise ValueError('Firmware study does not accept non-default --binary-profile')
+        if args.expected_sha256 and args.expected_sha256.strip().lower() != source_sha:
+            raise ValueError('Firmware study SHA-256 is pinned and cannot be overridden')
+    elif args.study in R9_STUDY_NAMES:
+        if args.expected_sha256 and args.binary_profile == DEFAULT_BINARY_PROFILE:
+            norm_sha = args.expected_sha256.strip().lower()
+            if norm_sha not in R9_STUDIES_MOD['R9_STUDY_BY_SHA']:
+                raise ValueError('Unpinned expected SHA-256 for R9 study')
+            source_sha = norm_sha
+        else:
+            source_sha = R9_STUDIES_MOD['resolve_binary_profile'](args.binary_profile, args.expected_sha256)
+    else:
+        source_sha = SOURCE_SHA
+        if args.binary_profile != DEFAULT_BINARY_PROFILE:
+            raise ValueError('Legacy native study requires default binary_profile legacy_44598dc8')
+        if args.expected_sha256 and args.expected_sha256.strip().lower() != source_sha:
+            raise ValueError('Legacy native study requires default pinned SOURCE_SHA')
     if hashlib.sha256(binary.read_bytes()).hexdigest() != source_sha:
         raise ValueError('Unexpected reference binary')
     derivation, te_procedures, te_addresses = None, None, {}
@@ -251,17 +278,24 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix='octool-rea-') as temporary:
         # Deliberately do not inherit GitHub credentials or the caller's configs.
-        env = {key: os.environ[key] for key in (
+        keep_keys = (
             'PATH', 'JAVA_HOME', 'GHIDRA_INSTALL_DIR', 'GHIDRA_HEADLESS_MAXMEM',
-            'REA_GHIDRA_STARTUP_TIMEOUT_MS', 'REA_GHIDRA_DISABLED_ANALYZERS') if key in os.environ}
+            'REA_GHIDRA_STARTUP_TIMEOUT_MS', 'REA_GHIDRA_DISABLED_ANALYZERS')
+        if os.name == 'nt':
+            keep_keys = keep_keys + ('SYSTEMROOT', 'COMSPEC', 'PATHEXT', 'WINDIR')
+        env = {key: os.environ[key] for key in keep_keys if key in os.environ}
         env.update(HOME=temporary, TMPDIR=temporary, LANG='C.UTF-8',
                    REA_ANALYSIS_PROVIDER='ghidra')
+        if os.name == 'nt':
+            env.update(USERPROFILE=temporary, TEMP=temporary, TMP=temporary)
         if seeds:
             env['REA_GHIDRA_SEED_FILE'] = seeds['path']
+        popen_kwargs = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            text=True, encoding='utf-8', env=env, cwd=temporary)
+        if os.name != 'nt':
+            popen_kwargs['start_new_session'] = True
         with (output / 'rea-stderr.log').open('w', encoding='utf-8') as errors:
-            proc = subprocess.Popen([node, str(rea), 'mcp'], stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE, stderr=errors, text=True, encoding='utf-8',
-                env=env, cwd=temporary, start_new_session=True)
+            proc = subprocess.Popen([node, str(rea), 'mcp'], stderr=errors, **popen_kwargs)
             inbox = queue.Queue()
 
             def receive():
@@ -330,19 +364,22 @@ def main():
                 call('open_binary', dict(path=str(binary), provider_id='ghidra'), 'open')
                 opened = True
                 resolved = []
-                procedures = {'baseline': PROCEDURES, 'arrays': ARRAY_PROCEDURES,
-                              'monitors': MONITOR_PROCEDURES, 'percore': PERCORE_PROCEDURES,
-                              'pbo_layout': PBO_LAYOUT_PROCEDURES,
-                              'pbo_semantics': PBO_SEMANTICS_PROCEDURES,
-                              'pbo_limits': PBO_LIMITS_PROCEDURES,
-                              'oc_frequency': OC_FREQUENCY_PROCEDURES,
-                              'oc_cores': OC_CORES_PROCEDURES,
-                              'pm_transport': PM_TRANSPORT_PROCEDURES,
-                              'curve_all': CURVE_ALL_PROCEDURES,
-                              'vf_sources': VF_SOURCES_PROCEDURES,
-                              'power_adjustment': POWER_ADJUSTMENT_PROCEDURES,
-                              'board_panels': BOARD_PANEL_PROCEDURES,
-                              **{key: value[1] for key, value in FIRMWARE_STUDIES.items()}}[args.study]
+                if args.study in R9_STUDY_NAMES:
+                    procedures = R9_STUDIES_MOD['resolve_r9_procedures'](args.study, source_sha)
+                else:
+                    procedures = {'baseline': PROCEDURES, 'arrays': ARRAY_PROCEDURES,
+                                  'monitors': MONITOR_PROCEDURES, 'percore': PERCORE_PROCEDURES,
+                                  'pbo_layout': PBO_LAYOUT_PROCEDURES,
+                                  'pbo_semantics': PBO_SEMANTICS_PROCEDURES,
+                                  'pbo_limits': PBO_LIMITS_PROCEDURES,
+                                  'oc_frequency': OC_FREQUENCY_PROCEDURES,
+                                  'oc_cores': OC_CORES_PROCEDURES,
+                                  'pm_transport': PM_TRANSPORT_PROCEDURES,
+                                  'curve_all': CURVE_ALL_PROCEDURES,
+                                  'vf_sources': VF_SOURCES_PROCEDURES,
+                                  'power_adjustment': POWER_ADJUSTMENT_PROCEDURES,
+                                  'board_panels': BOARD_PANEL_PROCEDURES,
+                                  **{key: value[1] for key, value in FIRMWARE_STUDIES.items()}}[args.study]
                 if te_procedures is not None:
                     procedures = te_procedures
                 for offset, name in procedures:
@@ -359,7 +396,7 @@ def main():
                         expected_name=name, function=function, evidence_id=pseudo['structuredContent']['evidence_id']))
                     save('resolved-functions', resolved)
                 call('procedure_callers', dict(procedure=resolved[0]['analysis_address']),
-                     'entry-callers' if args.study == 'percore' else 'pm-callers')
+                     'entry-callers' if (args.study == 'percore' or args.study in R9_STUDY_NAMES) else 'pm-callers')
             except Exception as error:
                 failure = error
             finally:
@@ -382,18 +419,24 @@ def main():
                     rea_version='6.7.0', ghidra_version='12.1.4', records=records,
                     startup_timeout_ms=startup_ms,
                     disabled_analyzers=env.get('REA_GHIDRA_DISABLED_ANALYZERS', ''),
-                    study=args.study, analysis_seeds=seeds,
-                    analysis_derivation=derivation,
+                    study=args.study, binary_profile=args.binary_profile,
+                    analysis_seeds=seeds, analysis_derivation=derivation,
                     error=None if failure is None else str(failure)))
                 proc.stdin.close()
                 try:
                     proc.wait(timeout=30)
                 except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, signal.SIGTERM)
+                    if os.name != 'nt':
+                        os.killpg(proc.pid, signal.SIGTERM)
+                    else:
+                        proc.terminate()
                     try:
                         proc.wait(timeout=15)
                     except subprocess.TimeoutExpired:
-                        os.killpg(proc.pid, signal.SIGKILL)
+                        if os.name != 'nt':
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        else:
+                            proc.kill()
                         proc.wait(timeout=10)
     if hashlib.sha256(binary.read_bytes()).hexdigest() != source_sha:
         raise ValueError('Reference changed during analysis')

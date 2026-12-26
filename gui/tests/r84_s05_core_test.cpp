@@ -4,6 +4,9 @@
 #include "bounded_json.h"
 
 #include <atomic>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -911,17 +914,76 @@ void testVfPointsAndDieSense() {
             assert(approxEq(v, expectedMohm[lvl - 1]));
         }
 
+        // D09-BUG-1: Verify exact ELF target_diesense::get_load_current (0x9db1c0)
+        // and target_diesense::get_cooler (0x9db280) math + .rodata tables.
+        {
+            const std::vector<double> wCustom = {10.0, 2.0, 5.0};
+            const std::vector<double> fHi = {20.0, 10.0};
+            assert(approxEq(s05ComputeDieSenseLoadCurrentA(fHi, wCustom),
+                            100.0 * 187.0 / 210.0, 1e-9));
+            const std::vector<double> fLo = {1.0, 1.0};
+            assert(approxEq(s05ComputeDieSenseLoadCurrentA(fLo, wCustom), 25.0, 1e-9));
+
+            // Default ELF 7-weight .rodata vector at 5500 MHz (8P+16E, HT=1, E=4300, cooler=125)
+            const std::vector<double> f5500 = {5500.0, 4300.0, 8.0, 16.0, 1.0, 125.0};
+            const double expected5500 =
+                (-240.890772 + 0.045332 * 5500.0 - 0.00433 * 4300.0 +
+                 11.791503 * 8.0 + 6.155881 * 16.0 + 31.694335 * 1.0 - 0.15 * 125.0) *
+                187.0 / 210.0;
+            assert(approxEq(s05ComputeDieSenseLoadCurrentA(f5500), expected5500, 1e-9));
+            // Low-frequency floor (< 35 A -> 25.0 A)
+            const std::vector<double> f1500 = {1500.0, 4300.0, 8.0, 16.0, 1.0, 125.0};
+            assert(approxEq(s05ComputeDieSenseLoadCurrentA(f1500), 25.0, 1e-9));
+
+            // Exact target_diesense::get_cooler (0x9db280) buckets + 5.0 bias
+            const std::vector<double> cFeatsHi = {12.0, 1.0, 80.0, 0.0, 280.0};
+            const double expectedCoolerHi =
+                194.5313446 + 12.0 * (-4.200904846) + 1.0 * (-1.1) +
+                80.0 * (-1.155860543) + 280.0 * 0.407579154 + 5.0;
+            assert(approxEq(s05ComputeDieSenseCoolerScore(cFeatsHi, 280.0), expectedCoolerHi, 1e-9));
+
+            const std::vector<double> cFeatsLo = {12.0, 1.0, 45.0, 0.0, 15.0};
+            const double expectedCoolerLo =
+                193.1213226 + 12.0 * (-3.695899248) + 1.0 * (-2.0) +
+                45.0 * (-1.217353821) + 15.0 * 0.689114153 + 5.0;
+            assert(approxEq(s05ComputeDieSenseCoolerScore(cFeatsLo, 15.0), expectedCoolerLo, 1e-9));
+
+            // Negative powerW falls back to col 0 per ELF 0x9db309 (xor r9d, r9d)
+            const std::vector<double> cFeatsNeg = {12.0, 1.0, 40.0, 0.0, 0.0};
+            const double expectedCoolerNeg =
+                194.5313446 + 12.0 * (-4.200904846) + 1.0 * (-1.1) +
+                40.0 * (-1.155860543) + 5.0;
+            assert(approxEq(s05ComputeDieSenseCoolerScore(cFeatsNeg, -5.0), expectedCoolerNeg, 1e-9));
+        }
+
         std::vector<VfPointEntry> pts;
-        pts.push_back(makeVfPoint(1, 40, 0, 40u));
+        pts.push_back(makeVfPoint(1, 15, 0, 15u));
         pts.push_back(makeVfPoint(2, 50, -10, 50u));
         pts.push_back(makeVfPoint(3, 55, 0, 55u));
         std::vector<DieSenseProposalRow> propLlc1;
         std::vector<DieSenseProposalRow> propLlc7;
         assert(s05ComputeDieSenseProposal(pts, 1, 0.5, 0.9, 2, 1300, propLlc1) == 0);
         assert(s05ComputeDieSenseProposal(pts, 7, 0.5, 0.9, 2, 1300, propLlc7) == 0);
+        // Low-ratio row hits 25.0 A floor; 55x row matches exact ELF dot-product (~174.165 A, not 125 A).
+        assert(approxEq(propLlc1[0].loadCurrentA, 25.0, 1e-9));
+        assert(approxEq(propLlc1[2].loadCurrentA,
+                        s05ComputeDieSenseLoadCurrentA({5500.0, 4300.0, 8.0, 16.0, 1.0, 125.0}), 1e-9));
         // LLC 1 (1.7 mOhm droop) requires higher VF offset than LLC 7 (0.24 mOhm droop) for same die-sense!
         assert(propLlc1[2].proposedOffsetMv > propLlc7[2].proposedOffsetMv);
         assert(propLlc1[0].proposedOffsetMv == 0 && propLlc1[1].proposedOffsetMv == -10);
+        // Model params with table-computed cooler score + explicit base VIDs
+        DieSenseModelParams coolerModel;
+        coolerModel.computeCoolerFromTable = true;
+        coolerModel.coolerPowerW = 280.0;
+        coolerModel.coolerTempC = 80.0;
+        coolerModel.baseVidsMv = {750.0, 1180.0, 1280.0};
+        std::vector<DieSenseProposalRow> propCooler;
+        assert(s05ComputeDieSenseProposal(pts, 4, 0.5, 0.98, 2, 1300, propCooler, &coolerModel) == 0);
+        const double computedCooler =
+            s05ComputeDieSenseCoolerScore({12.0, 1.0, 80.0, 0.0, 280.0}, 280.0);
+        assert(approxEq(propCooler[2].loadCurrentA,
+                        s05ComputeDieSenseLoadCurrentA({5500.0, 4300.0, 8.0, 16.0, 1.0, computedCooler}),
+                        1e-9));
         const std::string formatted = s05FormatProposedVfTable(propLlc1);
         assert(formatted.find("VF Point 3") != std::string::npos);
         assert(s05ComputeDieSenseProposal(pts, 9, 0.5, 0.9, 2, 1300, propLlc1) == -EINVAL);

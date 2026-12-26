@@ -239,6 +239,16 @@ public:
     static constexpr std::uint8_t kHwmBankReg = 0x4Eu;
     static constexpr std::uint16_t kDefaultHwmBase = 0x290u;
     static constexpr std::uint16_t kDefaultSmbBase = 0x0B00u;
+    // Exact Nuvoton SIO SMBus Bank-0 register map (nct_sio 0x948915 / SIO_SMB 0x4c4e80).
+    static constexpr std::uint8_t kSmbRegData0 = 0x00u;
+    static constexpr std::uint8_t kSmbRegData1OrLen = 0x01u;
+    static constexpr std::uint8_t kSmbRegProtocol = 0x02u;
+    static constexpr std::uint8_t kSmbRegCmd = 0x03u;
+    static constexpr std::uint8_t kSmbRegCtrl = 0x04u;
+    static constexpr std::uint8_t kSmbRegSlaveAddr = 0x05u;
+    static constexpr std::uint8_t kSmbRegErrStatus = 0x09u;
+    static constexpr std::uint8_t kSmbRegBusyStatus = 0x0Eu;
+    static constexpr std::uint8_t kSmbRegBankSelect = 0x0Fu;
 
     R84SioLowLevelTransport(R8LowLevelBus &bus,
                             R84S02bMode mode = R84S02bMode::SafeHardwareWrite,
@@ -266,6 +276,7 @@ private:
     int exitEf();
     int enterSmbEf();
     int selectSmbBank(std::uint8_t bank);
+    int startSmbAndWait();
     int waitSmbReady();
 
     R8LowLevelBus &bus_;
@@ -313,6 +324,7 @@ private:
 class R84SioSbRmiTransport : public IR84SbRmiTransport {
 public:
     static constexpr unsigned kMaxProcessCallRetries = 10u;
+    static constexpr unsigned kMaxMailboxPolls = 300u;
 
     R84SioSbRmiTransport(R8LowLevelBus &bus,
                          IR84SioTransport &sio,
@@ -332,6 +344,8 @@ public:
     int scanValidAddresses(std::vector<std::uint8_t> &addrsOut) override;
 
 private:
+    int selectBank(std::uint8_t bank);
+    int startAndWait();
     int waitReady();
 
     R8LowLevelBus &bus_;

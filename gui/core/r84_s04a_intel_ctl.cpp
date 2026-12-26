@@ -181,6 +181,60 @@ std::uint32_t encodeOcmbVoltageStep(double mv) {
     return static_cast<std::uint32_t>(std::floor(clamped + 0.5));
 }
 
+// Exact ELF cvttsd2si truncation used by set_max_voltage_limit (0x38db20) and
+// intel_ctl6::on_pushButton_clicked (0x62249b / 0x622785).
+std::uint32_t encodeOcmbVoltageStepTrunc(double mv) {
+    const double steps = mv / kOcmbVidScaleMv;
+    if (!std::isfinite(steps) || steps <= 0.0) return 0u;
+    if (steps >= 4095.0) return 4095u;
+    return static_cast<std::uint32_t>(static_cast<int>(steps));
+}
+
+std::uint32_t encodeOcmbVLimitTrunc(std::uint32_t mv) {
+    if (mv == 0u) return 0u;
+    const double steps = static_cast<double>(mv) / kOcmbVidScaleMv;
+    if (!std::isfinite(steps) || steps <= 0.0) return 0u;
+    if (steps >= static_cast<double>(0x00ffffffu)) return 0x00ffffffu;
+    return static_cast<std::uint32_t>(static_cast<int>(steps));
+}
+
+int perCoreOverrideEnable(R8LowLevelBus &bus, unsigned maxPolls);
+
+int writeOcmbNvlGlobalOffsetRaw(R8LowLevelBus &bus,
+                                std::uint32_t cmdEdx,
+                                int offsetMv,
+                                unsigned maxOcmbPolls) {
+    // Exact ELF set_percore_nvl_global_offset (0x3954e0 / 0x3956b0):
+    //   scaled = offsetMv * 0xfa000 (1024000); steps = scaled / 1000000
+    //   isNeg = (scaled <= -1000000) -> bit 31 set
+    //   eax = ((steps & 0x3ff) << 21) | (isNeg ? 0x80000000u : 0u)
+    //   On statusByte 0x04 or 0x12 while retrySteps > 0: step down by 10 (bounded).
+    const int rcEn = perCoreOverrideEnable(bus, maxOcmbPolls);
+    if (rcEn != 0) return rcEn;
+
+    const std::int64_t scaled = static_cast<std::int64_t>(offsetMv) * INT64_C(1024000);
+    int steps = static_cast<int>(scaled / INT64_C(1000000));
+    const bool isNeg = (scaled <= INT64_C(-1000000));
+    std::uint32_t eax = ((static_cast<std::uint32_t>(steps) & 0x3ffu) << 21) |
+                        (isNeg ? 0x80000000u : 0u);
+    int retrySteps = isNeg ? static_cast<int>(static_cast<std::uint32_t>(steps) & 0x3ffu) : steps;
+
+    R8OcmbMailbox mb(bus, maxOcmbPolls);
+    OcmbResult r = mb.transact(0u, cmdEdx, eax, true, true);
+    if (r.error != 0) return r.error;
+
+    for (unsigned attempt = 0u; attempt < 64u; ++attempt) {
+        if ((r.statusByte != 0x04u && r.statusByte != 0x12u) || retrySteps <= 0) {
+            break;
+        }
+        retrySteps -= 10;
+        eax = (eax & 0x801fffffu) | ((static_cast<std::uint32_t>(retrySteps) & 0x3ffu) << 21);
+        r = mb.transact(0u, cmdEdx, eax, true, true);
+        if (r.error != 0) return r.error;
+    }
+    return 0;
+}
+
 unsigned representativeCpuForCcd(const R8CoreTopology &topo, unsigned ccd) {
     for (std::size_t i = 0u; i < topo.ccdOfCore.size(); ++i) {
         if (topo.ccdOfCore[i] == ccd) return static_cast<unsigned>(i);
@@ -881,9 +935,11 @@ GranularMinusResult setGranularFrequencyMinus(R8LowLevelBus &bus,
 
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     const std::uint32_t physId = physIdForCore(topo, coreIdx);
+    // Exact ELF set_granular_frequency_minus (0x38cf80): always targets coreIdx via WrmsrTx/RdmsrTx.
+    const unsigned targetCpu = coreIdx;
     const OcmbResult rd = isNvl
-        ? mb.transactNvlCore(0u, physId, 0x80000026u, 0u, true, false)
-        : mb.transact(0u, 0x80000026u, 0u, true, false);
+        ? mb.transactNvlCore(targetCpu, physId, 0x80000026u, 0u, true, false)
+        : mb.transact(targetCpu, 0x80000026u, 0u, true, false);
     if (rd.error != 0) {
         res.error = rd.error;
         return res;
@@ -913,8 +969,8 @@ GranularMinusResult setGranularFrequencyMinus(R8LowLevelBus &bus,
 
     const bool waitAfterWrite = (mode == R84S04aMode::SafeHardwareWrite);
     const OcmbResult wr = isNvl
-        ? mb.transactNvlCore(0u, physId, 0x80000027u, wrEax, waitAfterWrite, false)
-        : mb.transact(0u, 0x80000027u, wrEax, waitAfterWrite, false);
+        ? mb.transactNvlCore(targetCpu, physId, 0x80000027u, wrEax, waitAfterWrite, false)
+        : mb.transact(targetCpu, 0x80000027u, wrEax, waitAfterWrite, false);
     if (wr.error != 0) {
         res.error = wr.error;
         return res;
@@ -999,16 +1055,18 @@ int wrRatio(R8LowLevelBus &bus,
             std::uint8_t ratio,
             bool isNvl,
             unsigned maxOcmbPolls) {
+    // Exact ELF wrratio (0x386060): OCMB 0x8000001c (GET) / 0x8000001d (SET) Per-Core Ratio Limit.
+    // On NVL: route via physId << 13 on CPU 0; on ARL/non-NVL: per-core WrmsrTx/RdmsrTx on coreIdx.
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     const std::uint32_t physId = physIdForCore(topo, coreIdx);
     const OcmbResult rd = isNvl
-        ? mb.transactNvlCore(0u, physId, 0x80000010u, 0u, true, false)
-        : mb.transact(0u, 0x80000010u, 0u, true, false);
+        ? mb.transactNvlCore(0u, physId, 0x8000001cu, 0u, true, true)
+        : mb.transact(coreIdx, 0x8000001cu, 0u, true, false);
     if (rd.error != 0) return rd.error;
     const std::uint32_t patched = (rd.data & ~0xffu) | static_cast<std::uint32_t>(ratio);
     const OcmbResult wr = isNvl
-        ? mb.transactNvlCore(0u, physId, 0x80000011u, patched, true, false)
-        : mb.transact(0u, 0x80000011u, patched, true, false);
+        ? mb.transactNvlCore(0u, physId, 0x8000001du, patched, true, true)
+        : mb.transact(coreIdx, 0x8000001du, patched, true, false);
     return wr.error;
 }
 
@@ -1018,20 +1076,39 @@ int rdFusedPcRatio(R8LowLevelBus &bus,
                    bool isNvl,
                    std::uint8_t &outRatio,
                    unsigned maxOcmbPolls) {
+    // Exact ELF rd_fused_pcratio (0x3858f0): OCMB 0x8000001c (GET) returning byte 1 (data >> 8) & 0xff.
+    // On NVL: route via physId << 13 on CPU 0; on ARL/non-NVL: per-core WrmsrTx/RdmsrTx on coreIdx.
     outRatio = 0u;
-    if (isNvl) {
-        R8OcmbMailbox mb(bus, maxOcmbPolls);
-        const std::uint32_t physId = physIdForCore(topo, coreIdx);
-        const OcmbResult rd = mb.transactNvlCore(0u, physId, 0x80000001u, 0u, true, false);
-        if (rd.error != 0) return rd.error;
-        outRatio = static_cast<std::uint8_t>(rd.data & 0xffu);
-        return 0;
-    }
-    std::uint64_t msr1ad = 0u;
-    const int rc = bus.msrRead(0u, 0x1adu, msr1ad);
-    if (rc != 0) return rc;
-    outRatio = static_cast<std::uint8_t>(msr1ad & 0xffu);
+    R8OcmbMailbox mb(bus, maxOcmbPolls);
+    const std::uint32_t physId = physIdForCore(topo, coreIdx);
+    const OcmbResult rd = isNvl
+        ? mb.transactNvlCore(0u, physId, 0x8000001cu, 0u, true, true)
+        : mb.transact(coreIdx, 0x8000001cu, 0u, true, false);
+    if (rd.error != 0) return rd.error;
+    outRatio = static_cast<std::uint8_t>((rd.data >> 8) & 0xffu);
     return 0;
+}
+
+int setPercoreNvlGlobalOffset(R8LowLevelBus &bus,
+                              const R8CoreTopology &topo,
+                              unsigned coreIdx,
+                              int offsetMv,
+                              unsigned maxOcmbPolls) {
+    const std::uint32_t physId = physIdForCore(topo, coreIdx);
+    const std::uint32_t cmd = 0x80000033u | ((physId & 0x1fffu) << 13);
+    return writeOcmbNvlGlobalOffsetRaw(bus, cmd, offsetMv, maxOcmbPolls);
+}
+
+int setPercoreNvlGlobalOffsetDomain(R8LowLevelBus &bus,
+                                    const R8CoreTopology &topo,
+                                    int offsetMv,
+                                    unsigned hwDomain,
+                                    unsigned ccd,
+                                    unsigned maxOcmbPolls) {
+    const unsigned repCore = representativeCpuForCcd(topo, ccd);
+    const std::uint32_t physId = physIdForCore(topo, repCore);
+    const std::uint32_t cmd = 0x80000033u | ((hwDomain & 0x1fu) << 8) | ((physId & 0x1fffu) << 13);
+    return writeOcmbNvlGlobalOffsetRaw(bus, cmd, offsetMv, maxOcmbPolls);
 }
 
 SetNguResult setNguRatio(R8LowLevelBus &bus,
@@ -1094,8 +1171,11 @@ SetNguResult setNguRatio(R8LowLevelBus &bus,
         return res;
     }
 
-    // ARL / non-NVL path: Rd_SAGV_CONFIG_POLICY_Tuner via MSR 0x607/0x608 -> patch byte1 & bit16 -> double MMIO write
-    int rc = bus.msrWrite(0u, 0x607u, 0x80000122ULL);
+    // ARL / non-NVL path: Rd_SAGV_CONFIG_POLICY_Tuner (0x38f520) sends PCode READ 0x80000022
+    // to MSR 0x607 + usleep(1000) + Rdmsr(0x608) -> patch byte1 & bit16 -> double MMIO write (0x80000122)
+    int rc = bus.msrWrite(0u, 0x607u, 0x80000022ULL);
+    if (rc != 0) { res.error = rc; return res; }
+    rc = bus.clock().delayUs(1000u);
     if (rc != 0) { res.error = rc; return res; }
     std::uint64_t sagv = 0u;
     rc = bus.msrRead(0u, 0x608u, sagv);
@@ -2087,29 +2167,110 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
     if (rc != 0) { st.error = rc; return st; }
 
     // Map 10 combo indices to OCMB domain nibble (bits[11:8]):
-    // 0->0 (IA P), 1->0 (IA E), 2->1 (GT), 3->2 (Ring), 4->3 (GT Media),
-    // 5->4 (SA), 6->5 (IA ATOM), 7->6 (MemSS), 8->7 (SAF), 9->8 (NPU)
+    // 0->0 (IA P-Core per-core), 1->0 (IA E-Core per-core), 2->1 (GT), 3->2 (Ring [CU0/CU1]),
+    // 4->3 (GT Media), 5->4 (SA), 6->5 (IA ATOM), 7->6 (MemSS), 8->7 (SAF), 9->8 (NPU)
     const std::uint32_t hwDomain = (domainIndex <= 1u) ? 0u : (domainIndex - 1u);
+    const int offsetMvInt = static_cast<int>(clampDouble(mv, -1000.0, 999.0));
     R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
-    const std::uint32_t getCmd = 0x80000010u | ((hwDomain & 0xfu) << 8);
-    const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, false);
-    if (rd.error != 0) { st.error = rd.error; return st; }
 
-    std::uint32_t eax = rd.data;
-    if (vmode == IntelVoltageMode::Offset) {
-        const double steps = clampDouble(mv / kOcmbVidScaleMv, -1024.0, 1023.0);
-        const int signedOff = static_cast<int>(steps >= 0.0 ? std::floor(steps + 0.5) : std::ceil(steps - 0.5));
-        eax = (eax & ~0xffe00000u) | (static_cast<std::uint32_t>(signedOff & 0x7ff) << 21);
-    } else {
-        const std::uint32_t vid = encodeOcmbVoltageStep(mv);
-        eax = (eax & ~0x000fff00u) | ((vid & 0xfffu) << 8);
+    // Helper for Manual/Adaptive OCMB 0x10/0x11 RMW with bounded status 0x04/0x12 -10 stepdown retry.
+    const auto applyOcmbVoltageRmw = [&](std::uint32_t getCmd,
+                                         std::uint32_t setCmd,
+                                         std::uint8_t zeroRatioFallback,
+                                         bool applyZeroFallback) -> int {
+        const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, true);
+        if (rd.error != 0) return rd.error;
+
+        int vid = static_cast<int>(encodeOcmbVoltageStepTrunc(mv));
+        std::uint32_t eax = (rd.data & 0xfff000ffu) |
+                            ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
         if (vmode == IntelVoltageMode::Manual) eax |= 0x100000u;
         else eax &= ~0x100000u;
-    }
+        if (applyZeroFallback && (eax & 0xffu) == 0u && zeroRatioFallback != 0u) {
+            eax |= static_cast<std::uint32_t>(zeroRatioFallback);
+        }
 
-    const std::uint32_t setCmd = 0x80000011u | ((hwDomain & 0xfu) << 8);
-    const OcmbResult wr = mb.transact(0u, setCmd, eax, true, false);
-    if (wr.error != 0) { st.error = wr.error; return st; }
+        OcmbResult wr = mb.transact(0u, setCmd, eax, true, true);
+        if (wr.error != 0) return wr.error;
+        for (unsigned attempt = 0u; attempt < 64u; ++attempt) {
+            if ((wr.statusByte != 0x04u && wr.statusByte != 0x12u) || vid <= 0) {
+                break;
+            }
+            vid -= 10;
+            if (vid < 0) vid = 0;
+            eax = (eax & 0xfff000ffu) | ((static_cast<std::uint32_t>(vid) & 0xfffu) << 8);
+            wr = mb.transact(0u, setCmd, eax, true, true);
+            if (wr.error != 0) return wr.error;
+        }
+        return 0;
+    };
+
+    if (domainIndex <= 1u) {
+        // Exact ELF intel_ctl6::on_pushButton_clicked (0x622190, Delta-46 #42):
+        // Per-core loop with R8 P-core/E-core filter (`0x622324` skips coreTypes[i]==1 for E-cores;
+        // `0x622689` skips coreTypes[i]==0 for P-cores), routing Offset via
+        // set_percore_nvl_global_offset (0x80000033) and Manual/Adaptive via per-core 0x80000010/11.
+        const bool isPcoreMode = (domainIndex == 0u);
+        unsigned appliedCount = 0u;
+        for (unsigned i = 0u; i < topo_.physicalCores; ++i) {
+            const std::uint8_t coreType = (i < topo_.coreTypes.size()) ? topo_.coreTypes[i] : 1u;
+            if (isPcoreMode) {
+                if (coreType == 0u) continue; // 0x622689: skip E-cores in P-core mode
+            } else {
+                if (coreType == 1u) continue; // 0x622324: skip P-cores in E-core mode
+            }
+
+            if (vmode == IntelVoltageMode::Offset) {
+                rc = setPercoreNvlGlobalOffset(*deps.bus, topo_, i, offsetMvInt, maxOcmbPolls_);
+                if (rc != 0) { st.error = rc; return st; }
+            } else {
+                const std::uint32_t physId = physIdForCore(topo_, i);
+                const std::uint32_t tileShift = (physId & 0x1fffu) << 13;
+                const std::uint8_t fbRatio =
+                    (i < topo_.fusedRatios.size() && topo_.fusedRatios[i] > 0)
+                        ? static_cast<std::uint8_t>(
+                              topo_.fusedRatios[i] < 255 ? (topo_.fusedRatios[i] + 1) : 255)
+                        : 0u;
+                rc = applyOcmbVoltageRmw(0x80000010u | tileShift,
+                                         0x80000011u | tileShift,
+                                         fbRatio, true);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+            ++appliedCount;
+        }
+        st.opsLog.push_back(std::string(isPcoreMode ? "apply_voltage_pcore_count="
+                                                    : "apply_voltage_ecore_count=") +
+                            std::to_string(appliedCount));
+    } else if (domainIndex == 3u) {
+        // Ring [CU0/CU1] (hwDomain = 2): per-CCD tile-routed offset (0x80000233) or 0x80000210/11 RMW.
+        const unsigned ccdLoops = (topo_.ccdCount > 1u) ? 2u : 1u;
+        for (unsigned ccd = 0u; ccd < ccdLoops; ++ccd) {
+            if (vmode == IntelVoltageMode::Offset) {
+                rc = setPercoreNvlGlobalOffsetDomain(*deps.bus, topo_, offsetMvInt, 2u, ccd, maxOcmbPolls_);
+                if (rc != 0) { st.error = rc; return st; }
+            } else {
+                const unsigned repCore = representativeCpuForCcd(topo_, ccd);
+                const std::uint32_t physId = physIdForCore(topo_, repCore);
+                const std::uint32_t tileShift = (physId & 0x1fffu) << 13;
+                rc = applyOcmbVoltageRmw(0x80000210u | tileShift,
+                                         0x80000211u | tileShift,
+                                         0u, false);
+                if (rc != 0) { st.error = rc; return st; }
+            }
+        }
+    } else {
+        // Other global domains (GT=1, GT Media=3, SA=4, IA ATOM=5, MemSS=6, Compute SAF=7, NPU=8).
+        if (vmode == IntelVoltageMode::Offset) {
+            rc = setPercoreNvlGlobalOffsetDomain(*deps.bus, topo_, offsetMvInt, hwDomain, 0u, maxOcmbPolls_);
+            if (rc != 0) { st.error = rc; return st; }
+        } else {
+            const std::uint32_t domShift = (hwDomain & 0xfu) << 8;
+            rc = applyOcmbVoltageRmw(0x80000010u | domShift,
+                                     0x80000011u | domShift,
+                                     0u, false);
+            if (rc != 0) { st.error = rc; return st; }
+        }
+    }
 
     st.opsLog.push_back("apply_voltage_domain=" + std::to_string(hwDomain));
     st.dialogShown = true;
@@ -2521,28 +2682,53 @@ S04aStatus IntelCtl6Controller::onApplyRing(const IntelCtl6Deps &deps,
         ratio = static_cast<int>(boardQtEditNumber(ringRatioText, false));
     }
 
-    // Q07: original ELF passes uninitialized stack dword into GET 0x80000210 & writes CCD1 unconditionally
-    const std::uint32_t getEax = (mode == R84S04aMode::SafeHardwareWrite) ? 0u : 0xdeadbeefu;
+    // Exact ELF intel_ctl6::on_pushButton_6_clicked (0x6251c0):
+    // Per-CCD tile-routed OCMB 0x80000210/11 RMW pairs (with 0x28a00 VID fallback when bits[19:8]==0)
+    // interleaved with NVL_MEM_CFG::set_ufs_min_max_ratio (MSR 0x620 on representative CCD CPU).
+    // Q07: original ELF passes uninitialized stack dword into CCD0 GET 0x80000210 & writes CCD1 unconditionally.
+    const std::uint32_t getEax0 = (mode == R84S04aMode::SafeHardwareWrite) ? 0u : 0xdeadbeefu;
     if (mode == R84S04aMode::FaithfulElfReplay) {
         st.addQuirk("Q07");
     }
 
-    R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
-    const OcmbResult rd = mb.transact(0u, 0x80000210u, getEax, true, false);
-    if (rd.error != 0) { st.error = rd.error; return st; }
-
-    const std::uint32_t next = (rd.data & ~0xffu) | static_cast<std::uint32_t>(ratio & 0xff);
-    const OcmbResult wr = mb.transact(0u, 0x80000211u, next, true, false);
-    if (wr.error != 0) { st.error = wr.error; return st; }
-
-    // Raw ELF NVL_MEM_CFG::set_ufs_min_max_ratio (0x24d580): per-CCD MSR 0x620 RMW
     const unsigned ratioU = static_cast<unsigned>(ratio & 0xff);
+    R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
+
+    // CCD 0: tile-routed 0x80000210/11 + set_ufs_min_max_ratio(ccd=0)
+    const unsigned cpu0 = representativeCpuForCcd(topo_, 0u);
+    const std::uint32_t physId0 = physIdForCore(topo_, cpu0);
+    const OcmbResult rd0 = mb.transactNvlCore(0u, physId0, 0x80000210u, getEax0, true, false);
+    if (rd0.error != 0) { st.error = rd0.error; return st; }
+
+    std::uint32_t next0 = rd0.data;
+    if ((next0 & 0x000fff00u) == 0u) {
+        next0 = (next0 & 0xfff000ffu) | 0x00028a00u;
+    }
+    next0 = (next0 & ~0xffu) | static_cast<std::uint32_t>(ratioU);
+    const OcmbResult wr0 = mb.transactNvlCore(0u, physId0, 0x80000211u, next0, true, false);
+    if (wr0.error != 0) { st.error = wr0.error; return st; }
+
     int rc = nvlSetUfsMinMaxRatio(*deps.bus, topo_, 0u, ratioU, ratioU);
     if (rc != 0) { st.error = rc; return st; }
     st.opsLog.push_back("ufs_ccd0=" + std::to_string(ratio));
 
+    // CCD 1: tile-routed 0x80000210/11 + set_ufs_min_max_ratio(ccd=1)
     if (topo_.ccdCount > 1u || mode == R84S04aMode::FaithfulElfReplay) {
         if (topo_.ccdCount <= 1u) st.addQuirk("Q07");
+        const unsigned cpu1 = representativeCpuForCcd(topo_, 1u);
+        const std::uint32_t physId1 = physIdForCore(topo_, cpu1);
+        const std::uint32_t getEax1 = (mode == R84S04aMode::SafeHardwareWrite) ? 0u : next0;
+        const OcmbResult rd1 = mb.transactNvlCore(0u, physId1, 0x80000210u, getEax1, true, false);
+        if (rd1.error != 0) { st.error = rd1.error; return st; }
+
+        std::uint32_t next1 = rd1.data;
+        if ((next1 & 0x000fff00u) == 0u) {
+            next1 = (next1 & 0xfff000ffu) | 0x00028a00u;
+        }
+        next1 = (next1 & ~0xffu) | static_cast<std::uint32_t>(ratioU);
+        const OcmbResult wr1 = mb.transactNvlCore(0u, physId1, 0x80000211u, next1, true, false);
+        if (wr1.error != 0) { st.error = wr1.error; return st; }
+
         rc = nvlSetUfsMinMaxRatio(*deps.bus, topo_, 1u, ratioU, ratioU);
         if (rc != 0) { st.error = rc; return st; }
         st.opsLog.push_back("ufs_ccd1=" + std::to_string(ratio));
@@ -3338,11 +3524,17 @@ S04aStatus IntelCtl3Controller::onApplyVLimits(R8LowLevelBus &bus,
     S04aStatus st;
     R8OcmbMailbox mb(bus, maxOcmbPolls_);
     // 7 ARL VLimit domains: 0=PCore, 1=GT, 2=Ring, 3=SA, 4=MemSS, 5=NGU, 6=ECore
+    // Exact ELF set_max_voltage_limit (0x38db20): OCMB 0x80000028 (GET) / 0x80000029 (SET)
+    // preserving upper byte [31:24] (old & 0xff000000u) and using cvttsd2si truncation.
     for (unsigned dom = 0u; dom < 7u; ++dom) {
-        const std::uint32_t encoded = encodeOcmbVoltageStep(static_cast<double>(vLimitsMv[dom]));
-        const std::uint32_t cmd = 0x8000001du | ((dom & 0xfu) << 8);
-        const OcmbResult r = mb.transact(0u, cmd, encoded, true, false);
-        if (r.error != 0) { st.error = r.error; return st; }
+        const std::uint32_t getCmd = 0x80000028u | ((dom & 0xffu) << 8);
+        const OcmbResult rd = mb.transact(0u, getCmd, 0u, true, false);
+        if (rd.error != 0) { st.error = rd.error; return st; }
+        const std::uint32_t encoded = encodeOcmbVLimitTrunc(vLimitsMv[dom]);
+        const std::uint32_t eax = (rd.data & 0xff000000u) | (encoded & 0x00ffffffu);
+        const std::uint32_t setCmd = 0x80000029u | ((dom & 0xffu) << 8);
+        const OcmbResult wr = mb.transact(0u, setCmd, eax, true, false);
+        if (wr.error != 0) { st.error = wr.error; return st; }
     }
     st.dialogShown = true;
     st.dialogTitle = "Write";

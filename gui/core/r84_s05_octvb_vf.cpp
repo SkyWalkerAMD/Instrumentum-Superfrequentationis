@@ -2504,10 +2504,120 @@ bool s05LookupLlcLoadlineMohm(int llcLevel, double &mohmOut) {
     }
 }
 
+double s05ComputeDieSenseLoadCurrentA(const std::vector<double> &features,
+                                      const std::vector<double> &weights) {
+    // Exact target_diesense::C2 (0x9dbdcd..0x9dbe14) 7-weight .rodata vector
+    // (0x1688a10..0x1688a3f + 0xbfc3333333333333 = -0.15)
+    static const double kDefaultWeights[7] = {
+        -240.890772, 0.045332, -0.00433, 11.791503, 6.155881, 31.694335, -0.15
+    };
+    const double *wPtr = weights.empty() ? kDefaultWeights : weights.data();
+    const std::size_t wCount = weights.empty() ? 7u : weights.size();
+
+    // Exact target_diesense::get_load_current (0x9db1c0..0x9db24e)
+    double sum = wPtr[0];
+    for (std::size_t i = 0u; i + 1u < wCount && i < features.size(); ++i) {
+        sum += features[i] * wPtr[i + 1u];
+    }
+    double currentA = (sum * 187.0) / 210.0;
+    if (currentA < 35.0) {
+        currentA = 25.0;
+    }
+    return currentA;
+}
+
+double s05ComputeDieSenseCoolerScore(const std::vector<double> &features,
+                                     double powerW) {
+    // Exact target_diesense::C2 (0x9dbe41..0x9dc2d5) 8x12 .rodata cooler table (0x1688a40..0x1688c6f)
+    static const double kLowerBounds[12] = {
+        390.0, 330.0, 270.0, 240.0, 210.0, 180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 0.0
+    };
+    static const double kIntercept[12] = {
+        194.5313446, 194.5313446, 194.5313446, 194.5313446,
+        216.5516083, 211.7115051, 218.0010559, 218.1623749,
+        216.2881287, 210.6356689, 202.0281311, 193.1213226
+    };
+    static const double kWeights[5][12] = {
+        {-4.200904846, -4.200904846, -4.200904846, -4.200904846,
+         -3.905636072, -4.28105545,  -4.415325165, -4.337329388,
+         -4.289204121, -4.110427856, -3.864483118, -3.695899248},
+        {-1.1, -1.1, -1.1, -1.1, -1.1, -1.1, -1.1, -1.2, -1.4, -1.6, -1.8, -2.0},
+        {-1.155860543, -1.155860543, -1.155860543, -1.155860543,
+         -1.08873105,  -1.116805553, -1.155038357, -1.183441997,
+         -1.220295668, -1.236310005, -1.22932148,  -1.217353821},
+        {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0},
+        {0.407579154, 0.407579154, 0.407579154, 0.407579154,
+         0.307599872, 0.379118413, 0.373381436, 0.412768364,
+         0.455826342, 0.539043069, 0.623564363, 0.689114153}
+    };
+
+    // Exact target_diesense::get_cooler (0x9db280..0x9db3bd)
+    std::size_t col = 0u;
+    bool matched = false;
+    for (std::size_t c = 0u; c < 12u; ++c) {
+        if (powerW >= kLowerBounds[c]) {
+            col = c;
+            matched = true;
+            break;
+        }
+    }
+    if (!matched) {
+        col = 0u;
+    }
+
+    double score = kIntercept[col];
+    for (std::size_t k = 0u; k < 5u && k < features.size(); ++k) {
+        score += features[k] * kWeights[k][col];
+    }
+    return score + 5.0;
+}
+
+static double interpolateFusedVfMv(double freqMhz,
+                                   const std::vector<std::pair<double, double>> &curve) {
+    // Matches target_diesense::C2 piecewise-linear interpolation (0x9dcb22..0x9dcb46).
+    static const std::pair<double, double> kDefaultAnchors[7] = {
+        {800.0, 680.0}, {3000.0, 880.0}, {4000.0, 1020.0}, {4500.0, 1100.0},
+        {5000.0, 1190.0}, {5500.0, 1295.0}, {6000.0, 1410.0}
+    };
+    const std::pair<double, double> *pts = curve.empty() ? kDefaultAnchors : curve.data();
+    const std::size_t n = curve.empty() ? 7u : curve.size();
+    if (n == 1u) {
+        return std::max(600.0, std::min(1600.0, pts[0].second));
+    }
+    if (freqMhz <= pts[0].first) {
+        return std::max(600.0, std::min(1600.0, pts[0].second));
+    }
+    if (freqMhz >= pts[n - 1u].first) {
+        const double x0 = pts[n - 2u].first;
+        const double y0 = pts[n - 2u].second;
+        const double x1 = pts[n - 1u].first;
+        const double y1 = pts[n - 1u].second;
+        const double span = x1 - x0;
+        const double v = (span == 0.0) ? y1 : (y0 + ((freqMhz - x0) / span) * (y1 - y0));
+        return std::max(600.0, std::min(1600.0, v));
+    }
+    std::size_t lo = 0u;
+    for (std::size_t i = 0u; i + 1u < n; ++i) {
+        if (freqMhz >= pts[i].first) {
+            lo = i;
+        } else {
+            break;
+        }
+    }
+    const double x0 = pts[lo].first;
+    const double y0 = pts[lo].second;
+    const double x1 = pts[lo + 1u].first;
+    const double y1 = pts[lo + 1u].second;
+    const double span = x1 - x0;
+    const double v = (span == 0.0) ? y0 : (y0 + ((freqMhz - x0) / span) * (y1 - y0));
+    return std::max(600.0, std::min(1600.0, v));
+}
+
 int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
                                int llcLevel, double acLlMohm, double dcLlMohm,
                                int selectedRow, int targetDieSenseMv,
-                               std::vector<DieSenseProposalRow> &out) {
+                               std::vector<DieSenseProposalRow> &out,
+                               const DieSenseModelParams *model) {
     out.clear();
     double vrmLlMohm = 0.0;
     if (currentPoints.empty() || !s05LookupLlcLoadlineMohm(llcLevel, vrmLlMohm)) return -EINVAL;
@@ -2516,16 +2626,56 @@ int s05ComputeDieSenseProposal(const std::vector<VfPointEntry> &currentPoints,
         acLlMohm < 0.0 || acLlMohm > 100.0 || dcLlMohm < 0.0 || dcLlMohm > 100.0) return -EINVAL;
     if (targetDieSenseMv < 400 || targetDieSenseMv > 2000) return -EINVAL;
 
+    const DieSenseModelParams cfg = model ? *model : DieSenseModelParams();
+    if (!std::isfinite(cfg.numPcores) || !std::isfinite(cfg.numEcores) ||
+        !std::isfinite(cfg.htEnabled) || !std::isfinite(cfg.ecoreFreqMhz) ||
+        !std::isfinite(cfg.coolerScore) || !std::isfinite(cfg.coolerPowerW) ||
+        !std::isfinite(cfg.coolerTempC) || !std::isfinite(cfg.coolerAuxFeat3)) {
+        return -EINVAL;
+    }
+    for (std::size_t wi = 0u; wi < cfg.loadCurrentWeights.size(); ++wi) {
+        if (!std::isfinite(cfg.loadCurrentWeights[wi])) return -EINVAL;
+    }
+
+    double effectiveCooler = cfg.coolerScore;
+    if (cfg.computeCoolerFromTable) {
+        // ELF target_diesense cooler feature vector (0x9defe0..0x9df0d2):
+        // { numPcores + 0.25 * numEcores, htEnabled, tempC, auxFeat3, powerW }
+        std::vector<double> coolerFeats(5u, 0.0);
+        coolerFeats[0] = cfg.numPcores + 0.25 * cfg.numEcores;
+        coolerFeats[1] = cfg.htEnabled;
+        coolerFeats[2] = cfg.coolerTempC;
+        coolerFeats[3] = cfg.coolerAuxFeat3;
+        coolerFeats[4] = cfg.coolerPowerW;
+        effectiveCooler = s05ComputeDieSenseCoolerScore(coolerFeats, cfg.coolerPowerW);
+    }
+
+    const double effectiveEcoreFreq = (cfg.numEcores > 0.0) ? cfg.ecoreFreqMhz : 0.0;
+
     out.reserve(currentPoints.size());
     for (std::size_t i = 0; i < currentPoints.size(); ++i) {
         const VfPointEntry &pt = currentPoints[i];
         if (pt.ratio < 0 || pt.ratio > 255) return -EINVAL;
         const double freqMhz = static_cast<double>(pt.ratio) * 100.0;
-        const double freqScale = std::max(0.1, freqMhz / 5500.0);
-        // Physical model anchored to target_diesense ctor constants (125 A @ 5500 MHz)
-        const double loadCurrentA = 125.0 * freqScale * freqScale;
+
+        // ELF target_diesense::get_load_current feature vector (0x9dd19a..0x9dd262):
+        // { pcoreFreqMhz, ecoreFreqMhz, activePcores, numEcores, htEnabled, coolerScore }
+        std::vector<double> loadFeats(6u, 0.0);
+        loadFeats[0] = freqMhz;
+        loadFeats[1] = effectiveEcoreFreq;
+        loadFeats[2] = cfg.numPcores;
+        loadFeats[3] = cfg.numEcores;
+        loadFeats[4] = cfg.htEnabled;
+        loadFeats[5] = effectiveCooler;
+
+        const double loadCurrentA = s05ComputeDieSenseLoadCurrentA(loadFeats, cfg.loadCurrentWeights);
         const double netLlDeltaMv = loadCurrentA * (acLlMohm - vrmLlMohm);
-        const double baseVidMv = std::max(600.0, std::min(1600.0, 700.0 + (freqMhz - 800.0) * 0.14));
+        double baseVidMv = 0.0;
+        if (i < cfg.baseVidsMv.size() && std::isfinite(cfg.baseVidsMv[i])) {
+            baseVidMv = std::max(600.0, std::min(1600.0, cfg.baseVidsMv[i]));
+        } else {
+            baseVidMv = interpolateFusedVfMv(freqMhz, cfg.fusedVfCurve);
+        }
 
         DieSenseProposalRow row;
         row.pointIndex = pt.pointIndex;

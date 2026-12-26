@@ -876,7 +876,8 @@ R8I3cSelectionKit::serializeTo0x98() const {
     writeLe64(&raw[0x6cu], slaveDefaultCapsQword);
     raw[0x74u] = slaveDefaultStaticAddr;
     writeLe16(&raw[0x7bu], slaveTimingWord);
-    writeLe32(&raw[0x7fu], slaveTimingDword);
+    // ELF MainWindow::on_actionI3C_Master_Slave_triggered (0x90801a): mov dword ptr [rax + 0x80], 0xa
+    writeLe32(&raw[0x80u], slaveTimingDword);
 
     const std::uint16_t mfgEncoded = static_cast<std::uint16_t>(
         ((pidMfgId & 0x7FFFu) << 1u) | (pidRandom ? 1u : 0u));
@@ -885,6 +886,12 @@ R8I3cSelectionKit::serializeTo0x98() const {
     const std::uint16_t instDesc = static_cast<std::uint16_t>(
         (pidInstanceId & 0x0Fu) | ((pidDescriptor & 0x0FFFu) << 4u));
     writeLe16(&raw[0x92u], instDesc);
+
+    // ELF i3c_select_wizard_slave_config_page::validatePage (0x5a05d2..0x5a05e7):
+    // mirror [+0x90..+0x93] -> [+0x88..+0x8b] and kit[0x00] (spikeFilter) -> kit[0x8e], kit[0x6b].
+    std::memcpy(&raw[0x88u], &raw[0x90u], 4u);
+    raw[0x8eu] = spikeFilter;
+    raw[0x6bu] = spikeFilter;
 
     raw[0x94u] = impersonateEn;
     raw[0x95u] = impersonateDynAddr;
@@ -920,7 +927,7 @@ R8I3cSelectionKit R8I3cSelectionKit::deserializeFrom0x98(
     k.slaveDefaultCapsQword = readLe64(&raw[0x6cu]);
     k.slaveDefaultStaticAddr = raw[0x74u];
     k.slaveTimingWord = readLe16(&raw[0x7bu]);
-    k.slaveTimingDword = readLe32(&raw[0x7fu]);
+    k.slaveTimingDword = readLe32(&raw[0x80u]);
 
     const std::uint16_t mfgEncoded = readLe16(&raw[0x8cu]);
     k.pidRandom = (mfgEncoded & 1u) != 0u;
@@ -1486,7 +1493,8 @@ int R8I3cMasterController::updateBus() {
     f.payload[6] = policyPacked;
     f.payload[7] = busChar_.bcr;
     f.payload[8] = static_cast<std::uint8_t>(busChar_.dcr & 0xFFu);
-    f.payload[9] = kit_.spikeFilter;
+    // Unicorn-verified ELF I3C_MASTER::update_bus (0x3b3870): mov byte ptr [rdi + 9], 0
+    f.payload[9] = 0x00u;
     const int rc = session_.sendFrame(encodeArbiFrame(f));
     return rc < 0 ? rc : 0;
 }

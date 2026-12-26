@@ -2,6 +2,9 @@
 #include "r84_s04b_xoc_pm_tools.h"
 #include "bounded_json.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -516,9 +519,11 @@ void testMainWindowLaunchGuards() {
 }
 
 void testSharedCodecsAndGranularHelper() {
-    // OCMB VID codec
+    // OCMB VID codec (D08-BUG-3: exact ELF cvttsd2si truncation matching Wr_IVR_L2/SA & set_max_voltage_limit)
     const std::uint32_t vid1200 = encodeOcmbVid(1200);
-    assert(vid1200 == 1229u);
+    assert(vid1200 == 1228u); // int(1200 / 0.9766129) = 1228 (0x4cc)
+    assert(encodeOcmbVid(1620) == 1658u); // int(1620 / 0.9766129) = 1658 (0x67a)
+    assert(encodeOcmbVid(1300) == 1331u); // int(1300 / 0.9766129) = 1331 (0x533)
     assert(std::abs(decodeOcmbVid(vid1200) - 1200) <= 1);
 
     // EC-SMBus 0x22:1 codec (1800 mV base, 10 mV/step, bit 7 negative)
@@ -1591,6 +1596,95 @@ void testExtendedStepAndBoundaryPaths() {
     assert(adl.loadProfile(store, "bad_adl.sav").error == -EINVAL);
 }
 
+void testDeepReaD08Regressions() {
+    MockBus bus;
+    MockVrm vrm;
+    MockMemCfg memCfg;
+
+    // 1. D08-BUG-1: ALL 3 percoreoverride_en sites MUST use OCMB 0x80000014 (GET) -> bit 3 (| 8u) -> 0x80000015 (SET)
+    //    and NEVER OCMB 0x80000018/19 bit 0!
+    auto assertSawPerCoreOverride14_15 = [](const std::vector<MsrWriteRecord> &ocmbWr,
+                                            std::uint32_t expectedSetData) {
+        bool sawGet14 = false;
+        bool sawSet15 = false;
+        bool sawBadSet19Bit0 = false;
+        for (std::size_t i = 0u; i < ocmbWr.size(); ++i) {
+            const std::uint32_t cmd = static_cast<std::uint32_t>(ocmbWr[i].value >> 32);
+            const std::uint32_t eax = static_cast<std::uint32_t>(ocmbWr[i].value & 0xffffffffu);
+            if (cmd == 0x80000014u && eax == 0u) sawGet14 = true;
+            if (cmd == 0x80000015u && eax == expectedSetData) sawSet15 = true;
+            if (cmd == 0x80000019u && eax == 1u) sawBadSet19Bit0 = true;
+        }
+        assert(sawGet14 && sawSet15 && !sawBadSet19Bit0);
+    };
+
+    // Site 1: GnrXocController::init
+    bus.resetTraces();
+    bus.ocmbByCmd.clear();
+    bus.ocmbByCmd[0x80000014u] = OcmbScriptReply(0u, 0u, 0x00000001u, false);
+    GnrXocController gnr;
+    assert(gnr.init(bus, vrm).error == 0);
+    assertSawPerCoreOverride14_15(bus.ocmbWrites, 0x00000009u); // 0x1 | 0x8 = 0x9
+
+    // Site 2: NvlXocController::init + D08-BUG-2 (writeMaxVoltageLimitDomain 0x80000028/29 preserving [31:24])
+    bus.resetTraces();
+    bus.ocmbByCmd.clear();
+    bus.ocmbByCmd[0x80000014u] = OcmbScriptReply(0u, 0u, 0x00000001u, false);
+    bus.ocmbByCmd[0x80000026u] = OcmbScriptReply(0u, 0u, 6u, false);
+    for (unsigned dom = 0u; dom <= 8u; ++dom) {
+        bus.ocmbByCmd[0x80000028u | (dom << 8)] = OcmbScriptReply(0u, 0u, 0xaa000055u, false);
+    }
+    NvlXocController nvl;
+    assert(nvl.init(bus, vrm, memCfg, 0x16).error == 0);
+    assertSawPerCoreOverride14_15(bus.ocmbWrites, 0x00000009u);
+    unsigned nvlVlimCount = 0u;
+    for (std::size_t i = 0u; i < bus.ocmbWrites.size(); ++i) {
+        const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+        const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+        if ((cmd & 0xffu) == 0x29u) {
+            // Exact ELF set_max_voltage_limit (0x38db20): preserves [31:24] = 0xaa, VID(1620mV) = 0x67a!
+            assert(eax == 0xaa00067au);
+            ++nvlVlimCount;
+        }
+        // NEVER write 1620mV VID to 0x80000015 (OC Misc Config)!
+        if ((cmd & 0xffu) == 0x15u) {
+            assert((eax & 0xfffu) != 0x67au && (eax & 0xfffu) != 0x67bu);
+        }
+    }
+    assert(nvlVlimCount == 9u); // domains 0..8
+
+    // Site 3: IntelHedtWindowTool::applyRatioSkew
+    bus.resetTraces();
+    bus.ocmbByCmd.clear();
+    bus.ocmbByCmd[0x80000014u] = OcmbScriptReply(0u, 0u, 0x00000001u, false);
+    std::vector<CoreDescriptor> cores(2);
+    cores[0].cpuIndex = 0u; cores[0].fusedVidMv = 1000.0;
+    cores[1].cpuIndex = 1u; cores[1].fusedVidMv = 1100.0;
+    assert(IntelHedtWindowTool::applyRatioSkew(bus, cores, 50u, 50).status.error == 0);
+    assertSawPerCoreOverride14_15(bus.ocmbWrites, 0x00000009u);
+
+    // 2. D08-BUG-2 on ArlXocController::init (domains 0..7)
+    bus.resetTraces();
+    bus.ocmbByCmd.clear();
+    bus.ocmbByCmd[0x80000026u] = OcmbScriptReply(0u, 0u, 6u, false);
+    for (unsigned dom = 0u; dom <= 7u; ++dom) {
+        bus.ocmbByCmd[0x80000028u | (dom << 8)] = OcmbScriptReply(0u, 0u, 0x55000099u, false);
+    }
+    ArlXocController arl;
+    assert(arl.init(bus, vrm).error == 0);
+    unsigned arlVlimCount = 0u;
+    for (std::size_t i = 0u; i < bus.ocmbWrites.size(); ++i) {
+        const std::uint32_t cmd = static_cast<std::uint32_t>(bus.ocmbWrites[i].value >> 32);
+        const std::uint32_t eax = static_cast<std::uint32_t>(bus.ocmbWrites[i].value & 0xffffffffu);
+        if ((cmd & 0xffu) == 0x29u) {
+            assert(eax == 0x5500067au);
+            ++arlVlimCount;
+        }
+        assert((cmd & 0xffu) != 0x15u);
+    }
+    assert(arlVlimCount == 8u); // domains 0..7
+}
+
 } // namespace
 
 int main() {
@@ -1605,7 +1699,8 @@ int main() {
     testPerfBiasToolsAllPresets();
     testHgsPerfMetricHedtFreqValidReportArcOc();
     testExtendedStepAndBoundaryPaths();
+    testDeepReaD08Regressions();
 
-    std::cout << "r84_s04b_core_test: 11 scenario groups passed (20 classes, 16 actions, Q01/Q02/Q04/Q08/Q09/Q11 verified)\n";
+    std::cout << "r84_s04b_core_test: 12 scenario groups passed (20 classes, 16 actions, Q01/Q02/Q04/Q08/Q09/Q11 + D08-BUG-1..3 verified)\n";
     return 0;
 }

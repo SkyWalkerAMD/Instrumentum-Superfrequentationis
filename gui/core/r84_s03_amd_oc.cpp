@@ -210,6 +210,95 @@ const std::array<std::uint8_t, 12> kPerCoreMailboxLut{{
     0x1e, 0x1f, 0x15, 0x16, 0x1d, 0x1e
 }};
 
+// RW_MMIO_AMD FCH MISC 0x10 [12:4] integer BCLK LUT (56 entries @ 0x1644190, 96..151 MHz)
+// Note: kFchBclkIntLut[idx] == 96 + (idx ^ 4)
+const std::array<int, 56> kFchBclkIntLut{{
+    100, 101, 102, 103,  96,  97,  98,  99,
+    108, 109, 110, 111, 104, 105, 106, 107,
+    116, 117, 118, 119, 112, 113, 114, 115,
+    124, 125, 126, 127, 120, 121, 122, 123,
+    132, 133, 134, 135, 128, 129, 130, 131,
+    140, 141, 142, 143, 136, 137, 138, 139,
+    148, 149, 150, 151, 144, 145, 146, 147
+}};
+
+// CSWTCH.1898 @ 0x16485e0: vrm192c/vrm2206::rd_ocp_warn ICCMAX scale LUT (indices 1..7)
+const std::array<double, 7> kVrmOcpWarnIccmaxLut{{
+    31.96, 63.937, 27.875, 255.0, 510.0, 1020.0, 2040.0
+}};
+
+int sendMp1Checked(R8AmdSmuTransport &smu, std::uint8_t cmd, std::uint32_t arg,
+                   CpuFunctionsStatus &st) {
+    const R8AmdSmuReply rep = smu.mp1SmuCmd(cmd, arg);
+    if (rep.transportError != 0) {
+        st.error = rep.transportError;
+        return st.error;
+    }
+    if (rep.smuStatus != 0x01u) {
+        st.error = -EIO;
+        st.dialogTitle = "Response";
+        st.dialogBody = "Failure : " + formatAmdSmuFailureCode(rep.smuStatus);
+        return st.error;
+    }
+    st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(cmd) + "," + std::to_string(arg) + ")");
+    return 0;
+}
+
+int sendBiosSmuChecked(R8AmdSmuTransport &smu, std::uint8_t cmd, std::uint64_t arg,
+                       CpuFunctionsStatus &st) {
+    const R8AmdSmuReply rep = smu.biosSmuCmd(cmd, arg);
+    if (rep.transportError != 0) {
+        st.error = rep.transportError;
+        return st.error;
+    }
+    if (rep.smuStatus != 0x01u) {
+        st.error = -EIO;
+        st.dialogTitle = "Response";
+        st.dialogBody = "Failure : " + formatAmdSmuFailureCode(rep.smuStatus);
+        return st.error;
+    }
+    st.appliedActions.push_back("smu_cmd2(" + formatHexU8(cmd) + "," + std::to_string(arg) + ")");
+    return 0;
+}
+
+// RW_MMIO_AMD::Wr_FCH_MISC (0x239c10) + CG1_cfg_update_req (0x239be0)
+int writeFchMiscField(R8LowLevelBus &bus, std::uint64_t regOff, std::uint32_t fieldVal,
+                      unsigned loBit, unsigned hiBit) {
+    static constexpr std::uint64_t kFchMiscBase = UINT64_C(0xfed80e00);
+    if (loBit > hiBit || hiBit >= 32u) return -EINVAL;
+    std::uint64_t cur = 0;
+    int rc = r8MmioRead(bus, kFchMiscBase, regOff, 4, cur);
+    if (rc != 0) return rc;
+
+    const unsigned width = (hiBit - loBit) + 1u;
+    const std::uint32_t fieldMask = (width == 32u) ? 0xffffffffu : ((1u << width) - 1u);
+    const std::uint32_t shiftedMask = fieldMask << loBit;
+    const std::uint32_t next =
+        (static_cast<std::uint32_t>(cur & UINT64_C(0xffffffff)) & ~shiftedMask) |
+        ((fieldVal & fieldMask) << loBit);
+    rc = r8MmioWrite(bus, kFchMiscBase, regOff, 4, next);
+    if (rc != 0) return rc;
+
+    // CG1_cfg_update_req(): set bit 30 of FCH MISC 0x40
+    std::uint64_t reg40 = 0;
+    rc = r8MmioRead(bus, kFchMiscBase, 0x40u, 4, reg40);
+    if (rc != 0) return rc;
+    const std::uint32_t next40 =
+        static_cast<std::uint32_t>(reg40 & UINT64_C(0xffffffff)) | 0x40000000u;
+    return r8MmioWrite(bus, kFchMiscBase, 0x40u, 4, next40);
+}
+
+std::uint32_t findFchBclkLutIndex(int mhzInt) {
+    // Exact RW_MMIO_AMD::calculate_bclk (0x239b90): clamp [96, 151], linear scan LUT
+    const int clamped = std::min(151, std::max(96, mhzInt));
+    for (std::size_t i = 0; i < kFchBclkIntLut.size(); ++i) {
+        if (kFchBclkIntLut[i] == clamped) {
+            return static_cast<std::uint32_t>(i);
+        }
+    }
+    return 0u;
+}
+
 // Helper to read a contiguous array of IEEE-754 binary32 words from PM table
 int readPmFloatBlock(R8LowLevelBus &bus, std::uint64_t pmPhysBase,
                      std::uint64_t startOffset, std::size_t count,
@@ -554,42 +643,136 @@ std::vector<std::string> buildCpuFunctionsSmnCmdList(const std::vector<std::stri
     return out;
 }
 
+CpuFunctionsStatus applyPerCcxOcEnable3(const R8AmdPlatformContext &ctx,
+                                        R8AmdSmuTransport &smu) {
+    // Exact cpufunctions::on_per_ccx_oc_apply_3_clicked (0x76ef90, Unicorn-verified 3/3):
+    //   isGpt (incl. Strix Halo) -> smu_cmd2(0x58, 1) + MP1_C2PMSG(0x18, 1)
+    //   else if isPhoenix (f88)  -> MP1_C2PMSG(0x18, 1)
+    //   else                     -> smu_cmd2(0x25, 1)
+    CpuFunctionsStatus st;
+    if (ctx.isGpt || ctx.isStrixHalo) {
+        if (sendBiosSmuChecked(smu, 0x58u, 1u, st) != 0) return st;
+        if (sendMp1Checked(smu, 0x18u, 1u, st) != 0) return st;
+    } else if (ctx.isPhoenix) {
+        if (sendMp1Checked(smu, 0x18u, 1u, st) != 0) return st;
+    } else {
+        if (sendBiosSmuChecked(smu, 0x25u, 1u, st) != 0) return st;
+    }
+    st.dialogTitle = "Status";
+    st.dialogBody = "Applied!";
+    return st;
+}
+
 CpuFunctionsStatus applyPerCcxOcTdcThm(const R8AmdPlatformContext &ctx,
                                        bool isThmPath, std::uint32_t value,
                                        R8AmdSmuTransport &smu) {
+    // Exact cpufunctions::on_per_ccx_oc_apply_4_clicked (0x76f140):
+    //   TDC (isThmPath == false): scaled by * 1000 (mA);
+    //     if isStrixHalo: MP1(0x38, val*1000) AND fall through (never return early!)
+    //     if isGpt || isStrixHalo || isPhoenix: MP1(0x39, val*1000) + MP1(0x3a, val*1000)
+    //     else: MP1((isRaphael || isGranite) ? 0x57 : 0x54, val*1000)
+    //   THM (isThmPath == true): unscaled (degC);
+    //     if isGpt || isStrixHalo || isPhoenix: ALWAYS MP1(0x37, val);
+    //       if !isStrixHalo: ALSO MP1(0x38, val)
+    //     else: MP1((isRaphael || isGranite) ? 0x59 : 0x56, val)
     CpuFunctionsStatus st;
-    if (ctx.isStrixHalo) {
-        if (isThmPath) {
-            // R8 on_per_ccx_oc_apply_4_clicked skips MP1 0x38 on THM path when Strix Halo
-            st.appliedActions.push_back("strix_halo_thm_skip_0x38");
+    const bool isGptOrPhoenix = ctx.isGpt || ctx.isStrixHalo || ctx.isPhoenix;
+    const bool isAm5 = ctx.isRaphael || ctx.isGranite;
+
+    if (!isThmPath) {
+        if (value > 0xffffffffu / 1000u) {
+            st.error = -ERANGE;
             return st;
         }
-        const R8AmdSmuReply rep = smu.mp1SmuCmd(0x38u, value);
-        if (rep.transportError != 0) {
-            st.error = rep.transportError;
+        const std::uint32_t scaled = value * 1000u;
+        if (ctx.isStrixHalo) {
+            if (sendMp1Checked(smu, 0x38u, scaled, st) != 0) return st;
+        }
+        if (isGptOrPhoenix) {
+            if (sendMp1Checked(smu, 0x39u, scaled, st) != 0) return st;
+            if (sendMp1Checked(smu, 0x3au, scaled, st) != 0) return st;
+        } else {
+            const std::uint8_t cmd = isAm5 ? 0x57u : 0x54u;
+            if (sendMp1Checked(smu, cmd, scaled, st) != 0) return st;
+        }
+        return st;
+    }
+
+    if (isGptOrPhoenix) {
+        if (sendMp1Checked(smu, 0x37u, value, st) != 0) return st;
+        if (!ctx.isStrixHalo) {
+            if (sendMp1Checked(smu, 0x38u, value, st) != 0) return st;
+        }
+    } else {
+        const std::uint8_t cmd = isAm5 ? 0x59u : 0x56u;
+        if (sendMp1Checked(smu, cmd, value, st) != 0) return st;
+    }
+    return st;
+}
+
+CpuFunctionsStatus applyPerCcxOcLimits(const R8AmdPlatformContext &ctx,
+                                       const PerCcxOcLimitsRequest &req,
+                                       R8AmdSmuTransport &smu) {
+    // Full 4-field PPT/TDC/EDC/THM handler matching on_per_ccx_oc_apply_4_clicked (0x76f140)
+    CpuFunctionsStatus st;
+    const bool isGptOrPhoenix = ctx.isGpt || ctx.isStrixHalo || ctx.isPhoenix;
+    const bool isAm5 = ctx.isRaphael || ctx.isGranite;
+
+    if (req.hasPpt) {
+        if (req.pptW > 0xffffffffu / 1000u) {
+            st.error = -ERANGE;
             return st;
         }
-        if (rep.smuStatus != 0x01u) {
-            st.error = -EIO;
-            st.dialogTitle = "Response";
-            st.dialogBody = "Failure : " + formatAmdSmuFailureCode(rep.smuStatus);
+        const std::uint32_t scaled = req.pptW * 1000u;
+        if (isGptOrPhoenix) {
+            for (std::uint8_t op = 0x31u; op <= 0x34u; ++op) {
+                if (sendMp1Checked(smu, op, scaled, st) != 0) return st;
+            }
+        } else {
+            if (sendMp1Checked(smu, isAm5 ? 0x56u : 0x53u, scaled, st) != 0) return st;
+        }
+    }
+
+    if (req.hasTdc) {
+        const CpuFunctionsStatus tdcSt = applyPerCcxOcTdcThm(ctx, false, req.tdcA, smu);
+        st.appliedActions.insert(st.appliedActions.end(),
+                                 tdcSt.appliedActions.begin(), tdcSt.appliedActions.end());
+        if (tdcSt.error != 0) {
+            st.error = tdcSt.error;
+            st.dialogTitle = tdcSt.dialogTitle;
+            st.dialogBody = tdcSt.dialogBody;
             return st;
         }
-        st.appliedActions.push_back("mp1_c2pmsg(0x38," + std::to_string(value) + ")");
-        return st;
     }
-    // Generic non-Strix Halo TDC/THM path via MP1 mailbox (0x37 THM / 0x38 TDC)
-    const std::uint8_t cmd = isThmPath ? 0x37u : 0x38u;
-    const R8AmdSmuReply rep = smu.mp1SmuCmd(cmd, value);
-    if (rep.transportError != 0) {
-        st.error = rep.transportError;
-        return st;
+
+    if (req.hasEdc) {
+        if (req.edcA > 0xffffffffu / 1000u) {
+            st.error = -ERANGE;
+            return st;
+        }
+        const std::uint32_t scaled = req.edcA * 1000u;
+        if (isGptOrPhoenix) {
+            if (sendMp1Checked(smu, 0x3au, scaled, st) != 0) return st;
+            if (sendMp1Checked(smu, 0x3bu, scaled, st) != 0) return st;
+        } else {
+            if (sendMp1Checked(smu, isAm5 ? 0x58u : 0x55u, scaled, st) != 0) return st;
+        }
     }
-    if (rep.smuStatus != 0x01u) {
-        st.error = -EIO;
-        return st;
+
+    if (req.hasThm) {
+        const CpuFunctionsStatus thmSt = applyPerCcxOcTdcThm(ctx, true, req.thmC, smu);
+        st.appliedActions.insert(st.appliedActions.end(),
+                                 thmSt.appliedActions.begin(), thmSt.appliedActions.end());
+        if (thmSt.error != 0) {
+            st.error = thmSt.error;
+            st.dialogTitle = thmSt.dialogTitle;
+            st.dialogBody = thmSt.dialogBody;
+            return st;
+        }
     }
-    st.appliedActions.push_back("mp1_c2pmsg(" + formatHexU8(cmd) + "," + std::to_string(value) + ")");
+
+    st.dialogTitle = "Status";
+    st.dialogBody = "Applied!";
     return st;
 }
 
@@ -624,9 +807,10 @@ CpuFunctionsStatus applyPerCcxOcCurveOpt(const R8AmdPlatformContext &ctx,
 CpuFunctionsStatus applyPerCcxOcFmax(const R8AmdPlatformContext &ctx,
                                      std::uint32_t offsetMhz,
                                      R8AmdSmuTransport &smu) {
+    // PBO Fmax override helper (preserved for API compatibility; note ELF
+    // on_per_ccx_oc_apply_7_clicked @ 0x770370 is readPerCcxOcImaxRailWarn).
     CpuFunctionsStatus st;
     if (ctx.isStrixHalo || ctx.isGpt) {
-        // R8 on_per_ccx_oc_apply_7_clicked guards Fmax override on Strix Halo / GPT
         if (offsetMhz > 2000u) {
             st.error = -EINVAL;
             return st;
@@ -638,6 +822,131 @@ CpuFunctionsStatus applyPerCcxOcFmax(const R8AmdPlatformContext &ctx,
         st.appliedActions.push_back("set_fmax(" + std::to_string(offsetMhz) + ")");
     }
     return st;
+}
+
+int readVrmOcpWarnAmps(std::uint16_t vrmType, std::uint8_t addr,
+                       R8SmbusI2cTransport &ecSmb, R8EcTransport *ec,
+                       double &ampsOut) {
+    ampsOut = 0.0;
+    const bool isVrm192c = (vrmType >= 0x781u && vrmType <= 0x784u);
+    const bool isVrm2206 = (vrmType == 0x89eu);
+    if (!isVrm192c && !isVrm2206) {
+        // Matches VRM_PARENT::rd_ocp_warn (0x3d6040): unsupported VRM types return 0.0
+        return 0;
+    }
+
+    int rc = 0;
+    bool ecStopped = false;
+    if (ec != nullptr) {
+        rc = ec->stopEc();
+        if (rc != 0) return rc;
+        ecStopped = true;
+    }
+
+    const std::uint8_t hiByte = isVrm2206 ? 0x21u : 0x00u;
+    const std::uint8_t regFd = 0xfdu;
+    const std::uint8_t scaleCmd[4] = {0x00u, 0x09u, 0x00u, hiByte};
+    const std::uint8_t warnCmd[4] = {0x00u, 0x28u, 0x00u, hiByte};
+    std::uint8_t scaleRx[4] = {0, 0, 0, 0};
+    std::uint8_t warnRx[4] = {0, 0, 0, 0};
+
+    // 1. Select page 0
+    rc = ecSmb.writeByte(addr, 0x00u, 0x00u);
+    // 2. Read ICCMAX scale config (0x00000900 / 0x21000900)
+    if (rc == 0) rc = ecSmb.writeBlock(addr, &regFd, 1u, scaleCmd, 4u);
+    if (rc == 0) rc = ecSmb.writeByte(addr, 0xfeu, 0x21u);
+    if (rc == 0) rc = ecSmb.readBlock(addr, &regFd, 1u, scaleRx, 4u);
+    // 3. Read raw OCP warning byte (0x00002800 / 0x21002800)
+    if (rc == 0) rc = ecSmb.writeBlock(addr, &regFd, 1u, warnCmd, 4u);
+    if (rc == 0) rc = ecSmb.writeByte(addr, 0xfeu, 0x21u);
+    if (rc == 0) rc = ecSmb.readBlock(addr, &regFd, 1u, warnRx, 4u);
+
+    if (rc == 0) {
+        // Exact vrm192c::rd_ocp_warn (0x3d5cd5..0x3d5ed2) & vrm2206::rd_ocp_warn (0x3d53df..0x3d551e)
+        const unsigned idx = static_cast<unsigned>((scaleRx[0] >> 3) & 0x07u);
+        const double iccmaxScale = (idx >= 1u && idx <= 7u)
+            ? kVrmOcpWarnIccmaxLut[idx - 1u]
+            : 512.0;
+        ampsOut = static_cast<double>(warnRx[0]) * 4.0 * iccmaxScale * 0.001953125;
+    }
+
+    if (ecStopped) {
+        const int startRc = ec->startEc();
+        if (rc == 0 && startRc != 0) rc = startRc;
+    }
+    return rc;
+}
+
+PerCcxOcImaxWarnResult readPerCcxOcImaxRailWarn(const R8AmdPlatformContext &ctx,
+                                                std::uint16_t detectedVrmType,
+                                                std::uint8_t primaryAddr,
+                                                R8SmbusI2cTransport &ecSmb,
+                                                R8EcTransport *ec) {
+    // Exact cpufunctions::on_per_ccx_oc_apply_7_clicked (0x770370..0x77068d):
+    //   1. checkvrm() == 0 -> return early
+    //   2. primary VRM_PARENT::rd_ocp_warn() == 0.0 -> return early
+    //   3. if (isTr5 || isShimada): set "OC Mode IMax Rail0", probe EC-SMBus
+    //      Rail0 (0x88 -> 0xac -> 0x84) & Rail1 (0xa0 -> 0xb0 -> 0x90) via VRM_PARENT(0x781)
+    //   4. else: populate single rail from primary VRM warning
+    PerCcxOcImaxWarnResult res;
+    if (detectedVrmType == 0u) {
+        res.vrmSupported = false;
+        return res;
+    }
+    res.vrmSupported = true;
+
+    double primaryA = 0.0;
+    int rc = readVrmOcpWarnAmps(detectedVrmType, primaryAddr, ecSmb, ec, primaryA);
+    if (rc != 0) {
+        res.error = rc;
+        return res;
+    }
+    res.primaryWarnA = primaryA;
+    res.appliedActions.push_back("vrm_rd_ocp_warn(" + formatHexU8(primaryAddr) + ")");
+    if (primaryA == 0.0) {
+        return res;
+    }
+
+    if (ctx.isTr5 || ctx.isShimada) {
+        res.dualRail = true;
+        res.rail0Label = "OC Mode IMax Rail0";
+
+        // Rail 0 probe: 0x88 -> 0xac -> fallback 0x84 (0x77046f..0x770635)
+        if (ecSmb.probeAddress(0x88u) == R8BusProbeStatus::Hit) {
+            res.rail0Addr = 0x88u;
+        } else if (ecSmb.probeAddress(0xacu) == R8BusProbeStatus::Hit) {
+            res.rail0Addr = 0xacu;
+        } else {
+            res.rail0Addr = 0x84u;
+        }
+        rc = readVrmOcpWarnAmps(0x781u, res.rail0Addr, ecSmb, ec, res.rail0WarnA);
+        if (rc != 0) {
+            res.error = rc;
+            return res;
+        }
+        res.appliedActions.push_back("vrm192c_rail0(" + formatHexU8(res.rail0Addr) + ")");
+
+        // Rail 1 probe: 0xa0 -> 0xb0 -> fallback 0x90 (0x7704f1..0x77064d)
+        if (ecSmb.probeAddress(0xa0u) == R8BusProbeStatus::Hit) {
+            res.rail1Addr = 0xa0u;
+        } else if (ecSmb.probeAddress(0xb0u) == R8BusProbeStatus::Hit) {
+            res.rail1Addr = 0xb0u;
+        } else {
+            res.rail1Addr = 0x90u;
+        }
+        rc = readVrmOcpWarnAmps(0x781u, res.rail1Addr, ecSmb, ec, res.rail1WarnA);
+        if (rc != 0) {
+            res.error = rc;
+            return res;
+        }
+        res.appliedActions.push_back("vrm192c_rail1(" + formatHexU8(res.rail1Addr) + ")");
+        return res;
+    }
+
+    res.dualRail = false;
+    res.rail0Addr = primaryAddr;
+    res.rail0WarnA = primaryA;
+    return res;
 }
 
 CpuFunctionsStatus toggleCpuFunctionsDynamicMem(bool &currentState, R8AmdSmuTransport &smu) {
@@ -1201,11 +1510,26 @@ CpuFunctionsStatus applyQuadrantSkewRatios(const std::array<int, 4> &quadrantMhz
         st.error = -EINVAL;
         return st;
     }
+    // Exact R8 cpufunctions::on_pushButton_2_clicked (0x76cd53..0x76cd5d):
+    // enableocmode() + Wr_ocvid(0x4e2 = 1250 mV; lowered from 1450 mV / 0x5aa in 44598dc8)
+    int rc = smu.setOcMode(true);
+    if (rc != 0) {
+        st.error = rc;
+        return st;
+    }
+    st.appliedActions.push_back("enableocmode");
+    rc = smu.setOcVidMv(kCpuFunctionsSafeEntryOcVidMv);
+    if (rc != 0) {
+        st.error = rc;
+        return st;
+    }
+    st.appliedActions.push_back("Wr_ocvid(1250)");
+
     const unsigned perQuad = (ccxCount + 3u) / 4u;
     for (unsigned ccx = 0; ccx < ccxCount; ++ccx) {
         const std::size_t q = std::min<std::size_t>(3u, static_cast<std::size_t>(ccx / perQuad));
         if (quadrantMhz[q] <= 0) continue;
-        const int rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), quadrantMhz[q]);
+        rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), quadrantMhz[q]);
         if (rc != 0) {
             st.error = rc;
             return st;
@@ -1218,17 +1542,36 @@ CpuFunctionsStatus applyQuadrantSkewRatios(const std::array<int, 4> &quadrantMhz
 CpuFunctionsStatus applyCcxProfile(const std::array<int, 16> &ccxMhz,
                                    R8AmdSmuTransport &smu, R84S03Mode mode) {
     CpuFunctionsStatus st;
-    for (int ccx = 0; ccx < 16; ++ccx) {
-        const int mhz = ccxMhz[static_cast<std::size_t>(ccx)];
-        if (mhz < 0) {
-            if (mode == R84S03Mode::SafeHardwareWrite) {
+    if (mode == R84S03Mode::SafeHardwareWrite) {
+        for (int ccx = 0; ccx < 16; ++ccx) {
+            if (ccxMhz[static_cast<std::size_t>(ccx)] < 0) {
                 st.error = -EINVAL;
                 return st;
             }
+        }
+    }
+    // Exact R8 cpufunctions::on_apply_1_clicked (0x76d555..0x76d55f):
+    // enableocmode() + Wr_ocvid(0x4e2 = 1250 mV; lowered from 1450 mV / 0x5aa in 44598dc8)
+    int rc = smu.setOcMode(true);
+    if (rc != 0) {
+        st.error = rc;
+        return st;
+    }
+    st.appliedActions.push_back("enableocmode");
+    rc = smu.setOcVidMv(kCpuFunctionsSafeEntryOcVidMv);
+    if (rc != 0) {
+        st.error = rc;
+        return st;
+    }
+    st.appliedActions.push_back("Wr_ocvid(1250)");
+
+    for (int ccx = 0; ccx < 16; ++ccx) {
+        const int mhz = ccxMhz[static_cast<std::size_t>(ccx)];
+        if (mhz < 0) {
             continue;
         }
         if (mhz > 0) {
-            const int rc = smu.setPerCcxFreqMhz(ccx, mhz);
+            rc = smu.setPerCcxFreqMhz(ccx, mhz);
             if (rc != 0) {
                 st.error = rc;
                 return st;
@@ -1238,7 +1581,7 @@ CpuFunctionsStatus applyCcxProfile(const std::array<int, 16> &ccxMhz,
         // Legacy quirk cpufunctions_ccx0_double_write (0x76d530):
         // calls per_ccx_freq(0, cx0) a SECOND time between CCX6 and CCX7!
         if (mode == R84S03Mode::FaithfulElfReplay && ccx == 6 && ccxMhz[0] > 0) {
-            const int rc = smu.setPerCcxFreqMhz(0, ccxMhz[0]);
+            rc = smu.setPerCcxFreqMhz(0, ccxMhz[0]);
             if (rc != 0) {
                 st.error = rc;
                 return st;
@@ -1279,27 +1622,90 @@ std::vector<std::string> serializeCcxProfileLines(const std::array<int, 16> &ccx
     return out;
 }
 
+int readEcClkgenN(R8EcTransport &ec, int &nOut) {
+    // Exact rd_ec_clkgen_n (0x3b01c0): 12-bit EC RAM Bank 2 (0xc3 & 0x0f) << 8 | 0xc4
+    nOut = 0;
+    std::uint8_t hi = 0;
+    std::uint8_t lo = 0;
+    int rc = ec.readEcRamByte(2u, 0xc3u, hi);
+    if (rc != 0) return rc;
+    rc = ec.readEcRamByte(2u, 0xc4u, lo);
+    if (rc != 0) return rc;
+    nOut = ((static_cast<int>(hi) & 0x0f) << 8) | static_cast<int>(lo);
+    return 0;
+}
+
+int writeEcClkgenN(R8EcTransport &ec, int n, R84S03Mode mode) {
+    // Exact wr_ec_clkgen_n (0x3b0250): RMW EC[2,0xc3] preserving upper nibble & 0xf0,
+    // then write EC[2,0xc4] TWICE (0x3b02bc + 0x3b02d1).
+    if (mode == R84S03Mode::SafeHardwareWrite && (n < 0 || n > 4095)) {
+        return -ERANGE;
+    }
+    std::uint8_t hiOld = 0;
+    int rc = ec.readEcRamByte(2u, 0xc3u, hiOld);
+    if (rc != 0) return rc;
+    const std::uint8_t hiNew = static_cast<std::uint8_t>(
+        (hiOld & 0xf0u) | (static_cast<unsigned>(n >> 8) & 0x0fu));
+    const std::uint8_t loNew = static_cast<std::uint8_t>(n & 0xff);
+    rc = ec.writeEcRamByte(2u, 0xc3u, hiNew);
+    if (rc != 0) return rc;
+    rc = ec.writeEcRamByte(2u, 0xc4u, loNew);
+    if (rc != 0) return rc;
+    return ec.writeEcRamByte(2u, 0xc4u, loNew);
+}
+
 int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
                 R84S03Mode mode, double &mhzOut) {
     mhzOut = 0.0;
     if (backendMode == 0) {
-        // Internal FCH CGPLL MMIO @ 0xfed80e10 (scaled x100 in mockable MMIO word)
+        // Exact RW_MMIO_AMD::get_bclk (0x23a970):
+        // FCH MISC 0x10 [12:4] -> 56-entry LUT (96..151 MHz, OOB -> 151.0)
+        //              + [28:25] * 0.0625 MHz
         std::uint64_t raw = 0;
         const int rc = r8MmioRead(bus, UINT64_C(0xfed80e00), 0x10u, 4, raw);
         if (rc != 0) return rc;
-        mhzOut = static_cast<double>(raw & UINT64_C(0xffff)) / 100.0;
+        const std::uint32_t reg = static_cast<std::uint32_t>(raw & UINT64_C(0xffffffff));
+        const std::uint32_t idx = (reg >> 4) & 0x1ffu;
+        const std::uint32_t fracCode = (reg >> 25) & 0x0fu;
+        const double baseMhz = (idx < kFchBclkIntLut.size())
+            ? static_cast<double>(kFchBclkIntLut[idx])
+            : 151.0;
+        mhzOut = baseMhz + static_cast<double>(fracCode) * 0.0625;
         return 0;
     }
     if (backendMode == 1) {
-        // Direct FD0 ClockGen via MMIO scratch
-        std::uint64_t raw = 0;
-        const int rc = r8MmioRead(bus, UINT64_C(0xfed80e00), 0x14u, 4, raw);
+        // Exact rd_cg_bclk_fd0 (0x3affc0, called by refresh_bclk @ 0x7732a0):
+        // EC-SMBus 0xd2 page 0xfd=1, bytes 0xe7..0xe4 (28-bit frac) & 0xe0 (int div)
+        // freq = 10000.0 / (b_e0 + frac32 / 2^28)
+        if (!ecSmb) return -ENODEV;
+        int rc = ecSmb->writeByte(0xd2u, 0xfdu, 0x01u);
         if (rc != 0) return rc;
-        mhzOut = static_cast<double>(raw & UINT64_C(0xffff)) / 100.0;
+        std::uint8_t b7 = 0, b6 = 0, b5 = 0, b4 = 0, b0 = 0;
+        rc = ecSmb->readByte(0xd2u, 0xe7u, b7);
+        if (rc == 0) rc = ecSmb->readByte(0xd2u, 0xe6u, b6);
+        if (rc == 0) rc = ecSmb->readByte(0xd2u, 0xe5u, b5);
+        if (rc == 0) rc = ecSmb->readByte(0xd2u, 0xe4u, b4);
+        if (rc == 0) rc = ecSmb->readByte(0xd2u, 0xe0u, b0);
+        if (rc != 0) return rc;
+        const std::uint64_t frac32 =
+            (static_cast<std::uint64_t>(b7) << 24) |
+            (static_cast<std::uint64_t>(b6) << 16) |
+            (static_cast<std::uint64_t>(b5) << 8) |
+            static_cast<std::uint64_t>(b4);
+        const double divTotal = static_cast<double>(b0) +
+                                (static_cast<double>(frac32) * 3.7252902984619140625e-9);
+        if (divTotal <= 0.0) {
+            if (mode == R84S03Mode::SafeHardwareWrite) return -EINVAL;
+            mhzOut = 0.0;
+            return -EDOM;
+        }
+        mhzOut = 10000.0 / divTotal;
         return 0;
     }
     if (backendMode == 2) {
-        // EC-SMBus External ClockGen: Rd_ECSMB_Block(0xd2, 0x10, 2)
+        // Exact cpufunctions::refresh_bclk (0x77310c..0x773190):
+        // Rd_ECSMB_Block(0xd2, 0x10, 2); div = buf[0] & 0x1f;
+        // num = ((buf[0] >> 6) << 8) | ((buf[1] & 0x3f) << 2)  [0x773162: and dh, 0xfc]
         if (!ecSmb) return -ENODEV;
         const std::uint8_t cmd = 0x10u;
         std::uint8_t buf[2] = {0, 0};
@@ -1312,7 +1718,7 @@ int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
             return -EDOM;
         }
         const unsigned num = (static_cast<unsigned>(buf[0] >> 6) << 8) |
-                             (static_cast<unsigned>(buf[1]) << 2);
+                             ((static_cast<unsigned>(buf[1]) & 0x3fu) << 2);
         mhzOut = static_cast<double>(num) / static_cast<double>(div);
         return 0;
     }
@@ -1331,21 +1737,79 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
         }
     }
     if (backendMode == 0) {
-        const std::uint64_t encoded = static_cast<std::uint64_t>(std::floor(targetMhz * 100.0 + 0.5));
-        st.error = r8MmioWrite(bus, UINT64_C(0xfed80e00), 0x10u, 4, encoded);
+        // Exact RW_MMIO_AMD::set_bclk (0x23a930):
+        //   disable_SSC() -> Wr_FCH_MISC(0x08, 0, 0, 0)
+        //   CG1_FBDIV_LoadEn() -> Wr_FCH_MISC(0x40, 1, 25, 25)
+        //   CG1PLL_fcw0_int_Override(targetMhz):
+        //     Wr_FCH_MISC(0x10, lutIdx, 4, 12)
+        //     Wr_FCH_MISC(0x10, fracCode, 25, 28)
+        int rc = writeFchMiscField(bus, 0x08u, 0u, 0u, 0u);
+        if (rc == 0) rc = writeFchMiscField(bus, 0x40u, 1u, 25u, 25u);
+        const int intPart = static_cast<int>(targetMhz);
+        const std::uint32_t lutIdx = findFchBclkLutIndex(intPart);
+        if (rc == 0) rc = writeFchMiscField(bus, 0x10u, lutIdx, 4u, 12u);
+        const double frac = targetMhz - static_cast<double>(intPart);
+        const std::uint32_t fracCode = (frac > 0.0)
+            ? (static_cast<std::uint32_t>(static_cast<int>(frac * 16.0)) & 0x0fu)
+            : 0u;
+        if (rc == 0) rc = writeFchMiscField(bus, 0x10u, fracCode, 25u, 28u);
+        st.error = rc;
         if (st.error == 0) st.appliedActions.push_back("fch_cgpll_set_bclk");
         return st;
     }
     if (backendMode == 1) {
-        const std::uint64_t encoded = static_cast<std::uint64_t>(std::floor(targetMhz * 100.0 + 0.5));
-        st.error = r8MmioWrite(bus, UINT64_C(0xfed80e00), 0x14u, 4, encoded);
+        // Exact wr_cg_bclk_fd0 (0x3b0ce0):
+        //   Wr_ECSMB_Byte(0xd2, 0xfd, 1)
+        //   div = 10000.0 / targetMhz; packet[8] = {intPart, 0, 0, 0, frac[0..3]}
+        //   Wr_EC_I2C_Cmd(0xd2, 0xe0, packet, 8)
+        if (!ecSmb) {
+            st.error = -ENODEV;
+            return st;
+        }
+        if (!std::isfinite(targetMhz) || targetMhz <= 0.0) {
+            st.error = -EINVAL;
+            return st;
+        }
+        const double divTotal = 10000.0 / targetMhz;
+        if (mode == R84S03Mode::SafeHardwareWrite &&
+            (!std::isfinite(divTotal) || divTotal <= 0.0 || divTotal >= 256.0)) {
+            st.error = -ERANGE;
+            return st;
+        }
+        const int intPart = static_cast<int>(divTotal);
+        const double fracScaled = (divTotal - static_cast<double>(intPart)) * 268435456.0;
+        const std::uint64_t frac32 = (fracScaled > 0.0)
+            ? static_cast<std::uint64_t>(fracScaled)
+            : UINT64_C(0);
+        const std::array<std::uint8_t, 8> pkt{{
+            static_cast<std::uint8_t>(intPart & 0xff),
+            0x00u,
+            0x00u,
+            0x00u,
+            static_cast<std::uint8_t>(frac32 & 0xffu),
+            static_cast<std::uint8_t>((frac32 >> 8) & 0xffu),
+            static_cast<std::uint8_t>((frac32 >> 16) & 0xffu),
+            static_cast<std::uint8_t>((frac32 >> 24) & 0xffu)
+        }};
+        int rc = ecSmb->writeByte(0xd2u, 0xfdu, 0x01u);
+        if (rc == 0) {
+            const std::uint8_t regE0 = 0xe0u;
+            rc = ecSmb->writeBlock(0xd2u, &regE0, 1u, pkt.data(), pkt.size());
+            if (rc == -ENOTSUP && ec != nullptr) {
+                rc = ec->writeEcI2c(0xd2u, regE0, pkt.data(), pkt.size());
+            }
+        }
+        st.error = rc;
         if (st.error == 0) st.appliedActions.push_back("fd0_clkgen_set_bclk");
         return st;
     }
     if (backendMode == 2) {
-        // EC-SMBus External ClockGen: delta_steps = int((target - cur) / 0.2),
-        // read/write 0xd2:0x10 and strobe EC::Wr_ECRAM(0xc0, 2, 1).
-        if (!ec || !ecSmb) {
+        // Exact cpufunctions::on_pushButton_3_clicked (0x773779..0x7737be):
+        //   delta_steps = int((target - cur) / 0.2)
+        //   curN = rd_ec_clkgen_n()   [EC Bank 2 0xc3(&0x0f)/0xc4 12-bit]
+        //   wr_ec_clkgen_n(curN + delta_steps)  [RMW 0xc3 & 0xf0, write 0xc4 TWICE]
+        //   EC::Wr_ECRAM(reg=0xc0, bank=2, val=1)
+        if (!ec) {
             st.error = -ENODEV;
             return st;
         }
@@ -1358,24 +1822,18 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
             }
         }
         const int deltaSteps = static_cast<int>((targetMhz - liveCur) / 0.2);
-        std::uint8_t curN = 0;
-        const int rrc = ecSmb->readByte(0xd2u, 0x11u, curN);
+        int curN = 0;
+        const int rrc = readEcClkgenN(*ec, curN);
         if (rrc != 0) {
             st.error = rrc;
             return st;
         }
-        const int nextN = static_cast<int>(curN) + deltaSteps;
-        if (mode == R84S03Mode::SafeHardwareWrite && (nextN < 0 || nextN > 255)) {
-            st.error = -ERANGE;
-            return st;
-        }
-        const int wrc = ecSmb->writeByte(0xd2u, 0x11u, static_cast<std::uint8_t>(nextN & 0xff));
+        const int nextN = curN + deltaSteps;
+        const int wrc = writeEcClkgenN(*ec, nextN, mode);
         if (wrc != 0) {
             st.error = wrc;
             return st;
         }
-        // Raw ELF cpufunctions::on_pushButton_3_clicked (0x7737a3..0x7737b9):
-        // EC::Wr_ECRAM(reg=0xc0, bank=2, val=1) -> R8EcTransport::writeEcRamByte(bank=2, offset=0xc0, value=1)
         const int erc = ec->writeEcRamByte(2u, 0xc0u, 1u);
         if (erc != 0) {
             st.error = erc;
@@ -1392,17 +1850,55 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
 CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
                                   const AmdPStateConfig &cfg, R8LowLevelBus &bus) {
     CpuFunctionsStatus st;
-    if (cfg.pstateIndex > 7u || cfg.did == 0u || cfg.did > 0x3fu ||
+    const bool isZen5PState = ctx.isGranite || ctx.isShimada || ctx.isGpt;
+    if (cfg.pstateIndex > 7u || cfg.did > 0x3fu ||
         ctx.logicalCpus == 0u || ctx.logicalCpus > 512u) {
         st.error = -EINVAL;
         return st;
     }
+    if (!isZen5PState) {
+        if (cfg.did == 0u) {
+            st.error = -EINVAL;
+            return st;
+        }
+        if (cfg.targetFreqMhz == 0u && cfg.fid > 0xffu) {
+            st.error = -EINVAL;
+            return st;
+        }
+        if (cfg.targetFreqMhz > 0u && (cfg.targetFreqMhz / 25u) > 0xffu) {
+            st.error = -ERANGE;
+            return st;
+        }
+    } else {
+        if (cfg.targetFreqMhz == 0u && cfg.fid > 0xfffu) {
+            st.error = -EINVAL;
+            return st;
+        }
+        if (cfg.targetFreqMhz > 0u && (cfg.targetFreqMhz / 5u) > 0xfffu) {
+            st.error = -ERANGE;
+            return st;
+        }
+    }
+
     const std::uint32_t pstateMsr = 0xc0010064u + cfg.pstateIndex;
-    const std::uint64_t val =
+    std::uint64_t val =
         (cfg.enable ? (UINT64_C(1) << 63) : UINT64_C(0)) |
-        (static_cast<std::uint64_t>(cfg.vid) << 14) |
-        ((static_cast<std::uint64_t>(cfg.did) & 0x3fu) << 8) |
-        static_cast<std::uint64_t>(cfg.fid);
+        (static_cast<std::uint64_t>(cfg.vid) << 14);
+    if (isZen5PState) {
+        // Exact Zen 5 12-bit FID encoding (cpufunctions::on_pushButton_7_clicked 0x772a35 -> 0x772d13):
+        // bits [11:0] = (freqMhz / 5) & 0xfff (or direct 12-bit fid), no DID field in [11:8]
+        const std::uint32_t fid12 = (cfg.targetFreqMhz > 0u)
+            ? ((cfg.targetFreqMhz / 5u) & 0xfffu)
+            : (static_cast<std::uint32_t>(cfg.fid) & 0xfffu);
+        val |= static_cast<std::uint64_t>(fid12);
+    } else {
+        // Pre-Zen 5 8-bit FID [7:0] (freqMhz / 25) + 6-bit DID [13:8]
+        const std::uint32_t fid8 = (cfg.targetFreqMhz > 0u)
+            ? ((cfg.targetFreqMhz / 25u) & 0xffu)
+            : (static_cast<std::uint32_t>(cfg.fid) & 0xffu);
+        val |= ((static_cast<std::uint64_t>(cfg.did) & 0x3fu) << 8) |
+               static_cast<std::uint64_t>(fid8);
+    }
 
     for (unsigned cpu = 0; cpu < ctx.logicalCpus; ++cpu) {
         int rc = bus.msrWrite(cpu, pstateMsr, val);
@@ -1425,7 +1921,8 @@ CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
             return st;
         }
     }
-    st.appliedActions.push_back("pstate_msr(" + formatHexU32(pstateMsr) + ")");
+    st.appliedActions.push_back(std::string(isZen5PState ? "pstate_zen5_msr(" : "pstate_msr(") +
+                                formatHexU32(pstateMsr) + ")");
     return st;
 }
 

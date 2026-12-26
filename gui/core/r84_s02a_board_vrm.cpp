@@ -1478,8 +1478,10 @@ S02aStatus applyVClampStatic(R8EcTransport &ec, const VClampStaticConfig &cfg, S
             st.error = -ERANGE;
             return st;
         }
-        int rc = 0;
-        if (cfg.hasVMax) {
+        // Real ELF v_clamp3::on_pushButton_4_clicked (0xa15fe3): disable dynamic VClamp
+        // (clear EC[1, 0x89] bit 0) before committing static VMax/VMin targets.
+        int rc = rmwEcBit(ec, 1, 0x89u, 0x01u, false);
+        if (rc == 0 && cfg.hasVMax) {
             rc = ec.writeEcRamByte(1, 0x80u, 0u);
             if (rc == 0) rc = writeEcBe16(ec, 1, 0x87u, static_cast<std::uint16_t>(cfg.vmaxMv * 4.0));
         }
@@ -1621,7 +1623,6 @@ S02aStatus readVClampDynamic(R8EcTransport &ec, bool isArlVClamp3, std::uint8_t 
     const std::uint8_t loOff  = static_cast<std::uint8_t>(base - 0x7du);
     const std::uint8_t cOff   = static_cast<std::uint8_t>(base - 0x7bu);
     const std::uint8_t hOff   = static_cast<std::uint8_t>(base - 0x7au);
-    const std::uint8_t enOff  = static_cast<std::uint8_t>(base - 0x77u);
 
     std::uint16_t rawCeilHi = 0, rawCeilLo = 0, rawFloorHi = 0, rawFloorLo = 0;
     std::uint8_t enByte = 0;
@@ -1637,7 +1638,12 @@ S02aStatus readVClampDynamic(R8EcTransport &ec, bool isArlVClamp3, std::uint8_t 
     if (rc == 0) rc = readEcBe16(ec, 1, loOff, rawFloorLo);
     if (rc == 0) rc = ec.readEcRamByte(1, cOff, out.floorColdC);
     if (rc == 0) rc = ec.readEcRamByte(1, hOff, out.floorHotC);
-    if (rc == 0) rc = ec.readEcRamByte(1, enOff, enByte);
+    // Real ELF v_clamp2::isit_dynamic (0xa0f040) vs v_clamp3::isit_dynamic (0xa15a40):
+    // ONLY v_clamp3 has EC[1, 0x89] bit 0; v_clamp2 checks non-zero across the 12 dynamic bytes
+    // (never touching EC[1, base - 0x77], which wraps to 0x9B = ringdos::sleepThreads on AMD!).
+    if (rc == 0 && isArlVClamp3) {
+        rc = ec.readEcRamByte(1, 0x89u, enByte);
+    }
 
     if (rc != 0) {
         out = VClampDynamicConfig();
@@ -1648,7 +1654,14 @@ S02aStatus readVClampDynamic(R8EcTransport &ec, bool isArlVClamp3, std::uint8_t 
     out.ceilLowMv   = static_cast<double>(rawCeilLo) * lsb;
     out.floorHighMv = static_cast<double>(rawFloorHi) * lsb;
     out.floorLowMv  = static_cast<double>(rawFloorLo) * lsb;
-    out.enableDynamic = (enByte & 0x01u) != 0u;
+    if (isArlVClamp3) {
+        out.enableDynamic = (enByte & 0x01u) != 0u;
+    } else {
+        out.enableDynamic = (rawCeilHi != 0u || rawCeilLo != 0u ||
+                             out.ceilColdC != 0u || out.ceilHotC != 0u ||
+                             rawFloorHi != 0u || rawFloorLo != 0u ||
+                             out.floorColdC != 0u || out.floorHotC != 0u);
+    }
     return st;
 }
 
@@ -1671,9 +1684,23 @@ S02aStatus applyVClampDynamic(R8EcTransport &ec, const VClampDynamicConfig &cfg,
     const std::uint8_t loOff  = static_cast<std::uint8_t>(base - 0x7du);
     const std::uint8_t cOff   = static_cast<std::uint8_t>(base - 0x7bu);
     const std::uint8_t hOff   = static_cast<std::uint8_t>(base - 0x7au);
-    const std::uint8_t enOff  = static_cast<std::uint8_t>(base - 0x77u);
 
-    int rc = ec.writeEcRamByte(1, selOff, 0u);
+    int rc = 0;
+    if (!cfg.isArlVClamp3 && !cfg.enableDynamic) {
+        // Real ELF v_clamp2::disable_dynamic (0xa0eeb0): zeroes all 12 temp/volt bytes
+        // across sel=0 and sel=1 without touching EC[1, base - 0x77] (0x9B on AMD!).
+        for (std::uint8_t sel = 0u; sel < 2u && rc == 0; ++sel) {
+            rc = ec.writeEcRamByte(1, selOff, sel);
+            if (rc == 0) rc = writeEcBe16(ec, 1, hiOff, 0u);
+            if (rc == 0) rc = writeEcBe16(ec, 1, loOff, 0u);
+            if (rc == 0) rc = ec.writeEcRamByte(1, cOff, 0u);
+            if (rc == 0) rc = ec.writeEcRamByte(1, hOff, 0u);
+        }
+        st.error = rc;
+        return st;
+    }
+
+    rc = ec.writeEcRamByte(1, selOff, 0u);
     if (rc == 0) rc = writeEcBe16(ec, 1, hiOff, static_cast<std::uint16_t>(cfg.ceilHighMv * invLsb));
     if (rc == 0) rc = writeEcBe16(ec, 1, loOff, static_cast<std::uint16_t>(cfg.ceilLowMv * invLsb));
     if (rc == 0) rc = ec.writeEcRamByte(1, cOff, cfg.ceilColdC);
@@ -1684,7 +1711,10 @@ S02aStatus applyVClampDynamic(R8EcTransport &ec, const VClampDynamicConfig &cfg,
     if (rc == 0) rc = writeEcBe16(ec, 1, loOff, static_cast<std::uint16_t>(cfg.floorLowMv * invLsb));
     if (rc == 0) rc = ec.writeEcRamByte(1, cOff, cfg.floorColdC);
     if (rc == 0) rc = ec.writeEcRamByte(1, hOff, cfg.floorHotC);
-    if (rc == 0) rc = rmwEcBit(ec, 1, enOff, 0x01u, cfg.enableDynamic);
+    // ONLY v_clamp3 uses EC[1, 0x89] bit 0 enable gate (v_clamp2 has no enable register).
+    if (rc == 0 && cfg.isArlVClamp3) {
+        rc = rmwEcBit(ec, 1, 0x89u, 0x01u, cfg.enableDynamic);
+    }
 
     st.error = rc;
     return st;
@@ -2063,6 +2093,16 @@ S02aStatus initNuvotonSio(R8LowLevelBus &bus, std::uint16_t &hwmIndexPort, S02aE
         amdFch = (vid == 0x1022u && (did == 0x14b5u || did == 0x14d8u));
     }
 
+    if (amdFch) {
+        // Real ELF SIO::SIO (0x4c39da..0x4c3a0b): on AMD FCH (1022:14B5 / 1022:14D8),
+        // write 0x03 to port 0x0220 + 0x0D = 0x022D followed by LDN 0x0B CR 0x30 = 0x03.
+        const int fchRc = bus.ioWrite(0x022du, 1, 0x03u);
+        if (fchRc != 0) {
+            st.error = fchRc;
+            return st;
+        }
+    }
+
     SioExtendedFuncGuard guard(bus, mode, false, &st);
     if (guard.acquireError() != 0) {
         st.error = guard.acquireError();
@@ -2070,9 +2110,6 @@ S02aStatus initNuvotonSio(R8LowLevelBus &bus, std::uint16_t &hwmIndexPort, S02aE
     }
 
     int rc = 0;
-    if (amdFch) {
-        rc = bus.ioWrite(0x2fu, 1, 0x03u);
-    }
     // Select HWM Logical Device 0x0b.
     if (rc == 0) rc = bus.ioWrite(0x2eu, 1, 0x07u);
     if (rc == 0) rc = bus.ioWrite(0x2fu, 1, 0x0bu);
@@ -2262,13 +2299,14 @@ S02aStatus readFanChannel(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
         return true;
     };
 
-    std::uint8_t r00 = 0, r02 = 0, r05 = 0, r06 = 0, r09 = 0;
-    std::uint8_t r0b = 0, r0c = 0, r0d = 0, r0e = 0;
-    std::uint8_t r10 = 0, r11 = 0, r12 = 0, r1f = 0, r34 = 0;
-    if (!rd(0x00u, r00) || !rd(0x02u, r02) || !rd(0x05u, r05) || !rd(0x06u, r06) ||
-        !rd(0x09u, r09) || !rd(0x0bu, r0b) || !rd(0x0cu, r0c) || !rd(0x0du, r0d) ||
-        !rd(0x0eu, r0e) || !rd(0x10u, r10) || !rd(0x11u, r11) || !rd(0x12u, r12) ||
-        !rd(0x1fu, r1f) || !rd(0x34u, r34)) {
+    // Real ELF ASUS_FAN_CTL (0x4db6e0 + 0x4cf040..0x4cf906) exact HWM register map.
+    std::uint8_t r00 = 0, r02 = 0, r03 = 0, r04 = 0, r09 = 0;
+    std::uint8_t r1d = 0, r1e = 0, r1f = 0;
+    std::uint8_t r35 = 0, r36 = 0, r37 = 0, r38 = 0, r66 = 0;
+    if (!rd(0x00u, r00) || !rd(0x02u, r02) || !rd(0x03u, r03) || !rd(0x04u, r04) ||
+        !rd(0x09u, r09) || !rd(0x1du, r1d) || !rd(0x1eu, r1e) || !rd(0x1fu, r1f) ||
+        !rd(0x35u, r35) || !rd(0x36u, r36) || !rd(0x37u, r37) || !rd(0x38u, r38) ||
+        !rd(0x66u, r66)) {
         out = FanChannelSettings();
         return st;
     }
@@ -2283,18 +2321,18 @@ S02aStatus readFanChannel(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
     out.mode = static_cast<std::uint8_t>((r02 >> 4) & 0x0fu);
     out.manualDuty = r09;
     out.tempSrc[0] = static_cast<std::uint8_t>(r00 & 0x1fu);
-    out.tempSrc[1] = static_cast<std::uint8_t>(r05 & 0x1fu);
-    out.tempSrc[2] = static_cast<std::uint8_t>(r06 & 0x1fu);
+    out.tempSrc[1] = static_cast<std::uint8_t>(r1d & 0x1fu);
+    out.tempSrc[2] = static_cast<std::uint8_t>(r1e & 0x1fu);
     out.tempCompEnable = (r1f & 0x01u) != 0u;
-    out.tempTol = static_cast<std::uint8_t>(r12 & 0x07u);
-    out.critTol = static_cast<std::uint8_t>(r11 & 0x07u);
-    out.critDutyEnable = (r11 & 0x08u) != 0u;
-    out.critTemp = r10;
-    out.stepUpTime = r0b;
-    out.stepUpVal = static_cast<std::uint8_t>(r0d & 0x0fu);
-    out.stepDownTime = r0c;
-    out.stepDownVal = static_cast<std::uint8_t>(r0e & 0x0fu);
-    out.critDuty = r34;
+    out.tempTol = static_cast<std::uint8_t>(r02 & 0x07u);
+    out.critTol = static_cast<std::uint8_t>(r38 & 0x07u);
+    out.critTemp = r35;
+    out.stepUpTime = r03;
+    out.stepUpVal = static_cast<std::uint8_t>((r66 >> 4) & 0x0fu);
+    out.stepDownTime = r04;
+    out.stepDownVal = static_cast<std::uint8_t>(r66 & 0x0fu);
+    out.critDutyEnable = (r36 & 0x01u) != 0u;
+    out.critDuty = r37;
     out.smartFan4Enable = (out.mode == 4u);
     return st;
 }
@@ -2316,13 +2354,18 @@ S02aStatus applyFanChannel(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
     auto wr = [&](std::uint8_t reg, std::uint8_t val) -> bool {
         return merge(sioWriteData(bus, hwmIndexPort, bank, reg, val, mode));
     };
+    auto rmw = [&](std::uint8_t reg, std::uint8_t keepMask, std::uint8_t setBits) -> bool {
+        std::uint8_t cur = 0;
+        if (!merge(sioReadData(bus, hwmIndexPort, bank, reg, cur, mode))) return false;
+        return wr(reg, static_cast<std::uint8_t>((cur & keepMask) | setBits));
+    };
 
-    // Order matches ASUS_FAN_CTL::apply_values_current_fan & .fan CSV loader (0..23):
+    // Order & registers match ASUS_FAN_CTL::apply_values_current_fan & .fan CSV loader (0..23):
     if (!merge(setFanMode(bus, hwmIndexPort, channelIdx, cfg.mode, mode))) return st;
     if (!wr(0x09u, cfg.manualDuty)) return st;
-    if (!wr(0x00u, static_cast<std::uint8_t>(cfg.tempSrc[0] & 0x1fu))) return st;
-    if (!wr(0x05u, static_cast<std::uint8_t>(cfg.tempSrc[1] & 0x1fu))) return st;
-    if (!wr(0x06u, static_cast<std::uint8_t>(cfg.tempSrc[2] & 0x1fu))) return st;
+    if (!rmw(0x00u, 0xe0u, static_cast<std::uint8_t>(cfg.tempSrc[0] & 0x1fu))) return st;
+    if (!rmw(0x1du, 0xe0u, static_cast<std::uint8_t>(cfg.tempSrc[1] & 0x1fu))) return st;
+    if (!rmw(0x1eu, 0xe0u, static_cast<std::uint8_t>(cfg.tempSrc[2] & 0x1fu))) return st;
     if (!merge(setTemperatureComparator(bus, hwmIndexPort, channelIdx, cfg.tempCompEnable, mode))) return st;
 
     for (std::size_t i = 0; i < 4; ++i) {
@@ -2333,25 +2376,18 @@ S02aStatus applyFanChannel(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
         if (!wr(static_cast<std::uint8_t>(0x21u + i), clampedT)) return st;
     }
 
-    // RMW tempTol (0x12 [2:0]) and critTol/critDutyEnable (0x11 [2:0] & bit 3).
-    std::uint8_t r12 = 0, r11 = 0, r0d = 0, r0e = 0;
-    if (!merge(sioReadData(bus, hwmIndexPort, bank, 0x12u, r12, mode))) return st;
-    if (!wr(0x12u, static_cast<std::uint8_t>((r12 & 0xf8u) | (cfg.tempTol & 0x07u)))) return st;
-
-    if (!merge(sioReadData(bus, hwmIndexPort, bank, 0x11u, r11, mode))) return st;
-    r11 = static_cast<std::uint8_t>((r11 & 0xf0u) | (cfg.critTol & 0x07u) |
-                                    (cfg.critDutyEnable ? 0x08u : 0x00u));
-    if (!wr(0x11u, r11)) return st;
+    // tempTol shares (B, 0x02)[2:0] with mode [7:4]; critTol is (B, 0x38)[2:0].
+    if (!rmw(0x02u, 0xf8u, static_cast<std::uint8_t>(cfg.tempTol & 0x07u))) return st;
+    if (!rmw(0x38u, 0xf8u, static_cast<std::uint8_t>(cfg.critTol & 0x07u))) return st;
 
     const std::uint8_t clampedCritT = (cfg.critTemp > 125u) ? 125u : cfg.critTemp;
-    if (!wr(0x10u, clampedCritT)) return st;
-    if (!wr(0x0bu, cfg.stepUpTime)) return st;
-    if (!merge(sioReadData(bus, hwmIndexPort, bank, 0x0du, r0d, mode))) return st;
-    if (!wr(0x0du, static_cast<std::uint8_t>((r0d & 0xf0u) | (cfg.stepUpVal & 0x0fu)))) return st;
-    if (!wr(0x0cu, cfg.stepDownTime)) return st;
-    if (!merge(sioReadData(bus, hwmIndexPort, bank, 0x0eu, r0e, mode))) return st;
-    if (!wr(0x0eu, static_cast<std::uint8_t>((r0e & 0xf0u) | (cfg.stepDownVal & 0x0fu)))) return st;
-    if (!wr(0x34u, cfg.critDuty)) return st;
+    if (!wr(0x35u, clampedCritT)) return st;
+    if (!wr(0x03u, cfg.stepUpTime)) return st;
+    if (!rmw(0x66u, 0x0fu, static_cast<std::uint8_t>((cfg.stepUpVal & 0x0fu) << 4))) return st;
+    if (!wr(0x04u, cfg.stepDownTime)) return st;
+    if (!rmw(0x66u, 0xf0u, static_cast<std::uint8_t>(cfg.stepDownVal & 0x0fu))) return st;
+    if (!rmw(0x36u, 0xfeu, cfg.critDutyEnable ? 0x01u : 0x00u)) return st;
+    if (!wr(0x37u, cfg.critDuty)) return st;
     if (cfg.smartFan4Enable || cfg.mode == 0u || cfg.mode == 4u ||
         mode == S02aExecMode::FaithfulElfReplay) {
         if (!merge(setSmartFan4Enable(bus, hwmIndexPort, channelIdx, cfg.smartFan4Enable, mode))) return st;
@@ -2367,21 +2403,39 @@ S02aStatus readFanTelemetry(R8LowLevelBus &bus, std::uint16_t hwmIndexPort,
         st.error = -EINVAL;
         return st;
     }
+    static const std::uint8_t kLiveDutyReg[7] = {
+        0x01u, 0x03u, 0x11u, 0x13u, 0x15u, 0x17u, 0x29u
+    };
+    static const std::uint8_t kLiveTempRegCh0To5[6] = {
+        0x73u, 0x75u, 0x77u, 0x79u, 0x7bu, 0x7du
+    };
+
     const FanChannelInfo &info = fanChannelTable()[channelIdx];
     std::uint8_t rawDuty = 0;
     std::uint8_t rpmHi = 0;
     std::uint8_t rpmLo = 0;
     std::uint8_t rawTemp = 0;
 
-    S02aStatus s1 = sioReadData(bus, hwmIndexPort, info.bank, 0x01u, rawDuty, mode);
+    // Real ELF ASUS_FAN_CTL::rd_fan_freq (0x4cf080): Bank 0 {0x01,0x03,0x11,0x13,0x15,0x17,0x29}.
+    S02aStatus s1 = sioReadData(bus, hwmIndexPort, 0u, kLiveDutyReg[channelIdx], rawDuty, mode);
     if (s1.error != 0) return s1;
     S02aStatus s2 = sioReadData(bus, hwmIndexPort, 4u, info.rpmHiReg, rpmHi, mode);
     if (s2.error != 0) return s2;
     S02aStatus s3 = sioReadData(bus, hwmIndexPort, 4u, static_cast<std::uint8_t>(info.rpmHiReg + 1u), rpmLo, mode);
     if (s3.error != 0) return s3;
-    // Live source temperature readout (Bank 4, 0x09 TSI0 / bank source proxy).
-    S02aStatus s4 = sioReadData(bus, hwmIndexPort, 4u, 0x09u, rawTemp, mode);
-    if (s4.error != 0) return s4;
+
+    // Real ELF ASUS_FAN_CTL::get_temperature_source_reading (0x4cf260):
+    // Ch0..5 read Bank 0 {0x73,0x75,0x77,0x79,0x7B,0x7D}; Ch6 reads Bank 4 0xA0 + dummy read 0x9E.
+    if (channelIdx < 6u) {
+        S02aStatus s4 = sioReadData(bus, hwmIndexPort, 0u, kLiveTempRegCh0To5[channelIdx], rawTemp, mode);
+        if (s4.error != 0) return s4;
+    } else {
+        S02aStatus s4 = sioReadData(bus, hwmIndexPort, 4u, 0xa0u, rawTemp, mode);
+        if (s4.error != 0) return s4;
+        std::uint8_t dummyTemp = 0;
+        S02aStatus s5 = sioReadData(bus, hwmIndexPort, 4u, 0x9eu, dummyTemp, mode);
+        if (s5.error != 0) return s5;
+    }
 
     for (const auto &q : s1.quirksTriggered) st.addQuirk(q.c_str());
     out.dutyPercent = (static_cast<double>(rawDuty) / 255.0) * 100.0;
@@ -2607,7 +2661,7 @@ S02aStatus readVcoreMv(R8SmbusI2cTransport &ecsmb, std::uint8_t addr, int &outMv
 S02aStatus writeVcoreMv(R8SmbusI2cTransport &ecsmb, std::uint8_t addr, int mv, S02aExecMode mode) {
     S02aStatus st;
     int rc = ecsmb.writeByte(addr, 0x00u, 0x00u);
-    std::uint16_t wE4 = 0, w21 = 0, wE2 = 0;
+    std::uint16_t wE4 = 0, w21 = 0;
     if (rc == 0) rc = ecsmb.readWord(addr, 0xe4u, wE4);
     if (rc != 0) { st.error = rc; return st; }
 
@@ -2624,8 +2678,9 @@ S02aStatus writeVcoreMv(R8SmbusI2cTransport &ecsmb, std::uint8_t addr, int mv, S
         const std::uint16_t next21 = static_cast<std::uint16_t>((w21 & 0xff00u) | (vid & 0xff));
         rc = ecsmb.writeWord(addr, 0x21u, next21);
     }
-    if (rc == 0) rc = ecsmb.readWord(addr, 0xe2u, wE2);
-    if (rc == 0) rc = ecsmb.writeWord(addr, 0xe2u, static_cast<std::uint16_t>(wE2 | 0x0001u));
+    // Real ELF vrm2940::wr_vcore (0x448990): manual-enable bit 0 is on reg 0xE4 (NOT 0xE2!).
+    if (rc == 0) rc = ecsmb.readWord(addr, 0xe4u, wE4);
+    if (rc == 0) rc = ecsmb.writeWord(addr, 0xe4u, static_cast<std::uint16_t>(wE4 | 0x0001u));
     st.error = rc;
     return st;
 }
@@ -2637,7 +2692,8 @@ S02aStatus readLoadline(R8SmbusI2cTransport &ecsmb, std::uint8_t addr, int &outL
     std::uint16_t w1b = 0;
     if (rc == 0) rc = ecsmb.readWord(addr, 0x1bu, w1b);
     if (rc != 0) { st.error = rc; return st; }
-    const unsigned n = w1b & 0x0fu;
+    // Real ELF vrm2940::rd_ll (0x448840): compares full low byte al (w1b & 0xFF, NOT & 0x0F).
+    const unsigned n = w1b & 0xffu;
     if (n <= 1u) outLevel = 8;
     else if (n <= 3u) outLevel = 7;
     else if (n <= 5u) outLevel = 6;
@@ -3838,12 +3894,14 @@ S02aStatus prologue(R8SmbusI2cTransport &smb) {
 }
 
 S02aStatus getFreqMhz(R8SmbusI2cTransport &smb, bool isCpuDomain, float &outMhz) {
-    S02aStatus st;
     outMhz = 0.0f;
+    // Real ELF clkgen_9595::get_cpu (0x24f6d0) / get_pcie (0x24f7c0): run prologue() first.
+    S02aStatus st = prologue(smb);
+    if (st.error != 0) return st;
     const std::uint16_t base = isCpuDomain ? 0x0435u : 0x0430u;
     std::uint8_t b[4] = {0, 0, 0, 0};
-    for (std::uint16_t i = 0; i < 4u; ++i) {
-        st = readByte(smb, static_cast<std::uint16_t>(base + i), b[i]);
+    for (int i = 3; i >= 0; --i) {
+        st = readByte(smb, static_cast<std::uint16_t>(base + static_cast<std::uint16_t>(i)), b[i]);
         if (st.error != 0) return st;
     }
     const double div = static_cast<double>(b[3])
@@ -3895,11 +3953,26 @@ S02aStatus updateFodiv(R8SmbusI2cTransport &smb, float targetMhz, S02aExecMode m
 
 S02aStatus getButtonStepPpm(R8SmbusI2cTransport &smb, double &outPpm) {
     outPpm = 0.0;
-    std::uint8_t r20 = 0;
-    S02aStatus st = readByte(smb, 0x0020u, r20);
+    // Real ELF clkgen_9595::get_button_step (0x24f3d0): run prologue(), read 0x0020 unit code
+    // and 16-bit stepCount (0x0015 hi, 0x0014 lo), compute ceil(stepCount * unitPpm / 1000 * 100) / 100.
+    S02aStatus st = prologue(smb);
     if (st.error != 0) return st;
+    std::uint8_t r20 = 0;
+    std::uint8_t stepHi = 0;
+    std::uint8_t stepLo = 0;
+    st = readByte(smb, 0x0020u, r20);
+    if (st.error == 0) st = readByte(smb, 0x0015u, stepHi);
+    if (st.error == 0) st = readByte(smb, 0x0014u, stepLo);
+    if (st.error != 0) return st;
+
     const unsigned exp = r20 & 0x07u;
-    outPpm = (exp == 0u) ? 2.384 : (1.192 * static_cast<double>(1u << exp));
+    const float unitPpm = (exp == 0u)
+        ? 2.384f
+        : static_cast<float>(static_cast<double>(static_cast<float>(1u << exp)) * 1.192);
+    const std::uint16_t stepCount = static_cast<std::uint16_t>(
+        (static_cast<std::uint16_t>(stepHi) << 8) | stepLo);
+    const float rawPpm = static_cast<float>(stepCount) * unitPpm / 1000.0f;
+    outPpm = std::ceil(static_cast<double>(rawPpm) * 100.0) / 100.0;
     return st;
 }
 

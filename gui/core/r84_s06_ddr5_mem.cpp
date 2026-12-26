@@ -1099,20 +1099,22 @@ int setPmicSumCurrent(R8SmbusI2cTransport &bus,
                       std::uint8_t addr,
                       bool enable,
                       S06ExecutionPolicy policy) {
+    // JEDEC PMIC5000 R1B[1] & ELF PMIC::sum_current(bool) (0x4cb560):
+    // bit 1 = 0 selects summed/total current, bit 1 = 1 selects individual rail current.
     if (policy == S06ExecutionPolicy::FaithfulElfReplay) {
         // H06: Original ELF reads R1A (0x1A), modifies bit 1, and writes it to R1B (0x1B)!
         std::uint8_t r1a = 0u;
         const int rc = bus.readByte(addr, 0x1Au, r1a);
         if (rc != 0) return rc;
         const std::uint8_t out = enable
-            ? static_cast<std::uint8_t>(r1a | 0x02u)
-            : static_cast<std::uint8_t>(r1a & static_cast<std::uint8_t>(~0x02u));
+            ? static_cast<std::uint8_t>(r1a & static_cast<std::uint8_t>(~0x02u))
+            : static_cast<std::uint8_t>(r1a | 0x02u);
         return bus.writeByte(addr, 0x1Bu, out);
     }
     // SafeHardwareWrite (fixes H06): RMW R1B only; never touches R1A.
     return rmwSmbusByte(bus, addr, 0x1Bu,
                         static_cast<std::uint8_t>(~0x02u),
-                        enable ? 0x02u : 0x00u);
+                        enable ? 0x00u : 0x02u);
 }
 
 int switchPmicAnpecResolution(R8SmbusI2cTransport &bus,
@@ -1385,12 +1387,23 @@ int applyEcPmic2(R8EcTransport &ec,
     const std::uint8_t r7a = static_cast<std::uint8_t>(
         (req.renHack ? 0x01u : 0x00u) | (req.renHackVdroop ? 0x02u : 0x00u));
 
+    auto rmwEcBank1 = [&](std::uint8_t reg, std::uint8_t keepMask, std::uint8_t newBits) -> int {
+        std::uint8_t oldVal = 0u;
+        const int rrc = ec.readEcRamByte(1u, reg, oldVal);
+        if (rrc != 0) return rrc;
+        const std::uint8_t merged = static_cast<std::uint8_t>(
+            (oldVal & keepMask) | (newBits & static_cast<std::uint8_t>(~keepMask)));
+        return ec.writeEcRamByte(1u, reg, merged);
+    };
+
+    // Match ELF EC_PMIC2::wr_* RMW preservation masks across EC Bank 1 0x73..0x77:
+    //   0x73: keep [7:6] (0xC0); 0x74: keep bits 4,0 (0x11); 0x75..0x77: keep bit 0 (0x01).
     int rc = ec.writeEcRamByte(1u, 0x72u, req.slot);
-    if (rc == 0) rc = ec.writeEcRamByte(1u, 0x73u, r73);
-    if (rc == 0) rc = ec.writeEcRamByte(1u, 0x74u, r74);
-    if (rc == 0) rc = ec.writeEcRamByte(1u, 0x75u, r75);
-    if (rc == 0) rc = ec.writeEcRamByte(1u, 0x76u, r76);
-    if (rc == 0) rc = ec.writeEcRamByte(1u, 0x77u, r77);
+    if (rc == 0) rc = rmwEcBank1(0x73u, 0xC0u, r73);
+    if (rc == 0) rc = rmwEcBank1(0x74u, 0x11u, r74);
+    if (rc == 0) rc = rmwEcBank1(0x75u, 0x01u, r75);
+    if (rc == 0) rc = rmwEcBank1(0x76u, 0x01u, r76);
+    if (rc == 0) rc = rmwEcBank1(0x77u, 0x01u, r77);
     if (rc == 0) {
         // EC_PMIC2::wr_ocp (0x243400): RMW EC[1, 0x78] preserving bits [1:0].
         std::uint8_t old78 = 0u;
@@ -1670,12 +1683,14 @@ int readRcdDword(R8SmbusI2cTransport &bus,
     if (rc == 0) rc = bus.writeByte(addr, 0x00u, page);
     if (rc == 0) rc = bus.writeByte(addr, 0x40u, reg);
 
+    // JESD82-511 5R wire order is [hdr, data[3], data[2], data[1], data[0]] (MSB first),
+    // matching ELF RCDRW::ReadRcd (0x295ea0..0x295ef4) and WriteRcd wire order.
     std::uint8_t hdr = 0u;
     if (rc == 0) rc = bus.readByte(addr, 0x80u, hdr);
-    if (rc == 0) rc = bus.readByte(addr, 0x00u, out[0]);
-    if (rc == 0) rc = bus.readByte(addr, 0x00u, out[1]);
+    if (rc == 0) rc = bus.readByte(addr, 0x00u, out[3]);
     if (rc == 0) rc = bus.readByte(addr, 0x00u, out[2]);
-    if (rc == 0) rc = bus.readByte(addr, 0x40u, out[3]);
+    if (rc == 0) rc = bus.readByte(addr, 0x00u, out[1]);
+    if (rc == 0) rc = bus.readByte(addr, 0x40u, out[0]);
     if (rc != 0) out.fill(0u);
     return rc;
 }

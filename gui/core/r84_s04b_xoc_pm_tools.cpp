@@ -141,13 +141,25 @@ int writeRingDownbinDisable(OcmbMailbox &mb, bool disable, ExecutionMode mode, A
 }
 
 int writeLegacyMiscFlagsDisable(OcmbMailbox &mb, ExecutionMode mode, ActionStatus &st) {
-    // Models disable_ringdownbin + set_tvb_clip(true) + disable_volt_opt + disable_vmax
-    // via OCMB 0x80000018/0x80000019 misc turbo/TVB control bits.
+    // Models disable_ringdownbin + set_tvb_clip(false) + disable_volt_opt + disable_vmax
+    // via OCMB 0x80000018/0x80000019 misc turbo/TVB control bits (0x1e; bit 2 = disable TVB clip).
     const OcmbResult getRes = mb.transact(0u, 0x80000018u, 0u, true, false, mode, true);
     if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
     if (getRes.error != 0) return getRes.error;
-    const std::uint32_t eax = getRes.data | 0x0000001eu; // ringdownbin + tvb_clip + volt_opt + vmax
+    const std::uint32_t eax = getRes.data | 0x0000001eu; // ringdownbin + tvb_clip(false) + volt_opt + vmax
     const OcmbResult setRes = mb.transact(0u, 0x80000019u, eax, true, false, mode, true);
+    if (setRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+    if (setRes.error != 0) return setRes.error;
+    if (mode == ExecutionMode::SafeHardwareWrite && setRes.statusByte != 0u) return -EIO;
+    return 0;
+}
+
+int writePerCoreOverrideEnable(OcmbMailbox &mb, ExecutionMode mode, ActionStatus &st) {
+    // Exact ELF percoreoverride_en (0x37eff0): OCMB 0x80000014 (GET) -> bit 3 (| 8u) -> 0x80000015 (SET).
+    const OcmbResult getRes = mb.transact(0u, 0x80000014u, 0u, true, true, mode, true);
+    if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
+    if (getRes.error != 0) return getRes.error;
+    const OcmbResult setRes = mb.transact(0u, 0x80000015u, getRes.data | 8u, true, false, mode, true);
     if (setRes.unboundedSpinWitnessed) st.addQuirk("Q11");
     if (setRes.error != 0) return setRes.error;
     if (mode == ExecutionMode::SafeHardwareWrite && setRes.statusByte != 0u) return -EIO;
@@ -156,13 +168,15 @@ int writeLegacyMiscFlagsDisable(OcmbMailbox &mb, ExecutionMode mode, ActionStatu
 
 int writeMaxVoltageLimitDomain(OcmbMailbox &mb, unsigned domain, int mv,
                                ExecutionMode mode, ActionStatus &st) {
-    const std::uint32_t cmdGet = 0x80000014u | ((domain & 0xfu) << 8);
-    const std::uint32_t cmdSet = 0x80000015u | ((domain & 0xfu) << 8);
+    // Exact ELF set_max_voltage_limit (0x38db20): OCMB 0x80000028 (GET) / 0x80000029 (SET),
+    // domain in bits [15:8], preserving upper byte [31:24] (old & 0xff000000u).
+    const std::uint32_t cmdGet = 0x80000028u | ((domain & 0xffu) << 8);
+    const std::uint32_t cmdSet = 0x80000029u | ((domain & 0xffu) << 8);
     const OcmbResult getRes = mb.transact(0u, cmdGet, 0u, true, false, mode, true);
     if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
     if (getRes.error != 0) return getRes.error;
-    const std::uint32_t vid = encodeOcmbVid(mv) & 0xfffu;
-    const std::uint32_t eax = (getRes.data & 0xfffff000u) | vid;
+    const std::uint32_t vid = encodeOcmbVid(mv) & 0x00ffffffu;
+    const std::uint32_t eax = (getRes.data & 0xff000000u) | vid;
     const OcmbResult setRes = mb.transact(0u, cmdSet, eax, true, false, mode, true);
     if (setRes.unboundedSpinWitnessed) st.addQuirk("Q11");
     if (setRes.error != 0) return setRes.error;
@@ -335,10 +349,11 @@ OcmbResult OcmbMailbox::transactNvlCore(unsigned cpu, std::uint32_t physId,
 
 std::uint32_t encodeOcmbVid(int mv) {
     if (mv <= 0) return 0u;
-    const long long rounded = std::llround(static_cast<double>(mv) / kOcmbVidScale);
-    if (rounded <= 0) return 0u;
-    if (rounded > 0xfff) return 0xfffu;
-    return static_cast<std::uint32_t>(rounded);
+    const double scaled = static_cast<double>(mv) / kOcmbVidScale;
+    if (!std::isfinite(scaled) || scaled <= 0.0) return 0u;
+    if (scaled >= static_cast<double>(0xfffu)) return 0xfffu;
+    // Match ELF cvttsd2si truncation (Wr_IVR_L2, Wr_IVR_SA, set_max_voltage_limit).
+    return static_cast<std::uint32_t>(static_cast<int>(scaled));
 }
 
 int decodeOcmbVid(std::uint32_t rawVid) {
@@ -1133,11 +1148,9 @@ ActionStatus GnrXocController::init(R8LowLevelBus &bus, R8VrmController &vrmPare
     rc = bus.msrWrite(0u, kMsrPerfCtl, 0ULL);
     if (rc != 0) { st.error = rc; return st; }
     OcmbMailbox mb(bus);
-    // percoreoverride_en via OCMB 0x80000018/0x80000019
-    const OcmbResult getRes = mb.transact(0u, 0x80000018u, 0u, true, false, mode, true);
-    if (getRes.error != 0) { st.error = getRes.error; return st; }
-    const OcmbResult setRes = mb.transact(0u, 0x80000019u, getRes.data | 1u, true, false, mode, true);
-    if (setRes.error != 0) { st.error = setRes.error; return st; }
+    // percoreoverride_en via OCMB 0x80000014/0x80000015 bit 3 (| 8u)
+    rc = writePerCoreOverrideEnable(mb, mode, st);
+    if (rc != 0) { st.error = rc; return st; }
     const R8VrmTransferResult rd = vrmParent.readWord(kVrmRegVcoreMv);
     if (rd.error != 0) { st.error = rd.error; return st; }
     initialized_ = true;
@@ -1445,11 +1458,9 @@ ActionStatus NvlXocController::init(R8LowLevelBus &bus, R8VrmController &vrmPare
     rc = bus.msrWrite(0u, kMsrPerfCtl, 0ULL);
     if (rc != 0) { st.error = rc; return st; }
 
-    // percoreoverride_en
-    const OcmbResult ovGet = mb.transact(0u, 0x80000018u, 0u, true, false, mode, true);
-    if (ovGet.error != 0) { st.error = ovGet.error; return st; }
-    const OcmbResult ovSet = mb.transact(0u, 0x80000019u, ovGet.data | 1u, true, false, mode, true);
-    if (ovSet.error != 0) { st.error = ovSet.error; return st; }
+    // percoreoverride_en via OCMB 0x80000014/0x80000015 bit 3 (| 8u)
+    rc = writePerCoreOverrideEnable(mb, mode, st);
+    if (rc != 0) { st.error = rc; return st; }
 
     int vcoreMv = 0;
     const ActionStatus rfs = refresh(vrmParent, vcoreMv);
@@ -2896,13 +2907,11 @@ HedtRatioSkewResult IntelHedtWindowTool::applyRatioSkew(
     }
 
     OcmbMailbox mb(bus);
-    // percoreoverride_en + Wr199 + Wr1AD + Wr1AE
-    const OcmbResult ovGet = mb.transact(0u, 0x80000018u, 0u, true, false, mode, true);
-    if (ovGet.error != 0) { res.status.error = ovGet.error; return res; }
-    const OcmbResult ovSet = mb.transact(0u, 0x80000019u, ovGet.data | 1u, true, false, mode, true);
-    if (ovSet.error != 0) { res.status.error = ovSet.error; return res; }
+    // percoreoverride_en (OCMB 0x80000014/0x80000015 bit 3) + Wr199 + Wr1AD + Wr1AE
+    int rc = writePerCoreOverrideEnable(mb, mode, res.status);
+    if (rc != 0) { res.status.error = rc; return res; }
 
-    int rc = bus.msrWrite(0u, kMsrPerfCtl, static_cast<std::uint64_t>(baseRatio) << 8);
+    rc = bus.msrWrite(0u, kMsrPerfCtl, static_cast<std::uint64_t>(baseRatio) << 8);
     if (rc != 0) { res.status.error = rc; return res; }
     rc = bus.msrWrite(0u, kMsrTurboRatioLimit, fillEightBytes(baseRatio));
     if (rc != 0) { res.status.error = rc; return res; }

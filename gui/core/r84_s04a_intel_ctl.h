@@ -491,6 +491,21 @@ int rdFusedPcRatio(R8LowLevelBus &bus,
                    std::uint8_t &outRatio,
                    unsigned maxOcmbPolls = kDefaultOcmbMaxPolls);
 
+// 3.4b set_percore_nvl_global_offset (0x3954e0 per-core & 0x3956b0 domain/CCD):
+// OCMB 0x80000033 with 11-bit signed offset + bounded 0x04/0x12 stepdown retry.
+int setPercoreNvlGlobalOffset(R8LowLevelBus &bus,
+                              const R8CoreTopology &topo,
+                              unsigned coreIdx,
+                              int offsetMv,
+                              unsigned maxOcmbPolls = kDefaultOcmbMaxPolls);
+
+int setPercoreNvlGlobalOffsetDomain(R8LowLevelBus &bus,
+                                    const R8CoreTopology &topo,
+                                    int offsetMv,
+                                    unsigned hwDomain,
+                                    unsigned ccd,
+                                    unsigned maxOcmbPolls = kDefaultOcmbMaxPolls);
+
 // 3.5 set_ngu_ratio (0x2c8a60) - Q10 remediation (<0 clamp + safe base+offset MMIO)
 struct SetNguResult {
     int error = 0;

@@ -6,6 +6,9 @@
 
 #include <array>
 #include <atomic>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
@@ -676,6 +679,13 @@ void testPressureChartCore() {
     const R8RgbColor l100 = r8PressureWarmthColor(100, true);
     assert(l0.b == 255 && l0.r == 20 && l0.g == 20);
     assert(l100.r == 255 && l100.g == 20 && l100.b == 20);
+
+    // BUG-12 ELF parity: cvttsd2si(double(x) + double(y - x) * t) on decreasing channels
+    // (val=37: (57,163,230) not (57,164,231); val=87: (247,74,79) not (247,75,80))
+    assert((r8PressureWarmthBaseColor(37, true) == R8RgbColor{57, 163, 230}));
+    assert((r8PressureWarmthBaseColor(87, true) == R8RgbColor{247, 74, 79}));
+    assert((r8PressureWarmthColor(37, true) == R8RgbColor{62, 176, 248}));
+    assert((r8PressureWarmthColor(87, true) == R8RgbColor{255, 88, 93}));
 
     // 3. 8-sensor batching, zero OOB on idx >= 4, EC bank 2 0x0b..0x12 polling
     MockEcTransport ec;

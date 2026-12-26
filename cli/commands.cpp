@@ -2378,7 +2378,7 @@ tuning application concurrently; transaction locks are local to this process.
 int run(const std::vector<std::string> &args, std::ostream &out, const BackendFactory &factory) {
     if (args.empty() || (args.size() == 1 && (args[0] == "--help" || args[0] == "help"))) { out << help << r8HelpAppendix(); return 0; }
     if (args.size() == 1 && args[0] == "--version") { out << OCTOOL_VERSION << '\n'; return 0; }
-    if (isR8Command(args[0])) return runR8Command(args, out);
+    if (isR8Command(args[0])) return runR8Command(args, out, factory);
     Result result; std::string detail; int code = 0;
     try {
         const auto command = parse(args); result = execute(command, factory);

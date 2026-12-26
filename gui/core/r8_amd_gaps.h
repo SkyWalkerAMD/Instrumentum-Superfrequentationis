@@ -432,7 +432,16 @@ struct GranitePmArrayRowAuditEntry {
     std::uint32_t mp5SourceAddress = 0;
     std::string producerKind;
     std::string note;
+#ifdef slots
+#pragma push_macro("slots")
+#undef slots
+#define OCTOOL_RESTORE_QT_SLOTS_MACRO 1
+#endif
     std::vector<GranitePmArraySlotValue> slots;
+#ifdef OCTOOL_RESTORE_QT_SLOTS_MACRO
+#undef OCTOOL_RESTORE_QT_SLOTS_MACRO
+#pragma pop_macro("slots")
+#endif
 };
 
 struct GraniteOpenBoundaryRecord {

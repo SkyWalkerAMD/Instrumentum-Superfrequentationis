@@ -4,6 +4,9 @@
 #include "bounded_json.h"
 
 #include <array>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -658,6 +661,15 @@ void testBody3DramRgb() {
         bus.ops.clear();
         assert(legacyCtrl.applyDark(lp.dimmSlots[0]) == 0);
         assert(bus.ops[0].addr == 0x00u && bus.ops[0].cmd == 0x0Bu);
+        // BUG-11 ELF parity (DRAM_RGB::set_dark): 0x0081 + 24 zeros BEFORE and AFTER 0x2080!
+        assert(bus.ops.size() == 69u);
+        assert(bus.ops[2].kind == "ww" && bus.ops[2].val == 0x0081u);
+        assert(bus.ops[27].kind == "ww" && bus.ops[27].val == 0x2080u);
+        assert(bus.ops[44].kind == "ww" && bus.ops[44].val == 0x0081u);
+        for (std::size_t z = 0; z < 24u; ++z) {
+            assert(bus.ops[3u + z].kind == "wb" && bus.ops[3u + z].cmd == 0x01u && bus.ops[3u + z].val == 0x00u);
+            assert(bus.ops[45u + z].kind == "wb" && bus.ops[45u + z].cmd == 0x01u && bus.ops[45u + z].val == 0x00u);
+        }
 
         bus.ops.clear();
         R8DramRgbController ctrl(&bus, &clk, R8DramRgbPreambleMode::SafeControllerAddress);
@@ -841,12 +853,19 @@ void testBody6ForceSensorCompat() {
     r8ForceSensorLegacyConvert(65535u, mv, pct, gf);
     assert(mv == 3200 && pct == 0 && gf == 10584LL);
 
+    // BUG-12 ELF parity: r8ForceSensorWarmthColor applies QColor::lighter(108)
     const auto cBlue = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 0);
-    assert(cBlue.r == 0 && cBlue.g == 0 && cBlue.b == 255);
+    assert(cBlue.r == 20 && cBlue.g == 20 && cBlue.b == 255);
     const auto cCyan = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 25);
-    assert(cCyan.r == 0 && cCyan.g == 170 && cCyan.b == 255);
+    assert(cCyan.r == 20 && cCyan.g == 177 && cCyan.b == 255);
+    const auto c37 = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 37);
+    assert(c37.r == 62 && c37.g == 176 && c37.b == 248);
+    const auto c87 = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 87);
+    assert(c87.r == 255 && c87.g == 88 && c87.b == 93);
     const auto cRed = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Nvl8ZoneEcPage2, 100);
-    assert(cRed.r == 255 && cRed.g == 0 && cRed.b == 0);
+    assert(cRed.r == 255 && cRed.g == 20 && cRed.b == 20);
+    const auto cLegBlue = r8ForceSensorWarmthColor(R8ForceSensorProtocol::Legacy4ZoneEcPage3, 0);
+    assert(cLegBlue.r == 20 && cLegBlue.g == 20 && cLegBlue.b == 255);
 
     {
         MockEcTransport ec;
@@ -986,9 +1005,19 @@ void testBody8Am5VrmModule() {
         ec.setMfrSub(1, 0x84u, 0x02u, 0u);
         ec.setMfrSub(1, 0x84u, 0x05u, 0x42u);
 
+        ec.mfrWriteLog.clear();
         R8Am5VrmController vcore0(&ec, &clk, r8Am5VrmVCore0Config());
         const R8Am5VrmOpResult r0 = vcore0.initialize();
         assert(r0.error == 0 && r0.resumeError == 0);
+        // BUG-10 ELF parity (vrm192c): every readMfrSubBlock emits {0x00, sub, 0, 0} then {0,0,0,0}!
+        assert(ec.mfrWriteLog.size() == 16u);
+        for (std::size_t k = 0; k < 8u; ++k) {
+            assert(ec.mfrWriteLog[k * 2][0] == 0x00u && ec.mfrWriteLog[k * 2][1] != 0x00u);
+            assert(ec.mfrWriteLog[k * 2 + 1][0] == 0x00u &&
+                   ec.mfrWriteLog[k * 2 + 1][1] == 0x00u &&
+                   ec.mfrWriteLog[k * 2 + 1][2] == 0x00u &&
+                   ec.mfrWriteLog[k * 2 + 1][3] == 0x00u);
+        }
         assert(r0.state.title == "TR5 VCore0 Tuners" && r0.state.address == 0x84u);
         assert(r0.state.voutExponent == -9);
         assert(r0.state.vcore.tempScaleIdx == 1);
@@ -1025,9 +1054,17 @@ void testBody8Am5VrmModule() {
         assert(ap.state.vcore.frequencyKhz == 700);
         assert(std::fabs(ap.state.vcore.gamerLlMOhms - (0x03FE * 5.0 / 256.0)) < 1e-4);
         assert(ec.stopCalls == ec.startCalls && !ec.stopped);
-        assert(ec.mfrWriteLog.size() >= 8u);
+        assert(ec.mfrWriteLog.size() == 24u);
         for (std::size_t k = 0; k < 4; ++k) {
             assert(ec.mfrWriteLog[k * 2][0] == 0x01u);
+            assert(ec.mfrWriteLog[k * 2 + 1][0] == 0x00u &&
+                   ec.mfrWriteLog[k * 2 + 1][1] == 0x00u &&
+                   ec.mfrWriteLog[k * 2 + 1][2] == 0x00u &&
+                   ec.mfrWriteLog[k * 2 + 1][3] == 0x00u);
+        }
+        // Trailing 16 entries are the 8 post-apply refresh readMfrSubBlock pairs (each ending with {0,0,0,0})
+        for (std::size_t k = 4; k < 12; ++k) {
+            assert(ec.mfrWriteLog[k * 2][0] == 0x00u && ec.mfrWriteLog[k * 2][1] != 0x00u);
             assert(ec.mfrWriteLog[k * 2 + 1][0] == 0x00u &&
                    ec.mfrWriteLog[k * 2 + 1][1] == 0x00u &&
                    ec.mfrWriteLog[k * 2 + 1][2] == 0x00u &&

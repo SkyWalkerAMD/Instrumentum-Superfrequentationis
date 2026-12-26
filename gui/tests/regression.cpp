@@ -51,9 +51,16 @@
 #include "platform/linux_hwio.h"
 #include "platform/linux_cpu.h"
 #include "authorizationpanel.h"
+#include "r8_panels_mount.h"
+#include "r9_mainwindow_menus.h"
+#include "core/r9_parity_catalog.h"
 #include "../../port/abi/octool_hwio_abi.h"
 #include <QtTest>
+#include <QAction>
 #include <QComboBox>
+#include <QMainWindow>
+#include <QMenu>
+#include <QMenuBar>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QCryptographicHash>
@@ -8142,6 +8149,151 @@ private slots:
         const auto status = panel.findChild<QLabel *>("status")->text();
         QVERIFY(status.contains("FAILED") && status.contains("Write completion is unknown"));
         QVERIFY(panel.findChild<QLineEdit *>("result")->text().isEmpty());
+    }
+    void r9MountedWindowParityAndMenus() {
+        Reference reference;
+        auto access = reference.access();
+
+        QMainWindow window;
+        window.setObjectName(QStringLiteral("MainWindow"));
+        auto *tabs = new QTabWidget(&window);
+        const char *const legacyTitles[9] = {
+            "Information", "MSR", "MMIO", "PCI", "AMD PStates",
+            "Intel Controls", "AMD tuning", "Memory / Motherboard", "AMD UMC"
+        };
+        for (int i = 0; i < 9; ++i) {
+            auto *page = new QWidget(tabs);
+            page->setObjectName(QStringLiteral("legacyTab%1").arg(i));
+            tabs->addTab(page, QString::fromLatin1(legacyTitles[i]));
+        }
+
+        const octool::gui::R9MountedTabs mounted =
+            octool::gui::mountR9Panels(window, tabs, access, 0u, true);
+        window.setCentralWidget(tabs);
+
+        // Zero hardware I/O and zero modal dialogs during full R9 mount.
+        QCOMPARE(reference.calls.load(), 0);
+        QVERIFY(QApplication::activeModalWidget() == nullptr);
+
+        // Tab 0..8 preserved untouched; Tab 9 = R8 Live Panels; Tab 10 = R9 Full Suite.
+        QCOMPARE(tabs->count(), 11);
+        for (int i = 0; i < 9; ++i) {
+            QCOMPARE(tabs->tabText(i), QString::fromLatin1(legacyTitles[i]));
+        }
+        QCOMPARE(tabs->tabText(9), QStringLiteral("R8 Live Panels"));
+        QCOMPARE(tabs->tabText(10), QStringLiteral("R9 Full Suite"));
+
+        QVERIFY(mounted.r8LiveTabs != nullptr);
+        QCOMPARE(mounted.r8LiveTabs->objectName(), QStringLiteral("r8PanelsTabs"));
+        QCOMPARE(mounted.r8LiveTabs->count(), 13);
+
+        QVERIFY(mounted.r9SuiteTabs != nullptr);
+        QCOMPARE(mounted.r9SuiteTabs->objectName(), QStringLiteral("r9FullSuiteTabs"));
+        QCOMPARE(mounted.r9SuiteTabs->count(), 14);
+
+        // Every single one of the 27 R9 parity catalog guiObjectNames is mounted.
+        const auto &entries = octool::core::listR9ParityEntries();
+        QCOMPARE(entries.size(), std::size_t(27));
+        for (std::size_t i = 0u; i < entries.size(); ++i) {
+            const QString objName = QString::fromStdString(entries[i].guiObjectName);
+            QWidget *panel = window.findChild<QWidget *>(objName);
+            QVERIFY2(panel != nullptr,
+                     qPrintable(QStringLiteral("Missing mounted R9 panel: ") + objName));
+            QCOMPARE(panel->objectName(), objName);
+        }
+
+        // All polling timers across all 27 mounted panels start stopped.
+        const auto timers = window.findChildren<QTimer *>();
+        for (int i = 0; i < timers.size(); ++i) {
+            QVERIFY2(!timers.at(i)->isActive(),
+                     qPrintable(QStringLiteral("Timer active on mount: ") + timers.at(i)->objectName()));
+        }
+
+        // Verify original-style top QMenuBar with all 5 menus and idempotent installation.
+        QMenuBar *bar = mounted.menuBar;
+        QVERIFY(bar != nullptr);
+        QCOMPARE(bar, window.menuBar());
+        struct ExpectedMenu { const char *objName; const char *title; };
+        const ExpectedMenu expectedMenus[5] = {
+            {"r9MenuBoardFunctions", "Board Functions"},
+            {"r9MenuCpu", "CPU"},
+            {"r9MenuIntel", "Intel"},
+            {"r9MenuDbQuery", "DB Query"},
+            {"r9MenuOthers", "Others"}
+        };
+        for (int i = 0; i < 5; ++i) {
+            QMenu *menu = bar->findChild<QMenu *>(QString::fromLatin1(expectedMenus[i].objName));
+            QVERIFY2(menu != nullptr, expectedMenus[i].objName);
+            QCOMPARE(menu->title(), QString::fromLatin1(expectedMenus[i].title));
+        }
+        QCOMPARE(octool::gui::installR9MainWindowMenus(window, tabs, tabs->widget(9),
+                                                      mounted.r8LiveTabs, tabs->widget(10),
+                                                      mounted.r9SuiteTabs), bar);
+
+        // Verify QMenuBar navigation switches cleanly to legacy Tabs 0..8 and R8/R9 sub-tabs.
+        struct TopNavCase { const char *actionName; int expectedTab; };
+        const TopNavCase topNavCases[9] = {
+            {"r9ActLegacyInfo", 0},
+            {"r9ActLegacyMsr", 1},
+            {"r9ActLegacyMmio", 2},
+            {"r9ActLegacyPci", 3},
+            {"r9ActLegacyAmdPstates", 4},
+            {"r9ActLegacyIntelControls", 5},
+            {"r9ActLegacyAmdTuning", 6},
+            {"r9ActLegacyMemoryBoard", 7},
+            {"r9ActLegacyAmdUmc", 8}
+        };
+        for (int i = 0; i < 9; ++i) {
+            QAction *act = bar->findChild<QAction *>(QString::fromLatin1(topNavCases[i].actionName));
+            QVERIFY2(act != nullptr, topNavCases[i].actionName);
+            act->trigger();
+            QCOMPARE(tabs->currentIndex(), topNavCases[i].expectedTab);
+        }
+
+        struct SubNavCase { const char *actionName; int expectedTopTab; const char *panelObj; };
+        const SubNavCase subNavCases[27] = {
+            {"r9ActD01GptMb", 9, "r9D01GptMbPanel"},
+            {"r9ActD01NvlMb3I2c", 9, "r9D01NvlMb3I2cPanel"},
+            {"r9ActD01NvlMb3EcSmb", 9, "r9D01NvlMb3EcSmbPanel"},
+            {"r9ActD01MountCompass", 9, "r9D01MountCompassPanel"},
+            {"r9ActD01ForceSensor", 9, "r9D01ForceSensorPanel"},
+            {"r9ActD01DramRgb", 9, "r9D01DramRgbPanel"},
+            {"r9ActD01Am5Tuners", 9, "r9D01Am5TunersPanel"},
+            {"r9ActD01Tr5Vrm0", 9, "r9D01Tr5Vrm0Panel"},
+            {"r9ActD01Tr5Vrm1", 9, "r9D01Tr5Vrm1Panel"},
+            {"r9ActD02ArcMonitor", 9, "r9D02ArcMonitorPanel"},
+            {"r9ActD02CryoCooler", 9, "r9D02CryoCoolerPanel"},
+            {"r9ActD02SerialMonitor", 9, "r9D02SerialMonitorPanel"},
+            {"r9ActD02WheaMonitor", 9, "r9D02WheaMonitorPanel"},
+            {"r9ActD03RwDebug", 10, "r9D03RwDebugPanel"},
+            {"r9ActD04VrmMonitor", 10, "r9D04VrmMonitorPanel"},
+            {"r9ActD04BoardVrmTuning", 10, "r9D04BoardVrmTuningPanel"},
+            {"r9ActD05BoardEng", 10, "r9D05BoardEngPanel"},
+            {"r9ActD05FlashEc", 10, "r9D05FlashEcPanel"},
+            {"r9ActD06AmdOc", 10, "r9D06AmdOcPanel"},
+            {"r9ActD07IntelCtl", 10, "r9D07IntelCtlPanel"},
+            {"r9ActD08XocPmTools", 10, "r9D08XocPmToolsPanel"},
+            {"r9ActD09OctvbVf", 10, "r9D09OctvbVfPanel"},
+            {"r9ActD10Ddr5Mem", 10, "r9D10Ddr5MemPanel"},
+            {"r9ActD11UiUtil", 10, "r9D11UiUtilPanel"},
+            {"r9ActD12DbQuery", 10, "r9D12DbQueryPanel"},
+            {"r9ActD12BtRemote", 10, "r9D12BtRemotePanel"},
+            {"r9ActD13I3cSuite", 10, "r9D13I3cSuitePanel"}
+        };
+        for (int i = 0; i < 27; ++i) {
+            QAction *act = bar->findChild<QAction *>(QString::fromLatin1(subNavCases[i].actionName));
+            QVERIFY2(act != nullptr, subNavCases[i].actionName);
+            act->trigger();
+            QCOMPARE(tabs->currentIndex(), subNavCases[i].expectedTopTab);
+            QTabWidget *sub = (subNavCases[i].expectedTopTab == 9) ? mounted.r8LiveTabs : mounted.r9SuiteTabs;
+            QWidget *cur = sub->currentWidget();
+            QVERIFY(cur != nullptr);
+            QCOMPARE(cur->objectName(), QString::fromLatin1(subNavCases[i].panelObj));
+        }
+
+        // Zero hardware I/O and zero modal dialogs after exercising every menu action.
+        QCOMPARE(reference.calls.load(), 0);
+        QVERIFY(QApplication::activeModalWidget() == nullptr);
     }
 };
 QTEST_MAIN(Regression)

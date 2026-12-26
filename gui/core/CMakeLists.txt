@@ -26,6 +26,7 @@ add_library(octool_core STATIC amd_pstates.cpp hardware.cpp helper_protocol.cpp 
     r7_w790_platform.cpp
     register_update.cpp intel_controls.cpp intel_oc.cpp intel_turbo.cpp intel_uncore.cpp intel_energy.cpp intel_thermal.cpp intel_limits.cpp amd_smu.cpp amd_curve.cpp amd_pbo.cpp amd_pm.cpp amd_umc.cpp umc_capture.cpp amd_topology.cpp spd.cpp intel_memory.cpp intel_mchbar.cpp intel_clock.cpp)
 include("${CMAKE_CURRENT_SOURCE_DIR}/r8_core_sources.cmake" OPTIONAL)
+include("${CMAKE_CURRENT_SOURCE_DIR}/r9_core_sources.cmake" OPTIONAL)
 target_include_directories(octool_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(octool_core PUBLIC Threads::Threads)
 if(MSVC)
@@ -93,4 +94,5 @@ if(BUILD_TESTING)
     # Address/undefined-behavior sanitizers make this parser exercise slower.
     set_tests_properties(amd_pm_core PROPERTIES TIMEOUT 240)
     include("${CMAKE_CURRENT_SOURCE_DIR}/r8_core_tests.cmake" OPTIONAL)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r9_core_tests.cmake" OPTIONAL)
 endif()

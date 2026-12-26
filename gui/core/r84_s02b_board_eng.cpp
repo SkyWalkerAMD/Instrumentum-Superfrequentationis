@@ -27,11 +27,21 @@ constexpr std::uint8_t R84SioLowLevelTransport::kHwmLdn;
 constexpr std::uint8_t R84SioLowLevelTransport::kHwmBankReg;
 constexpr std::uint16_t R84SioLowLevelTransport::kDefaultHwmBase;
 constexpr std::uint16_t R84SioLowLevelTransport::kDefaultSmbBase;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegData0;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegData1OrLen;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegProtocol;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegCmd;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegCtrl;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegSlaveAddr;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegErrStatus;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegBusyStatus;
+constexpr std::uint8_t R84SioLowLevelTransport::kSmbRegBankSelect;
 constexpr std::uint8_t R84SioPeciTransport::kPeciBank;
 constexpr std::uint8_t R84SioPeciTransport::kDefaultClientAddr;
 constexpr std::uint8_t R84SioPeciTransport::kMaxWrLen;
 constexpr std::uint8_t R84SioPeciTransport::kMaxRdLen;
 constexpr unsigned R84SioSbRmiTransport::kMaxProcessCallRetries;
+constexpr unsigned R84SioSbRmiTransport::kMaxMailboxPolls;
 constexpr std::size_t R84EcSmbusController::kBlockSize;
 constexpr std::size_t R84PchSmbusController::kBlockSize;
 constexpr std::uint8_t R84NctSioController::kExpectedVendorIdHi;
@@ -310,7 +320,7 @@ int R84SioLowLevelTransport::writeHwmReg(std::uint8_t bank, std::uint8_t reg, st
 }
 
 int R84SioLowLevelTransport::selectSmbBank(std::uint8_t bank) {
-    const std::uint16_t bankPort = static_cast<std::uint16_t>(smbBase_ + 0x0Fu);
+    const std::uint16_t bankPort = static_cast<std::uint16_t>(smbBase_ + kSmbRegBankSelect);
     std::uint32_t cur = 0u;
     int rc = bus_.ioRead(bankPort, 1, cur);
     if (rc != 0) return rc;
@@ -318,17 +328,37 @@ int R84SioLowLevelTransport::selectSmbBank(std::uint8_t bank) {
     return bus_.ioWrite(bankPort, 1, next);
 }
 
+int R84SioLowLevelTransport::startSmbAndWait() {
+    const std::uint16_t ctrlPort = static_cast<std::uint16_t>(smbBase_ + kSmbRegCtrl);
+    std::uint32_t ctrl = 0u;
+    int rc = bus_.ioRead(ctrlPort, 1, ctrl);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(ctrlPort, 1, (ctrl & 0xFFu) | 0x80u);
+    if (rc != 0) return rc;
+    return waitSmbReady();
+}
+
 int R84SioLowLevelTransport::waitSmbReady() {
+    // Exact Nuvoton SIO SMBus completion protocol (SIO_SMB 0x4c4f13..0x4c4f6a):
+    // check +0x09 Error Status == 0 and poll +0x0E Busy/Done until (st & 3) == 2.
     if (limits_.maxPolls == 0u) return -EINVAL;
-    const std::uint16_t statusPort = static_cast<std::uint16_t>(smbBase_ + 0x05u);
+    const std::uint16_t errPort = static_cast<std::uint16_t>(smbBase_ + kSmbRegErrStatus);
+    const std::uint16_t statusPort = static_cast<std::uint16_t>(smbBase_ + kSmbRegBusyStatus);
     for (unsigned i = 0; i < limits_.maxPolls; ++i) {
         int rc = bus_.checkpoint();
         if (rc != 0) return rc;
+        std::uint32_t err = 0u;
+        rc = bus_.ioRead(errPort, 1, err);
+        if (rc != 0) return rc;
+        if ((err & 0xFFu) != 0u) return -EIO;
         std::uint32_t st = 0u;
         rc = bus_.ioRead(statusPort, 1, st);
         if (rc != 0) return rc;
-        if ((st & 0x1Cu) != 0u) return -EIO;
-        if ((st & 0x01u) == 0u) return 0;
+        if ((st & 0x03u) == 0x02u) {
+            rc = bus_.ioRead(errPort, 1, err);
+            if (rc != 0) return rc;
+            return ((err & 0xFFu) == 0u) ? 0 : -EIO;
+        }
         if (i + 1u < limits_.maxPolls) {
             rc = bus_.clock().delayUs(limits_.pollDelayUs);
             if (rc != 0) return rc;
@@ -356,83 +386,103 @@ int R84SioLowLevelTransport::writeSioSmbCfg(std::uint8_t offset, std::uint8_t va
 
 int R84SioLowLevelTransport::readSioSmbByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t &out) {
     out = 0u;
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
+    int rc = selectSmbBank(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegErrStatus), 1, 0x3Eu);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x00u); // RdByte
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegSlaveAddr), 1, addr);
     if (rc != 0) return rc;
-    rc = waitSmbReady();
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegCmd), 1, reg);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegProtocol), 1, 0x00u); // RdByte
+    if (rc != 0) return rc;
+    rc = startSmbAndWait();
     if (rc != 0) return rc;
     std::uint32_t raw = 0u;
-    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, raw);
+    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + kSmbRegData0), 1, raw);
     if (rc != 0) return rc;
     out = static_cast<std::uint8_t>(raw & 0xFFu);
     return 0;
 }
 
 int R84SioLowLevelTransport::writeSioSmbByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t val) {
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, val);
+    int rc = selectSmbBank(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegErrStatus), 1, 0x3Eu);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegSlaveAddr), 1, addr);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x08u); // WrByte
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegCmd), 1, reg);
     if (rc != 0) return rc;
-    return waitSmbReady();
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegProtocol), 1, 0x08u); // WrByte
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegData0), 1, val);
+    if (rc != 0) return rc;
+    return startSmbAndWait();
 }
 
 int R84SioLowLevelTransport::readSioSmbWord(std::uint8_t addr, std::uint8_t reg, std::uint16_t &out) {
     out = 0u;
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
+    int rc = selectSmbBank(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegErrStatus), 1, 0x3Eu);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x01u); // RdWord
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegSlaveAddr), 1, addr);
     if (rc != 0) return rc;
-    rc = waitSmbReady();
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegCmd), 1, reg);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegProtocol), 1, 0x01u); // RdWord
+    if (rc != 0) return rc;
+    rc = startSmbAndWait();
     if (rc != 0) return rc;
     std::uint32_t lo = 0u, hi = 0u;
-    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, lo);
+    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + kSmbRegData0), 1, lo);
     if (rc != 0) return rc;
-    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + 0x01u), 1, hi);
+    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + kSmbRegData1OrLen), 1, hi);
     if (rc != 0) return rc;
     out = static_cast<std::uint16_t>((lo & 0xFFu) | ((hi & 0xFFu) << 8u));
     return 0;
 }
 
 int R84SioLowLevelTransport::writeSioSmbWord(std::uint8_t addr, std::uint8_t reg, std::uint16_t val) {
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, val & 0xFFu);
+    int rc = selectSmbBank(0u);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegErrStatus), 1, 0x3Eu);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegSlaveAddr), 1, addr);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegCmd), 1, reg);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegProtocol), 1, 0x09u); // WrWord
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegData0), 1, val & 0xFFu);
     if (rc != 0) return rc;
     // H07 FIX: original SIO_SMB::Wr_Smb_Word (0x4c4f80) never wrote high byte to base+0x01.
     if (mode_ == R84S02bMode::SafeHardwareWrite) {
-        rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x01u), 1, (val >> 8u) & 0xFFu);
+        rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegData1OrLen), 1, (val >> 8u) & 0xFFu);
         if (rc != 0) return rc;
     }
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
-    if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
-    if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x09u); // WrWord
-    if (rc != 0) return rc;
-    return waitSmbReady();
+    return startSmbAndWait();
 }
 
 int R84SioLowLevelTransport::readSioSmbBlock4(std::uint8_t addr, std::uint8_t reg, std::uint32_t &out) {
     out = 0u;
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
+    int rc = selectSmbBank(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegErrStatus), 1, 0x3Eu);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x02u); // RdBlock (4 B)
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegSlaveAddr), 1, addr);
     if (rc != 0) return rc;
-    rc = waitSmbReady();
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegCmd), 1, reg);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + kSmbRegProtocol), 1, 0x02u); // RdBlock (4 B)
+    if (rc != 0) return rc;
+    rc = startSmbAndWait();
     if (rc != 0) return rc;
     std::uint32_t acc = 0u;
     for (unsigned i = 0; i < 4u; ++i) {
         std::uint32_t b = 0u;
-        rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + i), 1, b);
+        rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + kSmbRegData0 + i), 1, b);
         if (rc != 0) return rc;
         acc |= ((b & 0xFFu) << (8u * i));
     }
@@ -467,7 +517,8 @@ std::uint8_t R84SioPeciTransport::encodeHostIdByte(std::uint8_t raw) {
 
 int R84SioPeciTransport::stopEcPeci() {
     if (!ec_) return 0;
-    return ec_->writeEcRamByte(0u, 0x38u, 1u);
+    // Matches ELF stop_ec_peci (0x4c3450): EC::Wr_ECRAM(offset=0x38, bank=1, val=0).
+    return ec_->writeEcRamByte(1u, 0x38u, 0u);
 }
 
 int R84SioPeciTransport::enableVirtualTemp() {
@@ -535,7 +586,7 @@ R84PeciReply R84SioPeciTransport::customRead(std::uint8_t addr, std::uint8_t cmd
                 (static_cast<std::uint32_t>(rdBytes[5]) << 8u) |
                 (static_cast<std::uint32_t>(rdBytes[6]) << 16u) |
                 (static_cast<std::uint32_t>(rdBytes[7]) << 24u);
-    (void)sio_.readHwmReg(kPeciBank, 0x24u, reply.fcsStatus);
+    (void)sio_.readHwmReg(kPeciBank, 0x25u, reply.fcsStatus);
     reply.shotsExecuted = 1u;
     return reply;
 }
@@ -564,7 +615,7 @@ R84PeciReply R84SioPeciTransport::customWrite(std::uint8_t addr, std::uint8_t cm
         reply.error = rc;
         return reply;
     }
-    (void)sio_.readHwmReg(kPeciBank, 0x24u, reply.fcsStatus);
+    (void)sio_.readHwmReg(kPeciBank, 0x25u, reply.fcsStatus);
     reply.shotsExecuted = 1u;
     return reply;
 }
@@ -582,10 +633,13 @@ int R84SioPeciTransport::getTempC(std::uint8_t addr, int &tempC) {
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x01u, 0x86u);
     if (rc != 0) return rc;
 
+    // Matches ELF SIO_PECI::GetTemp (0x4c59b0): TjMax @ Bank 7 0x09, lo @ 0x31, hi @ 0x32.
+    // SafeHardwareWrite retains clean Intel PECI 10.6 two's-complement signed decode
+    // (ELF 0x4c5a5f..0x4c5aa8 truncates to 8 bits and applies log2 one's-complement).
     std::uint8_t tjMax = 0u, lo = 0u, hi = 0u;
     rc = sio_.readHwmReg(kPeciBank, 0x09u, tjMax);
-    if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x2Bu, lo);
-    if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x2Cu, hi);
+    if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x31u, lo);
+    if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x32u, hi);
     if (rc != 0) return rc;
 
     const std::uint16_t raw16 = static_cast<std::uint16_t>(lo | (static_cast<unsigned>(hi) << 8u));
@@ -601,7 +655,8 @@ int R84SioPeciTransport::getTempC(std::uint8_t addr, int &tempC) {
 }
 
 int R84SioPeciTransport::readFcsStatus(std::uint8_t &fcsOut) {
-    return sio_.readHwmReg(kPeciBank, 0x24u, fcsOut);
+    // Matches ELF SIO_PECI::FCS_Status (0x4d665b): Bank 7 reg [rsi+0x75] = 0x25.
+    return sio_.readHwmReg(kPeciBank, 0x25u, fcsOut);
 }
 
 // ---------------------------------------------------------------------------
@@ -624,17 +679,46 @@ int R84SioSbRmiTransport::initialize() {
     return 0;
 }
 
+int R84SioSbRmiTransport::selectBank(std::uint8_t bank) {
+    const std::uint16_t bankPort = static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegBankSelect);
+    std::uint32_t cur = 0u;
+    int rc = bus_.ioRead(bankPort, 1, cur);
+    if (rc != 0) return rc;
+    const std::uint8_t next = static_cast<std::uint8_t>((cur & 0xFCu) | (bank & 0x03u));
+    return bus_.ioWrite(bankPort, 1, next);
+}
+
+int R84SioSbRmiTransport::startAndWait() {
+    const std::uint16_t ctrlPort = static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCtrl);
+    std::uint32_t ctrl = 0u;
+    int rc = bus_.ioRead(ctrlPort, 1, ctrl);
+    if (rc != 0) return rc;
+    rc = bus_.ioWrite(ctrlPort, 1, (ctrl & 0xFFu) | 0x80u);
+    if (rc != 0) return rc;
+    return waitReady();
+}
+
 int R84SioSbRmiTransport::waitReady() {
+    // Exact Nuvoton SIO_SB_RMI completion protocol (0x4c694d..0x4c69a3):
+    // check +0x09 Error Status == 0 and poll +0x0E Busy/Done until (st & 3) == 2.
     if (limits_.maxPolls == 0u) return -EINVAL;
-    const std::uint16_t stPort = static_cast<std::uint16_t>(smbBase_ + 0x05u);
+    const std::uint16_t errPort = static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegErrStatus);
+    const std::uint16_t stPort = static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegBusyStatus);
     for (unsigned i = 0; i < limits_.maxPolls; ++i) {
         int rc = bus_.checkpoint();
         if (rc != 0) return rc;
+        std::uint32_t err = 0u;
+        rc = bus_.ioRead(errPort, 1, err);
+        if (rc != 0) return rc;
+        if ((err & 0xFFu) != 0u) return -EIO;
         std::uint32_t st = 0u;
         rc = bus_.ioRead(stPort, 1, st);
         if (rc != 0) return rc;
-        if ((st & 0x1Cu) != 0u) return -EIO;
-        if ((st & 0x01u) == 0u) return 0;
+        if ((st & 0x03u) == 0x02u) {
+            rc = bus_.ioRead(errPort, 1, err);
+            if (rc != 0) return rc;
+            return ((err & 0xFFu) == 0u) ? 0 : -EIO;
+        }
         if (i + 1u < limits_.maxPolls) {
             rc = bus_.clock().delayUs(limits_.pollDelayUs);
             if (rc != 0) return rc;
@@ -653,71 +737,99 @@ int R84SioSbRmiTransport::toggleTsiAgents(std::uint8_t mask) {
 }
 
 int R84SioSbRmiTransport::readRegByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t &out) {
+    // Matches ELF SIO_SB_RMI::Rd_Smb_Byte (0x4c69c0..0x4c6adf).
     out = 0u;
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
+    int rc = selectBank(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
+    rc = toggleTsiAgents(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x00u);
-    if (rc != 0) return rc;
-    rc = waitReady();
-    if (rc != 0) return rc;
+
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegErrStatus), 1, 0x3Eu);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegSlaveAddr), 1,
+                                   static_cast<std::uint32_t>(addr | 0x01u));
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCmd), 1, reg);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData1OrLen), 1, 0x01u);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegProtocol), 1, 0x00u);
+    if (rc == 0) rc = startAndWait();
     std::uint32_t raw = 0u;
-    rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, raw);
+    if (rc == 0) rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData0), 1, raw);
+    const int tsiRc = toggleTsiAgents(3u);
     if (rc != 0) return rc;
+    if (tsiRc != 0) return tsiRc;
     out = static_cast<std::uint8_t>(raw & 0xFFu);
     return 0;
 }
 
 int R84SioSbRmiTransport::writeRegByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t val) {
-    int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, val);
+    // Matches ELF SIO_SB_RMI::Wr_Smb_Byte (0x4c68a0..0x4c69bf).
+    int rc = selectBank(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
+    rc = toggleTsiAgents(0u);
     if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, reg);
-    if (rc != 0) return rc;
-    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x08u);
-    if (rc != 0) return rc;
-    return waitReady();
+
+    rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegErrStatus), 1, 0x3Eu);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegSlaveAddr), 1, addr);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCmd), 1, reg);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData1OrLen), 1, 0x01u);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegProtocol), 1, 0x08u);
+    if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData0), 1, val);
+    if (rc == 0) rc = startAndWait();
+    const int tsiRc = toggleTsiAgents(3u);
+    return (rc != 0) ? rc : tsiRc;
 }
 
 R84SbRmiReply R84SioSbRmiTransport::mailboxCmd(std::uint8_t addr, std::uint8_t cmd,
                                                const std::array<std::uint8_t, 4> &dataIn,
                                                R84S02bMode mode) {
+    // Matches ELF SIO_SB_RMI::Wr_sb_rmi_reg (0x4db190..0x4db3f9):
+    // 0x3F = 0x80 -> 0x38 = cmd -> 0x39..0x3C = dataIn -> 0x40 = 0x01 (trigger) ->
+    // poll reg 0x02 bit 1 == 1 (bounded <= 300) -> read 0x37 status -> read 0x31..0x34 output.
     R84SbRmiReply reply;
     reply.attempts = 1u;
 
+    int rc = writeRegByte(addr, 0x3Fu, 0x80u);
+    if (rc == 0) rc = writeRegByte(addr, 0x38u, cmd);
+    if (rc != 0) {
+        reply.error = rc;
+        reply.statusText = "Mailbox Command Write Failed";
+        return reply;
+    }
     for (unsigned i = 0; i < 4u; ++i) {
-        const int rc = writeRegByte(addr, static_cast<std::uint8_t>(0x39u + i), dataIn[i]);
+        rc = writeRegByte(addr, static_cast<std::uint8_t>(0x39u + i), dataIn[i]);
         if (rc != 0) {
             reply.error = rc;
             reply.statusText = "Mailbox Data Write Failed";
             return reply;
         }
     }
-    int rc = writeRegByte(addr, 0x38u, cmd);
-    if (rc == 0) rc = writeRegByte(addr, 0x3Fu, 0x80u); // trigger
+    rc = writeRegByte(addr, 0x40u, 0x01u); // Mandatory SB-RMI mailbox trigger
     if (rc != 0) {
         reply.error = rc;
         reply.statusText = "Mailbox Trigger Failed";
         return reply;
     }
 
-    // Bounded completion poll on reg 0x3F bit 7.
+    // Bounded completion poll on SB-RMI reg 0x02 bit 1 == 1 (<= 300 polls, ELF 0x12c).
+    const unsigned maxMbPolls = std::min<unsigned>(limits_.maxPolls, kMaxMailboxPolls);
+    if (maxMbPolls == 0u) {
+        reply.error = -EINVAL;
+        reply.statusText = "Invalid Poll Limit";
+        return reply;
+    }
     bool completed = false;
-    for (unsigned p = 0; p < limits_.maxPolls; ++p) {
-        std::uint8_t trig = 0u;
-        rc = readRegByte(addr, 0x3Fu, trig);
+    for (unsigned p = 0; p < maxMbPolls; ++p) {
+        std::uint8_t status02 = 0u;
+        rc = readRegByte(addr, 0x02u, status02);
         if (rc != 0) {
             reply.error = rc;
             reply.statusText = "Mailbox Poll Failed";
             return reply;
         }
-        if ((trig & 0x80u) == 0u) {
+        if ((status02 & 0x02u) != 0u) {
             completed = true;
             break;
         }
-        if (p + 1u < limits_.maxPolls) {
+        if (p + 1u < maxMbPolls) {
             rc = bus_.clock().delayUs(limits_.pollDelayUs);
             if (rc != 0) {
                 reply.error = rc;
@@ -773,6 +885,7 @@ R84SbRmiReply R84SioSbRmiTransport::mailboxCmd(std::uint8_t addr, std::uint8_t c
 
 R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t cmd,
                                                 const std::vector<std::uint8_t> &wrData) {
+    // Matches ELF SIO_SB_RMI::Read_Process_Call (0x4dde60..0x4de0cb).
     R84SbRmiReply reply;
     if (wrData.empty() || wrData.size() > 32u) {
         reply.error = -EINVAL;
@@ -780,45 +893,59 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
         return reply;
     }
 
+    int initRc = selectBank(0u);
+    if (initRc == 0) initRc = toggleTsiAgents(0u);
+    if (initRc != 0) {
+        reply.error = initRc;
+        reply.statusText = "Process Call Setup Failed";
+        return reply;
+    }
+
     for (unsigned attempt = 0; attempt < kMaxProcessCallRetries; ++attempt) {
         reply.attempts = attempt + 1u;
-        int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x02u), 1, addr);
-        if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x03u), 1, cmd);
-        if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x01u), 1,
+        int rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegErrStatus), 1, 0x3Eu);
+        if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegSlaveAddr), 1, addr);
+        if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegProtocol), 1, 0x03u);
+        if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCmd), 1, cmd);
+        if (rc == 0) rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData1OrLen), 1,
                                        static_cast<std::uint32_t>(wrData.size()));
         bool triggered = false;
         for (std::size_t i = 0; rc == 0 && i < wrData.size(); ++i) {
-            rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, wrData[i]);
+            rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData0), 1, wrData[i]);
             if (rc == 0 && i == 3u) {
-                rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x80u);
+                rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCtrl), 1, 0x80u);
                 triggered = true;
             }
         }
         if (rc == 0 && !triggered) {
-            rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + 0x04u), 1, 0x80u);
+            rc = bus_.ioWrite(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegCtrl), 1, 0x80u);
         }
         if (rc == 0) rc = waitReady();
         if (rc != 0) {
             if (attempt + 1u < kMaxProcessCallRetries) {
                 const int drc = bus_.clock().delayUs(limits_.pollDelayUs);
                 if (drc != 0) {
+                    (void)toggleTsiAgents(3u);
                     reply.error = drc;
                     reply.statusText = "Cancelled";
                     return reply;
                 }
                 continue;
             }
+            (void)toggleTsiAgents(3u);
             reply.error = (rc == -ETIMEDOUT) ? -ETIMEDOUT : rc;
             reply.statusText = "Process Call Failed";
             return reply;
         }
 
         // Read 9-byte reply: [0]=rdlen, [1]=status, [2..8]=payload
-        std::vector<std::uint8_t> raw(9u, 0u);
-        for (std::size_t i = 0; i < 9u; ++i) {
+        std::array<std::uint8_t, 9> raw;
+        raw.fill(0u);
+        for (std::size_t i = 0; i < raw.size(); ++i) {
             std::uint32_t b = 0u;
-            rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + 0x00u), 1, b);
+            rc = bus_.ioRead(static_cast<std::uint16_t>(smbBase_ + R84SioLowLevelTransport::kSmbRegData0), 1, b);
             if (rc != 0) {
+                (void)toggleTsiAgents(3u);
                 reply.error = rc;
                 reply.statusText = "Process Call Read Failed";
                 return reply;
@@ -827,14 +954,16 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
         }
         reply.statusCode = raw[1];
         reply.statusText = R84SbRmiController::decodeStatusCode(raw[1]);
-        reply.payload = raw;
+        reply.payload.assign(raw.begin(), raw.end());
         if (raw[1] == 0x00u || raw[1] == 0x22u) {
+            (void)toggleTsiAgents(3u);
             reply.error = 0;
             return reply;
         }
         if (attempt + 1u < kMaxProcessCallRetries) {
             const int drc = bus_.clock().delayUs(limits_.pollDelayUs);
             if (drc != 0) {
+                (void)toggleTsiAgents(3u);
                 reply.error = drc;
                 reply.statusText = "Cancelled";
                 return reply;
@@ -842,6 +971,7 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
         }
     }
 
+    (void)toggleTsiAgents(3u);
     reply.error = -ETIMEDOUT;
     if (reply.statusText.empty()) reply.statusText = "Timeout";
     return reply;
@@ -1358,19 +1488,19 @@ const std::array<R84SioSmbCmdInfo, 18> &R84NctSioController::smbCommandTable() {
     static const std::array<R84SioSmbCmdInfo, 18> kTable = {{
         {0x00u, "SMB_DATA_LO"},
         {0x01u, "SMB_DATA_HI"},
-        {0x02u, "SMB_SLV_ADDR"},
+        {0x02u, "SMB_PROTOCOL"},
         {0x03u, "SMB_REG_CMD"},
-        {0x04u, "SMB_PROTOCOL"},
-        {0x05u, "SMB_STATUS"},
+        {0x04u, "SMB_CTRL_START"},
+        {0x05u, "SMB_SLV_ADDR"},
         {0x06u, "SMB_CONTROL"},
         {0x07u, "SMB_BLOCK_DATA"},
         {0x08u, "SMB_PEC"},
-        {0x09u, "SMB_AUX_STATUS"},
+        {0x09u, "SMB_ERR_STATUS"},
         {0x0Au, "SMB_AUX_CTRL"},
         {0x0Bu, "SMB_CLK_DIV"},
         {0x0Cu, "SMB_HOLD_TIME"},
         {0x0Du, "SMB_TSI_CTRL"},
-        {0x0Eu, "SMB_BUS_SELECT"},
+        {0x0Eu, "SMB_BUSY_STATUS"},
         {0x0Fu, "SMB_BANK_SELECT"},
         {0x10u, "SMB_ALERT_STS"},
         {0x11u, "SMB_SLV_CTRL"}
@@ -2322,14 +2452,17 @@ R84VrmTelemetry R84VrmReadSaController::computeVrm132Telemetry(std::uint16_t reg
                                                                std::uint16_t reg96, std::uint16_t reg8d,
                                                                std::uint16_t reg88, std::uint16_t reg89,
                                                                std::uint16_t reg97) {
+    // Matches ELF vrm132::get_{v,i,p,t,vin,iin,pin} (0x3be380..0x3be592, Page 7 regs
+    // 0x16/0x18/0x2C/0x1A/0x10/0x12/0x2E): 11-bit (& 0x07FF) mask on i/p/t/vin/iin/pin
+    // with 0.25 A/LSB (iout), 0.5 W/LSB (pout/pin), 31.25 mV/LSB (vin), 0.125 A/LSB (iin).
     R84VrmTelemetry t;
     t.voutMv = static_cast<double>(reg8b) * 0.244;
-    t.ioutA = static_cast<double>(reg8c);
-    t.poutW = static_cast<double>(reg96);
-    t.tempC = static_cast<double>(reg8d);
-    t.vinMv = static_cast<double>(reg88) * 31.25;
-    t.iinA = static_cast<double>(reg89) * 0.03125;
-    t.pinW = static_cast<double>(reg97) * 0.5;
+    t.ioutA = static_cast<double>(reg8c & 0x07FFu) * 0.25;
+    t.poutW = static_cast<double>(reg96 & 0x07FFu) * 0.5;
+    t.tempC = static_cast<double>(reg8d & 0x07FFu);
+    t.vinMv = static_cast<double>(reg88 & 0x07FFu) * 31.25;
+    t.iinA = static_cast<double>(reg89 & 0x07FFu) * 0.125;
+    t.pinW = static_cast<double>(reg97 & 0x07FFu) * 0.5;
     return t;
 }
 

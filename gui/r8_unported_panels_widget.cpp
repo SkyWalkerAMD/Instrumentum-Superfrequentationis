@@ -854,7 +854,8 @@ void R8ForceSensorCanvas::paintEvent(QPaintEvent *) {
             const auto rgb = (i < samples_.size())
                                  ? samples_[i].color
                                  : core::r8ForceSensorWarmthColor(spec_.protocol, clamped);
-            const QColor barColor = QColor(rgb.r, rgb.g, rgb.b).lighter(108);
+            // BUG-12: core::r8ForceSensorWarmthColor already applies lighter(108).
+            const QColor barColor(rgb.r, rgb.g, rgb.b);
             const double cx = plotArea.left() + (static_cast<double>(i) + 0.5) * slotW;
             const double h = static_cast<double>(plotArea.height()) * (static_cast<double>(clamped) / 100.0);
             const double topY = plotArea.bottom() - h;
@@ -873,7 +874,8 @@ void R8ForceSensorCanvas::paintEvent(QPaintEvent *) {
     }
 
     // 5 Foreground guide lines: solid 1px Qt::white + Bold label at (left+5, y-2) (#57/#60)
-    QPen guidePen(QColor(Qt::white));
+    const QColor guideColor(Qt::white);
+    QPen guidePen(guideColor);
     guidePen.setWidth(1);
     painter.setPen(guidePen);
     QFont fgFont = painter.font();
